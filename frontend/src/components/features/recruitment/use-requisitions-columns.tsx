@@ -12,6 +12,7 @@ import { TYPOGRAPHY } from "@/config/typography.config"
 import { routerNavigate } from "@/lib/router-navigator"
 import { cn } from "@/lib/utils"
 import type { JobRequisition } from "@/types/recruitment.types"
+import { formatCurrency, formatDate as formatDateUtil } from "@/utils/formatters"
 
 import { RequisitionRowActions } from "./RequisitionRowActions"
 
@@ -23,25 +24,13 @@ const priorityVariantMap: Record<string, "destructive" | "secondary" | "outline"
 }
 
 function formatCurrencyRange(requisition: JobRequisition) {
-  const format = (value: number) =>
-    new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(value)
   if (requisition.salaryMin && requisition.salaryMax)
-    return `${format(requisition.salaryMin)} – ${format(requisition.salaryMax)}`
-  return requisition.salaryMin ? `Từ ${format(requisition.salaryMin)}` : "Chưa xác định"
+    return `${formatCurrency(requisition.salaryMin)} – ${formatCurrency(requisition.salaryMax)}`
+  return requisition.salaryMin ? `Từ ${formatCurrency(requisition.salaryMin)}` : "Chưa xác định"
 }
 
 function formatDate(value?: string | null) {
-  return value
-    ? new Intl.DateTimeFormat("vi-VN", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      }).format(new Date(value))
-    : "—"
+  return value ? formatDateUtil(value) : "—"
 }
 
 export interface RequisitionsColumnsOptions {

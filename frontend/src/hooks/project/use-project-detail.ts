@@ -1,4 +1,5 @@
 ﻿import { useConfirm } from "@/components/common"
+import { ROUTES } from "@/config/routes.config"
 import { usePermission } from "@/hooks/use-permission"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
@@ -60,7 +61,7 @@ export function useProjectDetail() {
     const searchStr = window.location.search
     if (!projectId) {
       toast.error("Vui lòng chọn một dự án để xem chi tiết")
-      navigate("/project/list", { replace: true })
+      navigate(ROUTES.PROJECT.LIST, { replace: true })
       return
     }
     const correctPath = `/project/${projectId}/${activeTab}`
@@ -124,7 +125,7 @@ export function useProjectDetail() {
 
   useEffect(() => {
     if (openCreateParam && canCreateTask) {
-      navigate("/project/task/new", { replace: true })
+      navigate(ROUTES.PROJECT.TASK_NEW, { replace: true })
     }
   }, [openCreateParam, canCreateTask, navigate])
 

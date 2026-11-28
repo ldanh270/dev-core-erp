@@ -2,6 +2,7 @@ import { BackButton, StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { APPLICATION_STATUS_LABELS } from "@/config/entities/recruitment.config"
+import { ROUTES } from "@/config/routes.config"
 import type { RecruitmentApplication } from "@/types/recruitment.types"
 
 import { MessageSquare, Plus } from "lucide-react"
@@ -34,7 +35,7 @@ export function ApplicationDetailHeader({
       <div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <BackButton fallbackHref={`/recruitment/requisitions/${application.requisitionId}`} />
-          <Link to="/recruitment/requisitions" className="transition-colors hover:text-primary">
+          <Link to={ROUTES.RECRUITMENT.REQUISITIONS} className="transition-colors hover:text-primary">
             Tuyển dụng
           </Link>
           <span>/</span>

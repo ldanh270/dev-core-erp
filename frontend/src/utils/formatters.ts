@@ -15,14 +15,41 @@ export function formatPriority(priority: string): string {
 /**
  * Formats a number to Vietnamese Dong currency string.
  */
-export function formatCurrencyVND(val: number): string {
+export function formatCurrency(val: number | null | undefined): string {
+  if (val === null || val === undefined || isNaN(val)) return "0 ₫"
   return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(val)
 }
 
 /**
- * Formats a date string into Vietnamese locale format.
+ * Backward-compatible alias for formatCurrency.
  */
-export function formatDateVN(dateString?: string): string {
-  if (!dateString) return "-"
-  return new Date(dateString).toLocaleDateString("vi-VN")
+export const formatCurrencyVND = formatCurrency
+
+/**
+ * Formats a generic number with thousands separators according to vi-VN locale.
+ */
+export function formatNumber(val: number | null | undefined): string {
+  if (val === null || val === undefined || isNaN(val)) return "0"
+  return new Intl.NumberFormat("vi-VN").format(val)
+}
+
+/**
+ * Formats a date string into Vietnamese locale date format (DD/MM/YYYY).
+ */
+export function formatDate(date?: string | Date | null): string {
+  if (!date) return "-"
+  return new Date(date).toLocaleDateString("vi-VN")
+}
+
+/**
+ * Backward-compatible alias for formatDate.
+ */
+export const formatDateVN = formatDate
+
+/**
+ * Formats a date string into Vietnamese locale datetime format (HH:mm DD/MM/YYYY).
+ */
+export function formatDateTime(date?: string | Date | null): string {
+  if (!date) return "-"
+  return new Date(date).toLocaleString("vi-VN")
 }

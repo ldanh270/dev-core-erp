@@ -11,6 +11,7 @@ import {
 import { TASK_TRACKERS, getProjectMemberWorkModeLabel } from "@/config/entities/project.config"
 import type { Project, ProjectMember } from "@/types/project.types"
 import type { Task } from "@/types/task.types"
+import { formatCurrency } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -366,7 +367,7 @@ function ProjectMembersPanel({
                     {(member.hourlyRate != null || member.workMode) && (
                       <div className="text-[10px] text-muted-foreground mt-0.5">
                         {member.hourlyRate != null
-                          ? `${member.hourlyRate.toLocaleString("vi-VN")} đ/giờ`
+                          ? `${formatCurrency(member.hourlyRate)}/giờ`
                           : null}
                         {member.hourlyRate != null && member.workMode ? " · " : null}
                         {member.workMode ? getProjectMemberWorkModeLabel(member.workMode) : null}

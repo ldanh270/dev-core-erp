@@ -18,6 +18,7 @@ import {
 import { usePermission } from "@/hooks/use-permission"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { JobRequisition } from "@/types/recruitment.types"
+import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -57,14 +58,8 @@ const statusVariantMap: Record<string, "success" | "warning" | "danger" | "info"
 }
 
 function formatCurrencyRange(salaryMin: number | null, salaryMax: number | null) {
-  const format = (value: number) =>
-    new Intl.NumberFormat("vi-VN", {
-      style: "currency",
-      currency: "VND",
-      maximumFractionDigits: 0,
-    }).format(value)
-  if (salaryMin && salaryMax) return `${format(salaryMin)} – ${format(salaryMax)}`
-  return salaryMin ? `Từ ${format(salaryMin)}` : "Chưa xác định"
+  if (salaryMin && salaryMax) return `${formatCurrency(salaryMin)} – ${formatCurrency(salaryMax)}`
+  return salaryMin ? `Từ ${formatCurrency(salaryMin)}` : "Chưa xác định"
 }
 
 function formatDate(value?: string | null) {

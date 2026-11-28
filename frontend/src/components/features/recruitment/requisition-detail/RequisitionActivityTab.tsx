@@ -1,4 +1,5 @@
 import { PageCard } from "@/components/common"
+import { formatDateTime } from "@/utils/formatters"
 
 interface ActivityItem {
   id: string
@@ -44,7 +45,7 @@ export function RequisitionActivityTab({ activities }: RequisitionActivityTabPro
               </p>
               {metaMsg && <p className="mt-1 text-xs text-muted-foreground">{metaMsg}</p>}
               <p className="mt-1 text-xs text-muted-foreground">
-                {new Date(activity.createdAt).toLocaleString("vi-VN")}
+                {formatDateTime(activity.createdAt)}
               </p>
             </div>
           )

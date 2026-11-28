@@ -266,13 +266,31 @@ export const privateRoutes: RouteConfig[] = [
     layout: MainLayout,
   },
   {
-    path: "/recruitment/requisitions/:id/:tab",
+    path: ROUTES.RECRUITMENT.JOB_POSTINGS,
+    component: lazy(() => import("@/pages/recruitment/JobPostingsPage.tsx")),
+    layout: MainLayout,
+    permissions: ["recruitment.read"],
+  },
+  {
+    path: ROUTES.RECRUITMENT.JOB_POSTING_WORKSPACE,
+    component: lazy(() => import("@/pages/recruitment/JobPostingDetailPage.tsx")),
+    layout: MainLayout,
+    permissions: ["recruitment.read"],
+  },
+  {
+    path: ROUTES.RECRUITMENT.JOB_POSTING_DETAIL,
+    component: lazy(() => import("@/pages/recruitment/JobPostingDetailPage.tsx")),
+    layout: MainLayout,
+    permissions: ["recruitment.read"],
+  },
+  {
+    path: ROUTES.RECRUITMENT.REQUISITION_WORKSPACE,
     component: lazy(() => import("@/pages/recruitment/RequisitionDetailPage.tsx")),
     layout: MainLayout,
     permissions: ["recruitment.read"],
   },
   {
-    path: "/recruitment/requisitions/:id",
+    path: ROUTES.RECRUITMENT.REQUISITION_DETAIL,
     component: lazy(() => import("@/pages/recruitment/RequisitionDetailPage.tsx")),
     layout: MainLayout,
     permissions: ["recruitment.read"],

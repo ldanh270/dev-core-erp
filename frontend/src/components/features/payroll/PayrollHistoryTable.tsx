@@ -17,6 +17,7 @@ import {
 import { PAYROLL_STATUS, PAYROLL_STATUS_LABELS } from "@/config/entities/payroll.config"
 import { useApprovePayroll, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
 import type { IPayroll } from "@/types/payroll.types"
+import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -258,10 +259,7 @@ function HistoryTableRow({
         {payroll.periodMonth} / {payroll.periodYear}
       </TableCell>
       <TableCell className="h-[60px] px-4 py-3">
-        {new Intl.NumberFormat("vi-VN", {
-          style: "currency",
-          currency: "VND",
-        }).format(payroll.totalAmount)}
+        {formatCurrency(payroll.totalAmount)}
       </TableCell>
       <TableCell className="h-[60px] px-4 py-3">
         <StatusPill

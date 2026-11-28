@@ -18,7 +18,9 @@ import {
   useSyncJobPosting,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { applicationApi, jobPostingApi } from "@/lib/api/recruitment.api"
+import { ROUTES } from "@/config/routes.config"
 import { extractErrorMessage } from "@/utils/error-helper"
+import { formatDateTime } from "@/utils/formatters"
 
 import { type ReactNode, useEffect, useState } from "react"
 
@@ -98,7 +100,7 @@ export default function JobPostingDetailPage() {
       <div className="container space-y-3 p-8">
         <p className="font-semibold text-destructive">Không tải được bài đăng tuyển dụng.</p>
         <Button asChild variant="outline" className="rounded-full">
-          <Link to="/recruitment/requisitions">Quay lại yêu cầu tuyển dụng</Link>
+          <Link to={ROUTES.RECRUITMENT.REQUISITIONS}>Quay lại yêu cầu tuyển dụng</Link>
         </Button>
       </div>
     )
@@ -115,7 +117,7 @@ export default function JobPostingDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">
           <Button variant="ghost" className="h-8 rounded-full px-2 text-muted-foreground" asChild>
-            <Link to="/recruitment/job-postings">
+            <Link to={ROUTES.RECRUITMENT.JOB_POSTINGS}>
               <ArrowLeft className="mr-1.5 h-4 w-4" />
               Bài đăng tuyển dụng
             </Link>
@@ -319,7 +321,7 @@ export default function JobPostingDetailPage() {
                   </p>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {new Date(activity.createdAt).toLocaleString("vi-VN")}
+                  {formatDateTime(activity.createdAt)}
                 </p>
               </div>
             ))}

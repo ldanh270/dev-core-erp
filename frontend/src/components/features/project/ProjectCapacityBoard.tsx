@@ -2,7 +2,7 @@
  * Weekly capacity board for Admin/PM.
  * It displays cron/event-refreshed project forecasts so managers can compare shortage/surplus projects.
  */
-import { PageCard } from "@/components/common"
+import { EmptyState, PageCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -19,6 +19,7 @@ import type {
   CapacityBoardProjectSnapshot,
   CapacityForecastResult,
 } from "@/types/capacity-copilot.types"
+import { formatDateTime } from "@/utils/formatters"
 
 import type React from "react"
 import { useState } from "react"
@@ -264,8 +265,7 @@ export function ProjectCapacityBoard() {
             </p>
             {forecastQuery.data?.generatedAt && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Cập nhật gần nhất:{" "}
-                {new Date(forecastQuery.data.generatedAt).toLocaleString("vi-VN")}
+                Cập nhật gần nhất: {formatDateTime(forecastQuery.data.generatedAt)}
               </p>
             )}
           </div>
@@ -316,15 +316,12 @@ export function ProjectCapacityBoard() {
           <Skeleton className="h-full min-h-[240px] rounded-xl" />
         </div>
       ) : forecastItems.length === 0 ? (
-        <div className="mt-5 flex-1 min-h-[240px] flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/20 py-12 text-center">
-          <div className="rounded-full bg-secondary p-3 mb-3 text-muted-foreground">
-            <Inbox className="size-6" />
-          </div>
-          <p className="text-sm font-medium text-foreground">Chưa có dữ liệu dự báo</p>
-          <p className="mt-1 text-xs text-muted-foreground max-w-md">
-            Chưa có project nào nhập cam kết tuần/milestone (Deal target %) nên chưa thể forecast.
-          </p>
-        </div>
+        <EmptyState
+          icon={Inbox}
+          title="Chưa có dữ liệu dự báo"
+          description="Chưa có project nào nhập cam kết tuần/milestone (Deal target %) nên chưa thể forecast."
+          className="mt-5 flex-1 min-h-[240px]"
+        />
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-6 xl:grid-cols-2 flex-1 min-h-0">
           <CapacityBoardProjectColumn

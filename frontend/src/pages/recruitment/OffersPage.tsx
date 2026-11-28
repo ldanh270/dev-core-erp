@@ -13,6 +13,7 @@ import { useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-que
 import { usePermission } from "@/hooks/use-permission"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { RecruitmentOffer } from "@/types/recruitment.types"
+import { formatCurrency as formatCurrencyUtil } from "@/utils/formatters"
 
 import { useMemo, useState } from "react"
 
@@ -50,7 +51,7 @@ const TAB_DEFINITIONS = [
 
 const formatCurrency = (amount: number, currency: string = CURRENCY.VND) => {
   if (currency === CURRENCY.VND) {
-    return `${amount.toLocaleString("vi-VN")} VNĐ`
+    return formatCurrencyUtil(amount)
   }
   return `${amount.toLocaleString()} ${currency}`
 }

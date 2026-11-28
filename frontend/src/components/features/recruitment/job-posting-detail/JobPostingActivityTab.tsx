@@ -1,6 +1,7 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import type { RecruitmentPostingActivity } from "@/types/recruitment.types"
+import { formatDateTime } from "@/utils/formatters"
 
 import { Archive } from "lucide-react"
 
@@ -73,7 +74,7 @@ export function JobPostingActivityTab({
               </p>
               {metaMsg && <p className="mt-1 text-xs text-muted-foreground">{metaMsg}</p>}
               <p className="mt-1 text-xs text-muted-foreground">
-                {new Date(activity.createdAt).toLocaleString("vi-VN")}
+                {formatDateTime(activity.createdAt)}
               </p>
             </div>
           )

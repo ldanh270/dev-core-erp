@@ -6,6 +6,17 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { toast } from "sonner"
 
+export const PERMISSION_MATRIX_FILTER = {
+  ALL_METHODS: "ALL",
+  SORT: {
+    DEFAULT: "DEFAULT",
+    PATH_ASC: "PATH_ASC",
+    PATH_DESC: "PATH_DESC",
+    SEC_ASC: "SEC_ASC",
+    SEC_DESC: "SEC_DESC",
+  },
+} as const
+
 /**
  * Custom hook managing route manifest retrieval, filtering by method/search, and pagination state.
  */
@@ -13,8 +24,8 @@ export function usePermissionMatrix() {
   const [manifest, setManifest] = useState<RouteManifestEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState("")
-  const [methodFilter, setMethodFilter] = useState("ALL")
-  const [sortBy, setSortBy] = useState("DEFAULT")
+  const [methodFilter, setMethodFilter] = useState<string>(PERMISSION_MATRIX_FILTER.ALL_METHODS)
+  const [sortBy, setSortBy] = useState<string>(PERMISSION_MATRIX_FILTER.SORT.DEFAULT)
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
 
@@ -54,14 +65,14 @@ export function usePermissionMatrix() {
         row.name.toLowerCase().includes(search.toLowerCase()) ||
         row.path.toLowerCase().includes(search.toLowerCase()) ||
         (row.description && row.description.toLowerCase().includes(search.toLowerCase()))
-      const matchMethod = methodFilter === "ALL" || row.method === methodFilter
+      const matchMethod = methodFilter === PERMISSION_MATRIX_FILTER.ALL_METHODS || row.method === methodFilter
 
       return matchSearch && matchMethod
     })
 
-    if (sortBy === "PATH_ASC") {
+    if (sortBy === PERMISSION_MATRIX_FILTER.SORT.PATH_ASC) {
       result = [...result].sort((a, b) => a.path.localeCompare(b.path))
-    } else if (sortBy === "PATH_DESC") {
+    } else if (sortBy === PERMISSION_MATRIX_FILTER.SORT.PATH_DESC) {
       result = [...result].sort((a, b) => b.path.localeCompare(a.path))
     } else if (sortBy.startsWith("SEC_")) {
       const getSecLevel = (row: RouteManifestEntry) => {
@@ -70,7 +81,7 @@ export function usePermissionMatrix() {
         return 1
       }
       result = [...result].sort((a, b) => {
-        if (sortBy === "SEC_ASC") return getSecLevel(a) - getSecLevel(b)
+        if (sortBy === PERMISSION_MATRIX_FILTER.SORT.SEC_ASC) return getSecLevel(a) - getSecLevel(b)
         return getSecLevel(b) - getSecLevel(a)
       })
     }

@@ -2,6 +2,7 @@ import { AppDrawer } from "@/components/common"
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { useActivityLog } from "@/hooks/security/queries/use-security-query"
 import { cn } from "@/lib/utils"
+import { formatDateTime } from "@/utils/formatters"
 
 import { FileText, Loader2 } from "lucide-react"
 
@@ -60,10 +61,7 @@ export function ActivityLogDetailDrawer({
               <DetailItem label="Địa chỉ IP" value={log.ipAddress || "Không rõ"} />
               <DetailItem
                 label="Thời gian"
-                value={new Date(log.createdAt).toLocaleString("vi-VN", {
-                  dateStyle: "full",
-                  timeStyle: "medium",
-                })}
+                value={formatDateTime(log.createdAt)}
               />
             </div>
 

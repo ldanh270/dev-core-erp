@@ -3,6 +3,7 @@ import { StatusPill } from "@/components/common/status-pill"
 import { CreateOfferDialog } from "@/components/features/recruitment/create-offer-dialog"
 import { Button } from "@/components/ui/button"
 import type { KanbanApplication } from "@/types/recruitment.types"
+import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -17,7 +18,7 @@ interface RequisitionOffersTabProps {
 }
 
 const formatMoney = (value: number | string, currency: string) =>
-  `${Number(value).toLocaleString("vi-VN")} ${currency}`
+  currency === "VND" ? formatCurrency(Number(value)) : `${Number(value).toLocaleString("vi-VN")} ${currency}`
 
 /**
  * Pure UI presentational tab presenting candidate offers, compensation details,

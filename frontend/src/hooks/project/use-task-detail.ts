@@ -1,4 +1,5 @@
 ﻿import { PROJECT_ROLE } from "@/config/entities/project.config"
+import { ROUTES } from "@/config/routes.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
@@ -39,7 +40,7 @@ export function useTaskDetail() {
         navigate(`/project/task/${activeTaskId}`, { replace: true })
       } else {
         toast.error("Vui lòng chọn một công việc để xem chi tiết")
-        navigate("/project/list", { replace: true })
+        navigate(ROUTES.PROJECT.LIST, { replace: true })
       }
     } else {
       sessionStorage.setItem("activeTaskId", taskId)

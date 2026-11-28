@@ -148,8 +148,8 @@ export function GanttTimelineGrid({
             if (isCompletedStatus) {
               if (isCompletedEarly) {
                 containerStyle = {
-                  backgroundColor: "rgba(100, 116, 139, 0.15)",
-                  borderColor: "rgba(100, 116, 139, 0.3)",
+                  backgroundColor: "hsl(var(--muted) / 0.5)",
+                  borderColor: "hsl(var(--border))",
                   color: "inherit",
                 }
                 progressStyle = {
@@ -225,7 +225,7 @@ export function GanttTimelineGrid({
                     >
                       <div className="absolute top-4 left-0 h-[calc(100%-16px)] w-[1.5px] bg-rose-500/60" />
                       <div className="absolute top-1.5 -left-1.5 size-3.5 rounded-full bg-rose-500/40 animate-ping" />
-                      <div className="absolute top-2 -left-1 size-2 rounded-full bg-rose-500 border border-white dark:border-background shadow-[0_0_6px_rgba(244,63,94,0.8)]" />
+                      <div className="absolute top-2 -left-1 size-2 rounded-full bg-rose-500 border border-white dark:border-background shadow-sm" />
                     </div>
                   )
                 })()}

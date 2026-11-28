@@ -1,3 +1,4 @@
+import { ROUTES } from "@/config/routes.config"
 import { useCreateEmployee } from "@/hooks/employees/queries/useEmployeeQuery"
 import {
   getBioFieldError,
@@ -199,7 +200,7 @@ export function useEmployeeCreateWizard() {
 
       toast.success("Tạo mới hồ sơ nhân sự thành công")
       setIsConfirmModalOpen(false)
-      routerNavigate("/hrm/employees")
+      routerNavigate(ROUTES.HRM.EMPLOYEES)
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } }
       toast.error(error.response?.data?.message || "Không thể tạo hồ sơ nhân sự")

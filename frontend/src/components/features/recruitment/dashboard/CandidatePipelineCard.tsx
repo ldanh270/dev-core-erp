@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ROUTES } from "@/config/routes.config"
@@ -119,10 +120,12 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Users className="h-8 w-8 text-muted-foreground mb-2 opacity-50" />
-            <p className="text-sm text-muted-foreground">Không có dữ liệu</p>
-          </div>
+          <EmptyState
+            icon={Users}
+            title="Không có dữ liệu"
+            description="Chưa có ứng viên nào trong pipeline tuyển dụng."
+            className="py-6 border-0 bg-transparent"
+          />
         )}
       </CardContent>
     </Card>

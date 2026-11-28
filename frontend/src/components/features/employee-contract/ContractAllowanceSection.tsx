@@ -37,6 +37,8 @@ const DEFAULT_ALLOWANCE_OPTIONS = [
   "Phụ cấp trang phục",
 ]
 
+const ADD_NEW_ALLOWANCE_SENTINEL = "__ADD_NEW__"
+
 export interface ContractAllowanceSectionProps {
   allowanceRows: IAllowanceRow[]
   onAddRow: () => void
@@ -157,7 +159,7 @@ function AllowanceTableRow({
         <Select
           value={row.type}
           onValueChange={(val) => {
-            if (val === "__ADD_NEW__") {
+            if (val === ADD_NEW_ALLOWANCE_SENTINEL) {
               onOpenCustomModal()
             } else {
               onUpdateRow(row.id, "type", val)

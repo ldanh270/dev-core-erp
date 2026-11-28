@@ -13,6 +13,8 @@ import {
 import { PAYROLL_STATUS, PAYROLL_STATUS_LABELS } from "@/config/entities/payroll.config"
 import { usePayrollDetails } from "@/hooks/payroll/use-payrolls"
 import type { IPayrollWithPayslips, IPayslipWithEmployee } from "@/types/payroll.types"
+import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
+import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -35,25 +37,17 @@ const getPayrollStatusVariant = (status: string): "info" | "success" | "danger" 
 function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
   if (!payroll || !payroll.payslips) return
 
-  const headers = ["Employee Name", "Email", "Total Additions", "Total Deductions", "Net Salary"]
-  const rows = payroll.payslips.map((ps) => [
-    `"${ps.employee?.fullName || ""}"`,
-    `"${ps.employee?.email || ""}"`,
-    ps.totalAdditions,
-    ps.totalDeductions,
-    ps.netSalary,
-  ])
+  const columns = [
+    { header: "Employee Name", accessor: (ps: IPayslipWithEmployee) => ps.employee?.fullName || "" },
+    { header: "Email", accessor: (ps: IPayslipWithEmployee) => ps.employee?.email || "" },
+    { header: "Total Additions", accessor: (ps: IPayslipWithEmployee) => ps.totalAdditions },
+    { header: "Total Deductions", accessor: (ps: IPayslipWithEmployee) => ps.totalDeductions },
+    { header: "Net Salary", accessor: (ps: IPayslipWithEmployee) => ps.netSalary },
+  ]
 
-  const csvContent = [headers.join(","), ...rows.map((row) => row.join(","))].join("\n")
-
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.setAttribute("href", url)
-  link.setAttribute("download", `payroll_${payroll.periodMonth}_${payroll.periodYear}_details.csv`)
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
+  const headers = buildCSVHeaders(columns)
+  const body = buildCSVChunk(payroll.payslips, columns)
+  downloadCSVFromChunks([headers, body], `payroll_${payroll.periodMonth}_${payroll.periodYear}_details.csv`)
 }
 
 interface PayrollDetailSheetProps {
@@ -102,11 +96,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: PayrollDetailSheetPro
                       variant={getPayrollStatusVariant(payroll.status)}
                     />
                     <span className="text-muted-foreground text-sm font-medium">
-                      Total:{" "}
-                      {new Intl.NumberFormat("vi-VN", {
-                        style: "currency",
-                        currency: "VND",
-                      }).format(payroll.totalAmount)}
+                      Total: {formatCurrency(payroll.totalAmount)}
                     </span>
                   </div>
                 </div>
@@ -205,24 +195,13 @@ function DetailPayslipsTable({
                 {ps.employee?.email}
               </TableCell>
               <TableCell className="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400 font-semibold">
-                +
-                {new Intl.NumberFormat("vi-VN", {
-                  style: "currency",
-                  currency: "VND",
-                }).format(ps.totalAdditions)}
+                +{formatCurrency(ps.totalAdditions)}
               </TableCell>
               <TableCell className="px-4 py-3 text-right text-destructive font-semibold">
-                -
-                {new Intl.NumberFormat("vi-VN", {
-                  style: "currency",
-                  currency: "VND",
-                }).format(ps.totalDeductions)}
+                -{formatCurrency(ps.totalDeductions)}
               </TableCell>
               <TableCell className="px-4 py-3 text-right font-bold text-primary">
-                {new Intl.NumberFormat("vi-VN", {
-                  style: "currency",
-                  currency: "VND",
-                }).format(ps.netSalary)}
+                {formatCurrency(ps.netSalary)}
               </TableCell>
               <TableCell className="px-4 py-3 text-right">
                 <Button

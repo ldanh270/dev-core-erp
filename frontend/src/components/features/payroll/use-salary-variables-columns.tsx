@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import type { VariableRow } from "@/hooks/payroll/use-salary-variables-management"
 import { cn } from "@/lib/utils"
+import { formatNumber } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -95,7 +96,7 @@ export function useSalaryVariablesColumns({
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (item) => (
           <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "tabular-nums")}>
-            {typeof item.value === "number" ? item.value.toLocaleString("vi-VN") : item.value}
+            {typeof item.value === "number" ? formatNumber(item.value) : item.value}
           </span>
         ),
       },

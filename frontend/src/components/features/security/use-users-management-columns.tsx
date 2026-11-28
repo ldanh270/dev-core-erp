@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { cn } from "@/lib/utils"
+import { formatDateTime } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -107,7 +108,7 @@ export function useUsersManagementColumns({
               </div>
               {user.lockedUntil && (
                 <span className="text-[10px] text-muted-foreground">
-                  Đến: {new Date(user.lockedUntil).toLocaleString("vi-VN")}
+                  Đến: {formatDateTime(user.lockedUntil)}
                 </span>
               )}
             </div>

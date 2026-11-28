@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import type { JobPosting, JobRequisition, RecruitmentFormField } from "@/types/recruitment.types"
+import { formatCurrency, formatDateTime } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -41,11 +42,6 @@ const DEFAULT_POSTING_FIELDS: RecruitmentFormField[] = [
 
 const channelLabel = (value: string) =>
   POSTING_CHANNELS.find((item) => item.value === value)?.label ?? value
-
-const formatCurrency = (amount: number | null | undefined) => {
-  if (amount == null) return null
-  return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(amount)
-}
 
 const formatEmploymentType = (type?: string) => {
   switch (type) {
@@ -379,8 +375,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: ViewJobPos
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-primary" />
                 <span>
-                  Đồng bộ gần nhất:{" "}
-                  <strong>{new Date(posting.lastSyncedAt).toLocaleString("vi-VN")}</strong>
+                  Đồng bộ gần nhất: <strong>{formatDateTime(posting.lastSyncedAt)}</strong>
                 </span>
               </div>
             )}

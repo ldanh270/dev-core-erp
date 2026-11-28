@@ -1,5 +1,6 @@
 import { PageCard } from "@/components/common"
 import { Skeleton } from "@/components/ui/skeleton"
+import { formatDateTime } from "@/utils/formatters"
 
 import { Activity } from "lucide-react"
 
@@ -60,7 +61,7 @@ export function ProjectActivityTab({ activitiesList, isLoading }: ProjectActivit
                   </div>
                 )}
                 <div className="text-[10px] text-muted-foreground">
-                  {act.date.toLocaleString("vi-VN")}
+                  {formatDateTime(act.date)}
                 </div>
               </div>
             </div>

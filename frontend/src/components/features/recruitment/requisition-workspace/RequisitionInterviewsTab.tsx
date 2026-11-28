@@ -2,6 +2,7 @@ import { PageCard } from "@/components/common"
 import { StatusPill } from "@/components/common/status-pill"
 import { Button } from "@/components/ui/button"
 import type { KanbanApplication } from "@/types/recruitment.types"
+import { formatDateTime } from "@/utils/formatters"
 
 import { useState } from "react"
 
@@ -15,12 +16,6 @@ interface RequisitionInterviewsTabProps {
   canSchedule: boolean
   onCreated: () => void
 }
-
-const formatDateTime = (value: string) =>
-  new Date(value).toLocaleString("vi-VN", {
-    dateStyle: "short",
-    timeStyle: "short",
-  })
 
 /**
  * Pure UI presentational tab presenting aggregated interview schedules
