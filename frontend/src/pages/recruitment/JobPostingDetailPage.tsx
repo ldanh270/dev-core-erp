@@ -12,13 +12,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ROUTES } from "@/config/routes.config"
 import {
   useArchiveJobPosting,
   useJobPosting,
   useSyncJobPosting,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { applicationApi, jobPostingApi } from "@/lib/api/recruitment.api"
-import { ROUTES } from "@/config/routes.config"
 import { extractErrorMessage } from "@/utils/error-helper"
 import { formatDateTime } from "@/utils/formatters"
 

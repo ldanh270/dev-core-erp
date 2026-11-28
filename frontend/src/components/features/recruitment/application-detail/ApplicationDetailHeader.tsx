@@ -35,7 +35,10 @@ export function ApplicationDetailHeader({
       <div>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <BackButton fallbackHref={`/recruitment/requisitions/${application.requisitionId}`} />
-          <Link to={ROUTES.RECRUITMENT.REQUISITIONS} className="transition-colors hover:text-primary">
+          <Link
+            to={ROUTES.RECRUITMENT.REQUISITIONS}
+            className="transition-colors hover:text-primary"
+          >
             Tuyển dụng
           </Link>
           <span>/</span>

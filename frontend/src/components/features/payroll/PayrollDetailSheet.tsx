@@ -38,7 +38,10 @@ function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
   if (!payroll || !payroll.payslips) return
 
   const columns = [
-    { header: "Employee Name", accessor: (ps: IPayslipWithEmployee) => ps.employee?.fullName || "" },
+    {
+      header: "Employee Name",
+      accessor: (ps: IPayslipWithEmployee) => ps.employee?.fullName || "",
+    },
     { header: "Email", accessor: (ps: IPayslipWithEmployee) => ps.employee?.email || "" },
     { header: "Total Additions", accessor: (ps: IPayslipWithEmployee) => ps.totalAdditions },
     { header: "Total Deductions", accessor: (ps: IPayslipWithEmployee) => ps.totalDeductions },
@@ -47,7 +50,10 @@ function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
 
   const headers = buildCSVHeaders(columns)
   const body = buildCSVChunk(payroll.payslips, columns)
-  downloadCSVFromChunks([headers, body], `payroll_${payroll.periodMonth}_${payroll.periodYear}_details.csv`)
+  downloadCSVFromChunks(
+    [headers, body],
+    `payroll_${payroll.periodMonth}_${payroll.periodYear}_details.csv`,
+  )
 }
 
 interface PayrollDetailSheetProps {

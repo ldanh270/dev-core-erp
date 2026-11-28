@@ -59,10 +59,7 @@ export function ActivityLogDetailDrawer({
               <DetailItem label="Danh mục" value={log.category} />
               <DetailItem label="Nhân viên" value={log.employeeName || "Hệ thống"} />
               <DetailItem label="Địa chỉ IP" value={log.ipAddress || "Không rõ"} />
-              <DetailItem
-                label="Thời gian"
-                value={formatDateTime(log.createdAt)}
-              />
+              <DetailItem label="Thời gian" value={formatDateTime(log.createdAt)} />
             </div>
 
             {/* Structured Details */}

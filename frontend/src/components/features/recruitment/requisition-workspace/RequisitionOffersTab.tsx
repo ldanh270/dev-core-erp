@@ -18,7 +18,9 @@ interface RequisitionOffersTabProps {
 }
 
 const formatMoney = (value: number | string, currency: string) =>
-  currency === "VND" ? formatCurrency(Number(value)) : `${Number(value).toLocaleString("vi-VN")} ${currency}`
+  currency === "VND"
+    ? formatCurrency(Number(value))
+    : `${Number(value).toLocaleString("vi-VN")} ${currency}`
 
 /**
  * Pure UI presentational tab presenting candidate offers, compensation details,

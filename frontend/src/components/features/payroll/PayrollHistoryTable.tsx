@@ -258,9 +258,7 @@ function HistoryTableRow({
       <TableCell className="h-[60px] px-4 py-3 font-medium">
         {payroll.periodMonth} / {payroll.periodYear}
       </TableCell>
-      <TableCell className="h-[60px] px-4 py-3">
-        {formatCurrency(payroll.totalAmount)}
-      </TableCell>
+      <TableCell className="h-[60px] px-4 py-3">{formatCurrency(payroll.totalAmount)}</TableCell>
       <TableCell className="h-[60px] px-4 py-3">
         <StatusPill
           label={PAYROLL_STATUS_LABELS[payroll.status]}

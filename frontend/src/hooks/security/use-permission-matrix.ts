@@ -65,7 +65,8 @@ export function usePermissionMatrix() {
         row.name.toLowerCase().includes(search.toLowerCase()) ||
         row.path.toLowerCase().includes(search.toLowerCase()) ||
         (row.description && row.description.toLowerCase().includes(search.toLowerCase()))
-      const matchMethod = methodFilter === PERMISSION_MATRIX_FILTER.ALL_METHODS || row.method === methodFilter
+      const matchMethod =
+        methodFilter === PERMISSION_MATRIX_FILTER.ALL_METHODS || row.method === methodFilter
 
       return matchSearch && matchMethod
     })

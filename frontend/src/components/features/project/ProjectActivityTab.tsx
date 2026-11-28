@@ -60,9 +60,7 @@ export function ProjectActivityTab({ activitiesList, isLoading }: ProjectActivit
                     &quot;{act.comment}&quot;
                   </div>
                 )}
-                <div className="text-[10px] text-muted-foreground">
-                  {formatDateTime(act.date)}
-                </div>
+                <div className="text-[10px] text-muted-foreground">{formatDateTime(act.date)}</div>
               </div>
             </div>
           ))}
