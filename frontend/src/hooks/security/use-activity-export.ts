@@ -3,6 +3,7 @@ import { COMMON_TEXTS } from "@/config/system.config"
 import { securityApi } from "@/lib/api/security.api"
 import type { ActivityLogItem, ActivityLogQuery } from "@/types/security.types"
 import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
+import { formatDateTime } from "@/utils/formatters"
 
 import { useRef, useState } from "react"
 
@@ -40,7 +41,7 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
   const columns = [
     {
       header: "Thời gian",
-      accessor: (log: ActivityLogItem) => new Date(log.createdAt).toLocaleString("vi-VN"),
+      accessor: (log: ActivityLogItem) => formatDateTime(log.createdAt),
     },
     {
       header: "Mã Nhân Viên",

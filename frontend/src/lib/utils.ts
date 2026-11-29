@@ -11,17 +11,7 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-/**
- * formatCurrency — Formats a numeric value into Vietnamese Dong (VND) currency string.
- * @param {number} amount — Numeric value to format.
- * @returns {string} Formatted string (e.g., "1.000.000 ₫").
- */
-export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-  }).format(amount)
-}
+export { formatCurrency } from "@/utils/formatters"
 
 /**
  * minutesToTime — Converts a numeric "minutes since midnight" value into an HH:MM string.

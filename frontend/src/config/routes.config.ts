@@ -63,6 +63,9 @@ export const ROUTES = {
     APPLICATION_DETAIL: "/recruitment/applications/:id",
     CANDIDATES: "/recruitment/candidates",
     MY_INTERVIEWS: "/recruitment/my-interviews",
+    JOB_POSTINGS: "/recruitment/job-postings",
+    JOB_POSTING_DETAIL: "/recruitment/job-postings/:id",
+    JOB_POSTING_WORKSPACE: "/recruitment/job-postings/:id/:tab",
   },
   SETTINGS: {
     BASE: "/settings",

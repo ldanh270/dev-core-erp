@@ -132,7 +132,7 @@ export function getStickyCellProps<T>(
     : "sticky z-10 bg-card group-hover:bg-muted [will-change:transform]"
 
   const shadowClass = isLast
-    ? "border-r border-border shadow-[4px_0_6px_-4px_rgba(0,0,0,0.12)] dark:shadow-[4px_0_6px_-4px_rgba(0,0,0,0.5)]"
+    ? "border-r border-border shadow-[4px_0_6px_-4px_hsl(var(--foreground)/0.12)]"
     : ""
 
   return {

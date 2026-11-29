@@ -2,15 +2,22 @@ import { AppDrawer } from "@/components/common"
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { useActivityLog } from "@/hooks/security/queries/use-security-query"
 import { cn } from "@/lib/utils"
+import { formatDateTime } from "@/utils/formatters"
 
 import { FileText, Loader2 } from "lucide-react"
 
+/**
+ * Props for ActivityLogDetailDrawer component.
+ */
 interface ActivityLogDetailDrawerProps {
   logId: string | null
   onClose: () => void
   scope?: "all" | "me"
 }
 
+/**
+ * Drawer component presenting full JSON changes and metadata for a specific activity log.
+ */
 export function ActivityLogDetailDrawer({
   logId,
   onClose,
@@ -52,13 +59,7 @@ export function ActivityLogDetailDrawer({
               <DetailItem label="Danh mục" value={log.category} />
               <DetailItem label="Nhân viên" value={log.employeeName || "Hệ thống"} />
               <DetailItem label="Địa chỉ IP" value={log.ipAddress || "Không rõ"} />
-              <DetailItem
-                label="Thời gian"
-                value={new Date(log.createdAt).toLocaleString("vi-VN", {
-                  dateStyle: "full",
-                  timeStyle: "medium",
-                })}
-              />
+              <DetailItem label="Thời gian" value={formatDateTime(log.createdAt)} />
             </div>
 
             {/* Structured Details */}
