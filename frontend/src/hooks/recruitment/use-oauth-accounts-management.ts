@@ -122,17 +122,18 @@ export function useOAuthAccountsManagement() {
       setIsConnecting(true)
       try {
         const queryParams = new URLSearchParams({
+          channel: selectedChannel,
           name: accountName.trim(),
           ...(targetAccountId ? { accountId: targetAccountId } : {}),
         })
-        const res = await apiClient.get<{ url: string }>(
-          `/recruitment/oauth/google/auth-url?${queryParams.toString()}`,
+        const res = await apiClient.get<{ data: { authUrl: string } }>(
+          `/recruitment/oauth/google/connect?${queryParams.toString()}`,
         )
-        if (res.data?.url) {
-          const authUrl = encodeURI(res.data.url)
-          const parsed = new URL(authUrl)
+        const rawAuthUrl = res.data?.data?.authUrl
+        if (rawAuthUrl) {
+          const parsed = new URL(rawAuthUrl)
           if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-            window.location.assign(authUrl)
+            window.location.assign(parsed.toString())
           } else {
             toast.error("Đường dẫn đăng nhập Google không hợp lệ")
             setIsConnecting(false)
