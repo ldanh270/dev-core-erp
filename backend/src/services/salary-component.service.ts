@@ -91,13 +91,11 @@ export class SalaryComponentService implements ISalaryComponentService {
       )
     }
 
-    const activeTemplateUsages = await prisma.payslipTemplateComponent.count({
-      where: {
-        componentId: id,
-        template: { isActive: true },
-      },
-    })
-    if (activeTemplateUsages > 0) {
+    const [templateUsages, payslipUsages] = await Promise.all([
+      prisma.payslipTemplateComponent.count({ where: { componentId: id } }),
+      prisma.payslipDetail.count({ where: { componentId: id } }),
+    ])
+    if (templateUsages > 0 || payslipUsages > 0) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
         HttpStatusCode.CONFLICT,

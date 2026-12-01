@@ -15,6 +15,9 @@ jest.mock("@/libs/database.ts", () => ({
     payslipTemplateComponent: {
       count: jest.fn(),
     },
+    payslipDetail: {
+      count: jest.fn(),
+    },
   },
 }))
 
@@ -69,6 +72,7 @@ describe("SalaryComponentService", () => {
       softDelete: jest.fn(),
     }
     ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
+    ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
     service = new SalaryComponentService(mockRepo)
   })
 
@@ -217,6 +221,7 @@ describe("SalaryComponentService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "1" })
       ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
+    ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
       mockRepo.softDelete.mockResolvedValue(undefined)
 
       // Act
@@ -230,6 +235,7 @@ describe("SalaryComponentService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "1" })
       ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
+    ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
       mockRepo.softDelete.mockRejectedValue(new Error("Delete prohibited"))
 
       // Act & Assert

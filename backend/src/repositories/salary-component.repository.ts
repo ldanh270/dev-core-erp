@@ -60,9 +60,8 @@ export class PrismaSalaryComponentRepository
   }
 
   async softDelete(id: string): Promise<void> {
-    await this.prisma.salaryComponent.update({
+    await this.prisma.salaryComponent.delete({
       where: { id },
-      data: { isActive: false },
     })
   }
 }
