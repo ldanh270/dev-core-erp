@@ -7,7 +7,7 @@ import { TYPOGRAPHY } from "@/config/typography.config"
 import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
 import { holidaysApi, schedulesApi } from "@/lib/api/attendance.api"
 import { minutesToTime } from "@/lib/utils"
-import type { IHoliday } from "@/types/attendance.types"
+import type { IHoliday, IPlannedWeekDay } from "@/types/attendance.types"
 import type { Employee } from "@/types/employee.types"
 import { addDays } from "@/utils/attendance/add-days"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
@@ -120,11 +120,11 @@ function useCompanyWorkSchedules() {
   const holidaysByDate = useMemo(() => groupHolidaysByDate(holidays ?? []), [holidays])
 
   const schedulesMap = useMemo(() => {
-    const map = new Map<string, unknown[]>()
+    const map = new Map<string, IPlannedWeekDay[]>()
     employees.forEach((employee, index) => {
       const scheduleData = scheduleQueries.at(index)?.data
-      if (scheduleData && Array.isArray(scheduleData)) {
-        map.set(employee.id, scheduleData)
+      if (scheduleData && Array.isArray(scheduleData.days)) {
+        map.set(employee.id, scheduleData.days)
       }
     })
     return map
@@ -155,7 +155,7 @@ function useCompanyWorkSchedulesColumns({
   holidaysByDate,
 }: {
   weekDates: WeekDay[]
-  schedulesMap: Map<string, unknown[]>
+  schedulesMap: Map<string, IPlannedWeekDay[]>
   holidaysByDate: Map<string, IHoliday[]>
 }): DataTableColumn<Employee>[] {
   return useMemo(() => {
@@ -189,11 +189,9 @@ function useCompanyWorkSchedulesColumns({
       minWidth: "140px",
       align: "center",
       cell: (employee) => {
-        const employeeScheduleList = (schedulesMap.get(employee.id) ?? []) as Array<{
-          date: string
-          shift?: { name: string; startTime: number; endTime: number } | null
-        }>
+        const employeeScheduleList = schedulesMap.get(employee.id) ?? []
         const daySchedule = employeeScheduleList.find((s) => s.date === weekDay.dateKey)
+        const shifts = daySchedule?.shifts ?? []
         const dateHolidays = holidaysByDate.get(weekDay.dateKey)
         const employeeHoliday = pickHolidayForEmployee(dateHolidays, employee)
 
@@ -208,17 +206,25 @@ function useCompanyWorkSchedulesColumns({
           )
         }
 
-        if (daySchedule?.shift) {
+        if (shifts.length > 0) {
           return (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1.5 text-center">
-              <span className="text-xs font-semibold text-primary truncate max-w-full">
-                {daySchedule.shift.name} ({minutesToTime(daySchedule.shift.startTime)} -{" "}
-                {minutesToTime(daySchedule.shift.endTime)})
-              </span>
-              <span className="text-[10px] text-muted-foreground mt-0.5">
-                {minutesToTime(daySchedule.shift.startTime)} -{" "}
-                {minutesToTime(daySchedule.shift.endTime)}
-              </span>
+            <div className="flex flex-col gap-1">
+              {shifts.map((entry) => (
+                <div
+                  key={entry.shiftId}
+                  className="flex flex-col items-center justify-center rounded-lg border border-primary/20 bg-primary/5 px-2 py-1.5 text-center"
+                >
+                  <span
+                    className="text-xs font-semibold text-primary truncate max-w-full"
+                    title={entry.shift.name}
+                  >
+                    {entry.shift.name}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground mt-0.5">
+                    {minutesToTime(entry.shift.startTime)} - {minutesToTime(entry.shift.endTime)}
+                  </span>
+                </div>
+              ))}
             </div>
           )
         }
