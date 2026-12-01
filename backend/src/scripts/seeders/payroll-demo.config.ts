@@ -1,14 +1,13 @@
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
-/** The two most recently completed payroll months in the attendance timezone. */
+/** Seeds payroll only for month - 2 while keeping attendance through month - 1 for demoing generation. */
 export function getPayrollDemoConfig(now: Date = new Date()) {
   const today = getAttendanceDateOnly(now)
   const year = today.getUTCFullYear()
   const month = today.getUTCMonth()
   const firstMonth = new Date(Date.UTC(year, month - 2, 1))
-  const lastMonth = new Date(Date.UTC(year, month - 1, 1))
   const attendanceEnd = new Date(Date.UTC(year, month, 0))
-  const periods = [firstMonth, lastMonth].map((date) => ({
+  const periods = [firstMonth].map((date) => ({
     month: date.getUTCMonth() + 1,
     year: date.getUTCFullYear(),
   }))
