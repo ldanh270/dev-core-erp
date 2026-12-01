@@ -9,7 +9,7 @@ import { useEffect, useMemo } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -83,9 +83,12 @@ export function useEmployeeWeeklyScheduleSection(employeeId: string | undefined,
     return true
   }
 
-  const selectedTemplate = activeTemplates.find(
-    (template) => template.id === form.watch("templateId"),
-  )
+  const watchedTemplateId = useWatch({
+    control: form.control,
+    name: "templateId",
+  })
+
+  const selectedTemplate = activeTemplates.find((template) => template.id === watchedTemplateId)
 
   return {
     form,

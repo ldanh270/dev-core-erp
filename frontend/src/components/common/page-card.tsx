@@ -4,7 +4,7 @@ import type { HTMLAttributes, ReactNode } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-export const pageCardVariants = cva("rounded-xl bg-card", {
+const pageCardVariants = cva("rounded-xl bg-card", {
   variants: {
     padding: {
       none: "p-0",

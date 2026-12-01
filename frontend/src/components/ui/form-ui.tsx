@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components */
 import { Label } from "@/components/ui/label"
 import { cn } from "@/lib/utils"
 
@@ -148,13 +147,4 @@ const FormMessage = React.forwardRef<
 })
 FormMessage.displayName = "FormMessage"
 
-export {
-  useFormField,
-  Form,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormDescription,
-  FormMessage,
-  FormField,
-}
+export { Form, FormItem, FormLabel, FormControl, FormDescription, FormMessage, FormField }

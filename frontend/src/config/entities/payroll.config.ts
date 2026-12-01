@@ -7,6 +7,12 @@ export const PAYROLL_STATUS = {
 } as const
 export type PayrollStatus = (typeof PAYROLL_STATUS)[keyof typeof PAYROLL_STATUS]
 
+/**
+ * Names the query parameter that opens a payroll or payslip detail from an alert.
+ * @type {"payrollId"}
+ */
+export const PAYROLL_DETAIL_SEARCH_PARAM = "payrollId"
+
 export const PAYROLL_STATUS_LABELS: Record<PayrollStatus, string> = {
   draft: "Bản nháp",
   pending_approval: "Chờ duyệt",
@@ -72,6 +78,14 @@ export const FORMULA_VALIDATION_STATUS = {
 } as const
 export type FormulaValidationStatus =
   (typeof FORMULA_VALIDATION_STATUS)[keyof typeof FORMULA_VALIDATION_STATUS]
+
+export const FORM_VIEW_MODE = {
+  LIST: "list",
+  CREATE: "create",
+  EDIT: "edit",
+  VIEW: "view",
+} as const
+export type FormViewMode = (typeof FORM_VIEW_MODE)[keyof typeof FORM_VIEW_MODE]
 
 export const PAYROLL_SETTINGS_FIELDS = [
   "triggerDay",
