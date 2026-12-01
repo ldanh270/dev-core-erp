@@ -542,10 +542,31 @@ export class PayrollService implements IPayrollService {
       )
 
     const payslips = await this.payslipRepo.findByPayroll(id)
+    const employeeIds = Array.from(new Set(payslips.map((payslip) => payslip.employeeId)))
+    const { startDate, endDate } = this.getPayrollPeriodDateRange(
+      payroll.periodMonth,
+      payroll.periodYear,
+    )
+    const records = employeeIds.length
+      ? await this.attendanceRepo.queryRecords({ employeeIds, startDate, endDate })
+      : []
+    const recordsByEmployee = new Map<string, IAttendanceRecordDTO[]>()
+    for (const record of records ?? []) {
+      const employeeRecords = recordsByEmployee.get(record.employeeId) ?? []
+      employeeRecords.push(record)
+      recordsByEmployee.set(record.employeeId, employeeRecords)
+    }
 
     return {
       ...payroll,
-      payslips,
+      payslips: payslips.map((payslip) => ({
+        ...payslip,
+        dailyWorkLogs: this.mapDailyWorkLogs(
+          payroll.periodMonth,
+          payroll.periodYear,
+          recordsByEmployee.get(payslip.employeeId) ?? [],
+        ),
+      })),
     }
   }
 
@@ -1064,15 +1085,21 @@ export class PayrollService implements IPayrollService {
     month: number,
     year: number,
   ): Promise<IPayslipDailyWorkLog[]> {
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const { startDate, endDate } = this.getPayrollPeriodDateRange(month, year)
     const records =
       (await this.attendanceRepo.queryRecords({
         employeeId,
-        startDate: periodStart.toISOString(),
-        endDate: periodEnd.toISOString(),
+        startDate,
+        endDate,
       })) ?? []
     return this.mapDailyWorkLogs(month, year, records)
+  }
+
+  private getPayrollPeriodDateRange(month: number, year: number) {
+    return {
+      startDate: new Date(Date.UTC(year, month - 1, 1)).toISOString(),
+      endDate: new Date(Date.UTC(year, month, 0)).toISOString(),
+    }
   }
 
   private mapDailyWorkLogs(
@@ -1089,10 +1116,10 @@ export class PayrollService implements IPayrollService {
       byDate.set(key, bucket)
     })
 
-    const daysInMonth = new Date(year, month, 0).getDate()
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
     return Array.from({ length: daysInMonth }, (_, index) => {
       const dayOfMonth = index + 1
-      const date = new Date(year, month - 1, dayOfMonth)
+      const date = new Date(Date.UTC(year, month - 1, dayOfMonth))
       const key = this.formatDateKey(date)
       const dayRecords = byDate.get(key) ?? []
       const firstRecord = dayRecords[0]
@@ -1125,9 +1152,9 @@ export class PayrollService implements IPayrollService {
   }
 
   private formatDateKey(date: Date): string {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const day = String(date.getDate()).padStart(2, "0")
+    const year = date.getUTCFullYear()
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+    const day = String(date.getUTCDate()).padStart(2, "0")
     return `${year}-${month}-${day}`
   }
 

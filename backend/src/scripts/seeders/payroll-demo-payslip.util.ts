@@ -37,10 +37,15 @@ export interface IPayrollDemoPayslipValues extends IPayrollDemoAttendanceSummary
 
 export function summarizePayrollDemoAttendance(
   records: PayrollDemoAttendanceRecord[],
-): IPayrollDemoAttendanceSummary {
+): IPayrollDemoAttendanceSummary | null {
+  if (records.length === 0) return null
   return records.reduce<IPayrollDemoAttendanceSummary>(
     (summary, record) => {
-      if (record.status === ATTENDANCE_STATUS.ON_TIME || record.status === ATTENDANCE_STATUS.LATE)
+      if (
+        record.status === ATTENDANCE_STATUS.ON_TIME ||
+        record.status === ATTENDANCE_STATUS.LATE ||
+        record.status === ATTENDANCE_STATUS.EARLY_LEAVE
+      )
         summary.workingDays += 1
       if (record.status === ATTENDANCE_STATUS.ABSENT) {
         if (record.realShift?.isPaidLeave) summary.workingDays += 1

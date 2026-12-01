@@ -12,7 +12,6 @@ export const PAYROLL_DEMO = {
   ],
   DETAILED_EMPLOYEE_USERNAMES: ["hr_manager", "general_manager", "team_leader", "employee"],
   STANDARD_WORKING_DAYS: 22,
-  SYMBOLIC_WORKING_DAYS: 22,
 } as const
 
 export function isPayrollDemoAttendanceDate(date: Date): boolean {
