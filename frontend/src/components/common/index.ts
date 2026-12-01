@@ -22,7 +22,8 @@ export {
 export { DataTableToolbar } from "./data-table-toolbar"
 export { AppDrawer } from "./app-drawer"
 export { AppModal } from "./app-modal"
-export { ConfirmProvider, useConfirm } from "./confirm-provider"
+export { ConfirmProvider } from "./confirm-provider"
+export { useConfirm } from "./confirm-context"
 export { EntityFormPage } from "./entity-form-page"
 export {
   DetailPageLayout,
@@ -55,6 +56,9 @@ export {
   type BoardAddColumnCardProps,
   type BoardViewProps,
 } from "./board"
+export { EntityCard, type EntityCardProps, type EntityCardBadge } from "./entity-card"
+export { CardsGrid, type CardsGridProps } from "./cards-grid"
+export { SplitLayout, type SplitLayoutProps } from "./split-layout"
 export {
   TABLE_COL_WIDTH,
   getTableColWidthPx,

@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import { type DataTableColumn, SplitLayout } from "@/components/common"
 import type { Task } from "@/types/task.types"
 
 import React from "react"
@@ -28,7 +28,7 @@ export interface DashboardTaskTablesLayoutProps {
 }
 
 /**
- * Presenter component that layouts the assigned and reported task tables in a responsive two-column grid.
+ * Presenter component that layouts the assigned and reported task tables in a standardized SplitLayout.
  */
 export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps> = ({
   taskColumns,
@@ -52,8 +52,8 @@ export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps>
   activeContextMenuTaskId,
 }) => {
   return (
-    <div className="grid grid-cols-12 gap-6 flex-1 min-h-0">
-      <div className="col-span-12 xl:col-span-6 flex flex-col min-w-0 h-full">
+    <SplitLayout
+      left={
         <DashboardTaskTable
           title={`Công việc được giao cho tôi (${assignedTotal})`}
           description="Các nhiệm vụ bạn cần thực hiện"
@@ -71,9 +71,8 @@ export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps>
           emptyTitle="Không có công việc nào"
           emptyDescription="Không có công việc nào được giao cho bạn."
         />
-      </div>
-
-      <div className="col-span-12 xl:col-span-6 flex flex-col min-w-0 h-full">
+      }
+      right={
         <DashboardTaskTable
           title={`Công việc tôi đã tạo / báo cáo (${reportedTotal})`}
           description="Các nhiệm vụ do bạn báo cáo hoặc tạo ra"
@@ -90,9 +89,9 @@ export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps>
           onRowContextMenu={onRowContextMenu}
           activeContextMenuTaskId={activeContextMenuTaskId}
           emptyTitle="Không có công việc nào"
-          emptyDescription="Bạn chưa tạo hoặc báo cáo công việc nào."
+          emptyDescription="Chưa có công việc nào do bạn tạo hoặc báo cáo."
         />
-      </div>
-    </div>
+      }
+    />
   )
 }

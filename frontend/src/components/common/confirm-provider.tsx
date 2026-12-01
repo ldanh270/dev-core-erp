@@ -11,22 +11,11 @@ import {
 } from "@/components/ui/alert-dialog"
 
 import type { ReactNode } from "react"
-import { createContext, useContext, useState } from "react"
+import { useState } from "react"
 
 import { AlertTriangle, HelpCircle } from "lucide-react"
 
-interface ConfirmOptions {
-  title?: string
-  description?: string
-  confirmText?: string
-  cancelText?: string
-  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link"
-  icon?: ReactNode
-}
-
-type ConfirmContextType = (options: ConfirmOptions) => Promise<boolean>
-
-const ConfirmContext = createContext<ConfirmContextType | undefined>(undefined)
+import { ConfirmContext, type ConfirmOptions } from "./confirm-context"
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -112,12 +101,4 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
       </AlertDialog>
     </ConfirmContext.Provider>
   )
-}
-
-export function useConfirm() {
-  const context = useContext(ConfirmContext)
-  if (!context) {
-    throw new Error("useConfirm must be used within a ConfirmProvider")
-  }
-  return context
 }
