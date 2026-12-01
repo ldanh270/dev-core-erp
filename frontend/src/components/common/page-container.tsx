@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-export const pageContainerVariants = cva("w-full flex flex-col min-w-0", {
+const pageContainerVariants = cva("w-full flex flex-col min-w-0", {
   variants: {
     variant: {
       // Standard layout for general dashboard and analytics pages

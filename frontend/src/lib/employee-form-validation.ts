@@ -26,20 +26,24 @@ export function getBioFieldError(
   return undefined
 }
 
+const JOB_FIELD_LABELS = new Map<
+  "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
+  string
+>([
+  ["employeeCode", "mã nhân sự"],
+  ["workLocation", "nơi làm việc"],
+  ["department", "bộ phận"],
+  ["positionId", "vị trí"],
+  ["startDate", "ngày vào làm"],
+])
+
 export function getJobFieldError(
   field: "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
   value: string,
 ): string | undefined {
-  const labels = {
-    employeeCode: "mã nhân sự",
-    workLocation: "nơi làm việc",
-    department: "bộ phận",
-    positionId: "vị trí",
-    startDate: "ngày vào làm",
-  }
-
   const action = field === "employeeCode" || field === "positionId" ? "nhập" : "chọn"
-  return value.trim() ? undefined : `Vui lòng ${action} ${labels[field]}`
+  const label = JOB_FIELD_LABELS.get(field) ?? ""
+  return value.trim() ? undefined : `Vui lòng ${action} ${label}`
 }
 
 export function hasRequiredEmployeeFields(data: IEmployeeWizardFormData): boolean {

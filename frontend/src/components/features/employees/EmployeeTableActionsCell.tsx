@@ -1,0 +1,106 @@
+import { Button } from "@/components/ui/button"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
+import type { Employee } from "@/types/employee.types"
+
+import { Edit, MoreHorizontal, RotateCcw, Trash2, Unlock } from "lucide-react"
+
+export interface EmployeeTableActionsCellProps {
+  employee: Employee
+  isAdminOrManager: boolean
+  onDelete: (id: string) => void
+  onReinstate: (id: string) => void
+  onUnlock: (id: string) => void
+  onEdit: (employee: Employee) => void
+}
+
+export function EmployeeTableActionsCell({
+  employee,
+  isAdminOrManager,
+  onDelete,
+  onReinstate,
+  onUnlock,
+  onEdit,
+}: EmployeeTableActionsCellProps) {
+  const isLocked = employee.lockedUntil && new Date(employee.lockedUntil) > new Date()
+
+  return (
+    <div className="flex justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="rounded-full text-muted-foreground hover:text-foreground"
+            aria-label="Mở menu thao tác"
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44 rounded-xl">
+          {isAdminOrManager && (
+            <>
+              {isLocked && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      onUnlock(employee.id)
+                    }}
+                    className="cursor-pointer gap-2 text-amber-600 focus:text-amber-700 focus:bg-amber-50 dark:text-amber-400 dark:focus:text-amber-300 dark:focus:bg-amber-950/30"
+                  >
+                    <Unlock className="size-3.5" />
+                    Mở khóa tài khoản
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                </>
+              )}
+
+              {employee.status !== EMPLOYEE_STATUS.TERMINATED && (
+                <>
+                  <DropdownMenuItem
+                    onClick={() => {
+                      onEdit(employee)
+                    }}
+                    className="cursor-pointer gap-2"
+                  >
+                    <Edit className="size-3.5 text-blue-500" />
+                    Sửa thông tin
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={() => {
+                      onDelete(employee.id)
+                    }}
+                    className="cursor-pointer gap-2"
+                  >
+                    <Trash2 className="size-3.5" />
+                    Cho nghỉ việc
+                  </DropdownMenuItem>
+                </>
+              )}
+
+              {employee.status === EMPLOYEE_STATUS.TERMINATED && (
+                <DropdownMenuItem
+                  onClick={() => {
+                    onReinstate(employee.id)
+                  }}
+                  className="cursor-pointer gap-2 text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50 dark:text-emerald-400 dark:focus:text-emerald-300 dark:focus:bg-emerald-950/30"
+                >
+                  <RotateCcw className="size-3.5" />
+                  Đi làm lại
+                </DropdownMenuItem>
+              )}
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  )
+}

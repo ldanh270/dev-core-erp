@@ -19,7 +19,7 @@ const sizeMap = {
  * Enforces consistent icon container sizing across the app.
  */
 export function IconBox({ icon: Icon, colorClass, size = "sm", className }: IconBoxProps) {
-  const { box, icon } = sizeMap[size]
+  const { box, icon } = size === "md" ? sizeMap.md : sizeMap.sm
   return (
     <div
       className={cn(

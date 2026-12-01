@@ -46,29 +46,26 @@ export default function CreateApplicationPage() {
       onSubmit={() => void handleSubmit()}
       submitLabel={isSubmitting ? "Đang gửi..." : `Gửi ${forms.length} đơn`}
       isPending={isSubmitting}
-      className="min-h-[calc(100vh-4rem)] bg-background"
     >
-      <div className="space-y-6">
-        <CreateApplicationInfoSection
-          type={type}
-          form={forms[0]}
-          set={(k, v) => updateForm(0, k, v)}
-          assignedToId={assignedToId}
-          setAssignedToId={setAssignedToId}
-          user={user}
-          approvers={approvers}
-        />
+      <CreateApplicationInfoSection
+        type={type}
+        form={forms[0]}
+        set={(k, v) => updateForm(0, k, v)}
+        assignedToId={assignedToId}
+        setAssignedToId={setAssignedToId}
+        user={user}
+        approvers={approvers}
+      />
 
-        <CreateApplicationFormsList
-          type={type}
-          typeLabel={typeLabel}
-          forms={forms}
-          employees={employees}
-          onAddForm={addForm}
-          onRemoveForm={removeForm}
-          onUpdateForm={updateForm}
-        />
-      </div>
+      <CreateApplicationFormsList
+        type={type}
+        typeLabel={typeLabel}
+        forms={forms}
+        employees={employees}
+        onAddForm={addForm}
+        onRemoveForm={removeForm}
+        onUpdateForm={updateForm}
+      />
     </EntityFormPage>
   )
 }

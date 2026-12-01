@@ -1,15 +1,11 @@
-import { PageCard } from "@/components/common"
+import { CardsGrid, EntityCard } from "@/components/common"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
-import { TYPOGRAPHY } from "@/config/typography.config"
-import { cn } from "@/lib/utils"
 import type { Role } from "@/types/security.types"
 
-import { AlertTriangle, ArrowRight, Inbox, RefreshCw, Shield, ShieldCheck } from "lucide-react"
+import { AlertTriangle, RefreshCw, Shield, ShieldCheck } from "lucide-react"
 
-/**
- * Props for RolePermissionsGrid component.
- */
 export interface RolePermissionsGridProps {
   roles?: Role[]
   isLoading: boolean
@@ -19,7 +15,7 @@ export interface RolePermissionsGridProps {
 }
 
 /**
- * Presenter component displaying roles in grid format with permission configuration triggers.
+ * Presenter component displaying role permissions via standardized CardsGrid and EntityCard primitives.
  */
 export function RolePermissionsGrid({
   roles = [],
@@ -30,97 +26,71 @@ export function RolePermissionsGrid({
 }: RolePermissionsGridProps) {
   if (isLoading) {
     return (
-      <div className="py-24 flex flex-col items-center justify-center">
-        <RefreshCw className="h-9 w-9 animate-spin text-primary" />
-        <p className="text-xs text-muted-foreground mt-4 font-medium">
-          Đang tải danh sách vai trò...
-        </p>
+      <div className="py-20 flex flex-col items-center justify-center">
+        <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
+        <p className="text-sm text-muted-foreground mt-4">Đang tải danh sách vai trò...</p>
       </div>
     )
   }
 
   if (isError) {
     return (
-      <div className="py-12 max-w-md mx-auto text-center border border-destructive/20 bg-destructive/10 rounded-xl p-6">
-        <AlertTriangle className="h-10 w-10 text-destructive mx-auto mb-3" />
-        <h3 className="text-base font-bold text-destructive">Không thể lấy dữ liệu</h3>
-        <p className="text-xs text-muted-foreground mt-1.5 leading-normal">
-          Hệ thống gặp sự cố khi tải thông tin vai trò. Vui lòng kiểm tra lại kết nối.
+      <div className="bg-destructive/10 border border-destructive/20 rounded-xl p-6 text-center">
+        <AlertTriangle className="h-10 w-10 text-destructive mx-auto mb-4" />
+        <h2 className="text-lg font-bold text-destructive">Lỗi tải dữ liệu</h2>
+        <p className="text-sm text-muted-foreground mt-2">
+          Không thể tải thông tin vai trò. Vui lòng thử lại sau.
         </p>
-        <Button
-          variant="outline"
-          size="sm"
-          className="mt-4 h-8 rounded-full text-xs font-semibold"
-          onClick={onRetry}
-        >
-          Tải lại trang
+        <Button variant="outline" className="mt-4" onClick={onRetry}>
+          Thử lại
         </Button>
       </div>
     )
   }
 
-  if (roles.length === 0) {
-    return (
-      <div className="py-24 text-center border border-dashed border-border rounded-xl p-8 max-w-lg mx-auto flex flex-col items-center justify-center">
-        <div className="rounded-full bg-secondary p-3 mb-4 text-muted-foreground">
-          <Inbox className="size-6" />
-        </div>
-        <h3 className="text-base font-bold text-foreground">Không tìm thấy vai trò</h3>
-        <p className="text-xs text-muted-foreground mt-1.5 leading-normal">
-          Không có vai trò nào được đăng ký trên hệ thống.
-        </p>
-      </div>
-    )
-  }
-
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-      {roles.map((role) => {
+    <CardsGrid<Role>
+      items={roles}
+      keyExtractor={(role) => role.id}
+      minItemWidth={280}
+      emptyState={{
+        icon: Shield,
+        title: "Chưa có vai trò nào",
+        description: "Không có vai trò nào được đăng ký trên hệ thống.",
+      }}
+      renderItem={(role) => {
         const isSystemAdmin = role.isSystem && role.name === "admin"
+        const roleTitle = ROLE_LABELS[role.name] || role.name
+
         return (
-          <PageCard
-            key={role.id}
-            className="overflow-hidden hover:shadow-md hover:border-primary/20 transition-all duration-300 flex flex-col justify-between"
-          >
-            <div className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  {isSystemAdmin ? <ShieldCheck size={20} /> : <Shield size={20} />}
-                </div>
-                {role.isSystem && (
-                  <span className="text-[10px] font-semibold bg-info/10 text-info border border-info/20 px-2 py-0.5 rounded-full font-mono">
-                    SYSTEM
-                  </span>
-                )}
-              </div>
-
-              <h3 className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold text-foreground mb-1.5")}>
-                {ROLE_LABELS[role.name] || role.name}
-              </h3>
-              <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "leading-normal line-clamp-2")}>
-                {role.description || "Không có mô tả cho vai trò này."}
-              </p>
-            </div>
-
-            <div className="bg-muted/10 border-t border-border/60 px-5 py-3.5 flex items-center justify-between">
-              <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "font-medium")}>
-                Có {role.permissionsCount ?? 0} quyền được gán
+          <EntityCard
+            icon={isSystemAdmin ? <ShieldCheck size={20} /> : <Shield size={20} />}
+            status={
+              role.isSystem ? (
+                <Badge
+                  variant="outline"
+                  className="rounded-full text-xs font-semibold px-2 py-0.5 border-sky-500/30 text-sky-600 bg-sky-500/10 dark:text-sky-400 font-mono"
+                >
+                  SYSTEM
+                </Badge>
+              ) : undefined
+            }
+            title={roleTitle}
+            description={role.description || "Không có mô tả cho vai trò này."}
+            meta={
+              <span className="text-xs text-muted-foreground font-medium truncate">
+                Có{" "}
+                <span className="font-semibold text-foreground">{role.permissionsCount ?? 0}</span>{" "}
+                quyền được gán
               </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="gap-1.5 rounded-full px-3 text-xs font-semibold text-primary hover:text-primary hover:bg-primary/5"
-                onClick={() => {
-                  onOpenRoleDetail(role)
-                }}
-              >
-                Cấu hình quyền
-                <ArrowRight size={13} />
-              </Button>
-            </div>
-          </PageCard>
+            }
+            onDetail={() => {
+              onOpenRoleDetail(role)
+            }}
+            detailLabel="Cấu hình quyền"
+          />
         )
-      })}
-    </div>
+      }}
+    />
   )
 }

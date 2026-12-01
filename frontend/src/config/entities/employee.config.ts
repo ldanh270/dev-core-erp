@@ -141,8 +141,10 @@ export function getEmployeeStatusVariant(
   }
 }
 
+const ROLE_LABEL_MAP = new Map<string, string>(Object.entries(ROLE_LABELS))
+
 export function getRoleLabel(role: string): string {
-  return ROLE_LABELS[role] ?? role
+  return ROLE_LABEL_MAP.get(role) ?? role
 }
 
 /** Tab id for filtering employees by part-time work schedule. */
