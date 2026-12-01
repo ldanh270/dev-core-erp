@@ -111,11 +111,18 @@ export function usePayrollManagementColumns({
                 size="icon"
                 className="size-8 rounded-full hover:bg-muted/60 transition-colors cursor-pointer"
                 aria-label="Thao tác"
+                onClick={(event) => event.stopPropagation()}
+                onKeyDown={(event) => event.stopPropagation()}
               >
                 <MoreHorizontal className="size-4 text-muted-foreground" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-md border-border">
+            <DropdownMenuContent
+              align="end"
+              className="w-48 rounded-xl shadow-md border-border"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
               <DropdownMenuItem
                 onClick={() => {
                   onSelectPayroll(item.id)

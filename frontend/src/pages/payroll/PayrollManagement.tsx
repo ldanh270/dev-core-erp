@@ -60,6 +60,7 @@ export default function PayrollManagement() {
         columns={columns}
         data={payrolls}
         keyExtractor={(item) => item.id}
+        onRowClick={(item) => setSelectedPayrollId(item.id)}
         isLoading={isLoading}
         emptyState={{
           icon: Inbox,

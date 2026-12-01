@@ -13,6 +13,7 @@ test("shows daily attendance from payroll details in the employee payslip", asyn
   }
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname
+    if (path.startsWith("/src/")) return route.continue()
     let data: unknown = []
     if (path.endsWith("/auth/me")) {
       data = {
@@ -80,12 +81,34 @@ test("shows daily attendance from payroll details in the employee payslip", asyn
   })
 
   await page.goto("/payroll/list")
-  await page
-    .getByRole("row")
-    .filter({ hasText: "Tháng 6/2026" })
-    .getByRole("button", { name: "Thao tác" })
-    .click()
+  const payrollRow = page.getByRole("row").filter({ hasText: "Tháng 6/2026" })
+  const actions = payrollRow.getByRole("button", { name: "Thao tác" })
+  const detailHeading = page.getByRole("heading", { name: "Payroll Details" })
+
+  await actions.click()
+  await expect(page.getByRole("menuitem", { name: "Xem chi tiết" })).toBeVisible()
+  await expect(detailHeading).toHaveCount(0)
   await page.getByRole("menuitem", { name: "Xem chi tiết" }).click()
+  await expect(detailHeading).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(detailHeading).toHaveCount(0)
+
+  await actions.focus()
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("menuitem", { name: "Xem chi tiết" })).toBeVisible()
+  await expect(detailHeading).toHaveCount(0)
+  await page.keyboard.press("Escape")
+
+  await payrollRow.focus()
+  await page.keyboard.press("Enter")
+  await expect(detailHeading).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(detailHeading).toHaveCount(0)
+
+  await payrollRow.click()
+  await expect(page.getByRole("heading", { name: "Payroll Details" })).toBeVisible({
+    timeout: 5000,
+  })
   await page.getByRole("row").filter({ hasText: "employee@example.test" }).click()
   await expect(page.getByText("Chi tiết phiếu lương")).toBeVisible()
   await expect(page.getByText("Ngày công", { exact: true }).locator("..")).toContainText("1")
