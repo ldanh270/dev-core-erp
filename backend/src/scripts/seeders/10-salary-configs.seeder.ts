@@ -1,4 +1,5 @@
 import { prisma } from "@/libs/database.ts"
+import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
@@ -40,7 +41,7 @@ export class SalaryConfigsSeeder implements ISeeder {
           employeeId: emp.id,
           templateId,
           baseSalary,
-          effectiveFrom: new Date(2025, 0, 1),
+          effectiveFrom: PAYROLL_DEMO.EMPLOYMENT_START,
           note: "Seeded initial config",
           createdById: adminId,
         },

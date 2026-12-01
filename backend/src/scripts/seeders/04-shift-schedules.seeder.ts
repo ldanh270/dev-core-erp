@@ -1,4 +1,6 @@
 import { prisma } from "@/libs/database.ts"
+import { getDemoScheduleDays } from "@/scripts/seeders/payroll-demo-employment.util.ts"
+import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
@@ -21,9 +23,18 @@ export class ShiftSchedulesSeeder implements ISeeder {
     const shiftScheduleMap: Record<string, string> = {}
 
     // Create a schedule for each employee, assigning them to the "Morning Shift" (index 0) mostly
-    const validFrom = new Date()
-    validFrom.setMonth(validFrom.getMonth() - 2) // Valid from 2 months ago
-    validFrom.setDate(1) // Start of month
+    const now = new Date()
+    const recentStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 1))
+    const validFrom = context.isFreshSeed
+      ? new Date(Math.min(recentStart.getTime(), PAYROLL_DEMO.ATTENDANCE_START.getTime()))
+      : recentStart
+    const employeeDates = await prisma.employee.findMany({
+      where: { id: { in: employees.map((employee) => employee.id) } },
+      select: { id: true, startDate: true },
+    })
+    const startsByEmployee = new Map(
+      employeeDates.map((employee) => [employee.id, employee.startDate]),
+    )
 
     const schedules = []
     for (let index = 0; index < employees.length; index++) {
@@ -33,17 +44,12 @@ export class ShiftSchedulesSeeder implements ISeeder {
       const schedule = await prisma.shiftSchedule.create({
         data: {
           employeeId: emp.id,
-          validFrom,
+          validFrom: new Date(
+            Math.max(validFrom.getTime(), startsByEmployee.get(emp.id)?.getTime() ?? 0),
+          ),
           createdById: adminId,
           days: {
-            create: [
-              ...[1, 2, 3, 4, 5].map((dayOfWeek) => ({
-                dayOfWeek,
-                shiftId: primaryShiftId,
-              })),
-              // Saturday: night shift when available (index 2)
-              ...(workingShiftIds[2] ? [{ dayOfWeek: 6, shiftId: workingShiftIds[2] }] : []),
-            ],
+            create: getDemoScheduleDays(primaryShiftId, workingShiftIds[2], !!context.isFreshSeed),
           },
         },
       })

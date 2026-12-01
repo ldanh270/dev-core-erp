@@ -5,6 +5,7 @@ import {
   WORK_SCHEDULE_TYPE,
 } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
+import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { getSeedPassword } from "@/scripts/seeders/seed-password.util.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
@@ -70,6 +71,7 @@ export class EmployeesSeeder implements ISeeder {
             address: "System Generated",
             position: fullName,
             positionId,
+            startDate: PAYROLL_DEMO.EMPLOYMENT_START,
           },
         })
         console.log(`  [!] Core account missing, created default account: ${username}`)
@@ -96,6 +98,7 @@ export class EmployeesSeeder implements ISeeder {
           address: "System Generated",
           position: "Part-time Developer",
           positionId: devPos?.id,
+          startDate: PAYROLL_DEMO.EMPLOYMENT_START,
         },
       })
       console.log(`  [!] Created part-time account: ${partTimeUsername}`)
@@ -129,7 +132,7 @@ export class EmployeesSeeder implements ISeeder {
         positionId: isTeamLeader ? pmPos?.id : index % 2 === 0 ? devPos?.id : testerPos?.id,
         employeeType: type,
         dateOfBirth: faker.date.birthdate({ min: 22, max: 55, mode: "age" }),
-        startDate: faker.date.past({ years: 3 }),
+        startDate: PAYROLL_DEMO.EMPLOYMENT_START,
         status: EMPLOYEE_STATUS.ACTIVE,
       }
     })

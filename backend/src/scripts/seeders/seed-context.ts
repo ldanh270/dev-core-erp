@@ -1,4 +1,5 @@
 export interface SeedContext {
+  isFreshSeed?: boolean
   adminId: string
   employees: Array<{ id: string; position: string | null; username: string }>
   workingShiftIds: string[]

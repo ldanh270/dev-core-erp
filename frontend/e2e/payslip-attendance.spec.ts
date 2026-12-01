@@ -80,7 +80,12 @@ test("shows daily attendance from payroll details in the employee payslip", asyn
   })
 
   await page.goto("/payroll/list")
-  await page.getByRole("button", { name: "PAY-AYROLL-1" }).click()
+  await page
+    .getByRole("row")
+    .filter({ hasText: "Tháng 6/2026" })
+    .getByRole("button", { name: "Thao tác" })
+    .click()
+  await page.getByRole("menuitem", { name: "Xem chi tiết" }).click()
   await page.getByRole("row").filter({ hasText: "employee@example.test" }).click()
   await expect(page.getByText("Chi tiết phiếu lương")).toBeVisible()
   await expect(page.getByText("Ngày công", { exact: true }).locator("..")).toContainText("1")
