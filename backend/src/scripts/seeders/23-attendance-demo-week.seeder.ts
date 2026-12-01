@@ -5,6 +5,7 @@ import { prisma } from "@/libs/database.ts"
 import {
   buildDemoShiftSelections,
   demoAssignmentKey,
+  excludePayslipPeriods,
 } from "@/scripts/attendance-demo-assignment.util.ts"
 import {
   getPayrollDemoBusinessDates,
@@ -48,11 +49,31 @@ export class AttendanceDemoWeekSeeder implements ISeeder {
       include: { days: { include: { shift: true } } },
       orderBy: { validFrom: "desc" },
     })
-    const desiredAssignments = buildDemoShiftSelections(
-      employees,
-      schedules,
-      dates,
-      fallbackShift.id,
+    const selections = buildDemoShiftSelections(employees, schedules, dates, fallbackShift.id)
+    const existingPayslips = context.isFreshSeed
+      ? []
+      : await prisma.payslip.findMany({
+          where: {
+            employeeId: { in: employees.map((employee) => employee.id) },
+            payroll: {
+              OR: PAYROLL_DEMO.PAYROLL_PERIODS.map(({ month, year }) => ({
+                periodMonth: month,
+                periodYear: year,
+              })),
+            },
+          },
+          select: {
+            employeeId: true,
+            payroll: { select: { periodMonth: true, periodYear: true } },
+          },
+        })
+    const desiredAssignments = excludePayslipPeriods(
+      selections,
+      existingPayslips.map(({ employeeId, payroll }) => ({
+        employeeId,
+        year: payroll.periodYear,
+        month: payroll.periodMonth,
+      })),
     ).map((selection) => ({
       ...selection,
       status: EMPLOYEE_SHIFT_STATUS.CONFIRMED,
@@ -64,19 +85,7 @@ export class AttendanceDemoWeekSeeder implements ISeeder {
       ),
     )
 
-    // Remove only rows owned by this demo script, including an older timezone-shifted run.
-    await prisma.employeeShift.deleteMany({
-      where: {
-        attendanceRecord: {
-          is: {
-            note: {
-              in: [...PAYROLL_DEMO.LEGACY_ATTENDANCE_NOTES, PAYROLL_DEMO.ATTENDANCE_NOTE],
-            },
-          },
-        },
-      },
-    })
-
+    // Preserve prior demo attendance: existing payslips may still depend on those records.
     await prisma.employeeShift.createMany({
       data: desiredAssignments,
       skipDuplicates: true,
@@ -170,7 +179,7 @@ export class AttendanceDemoWeekSeeder implements ISeeder {
     })
 
     console.log(
-      `Payroll demo attendance ready: ${assignedShifts.length} employee-days, 01/05-31/07/2026`,
+      `Payroll demo attendance ready: ${assignedShifts.length} employee-days, ${PAYROLL_DEMO.ATTENDANCE_START.toISOString().slice(0, 10)}–${PAYROLL_DEMO.ATTENDANCE_END.toISOString().slice(0, 10)}`,
     )
     return {}
   }

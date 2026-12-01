@@ -1,4 +1,9 @@
 /// <reference types="jest" />
+import { ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
+import { EMPLOYEE_TYPE } from "@/configs/entities/employee.config.ts"
+import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
+import { SPENT_TIME_WORK_TIME_TYPE } from "@/configs/entities/project.config.ts"
+
 import * as math from "mathjs"
 
 import { PayrollService } from "../../services/payroll.service"
@@ -8,10 +13,11 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
     APPROVED: "approved",
   },
   ATTENDANCE_STATUS: {
-    ON_TIME: "ON_TIME",
-    LATE: "LATE",
-    ABSENT: "ABSENT",
-    OVERTIME: "OVERTIME",
+    ON_TIME: "on_time",
+    LATE: "late",
+    ABSENT: "absent",
+    OVERTIME: "overtime",
+    EARLY_LEAVE: "early_leave",
   },
   EMPLOYEE_SHIFT_STATUS: {
     HOLIDAY_PENDING: "HOLIDAY_PENDING",
@@ -21,26 +27,27 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
   EMPLOYEE_STATUS: {
-    ACTIVE: "ACTIVE",
+    ACTIVE: "active",
   },
   EMPLOYEE_TYPE: {
-    PART_TIME: "PART_TIME",
-    FULL_TIME: "FULL_TIME",
+    PART_TIME: "part_time",
+    FULL_TIME: "full_time",
   },
   WORK_SCHEDULE_TYPE: {
-    FULL_TIME: "FULL_TIME",
-    PART_TIME: "PART_TIME",
+    FULL_TIME: "full_time",
+    PART_TIME: "part_time",
   },
 }))
 
 jest.mock("@/configs/entities/project.config.ts", () => ({
   SPENT_TIME_WORK_TIME_TYPE: {
-    WORKING_DAY: "WORKING_DAY",
-    OVERTIME: "OVERTIME",
+    WORKING_DAY: "working_day",
+    OVERTIME: "overtime",
   },
 }))
 
 jest.mock("@/configs/entities/payroll.config.ts", () => ({
+  ...jest.requireActual("@/configs/entities/payroll.config.ts"),
   PAYROLL_STATUS: {
     DRAFT: "draft",
     PENDING_APPROVAL: "pending_approval",
@@ -48,7 +55,6 @@ jest.mock("@/configs/entities/payroll.config.ts", () => ({
     REJECTED: "rejected",
     PAID: "paid",
   },
-  SALARY_COMPONENT_TYPES: ["ADDITION", "DEDUCTION"],
   generateDefaultPayrollName: (m: number, y: number): string => `Payroll-${m}-${y}`,
 }))
 
@@ -70,6 +76,8 @@ jest.mock("@/configs/messages/payroll.message", () => ({
       PAYROLL_ALREADY_EXISTS: "PAYROLL_ALREADY_EXISTS",
       PAYROLL_NOT_FOUND: "PAYROLL_NOT_FOUND",
       PAYSLIP_NOT_FOUND: "PAYSLIP_NOT_FOUND",
+      PART_TIME_COMPONENT_NAME_CONFLICT: "PART_TIME_COMPONENT_NAME_CONFLICT",
+      PART_TIME_COMPONENT_TYPE_INVALID: "PART_TIME_COMPONENT_TYPE_INVALID",
     },
   },
 }))
@@ -134,7 +142,13 @@ type MockTransaction = {
     update: jest.Mock
   }
   payslip: {
-    create: jest.Mock
+    createManyAndReturn: jest.Mock
+  }
+  payslipDetail: {
+    createMany: jest.Mock
+  }
+  salaryComponent: {
+    upsert: jest.Mock
   }
 }
 
@@ -196,7 +210,17 @@ describe("PayrollService", () => {
         update: jest.fn().mockResolvedValue({}),
       },
       payslip: {
-        create: jest.fn().mockResolvedValue({}),
+        createManyAndReturn: jest
+          .fn()
+          .mockImplementation(async ({ data }: { data: Array<{ employeeId: string }> }) =>
+            data.map((d, idx) => ({ id: `ps-${idx + 1}`, employeeId: d.employeeId })),
+          ),
+      },
+      payslipDetail: {
+        createMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+      salaryComponent: {
+        upsert: jest.fn().mockResolvedValue({ id: "pt-component", type: "addition" }),
       },
     }
 
@@ -221,6 +245,135 @@ describe("PayrollService", () => {
   })
 
   describe("generatePayroll", () => {
+    it("persists each approved part-time work line with a real salary component", async () => {
+      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
+      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
+        data: [
+          { id: "pt-with-work", employeeType: EMPLOYEE_TYPE.PART_TIME },
+          { id: "pt-without-work", employeeType: EMPLOYEE_TYPE.PART_TIME },
+        ],
+      })
+      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
+      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
+        id: "cfg-pt",
+        createdById: "creator",
+        template: { components: [] },
+      })
+      mockSpentTimeRepo.listApprovedForPayroll.mockImplementation(async (employeeId: string) =>
+        employeeId === "pt-with-work"
+          ? [
+              {
+                id: "spent-1",
+                projectId: "project-1",
+                hours: 2,
+                hourlyRate: 100,
+                workTimeType: SPENT_TIME_WORK_TIME_TYPE.WORKING_DAY,
+              },
+              {
+                id: "spent-2",
+                projectId: "project-2",
+                hours: 1,
+                hourlyRate: 100,
+                workTimeType: SPENT_TIME_WORK_TIME_TYPE.OVERTIME,
+              },
+            ]
+          : [],
+      )
+      txMock.payslipDetail.createMany.mockImplementation(
+        async ({ data }: { data: Array<{ componentId: string }> }) => {
+          if (data.some((detail) => detail.componentId !== "pt-component")) {
+            throw new Error("PayslipDetail_componentId_fkey")
+          }
+          return { count: data.length }
+        },
+      )
+
+      const result = await service.generatePayroll(10, 2023)
+
+      expect(txMock.salaryComponent.upsert).toHaveBeenCalledTimes(1)
+      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalledTimes(1)
+      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: [
+            expect.objectContaining({
+              employeeId: "pt-with-work",
+              totalAdditions: 350,
+              netSalary: 350,
+              overtimeMinutes: 60,
+            }),
+          ],
+        }),
+      )
+      expect(txMock.payslipDetail.createMany).toHaveBeenCalledWith({
+        data: [
+          expect.objectContaining({
+            payslipId: "ps-1",
+            componentId: "pt-component",
+            name: "Dự án project-1",
+            value: 200,
+          }),
+          expect.objectContaining({
+            payslipId: "ps-1",
+            componentId: "pt-component",
+            name: "Dự án project-2",
+            value: 150,
+          }),
+        ],
+      })
+      expect(result.totalAmount.toFixed(2)).toBe("350.00")
+    })
+
+    it("does not create a project salary component when no part-time time is billable", async () => {
+      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
+      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
+        data: [{ id: "pt", employeeType: EMPLOYEE_TYPE.PART_TIME }],
+      })
+      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
+      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
+        id: "cfg-pt",
+        createdById: "creator",
+        template: { components: [] },
+      })
+      mockSpentTimeRepo.listApprovedForPayroll.mockResolvedValue([])
+
+      await service.generatePayroll(10, 2023)
+
+      expect(txMock.salaryComponent.upsert).not.toHaveBeenCalled()
+      expect(txMock.payslip.createManyAndReturn).not.toHaveBeenCalled()
+      expect(txMock.payslipDetail.createMany).not.toHaveBeenCalled()
+    })
+
+    it("rejects an existing project component with an incompatible type", async () => {
+      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
+      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
+        data: [{ id: "pt", employeeType: EMPLOYEE_TYPE.PART_TIME }],
+      })
+      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
+      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
+        id: "cfg-pt",
+        createdById: "creator",
+        template: { components: [] },
+      })
+      mockSpentTimeRepo.listApprovedForPayroll.mockResolvedValue([
+        {
+          id: "spent-1",
+          projectId: "project-1",
+          hours: 1,
+          hourlyRate: 100,
+          workTimeType: SPENT_TIME_WORK_TIME_TYPE.WORKING_DAY,
+        },
+      ])
+      txMock.salaryComponent.upsert.mockResolvedValue({
+        id: "pt-component",
+        type: SALARY_COMPONENT_TYPES[1],
+      })
+
+      await expect(service.generatePayroll(10, 2023)).rejects.toThrow(
+        "PART_TIME_COMPONENT_TYPE_INVALID",
+      )
+      expect(txMock.payslip.createManyAndReturn).not.toHaveBeenCalled()
+    })
+
     it("UTCID01 - should generate payroll successfully for full time employee", async () => {
       // Arrange
       const month = 10
@@ -228,7 +381,7 @@ describe("PayrollService", () => {
       mockPayrollRepo.findByPeriod.mockResolvedValue(null)
       mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
       mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "emp-1", employeeType: "FULL_TIME" }],
+        data: [{ id: "emp-1", employeeType: EMPLOYEE_TYPE.FULL_TIME }],
       })
       mockPayrollRepo.create.mockResolvedValue({
         id: "pay-1",
@@ -245,13 +398,23 @@ describe("PayrollService", () => {
         template: {
           components: [
             {
-              component: { id: "c-1", name: "Base", type: "ADDITION", formula: "baseSalary" },
+              component: {
+                id: "c-1",
+                name: "Base",
+                type: SALARY_COMPONENT_TYPES[0],
+                formula: "baseSalary",
+              },
             },
           ],
         },
       })
       mockAttendanceRepo.queryRecords.mockResolvedValue([
-        { status: "ON_TIME", overtimeMinutes: 0, lateMinutes: 0, earlyLeaveMinutes: 0 },
+        {
+          status: ATTENDANCE_STATUS.ON_TIME,
+          overtimeMinutes: 0,
+          lateMinutes: 0,
+          earlyLeaveMinutes: 0,
+        },
       ])
       ;(math.evaluate as any).mockReturnValue(1000)
 
@@ -260,8 +423,14 @@ describe("PayrollService", () => {
 
       // Assert
       expect(result).toBeDefined()
+      expect(mockPrismaClient.$transaction).toHaveBeenCalledWith(expect.any(Function), {
+        maxWait: 10_000,
+        timeout: 30_000,
+      })
       expect(txMock.payroll.create).toHaveBeenCalled()
-      expect(txMock.payslip.create).toHaveBeenCalled()
+      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalled()
+      expect(txMock.payslipDetail.createMany).toHaveBeenCalled()
+      expect(txMock.salaryComponent.upsert).not.toHaveBeenCalled()
     })
 
     it("UTCID02 - should throw conflict error if payroll already exists", async () => {
@@ -277,7 +446,7 @@ describe("PayrollService", () => {
       mockPayrollRepo.findByPeriod.mockResolvedValue(null)
       mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
       mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "emp-1", employeeType: "FULL_TIME" }],
+        data: [{ id: "emp-1", employeeType: EMPLOYEE_TYPE.FULL_TIME }],
       })
       mockPayrollRepo.create.mockResolvedValue({ id: "pay-1" })
       mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
@@ -288,7 +457,12 @@ describe("PayrollService", () => {
         template: {
           components: [
             {
-              component: { id: "c-1", name: "Base", type: "ADDITION", formula: "invalidFormula" },
+              component: {
+                id: "c-1",
+                name: "Base",
+                type: SALARY_COMPONENT_TYPES[0],
+                formula: "invalidFormula",
+              },
             },
           ],
         },
@@ -336,15 +510,69 @@ describe("PayrollService", () => {
   describe("getPayrollById", () => {
     it("UTCID01 - should return payroll with details", async () => {
       // Arrange
-      const mockPayroll = { id: "pay-1" }
+      const mockPayroll = { id: "pay-1", periodMonth: 6, periodYear: 2026 }
       mockPayrollRepo.findById.mockResolvedValue(mockPayroll)
-      mockPayslipRepo.findByPayroll.mockResolvedValue([{ id: "slip-1" }])
+      mockPayslipRepo.findByPayroll.mockResolvedValue([
+        { id: "slip-1", employeeId: "emp-1" },
+        { id: "slip-2", employeeId: "emp-2" },
+      ])
+      mockAttendanceRepo.queryRecords.mockResolvedValue([
+        {
+          employeeId: "emp-1",
+          date: new Date("2026-06-01T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.LATE,
+          totalWorkMinutes: 465,
+          overtimeMinutes: 0,
+          lateMinutes: 15,
+          earlyLeaveMinutes: 0,
+          employeeShift: { shift: { name: "Morning" } },
+        },
+        {
+          employeeId: "emp-2",
+          date: new Date("2026-06-30T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.OVERTIME,
+          totalWorkMinutes: 600,
+          overtimeMinutes: 120,
+          lateMinutes: 0,
+          earlyLeaveMinutes: 0,
+        },
+      ])
 
       // Act
       const result = await service.getPayrollById("pay-1")
 
       // Assert
-      expect(result).toEqual({ ...mockPayroll, payslips: [{ id: "slip-1" }] })
+      expect(mockAttendanceRepo.queryRecords).toHaveBeenCalledTimes(1)
+      expect(mockAttendanceRepo.queryRecords).toHaveBeenCalledWith({
+        employeeIds: ["emp-1", "emp-2"],
+        startDate: "2026-06-01T00:00:00.000Z",
+        endDate: "2026-06-30T00:00:00.000Z",
+      })
+      expect(result.payslips[0]).toEqual(
+        expect.objectContaining({
+          dailyWorkLogs: expect.arrayContaining([
+            expect.objectContaining({
+              date: "2026-06-01",
+              status: ATTENDANCE_STATUS.LATE,
+              workMinutes: 465,
+              shiftName: "Morning",
+            }),
+            expect.objectContaining({ date: "2026-06-30", status: "no_record" }),
+          ]),
+        }),
+      )
+      expect(result.payslips[1]).toEqual(
+        expect.objectContaining({
+          dailyWorkLogs: expect.arrayContaining([
+            expect.objectContaining({ date: "2026-06-01", status: "no_record" }),
+            expect.objectContaining({
+              date: "2026-06-30",
+              status: ATTENDANCE_STATUS.OVERTIME,
+              overtimeMinutes: 120,
+            }),
+          ]),
+        }),
+      )
     })
 
     it("UTCID02 - should throw not found error if payroll by ID does not exist", async () => {

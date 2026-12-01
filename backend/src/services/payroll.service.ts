@@ -6,6 +6,7 @@ import {
 } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import {
+  PART_TIME_PROJECT_PAY_COMPONENT,
   PAYROLL_STATUS,
   SALARY_COMPONENT_TYPES,
   generateDefaultPayrollName,
@@ -50,10 +51,11 @@ import {
 } from "@prisma/client"
 import * as math from "mathjs"
 
-const PAYSLIP_BATCH_WRITE_CHUNK_SIZE = 25
+const PAYROLL_TX_MAX_WAIT_MS = 10_000
+const PAYROLL_TX_TIMEOUT_MS = 30_000
 const MAX_ACTIVE_EMPLOYEES_FALLBACK_LIMIT = 100_000
 
-type ComputedPayslipDraft = {
+type ComputedPayslipDraftBase = {
   employeeId: string
   salaryConfigId: string
   totalAdditions: number
@@ -62,13 +64,14 @@ type ComputedPayslipDraft = {
   workingDays: number
   absentDays: number
   overtimeMinutes: number
-  details: Array<{
-    componentId: string
-    name: string
-    type: ComponentType
-    value: number
-  }>
 }
+
+type PayslipDetailDraft = { name: string; type: ComponentType; value: number }
+type ComputedPayslipDraft = ComputedPayslipDraftBase &
+  (
+    | { kind: "template"; details: Array<PayslipDetailDraft & { componentId: string }> }
+    | { kind: "part_time_project"; componentCreatorId: string; details: PayslipDetailDraft[] }
+  )
 
 // Payroll settings are read through this narrow port by HTTP routes and cron wiring.
 interface IPayrollSettingsRepository {
@@ -114,6 +117,21 @@ export class PayrollService implements IPayrollService {
    * @throws {AppError} If payroll business rules prevent generation.
    */
   async generatePayroll(month: number, year: number, name?: string): Promise<Payroll> {
+    if (
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12 ||
+      !Number.isInteger(year) ||
+      year < 2000 ||
+      year > 2100
+    ) {
+      throw new AppError(
+        "Invalid payroll month or year",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+      )
+    }
+
     const finalName = name || generateDefaultPayrollName(month, year)
 
     // Phase 1: Batch reads (outside transaction)
@@ -214,7 +232,7 @@ export class PayrollService implements IPayrollService {
       if (isPartTimeWorkSchedule(employee)) {
         const ptDraft = this.computePartTimePayslipDraft(
           employee.id,
-          config.id,
+          config,
           spentTimeByEmployeeId.get(employee.id) ?? [],
           variablesContext,
         )
@@ -236,67 +254,128 @@ export class PayrollService implements IPayrollService {
       totalAmount = totalAmount.add(new Prisma.Decimal(ftDraft.netSalary))
     }
 
-    // Phase 2: Atomic writes inside transaction (no read loops inside tx)
-    const payroll = await this.prisma.$transaction(async (tx) => {
-      const existingInTx = await tx.payroll.findUnique({
-        where: {
-          periodYear_periodMonth_name: {
+    // Phase 2: Atomic bulk writes inside transaction (no read loops inside tx)
+    const payroll = await this.prisma.$transaction(
+      async (tx) => {
+        const existingInTx = await tx.payroll.findUnique({
+          where: {
+            periodYear_periodMonth_name: {
+              periodMonth: month,
+              periodYear: year,
+              name: finalName,
+            },
+          },
+        })
+
+        if (existingInTx) {
+          throw new AppError(
+            PAYROLL_MESSAGES.ERRORS.PAYROLL_ALREADY_EXISTS,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.SERVICE,
+          )
+        }
+
+        const payroll = await tx.payroll.create({
+          data: {
             periodMonth: month,
             periodYear: year,
             name: finalName,
+            status: PAYROLL_STATUS.DRAFT,
+            totalAmount,
           },
-        },
-      })
+        })
 
-      if (existingInTx) {
-        throw new AppError(
-          PAYROLL_MESSAGES.ERRORS.PAYROLL_ALREADY_EXISTS,
-          HttpStatusCode.CONFLICT,
-          ErrorLayer.SERVICE,
-        )
-      }
-
-      const payroll = await tx.payroll.create({
-        data: {
-          periodMonth: month,
-          periodYear: year,
-          name: finalName,
-          status: PAYROLL_STATUS.DRAFT,
-          totalAmount: 0,
-        },
-      })
-
-      for (let i = 0; i < payslipDrafts.length; i += PAYSLIP_BATCH_WRITE_CHUNK_SIZE) {
-        const chunk = payslipDrafts.slice(i, i + PAYSLIP_BATCH_WRITE_CHUNK_SIZE)
-        await Promise.all(
-          chunk.map((draft) =>
-            tx.payslip.create({
-              data: {
-                payrollId: payroll.id,
-                employeeId: draft.employeeId,
-                salaryConfigId: draft.salaryConfigId,
-                totalAdditions: draft.totalAdditions,
-                totalDeductions: draft.totalDeductions,
-                netSalary: draft.netSalary,
-                workingDays: draft.workingDays,
-                absentDays: draft.absentDays,
-                overtimeMinutes: draft.overtimeMinutes,
-                details: {
-                  create: draft.details,
-                },
+        const firstPartTimeDraft = payslipDrafts.find((draft) => draft.kind === "part_time_project")
+        let partTimeComponentId: string | undefined
+        if (firstPartTimeDraft?.kind === "part_time_project") {
+          let component
+          try {
+            component = await tx.salaryComponent.upsert({
+              where: { code: PART_TIME_PROJECT_PAY_COMPONENT.CODE },
+              update: {},
+              create: {
+                code: PART_TIME_PROJECT_PAY_COMPONENT.CODE,
+                name: PART_TIME_PROJECT_PAY_COMPONENT.NAME,
+                formula: PART_TIME_PROJECT_PAY_COMPONENT.FORMULA,
+                description: PART_TIME_PROJECT_PAY_COMPONENT.DESCRIPTION,
+                type: SALARY_COMPONENT_TYPES[0],
+                createdById: firstPartTimeDraft.componentCreatorId,
               },
-            }),
-          ),
-        )
-      }
+            })
+          } catch (error) {
+            if (
+              typeof error === "object" &&
+              error !== null &&
+              "code" in error &&
+              error.code === "P2002"
+            ) {
+              throw new AppError(
+                PAYROLL_MESSAGES.ERRORS.PART_TIME_COMPONENT_NAME_CONFLICT,
+                HttpStatusCode.CONFLICT,
+                ErrorLayer.SERVICE,
+              )
+            }
+            throw error
+          }
+          if (component.type !== SALARY_COMPONENT_TYPES[0]) {
+            throw new AppError(
+              PAYROLL_MESSAGES.ERRORS.PART_TIME_COMPONENT_TYPE_INVALID,
+              HttpStatusCode.CONFLICT,
+              ErrorLayer.SERVICE,
+            )
+          }
+          partTimeComponentId = component.id
+        }
 
-      await tx.payroll.update({
-        where: { id: payroll.id },
-        data: { totalAmount },
-      })
+        if (payslipDrafts.length > 0) {
+          const createdPayslips = await tx.payslip.createManyAndReturn({
+            data: payslipDrafts.map((draft) => ({
+              payrollId: payroll.id,
+              employeeId: draft.employeeId,
+              salaryConfigId: draft.salaryConfigId,
+              totalAdditions: draft.totalAdditions,
+              totalDeductions: draft.totalDeductions,
+              netSalary: draft.netSalary,
+              workingDays: draft.workingDays,
+              absentDays: draft.absentDays,
+              overtimeMinutes: draft.overtimeMinutes,
+            })),
+            select: { id: true, employeeId: true },
+          })
 
-      return { ...payroll, totalAmount }
-    })
+          const payslipIdByEmployeeId = new Map(
+            createdPayslips.map((p) => [p.employeeId, p.id] as const),
+          )
+          const allDetails: Array<PayslipDetailDraft & { payslipId: string; componentId: string }> =
+            []
+
+          for (const draft of payslipDrafts) {
+            const payslipId = payslipIdByEmployeeId.get(draft.employeeId)
+            if (!payslipId) {
+              throw new Error(`Missing created payslip for employee ${draft.employeeId}`)
+            }
+            if (draft.kind === "part_time_project") {
+              const componentId = partTimeComponentId
+              if (!componentId) throw new Error("Missing part-time project salary component")
+              for (const detail of draft.details) {
+                allDetails.push({ ...detail, payslipId, componentId })
+              }
+            } else {
+              for (const detail of draft.details) {
+                allDetails.push({ ...detail, payslipId })
+              }
+            }
+          }
+
+          if (allDetails.length > 0) {
+            await tx.payslipDetail.createMany({ data: allDetails })
+          }
+        }
+
+        return { ...payroll, totalAmount }
+      },
+      { maxWait: PAYROLL_TX_MAX_WAIT_MS, timeout: PAYROLL_TX_TIMEOUT_MS },
+    )
 
     this.notifications?.notifyGeneratedPayroll(
       payroll,
@@ -353,7 +432,7 @@ export class PayrollService implements IPayrollService {
       Application & { lateEarlyDetail: { isLate: boolean; durationMinutes: number } | null }
     >,
     variablesContext: Record<string, number>,
-  ): ComputedPayslipDraft {
+  ): Extract<ComputedPayslipDraft, { kind: "template" }> {
     const attendance = {
       workingDays: 0,
       absentDays: 0,
@@ -415,7 +494,7 @@ export class PayrollService implements IPayrollService {
       ...variablesContext,
     }
 
-    const details: ComputedPayslipDraft["details"] = []
+    const details: Extract<ComputedPayslipDraft, { kind: "template" }>["details"] = []
     let totalAdditions = new Prisma.Decimal(0)
     let totalDeductions = new Prisma.Decimal(0)
 
@@ -450,6 +529,7 @@ export class PayrollService implements IPayrollService {
     const netSalary = totalAdditions.minus(totalDeductions)
 
     return {
+      kind: "template",
       employeeId,
       salaryConfigId: config.id,
       totalAdditions: Number(totalAdditions.toFixed(2)),
@@ -464,10 +544,10 @@ export class PayrollService implements IPayrollService {
 
   private computePartTimePayslipDraft(
     employeeId: string,
-    salaryConfigId: string,
+    config: EmployeeSalaryConfigWithTemplate,
     rows: ApprovedSpentTimePayrollRow[],
     variablesContext: Record<string, number>,
-  ): ComputedPayslipDraft | null {
+  ): Extract<ComputedPayslipDraft, { kind: "part_time_project" }> | null {
     if (rows.length === 0) {
       console.warn(`[PayrollService] No approved spent time for PT employee ${employeeId}`)
       return null
@@ -479,7 +559,7 @@ export class PayrollService implements IPayrollService {
 
     let totalHours = 0
     let grossPay = 0
-    const details: ComputedPayslipDraft["details"] = []
+    const details: PayslipDetailDraft[] = []
 
     for (const row of rows) {
       const multiplier =
@@ -497,7 +577,6 @@ export class PayrollService implements IPayrollService {
       totalHours += row.hours
       grossPay += linePay
       details.push({
-        componentId: row.id,
         name: `Dự án ${row.projectId}`,
         type: SALARY_COMPONENT_TYPES[0] as ComponentType,
         value: Number(linePay.toFixed(2)),
@@ -511,8 +590,10 @@ export class PayrollService implements IPayrollService {
 
     const roundedGross = Number(grossPay.toFixed(2))
     return {
+      kind: "part_time_project",
+      componentCreatorId: config.createdById,
       employeeId,
-      salaryConfigId,
+      salaryConfigId: config.id,
       totalAdditions: roundedGross,
       totalDeductions: 0,
       netSalary: roundedGross,
@@ -565,10 +646,31 @@ export class PayrollService implements IPayrollService {
       )
 
     const payslips = await this.payslipRepo.findByPayroll(id)
+    const employeeIds = Array.from(new Set(payslips.map((payslip) => payslip.employeeId)))
+    const { startDate, endDate } = this.getPayrollPeriodDateRange(
+      payroll.periodMonth,
+      payroll.periodYear,
+    )
+    const records = employeeIds.length
+      ? await this.attendanceRepo.queryRecords({ employeeIds, startDate, endDate })
+      : []
+    const recordsByEmployee = new Map<string, IAttendanceRecordDTO[]>()
+    for (const record of records ?? []) {
+      const employeeRecords = recordsByEmployee.get(record.employeeId) ?? []
+      employeeRecords.push(record)
+      recordsByEmployee.set(record.employeeId, employeeRecords)
+    }
 
     return {
       ...payroll,
-      payslips,
+      payslips: payslips.map((payslip) => ({
+        ...payslip,
+        dailyWorkLogs: this.mapDailyWorkLogs(
+          payroll.periodMonth,
+          payroll.periodYear,
+          recordsByEmployee.get(payslip.employeeId) ?? [],
+        ),
+      })),
     }
   }
 
@@ -1019,6 +1121,7 @@ export class PayrollService implements IPayrollService {
       totalHours += row.hours
       grossPay += linePay
       details.push({
+        // Preview-only key: this snapshot is never persisted as a payslip detail.
         componentId: row.id,
         name: `Dự án ${row.projectId}`,
         type: SALARY_COMPONENT_TYPES[0] as ComponentType,
@@ -1087,15 +1190,21 @@ export class PayrollService implements IPayrollService {
     month: number,
     year: number,
   ): Promise<IPayslipDailyWorkLog[]> {
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const { startDate, endDate } = this.getPayrollPeriodDateRange(month, year)
     const records =
       (await this.attendanceRepo.queryRecords({
         employeeId,
-        startDate: periodStart.toISOString(),
-        endDate: periodEnd.toISOString(),
+        startDate,
+        endDate,
       })) ?? []
     return this.mapDailyWorkLogs(month, year, records)
+  }
+
+  private getPayrollPeriodDateRange(month: number, year: number) {
+    return {
+      startDate: new Date(Date.UTC(year, month - 1, 1)).toISOString(),
+      endDate: new Date(Date.UTC(year, month, 0)).toISOString(),
+    }
   }
 
   private mapDailyWorkLogs(
@@ -1112,10 +1221,10 @@ export class PayrollService implements IPayrollService {
       byDate.set(key, bucket)
     })
 
-    const daysInMonth = new Date(year, month, 0).getDate()
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate()
     return Array.from({ length: daysInMonth }, (_, index) => {
       const dayOfMonth = index + 1
-      const date = new Date(year, month - 1, dayOfMonth)
+      const date = new Date(Date.UTC(year, month - 1, dayOfMonth))
       const key = this.formatDateKey(date)
       const dayRecords = byDate.get(key) ?? []
       const firstRecord = dayRecords[0]
@@ -1148,9 +1257,9 @@ export class PayrollService implements IPayrollService {
   }
 
   private formatDateKey(date: Date): string {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const day = String(date.getDate()).padStart(2, "0")
+    const year = date.getUTCFullYear()
+    const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+    const day = String(date.getUTCDate()).padStart(2, "0")
     return `${year}-${month}-${day}`
   }
 

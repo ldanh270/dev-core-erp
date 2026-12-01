@@ -60,8 +60,10 @@ export const initCronJobs = () => {
     try {
       const settings = await settingsRepo.findGlobal()
       const today = new Date()
-      const month = today.getMonth() + 1
-      const year = today.getFullYear()
+      // Automated payroll targets the most recently completed calendar month.
+      const prevPeriod = new Date(today.getFullYear(), today.getMonth() - 1, 1)
+      const month = prevPeriod.getMonth() + 1
+      const year = prevPeriod.getFullYear()
       const { generateDefaultPayrollName, PAYROLL_STATUS } =
         await import("@/configs/entities/payroll.config.ts")
       const name = generateDefaultPayrollName(month, year)

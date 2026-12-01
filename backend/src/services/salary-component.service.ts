@@ -82,6 +82,27 @@ export class SalaryComponentService implements ISalaryComponentService {
    * @returns Returns nothing (void)
    */
   async deleteComponent(id: string): Promise<void> {
+    const existing = await this.componentRepo.findById(id)
+    if (!existing) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const [templateUsages, payslipUsages] = await Promise.all([
+      prisma.payslipTemplateComponent.count({ where: { componentId: id } }),
+      prisma.payslipDetail.count({ where: { componentId: id } }),
+    ])
+    if (templateUsages > 0 || payslipUsages > 0) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
+    }
+
     return this.componentRepo.softDelete(id)
   }
 
@@ -105,11 +126,18 @@ export class SalaryComponentService implements ISalaryComponentService {
       const testContext: IFormulaContext | any = {
         baseSalary: 10_000_000,
         workingDays: 22,
+        actualWorkingDays: 22,
         absentDays: 0,
         overtimeMinutes: 0,
         lateMinutes: 0,
         earlyLeaveMinutes: 0,
         holidayDays: 0,
+        totalWorkMinutes: 10_560,
+        totalWorkHours: 176,
+        totalAdditions: 10_000_000,
+        totalDeductions: 0,
+        MAX: Math.max,
+        MIN: Math.min,
         ...variablesContext,
       }
 

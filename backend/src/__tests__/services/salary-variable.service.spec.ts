@@ -1,11 +1,22 @@
 /// <reference types="jest" />
+import { prisma } from "@/libs/database.ts"
+
 import { SalaryVariableService } from "../../services/salary-variable.service"
+
+jest.mock("@/libs/database.ts", () => ({
+  prisma: {
+    salaryComponent: {
+      findMany: jest.fn(),
+    },
+  },
+}))
 
 jest.mock("@/configs/messages/payroll.message", () => ({
   PAYROLL_MESSAGES: {
     ERRORS: {
       SALARY_VARIABLE_NOT_FOUND: "SALARY_VARIABLE_NOT_FOUND",
       SALARY_VARIABLE_EXISTS: "SALARY_VARIABLE_EXISTS",
+      SALARY_VARIABLE_IN_USE: "SALARY_VARIABLE_IN_USE",
     },
   },
 }))
@@ -20,6 +31,7 @@ jest.mock("@/configs/system/http.config.ts", () => ({
   HttpStatusCode: {
     NOT_FOUND: 404,
     BAD_REQUEST: 400,
+    CONFLICT: 409,
     INTERNAL_SERVER_ERROR: 500,
   },
 }))
@@ -42,6 +54,7 @@ describe("SalaryVariableService", () => {
   let mockRepo: any
 
   beforeEach(() => {
+    jest.clearAllMocks()
     mockRepo = {
       findAll: jest.fn(),
       findById: jest.fn(),
@@ -50,6 +63,7 @@ describe("SalaryVariableService", () => {
       update: jest.fn(),
       softDelete: jest.fn(),
     }
+    ;(prisma.salaryComponent.findMany as jest.Mock).mockResolvedValue([])
     service = new SalaryVariableService(mockRepo)
   })
 
@@ -311,6 +325,24 @@ describe("SalaryVariableService", () => {
 
       // Act & Assert
       await expect(service.deleteVariable("existing-id")).rejects.toThrow("SOFT_DELETE_FAILED")
+    })
+
+    it("UTCID04 - throws AppError 409 when variable is referenced in an active component formula", async () => {
+      // Arrange
+      mockRepo.findById.mockResolvedValue(existingRecord)
+      ;(prisma.salaryComponent.findMany as jest.Mock).mockResolvedValue([
+        { formula: "baseSalary + ALLOWANCE" },
+      ])
+
+      // Act & Assert
+      await expect(service.deleteVariable("existing-id")).rejects.toThrow(
+        expect.objectContaining({
+          message: "SALARY_VARIABLE_IN_USE",
+          statusCode: 409,
+          layer: "SERVICE",
+        }),
+      )
+      expect(mockRepo.softDelete).not.toHaveBeenCalled()
     })
   })
 })

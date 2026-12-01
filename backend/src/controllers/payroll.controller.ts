@@ -1,4 +1,5 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { generatePayrollSchema } from "@/schemas/payroll.schema.ts"
 import { AuthenticatedRequest } from "@/types/auth.types.ts"
 import { IPayrollService } from "@/types/payroll.types.ts"
 
@@ -26,8 +27,8 @@ export class PayrollController {
    */
   async generatePayroll(req: Request, res: Response, next: NextFunction) {
     try {
-      const { month, year, name } = req.body
-      const payroll = await this.service.generatePayroll(Number(month), Number(year), name)
+      const { month, year, name } = generatePayrollSchema.parse(req.body)
+      const payroll = await this.service.generatePayroll(month, year, name)
       res.status(HttpStatusCode.CREATED).json({ data: payroll })
     } catch (error) {
       next(error)

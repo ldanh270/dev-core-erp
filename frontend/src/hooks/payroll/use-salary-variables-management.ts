@@ -102,7 +102,7 @@ export function useSalaryVariablesManagement() {
   }, [])
 
   const handleEdit = useCallback((variable: VariableRow) => {
-    if (typeof variable.value === "number") {
+    if (!variable.isSystem) {
       setSelectedVariable(variable as ISalaryVariable)
       setView(FORM_VIEW_MODE.EDIT)
     }

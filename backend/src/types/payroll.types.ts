@@ -39,7 +39,7 @@ export type PayslipWithDetails = Payslip & {
 }
 
 export type PayrollWithPayslips = Payroll & {
-  payslips: PayslipWithDetails[]
+  payslips: Array<PayslipWithDetails & { dailyWorkLogs: IPayslipDailyWorkLog[] }>
 }
 
 export type IMyPayslipSummary = Payslip & {

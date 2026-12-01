@@ -4,12 +4,17 @@ import {
   CONTRACT_TYPES,
 } from "@/configs/entities/employee-contract.config.ts"
 import { prisma } from "@/libs/database.ts"
+import {
+  getDemoContractEndDate,
+  getDemoContractTerms,
+} from "@/scripts/seeders/payroll-demo-employment.util.ts"
+import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
-const DEMO_CONTRACT_START_DATE = new Date(2025, 0, 1)
-const DEMO_CONTRACT_END_DATE = new Date(2026, 11, 31)
+const DEMO_CONTRACT_START_DATE = PAYROLL_DEMO.EMPLOYMENT_START
+const DEMO_CONTRACT_END_DATE = getDemoContractEndDate(PAYROLL_DEMO.ATTENDANCE_END)
 const DEMO_CONTRACT_NUMBER_PREFIX = "HD-DEMO-2025"
 const INSURANCE_NUMBER_PREFIX = "079"
 const INSURANCE_SALARY = 15_000_000
@@ -51,6 +56,16 @@ export class EmployeeContractsSeeder implements ISeeder {
       left.username.localeCompare(right.username),
     )
 
+    const salaryConfigs = context.isFreshSeed
+      ? await prisma.employeeSalaryConfig.findMany({
+          where: { id: { in: Object.values(context.salaryConfigMap) } },
+          select: { employeeId: true, baseSalary: true },
+        })
+      : []
+    const salaryByEmployee = new Map(
+      salaryConfigs.map((config) => [config.employeeId, config.baseSalary]),
+    )
+
     const contracts = await prisma.$transaction(
       async (transaction) => {
         await Promise.all(
@@ -67,7 +82,12 @@ export class EmployeeContractsSeeder implements ISeeder {
         return Promise.all(
           employees.map(async (employee, index) => {
             const contractType = CONTRACT_TYPES[index % CONTRACT_TYPES.length]
-            const status = CONTRACT_STATUSES[index % CONTRACT_STATUSES.length]
+            const { status, salary } = getDemoContractTerms(
+              !!context.isFreshSeed,
+              salaryByEmployee.get(employee.id),
+              INSURANCE_SALARY + index * 1_000_000,
+              CONTRACT_STATUSES[index % CONTRACT_STATUSES.length],
+            )
             const contractNumber = `${DEMO_CONTRACT_NUMBER_PREFIX}-${employee.username.toUpperCase()}`
             const isTerminated = status === CONTRACT_STATUS.TERMINATED
 
@@ -77,15 +97,7 @@ export class EmployeeContractsSeeder implements ISeeder {
             })
 
             if (existing) {
-              return transaction.employeeContract.update({
-                where: { id: existing.id },
-                data: {
-                  employeeId: employee.id,
-                  contractType,
-                  status,
-                  updatedById: context.adminId,
-                },
-              })
+              return existing
             }
 
             return transaction.employeeContract.create({
@@ -97,7 +109,7 @@ export class EmployeeContractsSeeder implements ISeeder {
                 signedDate: DEMO_CONTRACT_START_DATE,
                 startDate: DEMO_CONTRACT_START_DATE,
                 endDate: contractType === CONTRACT_TYPE.INDEFINITE ? null : DEMO_CONTRACT_END_DATE,
-                salary: INSURANCE_SALARY + index * 1_000_000,
+                salary,
                 allowances: { meal: 700_000, transport: 500_000 },
                 attachments: [],
                 status,

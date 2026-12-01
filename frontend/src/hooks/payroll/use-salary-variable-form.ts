@@ -46,7 +46,7 @@ export function useSalaryVariableForm({ initialData, onSuccess }: UseSalaryVaria
       ? {
           code: initialData.code,
           name: initialData.name,
-          value: initialData.value,
+          value: Number(initialData.value),
           description: initialData.description || "",
           isActive: initialData.isActive,
         }

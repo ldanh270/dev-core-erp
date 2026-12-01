@@ -142,8 +142,15 @@ export function useSalaryComponentForm({
         toast.success(PAYROLL_MESSAGES.SUCCESS.CREATE_SALARY_COMPONENT)
       }
       onSuccess?.()
-    } catch {
-      toast.error(PAYROLL_MESSAGES.ERRORS.SAVE_SALARY_COMPONENT)
+    } catch (err) {
+      const error = err as {
+        response?: { data?: { message?: string; error?: { message?: string } } }
+      }
+      toast.error(
+        error.response?.data?.error?.message ||
+          error.response?.data?.message ||
+          PAYROLL_MESSAGES.ERRORS.SAVE_SALARY_COMPONENT,
+      )
     }
   }
 

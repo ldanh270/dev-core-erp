@@ -1,9 +1,15 @@
 import { FORM_VIEW_MODE, type FormViewMode } from "@/config/entities/payroll.config"
+import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useSalaryComponents } from "@/hooks/payroll/use-salary-components"
+import {
+  useDeleteSalaryComponent,
+  useSalaryComponents,
+} from "@/hooks/payroll/use-salary-components"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
+
+import { toast } from "sonner"
 
 /**
  * Custom hook to encapsulate SalaryComponents management view state and pagination.
@@ -11,9 +17,11 @@ import { useCallback, useMemo, useState } from "react"
  */
 export function useSalaryComponentsManagement() {
   const { data: components, isLoading } = useSalaryComponents()
+  const { mutateAsync: deleteComponent, isPending: isDeleting } = useDeleteSalaryComponent()
 
   const [view, setView] = useState<FormViewMode>(FORM_VIEW_MODE.LIST)
   const [selectedComponent, setSelectedComponent] = useState<ISalaryComponent | null>(null)
+  const [componentToDelete, setComponentToDelete] = useState<ISalaryComponent | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
@@ -32,6 +40,24 @@ export function useSalaryComponentsManagement() {
     setView(FORM_VIEW_MODE.LIST)
     setSelectedComponent(null)
   }, [])
+
+  const handleDelete = useCallback(async () => {
+    if (!componentToDelete) return
+    try {
+      await deleteComponent(componentToDelete.id)
+      toast.success(PAYROLL_MESSAGES.SUCCESS.DELETE_SALARY_COMPONENT)
+      setComponentToDelete(null)
+    } catch (err) {
+      const error = err as {
+        response?: { data?: { message?: string; error?: { message?: string } } }
+      }
+      toast.error(
+        error.response?.data?.error?.message ||
+          error.response?.data?.message ||
+          PAYROLL_MESSAGES.ERRORS.DELETE_SALARY_COMPONENT,
+      )
+    }
+  }, [componentToDelete, deleteComponent])
 
   const handleSearch = useCallback((val: string) => {
     setSearchTerm(val)
@@ -64,9 +90,13 @@ export function useSalaryComponentsManagement() {
     setPageSize: setLimit,
     view,
     selectedComponent,
+    componentToDelete,
+    setComponentToDelete,
+    isDeleting,
     handleCreate,
     handleEdit,
     handleCloseForm,
+    handleDelete,
     handleSearch,
   }
 }

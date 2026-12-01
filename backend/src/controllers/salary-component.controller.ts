@@ -1,5 +1,9 @@
 import { ErrorCode, ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import {
+  createSalaryComponentSchema,
+  updateSalaryComponentSchema,
+} from "@/schemas/payroll.schema.ts"
 import { AuthenticatedRequest } from "@/types/auth.types.ts"
 import { ISalaryComponentService } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -52,7 +56,8 @@ export class SalaryComponentController {
       if (!createdById)
         throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
-      const component = await this.service.createComponent(req.body, createdById)
+      const validatedData = createSalaryComponentSchema.parse(req.body)
+      const component = await this.service.createComponent(validatedData, createdById)
       res.status(HttpStatusCode.CREATED).json({ data: component })
     } catch (error) {
       next(error)
@@ -70,7 +75,8 @@ export class SalaryComponentController {
   async updateComponent(req: Request, res: Response, next: NextFunction) {
     try {
       const id = req.params.id as string
-      const component = await this.service.updateComponent(id, req.body)
+      const validatedData = updateSalaryComponentSchema.parse(req.body)
+      const component = await this.service.updateComponent(id, validatedData)
       res.status(HttpStatusCode.OK).json({ data: component })
     } catch (error) {
       next(error)
