@@ -105,11 +105,18 @@ export class SalaryComponentService implements ISalaryComponentService {
       const testContext: IFormulaContext | any = {
         baseSalary: 10_000_000,
         workingDays: 22,
+        actualWorkingDays: 22,
         absentDays: 0,
         overtimeMinutes: 0,
         lateMinutes: 0,
         earlyLeaveMinutes: 0,
         holidayDays: 0,
+        totalWorkMinutes: 10_560,
+        totalWorkHours: 176,
+        totalAdditions: 10_000_000,
+        totalDeductions: 0,
+        MAX: Math.max,
+        MIN: Math.min,
         ...variablesContext,
       }
 
