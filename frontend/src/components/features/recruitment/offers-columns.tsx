@@ -16,20 +16,20 @@ import { formatCurrency as formatCurrencyUtil } from "@/utils/formatters"
 
 import { Eye, Send } from "lucide-react"
 
-const statusVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  [RECRUITMENT_OFFER_STATUS.DRAFT]: "neutral",
-  [RECRUITMENT_OFFER_STATUS.SENT]: "info",
-  [RECRUITMENT_OFFER_STATUS.ACCEPTED]: "success",
-  [RECRUITMENT_OFFER_STATUS.DECLINED]: "danger",
-  [RECRUITMENT_OFFER_STATUS.RESCINDED]: "danger",
-  [RECRUITMENT_OFFER_STATUS.EXPIRED]: "warning",
-}
+const statusVariantMap = new Map<string, "success" | "warning" | "danger" | "info" | "neutral">([
+  [RECRUITMENT_OFFER_STATUS.DRAFT, "neutral"],
+  [RECRUITMENT_OFFER_STATUS.SENT, "info"],
+  [RECRUITMENT_OFFER_STATUS.ACCEPTED, "success"],
+  [RECRUITMENT_OFFER_STATUS.DECLINED, "danger"],
+  [RECRUITMENT_OFFER_STATUS.RESCINDED, "danger"],
+  [RECRUITMENT_OFFER_STATUS.EXPIRED, "warning"],
+])
 
-const responseVariantMap: Record<string, "success" | "warning" | "danger" | "neutral"> = {
-  [OFFER_RESPONSE.ACCEPT]: "success",
-  [OFFER_RESPONSE.DECLINE]: "danger",
-  [OFFER_RESPONSE.NEGOTIATE]: "warning",
-}
+const responseVariantMap = new Map<string, "success" | "warning" | "danger" | "neutral">([
+  [OFFER_RESPONSE.ACCEPT, "success"],
+  [OFFER_RESPONSE.DECLINE, "danger"],
+  [OFFER_RESPONSE.NEGOTIATE, "warning"],
+])
 
 const formatCurrency = (amount: number, currency: string = CURRENCY.VND) => {
   if (currency === CURRENCY.VND) {
@@ -136,7 +136,7 @@ export function getOffersColumns({
       minWidth: getTableColWidthPx("STATUS"),
       cell: (offer) => (
         <StatusPill
-          variant={statusVariantMap[offer.status] || "neutral"}
+          variant={statusVariantMap.get(offer.status) ?? "neutral"}
           label={OFFER_STATUS_LABELS[offer.status] || offer.status}
         />
       ),
@@ -152,7 +152,7 @@ export function getOffersColumns({
         }
         return (
           <StatusPill
-            variant={responseVariantMap[offer.response] || "neutral"}
+            variant={responseVariantMap.get(offer.response) ?? "neutral"}
             label={OFFER_RESPONSE_LABELS[offer.response] || offer.response}
           />
         )
