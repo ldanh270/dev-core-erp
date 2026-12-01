@@ -44,11 +44,7 @@ export const updateSalaryComponentSchema = createSalaryComponentSchema
 
 export const generatePayrollSchema = z.object({
   month: z.coerce.number().int().min(1, "Month must be 1..12").max(12, "Month must be 1..12"),
-  year: z.coerce
-    .number()
-    .int()
-    .min(2000, "Year must be >= 2000")
-    .max(2100, "Year must be <= 2100"),
+  year: z.coerce.number().int().min(2000, "Year must be >= 2000").max(2100, "Year must be <= 2100"),
   name: z
     .string()
     .optional()

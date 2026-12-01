@@ -210,10 +210,11 @@ describe("PayrollService", () => {
         update: jest.fn().mockResolvedValue({}),
       },
       payslip: {
-        createManyAndReturn: jest.fn().mockImplementation(
-          async ({ data }: { data: Array<{ employeeId: string }> }) =>
+        createManyAndReturn: jest
+          .fn()
+          .mockImplementation(async ({ data }: { data: Array<{ employeeId: string }> }) =>
             data.map((d, idx) => ({ id: `ps-${idx + 1}`, employeeId: d.employeeId })),
-        ),
+          ),
       },
       payslipDetail: {
         createMany: jest.fn().mockResolvedValue({ count: 0 }),

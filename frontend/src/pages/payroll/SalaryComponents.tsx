@@ -104,8 +104,8 @@ export default function SalaryComponents() {
             <DialogTitle className="text-foreground text-xl">Xác nhận xoá</DialogTitle>
             <DialogDescription className="text-muted-foreground mt-4 text-base">
               Bạn có chắc chắn muốn xoá thành phần lương{" "}
-              <span className="font-semibold text-foreground">{componentToDelete?.name}</span>?
-              Hành động này không thể hoàn tác.
+              <span className="font-semibold text-foreground">{componentToDelete?.name}</span>? Hành
+              động này không thể hoàn tác.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-6 flex items-center justify-end gap-3">

@@ -122,8 +122,11 @@ export class SalaryVariableService implements ISalaryVariableService {
       where: { isActive: true },
       select: { formula: true },
     })
-    const codePattern = new RegExp(`\\b${existing.code}\\b`)
-    if (activeComponents.some((c) => codePattern.test(c.formula))) {
+    const isReferenced = activeComponents.some((c) => {
+      const identifiers: string[] = c.formula.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? []
+      return identifiers.includes(existing.code)
+    })
+    if (isReferenced) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_VARIABLE_IN_USE,
         HttpStatusCode.CONFLICT,

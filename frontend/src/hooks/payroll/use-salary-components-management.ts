@@ -48,7 +48,9 @@ export function useSalaryComponentsManagement() {
       toast.success(PAYROLL_MESSAGES.SUCCESS.DELETE_SALARY_COMPONENT)
       setComponentToDelete(null)
     } catch (err) {
-      const error = err as { response?: { data?: { message?: string; error?: { message?: string } } } }
+      const error = err as {
+        response?: { data?: { message?: string; error?: { message?: string } } }
+      }
       toast.error(
         error.response?.data?.error?.message ||
           error.response?.data?.message ||

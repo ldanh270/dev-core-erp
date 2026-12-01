@@ -285,9 +285,7 @@ export class PayrollService implements IPayrollService {
           },
         })
 
-        const firstPartTimeDraft = payslipDrafts.find(
-          (draft) => draft.kind === "part_time_project",
-        )
+        const firstPartTimeDraft = payslipDrafts.find((draft) => draft.kind === "part_time_project")
         let partTimeComponentId: string | undefined
         if (firstPartTimeDraft?.kind === "part_time_project") {
           let component
