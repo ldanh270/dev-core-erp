@@ -1,5 +1,9 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import {
+  createPayslipTemplateSchema,
+  updatePayslipTemplateSchema,
+} from "@/schemas/payroll.schema.ts"
 import { AuthenticatedRequest } from "@/types/auth.types.ts"
 import { IPayslipTemplateService } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -50,7 +54,8 @@ export class PayslipTemplateController {
       if (!createdById)
         throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
-      const template = await this.service.createTemplate(req.body, createdById)
+      const validatedData = createPayslipTemplateSchema.parse(req.body)
+      const template = await this.service.createTemplate(validatedData, createdById)
       res.status(HttpStatusCode.CREATED).json({ data: template })
     } catch (error) {
       next(error)
@@ -68,7 +73,8 @@ export class PayslipTemplateController {
   async updateTemplate(req: Request, res: Response, next: NextFunction) {
     try {
       const id = req.params.id as string
-      const template = await this.service.updateTemplate(id, req.body)
+      const validatedData = updatePayslipTemplateSchema.parse(req.body)
+      const template = await this.service.updateTemplate(id, validatedData)
       res.status(HttpStatusCode.OK).json({ data: template })
     } catch (error) {
       next(error)

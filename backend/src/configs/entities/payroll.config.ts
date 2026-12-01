@@ -1,6 +1,9 @@
 export const SALARY_COMPONENT_TYPES = ["addition", "deduction"] as const
 export type SalaryComponentType = (typeof SALARY_COMPONENT_TYPES)[number]
 
+export const SALARY_COMPONENT_VALUE_TYPES = ["currency", "number", "percentage"] as const
+export type SalaryComponentValueType = (typeof SALARY_COMPONENT_VALUE_TYPES)[number]
+
 export const COMPONENT_TYPE = { ADDITION: "addition", DEDUCTION: "deduction" } as const
 
 /** Component used for individually calculated part-time project earnings. */

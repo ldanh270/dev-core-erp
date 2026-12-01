@@ -34,8 +34,10 @@ export class PrismaSalaryComponentRepository
   ): Promise<SalaryComponent> {
     return this.prisma.salaryComponent.create({
       data: {
+        ...(data.code ? { code: data.code } : {}),
         name: data.name,
         type: data.type,
+        ...(data.valueType ? { valueType: data.valueType } : {}),
         formula: data.formula,
         description: data.description,
         createdById: data.createdById,
@@ -46,7 +48,15 @@ export class PrismaSalaryComponentRepository
   async update(id: string, data: IUpdateSalaryComponentDTO): Promise<SalaryComponent> {
     return this.prisma.salaryComponent.update({
       where: { id },
-      data,
+      data: {
+        ...(data.code ? { code: data.code } : {}),
+        ...(data.name !== undefined ? { name: data.name } : {}),
+        ...(data.type !== undefined ? { type: data.type } : {}),
+        ...(data.valueType !== undefined ? { valueType: data.valueType } : {}),
+        ...(data.formula !== undefined ? { formula: data.formula } : {}),
+        ...(data.description !== undefined ? { description: data.description } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+      },
     })
   }
 

@@ -117,6 +117,21 @@ export class PayrollService implements IPayrollService {
    * @throws {AppError} If payroll business rules prevent generation.
    */
   async generatePayroll(month: number, year: number, name?: string): Promise<Payroll> {
+    if (
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12 ||
+      !Number.isInteger(year) ||
+      year < 2000 ||
+      year > 2100
+    ) {
+      throw new AppError(
+        "Invalid payroll month or year",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+      )
+    }
+
     const finalName = name || generateDefaultPayrollName(month, year)
 
     // Phase 1: Batch reads (outside transaction)
