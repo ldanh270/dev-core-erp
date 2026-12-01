@@ -4,14 +4,17 @@ import {
   CONTRACT_TYPES,
 } from "@/configs/entities/employee-contract.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { getDemoContractTerms } from "@/scripts/seeders/payroll-demo-employment.util.ts"
+import {
+  getDemoContractEndDate,
+  getDemoContractTerms,
+} from "@/scripts/seeders/payroll-demo-employment.util.ts"
 import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 const DEMO_CONTRACT_START_DATE = PAYROLL_DEMO.EMPLOYMENT_START
-const DEMO_CONTRACT_END_DATE = new Date("2026-12-31T00:00:00.000Z")
+const DEMO_CONTRACT_END_DATE = getDemoContractEndDate(PAYROLL_DEMO.ATTENDANCE_END)
 const DEMO_CONTRACT_NUMBER_PREFIX = "HD-DEMO-2025"
 const INSURANCE_NUMBER_PREFIX = "079"
 const INSURANCE_SALARY = 15_000_000

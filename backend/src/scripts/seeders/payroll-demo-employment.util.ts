@@ -5,6 +5,10 @@ import {
 
 import { Prisma } from "@prisma/client"
 
+export function getDemoContractEndDate(attendanceEnd: Date): Date {
+  return new Date(Date.UTC(attendanceEnd.getUTCFullYear() + 1, 11, 31))
+}
+
 export function getDemoContractTerms(
   isFreshSeed: boolean,
   configuredSalary: Prisma.Decimal | number | undefined,

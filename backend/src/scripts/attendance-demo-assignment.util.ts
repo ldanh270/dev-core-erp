@@ -22,6 +22,22 @@ export interface IDemoShiftSelection {
   scheduleId?: string
 }
 
+/** Preserve attendance for employee periods that already have payslips. */
+export function excludePayslipPeriods<T extends IDemoShiftSelection>(
+  selections: T[],
+  periods: Array<{ employeeId: string; year: number; month: number }>,
+): T[] {
+  const protectedPeriods = new Set(
+    periods.map(({ employeeId, year, month }) => `${employeeId}:${year}:${month}`),
+  )
+  return selections.filter(
+    ({ employeeId, assignedDate }) =>
+      !protectedPeriods.has(
+        `${employeeId}:${assignedDate.getUTCFullYear()}:${assignedDate.getUTCMonth() + 1}`,
+      ),
+  )
+}
+
 /** Stable composite key for matching script-owned employee shift assignments. */
 export function demoAssignmentKey(employeeId: string, assignedDate: Date, shiftId: string): string {
   return `${employeeId}:${assignedDate.toISOString().slice(0, 10)}:${shiftId}`

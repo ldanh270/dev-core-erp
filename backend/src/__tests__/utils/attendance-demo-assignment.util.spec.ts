@@ -1,5 +1,19 @@
 /** Regression coverage for keeping demo attendance assignments aligned with work schedules. */
-import { buildDemoShiftSelections } from "@/scripts/attendance-demo-assignment.util.ts"
+import {
+  buildDemoShiftSelections,
+  excludePayslipPeriods,
+} from "@/scripts/attendance-demo-assignment.util.ts"
+
+it("keeps attendance unchanged for employees with a payslip in the same month and year", () => {
+  const selections = [
+    { employeeId: "one", shiftId: "shift", assignedDate: new Date("2026-12-15T00:00:00Z") },
+    { employeeId: "one", shiftId: "shift", assignedDate: new Date("2027-01-15T00:00:00Z") },
+    { employeeId: "two", shiftId: "shift", assignedDate: new Date("2026-12-15T00:00:00Z") },
+  ]
+  expect(excludePayslipPeriods(selections, [{ employeeId: "one", year: 2026, month: 12 }])).toEqual(
+    [selections[1], selections[2]],
+  )
+})
 
 describe("attendance demo assignment resolver", () => {
   const monday = new Date("2026-07-13T00:00:00.000Z")

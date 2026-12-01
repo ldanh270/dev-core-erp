@@ -18,10 +18,10 @@ export class PayrollsSeeder implements ISeeder {
       throw new Error("Missing required context (admin).")
     }
 
-    const payrollsToCreate = PAYROLL_DEMO.PAYROLL_MONTHS.map((month) => ({
-      name: generateDefaultPayrollName(month, PAYROLL_DEMO.YEAR),
+    const payrollsToCreate = PAYROLL_DEMO.PAYROLL_PERIODS.map(({ month, year }) => ({
+      name: generateDefaultPayrollName(month, year),
       periodMonth: month,
-      periodYear: PAYROLL_DEMO.YEAR,
+      periodYear: year,
       status: PAYROLL_STATUS.APPROVED,
       totalAmount: 0, // Will be updated by Payslips seeder
       approvedById: adminId,

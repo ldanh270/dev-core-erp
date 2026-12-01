@@ -1,8 +1,10 @@
 import { EMPLOYEE_SHIFT_STATUS } from "@/configs/entities/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
+import { getSeedEmployeeShiftDates } from "@/scripts/seeders/employee-shift-seed-dates.util.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
 const DEMO_SUNDAY_SHIFT_DATE = new Date("2026-08-02T00:00:00.000Z")
 const DEMO_SUNDAY = 0
@@ -25,10 +27,9 @@ export class EmployeeShiftsSeeder implements ISeeder {
 
     const employeeShiftIds: string[] = []
 
-    // We will generate shifts for the current month up to today
-    const today = new Date()
-    const currentMonth = today.getMonth()
-    const currentYear = today.getFullYear()
+    const now = new Date()
+    const today = getAttendanceDateOnly(now)
+    const dates = getSeedEmployeeShiftDates(now)
 
     // Fetch schedule days to know which shifts to assign on which days
     const schedules = await prisma.shiftSchedule.findMany({
@@ -58,13 +59,9 @@ export class EmployeeShiftsSeeder implements ISeeder {
         return acc
       }, {})
 
-      // Generate shifts from 3 months ago to today
-      const startDate = new Date(currentYear, currentMonth - 3, 1)
-      const endDate = new Date(currentYear, currentMonth, today.getDate())
-
-      for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
-        const date = new Date(d)
-        const dayOfWeek = date.getDay()
+      // Store date-only UTC values for the Vietnamese calendar dates.
+      for (const date of dates) {
+        const dayOfWeek = date.getUTCDay()
 
         const shiftId = dayMap[dayOfWeek]
         if (shiftId) {
@@ -91,7 +88,7 @@ export class EmployeeShiftsSeeder implements ISeeder {
       adminSchedule?.days.find((day: { dayOfWeek: number }) => day.dayOfWeek !== DEMO_SUNDAY)
         ?.shiftId
 
-    if (adminEmployee && adminScheduleId && adminDemoShiftId) {
+    if (adminEmployee && adminScheduleId && adminDemoShiftId && DEMO_SUNDAY_SHIFT_DATE <= today) {
       shiftsToCreate.push({
         employeeId: adminEmployee.id,
         shiftId: adminDemoShiftId,
