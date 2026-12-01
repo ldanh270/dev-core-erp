@@ -12,6 +12,9 @@ jest.mock("@/libs/database.ts", () => ({
     salaryVariable: {
       findMany: jest.fn(),
     },
+    payslipTemplateComponent: {
+      count: jest.fn(),
+    },
   },
 }))
 
@@ -38,6 +41,8 @@ jest.mock("@/configs/messages/payroll.message", () => ({
     ERRORS: {
       INVALID_FORMULA: (err: string) => `Invalid formula: ${err}`,
       FORMULA_MUST_BE_NUMBER: "Formula must evaluate to a number",
+      SALARY_COMPONENT_NOT_FOUND: "SALARY_COMPONENT_NOT_FOUND",
+      SALARY_COMPONENT_IN_USE: "SALARY_COMPONENT_IN_USE",
     },
   },
 }))
@@ -47,7 +52,7 @@ jest.mock("@/configs/system/error-code.config.ts", () => ({
 }))
 
 jest.mock("@/configs/system/http.config.ts", () => ({
-  HttpStatusCode: { BAD_REQUEST: 400 },
+  HttpStatusCode: { BAD_REQUEST: 400, NOT_FOUND: 404, CONFLICT: 409 },
 }))
 
 describe("SalaryComponentService", () => {
@@ -58,10 +63,12 @@ describe("SalaryComponentService", () => {
     jest.clearAllMocks()
     mockRepo = {
       findAll: jest.fn(),
+      findById: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       softDelete: jest.fn(),
     }
+    ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
     service = new SalaryComponentService(mockRepo)
   })
 
@@ -208,6 +215,8 @@ describe("SalaryComponentService", () => {
   describe("deleteComponent", () => {
     it("UTCID01 - successfully soft deletes component", async () => {
       // Arrange
+      mockRepo.findById.mockResolvedValue({ id: "1" })
+      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
       mockRepo.softDelete.mockResolvedValue(undefined)
 
       // Act
@@ -219,21 +228,31 @@ describe("SalaryComponentService", () => {
 
     it("UTCID02 - throws error if repository softDelete fails", async () => {
       // Arrange
+      mockRepo.findById.mockResolvedValue({ id: "1" })
+      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
       mockRepo.softDelete.mockRejectedValue(new Error("Delete prohibited"))
 
       // Act & Assert
       await expect(service.deleteComponent("1")).rejects.toThrow("Delete prohibited")
     })
 
-    it("UTCID03 - calls softDelete even with empty or missing ID parameter", async () => {
+    it("UTCID03 - throws 404 when component does not exist", async () => {
       // Arrange
-      mockRepo.softDelete.mockResolvedValue(undefined)
+      mockRepo.findById.mockResolvedValue(null)
 
-      // Act
-      await service.deleteComponent("")
+      // Act & Assert
+      await expect(service.deleteComponent("")).rejects.toThrow("SALARY_COMPONENT_NOT_FOUND")
+      expect(mockRepo.softDelete).not.toHaveBeenCalled()
+    })
 
-      // Assert
-      expect(mockRepo.softDelete).toHaveBeenCalledWith("")
+    it("UTCID04 - throws 409 when component is used in an active payslip template", async () => {
+      // Arrange
+      mockRepo.findById.mockResolvedValue({ id: "1" })
+      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(2)
+
+      // Act & Assert
+      await expect(service.deleteComponent("1")).rejects.toThrow("SALARY_COMPONENT_IN_USE")
+      expect(mockRepo.softDelete).not.toHaveBeenCalled()
     })
   })
 

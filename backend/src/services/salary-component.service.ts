@@ -82,6 +82,29 @@ export class SalaryComponentService implements ISalaryComponentService {
    * @returns Returns nothing (void)
    */
   async deleteComponent(id: string): Promise<void> {
+    const existing = await this.componentRepo.findById(id)
+    if (!existing) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const activeTemplateUsages = await prisma.payslipTemplateComponent.count({
+      where: {
+        componentId: id,
+        template: { isActive: true },
+      },
+    })
+    if (activeTemplateUsages > 0) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
+    }
+
     return this.componentRepo.softDelete(id)
   }
 

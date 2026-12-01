@@ -1,6 +1,7 @@
 import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { prisma } from "@/libs/database.ts"
 import {
   ICreateSalaryVariableDTO,
   ISalaryVariableRepository,
@@ -113,6 +114,19 @@ export class SalaryVariableService implements ISalaryVariableService {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_VARIABLE_NOT_FOUND,
         HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const activeComponents = await prisma.salaryComponent.findMany({
+      where: { isActive: true },
+      select: { formula: true },
+    })
+    const codePattern = new RegExp(`\\b${existing.code}\\b`)
+    if (activeComponents.some((c) => codePattern.test(c.formula))) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_VARIABLE_IN_USE,
+        HttpStatusCode.CONFLICT,
         ErrorLayer.SERVICE,
       )
     }

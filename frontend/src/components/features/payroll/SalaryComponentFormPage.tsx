@@ -44,10 +44,12 @@ const SYSTEM_VARS = [
 function SalaryComponentBasicInfoSection({
   form,
   isReadOnly = false,
+  isCodeLocked = false,
   handleAutoGenerateCode,
 }: {
   form: UseFormReturn<SalaryComponentFormValues>
   isReadOnly?: boolean
+  isCodeLocked?: boolean
   handleAutoGenerateCode: () => void
 }) {
   return (
@@ -92,7 +94,7 @@ function SalaryComponentBasicInfoSection({
                   <Input
                     placeholder="Tự động sinh hoặc nhập mã..."
                     className="rounded-full border-border shadow-none"
-                    disabled={isReadOnly}
+                    disabled={isReadOnly || isCodeLocked}
                     {...field}
                   />
                 </FormControl>
@@ -364,6 +366,7 @@ export function SalaryComponentFormPage({
           <SalaryComponentBasicInfoSection
             form={form}
             isReadOnly={isReadOnly}
+            isCodeLocked={Boolean(initialData?.id)}
             handleAutoGenerateCode={handleAutoGenerateCode}
           />
 

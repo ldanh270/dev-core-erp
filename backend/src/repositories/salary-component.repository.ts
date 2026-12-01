@@ -49,7 +49,6 @@ export class PrismaSalaryComponentRepository
     return this.prisma.salaryComponent.update({
       where: { id },
       data: {
-        ...(data.code ? { code: data.code } : {}),
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(data.type !== undefined ? { type: data.type } : {}),
         ...(data.valueType !== undefined ? { valueType: data.valueType } : {}),

@@ -22,7 +22,7 @@ import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useMemo } from "react"
 
-import { MoreHorizontal, Pencil } from "lucide-react"
+import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 
 const COMPONENT_TYPE_LABELS_MAP = new Map(Object.entries(COMPONENT_TYPE_LABELS))
 const COMPONENT_VALUE_TYPE_LABELS_MAP = new Map(Object.entries(COMPONENT_VALUE_TYPE_LABELS))
@@ -31,6 +31,7 @@ interface UseSalaryComponentsColumnsProps {
   currentPage: number
   pageSize: number
   onEdit: (item: ISalaryComponent) => void
+  onDelete: (item: ISalaryComponent) => void
 }
 
 /**
@@ -40,6 +41,7 @@ export function useSalaryComponentsColumns({
   currentPage,
   pageSize,
   onEdit,
+  onDelete,
 }: UseSalaryComponentsColumnsProps) {
   return useMemo<DataTableColumn<ISalaryComponent>[]>(
     () => [
@@ -151,11 +153,19 @@ export function useSalaryComponentsColumns({
               >
                 <Pencil className="size-3.5 mr-2" /> Chỉnh sửa
               </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onDelete(item)
+                }}
+                className="cursor-pointer text-xs font-medium text-destructive focus:text-destructive"
+              >
+                <Trash2 className="size-3.5 mr-2" /> Xoá
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
       },
     ],
-    [currentPage, pageSize, onEdit],
+    [currentPage, pageSize, onEdit, onDelete],
   )
 }

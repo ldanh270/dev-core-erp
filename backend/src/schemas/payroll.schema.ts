@@ -35,9 +35,12 @@ export const createSalaryComponentSchema = z.object({
   description: z.string().optional(),
 })
 
-export const updateSalaryComponentSchema = createSalaryComponentSchema.partial().extend({
-  isActive: z.boolean().optional(),
-})
+export const updateSalaryComponentSchema = createSalaryComponentSchema
+  .omit({ code: true })
+  .partial()
+  .extend({
+    isActive: z.boolean().optional(),
+  })
 
 export const generatePayrollSchema = z.object({
   month: z.coerce.number().int().min(1, "Month must be 1..12").max(12, "Month must be 1..12"),
