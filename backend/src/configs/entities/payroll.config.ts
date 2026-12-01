@@ -3,6 +3,14 @@ export type SalaryComponentType = (typeof SALARY_COMPONENT_TYPES)[number]
 
 export const COMPONENT_TYPE = { ADDITION: "addition", DEDUCTION: "deduction" } as const
 
+/** Component used for individually calculated part-time project earnings. */
+export const PART_TIME_PROJECT_PAY_COMPONENT = {
+  CODE: "system_part_time_project_pay",
+  NAME: "Lương dự án bán thời gian",
+  FORMULA: "0",
+  DESCRIPTION: "Thành phần hệ thống lưu tiền công dự án bán thời gian.",
+} as const
+
 export const PAYROLL_STATUS = {
   DRAFT: "draft",
   PENDING_APPROVAL: "pending_approval",
