@@ -1,3 +1,4 @@
+import { PAYROLL_STATUSES, PayrollStatusType } from "@/configs/entities/payroll.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { generatePayrollSchema } from "@/schemas/payroll.schema.ts"
 import { AuthenticatedRequest } from "@/types/auth.types.ts"
@@ -65,8 +66,12 @@ export class PayrollController {
   async listPayrolls(req: Request, res: Response, next: NextFunction) {
     try {
       const { status, year } = req.query
+      const normalizedStatus =
+        typeof status === "string" && (PAYROLL_STATUSES as readonly string[]).includes(status)
+          ? (status as PayrollStatusType)
+          : undefined
       const payrolls = await this.service.listPayrolls({
-        status: status as any,
+        status: normalizedStatus,
         year: year ? Number(year) : undefined,
       })
       res.status(HttpStatusCode.OK).json({ data: payrolls })

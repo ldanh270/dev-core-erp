@@ -2,8 +2,8 @@ import { EventEmitter } from "events"
 
 import { ICacheService } from "../types/index.ts"
 
-interface CacheEntry {
-  value: any
+interface ICacheEntry {
+  value: unknown
   expiresAt: number | null
 }
 
@@ -11,7 +11,7 @@ interface CacheEntry {
  * In-memory cache service used for local key-value storage and lightweight pub/sub.
  */
 export class InMemoryCacheService implements ICacheService {
-  private cache = new Map<string, CacheEntry>()
+  private cache = new Map<string, ICacheEntry>()
   private emitter = new EventEmitter()
 
   /**

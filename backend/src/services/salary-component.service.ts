@@ -119,11 +119,11 @@ export class SalaryComponentService implements ISalaryComponentService {
         where: { isActive: true },
       })
       const variablesContext: Record<string, number> = {}
-      globalVariables.forEach((v: any) => {
+      globalVariables.forEach((v) => {
         variablesContext[v.code] = Number(v.value)
       })
 
-      const testContext: IFormulaContext | any = {
+      const testContext: Record<string, unknown> = {
         baseSalary: 10_000_000,
         workingDays: 22,
         actualWorkingDays: 22,
@@ -150,8 +150,8 @@ export class SalaryComponentService implements ISalaryComponentService {
         )
       }
       return { valid: true }
-    } catch (e: any) {
-      return { valid: false, error: e.message }
+    } catch (e: unknown) {
+      return { valid: false, error: e instanceof Error ? e.message : String(e) }
     }
   }
 }

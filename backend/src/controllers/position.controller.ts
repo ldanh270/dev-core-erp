@@ -53,7 +53,9 @@ export class PositionController {
    */
   create = async (req: AuthRequest, res: Response<ApiResponse<Position>>) => {
     try {
-      const body = createPositionSchema.parse(req.body) as any
+      const body = createPositionSchema.parse(req.body) as Parameters<
+        IPositionService["createPosition"]
+      >[0]
       const result = await this.service.createPosition(body)
       res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
     } catch (error) {
@@ -79,7 +81,9 @@ export class PositionController {
   update = async (req: AuthRequest, res: Response<ApiResponse<Position>>) => {
     try {
       const { id } = req.params as { id: string }
-      const body = updatePositionSchema.parse(req.body) as any
+      const body = updatePositionSchema.parse(req.body) as Parameters<
+        IPositionService["updatePosition"]
+      >[1]
       const result = await this.service.updatePosition(id, body)
       res.status(HttpStatusCode.OK).json({ data: result, error: null })
     } catch (error) {
@@ -141,7 +145,9 @@ export class PositionController {
   ) => {
     try {
       const { projectId } = req.params as { projectId: string }
-      const body = saveProjectPositionRulesSchema.parse(req.body) as any
+      const body = saveProjectPositionRulesSchema.parse(req.body) as {
+        rules: Parameters<IPositionService["saveProjectRules"]>[1]
+      }
       const result = await this.service.saveProjectRules(projectId, body.rules)
       res.status(HttpStatusCode.OK).json({ data: result, error: null })
     } catch (error) {

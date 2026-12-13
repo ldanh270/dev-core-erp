@@ -29,6 +29,7 @@ import {
   RefreshResultDto,
   ResetPasswordDto,
   SecuritySummaryDto,
+  SecurityTimeRange,
   TokenValidationResponseDto,
   ValidateResetTokenDto,
 } from "@/types/auth.types.ts"
@@ -383,19 +384,19 @@ export class AuthService implements IAuthService {
     }
 
     // Handle existing pending requests
-    const existingRequest = await this.repo.findPendingRequestByEmployeeId(employee.id)
+    const existingRequest = (await this.repo.findPendingRequestByEmployeeId(employee.id)) as {
+      id: string
+      expiresAt: Date
+    } | null
     if (existingRequest) {
       const now = new Date()
       // If still valid: do nothing, return generic response to prevent account enumeration
-      if ((existingRequest as any).expiresAt > now) {
+      if (existingRequest.expiresAt > now) {
         return genericResponse
       }
 
       // If expired: Mark as EXPIRED to allow creating a new one
-      await this.repo.updateResetRequestStatus(
-        (existingRequest as any).id,
-        PASSWORD_RESET_STATUS.EXPIRED,
-      )
+      await this.repo.updateResetRequestStatus(existingRequest.id, PASSWORD_RESET_STATUS.EXPIRED)
     }
 
     // Generate a secure plain-text token
@@ -429,15 +430,19 @@ export class AuthService implements IAuthService {
     const { token } = data
 
     // Find request by token (only checks status: PENDING in repo)
-    const request = await this.repo.findResetRequestByToken(token)
+    const request = (await this.repo.findResetRequestByToken(token)) as {
+      id: string
+      employeeId: string
+      expiresAt: Date
+    } | null
 
     if (!request) {
       return { isValid: false, message: "Invalid or already used token" }
     }
 
-    // Check expiration in Service layer (15-minute window)
-    if ((request as any).expiresAt < new Date()) {
-      await this.repo.updateResetRequestStatus((request as any).id, PASSWORD_RESET_STATUS.EXPIRED)
+    // Check expiration in Service layer
+    if (request.expiresAt < new Date()) {
+      await this.repo.updateResetRequestStatus(request.id, PASSWORD_RESET_STATUS.EXPIRED)
       return { isValid: false, message: "Reset link has expired" }
     }
 
@@ -461,13 +466,17 @@ export class AuthService implements IAuthService {
     }
 
     // Find the request again to get employee info
-    const request = await this.repo.findResetRequestByToken(token)
+    const request = (await this.repo.findResetRequestByToken(token)) as {
+      id: string
+      employeeId: string
+      expiresAt: Date
+    } | null
     if (!request) {
       throw new AppError("Reset request not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     // Update employee password
-    const employee = await this.repo.findById((request as any).employeeId)
+    const employee = await this.repo.findById(request.employeeId)
     if (!employee) {
       throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
@@ -486,7 +495,7 @@ export class AuthService implements IAuthService {
     await this.repo.updateAuthEmployee(employee.id, { passwordHash })
 
     // Mark request as used
-    await this.repo.updateResetRequestStatus((request as any).id, PASSWORD_RESET_STATUS.USED)
+    await this.repo.updateResetRequestStatus(request.id, PASSWORD_RESET_STATUS.USED)
 
     return { message: "Password reset successfully. You can now login with your new password." }
   }
@@ -566,7 +575,7 @@ export class AuthService implements IAuthService {
   /**
    * Gets security dashboard summary
    */
-  async getSecuritySummary(timeRange: any = "today"): Promise<SecuritySummaryDto> {
+  async getSecuritySummary(timeRange: SecurityTimeRange = "today"): Promise<SecuritySummaryDto> {
     const [
       lockedAccounts,
       failedLoginsToday,

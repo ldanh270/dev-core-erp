@@ -23,7 +23,7 @@ export class ShiftController {
    * @param req - Request object with shift data in body.
    * @param res - API response with the created shift.
    */
-  create = async (req: Request, res: Response<ApiResponse<any>>) => {
+  create = async (req: Request, res: Response<ApiResponse<unknown>>) => {
     try {
       const reqData = createWorkingShiftSchema.parse(req.body)
       const data = { ...reqData, createdById: (req as AuthRequest).user?.empId || "system" }
@@ -49,7 +49,7 @@ export class ShiftController {
    * @param req - Request object with shift ID in params and updated data in body.
    * @param res - API response with the updated shift.
    */
-  update = async (req: Request, res: Response<ApiResponse<any>>) => {
+  update = async (req: Request, res: Response<ApiResponse<unknown>>) => {
     try {
       const data = updateWorkingShiftSchema.parse(req.body)
       const shift = await this.service.updateShift(String(req.params.id), data)
@@ -84,7 +84,7 @@ export class ShiftController {
    * @param req - Request object with shift ID in params.
    * @param res - API response with the shift data.
    */
-  getOne = async (req: Request, res: Response<ApiResponse<any>>) => {
+  getOne = async (req: Request, res: Response<ApiResponse<unknown>>) => {
     const shift = await this.service.getShift(String(req.params.id))
     res.status(HttpStatusCode.OK).json({ data: shift, error: null })
   }
@@ -94,7 +94,7 @@ export class ShiftController {
    * @param req - Request object.
    * @param res - API response with a list of shifts.
    */
-  list = async (req: Request, res: Response<ApiResponse<any>>) => {
+  list = async (req: Request, res: Response<ApiResponse<unknown>>) => {
     const shifts = await this.service.listShifts()
     res.status(HttpStatusCode.OK).json({ data: shifts, error: null })
   }

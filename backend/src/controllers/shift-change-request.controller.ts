@@ -22,7 +22,7 @@ export class ShiftChangeRequestController {
    * @param req - Authenticated request with request data in body.
    * @param res - API response with the created request.
    */
-  submit = async (req: AuthRequest, res: Response<ApiResponse<any>>) => {
+  submit = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
     try {
       const employeeId = req.user?.empId
       if (!employeeId) {

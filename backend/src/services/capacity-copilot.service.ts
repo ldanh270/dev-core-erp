@@ -63,11 +63,22 @@ export class CapacityCopilotService {
       availabilities.map((availability) => [availability.employeeId, availability]),
     )
 
-    const memberInputs: CapacityMemberInput[] = []
-    for (const member of members) {
-      const velocity = await this.repository.getEmployeeVelocity(member.employeeId)
+    const uniqueEmployeeIds = [...new Set(members.map((member) => member.employeeId))]
+    const velocityEntries = await Promise.all(
+      uniqueEmployeeIds.map(
+        async (employeeId) =>
+          [employeeId, await this.repository.getEmployeeVelocity(employeeId)] as const,
+      ),
+    )
+    const velocityByEmployeeId = new Map(velocityEntries)
 
-      memberInputs.push({
+    const memberInputs: CapacityMemberInput[] = members.map((member) => {
+      const velocity = velocityByEmployeeId.get(member.employeeId) ?? {
+        estimatedHours: 0,
+        spentHours: 0,
+      }
+
+      return {
         employeeId: member.employeeId,
         fullName: member.fullName,
         roleCode: member.roleCode,
@@ -79,8 +90,8 @@ export class CapacityCopilotService {
         estimatedHours: velocity.estimatedHours,
         spentHours: velocity.spentHours,
         skillMatchFactor: CAPACITY_COPILOT_RULES.DEFAULT_SKILL_MATCH_FACTOR,
-      })
-    }
+      }
+    })
 
     return buildCapacityForecast(memberInputs, dealTargetPercent, history)
   }

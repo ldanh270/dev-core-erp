@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ACTIVITY_LOG_TTL, PASSWORD_RESET_STATUS } from "@/configs/auth/auth.config.ts"
 import {
   ActivityLogItem,
@@ -8,6 +7,7 @@ import {
   LockedAccountItem,
   PaginatedActivityLogsDto,
   RefreshTokenDocument,
+  SecurityTimeRange,
 } from "@/types/auth.types.ts"
 
 import {
@@ -243,7 +243,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
         lockedUntil: data.lockedUntil,
         passwordHash: data.passwordHash,
         lastLoginAt: data.lastLoginAt,
-      } as any,
+      },
     })
   }
 
@@ -337,7 +337,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }))
 
@@ -376,7 +376,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }
   }
@@ -411,7 +411,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }
   }
@@ -463,7 +463,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   async countActivityLogs(
     category: "AUTH" | "ROLE" | "SECURITY",
     actionType: string,
-    timeRange: any = "today",
+    timeRange: SecurityTimeRange = "today",
   ): Promise<number> {
     let gteDate: Date | undefined
 
@@ -518,7 +518,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }))
   }

@@ -39,7 +39,7 @@ export class ApprovalController {
   /**
    * Process (approve or reject) a specific request
    */
-  process = async (req: AuthRequest, res: Response<ApiResponse<any>>) => {
+  process = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
     try {
       if (!req.user) {
         return res.status(HttpStatusCode.UNAUTHORIZED).json({

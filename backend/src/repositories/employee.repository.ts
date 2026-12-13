@@ -386,7 +386,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
     id: string,
     data: Omit<UpdateEmployeeDto, "password"> & { passwordHash?: string },
   ): Promise<Employee | null> {
-    const updateData: any = {
+    const updateData: Prisma.EmployeeUncheckedUpdateInput = {
       fullName: data.fullName,
       email: data.email,
       username: data.username,

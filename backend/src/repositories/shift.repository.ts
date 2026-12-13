@@ -43,7 +43,7 @@ export class PrismaWorkingShiftRepository
    * @param data - The shift creation data.
    * @returns The created working shift.
    */
-  async create(data: ICreateWorkingShiftDTO): Promise<any> {
+  async create(data: ICreateWorkingShiftDTO): ReturnType<IWorkingShiftRepository["create"]> {
     // Create flow defaults to the company geofence so newly created shifts can be scanned
     // immediately. Passing gps: null remains the explicit opt-out for legacy/no-GPS shifts.
     const gps =

@@ -29,7 +29,7 @@ export class PayslipTemplateController {
   async listTemplates(req: Request, res: Response, next: NextFunction) {
     try {
       const { isActive } = req.query
-      const filter: any = {}
+      const filter: { isActive?: boolean } = {}
       if (isActive !== undefined) filter.isActive = isActive === "true"
 
       const templates = await this.service.listTemplates(filter)

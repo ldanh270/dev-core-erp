@@ -43,8 +43,8 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
       name: project.name,
       description: project.description,
       techStack: project.techStack,
-      status: project.status as any,
-      taskCreationPolicy: project.taskCreationPolicy as any,
+      status: project.status,
+      taskCreationPolicy: project.taskCreationPolicy,
       startDate: project.startDate,
       expectedEndDate: project.expectedEndDate,
       actualEndDate: project.actualEndDate,
@@ -54,7 +54,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
       createdById: project.createdById,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
-      allowedTaskTrackers: project.allowedTaskTrackers as any,
+      allowedTaskTrackers: project.allowedTaskTrackers as Project["allowedTaskTrackers"],
       teamLeader: project.teamLeader
         ? {
             id: project.teamLeader.id,
@@ -130,7 +130,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
 
     // Filter by status
     if (status) {
-      where.status = status as any
+      where.status = status as Prisma.EnumProjectStatusFilter | Project["status"]
     }
 
     // Search by name or description
@@ -175,14 +175,14 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
         name: data.name,
         description: data.description,
         techStack: data.techStack || [],
-        status: data.status as any,
-        taskCreationPolicy: data.taskCreationPolicy as any,
+        status: data.status,
+        taskCreationPolicy: data.taskCreationPolicy,
         startDate: data.startDate ? new Date(data.startDate) : null,
         expectedEndDate: data.expectedEndDate ? new Date(data.expectedEndDate) : null,
         dealTargetPercent: data.dealTargetPercent,
         teamLeaderId: data.teamLeaderId,
         createdById: data.createdById,
-        allowedTaskTrackers: data.allowedTaskTrackers as any,
+        allowedTaskTrackers: data.allowedTaskTrackers as string[] | undefined,
       },
       include: PROJECT_DEFAULT_INCLUDE,
     })
@@ -199,14 +199,14 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
       name: data.name,
       description: data.description,
       techStack: data.techStack,
-      status: data.status as any,
-      taskCreationPolicy: data.taskCreationPolicy as any,
+      status: data.status,
+      taskCreationPolicy: data.taskCreationPolicy,
       startDate: data.startDate ? new Date(data.startDate) : undefined,
       expectedEndDate: data.expectedEndDate ? new Date(data.expectedEndDate) : undefined,
       actualEndDate: data.actualEndDate ? new Date(data.actualEndDate) : undefined,
       dealTargetPercent: data.dealTargetPercent,
       teamLeaderId: data.teamLeaderId,
-      allowedTaskTrackers: data.allowedTaskTrackers as any,
+      allowedTaskTrackers: data.allowedTaskTrackers as string[] | undefined,
     }
 
     if (data.startDate === null) updateData.startDate = null

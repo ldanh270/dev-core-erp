@@ -25,9 +25,9 @@ export interface AuthorizationAuditLog {
   targetRoleId: string | null
   targetPermissionId: string | null
   action: string
-  oldValue: any | null
-  newValue: any | null
-  metadata: any | null
+  oldValue: unknown | null
+  newValue: unknown | null
+  metadata: unknown | null
   createdAt: Date
   actor?: { fullName: string } | null
   targetEmployee?: { fullName: string } | null
@@ -39,9 +39,9 @@ export interface CreateAuditLogDto {
   targetRoleId?: string | null
   targetPermissionId?: string | null
   action: AuditAction
-  oldValue?: any | null
-  newValue?: any | null
-  metadata?: any | null
+  oldValue?: unknown | null
+  newValue?: unknown | null
+  metadata?: unknown | null
 }
 
 export interface AuditLogQuery {

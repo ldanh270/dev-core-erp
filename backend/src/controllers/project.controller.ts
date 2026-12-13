@@ -84,8 +84,10 @@ export class ProjectController {
         })
       }
 
-      const data = createProjectSchema.parse(req.body)
-      const project = await this.service.createProject(data as any, req.user.empId)
+      const data = createProjectSchema.parse(req.body) as Parameters<
+        IProjectService["createProject"]
+      >[0]
+      const project = await this.service.createProject(data, req.user.empId)
       res.status(HttpStatusCode.CREATED).json({ data: project, error: null })
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -116,12 +118,10 @@ export class ProjectController {
         })
       }
 
-      const data = updateProjectSchema.parse(req.body)
-      const project = await this.service.updateProject(
-        String(req.params.id),
-        data as any,
-        req.user.empId,
-      )
+      const data = updateProjectSchema.parse(req.body) as Parameters<
+        IProjectService["updateProject"]
+      >[1]
+      const project = await this.service.updateProject(String(req.params.id), data, req.user.empId)
       if (!project) {
         return res.status(HttpStatusCode.NOT_FOUND).json({
           data: null,

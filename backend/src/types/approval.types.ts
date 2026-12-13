@@ -21,5 +21,5 @@ export interface IApprovalItem {
 
 export interface IApprovalService {
   getPendingApprovals(processorId: string): Promise<IApprovalItem[]>
-  processApproval(dto: IProcessApprovalDTO): Promise<any>
+  processApproval(dto: IProcessApprovalDTO): Promise<unknown>
 }

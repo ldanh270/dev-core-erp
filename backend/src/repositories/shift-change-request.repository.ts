@@ -24,7 +24,7 @@ export class PrismaShiftChangeRequestRepository
    * @param data - The request submission data.
    * @returns The created application with shift swap details.
    */
-  async submit(data: ISubmitShiftChangeRequestDTO): Promise<any> {
+  async submit(data: ISubmitShiftChangeRequestDTO): Promise<unknown> {
     const {
       employeeId,
       reason,

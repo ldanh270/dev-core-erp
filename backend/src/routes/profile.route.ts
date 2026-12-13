@@ -39,14 +39,14 @@ const upload = multer({
  * @desc Get the authenticated user's profile
  * @access Private
  */
-profileRoutes.get("/me", authenticate, controller.getMyProfile as any)
+profileRoutes.get("/me", authenticate, controller.getMyProfile as express.RequestHandler)
 
 /**
  * @route PATCH /api/profile/me
  * @desc Update editable profile fields
  * @access Private
  */
-profileRoutes.patch("/me", authenticate, controller.updateMyProfile as any)
+profileRoutes.patch("/me", authenticate, controller.updateMyProfile as express.RequestHandler)
 
 /**
  * @route POST /api/profile/me/avatar
@@ -57,7 +57,7 @@ profileRoutes.post(
   "/me/avatar",
   authenticate,
   upload.single("avatar"),
-  controller.uploadAvatar as any,
+  controller.uploadAvatar as express.RequestHandler,
 )
 
 /**
@@ -65,7 +65,11 @@ profileRoutes.post(
  * @desc Change password of authenticated user
  * @access Private
  */
-profileRoutes.post("/me/change-password", authenticate, controller.changePassword as any)
+profileRoutes.post(
+  "/me/change-password",
+  authenticate,
+  controller.changePassword as express.RequestHandler,
+)
 
 profileRoutes.patch("/me/personal-employee-link", authenticate, ((req, res) =>
   controller.updatePersonalEmployeeLink(req as AuthRequest, res)) as RequestHandler)

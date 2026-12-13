@@ -412,7 +412,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
   /**
    * Performs operations for mapPermissionToDomain.
    */
-  private mapPermissionToDomain(permission: any): Permission {
+  private mapPermissionToDomain(permission: Prisma.PermissionGetPayload<object>): Permission {
     return {
       id: permission.id,
       name: permission.name,

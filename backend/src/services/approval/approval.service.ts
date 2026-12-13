@@ -164,7 +164,7 @@ export class ApprovalService implements IApprovalService {
    * @returns {Promise<any>} The updated request or transaction result.
    * @throws {AppError} If the request cannot be processed or the employee is not authorized.
    */
-  async processApproval(dto: IProcessApprovalDTO): Promise<any> {
+  async processApproval(dto: IProcessApprovalDTO): Promise<unknown> {
     const processorExists = await prisma.employee.findUnique({
       where: { id: dto.processorId },
       select: { id: true },

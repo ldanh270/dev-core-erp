@@ -109,8 +109,10 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
       )
     }
 
-    for (const employeeId of data.employeeIds) {
-      const employee = await this.employeeRepo.findById(employeeId)
+    const employees = await Promise.all(
+      data.employeeIds.map((employeeId) => this.employeeRepo.findById(employeeId)),
+    )
+    for (const employee of employees) {
       // PT uses per-project Spent Time, not company weekly shift templates.
       if (employee && isPartTimeWorkSchedule(employee)) {
         throw new AppError(

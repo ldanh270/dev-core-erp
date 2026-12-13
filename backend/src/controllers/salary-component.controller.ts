@@ -1,3 +1,4 @@
+import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
 import { ErrorCode, ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
@@ -30,8 +31,13 @@ export class SalaryComponentController {
   async listComponents(req: Request, res: Response, next: NextFunction) {
     try {
       const { type, isActive } = req.query
-      const filter: any = {}
-      if (type) filter.type = type
+      const filter: { type?: (typeof SALARY_COMPONENT_TYPES)[number]; isActive?: boolean } = {}
+      if (
+        typeof type === "string" &&
+        (SALARY_COMPONENT_TYPES as readonly string[]).includes(type)
+      ) {
+        filter.type = type as (typeof SALARY_COMPONENT_TYPES)[number]
+      }
       if (isActive !== undefined) filter.isActive = isActive === "true"
 
       const components = await this.service.listComponents(filter)
