@@ -385,15 +385,8 @@ export class AuthService implements IAuthService {
     const existingRequest = await this.repo.findPendingRequestByEmployeeId(employee.id)
     if (existingRequest) {
       const now = new Date()
-      // If still valid: do nothing, return generic response
+      // If still valid: do nothing, return generic response to prevent account enumeration
       if ((existingRequest as any).expiresAt > now) {
-        if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-          return {
-            ...genericResponse,
-            debugToken: (existingRequest as any).token,
-            note: "Existing unexpired request found.",
-          } as any
-        }
         return genericResponse
       }
 
@@ -415,22 +408,11 @@ export class AuthService implements IAuthService {
       expiresAt,
     })
 
-    // Send email synchronously via Resend for testing/validation
+    // Send email via Resend without leaking reset tokens in HTTP responses
     try {
-      const resendResult = await EmailUtil.sendResetPasswordEmail(employee.email, token)
-
-      // Debugging: Always return token and resend info if not in production
-      if (process.env.NODE_ENV !== "production") {
-        return {
-          message: genericResponse.message,
-          debugToken: token,
-          expiresAt,
-          resend: resendResult,
-        } as any
-      }
+      await EmailUtil.sendResetPasswordEmail(employee.email, token)
     } catch (error) {
-      console.error("Critical error sending reset email:", error)
-      // Throw error in dev to see root cause
+      // Throw error in dev to surface email delivery root cause
       if (process.env.NODE_ENV !== "production") {
         throw error
       }

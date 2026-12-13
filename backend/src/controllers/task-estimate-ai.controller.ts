@@ -1,4 +1,4 @@
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
+import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { AuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
@@ -7,79 +7,72 @@ import {
   TaskEstimateAiSuggestion,
 } from "@/services/task-estimate-ai.service.ts"
 import { ApiResponse } from "@/types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
 
+/**
+ * Handles HTTP requests for AI-assisted task assignee estimation and task decomposition.
+ * Lets all domain (`AppError`) and technical exceptions bubble to `globalErrorHandler`.
+ *
+ * @layer Controller
+ */
 export class TaskEstimateAiController {
-  constructor(private service: TaskEstimateAiService) {}
+  constructor(private readonly service: TaskEstimateAiService) {}
 
   /**
-   * Retrieves assignee recommendations for a task
-   * Endpoint: GET /api/task-estimate-ai/tasks/:id/suggestions
+   * Retrieves AI assignee recommendations for a specific task (`GET /api/task-estimate-ai/tasks/:id/suggestions`).
+   *
+   * @param req - Authenticated Express request containing the task `:id` path parameter.
+   * @param res - Express response returning ranked assignee suggestions.
+   * @throws {AppError} When the caller is unauthenticated (`401`).
    */
   getSuggestions = async (
     req: AuthRequest,
     res: Response<ApiResponse<TaskEstimateAiSuggestion[]>>,
   ) => {
     if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
+      throw new AppError(
+        ErrorMessage.UNAUTHORIZED,
+        HttpStatusCode.UNAUTHORIZED,
+        ErrorLayer.CONTROLLER,
+        ErrorCode.UNAUTHORIZED,
+      )
     }
 
     const taskId = String(req.params.id)
-    try {
-      const suggestions = await this.service.getAssigneeSuggestions(taskId)
-      return res.status(HttpStatusCode.OK).json({
-        data: suggestions,
-        error: null,
-      })
-    } catch (err) {
-      const error = err as Error
-      console.error("Suggestions generation failed:", error)
-      return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        data: null,
-        error: {
-          message: error.message || "Lỗi xử lý AI gợi ý",
-          code: ErrorCode.INTERNAL_SERVER_ERROR,
-        },
-      })
-    }
+    const suggestions = await this.service.getAssigneeSuggestions(taskId)
+    return res.status(HttpStatusCode.OK).json({
+      data: suggestions,
+      error: null,
+    })
   }
 
   /**
-   * Generates task recommendations for a project
-   * Endpoint: POST /api/task-estimate-ai/projects/:projectId/generate-tasks
+   * Generates AI task breakdown suggestions for a project (`POST /api/task-estimate-ai/projects/:projectId/generate-tasks`).
+   *
+   * @param req - Authenticated Express request containing the `:projectId` path parameter.
+   * @param res - Express response returning generated task recommendations.
+   * @throws {AppError} When the caller is unauthenticated (`401`).
    */
   generateTasks = async (
     req: AuthRequest,
     res: Response<ApiResponse<GeneratedTaskSuggestion[]>>,
   ) => {
     if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
+      throw new AppError(
+        ErrorMessage.UNAUTHORIZED,
+        HttpStatusCode.UNAUTHORIZED,
+        ErrorLayer.CONTROLLER,
+        ErrorCode.UNAUTHORIZED,
+      )
     }
 
     const projectId = String(req.params.projectId)
-    try {
-      const generatedTasks = await this.service.generateProjectTasks(projectId)
-      return res.status(HttpStatusCode.OK).json({
-        data: generatedTasks,
-        error: null,
-      })
-    } catch (err) {
-      const error = err as Error
-      console.error("Tasks generation failed:", error)
-      return res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        data: null,
-        error: {
-          message: error.message || "Lỗi xử lý AI phân rã task",
-          code: ErrorCode.INTERNAL_SERVER_ERROR,
-        },
-      })
-    }
+    const generatedTasks = await this.service.generateProjectTasks(projectId)
+    return res.status(HttpStatusCode.OK).json({
+      data: generatedTasks,
+      error: null,
+    })
   }
 }

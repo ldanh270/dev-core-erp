@@ -15,6 +15,7 @@ export class PayrollController {
     this.getPayslip = this.getPayslip.bind(this)
     this.getMyPayslips = this.getMyPayslips.bind(this)
     this.submitMyPayslipFeedback = this.submitMyPayslipFeedback.bind(this)
+    this.getEmployeePayslips = this.getEmployeePayslips.bind(this)
   }
 
   /**

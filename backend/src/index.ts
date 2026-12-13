@@ -1,8 +1,9 @@
+import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { PORT } from "@/configs/system/server.config.ts"
+import { PORT, validateStartupEnv } from "@/configs/system/server.config.ts"
 import { initCapacityCopilotCron } from "@/libs/capacity-copilot-cron.ts"
 import { attachChatSocket } from "@/libs/chat-socket.ts"
-import { connectDB } from "@/libs/database.ts"
+import { checkDatabaseHealth, connectDB, disconnectDB } from "@/libs/database.ts"
 import { initCronJobs } from "@/libs/payroll-cron.ts"
 import { initWeeklyScheduleCron } from "@/libs/weekly-schedule-cron.ts"
 import { cors } from "@/middlewares/cors.middleware.ts"
@@ -28,7 +29,7 @@ import permissionRoutes from "@/routes/permission.route.ts"
 import positionRoutes from "@/routes/position.route.ts"
 import profileRoutes from "@/routes/profile.route.ts"
 import projectRoutes from "@/routes/project.route.ts"
-import recruitmentRoutes from "@/routes/recruitment.route"
+import recruitmentRoutes from "@/routes/recruitment.route.ts"
 import regimeCategoryRoutes from "@/routes/regime-category.route.ts"
 import roleRoutes from "@/routes/role.route.ts"
 import salaryComponentRoutes from "@/routes/salary-component.route.ts"
@@ -41,6 +42,7 @@ import spentTimeRoutes from "@/routes/spent-time.route.ts"
 import taskEstimateAiRoutes from "@/routes/task-estimate-ai.route.ts"
 import taskRoutes from "@/routes/task.route.ts"
 import weeklyScheduleTemplateRoutes from "@/routes/weekly-schedule-template.route.ts"
+import { logger } from "@/utils/logger.util.ts"
 import {
   assertNoLegacyStaticRoleReferences,
   bootstrapAdmin,
@@ -51,10 +53,16 @@ import dotenv from "dotenv"
 import express from "express"
 import { createServer } from "node:http"
 
+/** Maximum time (ms) to wait for graceful drain before forcing process exit. */
+const SHUTDOWN_TIMEOUT_MS = 10_000
+/** Service identifier reported by `/health` and `/ready` endpoints. */
+const SERVICE_NAME = "devcore-backend"
+
 /**
  * Server configurations
  */
 dotenv.config() // Create config for using .env variables
+validateStartupEnv()
 const app = express()
 const httpServer = createServer(app)
 
@@ -80,8 +88,19 @@ app.get("/", async (req, res) =>
 )
 
 app.get("/health", (_req, res) =>
-  res.status(HttpStatusCode.OK).json({ status: "ok", service: "devcore-backend" }),
+  res.status(HttpStatusCode.OK).json({ status: "ok", service: SERVICE_NAME }),
 )
+
+app.get("/ready", async (_req, res) => {
+  const isDbReady = await checkDatabaseHealth()
+  if (!isDbReady) {
+    return res.status(HttpStatusCode.SERVICE_UNAVAILABLE).json({
+      status: "unavailable",
+      service: SERVICE_NAME,
+    })
+  }
+  return res.status(HttpStatusCode.OK).json({ status: "ready", service: SERVICE_NAME })
+})
 
 app.use("/api/auth", authRoutes)
 app.use("/api/security", securityRoutes)
@@ -127,16 +146,61 @@ app.use("/api/notifications", notificationRoutes)
 app.use("/api/chat", chatRoutes)
 app.use("/api/debug", debugRoutes)
 
-// 404 handler
-app.use((req, res) => {
+// 404 handler using standardized failure envelope
+app.use((_req, res) => {
   res.status(HttpStatusCode.NOT_FOUND).json({
-    status: "error",
-    message: "Route not found",
+    data: null,
+    error: {
+      code: ErrorCode.NOT_FOUND,
+      message: "Route not found",
+    },
   })
 })
 
 // Global error
 app.use(globalErrorHandler)
+
+let activeSocketServer: ReturnType<typeof attachChatSocket> | null = null
+let isShuttingDown = false
+
+/**
+ * Drains active HTTP/Socket.IO connections and closes the database pool cleanly on termination signals.
+ *
+ * @param signal - POSIX termination signal (`SIGTERM` or `SIGINT`).
+ */
+const shutdownGracefully = async (signal: string): Promise<void> => {
+  if (isShuttingDown) return
+  isShuttingDown = true
+  logger.info(`Received ${signal}; shutting down gracefully...`)
+
+  const forceTimer = setTimeout(() => {
+    logger.error("Graceful shutdown timed out; forcing exit.")
+    process.exit(1)
+  }, SHUTDOWN_TIMEOUT_MS)
+  forceTimer.unref()
+
+  try {
+    if (activeSocketServer) {
+      await new Promise<void>((resolve) => activeSocketServer?.close(() => resolve()))
+    }
+    await new Promise<void>((resolve, reject) => {
+      httpServer.close((err) => (err ? reject(err) : resolve()))
+    })
+    await disconnectDB()
+    logger.info("Graceful shutdown completed.")
+    process.exit(0)
+  } catch (error) {
+    logger.error("Error during graceful shutdown:", error)
+    process.exit(1)
+  }
+}
+
+process.on("SIGTERM", () => {
+  void shutdownGracefully("SIGTERM")
+})
+process.on("SIGINT", () => {
+  void shutdownGracefully("SIGINT")
+})
 
 /**
  * Must connect to database successfully before start server
@@ -149,9 +213,9 @@ void connectDB()
     // Ensure fail-safe administrator exists
     await bootstrapAdmin()
 
-    attachChatSocket(httpServer, chatService)
+    activeSocketServer = attachChatSocket(httpServer, chatService)
     httpServer.listen(PORT, () => {
-      console.log("Server start on port " + PORT)
+      logger.info(`Server started on port ${PORT}`)
       initCronJobs()
       initWeeklyScheduleCron()
       // Capacity Copilot refreshes weekly forecasts in the background; UI reads advisory results.
@@ -159,6 +223,6 @@ void connectDB()
     })
   })
   .catch((error) => {
-    console.error("Failed to start server:", error)
+    logger.error("Failed to start server:", error)
     process.exit(1)
   })

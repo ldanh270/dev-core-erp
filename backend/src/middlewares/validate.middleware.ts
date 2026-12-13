@@ -1,19 +1,16 @@
-import { HttpStatusCode } from "@/configs/system/http.config.ts"
-
 import { NextFunction, Request, Response } from "express"
 import { ZodType } from "zod"
 
 /**
  * Higher-order middleware factory for schema-based request validation using Zod.
- * Validates and mutates req[target] with the parsed, typed, sanitized value.
- * Passes ZodError directly to next(error) for centralized exception handling.
+ * Replaces `req[target]` with the parsed value and forwards validation errors to `next(error)`.
  *
- * @param schema - Zod validation schema
- * @param target - Property on Express Request to validate ('body', 'query', or 'params'). Defaults to 'body'.
- * @returns Express middleware function
+ * @param schema - Zod schema defining the expected shape of the request target.
+ * @param target - Express Request section to validate (`body`, `query`, or `params`). Defaults to `body`.
+ * @returns Express middleware enforcing the schema before the controller executes.
  */
 export const validate =
-  (schema: ZodType<any, any, any>, target: "body" | "query" | "params" = "body") =>
+  (schema: ZodType, target: "body" | "query" | "params" = "body") =>
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const parsed = await schema.parseAsync(req[target])

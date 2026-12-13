@@ -98,14 +98,6 @@ export class AuthController {
   refresh = async (req: Request, res: Response) => {
     try {
       const rawRefreshToken = req.cookies["refresh_token"]
-
-      // Temporary diagnostics for checking refresh-cookie delivery.
-      console.log("[REFRESH DEBUG] cookies received:", Object.keys(req.cookies))
-      console.log("[REFRESH DEBUG] refresh_token present:", !!rawRefreshToken)
-      console.log(
-        "[REFRESH DEBUG] refresh_token value (first 20 chars):",
-        rawRefreshToken?.slice(0, 20),
-      )
       if (!rawRefreshToken) {
         CookieUtil.clearTokens(res)
         return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -131,7 +123,6 @@ export class AuthController {
         error: null,
       })
     } catch (error) {
-      console.log("[REFRESH DEBUG] error:", (error as Error).message)
       CookieUtil.clearTokens(res)
       throw error
     }
