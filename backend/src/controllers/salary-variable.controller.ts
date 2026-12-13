@@ -32,17 +32,13 @@ export class SalaryVariableController {
    * @returns Returns nothing (void)
    */
   public listVariables = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { isActive } = req.query
-      const filter: { isActive?: boolean } = {}
-      if (isActive !== undefined) {
-        filter.isActive = isActive === "true"
-      }
-      const variables = await this.service.listVariables(filter)
-      res.json({ data: variables, meta: null, error: null })
-    } catch (error) {
-      next(error)
+    const { isActive } = req.query
+    const filter: { isActive?: boolean } = {}
+    if (isActive !== undefined) {
+      filter.isActive = isActive === "true"
     }
+    const variables = await this.service.listVariables(filter)
+    res.json({ data: variables, meta: null, error: null })
   }
 
   /**
@@ -54,12 +50,8 @@ export class SalaryVariableController {
    * @returns Returns nothing (void)
    */
   public getVariable = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const variable = await this.service.getVariable(req.params.id as string)
-      res.json({ data: variable, meta: null, error: null })
-    } catch (error) {
-      next(error)
-    }
+    const variable = await this.service.getVariable(req.params.id as string)
+    res.json({ data: variable, meta: null, error: null })
   }
 
   /**
@@ -71,14 +63,10 @@ export class SalaryVariableController {
    * @returns Returns nothing (void)
    */
   public createVariable = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const validatedData = createSalaryVariableSchema.parse(req.body)
-      const createdById = (req as AuthenticatedRequest).user.empId
-      const variable = await this.service.createVariable(validatedData, createdById)
-      res.status(HttpStatusCode.CREATED).json({ data: variable, meta: null, error: null })
-    } catch (error) {
-      next(error)
-    }
+    const validatedData = createSalaryVariableSchema.parse(req.body)
+    const createdById = (req as AuthenticatedRequest).user.empId
+    const variable = await this.service.createVariable(validatedData, createdById)
+    res.status(HttpStatusCode.CREATED).json({ data: variable, meta: null, error: null })
   }
 
   /**
@@ -90,13 +78,9 @@ export class SalaryVariableController {
    * @returns Returns nothing (void)
    */
   public updateVariable = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const validatedData = updateSalaryVariableSchema.parse(req.body)
-      const variable = await this.service.updateVariable(req.params.id as string, validatedData)
-      res.json({ data: variable, meta: null, error: null })
-    } catch (error) {
-      next(error)
-    }
+    const validatedData = updateSalaryVariableSchema.parse(req.body)
+    const variable = await this.service.updateVariable(req.params.id as string, validatedData)
+    res.json({ data: variable, meta: null, error: null })
   }
 
   /**
@@ -108,11 +92,7 @@ export class SalaryVariableController {
    * @returns Returns nothing (void)
    */
   public deleteVariable = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      await this.service.deleteVariable(req.params.id as string)
-      res.status(HttpStatusCode.NO_CONTENT).send()
-    } catch (error) {
-      next(error)
-    }
+    await this.service.deleteVariable(req.params.id as string)
+    res.status(HttpStatusCode.NO_CONTENT).send()
   }
 }

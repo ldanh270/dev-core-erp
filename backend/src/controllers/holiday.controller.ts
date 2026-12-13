@@ -10,7 +10,6 @@ import { ApiResponse } from "@/types"
 import { IHolidayCalendarDTO, IHolidayService } from "@/types/attendance.types.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * Controller for managing company and scoped holiday calendars.
@@ -25,30 +24,16 @@ export class HolidayController {
   }
 
   create = async (req: AuthRequest, res: Response<ApiResponse<IHolidayCalendarDTO[]>>) => {
-    try {
-      const data = createHolidaySchema.parse(req.body)
-      const createdById = req.user?.empId
-      if (!createdById) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-      const holidays = await this.service.createHoliday(data, createdById)
-      res.status(HttpStatusCode.CREATED).json({ data: holidays, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
+    const data = createHolidaySchema.parse(req.body)
+    const createdById = req.user?.empId
+    if (!createdById) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
+      })
     }
+    const holidays = await this.service.createHoliday(data, createdById)
+    res.status(HttpStatusCode.CREATED).json({ data: holidays, error: null })
   }
 
   update = async (

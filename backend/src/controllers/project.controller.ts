@@ -11,7 +11,6 @@ import {
 import { ApiResponse, GanttDataDto, IProjectService, PaginatedProjectsDto, Project } from "@/types"
 
 import { Response } from "express"
-import { z } from "zod"
 
 export class ProjectController {
   constructor(private service: IProjectService) {}
@@ -22,30 +21,16 @@ export class ProjectController {
    * Access control: Admins/GMs see all projects, others see only their own
    */
   list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedProjectsDto>>) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-
-      const query = listProjectsQuerySchema.parse(req.query)
-      const result = await this.service.listProjects(query, req.user.empId)
-      res.status(HttpStatusCode.OK).json({ data: result, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
+      })
     }
+
+    const query = listProjectsQuerySchema.parse(req.query)
+    const result = await this.service.listProjects(query, req.user.empId)
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
   /**
@@ -76,32 +61,18 @@ export class ProjectController {
    * Validates input schema and user permissions
    */
   create = async (req: AuthRequest, res: Response<ApiResponse<Project>>) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-
-      const data = createProjectSchema.parse(req.body) as Parameters<
-        IProjectService["createProject"]
-      >[0]
-      const project = await this.service.createProject(data, req.user.empId)
-      res.status(HttpStatusCode.CREATED).json({ data: project, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
+      })
     }
+
+    const data = createProjectSchema.parse(req.body) as Parameters<
+      IProjectService["createProject"]
+    >[0]
+    const project = await this.service.createProject(data, req.user.empId)
+    res.status(HttpStatusCode.CREATED).json({ data: project, error: null })
   }
 
   /**
@@ -110,38 +81,24 @@ export class ProjectController {
    * Validates input schema and user permissions
    */
   update = async (req: AuthRequest, res: Response<ApiResponse<Project>>) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-
-      const data = updateProjectSchema.parse(req.body) as Parameters<
-        IProjectService["updateProject"]
-      >[1]
-      const project = await this.service.updateProject(String(req.params.id), data, req.user.empId)
-      if (!project) {
-        return res.status(HttpStatusCode.NOT_FOUND).json({
-          data: null,
-          error: { message: "Project not found", code: ErrorCode.NOT_FOUND },
-        })
-      }
-      res.status(HttpStatusCode.OK).json({ data: project, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
+      })
     }
+
+    const data = updateProjectSchema.parse(req.body) as Parameters<
+      IProjectService["updateProject"]
+    >[1]
+    const project = await this.service.updateProject(String(req.params.id), data, req.user.empId)
+    if (!project) {
+      return res.status(HttpStatusCode.NOT_FOUND).json({
+        data: null,
+        error: { message: "Project not found", code: ErrorCode.NOT_FOUND },
+      })
+    }
+    res.status(HttpStatusCode.OK).json({ data: project, error: null })
   }
 
   /**
@@ -166,34 +123,20 @@ export class ProjectController {
    * onsite = GPS check-in once/day then Spent Time). Service enforces rate for PT.
    */
   addMember = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-
-      const { employeeId, hourlyRate, workMode, roleId } = addProjectMemberSchema.parse(req.body)
-      await this.service.addMember(String(req.params.id), employeeId, req.user.empId, {
-        hourlyRate,
-        workMode,
-        roleId,
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
       })
-      res.status(HttpStatusCode.OK).json({ data: null, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
     }
+
+    const { employeeId, hourlyRate, workMode, roleId } = addProjectMemberSchema.parse(req.body)
+    await this.service.addMember(String(req.params.id), employeeId, req.user.empId, {
+      hourlyRate,
+      workMode,
+      roleId,
+    })
+    res.status(HttpStatusCode.OK).json({ data: null, error: null })
   }
 
   /**
@@ -221,35 +164,21 @@ export class ProjectController {
    * workMode change toggles attendance rules without re-adding the member.
    */
   updateMember = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
-
-      const body = updateProjectMemberSchema.parse(req.body)
-      await this.service.updateMember(
-        String(req.params.id),
-        String(req.params.employeeId),
-        req.user.empId,
-        body,
-      )
-      res.status(HttpStatusCode.OK).json({ data: null, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
+      })
     }
+
+    const body = updateProjectMemberSchema.parse(req.body)
+    await this.service.updateMember(
+      String(req.params.id),
+      String(req.params.employeeId),
+      req.user.empId,
+      body,
+    )
+    res.status(HttpStatusCode.OK).json({ data: null, error: null })
   }
 
   /**

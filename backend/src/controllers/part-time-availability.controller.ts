@@ -23,7 +23,6 @@ import {
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * Part-time weekly availability: employees declare free/busy windows; admins assign shifts from submissions.
@@ -75,28 +74,14 @@ export class PartTimeAvailabilityController {
       })
     }
 
-    try {
-      const payload = upsertPartTimeAvailabilitySchema.parse(req.body)
-      const availability = await this.service.upsertMine(accountId, {
-        weekStart: payload.weekStart,
-        note: payload.note,
-        status: payload.status,
-        days: PartTimeAvailabilityService.mapPayloadDays(payload.days),
-      })
-      res.status(HttpStatusCode.OK).json({ data: availability, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const payload = upsertPartTimeAvailabilitySchema.parse(req.body)
+    const availability = await this.service.upsertMine(accountId, {
+      weekStart: payload.weekStart,
+      note: payload.note,
+      status: payload.status,
+      days: PartTimeAvailabilityService.mapPayloadDays(payload.days),
+    })
+    res.status(HttpStatusCode.OK).json({ data: availability, error: null })
   }
 
   /** Admin roster: all PT availability submissions for a given weekStart. */
@@ -128,28 +113,14 @@ export class PartTimeAvailabilityController {
     req: AuthRequest,
     res: Response<ApiResponse<{ assigned: number; skipped: number }>>,
   ) => {
-    try {
-      const payload = assignPartTimeShiftsSchema.parse(req.body)
-      const result = await this.service.assignShifts({
-        availabilityId: String(req.params.id),
-        assignments: payload.assignments,
-        createdById: req.user?.empId || "system",
-        suggestionDecision: payload.suggestionDecision,
-      })
-      res.status(HttpStatusCode.OK).json({ data: result, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const payload = assignPartTimeShiftsSchema.parse(req.body)
+    const result = await this.service.assignShifts({
+      availabilityId: String(req.params.id),
+      assignments: payload.assignments,
+      createdById: req.user?.empId || "system",
+      suggestionDecision: payload.suggestionDecision,
+    })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 }
 

@@ -34,13 +34,9 @@ export class EmployeeSalaryConfigController {
    * @returns Returns nothing (void)
    */
   async getActiveConfig(req: Request, res: Response, next: NextFunction) {
-    try {
-      const id = req.params.id as string
-      const config = await this.service.getActiveConfig(id)
-      res.status(HttpStatusCode.OK).json({ data: config })
-    } catch (error) {
-      next(error)
-    }
+    const id = req.params.id as string
+    const config = await this.service.getActiveConfig(id)
+    res.status(HttpStatusCode.OK).json({ data: config })
   }
 
   /**
@@ -52,13 +48,9 @@ export class EmployeeSalaryConfigController {
    * @returns Returns nothing (void)
    */
   async getConfigHistory(req: Request, res: Response, next: NextFunction) {
-    try {
-      const id = req.params.id as string
-      const history = await this.service.getConfigHistory(id)
-      res.status(HttpStatusCode.OK).json({ data: history })
-    } catch (error) {
-      next(error)
-    }
+    const id = req.params.id as string
+    const history = await this.service.getConfigHistory(id)
+    res.status(HttpStatusCode.OK).json({ data: history })
   }
 
   /**
@@ -71,32 +63,24 @@ export class EmployeeSalaryConfigController {
    * @throws AppError if a business logic error occurs or data is not found
    */
   async assignConfig(req: Request, res: Response, next: NextFunction) {
-    try {
-      const id = req.params.id as string
-      const createdById = (req as AuthenticatedRequest).user.empId
-      if (!createdById)
-        throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
+    const id = req.params.id as string
+    const createdById = (req as AuthenticatedRequest).user.empId
+    if (!createdById)
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
-      const validatedData = assignSalaryConfigSchema.parse(req.body)
+    const validatedData = assignSalaryConfigSchema.parse(req.body)
 
-      const config = await this.service.assignConfig(id, validatedData, createdById)
-      res.status(HttpStatusCode.CREATED).json({ data: config })
-    } catch (error) {
-      next(error)
-    }
+    const config = await this.service.assignConfig(id, validatedData, createdById)
+    res.status(HttpStatusCode.CREATED).json({ data: config })
   }
 
   async bulkAssignTemplate(req: Request, res: Response, next: NextFunction) {
-    try {
-      const createdById = (req as AuthenticatedRequest).user.empId
-      if (!createdById)
-        throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
+    const createdById = (req as AuthenticatedRequest).user.empId
+    if (!createdById)
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
-      const validatedData = bulkAssignSalaryTemplateSchema.parse(req.body)
-      const result = await this.service.bulkAssignTemplate(validatedData, createdById)
-      res.status(HttpStatusCode.CREATED).json({ data: result })
-    } catch (error) {
-      next(error)
-    }
+    const validatedData = bulkAssignSalaryTemplateSchema.parse(req.body)
+    const result = await this.service.bulkAssignTemplate(validatedData, createdById)
+    res.status(HttpStatusCode.CREATED).json({ data: result })
   }
 }

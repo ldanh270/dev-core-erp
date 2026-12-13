@@ -14,7 +14,6 @@ import { IPlannedWeek, IScheduleService } from "@/types/shift.types.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * Controller for handling schedule-related requests.
@@ -32,24 +31,10 @@ export class ScheduleController {
    * @param res - API response with the created schedule.
    */
   assignSchedule = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const reqData = assignShiftScheduleSchema.parse(req.body)
-      const data = { ...reqData, createdById: req.user?.empId || "system" }
-      const schedule = await this.service.assignSchedule(data)
-      res.status(HttpStatusCode.CREATED).json({ data: schedule, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const reqData = assignShiftScheduleSchema.parse(req.body)
+    const data = { ...reqData, createdById: req.user?.empId || "system" }
+    const schedule = await this.service.assignSchedule(data)
+    res.status(HttpStatusCode.CREATED).json({ data: schedule, error: null })
   }
 
   /**
@@ -249,65 +234,23 @@ export class ScheduleController {
    * @param res - API response with the created override.
    */
   overrideShift = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const data = overrideEmployeeShiftSchema.parse(req.body)
-      const override = await this.service.overrideEmployeeShift(data)
-      res.status(HttpStatusCode.CREATED).json({ data: override, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const data = overrideEmployeeShiftSchema.parse(req.body)
+    const override = await this.service.overrideEmployeeShift(data)
+    res.status(HttpStatusCode.CREATED).json({ data: override, error: null })
   }
 
   previewGeneratedShifts = async (req: AuthRequest, res: Response<ApiResponse<unknown[]>>) => {
-    try {
-      const data = generateShiftsSchema.parse(req.body)
-      const preview = await this.service.previewGeneratedShifts(data)
-      res.status(HttpStatusCode.OK).json({ data: preview, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const data = generateShiftsSchema.parse(req.body)
+    const preview = await this.service.previewGeneratedShifts(data)
+    res.status(HttpStatusCode.OK).json({ data: preview, error: null })
   }
 
   generateShifts = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const data = generateShiftsSchema.parse(req.body)
-      const result = await this.service.generateShifts({
-        ...data,
-        createdById: req.user?.empId || "system",
-      })
-      res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const data = generateShiftsSchema.parse(req.body)
+    const result = await this.service.generateShifts({
+      ...data,
+      createdById: req.user?.empId || "system",
+    })
+    res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
   }
 }

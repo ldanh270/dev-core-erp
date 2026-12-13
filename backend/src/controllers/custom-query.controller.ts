@@ -1,89 +1,72 @@
 import { CUSTOM_QUERY_TYPE } from "@/configs/entities/project.config.ts"
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { AuthRequest } from "@/middlewares/auth.middleware.ts"
 import { ApiResponse } from "@/types"
 import { CustomQuery, CustomQueryType, ICustomQueryService } from "@/types/custom-query.types.ts"
+import { UnauthorizedError } from "@/utils/error.util.ts"
 
-import { Request, Response } from "express"
+import { Response } from "express"
 
+/**
+ * Handles HTTP requests for saved custom view queries (Gantt/Kanban filters).
+ * Delegates all error translation to `globalErrorHandler` without leaking internal 500 messages.
+ *
+ * @layer Controller
+ */
 export class CustomQueryController {
-  constructor(private service: ICustomQueryService) {}
+  constructor(private readonly service: ICustomQueryService) {}
 
+  /**
+   * Lists saved custom queries visible to the authenticated employee (`GET /api/custom-queries`).
+   *
+   * @param req - Authenticated Express request with optional `projectId` and `type` query params.
+   * @param res - Express response returning saved custom queries.
+   * @throws {UnauthorizedError} When `req.user` is missing (`401`).
+   */
   list = async (req: AuthRequest, res: Response<ApiResponse<CustomQuery[]>>) => {
-    try {
-      const employeeId = req.user?.empId
-      if (!employeeId) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Chưa đăng nhập", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
+    const employeeId = this.requireEmployeeId(req)
+    const projectId = (req.query.projectId as string) || null
+    const type = (req.query.type as CustomQueryType) || CUSTOM_QUERY_TYPE.GANTT
 
-      const projectId = (req.query.projectId as string) || null
-      const type = (req.query.type as CustomQueryType) || CUSTOM_QUERY_TYPE.GANTT
-
-      const queries = await this.service.getQueries(employeeId, projectId, type)
-      res.status(HttpStatusCode.OK).json({ data: queries, error: null })
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Lỗi máy chủ"
-      res.status(HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        data: null,
-        error: { message, code: ErrorCode.INTERNAL_SERVER_ERROR },
-      })
-    }
+    const queries = await this.service.getQueries(employeeId, projectId, type)
+    res.status(HttpStatusCode.OK).json({ data: queries, error: null })
   }
 
+  /**
+   * Persists a new saved custom query (`POST /api/custom-queries`).
+   *
+   * @param req - Authenticated Express request carrying query metadata and filter payload.
+   * @param res - Express response returning the created custom query.
+   * @throws {UnauthorizedError} When `req.user` is missing (`401`).
+   */
   create = async (req: AuthRequest, res: Response<ApiResponse<CustomQuery | null>>) => {
-    try {
-      const employeeId = req.user?.empId
-      if (!employeeId) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Chưa đăng nhập", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
+    const employeeId = this.requireEmployeeId(req)
+    const { name, type, projectId, queryData } = req.body
+    const newQuery = await this.service.saveQuery({ name, type, projectId, queryData }, employeeId)
 
-      const { name, type, projectId, queryData } = req.body
-      const newQuery = await this.service.saveQuery(
-        { name, type, projectId, queryData },
-        employeeId,
-      )
-
-      res.status(HttpStatusCode.CREATED).json({ data: newQuery, error: null })
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Lỗi máy chủ"
-      const statusCode =
-        (error as { statusCode?: number }).statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR
-      res.status(statusCode).json({
-        data: null,
-        error: { message, code: ErrorCode.BAD_REQUEST },
-      })
-    }
+    res.status(HttpStatusCode.CREATED).json({ data: newQuery, error: null })
   }
 
+  /**
+   * Deletes a saved custom query owned by the authenticated employee (`DELETE /api/custom-queries/:id`).
+   *
+   * @param req - Authenticated Express request containing the query `:id` path parameter.
+   * @param res - Express response returning deletion confirmation.
+   * @throws {UnauthorizedError} When `req.user` is missing (`401`).
+   */
   delete = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
-    try {
-      const employeeId = req.user?.empId
-      if (!employeeId) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: false,
-          error: { message: "Chưa đăng nhập", code: ErrorCode.UNAUTHORIZED },
-        })
-      }
+    const employeeId = this.requireEmployeeId(req)
+    const id = String(req.params.id)
+    const success = await this.service.deleteQuery(id, employeeId)
 
-      const id = req.params.id as string
-      const success = await this.service.deleteQuery(id, employeeId)
+    res.status(HttpStatusCode.OK).json({ data: success, error: null })
+  }
 
-      res.status(HttpStatusCode.OK).json({ data: success, error: null })
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : "Lỗi máy chủ"
-      const statusCode =
-        (error as { statusCode?: number }).statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR
-      res.status(statusCode).json({
-        data: false,
-        error: { message, code: ErrorCode.BAD_REQUEST },
-      })
+  /** Returns the authenticated employee CUID or throws `401 UnauthorizedError`. */
+  private requireEmployeeId(req: AuthRequest): string {
+    if (!req.user?.empId) {
+      throw new UnauthorizedError("Chưa đăng nhập")
     }
+    return req.user.empId
   }
 }

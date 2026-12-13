@@ -6,7 +6,6 @@ import { ApiResponse } from "@/types"
 import { IShiftService } from "@/types/shift.types.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * Controller for handling shift-related requests.
@@ -24,24 +23,10 @@ export class ShiftController {
    * @param res - API response with the created shift.
    */
   create = async (req: Request, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const reqData = createWorkingShiftSchema.parse(req.body)
-      const data = { ...reqData, createdById: (req as AuthRequest).user?.empId || "system" }
-      const shift = await this.service.createShift(data)
-      res.status(HttpStatusCode.CREATED).json({ data: shift, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const reqData = createWorkingShiftSchema.parse(req.body)
+    const data = { ...reqData, createdById: (req as AuthRequest).user?.empId || "system" }
+    const shift = await this.service.createShift(data)
+    res.status(HttpStatusCode.CREATED).json({ data: shift, error: null })
   }
 
   /**
@@ -50,23 +35,9 @@ export class ShiftController {
    * @param res - API response with the updated shift.
    */
   update = async (req: Request, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const data = updateWorkingShiftSchema.parse(req.body)
-      const shift = await this.service.updateShift(String(req.params.id), data)
-      res.status(HttpStatusCode.OK).json({ data: shift, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    const data = updateWorkingShiftSchema.parse(req.body)
+    const shift = await this.service.updateShift(String(req.params.id), data)
+    res.status(HttpStatusCode.OK).json({ data: shift, error: null })
   }
 
   /**
