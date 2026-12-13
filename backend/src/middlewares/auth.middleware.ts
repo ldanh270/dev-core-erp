@@ -8,6 +8,7 @@ import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { ErrorCode, ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database.ts"
+import { updateRequestContext } from "@/libs/request-context.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { JwtUtil } from "@/utils/jwt.util.ts"
@@ -112,11 +113,12 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
     )
   }
 
-  // Attach decoded user info to the request object for use in controllers
+  // Attach decoded user info to the request object and ambient request context
   req.user = {
     empId: decoded.empId,
     username: decoded.username,
   }
+  updateRequestContext({ userId: decoded.empId })
 
   next()
 }

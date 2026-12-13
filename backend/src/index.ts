@@ -8,6 +8,7 @@ import { initCronJobs } from "@/libs/payroll-cron.ts"
 import { initWeeklyScheduleCron } from "@/libs/weekly-schedule-cron.ts"
 import { cors } from "@/middlewares/cors.middleware.ts"
 import { globalErrorHandler } from "@/middlewares/error.middleware.ts"
+import { requestContextMiddleware } from "@/middlewares/request-context.middleware.ts"
 import applicationRoutes from "@/routes/application.route.ts"
 import approvalRoutes from "@/routes/approval.route.ts"
 import attendanceRoutes from "@/routes/attendance.route.ts"
@@ -74,6 +75,7 @@ app.set("trust proxy", 1)
  * Middleware
  */
 
+app.use(requestContextMiddleware)
 app.use(cookieParser())
 app.use(cors)
 app.use(express.json())
