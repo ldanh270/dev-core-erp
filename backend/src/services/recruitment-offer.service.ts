@@ -2,6 +2,7 @@ import { getBgcGroupForLevel } from "@/configs/rules/recruitment.config"
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
 import type { CreateOfferInput, CreateOfferVersionInput } from "@/types/recruitment.types"
+import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
 
@@ -10,7 +11,7 @@ export class RecruitmentOfferService {
     // Validate application exists and is in valid state
     const application = await recruitmentApplicationService.findById(input.applicationId)
     if (application.status !== "final_review") {
-      throw new Error("Application must be in final review status to create an offer")
+      throw new ValidationError("Application must be in final review status to create an offer")
     }
 
     // Check for existing active offer
@@ -19,7 +20,7 @@ export class RecruitmentOfferService {
       (o) => !["declined", "rescinded", "expired"].includes(o.status),
     )
     if (hasActive) {
-      throw new Error("An active offer already exists for this application")
+      throw new ConflictError("An active offer already exists for this application")
     }
 
     return recruitmentOfferRepository.create(input, createdById)
@@ -28,7 +29,7 @@ export class RecruitmentOfferService {
   async findById(id: string) {
     const offer = await recruitmentOfferRepository.findById(id)
     if (!offer) {
-      throw new Error("Offer not found")
+      throw new NotFoundError("Offer not found")
     }
     return offer
   }
@@ -46,7 +47,7 @@ export class RecruitmentOfferService {
 
     // Only draft offers can be updated
     if (existing.status !== "draft") {
-      throw new Error("Only draft offers can be updated")
+      throw new ConflictError("Only draft offers can be updated")
     }
 
     return recruitmentOfferRepository.update(id, input)
@@ -56,7 +57,7 @@ export class RecruitmentOfferService {
     const existing = await this.findById(id)
 
     if (existing.status !== "draft") {
-      throw new Error("Only draft offers can be sent")
+      throw new ConflictError("Only draft offers can be sent")
     }
 
     return recruitmentOfferRepository.sendAndTransition(id)
@@ -66,7 +67,7 @@ export class RecruitmentOfferService {
     const existing = await this.findById(id)
 
     if (existing.status !== "sent") {
-      throw new Error("Only sent offers can be responded to")
+      throw new ConflictError("Only sent offers can be responded to")
     }
 
     if (response === "accept") {
@@ -82,7 +83,7 @@ export class RecruitmentOfferService {
     // Determine BGC group based on position level
     const existing = await this.findById(id)
     const application = await recruitmentApplicationRepository.findById(existing.applicationId)
-    if (!application) throw new Error("Application not found")
+    if (!application) throw new NotFoundError("Application not found")
     const positionLevel = application.requisition?.positionLevel ?? "junior"
     const bgcGroup = getBgcGroupForLevel(positionLevel)
 
@@ -120,12 +121,12 @@ export class RecruitmentOfferService {
 
     // Only accepted or sent offers can have new versions
     if (!["sent", "accepted"].includes(existing.status)) {
-      throw new Error("Can only create new versions for sent or accepted offers")
+      throw new ConflictError("Can only create new versions for sent or accepted offers")
     }
 
     // Validate salary change reason
     if (!input.changeReason) {
-      throw new Error("Change reason is required when creating a new version")
+      throw new ValidationError("Change reason is required when creating a new version")
     }
 
     return recruitmentOfferRepository.createVersion(input)
@@ -136,7 +137,7 @@ export class RecruitmentOfferService {
 
     // Only sent or accepted offers can be rescinded
     if (!["sent", "accepted"].includes(existing.status)) {
-      throw new Error("Only sent or accepted offers can be rescinded")
+      throw new ConflictError("Only sent or accepted offers can be rescinded")
     }
 
     const offer = await recruitmentOfferRepository.rescind(id, reason)
@@ -153,7 +154,7 @@ export class RecruitmentOfferService {
     const existing = await this.findById(id)
 
     if (existing.status !== "sent") {
-      throw new Error("Only sent offers can be expired")
+      throw new ConflictError("Only sent offers can be expired")
     }
 
     const offer = await recruitmentOfferRepository.expire(id)
@@ -175,7 +176,7 @@ export class RecruitmentOfferService {
 
     // Only draft offers can be deleted
     if (existing.status !== "draft") {
-      throw new Error("Only draft offers can be deleted")
+      throw new ConflictError("Only draft offers can be deleted")
     }
 
     return recruitmentOfferRepository.delete(id)

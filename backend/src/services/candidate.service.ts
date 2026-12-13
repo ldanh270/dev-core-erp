@@ -4,6 +4,7 @@ import type {
   ListCandidatesQuery,
   UpdateCandidateInput,
 } from "@/types/recruitment.types"
+import { ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 /**
  * Service managing recruitment candidates, lifecycle, queries, and constraints.
@@ -29,7 +30,7 @@ export class CandidateService {
   async findById(id: string) {
     const candidate = await candidateRepository.findById(id)
     if (!candidate) {
-      throw new Error("Candidate not found")
+      throw new NotFoundError("Candidate not found")
     }
     return candidate
   }
@@ -39,12 +40,12 @@ export class CandidateService {
    *
    * @param email - Candidate email
    * @returns Candidate record
-   * @throws {Error} If candidate does not exist
+   * @throws {NotFoundError} If candidate does not exist
    */
   async findByEmail(email: string) {
     const candidate = await candidateRepository.findByEmail(email)
     if (!candidate) {
-      throw new Error("Candidate not found")
+      throw new NotFoundError("Candidate not found")
     }
     return candidate
   }
@@ -96,7 +97,7 @@ export class CandidateService {
       ]
       const hasActive = existing.applications.some((app) => activeStatuses.includes(app.status))
       if (hasActive) {
-        throw new Error("Cannot delete candidate with active applications")
+        throw new ConflictError("Cannot delete candidate with active applications")
       }
     }
 

@@ -144,8 +144,8 @@ export class EmployeeService implements IEmployeeService {
     // Keep denormalized position string in sync when client sends positionId (dynamic positions).
     let positionName = data.position
     if (repoData.positionId) {
-      const posRecord = await prisma.position.findUnique({
-        where: { id: repoData.positionId },
+      const posRecord = await prisma.position.findFirst({
+        where: { id: repoData.positionId, deletedAt: null },
       })
       if (posRecord) {
         positionName = posRecord.name

@@ -211,8 +211,28 @@ export class InterviewRoundRepository {
     return this.db.interviewRound.delete({ where: { id } })
   }
 
-  async getUpcoming(interviewerId?: string, _days?: number) {
+  /**
+   * Lists upcoming interview rounds, optionally scoped to a specific interviewer and day horizon.
+   * Caps result size at 200 rows and filters out soft-deleted interviewer profiles.
+   *
+   * @param interviewerId - Optional employee CUID to filter rounds assigned to that interviewer.
+   * @param days - Optional positive lookahead window in days from now.
+   * @returns Ordered list of upcoming interview rounds hydrated with active interviewer metadata.
+   */
+  async getUpcoming(interviewerId?: string, days?: number) {
+    const where: Prisma.InterviewRoundWhereInput = {}
+    if (interviewerId) {
+      where.interviewerIds = { has: interviewerId }
+    }
+    if (typeof days === "number" && Number.isFinite(days) && days > 0) {
+      const now = new Date()
+      const endDate = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
+      where.scheduledAt = { gte: now, lte: endDate }
+    }
+
     const rounds = await this.db.interviewRound.findMany({
+      where,
+      take: 200,
       include: {
         application: {
           include: {
@@ -234,7 +254,7 @@ export class InterviewRoundRepository {
     const allInterviewerIds = rounds.flatMap((r) => r.interviewerIds || [])
     if (allInterviewerIds.length > 0) {
       const employees = await this.db.employee.findMany({
-        where: { id: { in: allInterviewerIds } },
+        where: { id: { in: allInterviewerIds }, deletedAt: null },
         select: { id: true, fullName: true, email: true },
       })
       const empMap = new Map(employees.map((e) => [e.id, e]))

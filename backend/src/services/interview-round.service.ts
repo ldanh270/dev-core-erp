@@ -4,7 +4,7 @@ import type {
   CreateInterviewRoundInput,
   UpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
-import { AppError } from "@/utils/error.util"
+import { AppError, ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
 
@@ -32,7 +32,7 @@ export class InterviewRoundService {
   async findById(id: string) {
     const interview = await interviewRoundRepository.findById(id)
     if (!interview) {
-      throw new Error("Interview round not found")
+      throw new NotFoundError("Interview round not found")
     }
     return interview
   }
@@ -59,7 +59,7 @@ export class InterviewRoundService {
     const existing = await this.findById(id)
 
     if (existing.status === "cancelled") {
-      throw new Error("Cannot complete a cancelled interview")
+      throw new ConflictError("Cannot complete a cancelled interview")
     }
 
     const interview = await interviewRoundRepository.markCompletedAndTransition(
@@ -78,7 +78,7 @@ export class InterviewRoundService {
     const existing = await this.findById(id)
 
     if (existing.status === "completed") {
-      throw new Error("Cannot cancel a completed interview")
+      throw new ConflictError("Cannot cancel a completed interview")
     }
 
     return interviewRoundRepository.cancel(id)
@@ -88,7 +88,7 @@ export class InterviewRoundService {
     const existing = await this.findById(id)
 
     if (existing.status === "completed" || existing.status === "cancelled") {
-      throw new Error("Cannot mark as no-show for completed or cancelled interviews")
+      throw new ConflictError("Cannot mark as no-show for completed or cancelled interviews")
     }
 
     const interview = await interviewRoundRepository.markNoShow(id)
@@ -106,7 +106,7 @@ export class InterviewRoundService {
     const existing = await this.findById(id)
 
     if (existing.status === "completed") {
-      throw new Error("Cannot delete completed interviews")
+      throw new ConflictError("Cannot delete completed interviews")
     }
 
     return interviewRoundRepository.delete(id)

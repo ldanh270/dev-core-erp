@@ -6,18 +6,19 @@ import type {
   CreateBackgroundCheckInput,
   UpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
+import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 export class BackgroundCheckService {
   async create(input: CreateBackgroundCheckInput) {
     // Validate offer exists
     const offer = await recruitmentOfferRepository.findById(input.offerId)
     if (!offer) {
-      throw new Error("Offer not found")
+      throw new NotFoundError("Offer not found")
     }
 
     // Only accepted offers need background checks
     if (offer.status !== "accepted") {
-      throw new Error("Background check can only be created for accepted offers")
+      throw new ValidationError("Background check can only be created for accepted offers")
     }
 
     return backgroundCheckRepository.createForOffer(input.offerId, input.group)
@@ -26,7 +27,7 @@ export class BackgroundCheckService {
   async findById(id: string) {
     const bgc = await backgroundCheckRepository.findById(id)
     if (!bgc) {
-      throw new Error("Background check not found")
+      throw new NotFoundError("Background check not found")
     }
     return bgc
   }
@@ -48,10 +49,10 @@ export class BackgroundCheckService {
 
     // Cannot update completed checks
     if (existing.status !== BGC_STATUS.IN_PROGRESS) {
-      throw new Error("Cannot update completed background checks")
+      throw new ConflictError("Cannot update completed background checks")
     }
     if (input.status !== undefined)
-      throw new Error("Background check status is changed only by commands")
+      throw new ValidationError("Background check status is changed only by commands")
     return backgroundCheckRepository.update(id, input, checkedById)
   }
 
@@ -59,7 +60,7 @@ export class BackgroundCheckService {
     const existing = await this.findById(id)
 
     if (existing.status !== BGC_STATUS.PENDING) {
-      throw new Error("Background check has already been started")
+      throw new ConflictError("Background check has already been started")
     }
 
     return backgroundCheckRepository.updateStatus(id, BGC_STATUS.IN_PROGRESS)
@@ -69,7 +70,7 @@ export class BackgroundCheckService {
     const existing = await this.findById(id)
 
     if (existing.status !== BGC_STATUS.IN_PROGRESS) {
-      throw new Error("Background check must be in progress to complete")
+      throw new ConflictError("Background check must be in progress to complete")
     }
 
     // Validate that all required checks were performed
@@ -82,7 +83,7 @@ export class BackgroundCheckService {
     const allChecksDone = requiredChecks.every(({ field }) => existingMap.get(field) === true)
 
     if (!allChecksDone && passed) {
-      throw new Error("Not all required checks have been completed")
+      throw new ValidationError("Not all required checks have been completed")
     }
 
     return backgroundCheckRepository.complete(id, passed, completedById, failReason)
@@ -93,7 +94,7 @@ export class BackgroundCheckService {
 
     // Cannot delete completed checks
     if (existing.status !== "pending") {
-      throw new Error("Only pending background checks can be deleted")
+      throw new ConflictError("Only pending background checks can be deleted")
     }
 
     return backgroundCheckRepository.delete(id)

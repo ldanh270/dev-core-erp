@@ -512,7 +512,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       // Exclusive lock on the role record to serialize concurrent updates
-      await tx.$queryRawUnsafe('SELECT id FROM "roles" WHERE id = $1 FOR UPDATE', roleId)
+      await tx.$queryRaw`SELECT id FROM "roles" WHERE id = ${roleId} FOR UPDATE`
 
       await tx.rolePermission.deleteMany({
         where: { roleId },

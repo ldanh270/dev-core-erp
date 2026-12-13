@@ -92,7 +92,7 @@ export class RecruitmentApplicationRepository {
       const allInterviewerIds = application.interviewRounds.flatMap((r) => r.interviewerIds || [])
       if (allInterviewerIds.length > 0) {
         const employees = await this.db.employee.findMany({
-          where: { id: { in: allInterviewerIds } },
+          where: { id: { in: allInterviewerIds }, deletedAt: null },
           select: { id: true, fullName: true, email: true },
         })
         const empMap = new Map(employees.map((e) => [e.id, e]))
