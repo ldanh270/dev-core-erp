@@ -10,19 +10,16 @@ import crypto from "crypto"
 import jwt from "jsonwebtoken"
 
 /**
- * JwtUtil provides helper methods for signing and verifying JSON Web Tokens
- */
-/**
  * Provides static helper methods for signing and cryptographically verifying JSON Web Tokens (JWT).
  */
 export class JwtUtil {
   /**
    * Generates a signed Access Token containing a unique JTI claim.
    *
-   * @param payload - Key-value claims to encode inside the JWT payload
-   * @returns Signed JWT string valid for ACCESS_TOKEN_TTL duration
+   * @param payload - Key-value claims to encode inside the JWT payload.
+   * @returns Signed JWT string valid for `ACCESS_TOKEN_TTL` duration.
    */
-  static generateAccessToken(payload: object): string {
+  static generateAccessToken(payload: Record<string, unknown>): string {
     const uniquePayload = { ...payload, jti: crypto.randomUUID() }
     return jwt.sign(uniquePayload, ACCESS_TOKEN_SECRET, {
       expiresIn: ACCESS_TOKEN_TTL as jwt.SignOptions["expiresIn"],
@@ -32,10 +29,10 @@ export class JwtUtil {
   /**
    * Generates a signed Refresh Token containing a unique JTI claim.
    *
-   * @param payload - Key-value claims to encode inside the JWT payload
-   * @returns Signed JWT string valid for REFRESH_TOKEN_TTL duration
+   * @param payload - Key-value claims to encode inside the JWT payload.
+   * @returns Signed JWT string valid for `REFRESH_TOKEN_TTL` duration.
    */
-  static generateRefreshToken(payload: object): string {
+  static generateRefreshToken(payload: Record<string, unknown>): string {
     const uniquePayload = { ...payload, jti: crypto.randomUUID() }
     return jwt.sign(uniquePayload, REFRESH_TOKEN_SECRET, {
       expiresIn: REFRESH_TOKEN_TTL as jwt.SignOptions["expiresIn"],

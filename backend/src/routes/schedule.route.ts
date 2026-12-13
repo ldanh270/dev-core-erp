@@ -1,18 +1,14 @@
-import {
-  DAY_OF_WEEK_VALUES,
-  WEEKLY_SCHEDULE_SETTINGS_ID,
-} from "@/configs/entities/attendance.config.ts"
-import { ErrorLayer } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { ScheduleController } from "@/controllers/schedule.controller.ts"
+import { SystemSettingsController } from "@/controllers/system-settings.controller.ts"
 import { prisma } from "@/libs/database.ts"
-import { getDefaultWeeklyScheduleSettings } from "@/libs/weekly-schedule-cron.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
 import { requirePermission } from "@/middlewares/permission.middleware.ts"
 import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
 import { PrismaShiftScheduleRepository } from "@/repositories/schedule.repository.ts"
+import { PrismaSystemSettingsRepository } from "@/repositories/system-settings.repository.ts"
 import { ScheduleService } from "@/services/schedule.service.ts"
-import { AppError } from "@/utils/error.util.ts"
+import { SystemSettingsService } from "@/services/system-settings.service.ts"
 
 import express from "express"
 
@@ -22,6 +18,10 @@ const scheduleRepo = new PrismaShiftScheduleRepository(prisma)
 const employeeShiftRepo = new PrismaEmployeeShiftRepository(prisma)
 const service = new ScheduleService(scheduleRepo, employeeShiftRepo)
 const controller = new ScheduleController(service)
+
+const settingsRepo = new PrismaSystemSettingsRepository(prisma)
+const settingsService = new SystemSettingsService(settingsRepo)
+const settingsController = new SystemSettingsController(settingsService)
 
 scheduleRoutes.use(authenticate)
 
@@ -34,92 +34,55 @@ scheduleRoutes.get("/my/all", controller.listEmployeeSchedules)
 // Admin roster reads and writes stay permission-gated under attendance scopes.
 scheduleRoutes.get(
   "/employee/:employeeId",
-  requirePermission("attendance.read"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   controller.getEmployeeScheduleById,
 )
 scheduleRoutes.get(
   "/employee/:employeeId/week",
-  requirePermission("attendance.read"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   controller.getEmployeePlannedWeekById,
 )
 scheduleRoutes.get(
   "/employee/:employeeId/all",
-  requirePermission("attendance.read"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   controller.listEmployeeSchedulesById,
 )
 scheduleRoutes.get(
   "/employee/:employeeId/shifts",
-  requirePermission("attendance.read"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   controller.getShiftsByEmployee,
 )
 
-scheduleRoutes.post("/assign", requirePermission("attendance.update"), controller.assignSchedule)
-scheduleRoutes.post("/override", requirePermission("attendance.update"), controller.overrideShift)
+scheduleRoutes.post(
+  "/assign",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
+  controller.assignSchedule,
+)
+scheduleRoutes.post(
+  "/override",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
+  controller.overrideShift,
+)
 scheduleRoutes.post(
   "/generate/preview",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.previewGeneratedShifts,
 )
-scheduleRoutes.post("/generate", requirePermission("attendance.update"), controller.generateShifts)
+scheduleRoutes.post(
+  "/generate",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
+  controller.generateShifts,
+)
 
-scheduleRoutes.get("/settings", requirePermission("attendance.read"), async (_req, res, next) => {
-  try {
-    const settings = await prisma.weeklyScheduleSettings.findUnique({
-      where: { id: WEEKLY_SCHEDULE_SETTINGS_ID },
-    })
-    res.json({ data: settings ?? getDefaultWeeklyScheduleSettings(), error: null })
-  } catch (error) {
-    next(error)
-  }
-})
-
-scheduleRoutes.put("/settings", requirePermission("attendance.update"), async (req, res, next) => {
-  try {
-    const { triggerDayOfWeek, triggerHour, triggerMinute } = req.body
-    const updatedById = (req as { user?: { empId?: string } }).user?.empId
-    if (!updatedById) {
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.UNKNOWN)
-    }
-
-    const day = Number(triggerDayOfWeek)
-    const hour = triggerHour !== undefined ? Number(triggerHour) : 7
-    const minute = triggerMinute !== undefined ? Number(triggerMinute) : 0
-
-    if (!DAY_OF_WEEK_VALUES.includes(day as (typeof DAY_OF_WEEK_VALUES)[number])) {
-      throw new AppError(
-        "Ngày kích hoạt phải từ Chủ nhật (0) đến Thứ bảy (6)",
-        HttpStatusCode.BAD_REQUEST,
-        ErrorLayer.VALIDATION,
-      )
-    }
-    if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-      throw new AppError(
-        "Thời gian kích hoạt không hợp lệ",
-        HttpStatusCode.BAD_REQUEST,
-        ErrorLayer.VALIDATION,
-      )
-    }
-
-    const settings = await prisma.weeklyScheduleSettings.upsert({
-      where: { id: WEEKLY_SCHEDULE_SETTINGS_ID },
-      create: {
-        id: WEEKLY_SCHEDULE_SETTINGS_ID,
-        triggerDayOfWeek: day,
-        triggerHour: hour,
-        triggerMinute: minute,
-        updatedById,
-      },
-      update: {
-        triggerDayOfWeek: day,
-        triggerHour: hour,
-        triggerMinute: minute,
-        updatedById,
-      },
-    })
-    res.json({ data: settings, error: null })
-  } catch (error) {
-    next(error)
-  }
-})
+scheduleRoutes.get(
+  "/settings",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
+  settingsController.getWeeklyScheduleSettings as express.RequestHandler,
+)
+scheduleRoutes.put(
+  "/settings",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
+  settingsController.updateWeeklyScheduleSettings as express.RequestHandler,
+)
 
 export default scheduleRoutes

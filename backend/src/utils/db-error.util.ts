@@ -1,60 +1,91 @@
 import { DB_ERROR_CODES } from "@/configs/system/db.config.ts"
+import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 
 import { AppError } from "./error.util.ts"
 
+/** Narrow structural shape of a Prisma/DB constraint error inspected at runtime. */
+interface IDbConstraintErrorLike {
+  code?: string | number
+  meta?: {
+    target?: unknown
+    driverAdapterError?: {
+      cause?: {
+        constraint?: { fields?: unknown }
+        originalMessage?: string
+      }
+    }
+  }
+}
+
 /**
- * Handles database unique constraint errors by mapping them to specific AppErrors with user-friendly messages.
+ * Extracts conflicting column names from a Prisma or driver-adapter unique constraint error.
  *
- * @param error Caught database error
- * @param layer Name of the calling service/layer (e.g. "EmployeeService")
- * @param fieldMap Dictionary mapping database field names to user-friendly nouns (e.g. { email: "Email", username: "Username" })
- * @param defaultMsg Default message if no specific field matches
+ * @param dbError - Narrowed constraint error object.
+ * @param fieldMap - Allowed field-name mapping used as fallback search keys.
+ * @returns List of database field names involved in the uniqueness violation.
+ */
+function extractUniqueFields(
+  dbError: IDbConstraintErrorLike,
+  fieldMap: Record<string, string>,
+): string[] {
+  if (Array.isArray(dbError.meta?.target)) {
+    return dbError.meta.target.filter((entry): entry is string => typeof entry === "string")
+  }
+
+  const driverFields = dbError.meta?.driverAdapterError?.cause?.constraint?.fields
+  if (Array.isArray(driverFields)) {
+    return driverFields.filter((entry): entry is string => typeof entry === "string")
+  }
+
+  const msg = dbError.meta?.driverAdapterError?.cause?.originalMessage ?? ""
+  const fallbackField = Object.keys(fieldMap).find((field) => msg.includes(field))
+  return fallbackField ? [fallbackField] : []
+}
+
+/**
+ * Translates database unique constraint errors (`P2002` / `11000`) into `409 Conflict` `AppError`
+ * instances carrying stable `ErrorCode.CONFLICT`, rethrowing all non-matching errors unchanged.
+ *
+ * @param error - Unknown error caught from a persistence call.
+ * @param layer - Calling architectural layer identifier (e.g. `ErrorLayer.SERVICE`).
+ * @param fieldMap - Dictionary mapping DB column names to client-safe labels (e.g. `{ email: "Email" }`).
+ * @param defaultMsg - Fallback conflict message when no specific field matches.
+ * @throws {AppError} Always throws either a translated `409` `AppError` or rethrows the original error.
  */
 export function handleDbUniqueError(
-  error: any,
+  error: unknown,
   layer: string,
   fieldMap: Record<string, string>,
   defaultMsg: string = "Resource already exists",
 ): never {
-  if (DB_ERROR_CODES.UNIQUE_CONSTRAINT.includes(error.code)) {
-    let fields: string[] = []
+  if (error !== null && typeof error === "object") {
+    const dbError = error as IDbConstraintErrorLike
+    if (
+      dbError.code !== undefined &&
+      (DB_ERROR_CODES.UNIQUE_CONSTRAINT as readonly (string | number)[]).includes(dbError.code)
+    ) {
+      const fields = extractUniqueFields(dbError, fieldMap)
+      if (fields.length > 0) {
+        const dbField = fields[0]
+        const matchedKey = Object.keys(fieldMap).find(
+          (key) =>
+            key.toLowerCase() === dbField.toLowerCase() ||
+            key.replace(/_/g, "").toLowerCase() === dbField.replace(/_/g, "").toLowerCase(),
+        )
 
-    // Try standard Prisma target array
-    if (Array.isArray(error.meta?.target)) {
-      fields = error.meta.target
-    } else {
-      // Try Prisma driver adapter constraint fields
-      const driverFields = error.meta?.driverAdapterError?.cause?.constraint?.fields
-      if (Array.isArray(driverFields)) {
-        fields = driverFields
-      } else {
-        // Fallback: Parse from raw DB message if fields not structured
-        const msg = error.meta?.driverAdapterError?.cause?.originalMessage || ""
-        for (const field of Object.keys(fieldMap)) {
-          if (msg.includes(field)) {
-            fields = [field]
-            break
-          }
+        if (matchedKey) {
+          throw new AppError(
+            `${fieldMap[matchedKey]} already exists`,
+            HttpStatusCode.CONFLICT,
+            layer,
+            ErrorCode.CONFLICT,
+          )
         }
       }
+
+      throw new AppError(defaultMsg, HttpStatusCode.CONFLICT, layer, ErrorCode.CONFLICT)
     }
-
-    if (fields.length > 0) {
-      const dbField = fields[0]
-      // Match key (case-insensitive and ignoring underscores)
-      const matchedKey = Object.keys(fieldMap).find(
-        (key) =>
-          key.toLowerCase() === dbField.toLowerCase() ||
-          key.replace(/_/g, "").toLowerCase() === dbField.replace(/_/g, "").toLowerCase(),
-      )
-
-      if (matchedKey) {
-        throw new AppError(`${fieldMap[matchedKey]} already exists`, HttpStatusCode.CONFLICT, layer)
-      }
-    }
-
-    throw new AppError(defaultMsg, HttpStatusCode.CONFLICT, layer)
   }
 
   throw error

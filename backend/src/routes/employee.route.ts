@@ -34,7 +34,7 @@ employeeRoutes.use(authenticate)
 
 employeeRoutes.get(
   "/",
-  requirePermission("employee.read"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_READ),
   validate(listEmployeesQuerySchema, "query"),
   controller.list as express.RequestHandler,
 )
@@ -52,7 +52,7 @@ employeeRoutes.get("/approvers", controller.listApprovers as express.RequestHand
  */
 employeeRoutes.get(
   "/:id",
-  requirePermission("employee.read"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_READ),
   controller.getOne as express.RequestHandler,
 )
 
@@ -63,7 +63,7 @@ employeeRoutes.get(
  */
 employeeRoutes.post(
   "/",
-  requirePermission("employee.create"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_CREATE),
   validate(createEmployeeSchema, "body"),
   controller.create as express.RequestHandler,
 )
@@ -75,7 +75,7 @@ employeeRoutes.post(
  */
 employeeRoutes.patch(
   "/:id",
-  requirePermission("employee.update"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_UPDATE),
   validate(updateEmployeeSchema, "body"),
   controller.update as express.RequestHandler,
 )
@@ -87,7 +87,7 @@ employeeRoutes.patch(
  */
 employeeRoutes.patch(
   "/:id/status",
-  requirePermission("employee.update"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_UPDATE),
   validate(updateEmployeeStatusSchema, "body"),
   controller.updateStatus as express.RequestHandler,
 )
@@ -99,7 +99,7 @@ employeeRoutes.patch(
  */
 employeeRoutes.delete(
   "/:id",
-  requirePermission("employee.delete"),
+  requirePermission(PERMISSION_CODE.EMPLOYEE_DELETE),
   controller.delete as express.RequestHandler,
 )
 
