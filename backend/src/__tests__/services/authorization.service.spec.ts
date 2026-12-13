@@ -33,6 +33,8 @@ jest.mock("../../services/cache.service.ts", () => ({
 
 jest.mock("../../utils/logger.util.ts", () => ({
   logger: {
+    debug: jest.fn(),
+    info: jest.fn(),
     warn: jest.fn(),
     error: jest.fn(),
   },
@@ -126,7 +128,7 @@ describe("AuthorizationService", () => {
     let consoleSpy: jest.SpyInstance
 
     beforeEach(() => {
-      consoleSpy = jest.spyOn(console, "log").mockImplementation(() => {})
+      consoleSpy = jest.spyOn(logger, "info").mockImplementation(() => {})
     })
 
     afterEach(() => {

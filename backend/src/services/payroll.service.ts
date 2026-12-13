@@ -34,6 +34,7 @@ import {
 import { ApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 import {
   pickPartTimePayrollContext,
   resolvePartTimePayrollVariables,
@@ -225,7 +226,7 @@ export class PayrollService implements IPayrollService {
     for (const employee of employees) {
       const config = configsByEmployeeId.get(employee.id)
       if (!config) {
-        console.warn(`[PayrollService] No active config for employee ${employee.id}`)
+        logger.warn(`[PayrollService] No active config for employee ${employee.id}`)
         continue
       }
 
@@ -507,7 +508,7 @@ export class PayrollService implements IPayrollService {
       try {
         rawValue = math.evaluate(formula, context)
       } catch (err) {
-        console.error("Error evaluating formula:", formula, "Context:", context)
+        logger.error("Error evaluating formula:", formula, "Context:", context)
         throw err
       }
       const value = new Prisma.Decimal(Math.max(0, rawValue))
@@ -549,7 +550,7 @@ export class PayrollService implements IPayrollService {
     variablesContext: Record<string, number>,
   ): Extract<ComputedPayslipDraft, { kind: "part_time_project" }> | null {
     if (rows.length === 0) {
-      console.warn(`[PayrollService] No approved spent time for PT employee ${employeeId}`)
+      logger.warn(`[PayrollService] No approved spent time for PT employee ${employeeId}`)
       return null
     }
 
@@ -568,7 +569,7 @@ export class PayrollService implements IPayrollService {
           : ptVariables.workingDayMultiplier
       const hourlyRate = row.hourlyRate ?? ptVariables.defaultHourlyRate
       if (!hourlyRate || hourlyRate <= 0) {
-        console.warn(
+        logger.warn(
           `[PayrollService] Skip PT line ${row.id}: missing hourlyRate and no partTimeDefaultHourlyRate`,
         )
         continue
@@ -584,7 +585,7 @@ export class PayrollService implements IPayrollService {
     }
 
     if (totalHours === 0) {
-      console.warn(`[PayrollService] No billable PT hours for employee ${employeeId}`)
+      logger.warn(`[PayrollService] No billable PT hours for employee ${employeeId}`)
       return null
     }
 

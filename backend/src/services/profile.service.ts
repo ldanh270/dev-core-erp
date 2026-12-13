@@ -15,6 +15,7 @@ import type {
 import { CloudinaryUtil } from "@/utils/cloudinary.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 const LAYER_NAME = "ProfileService"
 
@@ -134,7 +135,7 @@ export class ProfileService implements IProfileService {
     // Delete old Cloudinary asset if it exists
     if (current.avatarId) {
       await cloudinary.uploader.destroy(current.avatarId).catch(() => {
-        console.warn(`[ProfileService] Could not delete old avatar: ${current.avatarId}`)
+        logger.warn(`[ProfileService] Could not delete old avatar: ${current.avatarId}`)
       })
     }
 

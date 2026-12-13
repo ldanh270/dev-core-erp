@@ -5,9 +5,20 @@ import { IRegimeCategoryService } from "@/services/regime-category.service.ts"
 import { ApiResponse } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
-import type { RegimeCategory } from "@prisma/client"
 import { Request, Response } from "express"
 import { z } from "zod"
+
+/** Public API response shape for a regime category (decoupled from `@prisma/client`). */
+interface IRegimeCategoryDto {
+  id: string
+  name: string
+  maxLateMinutes: number
+  maxEarlyMinutes: number
+  isDefault: boolean
+  createdById: string | null
+  createdAt: Date
+  updatedAt: Date
+}
 
 const createSchema = z.object({
   name: z.string().min(1).max(100),
@@ -41,14 +52,14 @@ export class RegimeCategoryController {
   constructor(private service: IRegimeCategoryService) {}
 
   /** GET /regime-categories — list all (with lazy defaults seeding) */
-  list = async (req: AuthRequest, res: Response<ApiResponse<RegimeCategory[]>>) => {
+  list = async (req: AuthRequest, res: Response<ApiResponse<IRegimeCategoryDto[]>>) => {
     const requesterId = getRequesterId(req)
     const items = await this.service.list(requesterId)
     res.status(HttpStatusCode.OK).json({ data: items, error: null })
   }
 
   /** POST /regime-categories — create new */
-  create = async (req: AuthRequest, res: Response<ApiResponse<RegimeCategory | null>>) => {
+  create = async (req: AuthRequest, res: Response<ApiResponse<IRegimeCategoryDto | null>>) => {
     const body = createSchema.parse(req.body)
     const category = await this.service.create({
       ...body,
@@ -60,7 +71,7 @@ export class RegimeCategoryController {
   /** PATCH /regime-categories/:id — update */
   update = async (
     req: AuthRequest & Request<{ id: string }>,
-    res: Response<ApiResponse<RegimeCategory>>,
+    res: Response<ApiResponse<IRegimeCategoryDto>>,
   ) => {
     const body = updateSchema.parse(req.body)
     const category = await this.service.update(req.params.id, body, getRequesterId(req))

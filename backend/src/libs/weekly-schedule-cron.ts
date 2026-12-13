@@ -6,6 +6,7 @@ import { prisma } from "@/libs/database.ts"
 import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
 import { PrismaShiftScheduleRepository } from "@/repositories/schedule.repository.ts"
 import { ScheduleService } from "@/services/schedule.service.ts"
+import { logger } from "@/utils/logger.util.ts"
 import { formatScheduleDateKey, normalizeScheduleDate } from "@/utils/schedule.util.ts"
 
 import cron from "node-cron"
@@ -51,7 +52,7 @@ export const initWeeklyScheduleCron = () => {
           endDate: formatScheduleDateKey(weekEnd),
           createdById: settings.updatedById,
         })
-        console.log(
+        logger.info(
           `[CRON] Weekly shifts generated for week ${weekKey}: created=${result.created}, updated=${result.updated}, skipped=${result.skipped}`,
         )
       }
@@ -61,11 +62,11 @@ export const initWeeklyScheduleCron = () => {
         data: { lastGeneratedWeekKey: weekKey },
       })
     } catch (error) {
-      console.error("[CRON] Error generating weekly shifts:", error)
+      logger.error("[CRON] Error generating weekly shifts:", error)
     }
   })
 
-  console.log("[CRON] Weekly schedule auto-generate job scheduled.")
+  logger.info("[CRON] Weekly schedule auto-generate job scheduled.")
 }
 
 export function getDefaultWeeklyScheduleSettings() {

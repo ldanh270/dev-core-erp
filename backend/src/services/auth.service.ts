@@ -37,6 +37,7 @@ import { EmailUtil } from "@/utils/email.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
 import { JwtUtil } from "@/utils/jwt.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import crypto from "crypto"
 
@@ -187,7 +188,7 @@ export class AuthService implements IAuthService {
               failedAttempts: employee.failedLoginCount,
             })
           } catch (emailError) {
-            console.error("Failed to send account lock email:", emailError)
+            logger.error("Failed to send account lock email:", emailError)
           }
         }
       }

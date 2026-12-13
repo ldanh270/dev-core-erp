@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { AuditService, auditService } from "../../services/audit.service"
 import { AuditLogQuery, CreateAuditLogDto, IAuditRepository } from "../../types"
@@ -79,7 +80,7 @@ describe("AuditService", () => {
           cb()
           return {} as NodeJS.Immediate
         })
-      consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+      consoleErrorSpy = jest.spyOn(logger, "error").mockImplementation(() => {})
     })
 
     afterEach(() => {

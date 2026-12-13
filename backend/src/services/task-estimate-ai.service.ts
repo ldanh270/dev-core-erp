@@ -11,6 +11,7 @@ import {
 import { IApplicationRepository } from "@/types/attendance.types.ts"
 import { aiClient } from "@/utils/ai-client.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 const LAYER_NAME = "TaskEstimateAiService"
 const DEFAULT_TASK_DUE_DAYS = 3
@@ -242,7 +243,7 @@ export class TaskEstimateAiService {
       // Sort by finalScore descending
       suggestions.sort((a, b) => b.finalScore - a.finalScore)
     } catch (error) {
-      console.error("Error calling Gemini API:", error)
+      logger.error("Error calling Gemini API:", error)
       // Fallback in case of API failure
       for (const s of suggestions) {
         const skillScore = 60

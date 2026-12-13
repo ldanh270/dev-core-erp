@@ -1,6 +1,7 @@
+import { logger } from "@/utils/logger.util.ts"
+
 import { prisma } from "../libs/database.ts"
 import { AuthorizationContext, IAuthorizationService, ICacheService } from "../types/index.ts"
-import { logger } from "../utils/logger.util.ts"
 import { cacheService } from "./cache.service.ts"
 
 /**
@@ -50,7 +51,7 @@ export class AuthorizationService implements IAuthorizationService {
     }
 
     if (process.env.AUTH_DEBUG === "true") {
-      console.log(
+      logger.info(
         JSON.stringify({
           employeeId,
           permission,

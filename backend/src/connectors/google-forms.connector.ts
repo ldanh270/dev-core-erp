@@ -268,8 +268,31 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     )
   }
 
+  /** Maximum duration (ms) allowed for a single outbound Google Forms/OAuth HTTP call. */
+  private static readonly REQUEST_TIMEOUT_MS = 15_000
+
+  /**
+   * Executes an outbound fetch call bounded by an `AbortController` timeout.
+   *
+   * @param url - Destination Google API endpoint URL.
+   * @param init - Optional fetch initialization options.
+   * @returns HTTP Response from upstream Google service.
+   */
+  private async fetchWithTimeout(url: string, init?: RequestInit): Promise<Response> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), GoogleFormsConnector.REQUEST_TIMEOUT_MS)
+    try {
+      return await this.fetchFn(url, {
+        ...init,
+        signal: init?.signal ?? controller.signal,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
   private async getAccessToken(config: GoogleOAuthCredentials): Promise<string> {
-    const response = await this.fetchFn(TOKEN_URL, {
+    const response = await this.fetchWithTimeout(TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
@@ -280,7 +303,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
       }),
     })
     if (!response.ok) {
-      const errDetail = await response.text().catch(() => "")
+      await response.text().catch(() => "")
       throw this.apiError("Không thể xác thực Google Forms")
     }
     const body = (await response.json()) as { access_token?: string }
@@ -291,7 +314,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
   private async request<T = unknown>(token: string, url: string, init?: RequestInit): Promise<T> {
     let response: Response
     try {
-      response = await this.fetchFn(url, {
+      response = await this.fetchWithTimeout(url, {
         ...init,
         headers: {
           Authorization: `Bearer ${token}`,

@@ -24,6 +24,7 @@ import type { EmployeeType, WorkScheduleType } from "@/types/employee.types.ts"
 import { EmailUtil } from "@/utils/email.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { auditService } from "./audit.service.ts"
 import { authorizationService } from "./authorization.service.ts"
@@ -169,7 +170,7 @@ export class EmployeeService implements IEmployeeService {
           data.password,
         )
       } catch (emailError) {
-        console.error("Failed to send credentials email to new employee:", emailError)
+        logger.error("Failed to send credentials email to new employee:", emailError)
         if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
           throw emailError
         }

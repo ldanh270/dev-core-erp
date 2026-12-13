@@ -11,6 +11,7 @@ import type {
 } from "@/types/chat-socket.types.ts"
 import type { IChatService } from "@/types/chat.types.ts"
 import { JwtUtil } from "@/utils/jwt.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import type { Server as HttpServer } from "node:http"
 import { Server } from "socket.io"
@@ -72,7 +73,7 @@ export function attachChatSocket(
       socket.data.employeeId = employee.id
       next()
     } catch (error) {
-      console.error("Failed to authenticate chat socket:", error)
+      logger.error("Failed to authenticate chat socket:", error)
       next(new Error("Authentication failed"))
     }
   })
@@ -103,7 +104,7 @@ export function attachChatSocket(
           lastReadAt: new Date().toISOString(),
         })
       } catch (error) {
-        console.error("Chat socket conversation join failed:", error)
+        logger.error("Chat socket conversation join failed:", error)
         socket.emit(CHAT_SOCKET_EVENT.ERROR, { message: "Không thể tham gia cuộc trò chuyện." })
       }
     })
@@ -131,7 +132,7 @@ export function attachChatSocket(
           lastReadAt: new Date().toISOString(),
         })
       } catch (error) {
-        console.error("Chat socket read receipt failed:", error)
+        logger.error("Chat socket read receipt failed:", error)
         socket.emit(CHAT_SOCKET_EVENT.ERROR, { message: "Không thể cập nhật trạng thái đã xem." })
       }
     })

@@ -12,6 +12,7 @@ import type {
   PaginatedNotifications,
 } from "@/types/notification.types.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 /**
  * Notification Service implementing notification access, read state, and real-time delivery logic.
@@ -35,7 +36,7 @@ export class NotificationService implements INotificationService {
   private readonly handleCreate = (payload: CreateNotificationDto): void => {
     // Catch background failures to prevent unhandled promise rejections.
     void this.createNotification(payload).catch((error) => {
-      console.error("Failed to process background notification event:", error)
+      logger.error("Failed to process background notification event:", error)
     })
   }
 

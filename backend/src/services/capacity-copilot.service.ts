@@ -12,6 +12,7 @@ import {
 } from "@/types/capacity-copilot.types.ts"
 import { formatUtcDateKey, parseUtcDateOnly } from "@/utils/date.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 import {
   CapacityForecastResult,
   CapacityMemberInput,
@@ -120,7 +121,7 @@ export class CapacityCopilotService {
 
     void this.refreshEmployeeProjectForecasts(employeeId, weekStart).catch((error: unknown) => {
       const message = error instanceof Error ? error.message : "unknown error"
-      console.error("[CapacityCopilotJob] availability refresh failed:", message)
+      logger.error("[CapacityCopilotJob] availability refresh failed:", message)
     })
   }
 

@@ -1,3 +1,5 @@
+import { logger } from "@/utils/logger.util.ts"
+
 export interface AiMessage {
   role: "system" | "user" | "assistant"
   content: string
@@ -9,7 +11,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
     throw new Error("No Gemini API Key available for fallback.")
   }
 
-  console.log("Fallback triggered: Calling Google Gemini API...")
+  logger.info("Fallback triggered: Calling Google Gemini API...")
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`
 
   interface GeminiRequestBody {
@@ -118,7 +120,7 @@ export const aiClient = {
     }, 35000)
 
     try {
-      console.log(`Calling AI server at ${baseURL} using model ${model}...`)
+      logger.info(`Calling AI server at ${baseURL} using model ${model}...`)
       const response = await fetch(`${baseURL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -156,12 +158,12 @@ export const aiClient = {
     } catch (err) {
       clearTimeout(timeoutId)
       const error = err as Error
-      console.warn("AI JSON call failed, trying fallback to Google Gemini...", error.message)
+      logger.warn("AI JSON call failed, trying fallback to Google Gemini...", error.message)
       try {
         responseText = await callGeminiFallback(prompt, true)
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
-        console.error("All AI endpoints failed.", fallbackError.message)
+        logger.error("All AI endpoints failed.", fallbackError.message)
         throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
       }
     }
@@ -215,7 +217,7 @@ export const aiClient = {
     }, 35000)
 
     try {
-      console.log(`Calling AI server at ${baseURL} using model ${model}...`)
+      logger.info(`Calling AI server at ${baseURL} using model ${model}...`)
       const response = await fetch(`${baseURL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -252,12 +254,12 @@ export const aiClient = {
     } catch (err) {
       clearTimeout(timeoutId)
       const error = err as Error
-      console.warn("AI text call failed, trying fallback to Google Gemini...", error.message)
+      logger.warn("AI text call failed, trying fallback to Google Gemini...", error.message)
       try {
         responseText = await callGeminiFallback(prompt, false)
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
-        console.error("All AI endpoints failed.", fallbackError.message)
+        logger.error("All AI endpoints failed.", fallbackError.message)
         throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
       }
     }

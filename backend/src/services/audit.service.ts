@@ -8,6 +8,7 @@ import {
   PaginatedAuditLogsDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { prisma } from "../libs/database.ts"
 import { PrismaAuditRepository } from "../repositories/audit.repository.ts"
@@ -27,7 +28,7 @@ export class AuditService implements IAuditService {
   async log(event: CreateAuditLogDto): Promise<void> {
     setImmediate(() => {
       this.auditRepository.createLog(event).catch((err) => {
-        console.error("[AuditService] Non-blocking audit logging failed:", err)
+        logger.error("[AuditService] Non-blocking audit logging failed:", err)
       })
     })
   }

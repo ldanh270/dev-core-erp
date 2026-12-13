@@ -15,6 +15,7 @@ import {
   getShiftDateTimes,
   isActualShiftMatched,
 } from "@/utils/attendance/attendance-shift.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import {
   ApplicationStatus,
@@ -469,7 +470,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         { timeout: 15000, maxWait: 15000 },
       )
     } catch (err) {
-      console.error("[ApplicationRepository.approve] Failed:", err)
+      logger.error("[ApplicationRepository.approve] Failed:", err)
       return null
     }
   }

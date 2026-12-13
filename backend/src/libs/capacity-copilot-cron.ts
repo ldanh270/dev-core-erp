@@ -4,6 +4,7 @@
  */
 import { CAPACITY_COPILOT_RULES } from "@/configs/rules/capacity-copilot.config.ts"
 import { capacityCopilotService } from "@/libs/capacity-copilot-runtime.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import cron from "node-cron"
 
@@ -57,13 +58,13 @@ export const initCapacityCopilotCron = () => {
       })
       lastRunWeekKey = weekKey
 
-      console.log(
+      logger.info(
         `[CRON] Capacity Copilot refreshed for week ${result.weekStart}: projects=${result.projects.length}`,
       )
     } catch (error) {
-      console.error("[CRON] Capacity Copilot weekly refresh failed:", error)
+      logger.error("[CRON] Capacity Copilot weekly refresh failed:", error)
     }
   })
 
-  console.log("[CRON] Capacity Copilot weekly forecast job scheduled.")
+  logger.info("[CRON] Capacity Copilot weekly forecast job scheduled.")
 }
