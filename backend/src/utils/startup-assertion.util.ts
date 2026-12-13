@@ -83,15 +83,15 @@ export async function bootstrapAdmin(): Promise<void> {
         username: "admin",
         email: "admin@company.com",
         passwordHash: defaultPasswordHash,
-        status: "active",
+        status: "ACTIVE",
         position: "Administrator",
       },
     })
     logger.info("[created] employee 'admin' with password from SEED_PASSWORD.")
-  } else if (adminEmployee.status !== "active") {
+  } else if (adminEmployee.status !== "ACTIVE") {
     adminEmployee = await prisma.employee.update({
       where: { id: adminEmployee.id },
-      data: { status: "active" },
+      data: { status: "ACTIVE" },
     })
     logger.info("[updated] employee 'admin' reactivated.")
   }

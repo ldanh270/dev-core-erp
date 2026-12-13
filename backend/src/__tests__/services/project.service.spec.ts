@@ -659,7 +659,7 @@ describe("ProjectService", () => {
       const projectId = "proj-1"
       const employeeId = "emp-1"
       const userId = "admin-id"
-      const options = { hourlyRate: null, workMode: "remote", roleId: null }
+      const options = { hourlyRate: null, workMode: "REMOTE", roleId: null }
 
       mockProjectRepository.findById.mockResolvedValue({ id: projectId, teamLeaderId: "tl-1" })
       mockUserPermission(true)
@@ -831,7 +831,7 @@ describe("ProjectService", () => {
       const projectId = "proj-1"
       const employeeId = "emp-1"
       const userId = "admin-id"
-      const updateData = { hourlyRate: 50, workMode: "onsite", roleId: null }
+      const updateData = { hourlyRate: 50, workMode: "ONSITE", roleId: null }
 
       mockProjectRepository.findById.mockResolvedValue({ id: projectId, teamLeaderId: "tl-1" })
       mockUserPermission(true)

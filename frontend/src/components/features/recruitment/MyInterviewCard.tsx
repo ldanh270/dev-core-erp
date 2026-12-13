@@ -68,7 +68,7 @@ export function MyInterviewCard({ interview, onFeedback }: MyInterviewCardProps)
               </span>
             </div>
             <div className="flex items-center gap-1.5 rounded-full bg-secondary/50 px-3 py-1 text-foreground font-semibold">
-              {interview.format === "video_call" ? (
+              {interview.format === "VIDEO_CALL" ? (
                 <Video className="size-3.5 text-info" />
               ) : (
                 <MapPin className="size-3.5 text-success" />
@@ -82,22 +82,22 @@ export function MyInterviewCard({ interview, onFeedback }: MyInterviewCardProps)
       <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
         <StatusPill
           label={
-            interview.status === "completed"
+            interview.status === "COMPLETED"
               ? (INTERVIEW_RESULT_LABELS[interview.result as string] ?? "Đã xong")
-              : interview.status === "scheduled"
+              : interview.status === "SCHEDULED"
                 ? "Sắp diễn ra"
-                : interview.status === "cancelled"
+                : interview.status === "CANCELLED"
                   ? "Đã hủy"
                   : "Chưa phỏng vấn"
           }
           variant={
-            interview.result === "pass"
+            interview.result === "PASS"
               ? "success"
-              : interview.result === "fail" ||
-                  interview.status === "cancelled" ||
-                  interview.status === "no_show"
+              : interview.result === "FAIL" ||
+                  interview.status === "CANCELLED" ||
+                  interview.status === "NO_SHOW"
                 ? "danger"
-                : interview.status === "scheduled"
+                : interview.status === "SCHEDULED"
                   ? "info"
                   : "neutral"
           }
@@ -125,7 +125,7 @@ export function MyInterviewCard({ interview, onFeedback }: MyInterviewCardProps)
             className="h-8 rounded-full px-4 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
           >
             <Star className="mr-1.5 size-3.5 fill-current" />
-            {interview.status === "completed" ? "Xem đánh giá" : "Đánh giá ngay"}
+            {interview.status === "COMPLETED" ? "Xem đánh giá" : "Đánh giá ngay"}
           </Button>
         </div>
       </div>

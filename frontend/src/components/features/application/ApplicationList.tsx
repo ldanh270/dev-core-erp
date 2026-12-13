@@ -306,7 +306,7 @@ export function ApplicationList({
               activeTab: statusFilter,
               onTabChange: (id) => {
                 beginTransition()
-                setStatusFilter(id as "all" | "pending" | "approved" | "rejected" | "cancelled")
+                setStatusFilter(id as "all" | "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED")
                 setPage(1)
               },
             }

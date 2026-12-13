@@ -330,7 +330,7 @@ export function RequisitionOverviewTab({
 }: RequisitionOverviewTabProps) {
   const headcount = requisition.headcount || 1
   const hiredCount = applications.filter(
-    (app) => app.status === "hired" || app.pipelineStage?.isCompleted,
+    (app) => app.status === "HIRED" || app.pipelineStage?.isCompleted,
   ).length
   const completionRate = Math.min(100, Math.round((hiredCount / headcount) * 100))
 

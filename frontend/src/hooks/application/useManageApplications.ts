@@ -57,7 +57,7 @@ export function useManageApplications(enabled: boolean = true): UseManageApplica
   }
 
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("pending") // Default to pending for managers
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("PENDING") // Default to pending for managers
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [keyword, setKeyword] = useState<string>("")
   const [page, setPage] = useState(1)

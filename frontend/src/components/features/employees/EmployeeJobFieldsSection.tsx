@@ -217,8 +217,8 @@ export function EmployeeJobFieldsSection<
                 {WORK_SCHEDULE_TYPES.map((typeKey) => (
                   <SelectItem key={typeKey} value={typeKey}>
                     {typeKey === WORK_SCHEDULE_TYPE.FULL_TIME
-                      ? WORK_SCHEDULE_TYPE_LABELS.full_time
-                      : WORK_SCHEDULE_TYPE_LABELS.part_time}
+                      ? WORK_SCHEDULE_TYPE_LABELS.FULL_TIME
+                      : WORK_SCHEDULE_TYPE_LABELS.PART_TIME}
                   </SelectItem>
                 ))}
               </SelectContent>

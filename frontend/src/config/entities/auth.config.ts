@@ -2,8 +2,8 @@
 export const AUTHORIZATION_STATUS = {
   IDLE: "idle",
   LOADING: "loading",
-  READY: "ready",
-  ERROR: "error",
+  READY: "READY",
+  ERROR: "ERROR",
 } as const
 
 export type IAuthorizationStatus = (typeof AUTHORIZATION_STATUS)[keyof typeof AUTHORIZATION_STATUS]

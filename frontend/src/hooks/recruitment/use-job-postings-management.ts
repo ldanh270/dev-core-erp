@@ -38,7 +38,7 @@ export function useJobPostingsManagement() {
   const { hasPermission } = usePermission()
   const canManage = hasPermission("recruitment.posting.manage")
 
-  const { data: requisitionsData } = useRequisitions({ status: "approved" })
+  const { data: requisitionsData } = useRequisitions({ status: "APPROVED" })
   const requisitions = requisitionsData?.data ?? []
   const { data: postings = [], isLoading } = useJobPostings()
 
@@ -68,15 +68,15 @@ export function useJobPostingsManagement() {
   const tabCounts = useMemo(() => {
     return {
       all: postings.length,
-      open: postings.filter((p) => p.status === "open").length,
-      closed: postings.filter((p) => p.status === "closed").length,
-      draft: postings.filter((p) => p.status === "draft").length,
+      open: postings.filter((p) => p.status === "OPEN").length,
+      closed: postings.filter((p) => p.status === "CLOSED").length,
+      draft: postings.filter((p) => p.status === "DRAFT").length,
     }
   }, [postings])
 
   const filteredPostings = useMemo(() => {
     return postings.filter((item) => {
-      const matchTab = activeTab === "all" || item.status === activeTab
+      const matchTab = activeTab === "all" || item.status === activeTab.toUpperCase()
       const matchSearch =
         !keyword ||
         item.requisition?.title?.toLowerCase().includes(keyword.toLowerCase()) ||

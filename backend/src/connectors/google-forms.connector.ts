@@ -79,7 +79,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
 
   async publish(postingId: string): Promise<{ externalId: string; postingUrl: string }> {
     const posting = await this.postingRepository.findById(postingId)
-    if (!posting || posting.channel !== "google_form") {
+    if (!posting || posting.channel !== "GOOGLE_FORM") {
       throw new AppError(
         "Bài đăng Google Form không tồn tại",
         HttpStatusCode.NOT_FOUND,
@@ -147,7 +147,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
 
   async sync(postingId: string): Promise<ConnectorSyncResult> {
     const posting = await this.postingRepository.findById(postingId)
-    if (!posting || posting.channel !== "google_form") {
+    if (!posting || posting.channel !== "GOOGLE_FORM") {
       throw new AppError(
         "Bài đăng Google Form không tồn tại",
         HttpStatusCode.NOT_FOUND,
@@ -357,7 +357,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
               questionItem: {
                 question: {
                   required: field.required,
-                  textQuestion: { paragraph: field.type === "paragraph" },
+                  textQuestion: { paragraph: field.type === "PARAGRAPH" },
                 },
               },
             },
@@ -413,7 +413,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     fieldSnapshots: Array<{
       fieldKey: string
       label: string
-      type: "short_text" | "paragraph"
+      type: "SHORT_TEXT" | "PARAGRAPH"
       required: boolean
     }>
   }): readonly GoogleFormFieldDefinition[] {

@@ -170,17 +170,17 @@ interface IBaseApplicationDTO {
 // ─── DISCRIMINATED UNION SUBMIT DTO ──────────────────────────
 
 export type ISubmitApplicationDTO =
-  | (IBaseApplicationDTO & { type: "leave"; detail: ILeaveDetailDTO })
-  | (IBaseApplicationDTO & { type: "overtime"; detail: IOvertimeDetailDTO })
-  | (IBaseApplicationDTO & { type: "work_from_home"; detail: IWorkFromHomeDetailDTO })
-  | (IBaseApplicationDTO & { type: "shift_swap"; detail: IShiftSwapDetailDTO })
-  | (IBaseApplicationDTO & { type: "business_trip"; detail: IBusinessTripDetailDTO })
-  | (IBaseApplicationDTO & { type: "late_early"; detail: ILateEarlyDetailDTO })
-  | (IBaseApplicationDTO & { type: "regime"; detail: IRegimeDetailDTO })
-  | (IBaseApplicationDTO & { type: "resignation"; detail: Record<string, unknown> })
-  | (IBaseApplicationDTO & { type: "forgot_card"; detail: IForgotCardDetailDTO })
+  | (IBaseApplicationDTO & { type: "LEAVE"; detail: ILeaveDetailDTO })
+  | (IBaseApplicationDTO & { type: "OVERTIME"; detail: IOvertimeDetailDTO })
+  | (IBaseApplicationDTO & { type: "WORK_FROM_HOME"; detail: IWorkFromHomeDetailDTO })
+  | (IBaseApplicationDTO & { type: "SHIFT_SWAP"; detail: IShiftSwapDetailDTO })
+  | (IBaseApplicationDTO & { type: "BUSINESS_TRIP"; detail: IBusinessTripDetailDTO })
+  | (IBaseApplicationDTO & { type: "LATE_EARLY"; detail: ILateEarlyDetailDTO })
+  | (IBaseApplicationDTO & { type: "REGIME"; detail: IRegimeDetailDTO })
+  | (IBaseApplicationDTO & { type: "RESIGNATION"; detail: Record<string, unknown> })
+  | (IBaseApplicationDTO & { type: "FORGOT_CARD"; detail: IForgotCardDetailDTO })
   | (IBaseApplicationDTO & {
-      type: "recruitment"
+      type: "RECRUITMENT"
       detail: { positionId?: string; positionName: string; quantity: number; requirements?: string }
     })
 
@@ -238,7 +238,7 @@ export interface ICreateHolidayDTO {
   startDate?: string | Date
   endDate?: string | Date
   type: IHolidayType
-  scope?: "all" | "position" | "employees"
+  scope?: "ALL" | "POSITION" | "EMPLOYEES"
   positionId?: string
   employeeIds?: string[]
 }

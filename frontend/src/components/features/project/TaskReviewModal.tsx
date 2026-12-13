@@ -36,7 +36,7 @@ function TaskReviewStatusBanner({ task }: { task: Task }) {
       </div>
 
       {/* Display previous rejection reason if reopened */}
-      {task.status === "reopened" && task.rejectionReason && (
+      {task.status === "REOPENED" && task.rejectionReason && (
         <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600">
             <AlertTriangle className="size-4" />
@@ -49,7 +49,7 @@ function TaskReviewStatusBanner({ task }: { task: Task }) {
       )}
 
       {/* Done state details */}
-      {task.status === "done" && (
+      {task.status === "DONE" && (
         <div className="rounded-xl bg-green-500/10 border border-green-500/25 p-3.5 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-green-600">
             <CheckCircle2 className="size-4" />
@@ -83,7 +83,7 @@ function TaskEmployeeSubmitSection({
   isPending: boolean
   handleSubmitWork: (e: FormEvent) => void
 }) {
-  if (task.status !== "done" && task.status !== "in_review") {
+  if (task.status !== "DONE" && task.status !== "IN_REVIEW") {
     return (
       <form onSubmit={handleSubmitWork} className="space-y-4">
         <div className="space-y-1.5">
@@ -112,7 +112,7 @@ function TaskEmployeeSubmitSection({
     )
   }
 
-  if (task.status === "in_review") {
+  if (task.status === "IN_REVIEW") {
     return (
       <div className="space-y-4 rounded-xl border border-border/40 p-4 bg-muted/5">
         <div className="flex items-center gap-2 text-xs font-bold text-purple-600 animate-pulse">
@@ -156,7 +156,7 @@ function TaskLeaderReviewSection({
   handleApprove: () => void
   handleReject: (e: FormEvent) => void
 }) {
-  if (task.status === "in_review") {
+  if (task.status === "IN_REVIEW") {
     return (
       <div className="space-y-4">
         <div className="rounded-xl border border-border/40 p-4 bg-muted/5 space-y-2 text-xs">
@@ -239,7 +239,7 @@ function TaskLeaderReviewSection({
     )
   }
 
-  if (task.status !== "done") {
+  if (task.status !== "DONE") {
     return (
       <div className="space-y-3 pt-2">
         <p className="text-xs text-muted-foreground font-medium">

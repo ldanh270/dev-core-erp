@@ -29,14 +29,14 @@ describe("OAuth state", () => {
   it("signs and consumes a state once", async () => {
     mockUpdateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 })
     const state = await createOAuthState(
-      { userId: "employee-1", channel: "google_form", name: "Forms" },
+      { userId: "employee-1", channel: "GOOGLE_FORM", name: "Forms" },
       1000,
     )
 
     await expect(consumeOAuthState(state, 2000)).resolves.toEqual(
       expect.objectContaining({
         userId: "employee-1",
-        channel: "google_form",
+        channel: "GOOGLE_FORM",
         name: "Forms",
       }),
     )
@@ -45,7 +45,7 @@ describe("OAuth state", () => {
 
   it("rejects tampered or expired state", async () => {
     const state = await createOAuthState(
-      { userId: "employee-1", channel: "google_form", name: "Forms" },
+      { userId: "employee-1", channel: "GOOGLE_FORM", name: "Forms" },
       1000,
     )
     const [payload, signature] = state.split(".")
@@ -54,7 +54,7 @@ describe("OAuth state", () => {
     await expect(
       consumeOAuthState(
         await createOAuthState(
-          { userId: "employee-1", channel: "google_form", name: "Forms" },
+          { userId: "employee-1", channel: "GOOGLE_FORM", name: "Forms" },
           1000,
         ),
         601001,

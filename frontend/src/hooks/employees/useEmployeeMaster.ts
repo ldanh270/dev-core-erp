@@ -33,7 +33,7 @@ export interface TabDefinition {
 export const TAB_DEFINITIONS: TabDefinition[] = [
   { id: "all", label: "Tất cả" },
   { id: EMPLOYEE_TYPES[0], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[0]) },
-  { id: EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME, label: getWorkScheduleTypeLabel("part_time") },
+  { id: EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME, label: getWorkScheduleTypeLabel("PART_TIME") },
   { id: EMPLOYEE_TYPES[2], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[2]) },
   { id: EMPLOYEE_TYPES[3], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[3]) },
   { id: "locked", label: "Bị khóa" },
@@ -228,13 +228,13 @@ export const useEmployeeMaster = () => {
       switch (tabId) {
         case "all":
           return stats.total
-        case "full_time":
+        case "FULL_TIME":
           return stats.full_time
         case EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME:
           return stats.part_time
-        case "intern":
+        case "INTERN":
           return stats.intern
-        case "contractor":
+        case "CONTRACTOR":
           return stats.contractor
         case "locked":
           return stats.locked

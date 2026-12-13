@@ -97,15 +97,15 @@ const applicationDates = {
 }
 
 export const ApplicationFormSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("leave"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: LeaveDetailSchema }).strict(),
-  z.object({ type: z.literal("overtime"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: OvertimeDetailSchema }).strict(),
-  z.object({ type: z.literal("work_from_home"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: WFHDetailSchema }).strict(),
-  z.object({ type: z.literal("shift_swap"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ShiftSwapDetailSchema }).strict(),
-  z.object({ type: z.literal("late_early"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: LateEarlyDetailSchema }).strict(),
-  z.object({ type: z.literal("forgot_card"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ForgotCardDetailSchema }).strict(),
-  z.object({ type: z.literal("regime"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: RegimeDetailSchema }).strict(),
-  z.object({ type: z.literal("resignation"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ResignationDetailSchema }).strict(),
-  z.object({ type: z.literal("recruitment"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: RecruitmentDetailSchema }).strict(),
+  z.object({ type: z.literal("LEAVE"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: LeaveDetailSchema }).strict(),
+  z.object({ type: z.literal("OVERTIME"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: OvertimeDetailSchema }).strict(),
+  z.object({ type: z.literal("WORK_FROM_HOME"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: WFHDetailSchema }).strict(),
+  z.object({ type: z.literal("SHIFT_SWAP"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ShiftSwapDetailSchema }).strict(),
+  z.object({ type: z.literal("LATE_EARLY"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: LateEarlyDetailSchema }).strict(),
+  z.object({ type: z.literal("FORGOT_CARD"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ForgotCardDetailSchema }).strict(),
+  z.object({ type: z.literal("REGIME"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: RegimeDetailSchema }).strict(),
+  z.object({ type: z.literal("RESIGNATION"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ResignationDetailSchema }).strict(),
+  z.object({ type: z.literal("RECRUITMENT"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: RecruitmentDetailSchema }).strict(),
 ])
 
 // ─── List filter schema ───────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ export const ListApplicationsSchema = z
 // ─── Approve / Reject ─────────────────────────────────────────────────────────
 export const ApproveApplicationSchema = z
   .object({
-    status: z.literal("approved"),
+    status: z.literal("APPROVED"),
   })
   .strict()
 

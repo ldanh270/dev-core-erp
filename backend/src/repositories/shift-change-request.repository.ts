@@ -39,8 +39,8 @@ export class PrismaShiftChangeRequestRepository
     return this.prisma.application.create({
       data: {
         employeeId,
-        type: ApplicationType.shift_swap,
-        status: ApplicationStatus.pending,
+        type: ApplicationType.SHIFT_SWAP,
+        status: ApplicationStatus.PENDING,
         reason,
         startDate: new Date(startDate),
         endDate: endDate ? new Date(endDate) : new Date(startDate),
@@ -66,7 +66,7 @@ export class PrismaShiftChangeRequestRepository
    */
   async findByEmployee(employeeId: string): Promise<any[]> {
     return this.prisma.application.findMany({
-      where: { employeeId, type: ApplicationType.shift_swap },
+      where: { employeeId, type: ApplicationType.SHIFT_SWAP },
       include: {
         shiftSwapDetail: {
           include: {
@@ -106,7 +106,7 @@ export class PrismaShiftChangeRequestRepository
    */
   async listPending(): Promise<any[]> {
     return this.prisma.application.findMany({
-      where: { type: ApplicationType.shift_swap, status: ApplicationStatus.pending },
+      where: { type: ApplicationType.SHIFT_SWAP, status: ApplicationStatus.PENDING },
       include: {
         employee: { select: { id: true, fullName: true } },
         shiftSwapDetail: {

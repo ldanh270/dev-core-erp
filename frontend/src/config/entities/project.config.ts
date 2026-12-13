@@ -3,11 +3,11 @@
  * Represents the lifecycle states of a project
  */
 export const PROJECT_STATUS = {
-  PLANNING: "planning",
-  ACTIVE: "active",
-  ON_HOLD: "on_hold",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
+  PLANNING: "PLANNING",
+  ACTIVE: "ACTIVE",
+  ON_HOLD: "ON_HOLD",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
 } as const
 
 /**
@@ -58,8 +58,8 @@ export function getProjectStatusLabel(status: string): string {
 }
 
 export const TASK_CREATION_POLICY = {
-  LEADER_ONLY: "leader_only",
-  ALL_MEMBERS: "all_members",
+  LEADER_ONLY: "LEADER_ONLY",
+  ALL_MEMBERS: "ALL_MEMBERS",
 } as const
 
 /**
@@ -74,10 +74,10 @@ export const TASK_CREATION_POLICIES = [
  * Task priority levels enumeration
  */
 export const TASK_PRIORITY = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
 } as const
 
 export const TASK_PRIORITIES = [
@@ -91,12 +91,12 @@ export const TASK_PRIORITIES = [
  * Task status enumeration
  */
 export const TASK_STATUS = {
-  TODO: "todo",
-  IN_PROGRESS: "in_progress",
-  IN_REVIEW: "in_review",
-  DONE: "done",
-  CANCELLED: "cancelled",
-  REOPENED: "reopened",
+  TODO: "TODO",
+  IN_PROGRESS: "IN_PROGRESS",
+  IN_REVIEW: "IN_REVIEW",
+  DONE: "DONE",
+  CANCELLED: "CANCELLED",
+  REOPENED: "REOPENED",
 } as const
 
 export const TASK_STATUSES = [
@@ -148,7 +148,7 @@ export const SPENT_TIME_ACTIVITY = {
   DESIGN: "design",
   TEST: "test",
   MANAGE: "manage",
-  OTHER: "other",
+  OTHER: "OTHER",
 } as const
 
 export const SPENT_TIME_ACTIVITIES = [
@@ -162,7 +162,7 @@ export const SPENT_TIME_ACTIVITIES = [
 /** working_day = 1× rate; overtime = OT multiplier in PT payroll (see spent-time.config). */
 export const SPENT_TIME_WORK_TIME_TYPE = {
   WORKING_DAY: "working_day",
-  OVERTIME: "overtime",
+  OVERTIME: "OVERTIME",
 } as const
 
 export const SPENT_TIME_WORK_TIME_TYPES = [
@@ -172,9 +172,9 @@ export const SPENT_TIME_WORK_TIME_TYPES = [
 
 /** pending → lead review | approved → payroll | rejected → excluded from totals */
 export const SPENT_TIME_STATUS = {
-  PENDING: "pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 export const SPENT_TIME_STATUSES = [
@@ -191,8 +191,8 @@ export const SPENT_TIME_STATUS_LABELS: Record<(typeof SPENT_TIME_STATUSES)[numbe
 
 /** remote: Spent Time only | onsite: one GPS check-in/day, then Spent Time */
 export const PROJECT_MEMBER_WORK_MODE = {
-  REMOTE: "remote",
-  ONSITE: "onsite",
+  REMOTE: "REMOTE",
+  ONSITE: "ONSITE",
 } as const
 
 export const PROJECT_MEMBER_WORK_MODES = [

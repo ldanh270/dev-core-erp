@@ -5,8 +5,8 @@
 
 /** Supported conversation categories; values mirror the backend and Prisma schema. */
 export const CONVERSATION_TYPE = {
-  DIRECT: "direct",
-  GROUP: "group",
+  DIRECT: "DIRECT",
+  GROUP: "GROUP",
 } as const
 
 /** Runtime values accepted for a conversation type. */
@@ -17,9 +17,9 @@ export type IConversationType = (typeof CONVERSATION_TYPES)[number]
 
 /** Message payload kinds supported by the chat UI. */
 export const CHAT_MESSAGE_TYPE = {
-  TEXT: "text",
-  IMAGE: "image",
-  FILE: "file",
+  TEXT: "TEXT",
+  IMAGE: "IMAGE",
+  FILE: "FILE",
 } as const
 
 /** Runtime values accepted for a message payload type. */
@@ -72,7 +72,7 @@ export type IMentionTokenEntity = (typeof MENTION_TOKEN_ENTITY)[keyof typeof MEN
 
 /** Filter categories for conversation list view: all, direct, or group. */
 export const CHAT_CONVERSATION_FILTER = {
-  ALL: "all",
+  ALL: "ALL",
   DIRECT: CONVERSATION_TYPE.DIRECT,
   GROUP: CONVERSATION_TYPE.GROUP,
 } as const

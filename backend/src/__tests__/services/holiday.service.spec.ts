@@ -89,7 +89,7 @@ function createHolidayResult(overrides: Partial<IHolidayCalendarDTO> = {}): IHol
     id: "holiday-1",
     name: "Company Holiday",
     date: new Date("2025-12-25T00:00:00.000Z"),
-    type: "national",
+    type: "NATIONAL",
     scope: "all",
     positionId: null,
     batchId: null,

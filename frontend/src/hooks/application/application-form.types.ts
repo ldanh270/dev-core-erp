@@ -45,7 +45,7 @@ export const getInitialFormState = (): ApplicationFormState => ({
   reason: "",
   note: "",
   leaveType: LEAVE_TYPE.ANNUAL_LEAVE as string,
-  leaveRegimeType: REGIME_TYPE.PAID as "paid" | "unpaid",
+  leaveRegimeType: REGIME_TYPE.PAID,
   regimeCategoryId: "",
   regimeLateMinutes: 0,
   regimeEarlyMinutes: 0,

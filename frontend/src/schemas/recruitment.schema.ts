@@ -53,10 +53,10 @@ export const defaultRequisitionValues: RequisitionFormValues = {
 }
 
 export const defaultCandidateSchema: RecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "short_text", required: true },
-  { key: "email", label: "Email", type: "short_text", required: true },
-  { key: "phone", label: "Số điện thoại", type: "short_text", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "short_text", required: false },
+  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
+  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
+  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
+  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
 ]
 
 export const isEmployeeType = (value: string): value is RequisitionFormValues["employmentType"] =>

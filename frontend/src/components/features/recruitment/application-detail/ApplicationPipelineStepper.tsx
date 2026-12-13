@@ -73,7 +73,7 @@ export function ApplicationPipelineStepper({
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
         {stagesList.map((stg: PipelineStageItem, idx: number) => {
           const isCurrent = idx === activeIdx
-          const isPast = idx < activeIdx || application.status === "hired"
+          const isPast = idx < activeIdx || application.status === "HIRED"
 
           const linkedRound = interviews.find(
             (r) =>
@@ -104,14 +104,14 @@ export function ApplicationPipelineStepper({
 
                 {linkedRound ? (
                   <div className="mt-0.5 flex items-center gap-1">
-                    {linkedRound.result === "pass" ? (
+                    {linkedRound.result === "PASS" ? (
                       <Badge
                         variant="outline"
                         className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[9px] font-bold text-emerald-600"
                       >
                         ✓ Đạt vòng PV
                       </Badge>
-                    ) : linkedRound.result === "fail" ? (
+                    ) : linkedRound.result === "FAIL" ? (
                       <Badge
                         variant="outline"
                         className="rounded-full border-destructive/30 bg-destructive/10 px-1.5 py-0 text-[9px] font-bold text-destructive"

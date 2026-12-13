@@ -268,8 +268,8 @@ export class JobPostingRepository {
       data: {
         externalId,
         postingUrl,
-        status: "open",
-        connectorStatus: "ready",
+        status: "OPEN",
+        connectorStatus: "READY",
         publishedAt: new Date(),
       },
       include: this.relations,
@@ -309,7 +309,7 @@ export class JobPostingRepository {
   markConnectorError(id: string) {
     return this.db.jobPosting.update({
       where: { id },
-      data: { connectorStatus: "error" },
+      data: { connectorStatus: "ERROR" },
       include: this.relations,
     })
   }
@@ -317,7 +317,7 @@ export class JobPostingRepository {
   markSynced(id: string) {
     return this.db.jobPosting.update({
       where: { id },
-      data: { lastSyncedAt: new Date(), connectorStatus: "ready" },
+      data: { lastSyncedAt: new Date(), connectorStatus: "READY" },
       include: this.relations,
     })
   }
@@ -325,7 +325,7 @@ export class JobPostingRepository {
   archive(id: string, archivedById: string) {
     return this.db.jobPosting.update({
       where: { id },
-      data: { status: "archived", archivedAt: new Date(), archivedById },
+      data: { status: "ARCHIVED", archivedAt: new Date(), archivedById },
       include: this.relations,
     })
   }

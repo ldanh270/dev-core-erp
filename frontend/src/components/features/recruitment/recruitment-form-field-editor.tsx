@@ -33,7 +33,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: Props) {
     while (fields.some((field) => field.key === `custom_field_${suffix}`)) suffix += 1
     onChange([
       ...fields,
-      { key: `custom_field_${suffix}`, label: "", type: "short_text", required: false },
+      { key: `custom_field_${suffix}`, label: "", type: "SHORT_TEXT", required: false },
     ])
   }
 

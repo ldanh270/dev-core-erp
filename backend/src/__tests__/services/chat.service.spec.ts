@@ -16,7 +16,7 @@ const createMessage = (overrides: Partial<ChatMessageDto> = {}): ChatMessageDto 
   senderId: "employee-1",
   senderName: "Employee One",
   content: "Original text",
-  type: "text",
+  type: "TEXT",
   fileUrl: null,
   fileName: null,
   fileSize: null,
@@ -31,7 +31,7 @@ const createMessage = (overrides: Partial<ChatMessageDto> = {}): ChatMessageDto 
 
 const createConversation = (id = "conversation-1"): ConversationSummaryDto => ({
   id,
-  type: "direct",
+  type: "DIRECT",
   title: "Conversation",
   unreadCount: 0,
   isPinned: false,
@@ -147,7 +147,7 @@ describe("ChatService message actions", () => {
     const existing = createConversation()
     const partner = {
       id: "employee-2",
-      status: "active",
+      status: "ACTIVE",
       fullName: "Employee Two",
       username: "employee-two",
     }

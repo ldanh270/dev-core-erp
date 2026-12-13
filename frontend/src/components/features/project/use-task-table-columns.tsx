@@ -91,26 +91,26 @@ export function useTaskTableColumns({ onOpenActionMenu }: UseTaskTableColumnsOpt
         cell: (task) => (
           <StatusPill
             label={
-              task.status === "todo"
+              task.status === "TODO"
                 ? "Đang mở"
-                : task.status === "reopened"
+                : task.status === "REOPENED"
                   ? "Mở lại"
-                  : task.status === "in_progress"
+                  : task.status === "IN_PROGRESS"
                     ? "Đang làm"
-                    : task.status === "in_review"
+                    : task.status === "IN_REVIEW"
                       ? "Đánh giá"
-                      : task.status === "done"
+                      : task.status === "DONE"
                         ? "Hoàn thành"
                         : "Đã hủy"
             }
             variant={
-              task.status === "done"
+              task.status === "DONE"
                 ? "success"
-                : task.status === "in_progress"
+                : task.status === "IN_PROGRESS"
                   ? "warning"
-                  : task.status === "reopened" || task.status === "in_review"
+                  : task.status === "REOPENED" || task.status === "IN_REVIEW"
                     ? "info"
-                    : task.status === "cancelled"
+                    : task.status === "CANCELLED"
                       ? "danger"
                       : "neutral"
             }
@@ -123,11 +123,11 @@ export function useTaskTableColumns({ onOpenActionMenu }: UseTaskTableColumnsOpt
         width: `${TABLE_COL_WIDTH.ACTIONS}px`,
         cell: (task) => {
           let priorityColor = "bg-secondary text-secondary-foreground"
-          if (task.priority === "urgent") {
+          if (task.priority === "URGENT") {
             priorityColor = "bg-destructive/10 text-destructive border-destructive/20"
-          } else if (task.priority === "high") {
+          } else if (task.priority === "HIGH") {
             priorityColor = "bg-warning/10 text-warning border-warning/20"
-          } else if (task.priority === "medium") {
+          } else if (task.priority === "MEDIUM") {
             priorityColor = "bg-info/10 text-info border-info/20"
           }
 
@@ -136,11 +136,11 @@ export function useTaskTableColumns({ onOpenActionMenu }: UseTaskTableColumnsOpt
               variant="outline"
               className={cn("rounded-full text-xs font-semibold px-2 py-0.5", priorityColor)}
             >
-              {task.priority === "urgent"
+              {task.priority === "URGENT"
                 ? "Khẩn cấp"
-                : task.priority === "high"
+                : task.priority === "HIGH"
                   ? "Cao"
-                  : task.priority === "medium"
+                  : task.priority === "MEDIUM"
                     ? "Trung bình"
                     : "Thấp"}
             </Badge>

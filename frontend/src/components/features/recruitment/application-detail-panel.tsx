@@ -185,7 +185,7 @@ function ApplicationPanelInterviewsTab({
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
-                      {interview.format === "video_call" ? (
+                      {interview.format === "VIDEO_CALL" ? (
                         <Video className="size-3.5" />
                       ) : (
                         <MapPin className="size-3.5" />
@@ -196,20 +196,20 @@ function ApplicationPanelInterviewsTab({
                 </div>
                 <StatusPill
                   label={
-                    interview.status === "completed"
+                    interview.status === "COMPLETED"
                       ? (INTERVIEW_RESULT_LABELS[interview.result as string] ?? "Đã xong")
-                      : interview.status === "scheduled"
+                      : interview.status === "SCHEDULED"
                         ? "Đã lên lịch"
-                        : interview.status === "cancelled"
+                        : interview.status === "CANCELLED"
                           ? "Đã hủy"
                           : "Chưa đến"
                   }
                   variant={
-                    interview.result === "pass"
+                    interview.result === "PASS"
                       ? "success"
-                      : interview.result === "fail" ||
-                          interview.status === "cancelled" ||
-                          interview.status === "no_show"
+                      : interview.result === "FAIL" ||
+                          interview.status === "CANCELLED" ||
+                          interview.status === "NO_SHOW"
                         ? "danger"
                         : "neutral"
                   }
@@ -260,7 +260,7 @@ function ApplicationPanelOffersTab({
                 <span className="font-semibold text-sm">{offer.jobTitle ?? "Offer"}</span>
                 <StatusPill
                   label={offer.status}
-                  variant={offer.status === "accepted" ? "success" : "neutral"}
+                  variant={offer.status === "ACCEPTED" ? "success" : "neutral"}
                 />
               </div>
               <p className="text-xs font-semibold text-primary">

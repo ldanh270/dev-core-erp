@@ -27,7 +27,7 @@ export default function RejectApprovalDialog({ open, onOpenChange, approvalId }:
   const handleReject = () => {
     if (!reason.trim()) return
     mutation.mutate(
-      { id: approvalId, status: "rejected", rejectReason: reason },
+      { id: approvalId, status: "REJECTED", rejectReason: reason },
       {
         onSuccess: () => {
           setReason("")

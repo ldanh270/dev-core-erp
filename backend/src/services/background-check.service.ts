@@ -17,7 +17,7 @@ export class BackgroundCheckService {
     }
 
     // Only accepted offers need background checks
-    if (offer.status !== "accepted") {
+    if (offer.status !== "ACCEPTED") {
       throw new ValidationError("Background check can only be created for accepted offers")
     }
 
@@ -93,7 +93,7 @@ export class BackgroundCheckService {
     const existing = await this.findById(id)
 
     // Cannot delete completed checks
-    if (existing.status !== "pending") {
+    if (existing.status !== "PENDING") {
       throw new ConflictError("Only pending background checks can be deleted")
     }
 

@@ -121,7 +121,7 @@ export function useProjectDetail() {
   const canManageRules = isAdminOrGM || isLeader
 
   const canCreateTask =
-    isAdminOrGM || isLeader || (isProjectMember && project?.taskCreationPolicy === "all_members")
+    isAdminOrGM || isLeader || (isProjectMember && project?.taskCreationPolicy === "ALL_MEMBERS")
 
   useEffect(() => {
     if (openCreateParam && canCreateTask) {

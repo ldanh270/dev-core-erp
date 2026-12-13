@@ -175,7 +175,7 @@ export function getRequisitionsColumns({
           }
           canEdit={
             hasPermission("recruitment.update") &&
-            (requisition.status === "draft" || requisition.status === "pending_approval")
+            (requisition.status === "DRAFT" || requisition.status === "PENDING_APPROVAL")
           }
           onViewDetails={onViewDetails}
           onEdit={onEdit}

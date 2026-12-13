@@ -101,9 +101,9 @@ export function getBackgroundChecksColumns({
       minWidth: "130px",
       cell: (bgc) => {
         let variant: "neutral" | "warning" | "success" | "danger" = "neutral"
-        if (bgc.status === "in_progress") variant = "warning"
-        if (bgc.status === "passed") variant = "success"
-        if (bgc.status === "failed") variant = "danger"
+        if (bgc.status === "IN_PROGRESS") variant = "warning"
+        if (bgc.status === "PASSED") variant = "success"
+        if (bgc.status === "FAILED") variant = "danger"
         return <StatusPill label={BGC_STATUS_LABELS[bgc.status] || bgc.status} variant={variant} />
       },
     },
@@ -162,7 +162,7 @@ export function getBackgroundChecksColumns({
                   Xem chi tiết
                 </DropdownMenuItem>
 
-                {bgc.status === "pending" && canStart && (
+                {bgc.status === "PENDING" && canStart && (
                   <DropdownMenuItem
                     onClick={() => {
                       onStart(bgc.id)
@@ -174,7 +174,7 @@ export function getBackgroundChecksColumns({
                   </DropdownMenuItem>
                 )}
 
-                {bgc.status === "in_progress" && canComplete && (
+                {bgc.status === "IN_PROGRESS" && canComplete && (
                   <>
                     <DropdownMenuItem
                       onClick={() => {

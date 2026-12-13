@@ -455,7 +455,7 @@ describe("AuthorizationService", () => {
 
       // Assert
       expect(prisma.employee.updateMany).toHaveBeenCalledWith({
-        where: { deletedAt: null, status: "active" },
+        where: { deletedAt: null, status: "ACTIVE" },
         data: {
           authorizationVersion: {
             increment: 1,
@@ -503,7 +503,7 @@ describe("AuthorizationService", () => {
           roleId,
           employee: {
             deletedAt: null,
-            status: "active",
+            status: "ACTIVE",
           },
         },
         select: { employeeId: true },
@@ -564,7 +564,7 @@ describe("AuthorizationService", () => {
           roleId: { in: ["role-1", "role-2"] },
           employee: {
             deletedAt: null,
-            status: "active",
+            status: "ACTIVE",
           },
         },
         select: { employeeId: true },

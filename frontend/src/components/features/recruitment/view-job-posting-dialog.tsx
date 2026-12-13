@@ -34,10 +34,10 @@ import {
 import { toast } from "sonner"
 
 const DEFAULT_POSTING_FIELDS: RecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "short_text", required: true },
-  { key: "email", label: "Email", type: "short_text", required: true },
-  { key: "phone", label: "Số điện thoại", type: "short_text", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "short_text", required: false },
+  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
+  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
+  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
+  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
 ]
 
 const channelLabel = (value: string) =>
@@ -59,7 +59,7 @@ const formatEmploymentType = (type?: string) => {
 }
 
 function JobPostingHeaderSection({ posting }: { posting: JobPosting }) {
-  const isGoogleForm = posting.channel === "google_form"
+  const isGoogleForm = posting.channel === "GOOGLE_FORM"
 
   return (
     <DialogHeader className="space-y-3 pb-2 border-b border-border">
@@ -74,16 +74,16 @@ function JobPostingHeaderSection({ posting }: { posting: JobPosting }) {
           </Badge>
           <StatusPill
             label={
-              posting.status === "open"
+              posting.status === "OPEN"
                 ? "Đang mở"
-                : posting.status === "closed"
+                : posting.status === "CLOSED"
                   ? "Đã đóng"
                   : "Nháp"
             }
             variant={
-              posting.status === "open"
+              posting.status === "OPEN"
                 ? "success"
-                : posting.status === "closed"
+                : posting.status === "CLOSED"
                   ? "danger"
                   : "neutral"
             }
@@ -92,9 +92,9 @@ function JobPostingHeaderSection({ posting }: { posting: JobPosting }) {
         {isGoogleForm && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>Kết nối:</span>
-            {posting.connectorStatus === "ready" ? (
+            {posting.connectorStatus === "READY" ? (
               <StatusPill label="Sẵn sàng" variant="success" />
-            ) : posting.connectorStatus === "error" ? (
+            ) : posting.connectorStatus === "ERROR" ? (
               <StatusPill label="Lỗi kết nối" variant="danger" />
             ) : (
               <StatusPill label="Chưa cấu hình" variant="warning" />
@@ -317,7 +317,7 @@ function JobPostingConnectorFields({
               <span>{field.label}</span>
               {field.required && <span className="text-destructive font-bold">*</span>}
               <span className="text-[10px] text-muted-foreground bg-background px-1.5 py-0.5 rounded-full border border-border">
-                {field.type === "paragraph" ? "Đoạn văn" : "Văn bản ngắn"}
+                {field.type === "PARAGRAPH" ? "Đoạn văn" : "Văn bản ngắn"}
               </span>
             </div>
           ))}

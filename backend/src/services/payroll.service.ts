@@ -183,7 +183,7 @@ export class PayrollService implements IPayrollService {
             where: {
               employeeId: { in: ftEmployeeIds },
               status: APPLICATION_STATUS.APPROVED,
-              type: { in: [ApplicationType.leave, ApplicationType.late_early] },
+              type: { in: [ApplicationType.LEAVE, ApplicationType.LATE_EARLY] },
               startDate: { lte: periodEnd },
               endDate: { gte: periodStart },
             },
@@ -467,7 +467,7 @@ export class PayrollService implements IPayrollService {
     let excusedEarlyMinutes = 0
 
     for (const app of approvedApps) {
-      if (app.type === "late_early" && app.lateEarlyDetail) {
+      if (app.type === "LATE_EARLY" && app.lateEarlyDetail) {
         if (app.lateEarlyDetail.isLate) {
           excusedLateMinutes += app.lateEarlyDetail.durationMinutes
         } else {
@@ -909,7 +909,7 @@ export class PayrollService implements IPayrollService {
     return this.prisma.application.create({
       data: {
         employeeId,
-        type: ApplicationType.forgot_card,
+        type: ApplicationType.FORGOT_CARD,
         startDate: day,
         endDate: day,
         reason,

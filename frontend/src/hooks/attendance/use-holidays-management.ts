@@ -26,13 +26,13 @@ export function getHolidayScopeLabel(holiday: IHoliday): string {
   if (scope === HOLIDAY_SCOPE.POSITION) {
     return holiday.position?.name
       ? HOLIDAY_MSGS.SCOPE_POSITION(holiday.position.name)
-      : HOLIDAY_SCOPE_LABELS.position
+      : HOLIDAY_SCOPE_LABELS.POSITION
   }
   if (scope === HOLIDAY_SCOPE.EMPLOYEES) {
     const count = holiday.assignees?.length ?? 0
     return HOLIDAY_MSGS.SCOPE_EMPLOYEES(count)
   }
-  return HOLIDAY_SCOPE_LABELS.all
+  return HOLIDAY_SCOPE_LABELS.ALL
 }
 
 /**

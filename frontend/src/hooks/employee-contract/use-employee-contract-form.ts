@@ -44,7 +44,7 @@ export function useEmployeeContractForm() {
     () => `HDLD.${100000 + (window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000)}`,
   )
   const [referenceContract, setReferenceContract] = useState("")
-  const [contractType, setContractType] = useState<ContractType>("definite")
+  const [contractType, setContractType] = useState<ContractType>("DEFINITE")
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10))
   const [endDate, setEndDate] = useState("")
   const [signerId, setSignerId] = useState("")

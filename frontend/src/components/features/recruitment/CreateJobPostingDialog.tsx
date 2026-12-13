@@ -31,10 +31,10 @@ import { ExternalLink, FileSpreadsheet, KeyRound, ShieldAlert } from "lucide-rea
 import { Link } from "react-router-dom"
 
 const DEFAULT_FIELDS: RecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "short_text", required: true },
-  { key: "email", label: "Email", type: "short_text", required: true },
-  { key: "phone", label: "Số điện thoại", type: "short_text", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "short_text", required: false },
+  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
+  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
+  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
+  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
 ]
 
 // eslint-disable-next-line security/detect-unsafe-regex
@@ -70,7 +70,7 @@ function JobPostingOAuthNotice({
   return (
     <>
       {!isLoadingOAuthAccounts &&
-        channel === "google_form" &&
+        channel === "GOOGLE_FORM" &&
         filteredOAuthAccounts.length === 0 && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
             <div className="flex items-start gap-3">
@@ -167,13 +167,13 @@ export function CreateJobPostingDialog({
 }: CreateJobPostingDialogProps) {
   const create = useCreateJobPosting()
   const { data: reqData, isLoading: isLoadingRequisitions } = useRequisitions({
-    status: "approved",
+    status: "APPROVED",
   })
   const { data: oauthAccounts = [], isLoading: isLoadingOAuthAccounts } = useOAuthAccounts()
 
   const requisitions = useMemo(() => {
     const list = jobRequisitions ?? reqData?.data ?? []
-    return list.filter((r) => r.status === "approved" || r.id === initialRequisitionId)
+    return list.filter((r) => r.status === "APPROVED" || r.id === initialRequisitionId)
   }, [jobRequisitions, reqData, initialRequisitionId])
 
   const [requisitionId, setRequisitionId] = useState(initialRequisitionId ?? "")
@@ -273,11 +273,11 @@ export function CreateJobPostingDialog({
                     <SelectItem
                       key={ch.value}
                       value={ch.value}
-                      disabled={ch.value !== "google_form"}
+                      disabled={ch.value !== "GOOGLE_FORM"}
                     >
                       <div className="flex items-center justify-between w-full gap-2">
                         <span>{ch.label}</span>
-                        {ch.value !== "google_form" && (
+                        {ch.value !== "GOOGLE_FORM" && (
                           <span className="text-[10px] text-muted-foreground">(Sắp hỗ trợ)</span>
                         )}
                       </div>

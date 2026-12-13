@@ -72,9 +72,9 @@ export function AttendanceSummaryContent({
   })
 
   const totalWorkMinutes = records?.reduce((sum, record) => sum + record.totalWorkMinutes, 0) ?? 0
-  const lateCount = records?.filter((record) => record.status === "late").length ?? 0
-  const absentCount = records?.filter((record) => record.status === "absent").length ?? 0
-  const onTimeCount = records?.filter((record) => record.status === "on_time").length ?? 0
+  const lateCount = records?.filter((record) => record.status === "LATE").length ?? 0
+  const absentCount = records?.filter((record) => record.status === "ABSENT").length ?? 0
+  const onTimeCount = records?.filter((record) => record.status === "ON_TIME").length ?? 0
   const overtimeCount = records?.filter((record) => record.overtimeMinutes > 0).length ?? 0
   const earlyLeaveCount = records?.filter((record) => record.earlyLeaveMinutes > 0).length ?? 0
   const workedShiftCount =

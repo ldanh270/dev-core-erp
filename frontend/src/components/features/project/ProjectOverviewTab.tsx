@@ -446,12 +446,12 @@ export function ProjectOverviewTab({
   onEditMember,
 }: ProjectOverviewTabProps) {
   const { done, completionRate, segments } = useMemo(() => {
-    const todo = tasks.filter((t) => t.status === "todo").length
-    const inProgress = tasks.filter((t) => t.status === "in_progress").length
-    const inReview = tasks.filter((t) => t.status === "in_review").length
-    const doneCount = tasks.filter((t) => t.status === "done").length
-    const reopened = tasks.filter((t) => t.status === "reopened").length
-    const cancelled = tasks.filter((t) => t.status === "cancelled").length
+    const todo = tasks.filter((t) => t.status === "TODO").length
+    const inProgress = tasks.filter((t) => t.status === "IN_PROGRESS").length
+    const inReview = tasks.filter((t) => t.status === "IN_REVIEW").length
+    const doneCount = tasks.filter((t) => t.status === "DONE").length
+    const reopened = tasks.filter((t) => t.status === "REOPENED").length
+    const cancelled = tasks.filter((t) => t.status === "CANCELLED").length
 
     const rate = totalTasksCount > 0 ? Math.round((doneCount / totalTasksCount) * 100) : 0
 

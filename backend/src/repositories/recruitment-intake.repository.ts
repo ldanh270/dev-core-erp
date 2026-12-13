@@ -53,12 +53,12 @@ export class RecruitmentIntakeRepository {
               source: input.source,
               sourceRef: recordRef,
               rawPayload: connectorError.responseData,
-              processedStatus: "failed",
+              processedStatus: "FAILED",
               errorMessage: connectorError.message,
             },
             update: {
               rawPayload: connectorError.responseData,
-              processedStatus: "failed",
+              processedStatus: "FAILED",
               errorMessage: connectorError.message,
             },
           })
@@ -73,7 +73,7 @@ export class RecruitmentIntakeRepository {
           where: { sourceRef: recordRef },
           select: { processedStatus: true, applicationId: true },
         })
-        if (priorRecord?.applicationId || priorRecord?.processedStatus === "processed") {
+        if (priorRecord?.applicationId || priorRecord?.processedStatus === "PROCESSED") {
           skipped += 1
           continue
         }
@@ -88,7 +88,7 @@ export class RecruitmentIntakeRepository {
           },
           update: {
             rawPayload: row as unknown as Prisma.InputJsonValue,
-            processedStatus: "received",
+            processedStatus: "RECEIVED",
             errorMessage: null,
           },
           select: { id: true },
@@ -124,7 +124,7 @@ export class RecruitmentIntakeRepository {
             await tx.recruitmentIntakeRecord.update({
               where: { id: intakeRecord.id },
               data: {
-                processedStatus: "processed",
+                processedStatus: "PROCESSED",
                 candidateId: candidate.id,
                 applicationId: existingApplication.id,
               },
@@ -186,7 +186,7 @@ export class RecruitmentIntakeRepository {
           await tx.recruitmentIntakeRecord.update({
             where: { id: intakeRecord.id },
             data: {
-              processedStatus: "processed",
+              processedStatus: "PROCESSED",
               candidateId: candidate.id,
               applicationId: application.id,
             },
@@ -196,7 +196,7 @@ export class RecruitmentIntakeRepository {
           const message = error instanceof Error ? error.message : "Unknown intake error"
           await tx.recruitmentIntakeRecord.update({
             where: { id: intakeRecord.id },
-            data: { processedStatus: "failed", errorMessage: message },
+            data: { processedStatus: "FAILED", errorMessage: message },
           })
           errors.push({ row: errors.length + 1, email, code: "INTAKE_PROCESSING_FAILED", message })
         }

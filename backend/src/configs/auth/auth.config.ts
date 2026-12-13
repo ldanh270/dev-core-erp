@@ -29,12 +29,12 @@ export const REGEX = {
 }
 
 export const PASSWORD_RESET_STATUS = {
-  PENDING: "pending",
-  USED: "used",
-  EXPIRED: "expired",
+  PENDING: "PENDING",
+  USED: "USED",
+  EXPIRED: "EXPIRED",
   // Legacy statuses — not used by the new automated email reset flow
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 export const PASSWORD_RESET_STATUSES = [
@@ -46,20 +46,20 @@ export const PASSWORD_RESET_STATUSES = [
 ] as const
 
 export const ACTIVITY_CATEGORY = {
-  AUTH: "auth",
-  ROLE: "role",
-  SECURITY: "security",
+  AUTH: "AUTH",
+  ROLE: "ROLE",
+  SECURITY: "SECURITY",
 } as const
 
 export const ACTIVITY_ACTION = {
-  LOGIN: "login",
-  LOGOUT: "logout",
-  FAILED_LOGIN: "failed_login",
-  ROLE_ASSIGNED: "role_assigned",
-  ROLE_REVOKED: "role_revoked",
-  ACCOUNT_LOCKED: "account_locked",
-  ACCOUNT_UNLOCKED: "account_unlocked",
-  TOKEN_REUSE_DETECTED: "token_reuse_detected",
+  LOGIN: "LOGIN",
+  LOGOUT: "LOGOUT",
+  FAILED_LOGIN: "FAILED_LOGIN",
+  ROLE_ASSIGNED: "ROLE_ASSIGNED",
+  ROLE_REVOKED: "ROLE_REVOKED",
+  ACCOUNT_LOCKED: "ACCOUNT_LOCKED",
+  ACCOUNT_UNLOCKED: "ACCOUNT_UNLOCKED",
+  TOKEN_REUSE_DETECTED: "TOKEN_REUSE_DETECTED",
 } as const
 
 export const AUTH_ERRORS = {

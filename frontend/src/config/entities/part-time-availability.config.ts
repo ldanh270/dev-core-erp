@@ -1,9 +1,9 @@
 /** Lifecycle: draft → submitted → approved/rejected. Assign allowed when submitted (approval optional). */
 export const PART_TIME_AVAILABILITY_STATUS = {
-  DRAFT: "draft",
-  SUBMITTED: "submitted",
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  DRAFT: "DRAFT",
+  SUBMITTED: "SUBMITTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 export const PART_TIME_AVAILABILITY_STATUSES = [
@@ -24,32 +24,32 @@ export const PART_TIME_AVAILABILITY_RULES = {
 } as const
 
 export const PART_TIME_AVAILABILITY_STATUS_LABELS: Record<IPartTimeAvailabilityStatus, string> = {
-  draft: "Nháp",
-  submitted: "Đã gửi",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
+  DRAFT: "Nháp",
+  SUBMITTED: "Đã gửi",
+  APPROVED: "Đã duyệt",
+  REJECTED: "Từ chối",
 }
 
 export const PART_TIME_AVAILABILITY_STATUS_VARIANTS: Record<
   IPartTimeAvailabilityStatus,
   "success" | "warning" | "danger" | "info" | "neutral"
 > = {
-  draft: "neutral",
-  submitted: "warning",
-  approved: "success",
-  rejected: "danger",
+  DRAFT: "neutral",
+  SUBMITTED: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
 }
 
 export function getPartTimeAvailabilityStatusLabel(status: IPartTimeAvailabilityStatus): string {
   switch (status) {
     case PART_TIME_AVAILABILITY_STATUS.DRAFT:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.draft
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.DRAFT
     case PART_TIME_AVAILABILITY_STATUS.SUBMITTED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.submitted
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.SUBMITTED
     case PART_TIME_AVAILABILITY_STATUS.APPROVED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.approved
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.APPROVED
     case PART_TIME_AVAILABILITY_STATUS.REJECTED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.rejected
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.REJECTED
   }
 }
 
@@ -58,13 +58,13 @@ export function getPartTimeAvailabilityStatusVariant(
 ): "success" | "warning" | "danger" | "info" | "neutral" {
   switch (status) {
     case PART_TIME_AVAILABILITY_STATUS.DRAFT:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.draft
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.DRAFT
     case PART_TIME_AVAILABILITY_STATUS.SUBMITTED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.submitted
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.SUBMITTED
     case PART_TIME_AVAILABILITY_STATUS.APPROVED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.approved
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.APPROVED
     case PART_TIME_AVAILABILITY_STATUS.REJECTED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.rejected
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.REJECTED
   }
 }
 

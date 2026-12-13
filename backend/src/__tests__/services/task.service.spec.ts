@@ -16,12 +16,12 @@ jest.mock(
       ANYONE: "ANYONE",
     },
     TASK_STATUS: {
-      TODO: "todo",
-      IN_PROGRESS: "in_progress",
-      IN_REVIEW: "in_review",
-      DONE: "done",
-      CANCELLED: "cancelled",
-      REOPENED: "reopened",
+      TODO: "TODO",
+      IN_PROGRESS: "IN_PROGRESS",
+      IN_REVIEW: "IN_REVIEW",
+      DONE: "DONE",
+      CANCELLED: "CANCELLED",
+      REOPENED: "REOPENED",
     },
   }),
   { virtual: true },
@@ -157,7 +157,7 @@ describe("TaskService Suite", () => {
       title: "Prepare release notes",
       createdById: "leader-1",
       assigneeId: "assignee-1",
-      status: "in_progress",
+      status: "IN_PROGRESS",
     } as const
     /** Identifies the project and its default reviewer for the task fixture. */
     const project = {
@@ -230,8 +230,8 @@ describe("TaskService Suite", () => {
 
     /** Checks that submitting a task for review alerts the team leader. */
     it("notifies the team leader when the assignee submits work for review", async () => {
-      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "in_review" })
-      await taskService.updateTask(task.id, { status: "in_review" }, task.assigneeId)
+      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "IN_REVIEW" })
+      await taskService.updateTask(task.id, { status: "IN_REVIEW" }, task.assigneeId)
 
       expect(emitTyped).toHaveBeenCalledWith(
         "notification:create",
@@ -244,11 +244,11 @@ describe("TaskService Suite", () => {
 
     /** Checks that returning a task for changes alerts the assignee. */
     it("notifies the assignee when a task in review is returned for changes", async () => {
-      mockTaskRepository.findById.mockResolvedValue({ ...task, status: "in_review" })
-      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "reopened" })
+      mockTaskRepository.findById.mockResolvedValue({ ...task, status: "IN_REVIEW" })
+      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "REOPENED" })
       await taskService.updateTask(
         task.id,
-        { status: "reopened", rejectionReason: "Update the release checklist" },
+        { status: "REOPENED", rejectionReason: "Update the release checklist" },
         project.teamLeaderId,
       )
 
@@ -270,8 +270,8 @@ describe("TaskService Suite", () => {
       authorizationService.getAuthorizationContext.mockResolvedValueOnce({
         permissions: new Set(["project.update"]),
       })
-      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "in_review" })
-      await taskService.updateTask(task.id, { status: "in_review" }, task.assigneeId)
+      mockTaskRepository.updateTask.mockResolvedValue({ ...task, status: "IN_REVIEW" })
+      await taskService.updateTask(task.id, { status: "IN_REVIEW" }, task.assigneeId)
 
       expect(emitTyped).toHaveBeenCalledWith(
         "notification:create",
@@ -425,7 +425,7 @@ describe("TaskService Suite", () => {
     it("should successfully create a task with default status mapping", async () => {
       // Arrange
       const payload = { projectId: "project-1", title: "New Task" }
-      const expectedTask = { id: "task-1", ...payload, status: "todo", createdById: "user-1" }
+      const expectedTask = { id: "task-1", ...payload, status: "TODO", createdById: "user-1" }
       mockProjectRepository.findById.mockResolvedValue({
         id: "project-1",
         teamLeaderId: "leader-1",
@@ -591,7 +591,7 @@ describe("TaskService Suite", () => {
         id: "task-1",
         projectId: "project-1",
         createdById: "user-1",
-        status: "todo",
+        status: "TODO",
       }
       const updatedTaskResult = { ...originalTask, title: "New Title" }
 
@@ -729,7 +729,7 @@ describe("TaskService Suite", () => {
         projectId: "project-1",
         createdById: "user-1",
         statusId: "status-active",
-        status: "in_progress",
+        status: "IN_PROGRESS",
       }
       mockTaskRepository.findById.mockResolvedValue(originalTask)
       mockProjectRepository.findById.mockResolvedValue({
@@ -773,7 +773,7 @@ describe("TaskService Suite", () => {
         id: "task-1",
         projectId: "project-1",
         createdById: "user-1",
-        status: "in_progress",
+        status: "IN_PROGRESS",
       }
       mockTaskRepository.findById.mockResolvedValue(originalTask)
       mockProjectRepository.findById.mockResolvedValue({
@@ -786,7 +786,7 @@ describe("TaskService Suite", () => {
       mockEmployeeRepository.findById.mockResolvedValue({ id: "user-1", position: "developer" })
 
       // Act & Assert
-      await expect(taskService.updateTask("task-1", { status: "done" }, "user-1")).rejects.toThrow(
+      await expect(taskService.updateTask("task-1", { status: "DONE" }, "user-1")).rejects.toThrow(
         "Chỉ Team Leader, Manager hoặc Tester mới có quyền phê duyệt hoàn thành công việc",
       )
     })
@@ -797,7 +797,7 @@ describe("TaskService Suite", () => {
         id: "task-1",
         projectId: "project-1",
         createdById: "user-1",
-        status: "in_progress",
+        status: "IN_PROGRESS",
         resultUrl: null,
         resultNotes: null,
       }
@@ -810,13 +810,13 @@ describe("TaskService Suite", () => {
         permissions: new Set(),
       } as never)
       mockEmployeeRepository.findById.mockResolvedValue({ id: "user-1", position: "developer" })
-      mockTaskRepository.updateTask.mockResolvedValue({ ...originalTask, status: "in_review" })
+      mockTaskRepository.updateTask.mockResolvedValue({ ...originalTask, status: "IN_REVIEW" })
 
       // Act
-      const result = await taskService.updateTask("task-1", { status: "in_review" }, "user-1")
+      const result = await taskService.updateTask("task-1", { status: "IN_REVIEW" }, "user-1")
 
       // Assert
-      expect(result?.status).toBe("in_review")
+      expect(result?.status).toBe("IN_REVIEW")
     })
   })
 

@@ -215,7 +215,7 @@ function CreateProjectFields({
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               {TASK_CREATION_POLICIES.map((pol) => (
                 <SelectItem key={pol} value={pol} className="rounded-lg">
-                  {pol === "leader_only" ? "Chỉ trưởng nhóm (Leader)" : "Tất cả thành viên"}
+                  {pol === "LEADER_ONLY" ? "Chỉ trưởng nhóm (Leader)" : "Tất cả thành viên"}
                 </SelectItem>
               ))}
             </SelectContent>

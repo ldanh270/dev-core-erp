@@ -24,7 +24,7 @@ export class BackgroundCheckRepository {
     })
     if (!offer) throw new Error("Offer not found")
     return this.db.backgroundCheck.create({
-      data: { offerId, candidateId: offer.candidateId, group, status: "pending" },
+      data: { offerId, candidateId: offer.candidateId, group, status: "PENDING" },
       select: { id: true },
     })
   }
@@ -160,7 +160,7 @@ export class BackgroundCheckRepository {
         where: { id },
         include: { offer: { select: { applicationId: true } } },
       })
-      if (!bgc || bgc.status !== "in_progress")
+      if (!bgc || bgc.status !== "IN_PROGRESS")
         throw new Error("Background check must be in progress to complete")
 
       const nextApplicationStatus = passed
@@ -185,7 +185,7 @@ export class BackgroundCheckRepository {
       return tx.backgroundCheck.update({
         where: { id },
         data: {
-          status: passed ? "passed" : "failed",
+          status: passed ? "PASSED" : "FAILED",
           failReason: passed ? undefined : failReason,
           completedAt: new Date(),
           ...(passed ? { passedAt: new Date() } : { failedAt: new Date() }),

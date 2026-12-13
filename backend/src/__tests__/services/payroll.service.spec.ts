@@ -10,14 +10,14 @@ import { PayrollService } from "../../services/payroll.service"
 
 jest.mock("@/configs/entities/attendance.config.ts", () => ({
   APPLICATION_STATUS: {
-    APPROVED: "approved",
+    APPROVED: "APPROVED",
   },
   ATTENDANCE_STATUS: {
-    ON_TIME: "on_time",
-    LATE: "late",
-    ABSENT: "absent",
-    OVERTIME: "overtime",
-    EARLY_LEAVE: "early_leave",
+    ON_TIME: "ON_TIME",
+    LATE: "LATE",
+    ABSENT: "ABSENT",
+    OVERTIME: "OVERTIME",
+    EARLY_LEAVE: "EARLY_LEAVE",
   },
   EMPLOYEE_SHIFT_STATUS: {
     HOLIDAY_PENDING: "HOLIDAY_PENDING",
@@ -27,33 +27,33 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
   EMPLOYEE_STATUS: {
-    ACTIVE: "active",
+    ACTIVE: "ACTIVE",
   },
   EMPLOYEE_TYPE: {
-    PART_TIME: "part_time",
-    FULL_TIME: "full_time",
+    PART_TIME: "PART_TIME",
+    FULL_TIME: "FULL_TIME",
   },
   WORK_SCHEDULE_TYPE: {
-    FULL_TIME: "full_time",
-    PART_TIME: "part_time",
+    FULL_TIME: "FULL_TIME",
+    PART_TIME: "PART_TIME",
   },
 }))
 
 jest.mock("@/configs/entities/project.config.ts", () => ({
   SPENT_TIME_WORK_TIME_TYPE: {
     WORKING_DAY: "working_day",
-    OVERTIME: "overtime",
+    OVERTIME: "OVERTIME",
   },
 }))
 
 jest.mock("@/configs/entities/payroll.config.ts", () => ({
   ...jest.requireActual("@/configs/entities/payroll.config.ts"),
   PAYROLL_STATUS: {
-    DRAFT: "draft",
-    PENDING_APPROVAL: "pending_approval",
-    APPROVED: "approved",
-    REJECTED: "rejected",
-    PAID: "paid",
+    DRAFT: "DRAFT",
+    PENDING_APPROVAL: "PENDING_APPROVAL",
+    APPROVED: "APPROVED",
+    REJECTED: "REJECTED",
+    PAID: "PAID",
   },
   generateDefaultPayrollName: (m: number, y: number): string => `Payroll-${m}-${y}`,
 }))
@@ -204,7 +204,7 @@ describe("PayrollService", () => {
           periodMonth: 10,
           periodYear: 2023,
           name: "Payroll-10-2023",
-          status: "draft",
+          status: "DRAFT",
           totalAmount: 0,
         }),
         update: jest.fn().mockResolvedValue({}),
@@ -220,7 +220,7 @@ describe("PayrollService", () => {
         createMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
       salaryComponent: {
-        upsert: jest.fn().mockResolvedValue({ id: "pt-component", type: "addition" }),
+        upsert: jest.fn().mockResolvedValue({ id: "pt-component", type: "ADDITION" }),
       },
     }
 
@@ -629,8 +629,8 @@ describe("PayrollService", () => {
   describe("approvePayroll", () => {
     it("UTCID01 - should approve payroll successfully", async () => {
       // Arrange
-      const existingPayroll = { id: "pay-1", status: "draft" }
-      const mockPayroll = { id: "pay-1", status: "approved" }
+      const existingPayroll = { id: "pay-1", status: "DRAFT" }
+      const mockPayroll = { id: "pay-1", status: "APPROVED" }
       mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
       mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
 
@@ -640,7 +640,7 @@ describe("PayrollService", () => {
       // Assert
       expect(result).toEqual(mockPayroll)
       expect(mockPayrollRepo.updateStatus).toHaveBeenCalledWith("pay-1", {
-        status: "approved",
+        status: "APPROVED",
         approvedById: "app-1",
         approvedAt: expect.any(Date),
       })
@@ -648,7 +648,7 @@ describe("PayrollService", () => {
 
     it("UTCID02 - should throw repository error when update fails", async () => {
       // Arrange
-      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "draft" })
+      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "DRAFT" })
       mockPayrollRepo.updateStatus.mockRejectedValue(new Error("Update failed"))
 
       // Act & Assert
@@ -657,8 +657,8 @@ describe("PayrollService", () => {
 
     it("UTCID03 - should proceed even if approverId is null", async () => {
       // Arrange
-      const existingPayroll = { id: "pay-1", status: "draft" }
-      const mockPayroll = { id: "pay-1", status: "approved" }
+      const existingPayroll = { id: "pay-1", status: "DRAFT" }
+      const mockPayroll = { id: "pay-1", status: "APPROVED" }
       mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
       mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
 
@@ -673,8 +673,8 @@ describe("PayrollService", () => {
   describe("rejectPayroll", () => {
     it("UTCID01 - should reject payroll successfully with reason", async () => {
       // Arrange
-      const existingPayroll = { id: "pay-1", status: "draft" }
-      const mockPayroll = { id: "pay-1", status: "rejected", rejectReason: "Wrong computation" }
+      const existingPayroll = { id: "pay-1", status: "DRAFT" }
+      const mockPayroll = { id: "pay-1", status: "REJECTED", rejectReason: "Wrong computation" }
       mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
       mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
 
@@ -684,7 +684,7 @@ describe("PayrollService", () => {
       // Assert
       expect(result).toEqual(mockPayroll)
       expect(mockPayrollRepo.updateStatus).toHaveBeenCalledWith("pay-1", {
-        status: "rejected",
+        status: "REJECTED",
         approvedById: "app-1",
         approvedAt: expect.any(Date),
         rejectReason: "Wrong computation",
@@ -693,7 +693,7 @@ describe("PayrollService", () => {
 
     it("UTCID02 - should throw repository error when update fails", async () => {
       // Arrange
-      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "draft" })
+      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "DRAFT" })
       mockPayrollRepo.updateStatus.mockRejectedValue(new Error("Update failed"))
 
       // Act & Assert
@@ -704,8 +704,8 @@ describe("PayrollService", () => {
 
     it("UTCID03 - should accept empty reason string", async () => {
       // Arrange
-      const existingPayroll = { id: "pay-1", status: "draft" }
-      const mockPayroll = { id: "pay-1", status: "rejected", rejectReason: "" }
+      const existingPayroll = { id: "pay-1", status: "DRAFT" }
+      const mockPayroll = { id: "pay-1", status: "REJECTED", rejectReason: "" }
       mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
       mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
 

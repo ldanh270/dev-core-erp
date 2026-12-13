@@ -22,17 +22,15 @@ export const ACTIVITY_ACTION_VARIANTS: Record<
   string,
   "success" | "danger" | "warning" | "neutral" | "info"
 > = {
-  login: "success",
-  logout: "neutral",
-  failed_login: "danger",
-  account_locked: "danger",
-  account_unlocked: "success",
-  role_assigned: "success",
-  role_revoked: "warning",
-  password_changed: "warning",
-  // Audit Types
+  LOGIN: "success",
+  LOGOUT: "neutral",
+  FAILED_LOGIN: "danger",
+  ACCOUNT_LOCKED: "danger",
+  ACCOUNT_UNLOCKED: "success",
   ROLE_ASSIGNED: "success",
   ROLE_REVOKED: "warning",
+  password_changed: "warning",
+  // Audit Types
   ROLE_REPLACED: "warning",
   PERMISSION_ASSIGNED: "success",
   PERMISSION_REVOKED: "warning",
@@ -52,17 +50,15 @@ export const ACTIVITY_ACTION_VARIANTS: Record<
  * Maps activity actions to Vietnamese UI labels.
  */
 export const ACTIVITY_ACTION_LABELS: Record<string, string> = {
-  login: "Đăng nhập",
-  logout: "Đăng xuất",
-  failed_login: "Đăng nhập thất bại",
-  account_locked: "Khóa tài khoản",
-  account_unlocked: "Mở khóa tài khoản",
-  role_assigned: "Cấp vai trò",
-  role_revoked: "Thu hồi vai trò",
-  password_changed: "Đổi mật khẩu",
-  // Audit Types
+  LOGIN: "Đăng nhập",
+  LOGOUT: "Đăng xuất",
+  FAILED_LOGIN: "Đăng nhập thất bại",
+  ACCOUNT_LOCKED: "Khóa tài khoản",
+  ACCOUNT_UNLOCKED: "Mở khóa tài khoản",
   ROLE_ASSIGNED: "Cấp vai trò",
   ROLE_REVOKED: "Thu hồi vai trò",
+  password_changed: "Đổi mật khẩu",
+  // Audit Types
   ROLE_REPLACED: "Cập nhật vai trò",
   PERMISSION_ASSIGNED: "Cấp quyền",
   PERMISSION_REVOKED: "Thu hồi quyền",
@@ -82,8 +78,8 @@ export const ACTIVITY_ACTION_LABELS: Record<string, string> = {
  * High-level categories assigned to security activity records.
  */
 export const SECURITY_ACTIVITY_CATEGORY = {
-  SECURITY: "security",
-  ROLE: "role",
+  SECURITY: "SECURITY",
+  ROLE: "ROLE",
   PERMISSION: "permission",
   EMPLOYEE: "employee",
 } as const
@@ -131,8 +127,8 @@ export const SECURITY_CATEGORY_VARIANTS: Record<
   string,
   "success" | "danger" | "warning" | "neutral" | "info"
 > = {
-  security: "danger",
-  role: "warning",
+  SECURITY: "danger",
+  ROLE: "warning",
   permission: "warning",
   employee: "info",
 } as const

@@ -1,8 +1,8 @@
 export const EMPLOYEE_SHIFT_STATUS = {
-  SCHEDULED: "scheduled",
-  HOLIDAY_PENDING: "holiday_pending",
-  CONFIRMED: "confirmed",
-  CANCELLED: "cancelled",
+  SCHEDULED: "SCHEDULED",
+  HOLIDAY_PENDING: "HOLIDAY_PENDING",
+  CONFIRMED: "CONFIRMED",
+  CANCELLED: "CANCELLED",
 } as const
 
 export const EMPLOYEE_SHIFT_STATUSES = [
@@ -14,17 +14,17 @@ export const EMPLOYEE_SHIFT_STATUSES = [
 export type IEmployeeShiftStatus = (typeof EMPLOYEE_SHIFT_STATUSES)[number]
 
 export const HOLIDAY_TYPE = {
-  NATIONAL: "national",
-  COMPANY: "company",
+  NATIONAL: "NATIONAL",
+  COMPANY: "COMPANY",
 } as const
 export const HOLIDAY_TYPES = [HOLIDAY_TYPE.NATIONAL, HOLIDAY_TYPE.COMPANY] as const
 export type IHolidayType = (typeof HOLIDAY_TYPES)[number]
 
 /** Who the holiday applies to — all staff, one position, or hand-picked employees. */
 export const HOLIDAY_SCOPE = {
-  ALL: "all",
-  POSITION: "position",
-  EMPLOYEES: "employees",
+  ALL: "ALL",
+  POSITION: "POSITION",
+  EMPLOYEES: "EMPLOYEES",
 } as const
 
 export const HOLIDAY_SCOPE_VALUES = [
@@ -36,11 +36,11 @@ export const HOLIDAY_SCOPE_VALUES = [
 export type IHolidayScope = (typeof HOLIDAY_SCOPE_VALUES)[number]
 
 export const ATTENDANCE_STATUS = {
-  ON_TIME: "on_time",
-  LATE: "late",
-  EARLY_LEAVE: "early_leave",
-  ABSENT: "absent",
-  OVERTIME: "overtime",
+  ON_TIME: "ON_TIME",
+  LATE: "LATE",
+  EARLY_LEAVE: "EARLY_LEAVE",
+  ABSENT: "ABSENT",
+  OVERTIME: "OVERTIME",
 } as const
 
 export const ATTENDANCE_STATUSES = [
@@ -83,15 +83,15 @@ export const CHECK_IN_VARIANCE_STATUS_VALUES = [
 export type ICheckInVarianceStatus = (typeof CHECK_IN_VARIANCE_STATUS_VALUES)[number]
 
 export const APPLICATION_TYPES = {
-  LEAVE: { LABEL: "leave", DESCRIPTION: "Xin nghỉ phép" },
-  OVERTIME: { LABEL: "overtime", DESCRIPTION: "Làm thêm giờ (OT)" },
-  WORK_FROM_HOME: { LABEL: "work_from_home", DESCRIPTION: "Làm việc từ xa (WFH)" },
-  SHIFT_SWAP: { LABEL: "shift_swap", DESCRIPTION: "Đổi ca làm việc" },
-  LATE_EARLY: { LABEL: "late_early", DESCRIPTION: "Đi muộn/về sớm" },
-  RESIGNATION: { LABEL: "resignation", DESCRIPTION: "Thôi việc" },
-  FORGOT_CARD: { LABEL: "forgot_card", DESCRIPTION: "Quên chấm công" },
-  REGIME: { LABEL: "regime", DESCRIPTION: "Đơn chế độ" },
-  RECRUITMENT: { LABEL: "recruitment", DESCRIPTION: "Đề xuất tuyển dụng" },
+  LEAVE: { LABEL: "LEAVE", DESCRIPTION: "Xin nghỉ phép" },
+  OVERTIME: { LABEL: "OVERTIME", DESCRIPTION: "Làm thêm giờ (OT)" },
+  WORK_FROM_HOME: { LABEL: "WORK_FROM_HOME", DESCRIPTION: "Làm việc từ xa (WFH)" },
+  SHIFT_SWAP: { LABEL: "SHIFT_SWAP", DESCRIPTION: "Đổi ca làm việc" },
+  LATE_EARLY: { LABEL: "LATE_EARLY", DESCRIPTION: "Đi muộn/về sớm" },
+  RESIGNATION: { LABEL: "RESIGNATION", DESCRIPTION: "Thôi việc" },
+  FORGOT_CARD: { LABEL: "FORGOT_CARD", DESCRIPTION: "Quên chấm công" },
+  REGIME: { LABEL: "REGIME", DESCRIPTION: "Đơn chế độ" },
+  RECRUITMENT: { LABEL: "RECRUITMENT", DESCRIPTION: "Đề xuất tuyển dụng" },
 } as const
 export type IApplicationType = (typeof APPLICATION_TYPES)[keyof typeof APPLICATION_TYPES]["LABEL"]
 
@@ -108,11 +108,11 @@ export const APPLICATION_TYPE_VALUES = [
 ] as const
 
 export const APPLICATION_STATUS = {
-  PENDING: "pending",
-  PARTNER_PENDING: "partner_pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CANCELLED: "cancelled",
+  PENDING: "PENDING",
+  PARTNER_PENDING: "PARTNER_PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
 } as const
 
 export const APPLICATION_STATUSES = [
@@ -125,8 +125,8 @@ export const APPLICATION_STATUSES = [
 export type IApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 
 export const REGIME_TYPE = {
-  PAID: "paid",
-  UNPAID: "unpaid",
+  PAID: "PAID",
+  UNPAID: "UNPAID",
 } as const
 
 export const REGIME_TYPES = [REGIME_TYPE.PAID, REGIME_TYPE.UNPAID] as const
@@ -139,13 +139,13 @@ export const DEFAULT_REGIME_CATEGORIES = [
 ] as const
 
 export const LEAVE_TYPE = {
-  ANNUAL_LEAVE: "annual_leave",
-  SICK_LEAVE: "sick_leave",
-  MATERNITY_LEAVE: "maternity_leave",
-  BEREAVEMENT_LEAVE: "bereavement_leave",
-  MARRIAGE_LEAVE: "marriage_leave",
-  UNPAID_LEAVE: "unpaid_leave",
-  OTHER: "other",
+  ANNUAL_LEAVE: "ANNUAL_LEAVE",
+  SICK_LEAVE: "SICK_LEAVE",
+  MATERNITY_LEAVE: "MATERNITY_LEAVE",
+  BEREAVEMENT_LEAVE: "BEREAVEMENT_LEAVE",
+  MARRIAGE_LEAVE: "MARRIAGE_LEAVE",
+  UNPAID_LEAVE: "UNPAID_LEAVE",
+  OTHER: "OTHER",
 } as const
 
 export const LEAVE_TYPE_VALUES = [
@@ -169,13 +169,13 @@ export const PAID_LEAVE_TYPES: ILeaveType[] = [
 
 // Leave balance quota (working days per year) — configurable
 export const LEAVE_BALANCE_DEFAULTS: Record<ILeaveType, number> = {
-  annual_leave: 12,
-  sick_leave: 30,
-  maternity_leave: 180,
-  bereavement_leave: 3,
-  marriage_leave: 3,
-  unpaid_leave: 0, // unlimited (no balance check)
-  other: 0, // unlimited
+  ANNUAL_LEAVE: 12,
+  SICK_LEAVE: 30,
+  MATERNITY_LEAVE: 180,
+  BEREAVEMENT_LEAVE: 3,
+  MARRIAGE_LEAVE: 3,
+  UNPAID_LEAVE: 0, // unlimited (no balance check)
+  OTHER: 0, // unlimited
 }
 
 /** 0 = Sunday … 6 = Saturday (matches JS Date#getDay). */

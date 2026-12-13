@@ -3,11 +3,11 @@
  * Represents the lifecycle states of a project
  */
 export const PROJECT_STATUS = {
-  PLANNING: "planning",
-  ACTIVE: "active",
-  ON_HOLD: "on_hold",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
+  PLANNING: "PLANNING",
+  ACTIVE: "ACTIVE",
+  ON_HOLD: "ON_HOLD",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
 } as const
 
 /**
@@ -26,8 +26,8 @@ export const PROJECT_STATUSES = [
  * Defines who can create tasks within a project
  */
 export const TASK_CREATION_POLICY = {
-  LEADER_ONLY: "leader_only",
-  ALL_MEMBERS: "all_members",
+  LEADER_ONLY: "LEADER_ONLY",
+  ALL_MEMBERS: "ALL_MEMBERS",
 } as const
 /**
  * Array of all valid task creation policies
@@ -41,18 +41,18 @@ export const TASK_CREATION_POLICIES = [
  * Task priority levels enumeration
  * Used to prioritize task completion
  */
-export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"] as const
+export const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const
 /**
  * Task status enumeration
  * Represents the workflow states of a task
  */
 export const TASK_STATUSES = [
-  "todo",
-  "in_progress",
-  "in_review",
-  "done",
-  "cancelled",
-  "reopened",
+  "TODO",
+  "IN_PROGRESS",
+  "IN_REVIEW",
+  "DONE",
+  "CANCELLED",
+  "REOPENED",
 ] as const
 
 /**
@@ -63,7 +63,7 @@ export const SPENT_TIME_ACTIVITY = {
   DESIGN: "design",
   TEST: "test",
   MANAGE: "manage",
-  OTHER: "other",
+  OTHER: "OTHER",
 } as const
 
 export const SPENT_TIME_ACTIVITIES = [
@@ -79,7 +79,7 @@ export const SPENT_TIME_ACTIVITIES = [
  */
 export const SPENT_TIME_WORK_TIME_TYPE = {
   WORKING_DAY: "working_day",
-  OVERTIME: "overtime",
+  OVERTIME: "OVERTIME",
 } as const
 
 export const SPENT_TIME_WORK_TIME_TYPES = [

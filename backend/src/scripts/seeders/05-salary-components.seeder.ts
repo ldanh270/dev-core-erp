@@ -16,28 +16,28 @@ export class SalaryComponentsSeeder implements ISeeder {
     const componentsToCreate = [
       {
         name: "Base Salary",
-        type: "addition" as any,
+        type: "ADDITION" as any,
         formula: "baseSalary * (actualWorkingDays / standardWorkingDays)",
         description: "Lương cơ bản theo ngày công thực tế",
         createdById: adminId,
       },
       {
         name: "Meal Allowance",
-        type: "addition" as any,
+        type: "ADDITION" as any,
         formula: "mealAllowance",
         description: "Phụ cấp ăn trưa",
         createdById: adminId,
       },
       {
         name: "Transport Allowance",
-        type: "addition" as any,
+        type: "ADDITION" as any,
         formula: "transportAllowance",
         description: "Phụ cấp đi lại",
         createdById: adminId,
       },
       {
         name: "Overtime Pay",
-        type: "addition" as any,
+        type: "ADDITION" as any,
         formula:
           "(baseSalary / standardWorkingDays / standardWorkingHours) * 1.5 * (overtimeMinutes / 60)",
         description: "Tiền làm thêm giờ (150%)",
@@ -45,35 +45,35 @@ export class SalaryComponentsSeeder implements ISeeder {
       },
       {
         name: "Social Insurance (BHXH)",
-        type: "deduction" as any,
+        type: "DEDUCTION" as any,
         formula: "baseSalary * socialInsuranceRate",
         description: "BHXH (8%)",
         createdById: adminId,
       },
       {
         name: "Health Insurance (BHYT)",
-        type: "deduction" as any,
+        type: "DEDUCTION" as any,
         formula: "baseSalary * healthInsuranceRate",
         description: "BHYT (1.5%)",
         createdById: adminId,
       },
       {
         name: "Unemployment Insurance (BHTN)",
-        type: "deduction" as any,
+        type: "DEDUCTION" as any,
         formula: "baseSalary * unemploymentInsuranceRate",
         description: "BHTN (1%)",
         createdById: adminId,
       },
       {
         name: "Personal Income Tax (PIT)",
-        type: "deduction" as any,
+        type: "DEDUCTION" as any,
         formula: "MAX(0, (totalAdditions - 11000000 - (baseSalary * 0.105)) * 0.05)",
         description: "Thuế TNCN tạm tính",
         createdById: adminId,
       },
       {
         name: "Late/Early Penalty",
-        type: "deduction" as any,
+        type: "DEDUCTION" as any,
         formula:
           "(baseSalary / standardWorkingDays / standardWorkingHours) * (lateMinutes + earlyLeaveMinutes) / 60",
         description: "Phạt đi muộn/về sớm",

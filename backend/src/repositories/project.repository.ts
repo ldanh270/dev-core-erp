@@ -434,8 +434,8 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
     const leaveDays = await this.prisma.application.findMany({
       where: {
         employeeId: { in: employeeIds },
-        status: "approved",
-        type: "leave",
+        status: "APPROVED",
+        type: "LEAVE",
       },
       select: {
         id: true,

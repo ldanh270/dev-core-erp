@@ -73,7 +73,7 @@ export class AuthorizationService implements IAuthorizationService {
 
     // Fetch user's current authorizationVersion from DB
     const employeeVersionRecord = await prisma.employee.findUnique({
-      where: { id: employeeId, status: "active", deletedAt: null },
+      where: { id: employeeId, status: "ACTIVE", deletedAt: null },
       select: { authorizationVersion: true },
     })
 
@@ -135,7 +135,7 @@ export class AuthorizationService implements IAuthorizationService {
 
     // Highly optimized projection query
     const employee = await prisma.employee.findUnique({
-      where: { id: employeeId, status: "active", deletedAt: null },
+      where: { id: employeeId, status: "ACTIVE", deletedAt: null },
       select: {
         employeeRoles: {
           where: {
@@ -262,7 +262,7 @@ export class AuthorizationService implements IAuthorizationService {
     this.globalVersion++
     // Global version invalidation: increment version for all active employees
     await prisma.employee.updateMany({
-      where: { deletedAt: null, status: "active" },
+      where: { deletedAt: null, status: "ACTIVE" },
       data: {
         authorizationVersion: {
           increment: 1,
@@ -280,7 +280,7 @@ export class AuthorizationService implements IAuthorizationService {
         roleId,
         employee: {
           deletedAt: null,
-          status: "active",
+          status: "ACTIVE",
         },
       },
       select: { employeeId: true },
@@ -315,7 +315,7 @@ export class AuthorizationService implements IAuthorizationService {
           roleId: { in: roleIds },
           employee: {
             deletedAt: null,
-            status: "active",
+            status: "ACTIVE",
           },
         },
         select: { employeeId: true },

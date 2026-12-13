@@ -111,11 +111,11 @@ export function GanttTimelineGrid({
           {treeTasks.map((task: Task) => {
             const gridStyle = getTaskGridStyle(task)
             const isOverdue =
-              task.status !== "done" && task.dueDate && new Date(task.dueDate) < new Date()
+              task.status !== "DONE" && task.dueDate && new Date(task.dueDate) < new Date()
 
             let isCompletedEarly = false
             let earlyCompletionRatio = 0
-            if (task.status === "done" && task.completedAt && task.startDate && task.dueDate) {
+            if (task.status === "DONE" && task.completedAt && task.startDate && task.dueDate) {
               const taskStart = new Date(task.startDate)
               const taskDue = new Date(task.dueDate)
               const taskDone = new Date(task.completedAt)
@@ -133,7 +133,7 @@ export function GanttTimelineGrid({
               (s) => s.id === task.statusId || s.name.toLowerCase() === task.status.toLowerCase(),
             )
             const statusColor = matchedStatus?.color || "hsl(var(--primary))"
-            const isCompletedStatus = matchedStatus?.isCompleted === true || task.status === "done"
+            const isCompletedStatus = matchedStatus?.isCompleted === true || task.status === "DONE"
 
             let containerStyle: React.CSSProperties = {
               backgroundColor: getHexOpacity(statusColor, "15"),
@@ -281,10 +281,10 @@ export function GanttTimelineGrid({
                         </span>
 
                         <div className="flex items-center gap-1 shrink-0 z-10">
-                          {task.status === "in_review" && (
+                          {task.status === "IN_REVIEW" && (
                             <FileText className="size-3 text-white/90" />
                           )}
-                          {task.status === "done" && <CheckCircle2 className="size-3 text-white" />}
+                          {task.status === "DONE" && <CheckCircle2 className="size-3 text-white" />}
                           {isOverdue && <Clock className="size-3 text-white animate-pulse" />}
                         </div>
                       </div>

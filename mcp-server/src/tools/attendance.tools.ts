@@ -91,7 +91,7 @@ export const registerAttendanceTools = () => {
         .optional()
         .describe("Filter by employee ID (Admin/HR only — ignored for regular employees)"),
       status: z
-        .enum(["on_time", "late", "early_leave", "absent", "overtime"])
+        .enum(["ON_TIME", "LATE", "EARLY_LEAVE", "ABSENT", "OVERTIME"])
         .optional()
         .describe("Filter by attendance status"),
     },

@@ -58,7 +58,7 @@ export function useEmployeeContractActions() {
       await updateMutation.mutateAsync({
         id: contract.id,
         data: {
-          status: "active",
+          status: "ACTIVE",
           signedDate: new Date().toISOString().slice(0, 10),
         },
       })

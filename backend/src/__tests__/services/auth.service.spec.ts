@@ -34,10 +34,10 @@ jest.mock("@/configs/auth/auth.config.ts", () => ({
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
   EMPLOYEE_STATUS: {
-    ACTIVE: "active",
-    TERMINATED: "terminated",
-    INACTIVE: "inactive",
-    ON_LEAVE: "on_leave",
+    ACTIVE: "ACTIVE",
+    TERMINATED: "TERMINATED",
+    INACTIVE: "INACTIVE",
+    ON_LEAVE: "ON_LEAVE",
   },
 }))
 
@@ -215,7 +215,7 @@ describe("AuthService", () => {
       const mockEmployee = {
         id: "emp-123",
         username: "testuser",
-        status: "terminated",
+        status: "TERMINATED",
         lockedUntil: null,
       }
       mockRepo.findAuthByIdentifier.mockResolvedValue(mockEmployee)

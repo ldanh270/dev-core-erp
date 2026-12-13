@@ -21,57 +21,57 @@ export class HolidayCalendarsSeeder implements ISeeder {
       {
         date: new Date(`${currentYear}-01-01`),
         name: "New Year",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-10`),
         name: "Lunar New Year Eve",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-11`),
         name: "Lunar New Year Day 1",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-12`),
         name: "Lunar New Year Day 2",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-13`),
         name: "Lunar New Year Day 3",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       // Other holidays
       {
         date: new Date(`${currentYear}-04-30`),
         name: "Reunification Day",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-05-01`),
         name: "Labor Day",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-09-02`),
         name: "National Day",
-        type: "national" as any,
+        type: "NATIONAL" as any,
         createdById: adminId,
       },
       // Company specific
       {
         date: new Date(`${currentYear}-08-15`),
         name: "Company Anniversary",
-        type: "company" as any,
+        type: "COMPANY" as any,
         createdById: adminId,
       },
     ]

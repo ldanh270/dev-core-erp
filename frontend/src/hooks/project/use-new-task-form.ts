@@ -39,7 +39,7 @@ export function useNewTaskForm() {
   const [taskDesc, setTaskDesc] = useState("")
   const [taskTracker, setTaskTracker] = useState<TaskTracker>("feature")
   const [taskStatusId, setTaskStatusId] = useState<string>("")
-  const [taskPriority, setTaskPriority] = useState<TaskPriority>("medium")
+  const [taskPriority, setTaskPriority] = useState<TaskPriority>("MEDIUM")
   const [taskAssignee, setTaskAssignee] = useState("none")
   const [taskStart, setTaskStart] = useState("")
   const [taskDue, setTaskDue] = useState("")

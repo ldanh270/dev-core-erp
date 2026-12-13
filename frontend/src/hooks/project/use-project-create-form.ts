@@ -61,7 +61,7 @@ export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
         name: newProjectName,
         description: newProjectDesc.trim() || null,
         techStack,
-        status: "planning",
+        status: "PLANNING",
         taskCreationPolicy: newProjectPolicy as (typeof TASK_CREATION_POLICIES)[number],
         startDate: newProjectStart || null,
         expectedEndDate: newProjectEnd || null,

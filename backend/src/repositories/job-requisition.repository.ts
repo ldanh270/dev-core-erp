@@ -372,7 +372,7 @@ export class JobRequisitionRepository {
     return this.db.jobRequisition.update({
       where: { id },
       data: {
-        status: "approved",
+        status: "APPROVED",
         approvedById,
         approvalComment: comment,
         approvedAt: new Date(),
@@ -388,7 +388,7 @@ export class JobRequisitionRepository {
     return this.db.jobRequisition.update({
       where: { id },
       data: {
-        status: "rejected",
+        status: "REJECTED",
         approvedById: rejectedById,
         approvalComment: reason,
         approvedAt: new Date(),
@@ -399,7 +399,7 @@ export class JobRequisitionRepository {
   async close(id: string) {
     return this.db.jobRequisition.update({
       where: { id },
-      data: { status: "closed" },
+      data: { status: "CLOSED" },
     })
   }
 
@@ -417,7 +417,7 @@ export class JobRequisitionRepository {
   async listApprovers() {
     return this.db.employee.findMany({
       where: {
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {
@@ -446,7 +446,7 @@ export class JobRequisitionRepository {
     const employee = await this.db.employee.findFirst({
       where: {
         id: employeeId,
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {
@@ -474,9 +474,9 @@ export class JobRequisitionRepository {
   async getStats() {
     const [total, open, pending, approved] = await Promise.all([
       this.db.jobRequisition.count(),
-      this.db.jobRequisition.count({ where: { status: "approved" } }),
-      this.db.jobRequisition.count({ where: { status: "pending_approval" } }),
-      this.db.jobRequisition.count({ where: { status: "approved" } }),
+      this.db.jobRequisition.count({ where: { status: "APPROVED" } }),
+      this.db.jobRequisition.count({ where: { status: "PENDING_APPROVAL" } }),
+      this.db.jobRequisition.count({ where: { status: "APPROVED" } }),
     ])
     return { total, open, pending, approved }
   }

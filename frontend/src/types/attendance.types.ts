@@ -286,7 +286,7 @@ export interface IApproval {
 }
 
 export interface IProcessApprovalPayload {
-  status: "approved" | "rejected"
+  status: "APPROVED" | "REJECTED"
   rejectReason?: string
 }
 

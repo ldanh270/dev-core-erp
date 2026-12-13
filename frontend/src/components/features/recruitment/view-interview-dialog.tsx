@@ -37,7 +37,7 @@ const resultVariantMap: Record<string, "success" | "warning" | "danger" | "info"
 export function ViewInterviewDialog({ open, onOpenChange, interview }: Props) {
   if (!interview) return null
 
-  const isVideo = interview.format === "video_call"
+  const isVideo = interview.format === "VIDEO_CALL"
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

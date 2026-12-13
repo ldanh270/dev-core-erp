@@ -118,11 +118,11 @@ export function RoleMembersDrawer({
 
                     <StatusPill
                       label={
-                        employee.status === "active"
+                        employee.status === "ACTIVE"
                           ? "Đang làm việc"
-                          : employee.status === "inactive"
+                          : employee.status === "INACTIVE"
                             ? "Tạm nghỉ"
-                            : employee.status === "on_leave"
+                            : employee.status === "ON_LEAVE"
                               ? "Nghỉ phép"
                               : "Đã nghỉ"
                       }

@@ -58,11 +58,17 @@ export interface JobRequisition {
 }
 
 export type PostingChannel =
-  "linkedin" | "facebook" | "google_form" | "company_website" | "agency" | "referral" | "other"
+  | "LINKEDIN"
+  | "FACEBOOK"
+  | "GOOGLE_FORM"
+  | "COMPANY_WEBSITE"
+  | "AGENCY"
+  | "REFERRAL"
+  | "OTHER"
 
-export type ConnectorStatus = "not_configured" | "ready" | "error"
+export type ConnectorStatus = "NOT_CONFIGURED" | "READY" | "ERROR"
 
-export type RecruitmentFormFieldType = "short_text" | "paragraph"
+export type RecruitmentFormFieldType = "SHORT_TEXT" | "PARAGRAPH"
 
 export interface RecruitmentFormField {
   id?: string
@@ -98,7 +104,7 @@ export interface JobPosting {
   source: string
   sourceCode: string
   postingUrl: string | null
-  status: "draft" | "open" | "paused" | "closed" | "archived"
+  status: "DRAFT" | "OPEN" | "PAUSED" | "CLOSED" | "ARCHIVED"
   connectorStatus: ConnectorStatus
   fields?: RecruitmentFormField[]
   publishedAt: string | null

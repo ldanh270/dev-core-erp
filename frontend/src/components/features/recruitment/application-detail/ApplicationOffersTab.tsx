@@ -47,7 +47,7 @@ export function ApplicationOffersTab({
                 <span className="text-base font-bold">{offer.jobTitle ?? "Offer"}</span>
                 <StatusPill
                   label={offer.status}
-                  variant={offer.status === "accepted" ? "success" : "neutral"}
+                  variant={offer.status === "ACCEPTED" ? "success" : "neutral"}
                 />
               </div>
               <p className="text-sm font-semibold text-primary">

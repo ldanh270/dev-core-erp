@@ -57,7 +57,7 @@ export function useOAuthAccountsManagement() {
 
   const filteredAccounts = useMemo(() => {
     return accounts.filter((acc) => {
-      if (activeTab === "google_form" && acc.channel !== "google_form") return false
+      if (activeTab === "google_form" && acc.channel !== "GOOGLE_FORM") return false
       if (activeTab === "linkedin" && acc.channel !== "linkedin") return false
       if (activeTab === "facebook" && acc.channel !== "facebook") return false
       if (activeTab === "other" && ["google_form", "linkedin", "facebook"].includes(acc.channel)) {
@@ -87,7 +87,7 @@ export function useOAuthAccountsManagement() {
     }
 
     for (const acc of accounts) {
-      if (acc.channel === "google_form") counts.google_form++
+      if (acc.channel === "GOOGLE_FORM") counts.google_form++
       else if (acc.channel === "linkedin") counts.linkedin++
       else if (acc.channel === "facebook") counts.facebook++
       else counts.other++

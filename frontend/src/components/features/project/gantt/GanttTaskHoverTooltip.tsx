@@ -34,12 +34,12 @@ export function GanttTaskHoverTooltip({ hoveredTask }: GanttTaskHoverTooltipProp
       </p>
       <p className="font-medium text-[10px]">
         Tiến độ: {hoveredTask.task.progress}% (
-        {hoveredTask.task.status === "done" && hoveredTask.isCompletedEarly
+        {hoveredTask.task.status === "DONE" && hoveredTask.isCompletedEarly
           ? "hoàn thành sớm"
           : hoveredTask.task.status}
         )
       </p>
-      {hoveredTask.task.status === "done" &&
+      {hoveredTask.task.status === "DONE" &&
         hoveredTask.isCompletedEarly &&
         hoveredTask.task.completedAt && (
           <p className="text-emerald-400 font-semibold text-[10px]">

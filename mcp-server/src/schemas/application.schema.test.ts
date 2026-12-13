@@ -7,7 +7,7 @@ const cuid = 'clxxxxxxxxxxxxxxxxxxxxxxxx'
 
 test('accepts backend-compatible WFH form with employee shift', () => {
   const result = ApplicationFormSchema.safeParse({
-    type: 'work_from_home',
+    type: 'WORK_FROM_HOME',
     startDate: '2026-08-03',
     detail: { employeeShiftId: cuid, location: 'Home' },
   })
@@ -16,7 +16,7 @@ test('accepts backend-compatible WFH form with employee shift', () => {
 
 test('requires a timestamp for forgot-card form', () => {
   const result = ApplicationFormSchema.safeParse({
-    type: 'forgot_card',
+    type: 'FORGOT_CARD',
     startDate: '2026-08-03',
     detail: { employeeShiftId: cuid },
   })
@@ -25,12 +25,12 @@ test('requires a timestamp for forgot-card form', () => {
 
 test('accepts recruitment form and rejects invalid quantity', () => {
   const valid = ApplicationFormSchema.safeParse({
-    type: 'recruitment',
+    type: 'RECRUITMENT',
     startDate: '2026-08-03',
     detail: { positionName: 'Backend Engineer', quantity: 2 },
   })
   const invalid = ApplicationFormSchema.safeParse({
-    type: 'recruitment',
+    type: 'RECRUITMENT',
     startDate: '2026-08-03',
     detail: { positionName: 'Backend Engineer', quantity: 0 },
   })

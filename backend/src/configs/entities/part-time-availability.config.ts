@@ -5,10 +5,10 @@
 import { parseTimeToMinutes } from "@/utils/part-time-availability.util.ts"
 
 export const PART_TIME_AVAILABILITY_STATUS = {
-  DRAFT: "draft",
-  SUBMITTED: "submitted",
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  DRAFT: "DRAFT",
+  SUBMITTED: "SUBMITTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 /** Lifecycle: draft → submitted → approved|rejected. Assign allowed when submitted (approval optional). */

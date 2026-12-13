@@ -258,11 +258,11 @@ export const applicationApi = {
     return { data: response.data.data, meta: response.data.meta }
   },
 
-  /** Approve an application (manager role) — backend requires {status:"approved"} body */
+  /** Approve an application (manager role) — backend requires {status:"APPROVED"} body */
   approve: async (id: string): Promise<IApplication> => {
     const response = await apiClient.patch<ApiResponse<IApplication>>(
       `/applications/${id}/approve`,
-      { status: "approved" },
+      { status: "APPROVED" },
     )
     return response.data.data
   },

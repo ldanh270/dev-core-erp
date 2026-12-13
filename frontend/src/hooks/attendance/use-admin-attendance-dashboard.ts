@@ -48,8 +48,8 @@ export function useAdminAttendanceDashboard() {
   const todayRecords = records?.filter((r) => dayjs(r.date).isSame(today, "day")) ?? []
 
   const presentToday = todayRecords.filter((r) => r.checkInAt).length
-  const lateToday = todayRecords.filter((r) => r.status === "late").length
-  const absentToday = todayRecords.filter((r) => r.status === "absent").length
+  const lateToday = todayRecords.filter((r) => r.status === "LATE").length
+  const absentToday = todayRecords.filter((r) => r.status === "ABSENT").length
   const openCheckoutToday = todayRecords.filter((r) => r.checkInAt && !r.checkOutAt)
 
   const attentionRecords = useMemo(() => {
@@ -57,9 +57,9 @@ export function useAdminAttendanceDashboard() {
       records?.filter(
         (record) =>
           (record.checkInAt && !record.checkOutAt) ||
-          record.status === "late" ||
-          record.status === "early_leave" ||
-          record.status === "overtime" ||
+          record.status === "LATE" ||
+          record.status === "EARLY_LEAVE" ||
+          record.status === "OVERTIME" ||
           record.earlyLeaveMinutes > 0 ||
           record.overtimeMinutes > 0,
       ) ?? []

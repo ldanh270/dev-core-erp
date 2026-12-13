@@ -128,7 +128,7 @@ export const COLUMN_METADATA: Record<string, ColumnDefinition> = {
       const label = customStatus ? customStatus.name : formatStatus(task.status)
       const isCompleted = customStatus
         ? customStatus.isCompleted
-        : task.status === "done" || task.status === "cancelled"
+        : task.status === "DONE" || task.status === "CANCELLED"
       const variant = isCompleted
         ? "success"
         : customStatus?.name.toLowerCase().includes("progress")
@@ -146,11 +146,11 @@ export const COLUMN_METADATA: Record<string, ColumnDefinition> = {
     className: "w-24 font-semibold text-xs",
     render: (task: Task) => {
       let priorityColor = "bg-secondary text-secondary-foreground"
-      if (task.priority === "urgent") {
+      if (task.priority === "URGENT") {
         priorityColor = "bg-destructive/10 text-destructive border-destructive/20"
-      } else if (task.priority === "high") {
+      } else if (task.priority === "HIGH") {
         priorityColor = "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-500"
-      } else if (task.priority === "medium") {
+      } else if (task.priority === "MEDIUM") {
         priorityColor = "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400"
       }
       return (

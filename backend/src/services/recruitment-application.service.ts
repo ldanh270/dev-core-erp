@@ -21,7 +21,7 @@ export class RecruitmentApplicationService {
     if (!requisition) {
       throw new NotFoundError("Job requisition not found")
     }
-    if (requisition.status !== "approved") {
+    if (requisition.status !== "APPROVED") {
       throw new ValidationError("Cannot apply to unapproved requisitions")
     }
 

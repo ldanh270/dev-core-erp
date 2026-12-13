@@ -198,7 +198,7 @@ export class EmployeeContractService implements IEmployeeContractService {
     }
 
     // Validate trial contract has trialEndDate
-    if (data.contractType === "trial" && !data.trialEndDate) {
+    if (data.contractType === "TRIAL" && !data.trialEndDate) {
       throw new AppError(
         "Trial contract must have trial end date",
         HttpStatusCode.BAD_REQUEST,
@@ -207,7 +207,7 @@ export class EmployeeContractService implements IEmployeeContractService {
     }
 
     // Validate indefinite contract has no endDate
-    if (data.contractType === "indefinite" && data.endDate) {
+    if (data.contractType === "INDEFINITE" && data.endDate) {
       throw new AppError(
         "Indefinite contract cannot have end date",
         HttpStatusCode.BAD_REQUEST,
@@ -279,11 +279,11 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "terminated") {
+    if (existing.status === "TERMINATED") {
       throw new AppError("Contract already terminated", HttpStatusCode.CONFLICT, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "renewed") {
+    if (existing.status === "RENEWED") {
       throw new AppError(
         "Cannot terminate renewed contract",
         HttpStatusCode.BAD_REQUEST,
@@ -349,7 +349,7 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "active") {
+    if (existing.status === "ACTIVE") {
       throw new AppError(
         "Cannot delete active contract. Terminate it first.",
         HttpStatusCode.BAD_REQUEST,

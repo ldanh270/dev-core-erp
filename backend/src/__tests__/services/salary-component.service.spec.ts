@@ -79,16 +79,16 @@ describe("SalaryComponentService", () => {
   describe("listComponents", () => {
     it("UTCID01 - returns array of salary components", async () => {
       // Arrange
-      const expected = [{ id: "1", name: "Base", code: "BASE", type: ComponentType.addition }]
+      const expected = [{ id: "1", name: "Base", code: "BASE", type: ComponentType.ADDITION }]
       mockRepo.findAll.mockResolvedValue(expected)
 
       // Act
-      const result = await service.listComponents({ type: ComponentType.addition, isActive: true })
+      const result = await service.listComponents({ type: ComponentType.ADDITION, isActive: true })
 
       // Assert
       expect(result).toEqual(expected)
       expect(mockRepo.findAll).toHaveBeenCalledWith({
-        type: ComponentType.addition,
+        type: ComponentType.ADDITION,
         isActive: true,
       })
     })
@@ -120,7 +120,7 @@ describe("SalaryComponentService", () => {
       const data = {
         name: "Bonus",
         code: "BONUS",
-        type: ComponentType.addition,
+        type: ComponentType.ADDITION,
         valueType: "FORMULA" as any,
         formula: "baseSalary * 0.1",
         description: undefined,
@@ -144,7 +144,7 @@ describe("SalaryComponentService", () => {
       const data = {
         name: "Bonus",
         code: "BONUS",
-        type: ComponentType.addition,
+        type: ComponentType.ADDITION,
         valueType: "FORMULA" as any,
         formula: "invalid_syntax",
         description: undefined,
@@ -164,7 +164,7 @@ describe("SalaryComponentService", () => {
       const data = {
         name: "Bonus",
         code: "BONUS",
-        type: ComponentType.addition,
+        type: ComponentType.ADDITION,
         valueType: "FORMULA" as any,
         formula: "100",
         description: undefined,

@@ -10,7 +10,7 @@ export class RecruitmentOfferService {
   async create(input: CreateOfferInput, createdById: string) {
     // Validate application exists and is in valid state
     const application = await recruitmentApplicationService.findById(input.applicationId)
-    if (application.status !== "final_review") {
+    if (application.status !== "FINAL_REVIEW") {
       throw new ValidationError("Application must be in final review status to create an offer")
     }
 
@@ -46,7 +46,7 @@ export class RecruitmentOfferService {
     const existing = await this.findById(id)
 
     // Only draft offers can be updated
-    if (existing.status !== "draft") {
+    if (existing.status !== "DRAFT") {
       throw new ConflictError("Only draft offers can be updated")
     }
 
@@ -56,7 +56,7 @@ export class RecruitmentOfferService {
   async send(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status !== "draft") {
+    if (existing.status !== "DRAFT") {
       throw new ConflictError("Only draft offers can be sent")
     }
 
@@ -66,7 +66,7 @@ export class RecruitmentOfferService {
   async respond(id: string, response: "accept" | "decline" | "negotiate", responseNote?: string) {
     const existing = await this.findById(id)
 
-    if (existing.status !== "sent") {
+    if (existing.status !== "SENT") {
       throw new ConflictError("Only sent offers can be responded to")
     }
 
@@ -97,7 +97,7 @@ export class RecruitmentOfferService {
 
     // Update application status
     await recruitmentApplicationService.updateStatus(existing.applicationId, {
-      status: "offer_declined",
+      status: "OFFER_DECLINED",
     })
 
     return offer
@@ -144,7 +144,7 @@ export class RecruitmentOfferService {
 
     // Update application status
     await recruitmentApplicationService.updateStatus(existing.applicationId, {
-      status: "offer_rescinded",
+      status: "OFFER_RESCINDED",
     })
 
     return offer
@@ -153,7 +153,7 @@ export class RecruitmentOfferService {
   async expire(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status !== "sent") {
+    if (existing.status !== "SENT") {
       throw new ConflictError("Only sent offers can be expired")
     }
 
@@ -161,7 +161,7 @@ export class RecruitmentOfferService {
 
     // Update application status
     await recruitmentApplicationService.updateStatus(existing.applicationId, {
-      status: "offer_declined",
+      status: "OFFER_DECLINED",
     })
 
     return offer
@@ -175,7 +175,7 @@ export class RecruitmentOfferService {
     const existing = await this.findById(id)
 
     // Only draft offers can be deleted
-    if (existing.status !== "draft") {
+    if (existing.status !== "DRAFT") {
       throw new ConflictError("Only draft offers can be deleted")
     }
 

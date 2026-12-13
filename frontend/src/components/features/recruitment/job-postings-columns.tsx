@@ -61,12 +61,12 @@ export function getJobPostingsColumns(
       cell: (posting) => (
         <StatusPill
           label={
-            posting.status === "open" ? "Đang mở" : posting.status === "closed" ? "Đã đóng" : "Nháp"
+            posting.status === "OPEN" ? "Đang mở" : posting.status === "CLOSED" ? "Đã đóng" : "Nháp"
           }
           variant={
-            posting.status === "open"
+            posting.status === "OPEN"
               ? "success"
-              : posting.status === "closed"
+              : posting.status === "CLOSED"
                 ? "neutral"
                 : "warning"
           }

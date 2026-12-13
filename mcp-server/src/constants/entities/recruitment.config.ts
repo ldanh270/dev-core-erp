@@ -1,8 +1,8 @@
 export const PROPOSAL_STATUS = {
-  PENDING: "pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CLOSED: "closed",
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  CLOSED: "CLOSED",
 } as const
 
 export const PROPOSAL_STATUSES = [
@@ -12,28 +12,28 @@ export const PROPOSAL_STATUSES = [
   PROPOSAL_STATUS.CLOSED,
 ] as const
 
-export const POSTING_STATUSES = ["draft", "open", "closed", "paused"] as const
+export const POSTING_STATUSES = ["DRAFT", "OPEN", "CLOSED", "PAUSED"] as const
 
 export const CANDIDATE_STATUSES = [
-  "new",
+  "NEW",
   "screening",
   "interview",
   "offer",
-  "hired",
-  "rejected",
+  "HIRED",
+  "REJECTED",
   "withdrawn",
 ] as const
 
 export const CANDIDATE_SOURCES = [
-  "website",
-  "linkedin",
-  "referral",
-  "facebook",
-  "recruitment_agency",
-  "other",
+  "WEBSITE",
+  "LINKEDIN",
+  "REFERRAL",
+  "FACEBOOK",
+  "RECRUITMENT_AGENCY",
+  "OTHER",
 ] as const
 
-export const INTERVIEW_FORMATS = ["in_person", "video_call", "phone"] as const
-export const INTERVIEW_STATUSES = ["scheduled", "completed", "cancelled", "no_show"] as const
-export const INTERVIEW_RESULTS = ["pass", "fail", "pending"] as const
+export const INTERVIEW_FORMATS = ["IN_PERSON", "VIDEO_CALL", "PHONE"] as const
+export const INTERVIEW_STATUSES = ["SCHEDULED", "COMPLETED", "CANCELLED", "NO_SHOW"] as const
+export const INTERVIEW_RESULTS = ["PASS", "FAIL", "PENDING"] as const
 export const SOCIAL_PLATFORMS = ["linkedin", "facebook", "twitter", "website", "other"] as const

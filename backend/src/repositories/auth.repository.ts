@@ -114,7 +114,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     return this.prisma.passwordResetRequest.findFirst({
       where: {
         token,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
     })
   }
@@ -126,7 +126,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     return this.prisma.passwordResetRequest.findFirst({
       where: {
         employeeId,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
     })
   }
@@ -138,10 +138,10 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     await this.prisma.passwordResetRequest.updateMany({
       where: {
         employeeId,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
       data: {
-        status: PasswordResetStatus.expired,
+        status: PasswordResetStatus.EXPIRED,
       },
     })
   }
@@ -158,7 +158,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       data: {
         employeeId: data.employeeId,
         token: data.token,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
         expiresAt: data.expiresAt,
       },
     })
@@ -169,11 +169,11 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    */
   async updateResetRequestStatus(requestId: string, status: string): Promise<void> {
     let dbStatus: PasswordResetStatus
-    if (status === PASSWORD_RESET_STATUS.USED) dbStatus = PasswordResetStatus.used
-    else if (status === PASSWORD_RESET_STATUS.EXPIRED) dbStatus = PasswordResetStatus.expired
-    else if (status === PASSWORD_RESET_STATUS.APPROVED) dbStatus = PasswordResetStatus.approved
-    else if (status === PASSWORD_RESET_STATUS.REJECTED) dbStatus = PasswordResetStatus.rejected
-    else dbStatus = PasswordResetStatus.pending
+    if (status === PASSWORD_RESET_STATUS.USED) dbStatus = PasswordResetStatus.USED
+    else if (status === PASSWORD_RESET_STATUS.EXPIRED) dbStatus = PasswordResetStatus.EXPIRED
+    else if (status === PASSWORD_RESET_STATUS.APPROVED) dbStatus = PasswordResetStatus.APPROVED
+    else if (status === PASSWORD_RESET_STATUS.REJECTED) dbStatus = PasswordResetStatus.REJECTED
+    else dbStatus = PasswordResetStatus.PENDING
 
     await this.prisma.passwordResetRequest.update({
       where: { id: requestId },
@@ -252,15 +252,16 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    */
   async logActivity(data: {
     empId?: string
-    category: "auth" | "role" | "security"
+    category: "AUTH" | "ROLE" | "SECURITY"
     actionType:
-      | "login"
-      | "logout"
-      | "failed_login"
-      | "role_assigned"
-      | "role_revoked"
-      | "account_locked"
-      | "account_unlocked"
+      | "LOGIN"
+      | "LOGOUT"
+      | "FAILED_LOGIN"
+      | "ROLE_ASSIGNED"
+      | "ROLE_REVOKED"
+      | "ACCOUNT_LOCKED"
+      | "ACCOUNT_UNLOCKED"
+      | "TOKEN_REUSE_DETECTED"
     ipAddress?: string
     timestamp: Date
     details?: string
@@ -460,7 +461,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    * Counts logs by type within a time range
    */
   async countActivityLogs(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     actionType: string,
     timeRange: any = "today",
   ): Promise<number> {
@@ -490,7 +491,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    * Gets recent activity logs by category
    */
   async getRecentLogsByCategory(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     limit: number,
   ): Promise<ActivityLogItem[]> {
     const logs = await this.prisma.activityLog.findMany({

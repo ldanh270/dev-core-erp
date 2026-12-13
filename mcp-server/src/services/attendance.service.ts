@@ -205,7 +205,7 @@ export class AttendanceService {
     try {
       const res = await this.client(session).patch(
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SHIFT_CHANGE_APPROVE(id),
-        { status: "approved" },
+        { status: "APPROVED" },
       )
       return res.data
     } catch (e: any) {

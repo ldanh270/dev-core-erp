@@ -80,7 +80,7 @@ export function HolidayCardsGrid({
                   <div className="flex items-center gap-2">
                     <StatusPill
                       label={getHolidayTypeLabel(h.type)}
-                      variant={h.type === "national" ? "info" : "neutral"}
+                      variant={h.type === "NATIONAL" ? "info" : "neutral"}
                     />
                     <StatusPill label={scopeLabel} variant="neutral" />
                   </div>

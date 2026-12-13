@@ -4,20 +4,20 @@ export const APP_ROLE = {
 } as const
 
 export const EMPLOYEE_STATUS = {
-  ACTIVE: "active",
-  INACTIVE: "inactive",
-  ON_LEAVE: "on_leave",
-  TERMINATED: "terminated",
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  ON_LEAVE: "ON_LEAVE",
+  TERMINATED: "TERMINATED",
 } as const
 
-export const EMPLOYEE_TYPES = ["full_time", "part_time", "contractor", "intern"] as const
+export const EMPLOYEE_TYPES = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"] as const
 export type IEmployeeType = (typeof EMPLOYEE_TYPES)[number]
 
-export const WORK_SCHEDULE_TYPES = ["full_time", "part_time"] as const
+export const WORK_SCHEDULE_TYPES = ["FULL_TIME", "PART_TIME"] as const
 export type IWorkScheduleType = (typeof WORK_SCHEDULE_TYPES)[number]
 
 /** Employment category options shown in HR forms (excludes legacy part_time). */
-export const EMPLOYMENT_CATEGORY_TYPES = ["full_time", "contractor", "intern"] as const
+export const EMPLOYMENT_CATEGORY_TYPES = ["FULL_TIME", "CONTRACTOR", "INTERN"] as const
 export type IEmploymentCategoryType = (typeof EMPLOYMENT_CATEGORY_TYPES)[number]
 
 /**
@@ -25,15 +25,15 @@ export type IEmploymentCategoryType = (typeof EMPLOYMENT_CATEGORY_TYPES)[number]
  * PART_TIME (legacy): kept for DB enum; use workScheduleType for schedule logic.
  */
 export const EMPLOYEE_TYPE = {
-  FULL_TIME: "full_time",
-  PART_TIME: "part_time",
-  CONTRACTOR: "contractor",
-  INTERN: "intern",
+  FULL_TIME: "FULL_TIME",
+  PART_TIME: "PART_TIME",
+  CONTRACTOR: "CONTRACTOR",
+  INTERN: "INTERN",
 } as const
 
 export const WORK_SCHEDULE_TYPE = {
-  FULL_TIME: "full_time",
-  PART_TIME: "part_time",
+  FULL_TIME: "FULL_TIME",
+  PART_TIME: "PART_TIME",
 } as const
 
 /** Stable position codes used for cross-module employee lookup. */

@@ -98,7 +98,7 @@ export class ApplicationService {
     try {
       const res = await this.client(session).patch(
         DEVCORE_API_CONSTANTS.ENDPOINTS.APPLICATION.APPROVE(id),
-        { status: "approved" },
+        { status: "APPROVED" },
       )
       return res.data
     } catch (e: any) {

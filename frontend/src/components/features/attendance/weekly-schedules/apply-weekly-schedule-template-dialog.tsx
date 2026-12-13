@@ -124,7 +124,7 @@ export function ApplyWeeklyScheduleTemplateDialog({
 
   const { data, isLoading } = useEmployees({
     limit: 100,
-    status: "active",
+    status: "ACTIVE",
     workSchedule: WORK_SCHEDULE_TYPE.FULL_TIME,
   })
 

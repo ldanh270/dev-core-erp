@@ -134,8 +134,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
    */
   private getInitialStatus(data: ISubmitApplicationDTO): ApplicationStatus {
     const requiresPartner =
-      data.type === ApplicationType.shift_swap && Boolean(data.detail.swapWithEmployeeId)
-    return requiresPartner ? ApplicationStatus.partner_pending : ApplicationStatus.pending
+      data.type === ApplicationType.SHIFT_SWAP && Boolean(data.detail.swapWithEmployeeId)
+    return requiresPartner ? ApplicationStatus.PARTNER_PENDING : ApplicationStatus.PENDING
   }
 
   /**
@@ -192,7 +192,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
 
     // Swap partner condition: partner_pending shift_swap where approverId is the swap target
     const partnerPendingCondition = {
-      status: ApplicationStatus.partner_pending,
+      status: ApplicationStatus.PARTNER_PENDING,
       shiftSwapDetail: { swapWithEmployeeId: approverId },
     }
 
@@ -203,13 +203,13 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
 
     let where: Record<string, unknown> = {}
 
-    if (query.status === ApplicationStatus.pending) {
+    if (query.status === ApplicationStatus.PENDING) {
       const { status, ...restWhere } = baseWhere
       where = {
         ...restWhere,
         OR: [
           {
-            status: ApplicationStatus.pending,
+            status: ApplicationStatus.PENDING,
             OR: assignedOrManaged,
           },
           partnerPendingCondition,
@@ -227,7 +227,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
       OR: [
         ...assignedOrManaged,
         {
-          status: ApplicationStatus.partner_pending,
+          status: ApplicationStatus.PARTNER_PENDING,
           shiftSwapDetail: { swapWithEmployeeId: approverId },
         },
       ],
@@ -248,9 +248,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         where: {
           id,
           employeeId,
-          status: ApplicationStatus.pending, // DB-level guard
+          status: ApplicationStatus.PENDING, // DB-level guard
         },
-        data: { status: ApplicationStatus.cancelled },
+        data: { status: ApplicationStatus.CANCELLED },
         include: APPLICATION_INCLUDE,
       })
     } catch {
@@ -271,14 +271,14 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         async (tx) => {
           // 1. Fetch application to check type and details
           const app = await tx.application.findUnique({
-            where: { id, status: ApplicationStatus.pending },
+            where: { id, status: ApplicationStatus.PENDING },
             include: APPLICATION_INCLUDE,
           })
 
           if (!app) return null
 
           // 2. Execute side-effects
-          if (app.type === ApplicationType.shift_swap && app.shiftSwapDetail) {
+          if (app.type === ApplicationType.SHIFT_SWAP && app.shiftSwapDetail) {
             const detail = app.shiftSwapDetail
             if (detail.swapWithShiftId && detail.swapWithEmployeeId) {
               // Swapping two existing employee shifts
@@ -314,7 +314,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 data: { shiftId: detail.workingShiftId },
               })
             }
-          } else if (app.type === ApplicationType.overtime && app.overtimeDetail) {
+          } else if (app.type === ApplicationType.OVERTIME && app.overtimeDetail) {
             const detail = app.overtimeDetail
             const start = new Date(app.startDate).getTime()
             const end = new Date(app.endDate).getTime()
@@ -334,7 +334,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                     employeeId: shift.employeeId,
                     employeeShiftId: shift.id,
                     date: shift.assignedDate,
-                    status: AttendanceStatus.overtime,
+                    status: AttendanceStatus.OVERTIME,
                     overtimeMinutes: minutes,
                   },
                   update: {
@@ -343,7 +343,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 })
               }
             }
-          } else if (app.type === ApplicationType.forgot_card && app.forgotCardDetail) {
+          } else if (app.type === ApplicationType.FORGOT_CARD && app.forgotCardDetail) {
             const detail = app.forgotCardDetail
             const shift = await tx.employeeShift.findUnique({
               where: { id: detail.employeeShiftId },
@@ -362,7 +362,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 : (existingRecord?.checkOutAt ?? null)
 
               let metrics: IAttendanceMetricsDTO = {
-                status: AttendanceStatus.on_time,
+                status: AttendanceStatus.ON_TIME,
                 lateMinutes: 0,
                 earlyLeaveMinutes: 0,
                 overtimeMinutes: 0,
@@ -389,7 +389,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   ) - gracePeriod,
                 )
                 metrics = {
-                  status: minutesLate > 0 ? AttendanceStatus.late : AttendanceStatus.on_time,
+                  status: minutesLate > 0 ? AttendanceStatus.LATE : AttendanceStatus.ON_TIME,
                   lateMinutes: minutesLate,
                   earlyLeaveMinutes: 0,
                   overtimeMinutes: 0,
@@ -405,7 +405,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   date: shift.assignedDate,
                   checkInAt: newCheckInAt,
                   checkOutAt: newCheckOutAt,
-                  status: metrics.status ?? AttendanceStatus.on_time,
+                  status: metrics.status ?? AttendanceStatus.ON_TIME,
                   lateMinutes: metrics.lateMinutes ?? 0,
                   earlyLeaveMinutes: metrics.earlyLeaveMinutes ?? 0,
                   overtimeMinutes: metrics.overtimeMinutes ?? 0,
@@ -415,7 +415,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 update: {
                   checkInAt: newCheckInAt,
                   checkOutAt: newCheckOutAt,
-                  status: metrics.status ?? AttendanceStatus.on_time,
+                  status: metrics.status ?? AttendanceStatus.ON_TIME,
                   lateMinutes: metrics.lateMinutes ?? 0,
                   earlyLeaveMinutes: metrics.earlyLeaveMinutes ?? 0,
                   overtimeMinutes: metrics.overtimeMinutes ?? 0,
@@ -457,9 +457,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
 
           // The pending guard rolls back side effects when another processor decides first.
           return await tx.application.update({
-            where: { id, status: ApplicationStatus.pending },
+            where: { id, status: ApplicationStatus.PENDING },
             data: {
-              status: ApplicationStatus.approved,
+              status: ApplicationStatus.APPROVED,
               approvedById: approvedBy,
               approvedAt: new Date(),
               rejectReason: null,
@@ -490,9 +490,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   ): Promise<IApplicationEntity | null> {
     try {
       return await this.prisma.application.update({
-        where: { id, status: ApplicationStatus.pending },
+        where: { id, status: ApplicationStatus.PENDING },
         data: {
-          status: ApplicationStatus.rejected,
+          status: ApplicationStatus.REJECTED,
           approvedById: rejectedBy,
           approvedAt: new Date(),
           rejectReason,
@@ -511,9 +511,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   async partnerConfirm(id: string, partnerId: string): Promise<IApplicationEntity | null> {
     try {
       return await this.prisma.application.update({
-        where: { id, status: ApplicationStatus.partner_pending },
+        where: { id, status: ApplicationStatus.PARTNER_PENDING },
         data: {
-          status: ApplicationStatus.pending,
+          status: ApplicationStatus.PENDING,
           partnerApprovedById: partnerId,
           partnerApprovedAt: new Date(),
           partnerRejectReason: null,
@@ -536,9 +536,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   ): Promise<IApplicationEntity | null> {
     try {
       return await this.prisma.application.update({
-        where: { id, status: ApplicationStatus.partner_pending },
+        where: { id, status: ApplicationStatus.PARTNER_PENDING },
         data: {
-          status: ApplicationStatus.rejected,
+          status: ApplicationStatus.REJECTED,
           partnerApprovedById: partnerId,
           partnerApprovedAt: new Date(),
           partnerRejectReason: rejectReason,
@@ -568,8 +568,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
     const existing = await this.prisma.application.findFirst({
       where: {
         employeeId,
-        type: ApplicationType.leave,
-        status: { in: [ApplicationStatus.pending, ApplicationStatus.approved] },
+        type: ApplicationType.LEAVE,
+        status: { in: [ApplicationStatus.PENDING, ApplicationStatus.APPROVED] },
         // Overlap: existing.startDate <= endDate AND existing.endDate >= startDate
         startDate: { lte: new Date(endDate) },
         endDate: { gte: new Date(startDate) },
@@ -591,8 +591,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
     const overlapping = await this.prisma.application.findMany({
       where: {
         employeeId: { in: employeeIds },
-        type: ApplicationType.leave,
-        status: { in: [ApplicationStatus.pending, ApplicationStatus.approved] },
+        type: ApplicationType.LEAVE,
+        status: { in: [ApplicationStatus.PENDING, ApplicationStatus.APPROVED] },
         startDate: { lte: new Date(endDate) },
         endDate: { gte: new Date(startDate) },
       },
@@ -624,7 +624,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         leaveType: leaveType as unknown as LeaveType,
         application: {
           employeeId,
-          status: ApplicationStatus.approved,
+          status: ApplicationStatus.APPROVED,
           startDate: { gte: yearStart },
           endDate: { lte: yearEnd },
         },
@@ -815,11 +815,11 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
     )
     const stats = {
       pending:
-        (statusCounts.get(ApplicationStatus.pending) ?? 0) +
-        (statusCounts.get(ApplicationStatus.partner_pending) ?? 0),
-      approved: statusCounts.get(ApplicationStatus.approved) ?? 0,
-      rejected: statusCounts.get(ApplicationStatus.rejected) ?? 0,
-      cancelled: statusCounts.get(ApplicationStatus.cancelled) ?? 0,
+        (statusCounts.get(ApplicationStatus.PENDING) ?? 0) +
+        (statusCounts.get(ApplicationStatus.PARTNER_PENDING) ?? 0),
+      approved: statusCounts.get(ApplicationStatus.APPROVED) ?? 0,
+      rejected: statusCounts.get(ApplicationStatus.REJECTED) ?? 0,
+      cancelled: statusCounts.get(ApplicationStatus.CANCELLED) ?? 0,
       total: groupedStatuses.reduce(
         (sum, row) => sum + (typeof row._count._all === "number" ? row._count._all : 0),
         0,

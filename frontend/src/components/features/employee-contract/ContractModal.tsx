@@ -51,7 +51,7 @@ function useContractModalForm({
     terminateMutation.isPending ||
     renewMutation.isPending
 
-  const [contractType, setContractType] = useState<ContractType>("definite")
+  const [contractType, setContractType] = useState<ContractType>("DEFINITE")
   const [contractNumber, setContractNumber] = useState("")
   const [title, setTitle] = useState("")
   const [startDate, setStartDate] = useState("")
@@ -73,7 +73,7 @@ function useContractModalForm({
     }
 
     if (mode === "create") {
-      setContractType("definite")
+      setContractType("DEFINITE")
       setContractNumber(generateDefaultContractNumber())
       setTitle("Hợp đồng lao động")
       setStartDate(new Date().toISOString().slice(0, 10))

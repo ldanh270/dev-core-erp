@@ -165,7 +165,7 @@ export function TaskDetailSpentTimeCard({
                 <div className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
                   <History className="size-3 text-muted-foreground" />
                   {formatActivity(st.activity)}
-                  {st.workTimeType === "overtime" ? " · OT" : ""}
+                  {st.workTimeType === "OVERTIME" ? " · OT" : ""}
                 </div>
 
                 {st.rejectionReason && (

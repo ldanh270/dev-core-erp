@@ -43,7 +43,7 @@ function formatTime(dateStr: string) {
  * round number badges, format tags, and result status indicators.
  */
 export function InterviewCard({ interview, onClick }: InterviewCardProps) {
-  const isOnline = interview.format === "video_call"
+  const isOnline = interview.format === "VIDEO_CALL"
 
   return (
     <Card

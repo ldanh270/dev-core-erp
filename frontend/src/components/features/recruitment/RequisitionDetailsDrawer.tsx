@@ -201,7 +201,7 @@ function RequisitionDrawerHeader({
             </>
           )}
 
-          {canCreateJd && requisition.status === "approved" && (
+          {canCreateJd && requisition.status === "APPROVED" && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -422,17 +422,17 @@ export function RequisitionDetailsDrawer({
     requisition &&
     hasPermission("recruitment.update") &&
     Boolean(requisition.approverId) &&
-    requisition.status === "draft"
+    requisition.status === "DRAFT"
   const canApprove =
     requisition &&
     hasPermission("recruitment.requisition.approve") &&
     Boolean(requisition.approverId) &&
     requisition.approverId === employeeId &&
-    requisition.status === "pending_approval"
+    requisition.status === "PENDING_APPROVAL"
   const canEdit =
     requisition &&
     hasPermission("recruitment.update") &&
-    (requisition.status === "draft" || requisition.status === "pending_approval")
+    (requisition.status === "DRAFT" || requisition.status === "PENDING_APPROVAL")
 
   return (
     <AppDrawer isOpen={!!requisitionId} onClose={onClose} widthClassName="w-full sm:max-w-[50vw]">

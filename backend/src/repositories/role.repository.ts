@@ -393,7 +393,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     const client = tx || this.prisma
     return client.employee.count({
       where: {
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {

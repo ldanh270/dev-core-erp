@@ -264,16 +264,16 @@ export interface IAuthRepository {
    */
   logActivity(data: {
     empId?: string
-    category: "auth" | "role" | "security"
+    category: "AUTH" | "ROLE" | "SECURITY"
     actionType:
-      | "login"
-      | "logout"
-      | "failed_login"
-      | "role_assigned"
-      | "role_revoked"
-      | "account_locked"
-      | "account_unlocked"
-      | "token_reuse_detected"
+      | "LOGIN"
+      | "LOGOUT"
+      | "FAILED_LOGIN"
+      | "ROLE_ASSIGNED"
+      | "ROLE_REVOKED"
+      | "ACCOUNT_LOCKED"
+      | "ACCOUNT_UNLOCKED"
+      | "TOKEN_REUSE_DETECTED"
     ipAddress?: string
     timestamp: Date
     details?: string
@@ -308,7 +308,7 @@ export interface IAuthRepository {
    * Counts logs by type within a time range
    */
   countActivityLogs(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     actionType: string,
     timeRange?: SecurityTimeRange,
   ): Promise<number>
@@ -317,7 +317,7 @@ export interface IAuthRepository {
    * Gets recent activity logs by category
    */
   getRecentLogsByCategory(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     limit: number,
   ): Promise<ActivityLogItem[]>
 }

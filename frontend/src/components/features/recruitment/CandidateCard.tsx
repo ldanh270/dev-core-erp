@@ -51,7 +51,7 @@ export function CandidateCard({
     application.pipelineStage?.name?.toLowerCase().includes("interview")
   const latestRound = application.interviewRounds?.[application.interviewRounds.length - 1]
   const completedRounds =
-    application.interviewRounds?.filter((round) => round.status === "completed").length ?? 0
+    application.interviewRounds?.filter((round) => round.status === "COMPLETED").length ?? 0
 
   return (
     <div
@@ -94,7 +94,7 @@ export function CandidateCard({
                     ? "Pass"
                     : latestRound.result === "fail"
                       ? "Fail"
-                      : latestRound.status === "completed"
+                      : latestRound.status === "COMPLETED"
                         ? "Đã xong"
                         : "Chờ PV"
                 }`

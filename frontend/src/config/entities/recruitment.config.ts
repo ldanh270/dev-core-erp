@@ -6,12 +6,12 @@
 // ── Requisition ──────────────────────────────────────────────────────────────
 
 export const REQUISITION_STATUS = {
-  DRAFT: "draft",
-  PENDING_APPROVAL: "pending_approval",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CLOSED: "closed",
-  FILLED: "filled",
+  DRAFT: "DRAFT",
+  PENDING_APPROVAL: "PENDING_APPROVAL",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  CLOSED: "CLOSED",
+  FILLED: "FILLED",
 } as const
 
 export const REQUISITION_STATUSES = [
@@ -24,10 +24,10 @@ export const REQUISITION_STATUSES = [
 ] as const
 
 export const REQUISITION_PRIORITY = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
 } as const
 
 export const REQUISITION_PRIORITIES = [
@@ -40,11 +40,11 @@ export const REQUISITION_PRIORITIES = [
 // ── Posting ───────────────────────────────────────────────────────────────────
 
 export const POSTING_STATUS = {
-  DRAFT: "draft",
-  OPEN: "open",
-  PAUSED: "paused",
-  CLOSED: "closed",
-  ARCHIVED: "archived",
+  DRAFT: "DRAFT",
+  OPEN: "OPEN",
+  PAUSED: "PAUSED",
+  CLOSED: "CLOSED",
+  ARCHIVED: "ARCHIVED",
 } as const
 
 export const POSTING_STATUSES = [
@@ -56,37 +56,37 @@ export const POSTING_STATUSES = [
 ] as const
 
 export const POSTING_CHANNELS = [
-  { value: "linkedin", label: "LinkedIn" },
-  { value: "facebook", label: "Facebook" },
-  { value: "google_form", label: "Google Form" },
-  { value: "company_website", label: "Website công ty" },
-  { value: "agency", label: "Headhunter / Agency" },
-  { value: "referral", label: "Referral nội bộ" },
-  { value: "other", label: "Kênh khác" },
+  { value: "LINKEDIN", label: "LinkedIn" },
+  { value: "FACEBOOK", label: "Facebook" },
+  { value: "GOOGLE_FORM", label: "Google Form" },
+  { value: "COMPANY_WEBSITE", label: "Website công ty" },
+  { value: "AGENCY", label: "Headhunter / Agency" },
+  { value: "REFERRAL", label: "Referral nội bộ" },
+  { value: "OTHER", label: "Kênh khác" },
 ] as const
 
 export const RECRUITMENT_FORM_FIELD_TYPES = [
-  { value: "short_text", label: "Câu trả lời ngắn" },
-  { value: "paragraph", label: "Đoạn văn" },
+  { value: "SHORT_TEXT", label: "Câu trả lời ngắn" },
+  { value: "PARAGRAPH", label: "Đoạn văn" },
 ] as const
 
 // ── Recruitment Application ────────────────────────────────────────────────────
 
 export const RECRUITMENT_APPLICATION_STATUS = {
-  NEW: "new",
-  REVIEWING: "reviewing",
-  SHORTLISTED: "shortlisted",
-  INTERVIEWING: "interviewing",
-  FINAL_REVIEW: "final_review",
-  OFFER_SENT: "offer_sent",
-  OFFER_ACCEPTED: "offer_accepted",
-  OFFER_DECLINED: "offer_declined",
-  OFFER_RESCINDED: "offer_rescinded",
-  BACKGROUND_CHECK: "background_check",
-  PENDING_ONBOARDING: "pending_onboarding",
-  HIRED: "hired",
-  REJECTED: "rejected",
-  CANDIDATE_WITHDREW: "candidate_withdrew",
+  NEW: "NEW",
+  REVIEWING: "REVIEWING",
+  SHORTLISTED: "SHORTLISTED",
+  INTERVIEWING: "INTERVIEWING",
+  FINAL_REVIEW: "FINAL_REVIEW",
+  OFFER_SENT: "OFFER_SENT",
+  OFFER_ACCEPTED: "OFFER_ACCEPTED",
+  OFFER_DECLINED: "OFFER_DECLINED",
+  OFFER_RESCINDED: "OFFER_RESCINDED",
+  BACKGROUND_CHECK: "BACKGROUND_CHECK",
+  PENDING_ONBOARDING: "PENDING_ONBOARDING",
+  HIRED: "HIRED",
+  REJECTED: "REJECTED",
+  CANDIDATE_WITHDREW: "CANDIDATE_WITHDREW",
 } as const
 
 export const RECRUITMENT_APPLICATION_STATUSES = [
@@ -129,15 +129,15 @@ export const TERMINAL_APPLICATION_STATUSES = [
 // ── Recruitment Source ─────────────────────────────────────────────────────────
 
 export const RECRUITMENT_SOURCE = {
-  WEBSITE: "website",
-  LINKEDIN: "linkedin",
-  REFERRAL: "referral",
-  FACEBOOK: "facebook",
-  RECRUITMENT_AGENCY: "recruitment_agency",
-  GOOGLE_FORM: "google_form",
-  COMPANY_WEBSITE: "company_website",
-  AGENCY: "agency",
-  OTHER: "other",
+  WEBSITE: "WEBSITE",
+  LINKEDIN: "LINKEDIN",
+  REFERRAL: "REFERRAL",
+  FACEBOOK: "FACEBOOK",
+  RECRUITMENT_AGENCY: "RECRUITMENT_AGENCY",
+  GOOGLE_FORM: "GOOGLE_FORM",
+  COMPANY_WEBSITE: "COMPANY_WEBSITE",
+  AGENCY: "AGENCY",
+  OTHER: "OTHER",
 } as const
 
 export const RECRUITMENT_SOURCES = [
@@ -155,9 +155,9 @@ export const RECRUITMENT_SOURCES = [
 // ── Interview ──────────────────────────────────────────────────────────────────
 
 export const INTERVIEW_FORMAT = {
-  IN_PERSON: "in_person",
-  VIDEO_CALL: "video_call",
-  PHONE: "phone",
+  IN_PERSON: "IN_PERSON",
+  VIDEO_CALL: "VIDEO_CALL",
+  PHONE: "PHONE",
 } as const
 
 export const INTERVIEW_FORMATS = [
@@ -167,10 +167,10 @@ export const INTERVIEW_FORMATS = [
 ] as const
 
 export const INTERVIEW_ROUND_STATUS = {
-  SCHEDULED: "scheduled",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
-  NO_SHOW: "no_show",
+  SCHEDULED: "SCHEDULED",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
+  NO_SHOW: "NO_SHOW",
 } as const
 
 export const INTERVIEW_ROUND_STATUSES = [
@@ -181,10 +181,10 @@ export const INTERVIEW_ROUND_STATUSES = [
 ] as const
 
 export const INTERVIEW_RESULT = {
-  PASS: "pass",
-  FAIL: "fail",
-  PENDING: "pending",
-  NO_SHOW: "no_show",
+  PASS: "PASS",
+  FAIL: "FAIL",
+  PENDING: "PENDING",
+  NO_SHOW: "NO_SHOW",
 } as const
 
 export const INTERVIEW_RESULTS = [
@@ -197,20 +197,20 @@ export const INTERVIEW_RESULTS = [
 // ── Background Check ──────────────────────────────────────────────────────────
 
 export const BGC_GROUP = {
-  A: "a",
-  B: "b",
-  C: "c",
-  D: "d",
+  A: "A",
+  B: "B",
+  C: "C",
+  D: "D",
 } as const
 
 export const BGC_GROUPS = [BGC_GROUP.A, BGC_GROUP.B, BGC_GROUP.C, BGC_GROUP.D] as const
 
 export const BGC_STATUS = {
-  PENDING: "pending",
-  IN_PROGRESS: "in_progress",
-  COMPLETED: "completed",
-  PASSED: "passed",
-  FAILED: "failed",
+  PENDING: "PENDING",
+  IN_PROGRESS: "IN_PROGRESS",
+  COMPLETED: "COMPLETED",
+  PASSED: "PASSED",
+  FAILED: "FAILED",
 } as const
 
 export const BGC_STATUSES = [
@@ -224,12 +224,12 @@ export const BGC_STATUSES = [
 // ── Offer ─────────────────────────────────────────────────────────────────────
 
 export const RECRUITMENT_OFFER_STATUS = {
-  DRAFT: "draft",
-  SENT: "sent",
-  ACCEPTED: "accepted",
-  DECLINED: "declined",
-  RESCINDED: "rescinded",
-  EXPIRED: "expired",
+  DRAFT: "DRAFT",
+  SENT: "SENT",
+  ACCEPTED: "ACCEPTED",
+  DECLINED: "DECLINED",
+  RESCINDED: "RESCINDED",
+  EXPIRED: "EXPIRED",
 } as const
 
 export const RECRUITMENT_OFFER_STATUSES = [
@@ -359,7 +359,7 @@ export const INTERVIEW_TYPE = {
   HR: "hr",
   CULTURAL_FIT: "cultural_fit",
   FINAL: "final",
-  OTHER: "other",
+  OTHER: "OTHER",
 } as const
 
 export const INTERVIEW_TYPE_LABELS: Record<string, string> = {

@@ -1,9 +1,9 @@
 export const PAYROLL_STATUS = {
-  DRAFT: "draft",
-  PENDING_APPROVAL: "pending_approval",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  PAID: "paid",
+  DRAFT: "DRAFT",
+  PENDING_APPROVAL: "PENDING_APPROVAL",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  PAID: "PAID",
 } as const
 export type PayrollStatus = (typeof PAYROLL_STATUS)[keyof typeof PAYROLL_STATUS]
 
@@ -14,11 +14,11 @@ export type PayrollStatus = (typeof PAYROLL_STATUS)[keyof typeof PAYROLL_STATUS]
 export const PAYROLL_DETAIL_SEARCH_PARAM = "payrollId"
 
 export const PAYROLL_STATUS_LABELS: Record<PayrollStatus, string> = {
-  draft: "Bản nháp",
-  pending_approval: "Chờ duyệt",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
-  paid: "Đã thanh toán",
+  DRAFT: "Bản nháp",
+  PENDING_APPROVAL: "Chờ duyệt",
+  APPROVED: "Đã duyệt",
+  REJECTED: "Từ chối",
+  PAID: "Đã thanh toán",
 }
 
 // Maps to shadcn Badge variant
@@ -26,11 +26,11 @@ export const PAYROLL_STATUS_BADGE: Record<
   PayrollStatus,
   "default" | "secondary" | "outline" | "destructive"
 > = {
-  draft: "secondary",
-  pending_approval: "default",
-  approved: "outline", // will override with success token via className
-  rejected: "destructive",
-  paid: "outline",
+  DRAFT: "secondary",
+  PENDING_APPROVAL: "default",
+  APPROVED: "outline", // will override with success token via className
+  REJECTED: "destructive",
+  PAID: "outline",
 }
 
 export const PAYSLIP_RECEIPT_STATUS = {
@@ -45,29 +45,29 @@ export const PAYSLIP_RECEIPT_STATUS_LABELS: Record<PayslipReceiptStatus, string>
   received: "Đã nhận",
 }
 
-export const SALARY_COMPONENT_TYPES = ["addition", "deduction"] as const
+export const SALARY_COMPONENT_TYPES = ["ADDITION", "DEDUCTION"] as const
 
-export const COMPONENT_TYPE = { ADDITION: "addition", DEDUCTION: "deduction" } as const
+export const COMPONENT_TYPE = { ADDITION: "ADDITION", DEDUCTION: "DEDUCTION" } as const
 export type ComponentType = (typeof COMPONENT_TYPE)[keyof typeof COMPONENT_TYPE]
 
 export const COMPONENT_TYPE_LABELS: Record<ComponentType, string> = {
-  addition: "Cộng vào",
-  deduction: "Khấu trừ",
+  ADDITION: "Cộng vào",
+  DEDUCTION: "Khấu trừ",
 }
 
-export const SALARY_COMPONENT_VALUE_TYPES = ["currency", "number", "percentage"] as const
+export const SALARY_COMPONENT_VALUE_TYPES = ["CURRENCY", "NUMBER", "PERCENTAGE"] as const
 
 export const COMPONENT_VALUE_TYPE = {
-  CURRENCY: "currency",
-  NUMBER: "number",
-  PERCENTAGE: "percentage",
+  CURRENCY: "CURRENCY",
+  NUMBER: "NUMBER",
+  PERCENTAGE: "PERCENTAGE",
 } as const
 export type ComponentValueType = (typeof COMPONENT_VALUE_TYPE)[keyof typeof COMPONENT_VALUE_TYPE]
 
 export const COMPONENT_VALUE_TYPE_LABELS: Record<ComponentValueType, string> = {
-  currency: "Tiền tệ",
-  number: "Số",
-  percentage: "Phần trăm",
+  CURRENCY: "Tiền tệ",
+  NUMBER: "Số",
+  PERCENTAGE: "Phần trăm",
 }
 
 export const FORMULA_VALIDATION_STATUS = {

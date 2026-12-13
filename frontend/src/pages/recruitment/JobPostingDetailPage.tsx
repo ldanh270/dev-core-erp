@@ -104,7 +104,7 @@ export default function JobPostingDetailPage() {
         </Button>
       </div>
     )
-  const canSync = posting.channel === "google_form" && posting.status === "open"
+  const canSync = posting.channel === "GOOGLE_FORM" && posting.status === "OPEN"
   const invalidResponses = responses.filter((response) => !response.applicationId)
   const filteredCandidates = candidates.filter((application) =>
     `${application.candidate.fullName} ${application.candidate.email} ${application.pipelineStage?.name ?? ""}`
@@ -128,13 +128,13 @@ export default function JobPostingDetailPage() {
             </h1>
             <StatusPill
               label={
-                posting.status === "open"
+                posting.status === "OPEN"
                   ? "Đang mở"
-                  : posting.status === "archived"
+                  : posting.status === "ARCHIVED"
                     ? "Đã lưu trữ"
                     : "Nháp"
               }
-              variant={posting.status === "open" ? "success" : "neutral"}
+              variant={posting.status === "OPEN" ? "success" : "neutral"}
             />
           </div>
           <p className="text-sm text-muted-foreground">

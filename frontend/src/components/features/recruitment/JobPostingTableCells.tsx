@@ -14,12 +14,12 @@ import { ExternalLink, Eye, FileSpreadsheet, RefreshCw } from "lucide-react"
  * Pure UI presenter rendering connector health pills for third-party recruitment channels.
  */
 export function ConnectorStatus({ posting }: { posting: JobPosting }) {
-  const isGoogleForm = posting.channel === "google_form"
+  const isGoogleForm = posting.channel === "GOOGLE_FORM"
   if (!isGoogleForm) return <span className="text-sm text-muted-foreground">—</span>
 
-  if (posting.connectorStatus === "ready") {
+  if (posting.connectorStatus === "READY") {
     return <StatusPill label="Sẵn sàng" variant="success" />
-  } else if (posting.connectorStatus === "error") {
+  } else if (posting.connectorStatus === "ERROR") {
     return <StatusPill label="Lỗi kết nối" variant="danger" />
   }
   return <StatusPill label="Chưa cấu hình" variant="warning" />
@@ -38,18 +38,18 @@ export function PostingActions({
   const publish = usePublishJobPosting()
   const sync = useSyncJobPosting()
   const { hasPermission } = usePermission()
-  const isGoogleForm = posting.channel === "google_form"
+  const isGoogleForm = posting.channel === "GOOGLE_FORM"
 
   const canPublish =
     hasPermission("recruitment.posting.manage") &&
     isGoogleForm &&
-    posting.status === "draft" &&
+    posting.status === "DRAFT" &&
     !posting.postingUrl
   const canSync =
     hasPermission("recruitment.intake.manage") &&
     isGoogleForm &&
-    posting.connectorStatus === "ready" &&
-    posting.status === "open"
+    posting.connectorStatus === "READY" &&
+    posting.status === "OPEN"
 
   return (
     <div

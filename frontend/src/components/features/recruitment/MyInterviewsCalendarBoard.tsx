@@ -18,10 +18,10 @@ import { ChevronLeft, ChevronRight, Clock, MapPin, Search, Video } from "lucide-
 const WEEKDAY_NAMES = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"]
 
 function getStatusPillInfo(status: string) {
-  if (status === "completed") {
+  if (status === "COMPLETED") {
     return { label: "Đã xong", variant: "success" as const }
   }
-  if (status === "cancelled") {
+  if (status === "CANCELLED") {
     return { label: "Hủy", variant: "danger" as const }
   }
   return { label: "Chờ", variant: "info" as const }
@@ -81,7 +81,7 @@ function MyInterviewCalendarCard({
         )}
       >
         <div className="flex items-center gap-1 min-w-0">
-          {interview.format === "video_call" ? (
+          {interview.format === "VIDEO_CALL" ? (
             <Video className="size-3 text-info shrink-0" />
           ) : (
             <MapPin className="size-3 text-success shrink-0" />

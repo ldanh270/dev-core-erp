@@ -479,7 +479,7 @@ export function ApplicationDetail({
       <div className="flex-1 space-y-6">
         <ApplicationGeneralInfoCard application={application} />
         <ApplicationTimeTableCard application={application} />
-        {application.type === "forgot_card" && (
+        {application.type === "FORGOT_CARD" && (
           <ApplicationForgotCardSection application={application} />
         )}
       </div>

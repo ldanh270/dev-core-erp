@@ -40,8 +40,8 @@ export function useMyInterviews() {
 
       if (!matchesSearch) return false
 
-      if (activeTab === "upcoming") return interview.status === "scheduled"
-      if (activeTab === "completed") return interview.status === "completed"
+      if (activeTab === "upcoming") return interview.status === "SCHEDULED"
+      if (activeTab === "COMPLETED") return interview.status === "COMPLETED"
       return true
     })
   }, [interviews, searchQuery, activeTab])
@@ -53,12 +53,12 @@ export function useMyInterviews() {
   }, [interviews])
 
   const pendingCount = useMemo(
-    () => interviews.filter((i) => i.status === "scheduled").length,
+    () => interviews.filter((i) => i.status === "SCHEDULED").length,
     [interviews],
   )
 
   const completedCount = useMemo(
-    () => interviews.filter((i) => i.status === "completed").length,
+    () => interviews.filter((i) => i.status === "COMPLETED").length,
     [interviews],
   )
 

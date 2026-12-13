@@ -266,10 +266,10 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         continue
       }
       totalCount += count
-      if (row.employeeType === "full_time") fullTimeCount += count
-      else if (row.employeeType === "part_time") partTimeCount += count
-      else if (row.employeeType === "intern") internCount += count
-      else if (row.employeeType === "contractor") contractorCount += count
+      if (row.employeeType === "FULL_TIME") fullTimeCount += count
+      else if (row.employeeType === "PART_TIME") partTimeCount += count
+      else if (row.employeeType === "INTERN") internCount += count
+      else if (row.employeeType === "CONTRACTOR") contractorCount += count
     }
 
     const stats = {
@@ -616,7 +616,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       // Count active administrators
       const adminCount = await tx.employee.count({
         where: {
-          status: "active",
+          status: "ACTIVE",
           deletedAt: null,
           employeeRoles: {
             some: {
@@ -647,7 +647,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
     const client = tx || this.prisma
     return client.employee.count({
       where: {
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {

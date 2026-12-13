@@ -317,7 +317,7 @@ export class JobPostingService {
 
   async archive(id: string, actorId: string) {
     const posting = await this.findById(id)
-    if (posting.status === "archived") return posting
+    if (posting.status === "ARCHIVED") return posting
     const archived = await jobPostingRepository.archive(id, actorId)
     await recruitmentPostingActivityService.record(
       id,

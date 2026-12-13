@@ -129,7 +129,7 @@ export function EmployeeInfoSection({
             <Input
               value={
                 selectedEmployee
-                  ? selectedEmployee.workScheduleType === "full_time"
+                  ? selectedEmployee.workScheduleType === "FULL_TIME"
                     ? "Chính thức (Full-time)"
                     : "Bán thời gian (Part-time)"
                   : ""

@@ -14,20 +14,20 @@ export interface ProjectCardProps {
 }
 
 function formatProjectStatus(status: string) {
-  if (status === "planning") return "Lập kế hoạch"
-  if (status === "active") return "Đang chạy"
-  if (status === "on_hold") return "Tạm dừng"
-  if (status === "completed") return "Hoàn thành"
-  if (status === "cancelled") return "Đã hủy"
+  if (status === "PLANNING") return "Lập kế hoạch"
+  if (status === "ACTIVE") return "Đang chạy"
+  if (status === "ON_HOLD") return "Tạm dừng"
+  if (status === "COMPLETED") return "Hoàn thành"
+  if (status === "CANCELLED") return "Đã hủy"
   return status
 }
 
 function getProjectStatusVariant(status: string) {
-  if (status === "active") return "success"
-  if (status === "planning") return "neutral"
-  if (status === "on_hold") return "warning"
-  if (status === "completed") return "info"
-  if (status === "cancelled") return "danger"
+  if (status === "ACTIVE") return "success"
+  if (status === "PLANNING") return "neutral"
+  if (status === "ON_HOLD") return "warning"
+  if (status === "COMPLETED") return "info"
+  if (status === "CANCELLED") return "danger"
   return "neutral"
 }
 
@@ -42,7 +42,7 @@ export function ProjectCard({
 }: ProjectCardProps) {
   const isLeader = project.teamLeaderId === currentUserId
   const isAdminOrGM = hasAnyPermission(["project.update", "project.task.approve"])
-  const canCreateInProj = isAdminOrGM || isLeader || project.taskCreationPolicy === "all_members"
+  const canCreateInProj = isAdminOrGM || isLeader || project.taskCreationPolicy === "ALL_MEMBERS"
 
   let memberRole = "Thành viên"
   let roleBadgeColor = "bg-secondary text-secondary-foreground"

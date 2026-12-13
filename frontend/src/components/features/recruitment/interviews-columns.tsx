@@ -107,7 +107,7 @@ export function getInterviewsColumns({
       hideBelow: "lg",
       cell: (interview) => (
         <div className="flex items-center gap-1.5 text-sm">
-          {interview.format === "video_call" ? (
+          {interview.format === "VIDEO_CALL" ? (
             <Video className="h-3.5 w-3.5 text-muted-foreground" />
           ) : (
             <MapPin className="h-3.5 w-3.5 text-muted-foreground" />

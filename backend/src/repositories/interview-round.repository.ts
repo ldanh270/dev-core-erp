@@ -15,13 +15,13 @@ export class InterviewRoundRepository {
         applicationId: data.applicationId,
         roundNumber: data.roundNumber,
         title: data.title,
-        format: data.format ?? "video_call",
+        format: data.format ?? "VIDEO_CALL",
         scheduledAt: new Date(data.scheduledAt),
         durationMinutes: data.durationMinutes ?? 60,
         location: data.location,
         meetingLink: data.meetingLink,
         interviewerIds: data.interviewerIds,
-        status: "scheduled",
+        status: "SCHEDULED",
       },
       select: { id: true },
     })
@@ -40,20 +40,20 @@ export class InterviewRoundRepository {
           applicationId: data.applicationId,
           roundNumber: data.roundNumber,
           title: data.title,
-          format: data.format ?? "video_call",
+          format: data.format ?? "VIDEO_CALL",
           scheduledAt: new Date(data.scheduledAt),
           durationMinutes: data.durationMinutes ?? 60,
           location: data.location,
           meetingLink: data.meetingLink,
           interviewerIds: data.interviewerIds,
-          status: "scheduled",
+          status: "SCHEDULED",
         },
         select: { id: true },
       })
 
       await tx.recruitmentApplication.update({
         where: { id: application.id },
-        data: { status: "interviewing" },
+        data: { status: "INTERVIEWING" },
       })
 
       return interview
@@ -117,7 +117,7 @@ export class InterviewRoundRepository {
     return this.db.interviewRound.update({
       where: { id },
       data: {
-        status: "completed",
+        status: "COMPLETED",
         result: (result ?? "pending") as $Enums.InterviewResult,
         feedback,
       },
@@ -145,24 +145,24 @@ export class InterviewRoundRepository {
       if (!existing) throw new Error("Interview round not found")
 
       const nextStatus =
-        result === "fail"
-          ? "rejected"
-          : result === "pass"
+        result === "FAIL"
+          ? "REJECTED"
+          : result === "PASS"
             ? (await tx.interviewRound.count({
                 where: {
                   applicationId: existing.applicationId,
                   roundNumber: { gt: existing.roundNumber },
                 },
               })) > 0
-              ? "interviewing"
-              : "final_review"
+              ? "INTERVIEWING"
+              : "FINAL_REVIEW"
             : undefined
 
       const interview = await tx.interviewRound.update({
         where: { id },
         data: {
-          status: "completed",
-          result: (result ?? "pending") as $Enums.InterviewResult,
+          status: "COMPLETED",
+          result: (result ?? "PENDING") as $Enums.InterviewResult,
           feedback,
         },
         include: {
@@ -184,7 +184,7 @@ export class InterviewRoundRepository {
           where: { id: existing.applicationId },
           data: {
             status: nextStatus,
-            ...(nextStatus === "rejected" ? { rejectReason: "Failed interview" } : {}),
+            ...(nextStatus === "REJECTED" ? { rejectReason: "Failed interview" } : {}),
           },
         })
       }
@@ -196,14 +196,14 @@ export class InterviewRoundRepository {
   async cancel(id: string) {
     return this.db.interviewRound.update({
       where: { id },
-      data: { status: "cancelled" },
+      data: { status: "CANCELLED" },
     })
   }
 
   async markNoShow(id: string) {
     return this.db.interviewRound.update({
       where: { id },
-      data: { status: "no_show", result: "no_show" },
+      data: { status: "NO_SHOW", result: "NO_SHOW" },
     })
   }
 

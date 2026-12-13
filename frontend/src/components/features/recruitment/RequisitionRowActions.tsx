@@ -83,7 +83,7 @@ export function RequisitionRowActions({
           </Tooltip>
         )}
 
-        {canSubmit && requisition.status === "draft" && (
+        {canSubmit && requisition.status === "DRAFT" && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -103,7 +103,7 @@ export function RequisitionRowActions({
           </Tooltip>
         )}
 
-        {canApprove && requisition.status === "pending_approval" && (
+        {canApprove && requisition.status === "PENDING_APPROVAL" && (
           <>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -143,7 +143,7 @@ export function RequisitionRowActions({
           </>
         )}
 
-        {canCreateJd && requisition.status === "approved" && (
+        {canCreateJd && requisition.status === "APPROVED" && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

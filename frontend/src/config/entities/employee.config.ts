@@ -7,20 +7,20 @@ export const ROLE = {
 } as const
 
 export const EMPLOYEE_STATUS = {
-  ACTIVE: "active",
-  INACTIVE: "inactive",
-  ON_LEAVE: "on_leave",
-  TERMINATED: "terminated",
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  ON_LEAVE: "ON_LEAVE",
+  TERMINATED: "TERMINATED",
 } as const
 
-export const EMPLOYEE_TYPES = ["full_time", "part_time", "contractor", "intern"] as const
+export const EMPLOYEE_TYPES = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"] as const
 export type IEmployeeType = (typeof EMPLOYEE_TYPES)[number]
 
-export const WORK_SCHEDULE_TYPES = ["full_time", "part_time"] as const
+export const WORK_SCHEDULE_TYPES = ["FULL_TIME", "PART_TIME"] as const
 export type IWorkScheduleType = (typeof WORK_SCHEDULE_TYPES)[number]
 
 /** Employment category options in HR forms (excludes legacy part_time). */
-export const EMPLOYMENT_CATEGORY_TYPES = ["full_time", "contractor", "intern"] as const
+export const EMPLOYMENT_CATEGORY_TYPES = ["FULL_TIME", "CONTRACTOR", "INTERN"] as const
 export type IEmploymentCategoryType = (typeof EMPLOYMENT_CATEGORY_TYPES)[number]
 
 /**
@@ -28,16 +28,16 @@ export type IEmploymentCategoryType = (typeof EMPLOYMENT_CATEGORY_TYPES)[number]
  * PART_TIME (legacy): use workScheduleType for schedule-based logic.
  */
 export const EMPLOYEE_TYPE = {
-  FULL_TIME: "full_time",
-  PART_TIME: "part_time",
-  CONTRACTOR: "contractor",
-  INTERN: "intern",
+  FULL_TIME: "FULL_TIME",
+  PART_TIME: "PART_TIME",
+  CONTRACTOR: "CONTRACTOR",
+  INTERN: "INTERN",
 } as const
 
 export const WORK_SCHEDULE_TYPE = {
-  FULL_TIME: "full_time",
+  FULL_TIME: "FULL_TIME",
   /** Drives PT availability nav and shift-assignment flows (not legacy employeeType). */
-  PART_TIME: "part_time",
+  PART_TIME: "PART_TIME",
 } as const
 
 export const EMPLOYEE_STATUSES = [
@@ -73,15 +73,15 @@ export const EMPLOYEE_STATUS_LABELS: Record<string, string> = {
 } as const
 
 export const EMPLOYEE_TYPE_LABELS: Record<string, string> = {
-  full_time: "Chính thức",
-  part_time: "Bán thời gian",
+  FULL_TIME: "Chính thức",
+  PART_TIME: "Bán thời gian",
   contractor: "Hợp đồng",
   intern: "Thực tập",
 } as const
 
 export const WORK_SCHEDULE_TYPE_LABELS: Record<IWorkScheduleType, string> = {
-  full_time: "Toàn thời gian",
-  part_time: "Bán thời gian",
+  FULL_TIME: "Toàn thời gian",
+  PART_TIME: "Bán thời gian",
 } as const
 
 export const EMPLOYEE_STATUS_VARIANTS: Record<
@@ -96,8 +96,8 @@ export const EMPLOYEE_STATUS_VARIANTS: Record<
 
 export function getWorkScheduleTypeLabel(type: IWorkScheduleType): string {
   return type === WORK_SCHEDULE_TYPE.FULL_TIME
-    ? WORK_SCHEDULE_TYPE_LABELS.full_time
-    : WORK_SCHEDULE_TYPE_LABELS.part_time
+    ? WORK_SCHEDULE_TYPE_LABELS.FULL_TIME
+    : WORK_SCHEDULE_TYPE_LABELS.PART_TIME
 }
 
 export function getEmployeeTypeLabel(type: IEmployeeType): string {

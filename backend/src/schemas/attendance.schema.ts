@@ -96,7 +96,7 @@ const baseApplicationFields = {
 /** leave: nghỉ phép — requires leaveType + regimeType */
 const leaveApplicationSchema = z
   .object({
-    type: z.literal("leave"),
+    type: z.literal("LEAVE"),
     ...baseApplicationFields,
     endDate: dateString, // required for leave
     detail: z.object({
@@ -110,7 +110,7 @@ const leaveApplicationSchema = z
 /** overtime: làm thêm giờ — requires employeeShiftId */
 const overtimeApplicationSchema = z
   .object({
-    type: z.literal("overtime"),
+    type: z.literal("OVERTIME"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -121,7 +121,7 @@ const overtimeApplicationSchema = z
 /** work_from_home: WFH — optional location */
 const workFromHomeApplicationSchema = z
   .object({
-    type: z.literal("work_from_home"),
+    type: z.literal("WORK_FROM_HOME"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -133,7 +133,7 @@ const workFromHomeApplicationSchema = z
 /** shift_swap: đổi ca — requires own employeeShiftId, optionally target */
 const shiftSwapApplicationSchema = z
   .object({
-    type: z.literal("shift_swap"),
+    type: z.literal("SHIFT_SWAP"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -147,7 +147,7 @@ const shiftSwapApplicationSchema = z
 /** late_early: đi muộn/về sớm — requires shift ref + duration */
 const lateEarlyApplicationSchema = z
   .object({
-    type: z.literal("late_early"),
+    type: z.literal("LATE_EARLY"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -160,7 +160,7 @@ const lateEarlyApplicationSchema = z
 /** forgot_card: quên chấm công — requires shift ref + checkInAt and/or checkOutAt */
 const forgotCardApplicationSchema = z
   .object({
-    type: z.literal("forgot_card"),
+    type: z.literal("FORGOT_CARD"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -184,7 +184,7 @@ const forgotCardApplicationSchema = z
 /** regime: chế độ — requires regimeCategoryId + start/end dates */
 const regimeApplicationSchema = z
   .object({
-    type: z.literal("regime"),
+    type: z.literal("REGIME"),
     ...baseApplicationFields,
     endDate: dateString, // required for regime
     detail: z.object({
@@ -211,7 +211,7 @@ const regimeApplicationSchema = z
 /** resignation: thôi việc — no specific details */
 const resignationApplicationSchema = z
   .object({
-    type: z.literal("resignation"),
+    type: z.literal("RESIGNATION"),
     ...baseApplicationFields,
     detail: z.record(z.string(), z.unknown()).optional().default({}),
   })
@@ -220,7 +220,7 @@ const resignationApplicationSchema = z
 /** recruitment: tuyển dụng */
 const recruitmentApplicationSchema = z
   .object({
-    type: z.literal("recruitment"),
+    type: z.literal("RECRUITMENT"),
     ...baseApplicationFields,
     detail: z.object({
       positionId: z.string().cuid("Invalid position ID").optional(),
@@ -265,7 +265,7 @@ export type SubmitBulkApplicationsSchemaType = z.infer<typeof submitBulkApplicat
  */
 export const approveApplicationSchema = z
   .object({
-    status: z.literal("approved"),
+    status: z.literal("APPROVED"),
   })
   .strict()
 
@@ -278,7 +278,7 @@ export type ApproveApplicationSchemaType = z.infer<typeof approveApplicationSche
  */
 export const rejectApplicationSchema = z
   .object({
-    status: z.literal("rejected").optional(),
+    status: z.literal("REJECTED").optional(),
     rejectReason: z.string().trim().min(5, "Lý do từ chối phải có ít nhất 5 ký tự").max(500),
   })
   .strict()
@@ -287,7 +287,7 @@ export type RejectApplicationSchemaType = z.infer<typeof rejectApplicationSchema
 
 export const swapRejectApplicationSchema = z
   .object({
-    status: z.literal("rejected").optional(),
+    status: z.literal("REJECTED").optional(),
     rejectReason: z.string().trim().max(500).optional(),
   })
   .strict()

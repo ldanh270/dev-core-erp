@@ -90,7 +90,7 @@ function EditProjectMetaSection({
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               {TASK_CREATION_POLICIES.map((p) => (
                 <SelectItem key={p} value={p} className="rounded-lg">
-                  {p === "leader_only" ? "Chỉ trưởng nhóm" : "Tất cả thành viên"}
+                  {p === "LEADER_ONLY" ? "Chỉ trưởng nhóm" : "Tất cả thành viên"}
                 </SelectItem>
               ))}
             </SelectContent>

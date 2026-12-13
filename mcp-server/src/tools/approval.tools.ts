@@ -31,12 +31,12 @@ export const registerApprovalTools = () => {
       sessionId: z.string(),
       category: approvalCategory,
       requestId: z.string(),
-      status: z.enum(["approved", "rejected"]),
+      status: z.enum(["APPROVED", "REJECTED"]),
       rejectReason: z.string().min(5).max(500).optional(),
     },
     async ({ sessionId, category, requestId, status, rejectReason }) => {
       try {
-        if (status === "rejected" && !rejectReason) throw new Error("rejectReason is required when rejecting")
+        if (status === "REJECTED" && !rejectReason) throw new Error("rejectReason is required when rejecting")
         const session = requireSession(sessionId)
         const response = await createAuthedClient(session).patch(
           DEVCORE_API_CONSTANTS.ENDPOINTS.APPROVAL.PROCESS(category, requestId),

@@ -1,23 +1,23 @@
 export const EMPLOYEE_SHIFT_STATUSES = [
-  "scheduled",
-  "holiday_pending",
-  "confirmed",
-  "cancelled",
+  "SCHEDULED",
+  "HOLIDAY_PENDING",
+  "CONFIRMED",
+  "CANCELLED",
 ] as const
 export type IEmployeeShiftStatus = (typeof EMPLOYEE_SHIFT_STATUSES)[number]
 
 export const HOLIDAY_TYPE = {
-  NATIONAL: "national",
-  COMPANY: "company",
+  NATIONAL: "NATIONAL",
+  COMPANY: "COMPANY",
 } as const
 export const HOLIDAY_TYPES = [HOLIDAY_TYPE.NATIONAL, HOLIDAY_TYPE.COMPANY] as const
 export type IHolidayType = (typeof HOLIDAY_TYPES)[number]
 
 /** Who the holiday applies to. */
 export const HOLIDAY_SCOPE = {
-  ALL: "all",
-  POSITION: "position",
-  EMPLOYEES: "employees",
+  ALL: "ALL",
+  POSITION: "POSITION",
+  EMPLOYEES: "EMPLOYEES",
 } as const
 
 export const HOLIDAY_SCOPE_VALUES = [
@@ -46,7 +46,7 @@ export const ATTENDANCE_QUERY_KEYS = {
 
 export const ATTENDANCE_EMPLOYEE_PICKER_LIMIT = 200
 
-export const ATTENDANCE_STATUSES = ["on_time", "late", "early_leave", "absent", "overtime"] as const
+export const ATTENDANCE_STATUSES = ["ON_TIME", "LATE", "EARLY_LEAVE", "ABSENT", "OVERTIME"] as const
 export type IAttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 
 /** Mirrored from the backend attendance matrix contract. */
@@ -80,15 +80,15 @@ export const CHECK_IN_VARIANCE_STATUS_VALUES = [
 export type ICheckInVarianceStatus = (typeof CHECK_IN_VARIANCE_STATUS_VALUES)[number]
 
 export const APPLICATION_TYPES = {
-  LEAVE: { LABEL: "leave", DESCRIPTION: "Xin nghỉ phép" },
-  OVERTIME: { LABEL: "overtime", DESCRIPTION: "Tăng ca (OT)" },
-  WORK_FROM_HOME: { LABEL: "work_from_home", DESCRIPTION: "Làm việc từ xa (WFH)" },
-  SHIFT_SWAP: { LABEL: "shift_swap", DESCRIPTION: "Đổi ca làm việc" },
-  LATE_EARLY: { LABEL: "late_early", DESCRIPTION: "Đi muộn/về sớm" },
-  RESIGNATION: { LABEL: "resignation", DESCRIPTION: "Thôi việc" },
-  FORGOT_CARD: { LABEL: "forgot_card", DESCRIPTION: "Quên chấm công" },
-  REGIME: { LABEL: "regime", DESCRIPTION: "Đơn chế độ" },
-  RECRUITMENT: { LABEL: "recruitment", DESCRIPTION: "Đề xuất tuyển dụng" },
+  LEAVE: { LABEL: "LEAVE", DESCRIPTION: "Xin nghỉ phép" },
+  OVERTIME: { LABEL: "OVERTIME", DESCRIPTION: "Tăng ca (OT)" },
+  WORK_FROM_HOME: { LABEL: "WORK_FROM_HOME", DESCRIPTION: "Làm việc từ xa (WFH)" },
+  SHIFT_SWAP: { LABEL: "SHIFT_SWAP", DESCRIPTION: "Đổi ca làm việc" },
+  LATE_EARLY: { LABEL: "LATE_EARLY", DESCRIPTION: "Đi muộn/về sớm" },
+  RESIGNATION: { LABEL: "RESIGNATION", DESCRIPTION: "Thôi việc" },
+  FORGOT_CARD: { LABEL: "FORGOT_CARD", DESCRIPTION: "Quên chấm công" },
+  REGIME: { LABEL: "REGIME", DESCRIPTION: "Đơn chế độ" },
+  RECRUITMENT: { LABEL: "RECRUITMENT", DESCRIPTION: "Đề xuất tuyển dụng" },
 } as const
 export type IApplicationType = (typeof APPLICATION_TYPES)[keyof typeof APPLICATION_TYPES]["LABEL"]
 
@@ -105,11 +105,11 @@ export const APPLICATION_TYPE_VALUES = [
 ] as const
 
 export const APPLICATION_STATUS = {
-  PENDING: "pending",
-  PARTNER_PENDING: "partner_pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CANCELLED: "cancelled",
+  PENDING: "PENDING",
+  PARTNER_PENDING: "PARTNER_PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
 } as const
 
 export const APPLICATION_STATUSES = [
@@ -123,7 +123,7 @@ export type IApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 export type IApplicationFilterStatus = IApplicationStatus | "all"
 
 export const APPLICATION_FILTER = {
-  ALL: "all",
+  ALL: "ALL",
 } as const
 
 export const APPLICATION_VIEW_MODE = {
@@ -132,21 +132,21 @@ export const APPLICATION_VIEW_MODE = {
 } as const
 
 export const REGIME_TYPE = {
-  PAID: "paid",
-  UNPAID: "unpaid",
+  PAID: "PAID",
+  UNPAID: "UNPAID",
 } as const
 
 export const REGIME_TYPES = [REGIME_TYPE.PAID, REGIME_TYPE.UNPAID] as const
 export type IRegimeType = (typeof REGIME_TYPES)[number]
 
 export const LEAVE_TYPE = {
-  ANNUAL_LEAVE: "annual_leave",
-  SICK_LEAVE: "sick_leave",
-  MATERNITY_LEAVE: "maternity_leave",
-  BEREAVEMENT_LEAVE: "bereavement_leave",
-  MARRIAGE_LEAVE: "marriage_leave",
-  UNPAID_LEAVE: "unpaid_leave",
-  OTHER: "other",
+  ANNUAL_LEAVE: "ANNUAL_LEAVE",
+  SICK_LEAVE: "SICK_LEAVE",
+  MATERNITY_LEAVE: "MATERNITY_LEAVE",
+  BEREAVEMENT_LEAVE: "BEREAVEMENT_LEAVE",
+  MARRIAGE_LEAVE: "MARRIAGE_LEAVE",
+  UNPAID_LEAVE: "UNPAID_LEAVE",
+  OTHER: "OTHER",
 } as const
 
 export const LEAVE_TYPE_VALUES = [
@@ -163,35 +163,35 @@ export type ILeaveType = (typeof LEAVE_TYPE_VALUES)[number]
 // ─── Label Maps ───────────────────────────────────────────────
 
 export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
-  on_time: "Đúng giờ",
-  late: "Đi muộn",
-  early_leave: "Về sớm",
-  absent: "Vắng mặt",
-  overtime: "Tăng ca",
+  ON_TIME: "Đúng giờ",
+  LATE: "Đi muộn",
+  EARLY_LEAVE: "Về sớm",
+  ABSENT: "Vắng mặt",
+  OVERTIME: "Tăng ca",
 }
 
 export const ATTENDANCE_STATUS_VARIANTS: Record<
   string,
   "success" | "warning" | "danger" | "info" | "neutral"
 > = {
-  on_time: "success",
-  late: "warning",
-  early_leave: "warning",
-  absent: "danger",
-  overtime: "info",
+  ON_TIME: "success",
+  LATE: "warning",
+  EARLY_LEAVE: "warning",
+  ABSENT: "danger",
+  OVERTIME: "info",
 }
 
 export const APPLICATION_TYPE_LABELS: Record<string, string> = {
-  leave: "Nghỉ phép",
-  overtime: "Tăng ca",
-  work_from_home: "Làm từ xa",
-  shift_swap: "Đổi ca",
-  business_trip: "Công tác",
-  late_early: "Đi muộn/Về sớm",
-  regime: "Chế độ",
-  resignation: "Thôi việc",
-  forgot_card: "Quên chấm công",
-  recruitment: "Đề xuất tuyển dụng",
+  LEAVE: "Nghỉ phép",
+  OVERTIME: "Tăng ca",
+  WORK_FROM_HOME: "Làm từ xa",
+  SHIFT_SWAP: "Đổi ca",
+  BUSINESS_TRIP: "Công tác",
+  LATE_EARLY: "Đi muộn/Về sớm",
+  REGIME: "Chế độ",
+  RESIGNATION: "Thôi việc",
+  FORGOT_CARD: "Quên chấm công",
+  RECRUITMENT: "Đề xuất tuyển dụng",
 }
 
 export const APPLICATION_STATUS_LABELS: Record<string, string> = {

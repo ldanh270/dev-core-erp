@@ -30,7 +30,7 @@ export type RequisitionPriority = (typeof REQUISITION_PRIORITY)[keyof typeof REQ
 export interface CandidateSchemaField {
   key: string
   label: string
-  type: "short_text" | "paragraph"
+  type: "SHORT_TEXT" | "PARAGRAPH"
   required: boolean
 }
 

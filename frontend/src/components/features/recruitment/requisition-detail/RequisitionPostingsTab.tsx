@@ -44,12 +44,12 @@ export function RequisitionPostingsTab({
       <div className="space-y-3">
         {postings.map((posting) => {
           const statusLabel =
-            posting.status === "open"
+            posting.status === "OPEN"
               ? "Đang mở"
-              : posting.status === "archived"
+              : posting.status === "ARCHIVED"
                 ? "Đã lưu trữ"
                 : "Nháp"
-          const statusVariant = posting.status === "open" ? "success" : "neutral"
+          const statusVariant = posting.status === "OPEN" ? "success" : "neutral"
 
           return (
             <div
@@ -58,7 +58,7 @@ export function RequisitionPostingsTab({
             >
               <div>
                 <p className="font-semibold text-foreground">
-                  {posting.source === "google_form" ? "Google Form" : posting.source}
+                  {posting.source === "GOOGLE_FORM" ? "Google Form" : posting.source}
                 </p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">{posting.sourceCode}</p>
                 <StatusPill label={statusLabel} variant={statusVariant} />
@@ -74,7 +74,7 @@ export function RequisitionPostingsTab({
                   <ExternalLink className="mr-2 size-4" />
                   Chi tiết
                 </Button>
-                {posting.status === "draft" && posting.channel === "google_form" && canPublish && (
+                {posting.status === "DRAFT" && posting.channel === "GOOGLE_FORM" && canPublish && (
                   <Button
                     variant="outline"
                     className="rounded-full"
@@ -94,7 +94,7 @@ export function RequisitionPostingsTab({
                     </a>
                   </Button>
                 )}
-                {posting.status === "open" && posting.connectorStatus === "ready" && canSync && (
+                {posting.status === "OPEN" && posting.connectorStatus === "READY" && canSync && (
                   <Button
                     className="rounded-full"
                     onClick={() => {

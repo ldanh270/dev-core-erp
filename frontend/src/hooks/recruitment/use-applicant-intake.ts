@@ -42,7 +42,7 @@ export function useApplicantIntake() {
   const [result, setResult] = useState<ApplicantImportResult>()
 
   const { data: requisitionsData, isLoading: isLoadingRequisitions } = useRequisitions({
-    status: "approved",
+    status: "APPROVED",
   })
   const requisitions = requisitionsData?.data ?? []
 

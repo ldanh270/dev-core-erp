@@ -51,7 +51,7 @@ const taskStatusSeeds = [
 
 async function pickEmployees(demoTesterId: string) {
   const employees = await prisma.employee.findMany({
-    where: { status: "active", deletedAt: null },
+    where: { status: "ACTIVE", deletedAt: null },
     orderBy: { createdAt: "asc" },
   })
 
@@ -62,10 +62,10 @@ async function pickEmployees(demoTesterId: string) {
   }
 
   const partTimeEmployees = employees.filter(
-    (employee) => employee.workScheduleType === "part_time",
+    (employee) => employee.workScheduleType === "PART_TIME",
   )
   const fullTimeEmployees = employees.filter(
-    (employee) => employee.workScheduleType !== "part_time",
+    (employee) => employee.workScheduleType !== "PART_TIME",
   )
 
   return {

@@ -60,7 +60,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "leave" as const,
+          type: "LEAVE" as const,
           startDate,
           endDate,
           reason,
@@ -91,7 +91,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "overtime" as const,
+          type: "OVERTIME" as const,
           startDate,
           reason,
           note,
@@ -122,7 +122,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "work_from_home" as const,
+          type: "WORK_FROM_HOME" as const,
           startDate,
           reason,
           note,
@@ -165,7 +165,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "shift_swap" as const,
+          type: "SHIFT_SWAP" as const,
           startDate,
           reason,
           note,
@@ -211,7 +211,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "late_early" as const,
+          type: "LATE_EARLY" as const,
           startDate,
           reason,
           note,
@@ -238,9 +238,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
     },
@@ -303,9 +303,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       employeeId: z.string().optional().describe("Filter by specific employee ID"),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
@@ -333,9 +333,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
     },

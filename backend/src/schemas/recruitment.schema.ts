@@ -66,12 +66,12 @@ const jobRequisitionFieldsSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
   department: z.string().max(100).optional(),
   positionLevel: z.string().max(50).optional(),
-  employmentType: z.enum(["full_time", "part_time", "contractor", "intern"]),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]),
   salaryMin: z.number().positive().optional(),
   salaryMax: z.number().positive().optional(),
   currency: z.string().length(3).default("VND"),
   headcount: z.number().int().positive().default(1),
-  priority: z.enum(REQUISITION_PRIORITIES).default("medium"),
+  priority: z.enum(REQUISITION_PRIORITIES).default("MEDIUM"),
   reason: z.string().max(1000).optional(),
   targetHireDate: z.string().datetime().optional(),
   targetCloseDate: z.string().datetime().optional(),
@@ -135,7 +135,7 @@ export const listJobDescriptionsQuerySchema = z.object({
 export const createJobPostingSchema = z
   .object({
     requisitionId: z.string().cuid(),
-    channel: z.enum(RECRUITMENT_CHANNELS).default("google_form"),
+    channel: z.enum(RECRUITMENT_CHANNELS).default("GOOGLE_FORM"),
     oauthAccountId: z.string().cuid().optional().nullable(),
     fields: candidateSchemaFields.optional(),
   })
@@ -219,7 +219,7 @@ export const createInterviewRoundSchema = z.object({
   applicationId: z.string().cuid(),
   roundNumber: z.number().int().positive(),
   title: z.string().min(1, "Title is required").max(255),
-  format: z.enum(INTERVIEW_FORMATS).default("video_call"),
+  format: z.enum(INTERVIEW_FORMATS).default("VIDEO_CALL"),
   scheduledAt: z.string().datetime("Invalid datetime format"),
   durationMinutes: z.number().int().positive().default(60),
   location: z.string().max(255).optional(),
@@ -258,7 +258,7 @@ export const createOfferSchema = z.object({
   trialEndDate: z.string().datetime().optional(),
   jobTitle: z.string().max(255).optional(),
   department: z.string().max(100).optional(),
-  employmentType: z.enum(["full_time", "part_time", "contractor", "intern"]),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]),
   benefits: z.record(z.string(), z.unknown()).optional(),
   notes: z.string().max(2000).optional(),
 })

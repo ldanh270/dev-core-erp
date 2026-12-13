@@ -32,14 +32,14 @@ export function getVietnamHolidays(year: number): IVietnamHoliday[] {
   const fixedHolidays = VIETNAM_FIXED_HOLIDAYS.map((holiday) => ({
     date: `${year}-${holiday.monthDay}`,
     name: holiday.name,
-    type: "national" as const,
+    type: "NATIONAL" as const,
     description: "Nhân viên được nghỉ lễ",
   }))
 
   const lunarHolidays = (VIETNAM_LUNAR_HOLIDAYS_BY_YEAR.get(year) ?? []).map((holiday) => ({
     date: holiday.date,
     name: holiday.name,
-    type: "national" as const,
+    type: "NATIONAL" as const,
     description: "Nhân viên được nghỉ lễ",
   }))
 

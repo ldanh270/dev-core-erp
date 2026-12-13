@@ -81,7 +81,7 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
         // Global dates retain the legacy one-row-per-date behavior through an upsert-like update.
         if (scope === HOLIDAY_SCOPE.ALL) {
           const existing = await tx.holidayCalendar.findFirst({
-            where: { date: day, scope: HolidayScope.all },
+            where: { date: day, scope: HolidayScope.ALL },
           })
           if (existing) {
             const updated = await tx.holidayCalendar.update({
@@ -163,7 +163,7 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
   async checkIsHoliday(date: string | Date): Promise<boolean> {
     const checkDate = this.normalizeDate(date)
     const holiday = await this.prisma.holidayCalendar.findFirst({
-      where: { date: checkDate, scope: HolidayScope.all },
+      where: { date: checkDate, scope: HolidayScope.ALL },
       select: { id: true },
     })
     return !!holiday
@@ -192,7 +192,7 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
       where: {
         ...employeeFilter,
         assignedDate: { gte: options.start, lte: options.end },
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
       },
       data: { status: EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as ShiftStatus },
     })

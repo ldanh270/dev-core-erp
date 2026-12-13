@@ -150,7 +150,7 @@ export function ContractList({
               <TableCell className="px-4 py-3">{getStatusBadge(contract.status)}</TableCell>
               <TableCell className="px-4 py-3">
                 <div className="flex items-center gap-1">
-                  {onEdit && contract.status === "draft" && (
+                  {onEdit && contract.status === "DRAFT" && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -162,7 +162,7 @@ export function ContractList({
                       <Pencil className="h-4 w-4" />
                     </Button>
                   )}
-                  {onSign && contract.status === "pending_signature" && (
+                  {onSign && contract.status === "PENDING_SIGNATURE" && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -175,7 +175,7 @@ export function ContractList({
                       <CheckCircle2 className="h-4 w-4" />
                     </Button>
                   )}
-                  {onTerminate && contract.status === "active" && (
+                  {onTerminate && contract.status === "ACTIVE" && (
                     <Button
                       variant="ghost"
                       size="icon"
@@ -187,7 +187,7 @@ export function ContractList({
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   )}
-                  {onRenew && (contract.status === "active" || contract.status === "expired") && (
+                  {onRenew && (contract.status === "ACTIVE" || contract.status === "EXPIRED") && (
                     <Button
                       variant="ghost"
                       size="icon"

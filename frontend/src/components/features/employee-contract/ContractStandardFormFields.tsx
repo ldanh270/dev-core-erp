@@ -134,7 +134,7 @@ export function ContractStandardFormFields({
 
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="endDate" className="text-xs font-medium">
-          Ngày kết thúc {contractType === "indefinite" ? "" : "(để trống nếu vô hạn)"}
+          Ngày kết thúc {contractType === "INDEFINITE" ? "" : "(để trống nếu vô hạn)"}
         </Label>
         <DatePicker
           id="endDate"
@@ -147,7 +147,7 @@ export function ContractStandardFormFields({
         />
       </div>
 
-      {contractType === "trial" && (
+      {contractType === "TRIAL" && (
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <Label htmlFor="trialEndDate" className="text-xs font-medium">
             Hết hạn thử việc
@@ -180,7 +180,7 @@ export function ContractStandardFormFields({
         />
       </div>
 
-      {contractType === "trial" && (
+      {contractType === "TRIAL" && (
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <Label htmlFor="probationSalary" className="text-xs font-medium">
             Lương thử việc (VND)

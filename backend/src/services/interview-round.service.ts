@@ -58,7 +58,7 @@ export class InterviewRoundService {
   async markCompleted(id: string, result?: string, feedback?: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "cancelled") {
+    if (existing.status === "CANCELLED") {
       throw new ConflictError("Cannot complete a cancelled interview")
     }
 
@@ -77,7 +77,7 @@ export class InterviewRoundService {
   async cancel(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed") {
+    if (existing.status === "COMPLETED") {
       throw new ConflictError("Cannot cancel a completed interview")
     }
 
@@ -87,7 +87,7 @@ export class InterviewRoundService {
   async markNoShow(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed" || existing.status === "cancelled") {
+    if (existing.status === "COMPLETED" || existing.status === "CANCELLED") {
       throw new ConflictError("Cannot mark as no-show for completed or cancelled interviews")
     }
 
@@ -95,7 +95,7 @@ export class InterviewRoundService {
 
     // Auto-reject on no-show
     await recruitmentApplicationService.updateStatus(existing.applicationId, {
-      status: "rejected",
+      status: "REJECTED",
       rejectReason: "Candidate no-show for interview",
     })
 
@@ -105,7 +105,7 @@ export class InterviewRoundService {
   async delete(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed") {
+    if (existing.status === "COMPLETED") {
       throw new ConflictError("Cannot delete completed interviews")
     }
 

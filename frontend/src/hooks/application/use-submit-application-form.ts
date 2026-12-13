@@ -15,7 +15,7 @@ export interface SubmitApplicationFormState {
   reason: string
   note: string
   leaveType: string
-  leaveRegimeType: "paid" | "unpaid"
+  leaveRegimeType: "PAID" | "UNPAID"
   employeeShiftId: string
   durationMinutes: number
   isLate: boolean
@@ -43,7 +43,7 @@ export function useSubmitApplicationForm({
     reason: "",
     note: "",
     leaveType: LEAVE_TYPE_OPTIONS[0].value as string,
-    leaveRegimeType: REGIME_TYPE.PAID as "paid" | "unpaid",
+    leaveRegimeType: REGIME_TYPE.PAID,
     employeeShiftId: "",
     durationMinutes: 30,
     isLate: true,

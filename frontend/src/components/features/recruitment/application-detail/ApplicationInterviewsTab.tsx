@@ -99,18 +99,18 @@ function InterviewRoundCard({
           .filter(Boolean) as Array<{ id: string; fullName: string }>)
 
   const statusLabel =
-    round.status === "completed"
+    round.status === "COMPLETED"
       ? (RESULT_LABELS_MAP.get(round.result as string) ?? "Đã xong")
-      : round.status === "scheduled"
+      : round.status === "SCHEDULED"
         ? "Sắp diễn ra"
-        : round.status === "cancelled"
+        : round.status === "CANCELLED"
           ? "Đã hủy"
           : "Chưa phỏng vấn"
 
   const statusVariant =
-    round.result === "pass"
+    round.result === "PASS"
       ? "success"
-      : round.result === "fail" || round.status === "cancelled" || round.status === "no_show"
+      : round.result === "FAIL" || round.status === "CANCELLED" || round.status === "NO_SHOW"
         ? "danger"
         : "info"
 
@@ -137,7 +137,7 @@ function InterviewRoundCard({
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              {round.format === "video_call" ? (
+              {round.format === "VIDEO_CALL" ? (
                 <Video className="size-3.5 text-blue-500" />
               ) : (
                 <MapPin className="size-3.5 text-green-500" />
