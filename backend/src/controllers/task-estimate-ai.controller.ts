@@ -1,12 +1,12 @@
 import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
-  GeneratedTaskSuggestion,
+  IGeneratedTaskSuggestion,
+  ITaskEstimateAiSuggestion,
   TaskEstimateAiService,
-  TaskEstimateAiSuggestion,
 } from "@/services/task-estimate-ai.service.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
@@ -28,8 +28,8 @@ export class TaskEstimateAiController {
    * @throws {AppError} When the caller is unauthenticated (`401`).
    */
   getSuggestions = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<TaskEstimateAiSuggestion[]>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<ITaskEstimateAiSuggestion[]>>,
   ) => {
     if (!req.user) {
       throw new AppError(
@@ -56,8 +56,8 @@ export class TaskEstimateAiController {
    * @throws {AppError} When the caller is unauthenticated (`401`).
    */
   generateTasks = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<GeneratedTaskSuggestion[]>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<IGeneratedTaskSuggestion[]>>,
   ) => {
     if (!req.user) {
       throw new AppError(

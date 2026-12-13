@@ -1,5 +1,5 @@
 /** Standardized HTTP response envelope shared across backend controllers. */
-export interface ApiResponse<T, TMeta = PaginationMeta> {
+export interface IApiResponse<T, TMeta = IPaginationMeta> {
   data: T | null
   error:
     | {
@@ -14,7 +14,7 @@ export interface ApiResponse<T, TMeta = PaginationMeta> {
 }
 
 /** Pagination metadata returned alongside paginated collection responses. */
-export interface PaginationMeta {
+export interface IPaginationMeta {
   page: number
   limit: number
   total: number

@@ -1,18 +1,18 @@
 import { prisma } from "@/libs/database"
 import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { ConnectorImportInput, ConnectorIntakeRow } from "@/types/recruitment-connector.types"
+import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitment-connector.types"
 
 import type { Prisma } from "@prisma/client"
 import { createHash } from "node:crypto"
 
-export interface IntakeRowError {
+export interface IIntakeRowError {
   row: number
   email: string
   code: string
   message: string
 }
 
-type IntakeInput = ImportRecruitmentIntakeInput | ConnectorImportInput
+type IntakeInput = ImportRecruitmentIntakeInput | IConnectorImportInput
 
 const normalizedEmail = (email: string) => email.trim().toLowerCase()
 
@@ -34,7 +34,7 @@ export class RecruitmentIntakeRepository {
       let matched = 0
       let candidatesCreated = 0
       let skipped = 0
-      const errors: IntakeRowError[] = []
+      const errors: IIntakeRowError[] = []
       const isConnectorImport = "connectorErrors" in input
       const defaultStage = await tx.recruitmentPipelineStage.findFirst({
         where: { requisitionId: input.requisitionId, isDefault: true },

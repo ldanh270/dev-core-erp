@@ -16,21 +16,23 @@ import type { CreateJobPostingInput, UpdateJobPostingInput } from "@/schemas/rec
 import type { CreatePostingCandidateInput } from "@/schemas/recruitment.schema"
 import { recruitmentIntakeService } from "@/services/recruitment-intake.service"
 import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service"
-import type { ConnectorSyncResult } from "@/types/recruitment-connector.types"
+import type { IConnectorSyncResult } from "@/types/recruitment-connector.types"
 import { AppError } from "@/utils/error.util"
 
 import type { Prisma, RecruitmentChannel } from "@prisma/client"
 import { randomUUID } from "node:crypto"
 
 const LAYER = "JobPostingService"
-export interface RecruitmentConnector {
+export interface IRecruitmentConnector {
   publish(postingId: string): Promise<{ externalId: string; postingUrl: string }>
-  sync(postingId: string): Promise<ConnectorSyncResult>
+  sync(postingId: string): Promise<IConnectorSyncResult>
 }
 
 export class JobPostingService {
   private readonly syncingPostingIds = new Set<string>()
-  constructor(private readonly connectors: ReadonlyMap<string, RecruitmentConnector> = new Map()) {}
+  constructor(
+    private readonly connectors: ReadonlyMap<string, IRecruitmentConnector> = new Map(),
+  ) {}
 
   async create(input: CreateJobPostingInput, actorId: string) {
     const requisition = await jobRequisitionRepository.findById(input.requisitionId)

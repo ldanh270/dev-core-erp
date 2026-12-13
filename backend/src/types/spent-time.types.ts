@@ -20,7 +20,7 @@ export type SpentTimeStatus = (typeof SPENT_TIME_STATUSES)[number]
 /**
  * Domain model representing a SpentTime log associated with a Task and Employee
  */
-export interface SpentTime {
+export interface ISpentTime {
   id: string
   taskId: string
   employeeId: string
@@ -59,7 +59,7 @@ export interface SpentTime {
 /**
  * Data Transfer Object for creating a SpentTime log
  */
-export interface CreateSpentTimeDto {
+export interface ICreateSpentTimeDto {
   taskId: string
   employeeId?: string
   date: Date | string
@@ -72,7 +72,7 @@ export interface CreateSpentTimeDto {
 /**
  * Data Transfer Object for updating a SpentTime log
  */
-export interface UpdateSpentTimeDto {
+export interface IUpdateSpentTimeDto {
   date?: Date | string
   hours?: number
   comment?: string | null
@@ -83,7 +83,7 @@ export interface UpdateSpentTimeDto {
 /**
  * Query filters for fetching SpentTime logs
  */
-export interface SpentTimeQuery {
+export interface ISpentTimeQuery {
   taskId?: string
   employeeId?: string
   projectId?: string
@@ -93,7 +93,7 @@ export interface SpentTimeQuery {
 }
 
 /** Flat row for PayrollService: approved hours × member hourlyRate × OT multiplier per project. */
-export interface ApprovedSpentTimePayrollRow {
+export interface IApprovedSpentTimePayrollRow {
   id: string
   employeeId: string
   projectId: string
@@ -106,36 +106,36 @@ export interface ApprovedSpentTimePayrollRow {
  * Repository interface for managing SpentTime database transactions
  */
 export interface ISpentTimeRepository {
-  findById(id: string): Promise<SpentTime | null>
-  list(query: SpentTimeQuery): Promise<SpentTime[]>
-  create(data: CreateSpentTimeDto): Promise<SpentTime>
-  update(id: string, data: UpdateSpentTimeDto): Promise<SpentTime | null>
+  findById(id: string): Promise<ISpentTime | null>
+  list(query: ISpentTimeQuery): Promise<ISpentTime[]>
+  create(data: ICreateSpentTimeDto): Promise<ISpentTime>
+  update(id: string, data: IUpdateSpentTimeDto): Promise<ISpentTime | null>
   delete(id: string): Promise<boolean>
   sumTaskHours(taskId: string, excludeId?: string): Promise<number>
   sumHoursByTaskIds?(taskIds: string[]): Promise<Map<string, number>>
-  approve(id: string, approverId: string): Promise<SpentTime | null>
-  reject(id: string, approverId: string, reason: string): Promise<SpentTime | null>
+  approve(id: string, approverId: string): Promise<ISpentTime | null>
+  reject(id: string, approverId: string, reason: string): Promise<ISpentTime | null>
   listApprovedForPayroll(
     employeeId: string,
     startDate: Date,
     endDate: Date,
-  ): Promise<ApprovedSpentTimePayrollRow[]>
+  ): Promise<IApprovedSpentTimePayrollRow[]>
   listApprovedForPayrollByEmployees?(
     employeeIds: string[],
     startDate: Date,
     endDate: Date,
-  ): Promise<Map<string, ApprovedSpentTimePayrollRow[]>>
+  ): Promise<Map<string, IApprovedSpentTimePayrollRow[]>>
 }
 
 /**
  * Service interface implementing SpentTime business logic and access checks
  */
 export interface ISpentTimeService {
-  getSpentTime(id: string, userId: string): Promise<SpentTime | null>
-  listSpentTimes(query: SpentTimeQuery, userId: string): Promise<SpentTime[]>
-  createSpentTime(data: CreateSpentTimeDto, userId: string): Promise<SpentTime>
-  updateSpentTime(id: string, data: UpdateSpentTimeDto, userId: string): Promise<SpentTime | null>
+  getSpentTime(id: string, userId: string): Promise<ISpentTime | null>
+  listSpentTimes(query: ISpentTimeQuery, userId: string): Promise<ISpentTime[]>
+  createSpentTime(data: ICreateSpentTimeDto, userId: string): Promise<ISpentTime>
+  updateSpentTime(id: string, data: IUpdateSpentTimeDto, userId: string): Promise<ISpentTime | null>
   deleteSpentTime(id: string, userId: string): Promise<boolean>
-  approveSpentTime(id: string, userId: string): Promise<SpentTime>
-  rejectSpentTime(id: string, reason: string, userId: string): Promise<SpentTime>
+  approveSpentTime(id: string, userId: string): Promise<ISpentTime>
+  rejectSpentTime(id: string, reason: string, userId: string): Promise<ISpentTime>
 }

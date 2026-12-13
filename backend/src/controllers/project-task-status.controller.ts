@@ -1,12 +1,12 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createProjectTaskStatusSchema,
   deleteProjectTaskStatusSchema,
   updateProjectTaskStatusSchema,
 } from "@/schemas/project-task-status.schema.ts"
-import { ApiResponse, IProjectTaskStatusService, ProjectTaskStatus } from "@/types"
+import { IApiResponse, IProjectTaskStatus, IProjectTaskStatusService } from "@/types"
 
 import { Response } from "express"
 
@@ -21,7 +21,7 @@ export class ProjectTaskStatusController {
    * Lists all custom statuses defined for a specific project.
    * Only accessible to project members, project leader, or managers.
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<ProjectTaskStatus[]>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTaskStatus[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -38,7 +38,7 @@ export class ProjectTaskStatusController {
    * Retrieves detail of a single custom status by its unique ID.
    * Performs membership and role permission validation.
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<ProjectTaskStatus>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTaskStatus>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -61,7 +61,7 @@ export class ProjectTaskStatusController {
    * Creates a new custom task status column for a project.
    * Validates duplicate status names, sets default sorting order, and updates database.
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<ProjectTaskStatus>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTaskStatus>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -83,7 +83,7 @@ export class ProjectTaskStatusController {
    * Updates properties (name, color, order, default status) of a custom project task status.
    * If status names or completed flags change, corresponding task records are updated.
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<ProjectTaskStatus>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTaskStatus>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -102,7 +102,7 @@ export class ProjectTaskStatusController {
    * Deletes a custom task status column from a project.
    * Requires transferring remaining tasks in this column to a fallback status column.
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<{ success: boolean }>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<{ success: boolean }>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

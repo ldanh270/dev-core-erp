@@ -9,17 +9,17 @@ import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { eventBus } from "@/libs/event-bus.ts"
 import type {
-  ChatMessageDto,
-  ChatStreamEvent,
-  ConversationSummaryDto,
-  CreateGroupConversationDto,
+  IChatMessageDto,
   IChatRepository,
   IChatService,
-  MentionEmployeeItem,
-  MentionProjectItem,
-  MentionTaskItem,
-  SendMessageDto,
-  UpdateParticipantSettingsDto,
+  IChatStreamEvent,
+  IConversationSummaryDto,
+  ICreateGroupConversationDto,
+  IMentionEmployeeItem,
+  IMentionProjectItem,
+  IMentionTaskItem,
+  ISendMessageDto,
+  IUpdateParticipantSettingsDto,
 } from "@/types/chat.types.ts"
 import type { IEmployeeRepository } from "@/types/employee.types.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -46,7 +46,7 @@ export class ChatService implements IChatService {
   /**
    * Retrieves all conversations for the authenticated user.
    */
-  async getMyConversations(employeeId: string): Promise<ConversationSummaryDto[]> {
+  async getMyConversations(employeeId: string): Promise<IConversationSummaryDto[]> {
     return this.chatRepo.findConversationsByEmployeeId(employeeId)
   }
 
@@ -56,7 +56,7 @@ export class ChatService implements IChatService {
   async getConversationDetail(
     conversationId: string,
     employeeId: string,
-  ): Promise<ConversationSummaryDto> {
+  ): Promise<IConversationSummaryDto> {
     const conv = await this.chatRepo.findConversationById(conversationId, employeeId)
     if (!conv) {
       throw new AppError(
@@ -77,7 +77,7 @@ export class ChatService implements IChatService {
   async getOrCreateDirectConversation(
     currentUserId: string,
     partnerId: string,
-  ): Promise<ConversationSummaryDto> {
+  ): Promise<IConversationSummaryDto> {
     if (currentUserId === partnerId) {
       throw new AppError(
         CHAT_ERRORS.CANNOT_CHAT_WITH_SELF.message,
@@ -121,8 +121,8 @@ export class ChatService implements IChatService {
    */
   async createGroupConversation(
     currentUserId: string,
-    data: CreateGroupConversationDto,
-  ): Promise<ConversationSummaryDto> {
+    data: ICreateGroupConversationDto,
+  ): Promise<IConversationSummaryDto> {
     const otherMembers = data.participantIds.filter((id) => id !== currentUserId)
     if (otherMembers.length < CHAT_CONFIG.MIN_GROUP_PARTICIPANTS) {
       throw new AppError(
@@ -151,7 +151,7 @@ export class ChatService implements IChatService {
     conversationId: string,
     employeeId: string,
     participantIds: string[],
-  ): Promise<ConversationSummaryDto> {
+  ): Promise<IConversationSummaryDto> {
     const conversation = await this.chatRepo.findConversationById(conversationId, employeeId)
     if (!conversation) {
       throw new AppError(
@@ -233,7 +233,7 @@ export class ChatService implements IChatService {
     employeeId: string,
     limit = CHAT_CONFIG.DEFAULT_PAGE_SIZE,
     beforeCursor?: string,
-  ): Promise<ChatMessageDto[]> {
+  ): Promise<IChatMessageDto[]> {
     const isMember = await this.chatRepo.isParticipant(conversationId, employeeId)
     if (!isMember) {
       throw new AppError(
@@ -261,7 +261,7 @@ export class ChatService implements IChatService {
     conversationId: string,
     employeeId: string,
     query: string,
-  ): Promise<ChatMessageDto[]> {
+  ): Promise<IChatMessageDto[]> {
     const isMember = await this.chatRepo.isParticipant(conversationId, employeeId)
     if (!isMember) {
       throw new AppError(
@@ -288,8 +288,8 @@ export class ChatService implements IChatService {
   async sendMessage(
     conversationId: string,
     senderId: string,
-    data: SendMessageDto,
-  ): Promise<ChatMessageDto> {
+    data: ISendMessageDto,
+  ): Promise<IChatMessageDto> {
     const conversation = await this.chatRepo.findConversationById(conversationId, senderId)
     if (!conversation) {
       throw new AppError(
@@ -332,7 +332,7 @@ export class ChatService implements IChatService {
     messageId: string,
     employeeId: string,
     content: string,
-  ): Promise<ChatMessageDto> {
+  ): Promise<IChatMessageDto> {
     const message = await this.getAccessibleMessage(messageId, employeeId)
     if (message.senderId !== employeeId) {
       throw new AppError(
@@ -377,7 +377,7 @@ export class ChatService implements IChatService {
   }
 
   /** Globally recall an active message owned by the caller and publish the redacted tombstone. */
-  async recallMessage(messageId: string, employeeId: string): Promise<ChatMessageDto> {
+  async recallMessage(messageId: string, employeeId: string): Promise<IChatMessageDto> {
     const message = await this.getAccessibleMessage(messageId, employeeId)
     if (message.senderId !== employeeId) {
       throw new AppError(
@@ -412,7 +412,7 @@ export class ChatService implements IChatService {
     messageId: string,
     employeeId: string,
     isPinned: boolean,
-  ): Promise<ChatMessageDto> {
+  ): Promise<IChatMessageDto> {
     const message = await this.getAccessibleMessage(messageId, employeeId)
     if (message.isRecalled) return this.throwMessageNotFound()
 
@@ -432,7 +432,7 @@ export class ChatService implements IChatService {
     messageId: string,
     employeeId: string,
     conversationIds: string[],
-  ): Promise<ChatMessageDto[]> {
+  ): Promise<IChatMessageDto[]> {
     const message = await this.getAccessibleMessage(messageId, employeeId)
     if (message.isRecalled) return this.throwMessageNotFound()
 
@@ -491,7 +491,7 @@ export class ChatService implements IChatService {
   async searchMentionEmployees(
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionEmployeeItem[]> {
+  ): Promise<IMentionEmployeeItem[]> {
     return this.chatRepo.searchEmployeesForMention(query.trim(), limit)
   }
 
@@ -501,7 +501,7 @@ export class ChatService implements IChatService {
   async searchMentionProjects(
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionProjectItem[]> {
+  ): Promise<IMentionProjectItem[]> {
     return this.chatRepo.searchProjectsForMention(query.trim(), limit)
   }
 
@@ -512,14 +512,14 @@ export class ChatService implements IChatService {
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
     projectId?: string,
-  ): Promise<MentionTaskItem[]> {
+  ): Promise<IMentionTaskItem[]> {
     return this.chatRepo.searchTasksForMention(query.trim(), limit, projectId)
   }
 
   private async getAccessibleMessage(
     messageId: string,
     employeeId: string,
-  ): Promise<ChatMessageDto> {
+  ): Promise<IChatMessageDto> {
     const message = await this.chatRepo.findMessageById(messageId, employeeId)
     if (!message) return this.throwMessageNotFound()
     return message
@@ -535,8 +535,8 @@ export class ChatService implements IChatService {
   }
 
   private publishMessageEvent(
-    participants: ConversationSummaryDto["participants"],
-    event: ChatStreamEvent,
+    participants: IConversationSummaryDto["participants"],
+    event: IChatStreamEvent,
   ): void {
     for (const participant of participants) {
       this.bus.emitChatMessage(participant.employeeId, event)
@@ -549,7 +549,7 @@ export class ChatService implements IChatService {
   async updateParticipantSettings(
     conversationId: string,
     employeeId: string,
-    settings: UpdateParticipantSettingsDto,
+    settings: IUpdateParticipantSettingsDto,
   ): Promise<void> {
     const isMember = await this.chatRepo.isParticipant(conversationId, employeeId)
     if (!isMember) {

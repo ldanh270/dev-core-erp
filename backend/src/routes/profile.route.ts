@@ -1,6 +1,6 @@
 import { ProfileController } from "@/controllers/profile.controller.ts"
 import { prisma } from "@/libs/database.ts"
-import { type AuthRequest, authenticate } from "@/middlewares/auth.middleware.ts"
+import { type IAuthRequest, authenticate } from "@/middlewares/auth.middleware.ts"
 import { PrismaProfileRepository } from "@/repositories/profile.repository.ts"
 import { ProfileService } from "@/services/profile.service.ts"
 
@@ -72,5 +72,5 @@ profileRoutes.post(
 )
 
 profileRoutes.patch("/me/personal-employee-link", authenticate, ((req, res) =>
-  controller.updatePersonalEmployeeLink(req as AuthRequest, res)) as RequestHandler)
+  controller.updatePersonalEmployeeLink(req as IAuthRequest, res)) as RequestHandler)
 export default profileRoutes

@@ -4,7 +4,7 @@ import {
   assignSalaryConfigSchema,
   bulkAssignSalaryTemplateSchema,
 } from "@/schemas/payroll.schema.ts"
-import { AuthenticatedRequest } from "@/types/auth.types.ts"
+import { IAuthenticatedRequest } from "@/types/auth.types.ts"
 import { IEmployeeSalaryConfigService } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -64,7 +64,7 @@ export class EmployeeSalaryConfigController {
    */
   async assignConfig(req: Request, res: Response, next: NextFunction) {
     const id = req.params.id as string
-    const createdById = (req as AuthenticatedRequest).user.empId
+    const createdById = (req as IAuthenticatedRequest).user.empId
     if (!createdById)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
@@ -75,7 +75,7 @@ export class EmployeeSalaryConfigController {
   }
 
   async bulkAssignTemplate(req: Request, res: Response, next: NextFunction) {
-    const createdById = (req as AuthenticatedRequest).user.empId
+    const createdById = (req as IAuthenticatedRequest).user.empId
     if (!createdById)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 

@@ -1,6 +1,6 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   addProjectMemberSchema,
   createProjectSchema,
@@ -8,7 +8,13 @@ import {
   updateProjectMemberSchema,
   updateProjectSchema,
 } from "@/schemas/project.schema.ts"
-import { ApiResponse, GanttDataDto, IProjectService, PaginatedProjectsDto, Project } from "@/types"
+import {
+  IApiResponse,
+  IGanttDataDto,
+  IPaginatedProjectsDto,
+  IProject,
+  IProjectService,
+} from "@/types"
 
 import { Response } from "express"
 
@@ -20,7 +26,7 @@ export class ProjectController {
    * Filters include search, status, and pagination parameters
    * Access control: Admins/GMs see all projects, others see only their own
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedProjectsDto>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedProjectsDto>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -37,7 +43,7 @@ export class ProjectController {
    * Retrieves a single project by ID
    * Validates user permissions before returning project details
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<Project>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<IProject>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -60,7 +66,7 @@ export class ProjectController {
    * Only Admins and General Managers can create projects
    * Validates input schema and user permissions
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<Project>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IProject>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -80,7 +86,7 @@ export class ProjectController {
    * Only Admins, GMs, and the project's Team Leader can update
    * Validates input schema and user permissions
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<Project>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IProject>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -105,7 +111,7 @@ export class ProjectController {
    * Deletes a project by ID
    * Only Admins and General Managers can delete projects
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -122,7 +128,7 @@ export class ProjectController {
    * PT-specific: hourlyRate (payroll input) and workMode (remote = Spent Time only,
    * onsite = GPS check-in once/day then Spent Time). Service enforces rate for PT.
    */
-  addMember = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  addMember = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -143,7 +149,7 @@ export class ProjectController {
    * Removes a member from a project
    * Only Admins, GMs, and the project's Team Leader can remove members
    */
-  removeMember = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  removeMember = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -163,7 +169,7 @@ export class ProjectController {
    * Updates PT member settings on a project (hourlyRate, workMode).
    * workMode change toggles attendance rules without re-adding the member.
    */
-  updateMember = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  updateMember = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -184,7 +190,7 @@ export class ProjectController {
   /**
    * Retrieves all members of a project (includes hourlyRate/workMode for PT payroll setup).
    */
-  getMembers = async (req: AuthRequest, res: Response<ApiResponse<any[]>>) => {
+  getMembers = async (req: IAuthRequest, res: Response<IApiResponse<any[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -200,7 +206,7 @@ export class ProjectController {
    * Retrieves Gantt chart data for a project (tasks, members, leave records)
    * User must have access to the project to view Gantt data
    */
-  getGanttData = async (req: AuthRequest, res: Response<ApiResponse<GanttDataDto>>) => {
+  getGanttData = async (req: IAuthRequest, res: Response<IApiResponse<IGanttDataDto>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

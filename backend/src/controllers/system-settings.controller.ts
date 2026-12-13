@@ -1,6 +1,6 @@
 import { ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { ISystemSettingsService } from "@/services/system-settings.service.ts"
 import { UnauthorizedError } from "@/utils/error.util.ts"
 
@@ -21,7 +21,7 @@ export class SystemSettingsController {
    * @param _req - Authenticated Express request.
    * @param res - Express response containing the payroll settings record.
    */
-  getPayrollSettings = async (_req: AuthRequest, res: Response) => {
+  getPayrollSettings = async (_req: IAuthRequest, res: Response) => {
     const settings = await this.service.getPayrollSettings()
     res.status(HttpStatusCode.OK).json({ data: settings })
   }
@@ -33,7 +33,7 @@ export class SystemSettingsController {
    * @param res - Express response containing the persisted payroll settings record.
    * @throws {UnauthorizedError} When `req.user` is missing (`401`).
    */
-  updatePayrollSettings = async (req: AuthRequest, res: Response) => {
+  updatePayrollSettings = async (req: IAuthRequest, res: Response) => {
     const actorId = req.user?.empId
     if (!actorId) {
       throw new UnauthorizedError(ErrorMessage.UNAUTHORIZED)
@@ -49,7 +49,7 @@ export class SystemSettingsController {
    * @param _req - Authenticated Express request.
    * @param res - Express response containing weekly schedule settings.
    */
-  getWeeklyScheduleSettings = async (_req: AuthRequest, res: Response) => {
+  getWeeklyScheduleSettings = async (_req: IAuthRequest, res: Response) => {
     const settings = await this.service.getWeeklyScheduleSettings()
     res.status(HttpStatusCode.OK).json({ data: settings, error: null })
   }
@@ -61,7 +61,7 @@ export class SystemSettingsController {
    * @param res - Express response containing the persisted weekly schedule settings.
    * @throws {UnauthorizedError} When `req.user` is missing (`401`).
    */
-  updateWeeklyScheduleSettings = async (req: AuthRequest, res: Response) => {
+  updateWeeklyScheduleSettings = async (req: IAuthRequest, res: Response) => {
     const actorId = req.user?.empId
     if (!actorId) {
       throw new UnauthorizedError(ErrorMessage.UNAUTHORIZED)

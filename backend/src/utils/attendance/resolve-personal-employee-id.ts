@@ -4,7 +4,7 @@ import { prisma } from "@/libs/database.ts"
 /**
  * Resolved link between an authenticated account profile and their corresponding HR employee record.
  */
-export interface PersonalEmployeeLink {
+export interface IPersonalEmployeeLink {
   personalEmployeeId: string | null
   personalEmployee: {
     id: string
@@ -52,7 +52,7 @@ export async function resolvePersonalEmployeeId(accountId: string): Promise<stri
  * @param accountId - The primary key ID of the user account
  * @returns Object containing personalEmployeeId and basic profile details, or nulls if unlinked
  */
-export async function getPersonalEmployeeLink(accountId: string): Promise<PersonalEmployeeLink> {
+export async function getPersonalEmployeeLink(accountId: string): Promise<IPersonalEmployeeLink> {
   const account = await prisma.employee.findFirst({
     where: { id: accountId, deletedAt: null },
     select: {

@@ -1,13 +1,13 @@
 import { getBgcGroupForLevel } from "@/configs/rules/recruitment.config"
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
-import type { CreateOfferInput, CreateOfferVersionInput } from "@/types/recruitment.types"
+import type { ICreateOfferInput, ICreateOfferVersionInput } from "@/types/recruitment.types"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
 
 export class RecruitmentOfferService {
-  async create(input: CreateOfferInput, createdById: string) {
+  async create(input: ICreateOfferInput, createdById: string) {
     // Validate application exists and is in valid state
     const application = await recruitmentApplicationService.findById(input.applicationId)
     if (application.status !== "FINAL_REVIEW") {
@@ -42,7 +42,7 @@ export class RecruitmentOfferService {
     return recruitmentOfferRepository.list(query)
   }
 
-  async update(id: string, input: Partial<CreateOfferInput>) {
+  async update(id: string, input: Partial<ICreateOfferInput>) {
     const existing = await this.findById(id)
 
     // Only draft offers can be updated
@@ -116,7 +116,7 @@ export class RecruitmentOfferService {
     return this.findById(id)
   }
 
-  async createVersion(input: CreateOfferVersionInput) {
+  async createVersion(input: ICreateOfferVersionInput) {
     const existing = await this.findById(input.offerId)
 
     // Only accepted or sent offers can have new versions

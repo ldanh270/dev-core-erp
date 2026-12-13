@@ -8,7 +8,7 @@ const STATE_TTL_MS = 10 * 60 * 1000
 /**
  * Encrypted and HMAC-signed state payload exchanged during OAuth handshakes.
  */
-export interface OAuthStatePayload {
+export interface IOAuthStatePayload {
   userId: string
   channel: string
   name: string
@@ -37,10 +37,10 @@ const sign = (value: string) => createHmac("sha256", getSecret()).update(value).
  * @returns Dot-delimited string formatted as `<base64urlPayload>.<signature>`
  */
 export async function createOAuthState(
-  input: Omit<OAuthStatePayload, "nonce" | "expiresAt">,
+  input: Omit<IOAuthStatePayload, "nonce" | "expiresAt">,
   now = Date.now(),
 ) {
-  const payload: OAuthStatePayload = {
+  const payload: IOAuthStatePayload = {
     ...input,
     nonce: randomBytes(32).toString("base64url"),
     expiresAt: now + STATE_TTL_MS,
@@ -64,7 +64,7 @@ export async function createOAuthState(
 export async function consumeOAuthState(
   state: string,
   now = Date.now(),
-): Promise<OAuthStatePayload> {
+): Promise<IOAuthStatePayload> {
   const [encodedPayload, encodedSignature, ...extra] = state.split(".")
   if (!encodedPayload || !encodedSignature || extra.length > 0) {
     throw new Error("Invalid OAuth state format")
@@ -77,9 +77,9 @@ export async function consumeOAuthState(
     throw new Error("Invalid OAuth state signature")
   }
 
-  let payload: OAuthStatePayload
+  let payload: IOAuthStatePayload
   try {
-    payload = JSON.parse(decode(encodedPayload)) as OAuthStatePayload
+    payload = JSON.parse(decode(encodedPayload)) as IOAuthStatePayload
   } catch {
     throw new Error("Invalid OAuth state payload")
   }

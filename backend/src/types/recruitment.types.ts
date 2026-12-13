@@ -27,14 +27,14 @@ import type {
 
 export type RequisitionStatus = (typeof REQUISITION_STATUS)[keyof typeof REQUISITION_STATUS]
 export type RequisitionPriority = (typeof REQUISITION_PRIORITY)[keyof typeof REQUISITION_PRIORITY]
-export interface CandidateSchemaField {
+export interface ICandidateSchemaField {
   key: string
   label: string
   type: "SHORT_TEXT" | "PARAGRAPH"
   required: boolean
 }
 
-export interface CreateJobRequisitionInput {
+export interface ICreateJobRequisitionInput {
   title: string
   department?: string
   positionLevel?: string
@@ -49,14 +49,14 @@ export interface CreateJobRequisitionInput {
   targetCloseDate?: string
   positionId?: string
   approverId: string
-  candidateSchema?: CandidateSchemaField[]
+  candidateSchema?: ICandidateSchemaField[]
 }
 
-export interface UpdateJobRequisitionInput extends Partial<CreateJobRequisitionInput> {
+export interface IUpdateJobRequisitionInput extends Partial<ICreateJobRequisitionInput> {
   status?: RequisitionStatus
 }
 
-export interface ApproveRequisitionInput {
+export interface IApproveRequisitionInput {
   approved: boolean
   comment?: string
 }
@@ -65,7 +65,7 @@ export interface ApproveRequisitionInput {
 
 export type PostingStatus = (typeof POSTING_STATUS)[keyof typeof POSTING_STATUS]
 
-export interface CreateJobDescriptionInput {
+export interface ICreateJobDescriptionInput {
   requisitionId: string
   title: string
   summary?: string
@@ -76,15 +76,15 @@ export interface CreateJobDescriptionInput {
   salaryMax?: number
 }
 
-export interface UpdateJobDescriptionInput extends Partial<
-  Omit<CreateJobDescriptionInput, "requisitionId">
+export interface IUpdateJobDescriptionInput extends Partial<
+  Omit<ICreateJobDescriptionInput, "requisitionId">
 > {}
 
 // ── Candidate Types ───────────────────────────────────────────────────────────
 
 export type RecruitmentSource = (typeof RECRUITMENT_SOURCE)[keyof typeof RECRUITMENT_SOURCE]
 
-export interface CreateCandidateInput {
+export interface ICreateCandidateInput {
   fullName: string
   email: string
   phone?: string
@@ -99,7 +99,7 @@ export interface CreateCandidateInput {
   notes?: string
 }
 
-export interface UpdateCandidateInput extends Partial<CreateCandidateInput> {
+export interface IUpdateCandidateInput extends Partial<ICreateCandidateInput> {
   id: string
 }
 
@@ -108,7 +108,7 @@ export interface UpdateCandidateInput extends Partial<CreateCandidateInput> {
 export type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
 
-export interface CreateApplicationInput {
+export interface ICreateApplicationInput {
   requisitionId: string
   postingId: string
   candidateId: string
@@ -116,7 +116,7 @@ export interface CreateApplicationInput {
   sourceRef?: string
 }
 
-export interface UpdateApplicationStatusInput {
+export interface IUpdateApplicationStatusInput {
   status: ApplicationStatus
   rejectReason?: string
   withdrawReason?: string
@@ -124,7 +124,7 @@ export interface UpdateApplicationStatusInput {
   version?: number
 }
 
-export interface MoveKanbanInput {
+export interface IMoveKanbanInput {
   applicationId: string
   pipelineStageId: string
   version?: number
@@ -137,7 +137,7 @@ export type InterviewRoundStatus =
   (typeof INTERVIEW_ROUND_STATUS)[keyof typeof INTERVIEW_ROUND_STATUS]
 export type InterviewResult = (typeof INTERVIEW_RESULT)[keyof typeof INTERVIEW_RESULT]
 
-export interface CreateInterviewRoundInput {
+export interface ICreateInterviewRoundInput {
   applicationId: string
   roundNumber: number
   title: string
@@ -149,7 +149,7 @@ export interface CreateInterviewRoundInput {
   interviewerIds: string[]
 }
 
-export interface UpdateInterviewRoundInput extends Partial<CreateInterviewRoundInput> {
+export interface IUpdateInterviewRoundInput extends Partial<ICreateInterviewRoundInput> {
   status?: InterviewRoundStatus
   result?: InterviewResult
   feedback?: string
@@ -157,7 +157,7 @@ export interface UpdateInterviewRoundInput extends Partial<CreateInterviewRoundI
 
 // ── Scorecard Types ──────────────────────────────────────────────────────────
 
-export interface CreateScorecardInput {
+export interface ICreateScorecardInput {
   interviewId: string
   evaluatorId: string
   overallRating: number
@@ -168,13 +168,13 @@ export interface CreateScorecardInput {
   answers?: Record<string, string>
 }
 
-export interface UpdateScorecardInput extends Partial<CreateScorecardInput> {}
+export interface IUpdateScorecardInput extends Partial<ICreateScorecardInput> {}
 
 // ── Offer Types ──────────────────────────────────────────────────────────────
 
 export type OfferStatus = (typeof RECRUITMENT_OFFER_STATUS)[keyof typeof RECRUITMENT_OFFER_STATUS]
 
-export interface CreateOfferInput {
+export interface ICreateOfferInput {
   applicationId: string
   offeredSalary: number
   currency?: string
@@ -188,7 +188,7 @@ export interface CreateOfferInput {
   notes?: string
 }
 
-export interface CreateOfferVersionInput {
+export interface ICreateOfferVersionInput {
   offerId: string
   salary: number
   currency?: string
@@ -198,7 +198,7 @@ export interface CreateOfferVersionInput {
   notes?: string
 }
 
-export interface RespondToOfferInput {
+export interface IRespondToOfferInput {
   offerId: string
   response: "accept" | "decline" | "negotiate"
   responseNote?: string
@@ -211,12 +211,12 @@ export interface RespondToOfferInput {
 export type BgcGroup = (typeof BGC_GROUP)[keyof typeof BGC_GROUP]
 export type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
 
-export interface CreateBackgroundCheckInput {
+export interface ICreateBackgroundCheckInput {
   offerId: string
   group: BgcGroup
 }
 
-export interface UpdateBackgroundCheckInput {
+export interface IUpdateBackgroundCheckInput {
   status?: BgcStatus
   idVerified?: boolean
   addressVerified?: boolean
@@ -232,18 +232,18 @@ export interface UpdateBackgroundCheckInput {
 
 // ── Response Types ────────────────────────────────────────────────────────────
 
-export interface JobRequisitionWithRelations extends JobRequisition {
+export interface IJobRequisitionWithRelations extends JobRequisition {
   applications: RecruitmentApplication[]
   requestedBy: { id: string; fullName: string }
   approvedBy?: { id: string; fullName: string } | null
   position?: { id: string; name: string } | null
 }
 
-export interface CandidateWithRelations extends Candidate {
+export interface ICandidateWithRelations extends Candidate {
   applications: RecruitmentApplication[]
 }
 
-export interface RecruitmentApplicationWithRelations extends RecruitmentApplication {
+export interface IRecruitmentApplicationWithRelations extends RecruitmentApplication {
   requisition: JobRequisition & {
     position?: { id: string; name: string } | null
   }
@@ -253,19 +253,19 @@ export interface RecruitmentApplicationWithRelations extends RecruitmentApplicat
   assignedTo?: { id: string; fullName: string } | null
 }
 
-export interface InterviewRoundWithRelations extends InterviewRound {
+export interface IInterviewRoundWithRelations extends InterviewRound {
   application: RecruitmentApplication & {
     candidate: Candidate
   }
   scorecards: Scorecard[]
 }
 
-export interface ScorecardWithRelations extends Scorecard {
+export interface IScorecardWithRelations extends Scorecard {
   interview: InterviewRound
   evaluator: { id: string; fullName: string }
 }
 
-export interface RecruitmentOfferWithRelations extends RecruitmentOffer {
+export interface IRecruitmentOfferWithRelations extends RecruitmentOffer {
   application: RecruitmentApplication & {
     candidate: Candidate
     requisition: JobRequisition
@@ -276,7 +276,7 @@ export interface RecruitmentOfferWithRelations extends RecruitmentOffer {
   createdBy: { id: string; fullName: string }
 }
 
-export interface BackgroundCheckWithRelations extends BackgroundCheck {
+export interface IBackgroundCheckWithRelations extends BackgroundCheck {
   offer: RecruitmentOffer
   candidate: Candidate
   checkedBy?: { id: string; fullName: string } | null
@@ -284,7 +284,7 @@ export interface BackgroundCheckWithRelations extends BackgroundCheck {
 
 // ── List/Query Types ────────────────────────────────────────────────────────
 
-export interface ListRequisitionsQuery {
+export interface IListRequisitionsQuery {
   status?: RequisitionStatus
   department?: string
   priority?: RequisitionPriority
@@ -292,14 +292,14 @@ export interface ListRequisitionsQuery {
   pageSize?: number
 }
 
-export interface ListCandidatesQuery {
+export interface IListCandidatesQuery {
   source?: RecruitmentSource
   search?: string
   page?: number
   pageSize?: number
 }
 
-export interface ListApplicationsQuery {
+export interface IListApplicationsQuery {
   requisitionId?: string
   postingId?: string
   status?: ApplicationStatus
@@ -310,7 +310,7 @@ export interface ListApplicationsQuery {
 
 // ── Stats Types ──────────────────────────────────────────────────────────────
 
-export interface RecruitmentStats {
+export interface IRecruitmentStats {
   totalRequisitions: number
   openRequisitions: number
   totalCandidates: number

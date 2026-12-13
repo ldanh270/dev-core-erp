@@ -1,5 +1,5 @@
 import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config"
-import type { GoogleFormFieldDefinition } from "@/configs/rules/google-form.config"
+import type { IGoogleFormFieldDefinition } from "@/configs/rules/google-form.config"
 import { prisma } from "@/libs/database"
 import type { UpdateJobPostingInput } from "@/schemas/recruitment.schema"
 
@@ -10,7 +10,7 @@ import {
   type RecruitmentChannel,
 } from "@prisma/client"
 
-export interface ListJobPostingsQuery {
+export interface IListJobPostingsQuery {
   requisitionId?: string
   channel?: RecruitmentChannel
   status?: PostingStatus
@@ -23,7 +23,7 @@ export class JobPostingRepository {
 
   create(
     data: Prisma.JobPostingUncheckedCreateInput,
-    fields: readonly GoogleFormFieldDefinition[],
+    fields: readonly IGoogleFormFieldDefinition[],
   ) {
     return this.db.$transaction(async (tx) => {
       const posting = await tx.jobPosting.create({ data })
@@ -234,7 +234,7 @@ export class JobPostingRepository {
     return this.db.jobPosting.findUnique({ where: { sourceCode }, select: { id: true } })
   }
 
-  async list(query: ListJobPostingsQuery) {
+  async list(query: IListJobPostingsQuery) {
     const { page, pageSize, requisitionId, channel, status } = query
     const where: Prisma.JobPostingWhereInput = {
       ...(requisitionId ? { requisitionId } : {}),

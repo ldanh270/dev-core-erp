@@ -1,6 +1,6 @@
 import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode, RESPONSE_STATUS } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   changePasswordSchema,
   updatePersonalEmployeeLinkSchema,
@@ -32,7 +32,7 @@ export class ProfileController {
    * @param res - Express response returning the profile DTO.
    * @throws {AppError} When `req.user` is missing (`401`).
    */
-  getMyProfile = async (req: AuthRequest, res: Response) => {
+  getMyProfile = async (req: IAuthRequest, res: Response) => {
     const empId = this.requireAuthenticatedEmployeeId(req)
     const profile = await this.service.getMyProfile(empId)
 
@@ -49,7 +49,7 @@ export class ProfileController {
    * @param res - Express response returning the updated profile DTO.
    * @throws {AppError} When unauthenticated (`401`).
    */
-  updateMyProfile = async (req: AuthRequest, res: Response) => {
+  updateMyProfile = async (req: IAuthRequest, res: Response) => {
     const empId = this.requireAuthenticatedEmployeeId(req)
     const validatedData = updateProfileSchema.parse(req.body)
     const profile = await this.service.updateMyProfile(empId, validatedData)
@@ -67,7 +67,7 @@ export class ProfileController {
    * @param res - Express response returning the updated profile DTO.
    * @throws {AppError} When unauthenticated (`401`) or no file is attached (`400`).
    */
-  uploadAvatar = async (req: AuthRequest, res: Response) => {
+  uploadAvatar = async (req: IAuthRequest, res: Response) => {
     const empId = this.requireAuthenticatedEmployeeId(req)
     const file = req.file
 
@@ -95,7 +95,7 @@ export class ProfileController {
    * @param res - Express response confirming password change.
    * @throws {AppError} When unauthenticated (`401`) or credentials fail service validation.
    */
-  changePassword = async (req: AuthRequest, res: Response) => {
+  changePassword = async (req: IAuthRequest, res: Response) => {
     const empId = this.requireAuthenticatedEmployeeId(req)
     const validatedData = changePasswordSchema.parse(req.body)
 
@@ -114,7 +114,7 @@ export class ProfileController {
    * @param res - Express response returning the updated profile DTO.
    * @throws {AppError} When unauthenticated (`401`).
    */
-  updatePersonalEmployeeLink = async (req: AuthRequest, res: Response) => {
+  updatePersonalEmployeeLink = async (req: IAuthRequest, res: Response) => {
     const empId = this.requireAuthenticatedEmployeeId(req)
     const validatedData = updatePersonalEmployeeLinkSchema.parse(req.body)
     const profile = await this.service.updatePersonalEmployeeLink(empId, validatedData)
@@ -132,7 +132,7 @@ export class ProfileController {
    * @returns Authenticated employee CUID.
    * @throws {AppError} When `req.user` is absent (`401`).
    */
-  private requireAuthenticatedEmployeeId(req: AuthRequest): string {
+  private requireAuthenticatedEmployeeId(req: IAuthRequest): string {
     if (!req.user?.empId) {
       throw new AppError(
         ErrorMessage.UNAUTHORIZED,

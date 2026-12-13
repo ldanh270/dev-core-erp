@@ -9,7 +9,7 @@ import type {
  * Structured entity reference associated with a message.
  * The UI also embeds a token in `content`; this optional object carries a typed ID and display metadata.
  */
-export interface ChatMessageMention {
+export interface IChatMessageMention {
   type: IMentionType
   id: string
   label: string
@@ -21,7 +21,7 @@ export interface ChatMessageMention {
 }
 
 /** Participant profile and per-conversation read position returned by the backend. */
-export interface ConversationParticipantDto {
+export interface IConversationParticipantDto {
   /** Membership-row ID; differs from `employeeId`, which identifies the person. */
   id: string
   employeeId: string
@@ -37,7 +37,7 @@ export interface ConversationParticipantDto {
  * Message shape shared by REST responses and real-time events.
  * Dates are `Date` values in the service layer and are serialized by Express at the HTTP boundary.
  */
-export interface ChatMessageDto {
+export interface IChatMessageDto {
   id: string
   conversationId: string
   senderId: string
@@ -49,7 +49,7 @@ export interface ChatMessageDto {
   fileUrl?: string | null
   fileName?: string | null
   fileSize?: number | null
-  mentions?: ChatMessageMention[] | null
+  mentions?: IChatMessageMention[] | null
   /** True when the sender recalled the message; content and attachment fields are then redacted. */
   isRecalled: boolean
   /** Pin state is shared by all participants in the conversation. */
@@ -63,16 +63,16 @@ export interface ChatMessageDto {
 export type ChatStreamEventType = IChatStreamEventType
 
 /** Event envelope sent to chat participants over Socket.IO. */
-export interface ChatStreamEvent {
+export interface IChatStreamEvent {
   type: ChatStreamEventType
-  message: ChatMessageDto
+  message: IChatMessageDto
 }
 
 /**
  * Conversation list/detail shape, including only the requesting member's unread and preference state.
  * Direct-chat title/avatar values are resolved to the other participant by the repository.
  */
-export interface ConversationSummaryDto {
+export interface IConversationSummaryDto {
   id: string
   type: IConversationType
   title: string
@@ -82,21 +82,21 @@ export interface ConversationSummaryDto {
   isPinned: boolean
   isMuted: boolean
   isRestricted: boolean
-  lastMessage?: ChatMessageDto | null
-  participants: ConversationParticipantDto[]
+  lastMessage?: IChatMessageDto | null
+  participants: IConversationParticipantDto[]
   createdAt: Date
   updatedAt: Date
 }
 
 /** Partial update of preferences stored on the current employee's participant record. */
-export interface UpdateParticipantSettingsDto {
+export interface IUpdateParticipantSettingsDto {
   isPinned?: boolean
   isMuted?: boolean
   isRestricted?: boolean
 }
 
 /** Input for opening a direct conversation; the authenticated employee is supplied separately. */
-export interface CreateDirectConversationDto {
+export interface ICreateDirectConversationDto {
   /** Employee other than the authenticated caller. */
   partnerId: string
 }
@@ -104,7 +104,7 @@ export interface CreateDirectConversationDto {
 /**
  * Input for creating a group. `participantIds` names the other members; the service adds the creator.
  */
-export interface CreateGroupConversationDto {
+export interface ICreateGroupConversationDto {
   title: string
   /** Other members to add; the service adds the authenticated creator. */
   participantIds: string[]
@@ -115,23 +115,23 @@ export interface CreateGroupConversationDto {
  * Message creation input. At least text or an attachment URL must be present.
  * Mention metadata is optional because the renderer can also read tokens from `content`.
  */
-export interface SendMessageDto {
+export interface ISendMessageDto {
   content: string
   type?: IChatMessageType
   fileUrl?: string
   fileName?: string
   fileSize?: number
   /** Optional references corresponding to mention tokens embedded in `content`. */
-  mentions?: ChatMessageMention[]
+  mentions?: IChatMessageMention[]
 }
 
 /** Target conversations for a single source message being forwarded as new messages. */
-export interface ForwardMessageDto {
+export interface IForwardMessageDto {
   conversationIds: string[]
 }
 
 /** Lightweight employee result used by mention autocomplete and member pickers. */
-export interface MentionEmployeeItem {
+export interface IMentionEmployeeItem {
   id: string
   fullName: string
   username: string
@@ -140,7 +140,7 @@ export interface MentionEmployeeItem {
 }
 
 /** Lightweight project result used to render `#` autocomplete choices. */
-export interface MentionProjectItem {
+export interface IMentionProjectItem {
   id: string
   name: string
   status: string
@@ -148,7 +148,7 @@ export interface MentionProjectItem {
 }
 
 /** Lightweight task result used to render `!` autocomplete choices. */
-export interface MentionTaskItem {
+export interface IMentionTaskItem {
   id: string
   title: string
   status: string
@@ -163,17 +163,17 @@ export interface MentionTaskItem {
  */
 export interface IChatRepository {
   /** List visible memberships with per-member unread counts and the latest visible message. */
-  findConversationsByEmployeeId(employeeId: string): Promise<ConversationSummaryDto[]>
+  findConversationsByEmployeeId(employeeId: string): Promise<IConversationSummaryDto[]>
   /** Return null for missing, globally deleted, or non-member conversations. */
   findConversationById(
     conversationId: string,
     employeeId: string,
-  ): Promise<ConversationSummaryDto | null>
+  ): Promise<IConversationSummaryDto | null>
   /** Find a visible direct conversation containing both employees, if one exists. */
   findDirectConversationBetween(
     employeeId1: string,
     employeeId2: string,
-  ): Promise<ConversationSummaryDto | null>
+  ): Promise<IConversationSummaryDto | null>
   /** Persist the conversation and its initial memberships as one atomic operation. */
   createConversation(data: {
     type: IConversationType
@@ -181,7 +181,7 @@ export interface IChatRepository {
     avatarUrl?: string
     creatorId: string
     participantIds: string[]
-  }): Promise<ConversationSummaryDto>
+  }): Promise<IConversationSummaryDto>
   /** Add memberships or reactivate existing soft-deleted membership rows. */
   addParticipants(conversationId: string, participantIds: string[]): Promise<void>
   /** Check for an active membership; hidden memberships do not grant access. */
@@ -190,48 +190,48 @@ export interface IChatRepository {
   findMessages(
     conversationId: string,
     options: { limit: number; beforeCursor?: string; searchQuery?: string },
-  ): Promise<ChatMessageDto[]>
+  ): Promise<IChatMessageDto[]>
   /** Create a message and return the enriched DTO including sender display data. */
   createMessage(
     conversationId: string,
     senderId: string,
-    data: SendMessageDto,
-  ): Promise<ChatMessageDto>
+    data: ISendMessageDto,
+  ): Promise<IChatMessageDto>
   /** Find a message only through an active membership in its conversation. */
-  findMessageById(messageId: string, employeeId: string): Promise<ChatMessageDto | null>
+  findMessageById(messageId: string, employeeId: string): Promise<IChatMessageDto | null>
   /** Update message text only while it is active and owned by the sender. */
-  editMessage(messageId: string, senderId: string, content: string): Promise<ChatMessageDto | null>
+  editMessage(messageId: string, senderId: string, content: string): Promise<IChatMessageDto | null>
   /** Soft-recall an active message only while it is owned by the sender. */
-  recallMessage(messageId: string, senderId: string): Promise<ChatMessageDto | null>
+  recallMessage(messageId: string, senderId: string): Promise<IChatMessageDto | null>
   /** Set the shared pin state for an active message in a conversation the employee can access. */
   setMessagePinned(
     messageId: string,
     employeeId: string,
     isPinned: boolean,
-  ): Promise<ChatMessageDto | null>
+  ): Promise<IChatMessageDto | null>
   /** Create forwarded copies in all targets atomically; null means the source or a target is inaccessible. */
   forwardMessage(
     messageId: string,
     senderId: string,
     conversationIds: string[],
-  ): Promise<ChatMessageDto[] | null>
+  ): Promise<IChatMessageDto[] | null>
   /** Advance the employee's read watermark for the conversation. */
   updateLastRead(conversationId: string, employeeId: string): Promise<void>
   /** Search active employees by display name or username for `@` autocomplete. */
-  searchEmployeesForMention(query: string, limit?: number): Promise<MentionEmployeeItem[]>
+  searchEmployeesForMention(query: string, limit?: number): Promise<IMentionEmployeeItem[]>
   /** Search projects by name for `#` autocomplete. */
-  searchProjectsForMention(query: string, limit?: number): Promise<MentionProjectItem[]>
+  searchProjectsForMention(query: string, limit?: number): Promise<IMentionProjectItem[]>
   /** Search tasks by title for `!` autocomplete, optionally restricted to one project. */
   searchTasksForMention(
     query: string,
     limit?: number,
     projectId?: string,
-  ): Promise<MentionTaskItem[]>
+  ): Promise<IMentionTaskItem[]>
   /** Update only the current participant's personal conversation preferences. */
   updateParticipantSettings(
     conversationId: string,
     employeeId: string,
-    settings: UpdateParticipantSettingsDto,
+    settings: IUpdateParticipantSettingsDto,
   ): Promise<void>
   /** Hide the conversation for one employee without deleting shared messages. */
   deleteConversationForEmployee(conversationId: string, employeeId: string): Promise<void>
@@ -243,73 +243,76 @@ export interface IChatRepository {
  */
 export interface IChatService {
   /** List the authenticated employee's visible conversations. */
-  getMyConversations(employeeId: string): Promise<ConversationSummaryDto[]>
+  getMyConversations(employeeId: string): Promise<IConversationSummaryDto[]>
   /** Resolve a conversation only when the employee is an active participant. */
-  getConversationDetail(conversationId: string, employeeId: string): Promise<ConversationSummaryDto>
+  getConversationDetail(
+    conversationId: string,
+    employeeId: string,
+  ): Promise<IConversationSummaryDto>
   /** Return an existing direct conversation or create one after validating the partner. */
   getOrCreateDirectConversation(
     currentUserId: string,
     partnerId: string,
-  ): Promise<ConversationSummaryDto>
+  ): Promise<IConversationSummaryDto>
   /** Create a group; `participantIds` excludes the caller and must satisfy group rules. */
   createGroupConversation(
     currentUserId: string,
-    data: CreateGroupConversationDto,
-  ): Promise<ConversationSummaryDto>
+    data: ICreateGroupConversationDto,
+  ): Promise<IConversationSummaryDto>
   /** Add validated active employees to a group the caller can access. */
   addParticipants(
     conversationId: string,
     employeeId: string,
     participantIds: string[],
-  ): Promise<ConversationSummaryDto>
+  ): Promise<IConversationSummaryDto>
   /** Fetch a bounded message page and advance the caller's read watermark. */
   getMessages(
     conversationId: string,
     employeeId: string,
     limit?: number,
     beforeCursor?: string,
-  ): Promise<ChatMessageDto[]>
+  ): Promise<IChatMessageDto[]>
   /** Search message text after verifying conversation membership. */
   searchMessages(
     conversationId: string,
     employeeId: string,
     query: string,
-  ): Promise<ChatMessageDto[]>
+  ): Promise<IChatMessageDto[]>
   /** Persist a message and publish it to the other participants' real-time channels. */
   sendMessage(
     conversationId: string,
     senderId: string,
-    data: SendMessageDto,
-  ): Promise<ChatMessageDto>
+    data: ISendMessageDto,
+  ): Promise<IChatMessageDto>
   /** Edit text only when the caller is the sender of an active message. */
-  editMessage(messageId: string, employeeId: string, content: string): Promise<ChatMessageDto>
+  editMessage(messageId: string, employeeId: string, content: string): Promise<IChatMessageDto>
   /** Soft-recall one of the caller's messages for every conversation participant. */
-  recallMessage(messageId: string, employeeId: string): Promise<ChatMessageDto>
+  recallMessage(messageId: string, employeeId: string): Promise<IChatMessageDto>
   /** Pin or unpin a message for the whole conversation. */
   setMessagePinned(
     messageId: string,
     employeeId: string,
     isPinned: boolean,
-  ): Promise<ChatMessageDto>
+  ): Promise<IChatMessageDto>
   /** Forward an active message as new messages to one or more accessible conversations. */
   forwardMessage(
     messageId: string,
     employeeId: string,
     conversationIds: string[],
-  ): Promise<ChatMessageDto[]>
+  ): Promise<IChatMessageDto[]>
   /** Explicitly advance the caller's read watermark. */
   markAsRead(conversationId: string, employeeId: string): Promise<void>
   /** Search active employee records for `@` mention selection. */
-  searchMentionEmployees(query: string, limit?: number): Promise<MentionEmployeeItem[]>
+  searchMentionEmployees(query: string, limit?: number): Promise<IMentionEmployeeItem[]>
   /** Search project records for `#` mention selection. */
-  searchMentionProjects(query: string, limit?: number): Promise<MentionProjectItem[]>
+  searchMentionProjects(query: string, limit?: number): Promise<IMentionProjectItem[]>
   /** Search task records for `!` mention selection, optionally by project. */
-  searchMentionTasks(query: string, limit?: number, projectId?: string): Promise<MentionTaskItem[]>
+  searchMentionTasks(query: string, limit?: number, projectId?: string): Promise<IMentionTaskItem[]>
   /** Update per-employee pin, mute, or restriction flags after access validation. */
   updateParticipantSettings(
     conversationId: string,
     employeeId: string,
-    settings: UpdateParticipantSettingsDto,
+    settings: IUpdateParticipantSettingsDto,
   ): Promise<void>
   /** Hide a conversation from the caller's list while preserving other members' history. */
   deleteConversationForEmployee(conversationId: string, employeeId: string): Promise<void>

@@ -1,8 +1,8 @@
 import { CUSTOM_QUERY_TYPE } from "@/configs/entities/project.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
-import { ApiResponse } from "@/types"
-import { CustomQuery, CustomQueryType, ICustomQueryService } from "@/types/custom-query.types.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IApiResponse } from "@/types"
+import { CustomQueryType, ICustomQuery, ICustomQueryService } from "@/types/custom-query.types.ts"
 import { UnauthorizedError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
@@ -23,7 +23,7 @@ export class CustomQueryController {
    * @param res - Express response returning saved custom queries.
    * @throws {UnauthorizedError} When `req.user` is missing (`401`).
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<CustomQuery[]>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<ICustomQuery[]>>) => {
     const employeeId = this.requireEmployeeId(req)
     const projectId = (req.query.projectId as string) || null
     const type = (req.query.type as CustomQueryType) || CUSTOM_QUERY_TYPE.GANTT
@@ -39,7 +39,7 @@ export class CustomQueryController {
    * @param res - Express response returning the created custom query.
    * @throws {UnauthorizedError} When `req.user` is missing (`401`).
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<CustomQuery | null>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<ICustomQuery | null>>) => {
     const employeeId = this.requireEmployeeId(req)
     const { name, type, projectId, queryData } = req.body
     const newQuery = await this.service.saveQuery({ name, type, projectId, queryData }, employeeId)
@@ -54,7 +54,7 @@ export class CustomQueryController {
    * @param res - Express response returning deletion confirmation.
    * @throws {UnauthorizedError} When `req.user` is missing (`401`).
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     const employeeId = this.requireEmployeeId(req)
     const id = String(req.params.id)
     const success = await this.service.deleteQuery(id, employeeId)
@@ -63,7 +63,7 @@ export class CustomQueryController {
   }
 
   /** Returns the authenticated employee CUID or throws `401 UnauthorizedError`. */
-  private requireEmployeeId(req: AuthRequest): string {
+  private requireEmployeeId(req: IAuthRequest): string {
     if (!req.user?.empId) {
       throw new UnauthorizedError("Chưa đăng nhập")
     }

@@ -1,9 +1,9 @@
 import { CUSTOM_QUERY_TYPE } from "@/configs/entities/project.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import {
-  CreateCustomQueryDto,
-  CustomQuery,
   CustomQueryType,
+  ICreateCustomQueryDto,
+  ICustomQuery,
   ICustomQueryRepository,
 } from "@/types/custom-query.types.ts"
 
@@ -20,7 +20,7 @@ export class PrismaCustomQueryRepository extends BaseRepository implements ICust
     employeeId: string,
     projectId?: string | null,
     type?: CustomQueryType,
-  ): Promise<CustomQuery[]> {
+  ): Promise<ICustomQuery[]> {
     const whereClause: Prisma.CustomQueryWhereInput = {
       employeeId,
       type: type === undefined ? undefined : type,
@@ -42,13 +42,13 @@ export class PrismaCustomQueryRepository extends BaseRepository implements ICust
     })
   }
 
-  async findById(id: string): Promise<CustomQuery | null> {
+  async findById(id: string): Promise<ICustomQuery | null> {
     return this.prisma.customQuery.findUnique({
       where: { id },
     })
   }
 
-  async create(data: CreateCustomQueryDto & { employeeId: string }): Promise<CustomQuery> {
+  async create(data: ICreateCustomQueryDto & { employeeId: string }): Promise<ICustomQuery> {
     return this.prisma.customQuery.create({
       data: {
         name: data.name,

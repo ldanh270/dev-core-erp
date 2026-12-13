@@ -2,12 +2,12 @@ import { CHAT_CONFIG, CHAT_SOCKET_EVENT } from "@/configs/entities/chat.config.t
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { eventBus } from "@/libs/event-bus.ts"
-import type { DomainEvents } from "@/libs/event-bus.ts"
+import type { IDomainEvents } from "@/libs/event-bus.ts"
 import { getAllowedOrigins, isOriginAllowed } from "@/middlewares/cors.middleware.ts"
 import type {
-  ChatSocketClientToServerEvents,
-  ChatSocketData,
-  ChatSocketServerToClientEvents,
+  IChatSocketClientToServerEvents,
+  IChatSocketData,
+  IChatSocketServerToClientEvents,
 } from "@/types/chat-socket.types.ts"
 import type { IChatService } from "@/types/chat.types.ts"
 import { JwtUtil } from "@/utils/jwt.util.ts"
@@ -25,12 +25,17 @@ const conversationRoom = (conversationId: string) => `conversation:${conversatio
 export function attachChatSocket(
   httpServer: HttpServer,
   chatService: IChatService,
-): Server<ChatSocketClientToServerEvents, ChatSocketServerToClientEvents, object, ChatSocketData> {
+): Server<
+  IChatSocketClientToServerEvents,
+  IChatSocketServerToClientEvents,
+  object,
+  IChatSocketData
+> {
   const io = new Server<
-    ChatSocketClientToServerEvents,
-    ChatSocketServerToClientEvents,
+    IChatSocketClientToServerEvents,
+    IChatSocketServerToClientEvents,
     object,
-    ChatSocketData
+    IChatSocketData
   >(httpServer, {
     path: "/api/socket.io",
     cors: {
@@ -153,7 +158,7 @@ export function attachChatSocket(
     })
   })
 
-  const publishChatMessage = ({ recipientEmployeeId, event }: DomainEvents["chat:message"]) => {
+  const publishChatMessage = ({ recipientEmployeeId, event }: IDomainEvents["chat:message"]) => {
     io.to(employeeRoom(recipientEmployeeId))
       .timeout(CHAT_CONFIG.SOCKET_ACK_TIMEOUT_MS)
       .emit(CHAT_SOCKET_EVENT.MESSAGE, event, (error) => {

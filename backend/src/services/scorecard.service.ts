@@ -1,9 +1,9 @@
 import { interviewRoundRepository } from "@/repositories/interview-round.repository"
 import { scorecardRepository } from "@/repositories/scorecard.repository"
-import type { CreateScorecardInput, UpdateScorecardInput } from "@/types/recruitment.types"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
 import { ConflictError, ForbiddenError, NotFoundError } from "@/utils/error.util.ts"
 
-type ScorecardDraftInput = Omit<CreateScorecardInput, "evaluatorId">
+type ScorecardDraftInput = Omit<ICreateScorecardInput, "evaluatorId">
 
 export class ScorecardService {
   async create(input: ScorecardDraftInput, evaluatorId: string) {
@@ -39,7 +39,7 @@ export class ScorecardService {
     return scorecardRepository.findByEvaluator(evaluatorId)
   }
 
-  async update(id: string, input: UpdateScorecardInput, evaluatorId: string) {
+  async update(id: string, input: IUpdateScorecardInput, evaluatorId: string) {
     const existing = await this.findById(id)
     if (existing.evaluatorId !== evaluatorId && evaluatorId) {
       // Allow update if evaluator matches or system admin

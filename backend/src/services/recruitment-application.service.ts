@@ -5,16 +5,16 @@ import { jobPostingRepository } from "@/repositories/job-posting.repository"
 import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import type {
-  CreateApplicationInput,
-  ListApplicationsQuery,
-  UpdateApplicationStatusInput,
+  ICreateApplicationInput,
+  IListApplicationsQuery,
+  IUpdateApplicationStatusInput,
 } from "@/types/recruitment.types"
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 const LAYER = "RecruitmentApplicationService"
 
 export class RecruitmentApplicationService {
-  async create(input: CreateApplicationInput) {
+  async create(input: ICreateApplicationInput) {
     let normalizedInput = input
     // Check if requisition exists and is approved
     const requisition = await jobRequisitionRepository.findById(input.requisitionId)
@@ -67,15 +67,15 @@ export class RecruitmentApplicationService {
     return application
   }
 
-  async list(query: ListApplicationsQuery) {
+  async list(query: IListApplicationsQuery) {
     return recruitmentApplicationRepository.list(query)
   }
 
-  async listKanban(query: ListApplicationsQuery) {
+  async listKanban(query: IListApplicationsQuery) {
     return recruitmentApplicationRepository.listKanban(query)
   }
 
-  async updateStatus(id: string, input: UpdateApplicationStatusInput) {
+  async updateStatus(id: string, input: IUpdateApplicationStatusInput) {
     const application = await this.findById(id)
 
     // Validate status transition

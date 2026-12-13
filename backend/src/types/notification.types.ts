@@ -3,7 +3,7 @@ import { NotificationPriority, NotificationType } from "@/configs/entities/notif
 /**
  * Domain model representing a notification with the requesting employee's read state.
  */
-export interface Notification {
+export interface INotification {
   id: string
   employeeId: string
   title: string
@@ -20,7 +20,7 @@ export interface Notification {
 /**
  * Data Transfer Object for creating a notification with optional delivery attributes.
  */
-export interface CreateNotificationDto {
+export interface ICreateNotificationDto {
   employeeId: string
   title: string
   message: string
@@ -33,7 +33,7 @@ export interface CreateNotificationDto {
 /**
  * Query parameters for filtering and paginating visible notifications.
  */
-export interface NotificationQuery {
+export interface INotificationQuery {
   page?: number
   limit?: number
   type?: NotificationType
@@ -43,8 +43,8 @@ export interface NotificationQuery {
 /**
  * Paginated notification response including an unread count independent of list filters.
  */
-export interface PaginatedNotifications {
-  notifications: Notification[]
+export interface IPaginatedNotifications {
+  notifications: INotification[]
   total: number
   page: number
   limit: number
@@ -60,19 +60,19 @@ export interface INotificationRepository {
   /**
    * Finds a notification with the requesting employee's state, or null if missing or deleted.
    */
-  findById(id: string, employeeId: string): Promise<Notification | null>
+  findById(id: string, employeeId: string): Promise<INotification | null>
   /**
    * Lists visible notifications with filters, pagination, and the employee's unread count.
    */
-  findByEmployeeId(employeeId: string, query?: NotificationQuery): Promise<PaginatedNotifications>
+  findByEmployeeId(employeeId: string, query?: INotificationQuery): Promise<IPaginatedNotifications>
   /**
    * Persists a notification using configured defaults for optional fields.
    */
-  create(data: CreateNotificationDto): Promise<Notification>
+  create(data: ICreateNotificationDto): Promise<INotification>
   /**
    * Marks a visible notification as read for one employee, or returns null if unavailable.
    */
-  markAsRead(id: string, employeeId: string): Promise<Notification | null>
+  markAsRead(id: string, employeeId: string): Promise<INotification | null>
   /**
    * Marks all visible unread notifications as read and returns the affected count.
    */
@@ -94,19 +94,22 @@ export interface INotificationService {
   /**
    * Retrieves the employee's visible notifications with filtering and pagination.
    */
-  listNotifications(employeeId: string, query?: NotificationQuery): Promise<PaginatedNotifications>
+  listNotifications(
+    employeeId: string,
+    query?: INotificationQuery,
+  ): Promise<IPaginatedNotifications>
   /**
    * Retrieves a notification after verifying the requesting employee's audience access.
    */
-  getNotification(id: string, employeeId: string): Promise<Notification>
+  getNotification(id: string, employeeId: string): Promise<INotification>
   /**
    * Persists a notification before publishing its real-time delivery event.
    */
-  createNotification(data: CreateNotificationDto): Promise<Notification>
+  createNotification(data: ICreateNotificationDto): Promise<INotification>
   /**
    * Verifies access and updates the requesting employee's read state.
    */
-  markAsRead(id: string, employeeId: string): Promise<Notification>
+  markAsRead(id: string, employeeId: string): Promise<INotification>
   /**
    * Marks all visible unread notifications as read and returns the affected count.
    */
@@ -124,6 +127,6 @@ export interface INotificationService {
    */
   subscribeToStream(
     employeeId: string,
-    onNotification: (notification: Notification) => void,
+    onNotification: (notification: INotification) => void,
   ): () => void
 }

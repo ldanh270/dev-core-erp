@@ -1,12 +1,12 @@
 import { prisma } from "@/libs/database"
-import type { CreateOfferInput, CreateOfferVersionInput } from "@/types/recruitment.types"
+import type { ICreateOfferInput, ICreateOfferVersionInput } from "@/types/recruitment.types"
 
 import { type BgcGroup, type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
 
 export class RecruitmentOfferRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateOfferInput, createdById: string): Promise<{ id: string }> {
+  async create(data: ICreateOfferInput, createdById: string): Promise<{ id: string }> {
     return this.db.$transaction(async (tx) => {
       const application = await tx.recruitmentApplication.findUniqueOrThrow({
         where: { id: data.applicationId },
@@ -92,7 +92,7 @@ export class RecruitmentOfferRepository {
     return { items, total, page, pageSize }
   }
 
-  async update(id: string, data: Partial<CreateOfferInput>) {
+  async update(id: string, data: Partial<ICreateOfferInput>) {
     const updateData: Prisma.RecruitmentOfferUpdateInput = {}
 
     if (data.offeredSalary !== undefined)
@@ -249,7 +249,7 @@ export class RecruitmentOfferRepository {
     })
   }
 
-  async createVersion(data: CreateOfferVersionInput): Promise<{ id: string }> {
+  async createVersion(data: ICreateOfferVersionInput): Promise<{ id: string }> {
     const offer = await this.db.recruitmentOffer.findUnique({
       where: { id: data.offerId },
       select: { currentVersion: true, offeredSalary: true, startDate: true, endDate: true },

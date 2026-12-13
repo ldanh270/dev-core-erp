@@ -88,7 +88,9 @@ describe("RecruitmentOfferService draft workflow", () => {
 
     expect(result).toEqual({ id: "offer-1", status: "ACCEPTED" })
     expect(recruitmentOfferRepository.acceptAndCreateBackgroundCheck).toHaveBeenCalledWith(
-      "offer-1", "I accept", "A",
+      "offer-1",
+      "I accept",
+      "A",
     )
     expect(recruitmentApplicationService.updateStatus).not.toHaveBeenCalled()
   })

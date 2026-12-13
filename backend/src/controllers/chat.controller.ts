@@ -6,7 +6,7 @@ import {
 } from "@/configs/entities/chat.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import type { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import type { IChatService } from "@/types/chat.types.ts"
 import { CloudinaryUtil } from "@/utils/cloudinary.util.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -85,7 +85,7 @@ export class ChatController {
    * GET /api/chat/conversations
    * Retrieves all conversations for the authenticated employee.
    */
-  getMyConversations = async (req: AuthRequest, res: Response): Promise<void> => {
+  getMyConversations = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -99,7 +99,7 @@ export class ChatController {
    * GET /api/chat/conversations/:id
    * Retrieves conversation metadata and participant list.
    */
-  getConversationDetail = async (req: AuthRequest, res: Response): Promise<void> => {
+  getConversationDetail = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -114,7 +114,7 @@ export class ChatController {
    * POST /api/chat/conversations/direct
    * Initiates or returns an existing 1-1 conversation.
    */
-  createDirectConversation = async (req: AuthRequest, res: Response): Promise<void> => {
+  createDirectConversation = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -129,7 +129,7 @@ export class ChatController {
    * POST /api/chat/conversations/group
    * Creates a new multi-member group conversation.
    */
-  createGroupConversation = async (req: AuthRequest, res: Response): Promise<void> => {
+  createGroupConversation = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -144,7 +144,7 @@ export class ChatController {
    * POST /api/chat/conversations/:id/participants
    * Adds active employees to a group conversation.
    */
-  addParticipants = async (req: AuthRequest, res: Response): Promise<void> => {
+  addParticipants = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -160,7 +160,7 @@ export class ChatController {
    * GET /api/chat/conversations/:id/messages
    * Loads message history with optional cursor pagination.
    */
-  getMessages = async (req: AuthRequest, res: Response): Promise<void> => {
+  getMessages = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -180,7 +180,7 @@ export class ChatController {
    * Searches message history for the authenticated conversation participant.
    * The service trims the query and returns an empty list for a blank search.
    */
-  searchMessages = async (req: AuthRequest, res: Response): Promise<void> => {
+  searchMessages = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -196,7 +196,7 @@ export class ChatController {
    * POST /api/chat/conversations/:id/messages
    * Sends a message with text, media attachments, or structured mentions.
    */
-  sendMessage = async (req: AuthRequest, res: Response): Promise<void> => {
+  sendMessage = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -212,7 +212,7 @@ export class ChatController {
    * PATCH /api/chat/messages/:messageId
    * Edits the text of a message sent by the authenticated employee.
    */
-  editMessage = async (req: AuthRequest, res: Response): Promise<void> => {
+  editMessage = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -227,7 +227,7 @@ export class ChatController {
    * DELETE /api/chat/messages/:messageId
    * Recalls the authenticated employee's message for all conversation participants.
    */
-  recallMessage = async (req: AuthRequest, res: Response): Promise<void> => {
+  recallMessage = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -241,7 +241,7 @@ export class ChatController {
    * PATCH /api/chat/messages/:messageId/pin
    * Sets the shared pin state for an active conversation message.
    */
-  setMessagePinned = async (req: AuthRequest, res: Response): Promise<void> => {
+  setMessagePinned = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -260,7 +260,7 @@ export class ChatController {
    * POST /api/chat/messages/:messageId/forward
    * Copies a visible message into one or more accessible conversations.
    */
-  forwardMessage = async (req: AuthRequest, res: Response): Promise<void> => {
+  forwardMessage = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -279,7 +279,7 @@ export class ChatController {
    * POST /api/chat/conversations/:id/read
    * Marks all messages up to the present as read.
    */
-  markAsRead = async (req: AuthRequest, res: Response): Promise<void> => {
+  markAsRead = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -294,7 +294,7 @@ export class ChatController {
    * PATCH /api/chat/conversations/:id/settings
    * Updates participant preferences (isPinned, isMuted, isRestricted).
    */
-  updateSettings = async (req: AuthRequest, res: Response): Promise<void> => {
+  updateSettings = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -310,7 +310,7 @@ export class ChatController {
    * DELETE /api/chat/conversations/:id
    * Soft deletes or hides conversation for the current employee.
    */
-  deleteConversation = async (req: AuthRequest, res: Response): Promise<void> => {
+  deleteConversation = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -326,7 +326,7 @@ export class ChatController {
    * Uploads an image or file attachment to Cloudinary for chat message inclusion.
    * Multer supplies the in-memory file buffer; only the URL and metadata are returned to the client.
    */
-  uploadAttachment = async (req: AuthRequest, res: Response): Promise<void> => {
+  uploadAttachment = async (req: IAuthRequest, res: Response): Promise<void> => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
@@ -359,7 +359,7 @@ export class ChatController {
    * GET /api/chat/mentions/employees?q=...
    * Autocomplete query for @ mention syntax (Employees)
    */
-  searchMentionEmployees = async (req: AuthRequest, res: Response): Promise<void> => {
+  searchMentionEmployees = async (req: IAuthRequest, res: Response): Promise<void> => {
     const q = typeof req.query.q === "string" ? req.query.q : ""
     const limit = req.query.limit ? Number(req.query.limit) : CHAT_CONFIG.MENTION_SUGGESTION_LIMIT
     const data = await this.service.searchMentionEmployees(q, limit)
@@ -370,7 +370,7 @@ export class ChatController {
    * GET /api/chat/mentions/projects?q=...
    * Autocomplete query for # mention syntax (Projects)
    */
-  searchMentionProjects = async (req: AuthRequest, res: Response): Promise<void> => {
+  searchMentionProjects = async (req: IAuthRequest, res: Response): Promise<void> => {
     const q = typeof req.query.q === "string" ? req.query.q : ""
     const limit = req.query.limit ? Number(req.query.limit) : CHAT_CONFIG.MENTION_SUGGESTION_LIMIT
     const data = await this.service.searchMentionProjects(q, limit)
@@ -381,7 +381,7 @@ export class ChatController {
    * GET /api/chat/mentions/tasks?q=...&projectId=...
    * Autocomplete query for ! mention syntax (Tasks)
    */
-  searchMentionTasks = async (req: AuthRequest, res: Response): Promise<void> => {
+  searchMentionTasks = async (req: IAuthRequest, res: Response): Promise<void> => {
     const q = typeof req.query.q === "string" ? req.query.q : ""
     const limit = req.query.limit ? Number(req.query.limit) : CHAT_CONFIG.MENTION_SUGGESTION_LIMIT
     const projectId = typeof req.query.projectId === "string" ? req.query.projectId : undefined

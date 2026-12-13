@@ -21,7 +21,7 @@ const employeeRepository = new PrismaEmployeeRepository(prisma)
  * Interface extending the Express Request to include the authenticated user's information.
  * role is intentionally absent — all authorization decisions go through dynamic RBAC.
  */
-export interface AuthRequest extends Request {
+export interface IAuthRequest extends Request {
   user?: {
     empId: string
     username: string
@@ -47,7 +47,7 @@ const SESSION_EXPIRED_MESSAGE = "Session expired. Please login again."
  * @param res - Express response object.
  * @param next - Express next callback forwarding control or errors.
  */
-export const authenticate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const authenticate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
   let token = req.cookies?.[ACCESS_TOKEN_COOKIE]
 
   // Fallback: check Authorization header

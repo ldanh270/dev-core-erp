@@ -5,7 +5,7 @@ import { prisma } from "@/libs/database"
 import { auditService } from "../../services/audit.service"
 import { authorizationService } from "../../services/authorization.service"
 import { RoleService } from "../../services/role.service"
-import { IRoleRepository, RoleListQuery } from "../../types"
+import { IRoleListQuery, IRoleRepository } from "../../types"
 
 // Mock all external modules
 jest.mock("@/libs/database.ts", () => ({
@@ -118,7 +118,7 @@ describe("RoleService", () => {
       mockRepository.listRolesPaginated.mockRejectedValue(new Error("Invalid arguments"))
 
       // Act & Assert
-      await expect(roleService.listRoles(query as unknown as RoleListQuery)).rejects.toThrow(
+      await expect(roleService.listRoles(query as unknown as IRoleListQuery)).rejects.toThrow(
         "Invalid arguments",
       )
     })

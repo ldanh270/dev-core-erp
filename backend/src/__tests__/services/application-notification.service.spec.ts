@@ -6,7 +6,7 @@ import {
   notifyApplicationDecision,
   notifyApplicationSubmitted,
 } from "@/services/application-notification.service.ts"
-import type { CreateNotificationDto } from "@/types/notification.types.ts"
+import type { ICreateNotificationDto } from "@/types/notification.types.ts"
 
 /** Covers recipient selection and routing at each application handoff. */
 describe("Application notifications", () => {
@@ -16,15 +16,15 @@ describe("Application notifications", () => {
   const applicant = { employeeId: "applicant", type: APPLICATION_TYPES.SHIFT_SWAP.LABEL }
   /**
    * Collects notification events emitted by the current test.
-   * @type {CreateNotificationDto[]}
+   * @type {ICreateNotificationDto[]}
    */
-  const received: CreateNotificationDto[] = []
+  const received: ICreateNotificationDto[] = []
   /**
    * Records an application notification for recipient assertions.
-   * @param {CreateNotificationDto} payload - Emitted notification.
+   * @param {ICreateNotificationDto} payload - Emitted notification.
    * @returns {number} Number of collected notifications.
    */
-  const collect = (payload: CreateNotificationDto) => received.push(payload)
+  const collect = (payload: ICreateNotificationDto) => received.push(payload)
 
   /**
    * Clears captured notifications and subscribes before each test.

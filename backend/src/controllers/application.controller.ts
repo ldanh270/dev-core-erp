@@ -1,7 +1,7 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   approveApplicationSchema,
   cancelApplicationSchema,
@@ -11,14 +11,14 @@ import {
   submitBulkApplicationsSchema,
   swapRejectApplicationSchema,
 } from "@/schemas/attendance.schema.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import { IApplicationService, IApplicationStatusStatsDTO } from "@/types/attendance.types.ts"
 import { CloudinaryUtil } from "@/utils/cloudinary.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Request, Response } from "express"
 
-interface ApplicationListMeta {
+interface IApplicationListMeta {
   total: number
   page: number
   pageSize: number
@@ -29,7 +29,7 @@ interface ApplicationListMeta {
 export class ApplicationController {
   constructor(private service: IApplicationService) {}
 
-  uploadAttachment = async (req: AuthRequest, res: Response) => {
+  uploadAttachment = async (req: IAuthRequest, res: Response) => {
     if (!req.file)
       throw new AppError("No file uploaded", HttpStatusCode.BAD_REQUEST, "ApplicationController")
     if (!req.user)
@@ -53,7 +53,7 @@ export class ApplicationController {
    * @param res - The response object containing the API response envelope.
    * @returns A promise that resolves to the response with the created application.
    */
-  submit = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  submit = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const employeeId = req.user.empId // §SEC: always from JWT, never from body
@@ -70,7 +70,7 @@ export class ApplicationController {
    * Submits multiple applications in bulk for the logged-in employee.
    * Ensures the employee ID is retrieved securely from the authenticated user context.
    */
-  submitBulk = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  submitBulk = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const employeeId = req.user.empId // §SEC: always from JWT, never from body
@@ -96,7 +96,7 @@ export class ApplicationController {
    * @param res - The response object containing the API response envelope.
    * @returns A promise that resolves to the response with the application details.
    */
-  getById = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  getById = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     const requester = req.user ? { empId: req.user.empId } : undefined
     const app = await this.service.getApplicationById(String(req.params.id), requester)
     res.status(HttpStatusCode.OK).json({ data: app, error: null })
@@ -110,7 +110,7 @@ export class ApplicationController {
    * @param res - The response object containing the paginated API response.
    * @returns A promise that resolves to the response with the list of applications.
    */
-  listAll = async (req: Request, res: Response<ApiResponse<unknown, ApplicationListMeta>>) => {
+  listAll = async (req: Request, res: Response<IApiResponse<unknown, IApplicationListMeta>>) => {
     const query = listApplicationsQuerySchema.parse(req.query)
     const result = await this.service.listApplications(query)
     res.status(HttpStatusCode.OK).json({
@@ -135,8 +135,8 @@ export class ApplicationController {
    * @returns A promise that resolves to the response with the list of applications to approve.
    */
   listApprovals = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<unknown, ApplicationListMeta>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<unknown, IApplicationListMeta>>,
   ) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
@@ -164,7 +164,10 @@ export class ApplicationController {
    * @param res - The response object containing the paginated API response.
    * @returns A promise that resolves to the response with the employee's own applications.
    */
-  listMine = async (req: AuthRequest, res: Response<ApiResponse<unknown, ApplicationListMeta>>) => {
+  listMine = async (
+    req: IAuthRequest,
+    res: Response<IApiResponse<unknown, IApplicationListMeta>>,
+  ) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const employeeId = req.user.empId
@@ -192,8 +195,8 @@ export class ApplicationController {
    * @returns A promise that resolves to the response with the employee's applications.
    */
   listByEmployee = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<unknown, ApplicationListMeta>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<unknown, IApplicationListMeta>>,
   ) => {
     const employeeId = String(req.params.employeeId ?? "")
     if (!employeeId) {
@@ -229,7 +232,7 @@ export class ApplicationController {
    * @param res - The response object containing the API response envelope.
    * @returns A promise that resolves to the response with the updated application status.
    */
-  cancel = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  cancel = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const employeeId = req.user.empId
@@ -246,7 +249,7 @@ export class ApplicationController {
    * @param res - The response object containing the API response envelope.
    * @returns A promise that resolves to the response with the approved application.
    */
-  approve = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  approve = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const processorId = req.user.empId // §SEC: from JWT
@@ -264,7 +267,7 @@ export class ApplicationController {
    * @param res - The response object containing the API response envelope.
    * @returns A promise that resolves to the response with the rejected application.
    */
-  reject = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  reject = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const processorId = req.user.empId // §SEC: from JWT
@@ -282,7 +285,7 @@ export class ApplicationController {
    * Swap partner confirms the shift swap (partner_pending → pending).
    * Only the designated swap-with employee may call this.
    */
-  swapConfirm = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  swapConfirm = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const partnerId = req.user.empId
@@ -293,7 +296,7 @@ export class ApplicationController {
   /**
    * Swap partner rejects the shift swap (partner_pending → rejected).
    */
-  swapReject = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  swapReject = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
     const partnerId = req.user.empId

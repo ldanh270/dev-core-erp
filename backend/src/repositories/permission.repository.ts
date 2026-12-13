@@ -1,12 +1,12 @@
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { PERMISSION_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
-  CreatePermissionDto,
+  ICreatePermissionDto,
+  IPaginatedPermissionsDto,
+  IPermission,
+  IPermissionListQuery,
   IPermissionRepository,
-  PaginatedPermissionsDto,
-  Permission,
-  PermissionListQuery,
-  UpdatePermissionDto,
+  IUpdatePermissionDto,
 } from "@/types"
 
 import { Prisma, PrismaClient, Permission as PrismaPermission } from "@prisma/client"
@@ -32,7 +32,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @returns The mapped Permission domain object.
    * @protected
    */
-  protected mapToDomain(permission: PrismaPermission): Permission {
+  protected mapToDomain(permission: PrismaPermission): IPermission {
     return {
       id: permission.id,
       name: permission.name,
@@ -55,7 +55,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @param query Filtering and pagination parameters.
    * @returns A paginated result containing permission data list and metadata.
    */
-  async listPermissionsPaginated(query: PermissionListQuery): Promise<PaginatedPermissionsDto> {
+  async listPermissionsPaginated(query: IPermissionListQuery): Promise<IPaginatedPermissionsDto> {
     const {
       page = 1,
       limit = 50,
@@ -114,7 +114,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @param id The permission ID.
    * @returns The Permission domain object if found, otherwise null.
    */
-  async findById(id: string): Promise<Permission | null> {
+  async findById(id: string): Promise<IPermission | null> {
     const permission = await this.prisma.permission.findFirst({
       where: { id, deletedAt: null },
     })
@@ -128,7 +128,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @param includeSoftDeleted Flag to indicate if soft-deleted records should be included.
    * @returns The Permission domain object if found, otherwise null.
    */
-  async findByCode(code: string, includeSoftDeleted = false): Promise<Permission | null> {
+  async findByCode(code: string, includeSoftDeleted = false): Promise<IPermission | null> {
     const where: Prisma.PermissionWhereInput = { code }
     if (!includeSoftDeleted) {
       where.deletedAt = null
@@ -144,7 +144,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @param data DTO containing the permission details.
    * @returns The newly created Permission domain object.
    */
-  async createPermission(data: CreatePermissionDto): Promise<Permission> {
+  async createPermission(data: ICreatePermissionDto): Promise<IPermission> {
     const permission = await this.prisma.permission.create({
       data: {
         name: data.name,
@@ -163,7 +163,7 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @param data DTO containing partial updates.
    * @returns The updated Permission domain object, or null if update fails.
    */
-  async updatePermission(id: string, data: UpdatePermissionDto): Promise<Permission | null> {
+  async updatePermission(id: string, data: IUpdatePermissionDto): Promise<IPermission | null> {
     const permission = await this.prisma.permission.update({
       where: { id },
       data: {

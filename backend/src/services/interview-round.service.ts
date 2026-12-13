@@ -1,15 +1,15 @@
 import { interviewRoundRepository } from "@/repositories/interview-round.repository"
 import { scorecardRepository } from "@/repositories/scorecard.repository"
 import type {
-  CreateInterviewRoundInput,
-  UpdateInterviewRoundInput,
+  ICreateInterviewRoundInput,
+  IUpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
 import { AppError, ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
 
 export class InterviewRoundService {
-  async create(input: CreateInterviewRoundInput) {
+  async create(input: ICreateInterviewRoundInput) {
     // Validate application exists and is not closed/terminal
     const application = await recruitmentApplicationService.findById(input.applicationId)
     if (["rejected", "hired", "withdrawn"].includes(application.status)) {
@@ -41,7 +41,7 @@ export class InterviewRoundService {
     return interviewRoundRepository.listByApplication(applicationId)
   }
 
-  async update(id: string, input: UpdateInterviewRoundInput) {
+  async update(id: string, input: IUpdateInterviewRoundInput) {
     const existing = await this.findById(id)
 
     // Validate scheduled time if being updated

@@ -1,6 +1,6 @@
 import { PROJECT_STATUS, TASK_CREATION_POLICY } from "@/configs/entities/project.config.ts"
 
-import { Task, TaskTracker } from "./task.types.ts"
+import { ITask, TaskTracker } from "./task.types.ts"
 
 /**
  * Type representing the status of a Project (e.g., active, completed, suspended)
@@ -16,7 +16,7 @@ export type TaskCreationPolicy = (typeof TASK_CREATION_POLICY)[keyof typeof TASK
 /**
  * Domain model representing a Project within the system
  */
-export interface Project {
+export interface IProject {
   id: string
   name: string
   description: string | null
@@ -53,7 +53,7 @@ export interface Project {
 /**
  * Data Transfer Object for creating a new Project
  */
-export interface CreateProjectDto {
+export interface ICreateProjectDto {
   name: string
   description?: string | null
   techStack?: string[]
@@ -69,7 +69,7 @@ export interface CreateProjectDto {
 /**
  * Data Transfer Object for updating an existing Project
  */
-export interface UpdateProjectDto {
+export interface IUpdateProjectDto {
   name?: string
   description?: string | null
   techStack?: string[]
@@ -86,7 +86,7 @@ export interface UpdateProjectDto {
 /**
  * Query parameters for filtering and paginating a list of projects
  */
-export interface ProjectListQuery {
+export interface IProjectListQuery {
   page?: number
   limit?: number
   search?: string
@@ -98,8 +98,8 @@ export interface ProjectListQuery {
 /**
  * Standard Paginated Response envelope for Project list requests
  */
-export interface PaginatedProjectsDto {
-  data: Project[]
+export interface IPaginatedProjectsDto {
+  data: IProject[]
   meta: {
     total: number
     page: number
@@ -112,15 +112,15 @@ export interface PaginatedProjectsDto {
  * Repository interface for managing Project database transactions
  */
 export interface IProjectRepository {
-  findById(id: string): Promise<Project | null>
-  findByName(name: string): Promise<Project | null>
+  findById(id: string): Promise<IProject | null>
+  findByName(name: string): Promise<IProject | null>
   listProjects(
-    query: ProjectListQuery,
+    query: IProjectListQuery,
     userId: string,
     isAdminOrGM: boolean,
-  ): Promise<PaginatedProjectsDto>
-  createProject(data: CreateProjectDto & { createdById: string }): Promise<Project>
-  updateProject(id: string, data: UpdateProjectDto): Promise<Project | null>
+  ): Promise<IPaginatedProjectsDto>
+  createProject(data: ICreateProjectDto & { createdById: string }): Promise<IProject>
+  updateProject(id: string, data: IUpdateProjectDto): Promise<IProject | null>
   deleteProject(id: string): Promise<boolean>
   /** PT: hourlyRate + workMode stored per project membership (not on Employee). */
   addMember(
@@ -135,7 +135,7 @@ export interface IProjectRepository {
     employeeId: string,
   ): Promise<{ hourlyRate: number | null; workMode: string; roleId: string | null } | null>
   getMembers(projectId: string): Promise<any[]>
-  getGanttData(projectId: string): Promise<GanttDataDto>
+  getGanttData(projectId: string): Promise<IGanttDataDto>
   /** Onsite PT only — AttendanceService uses this to allow GPS check-in. */
   hasActiveOnsiteMembership(employeeId: string): Promise<boolean>
   updateMember(
@@ -145,14 +145,14 @@ export interface IProjectRepository {
   ): Promise<boolean>
 }
 
-export interface GanttMemberDto {
+export interface IGanttMemberDto {
   id: string
   fullName: string
   email: string
   position: string | null
 }
 
-export interface GanttLeaveDayDto {
+export interface IGanttLeaveDayDto {
   id: string
   employeeId: string
   startDate: Date
@@ -160,20 +160,20 @@ export interface GanttLeaveDayDto {
   reason: string | null
 }
 
-export interface GanttDataDto {
-  tasks: Task[]
-  members: GanttMemberDto[]
-  leaveDays: GanttLeaveDayDto[]
+export interface IGanttDataDto {
+  tasks: ITask[]
+  members: IGanttMemberDto[]
+  leaveDays: IGanttLeaveDayDto[]
 }
 
 /**
  * Service interface implementing Project management business logic
  */
 export interface IProjectService {
-  getProject(id: string, userId: string): Promise<Project | null>
-  listProjects(query: ProjectListQuery, userId: string): Promise<PaginatedProjectsDto>
-  createProject(data: CreateProjectDto, userId: string): Promise<Project>
-  updateProject(id: string, data: UpdateProjectDto, userId: string): Promise<Project | null>
+  getProject(id: string, userId: string): Promise<IProject | null>
+  listProjects(query: IProjectListQuery, userId: string): Promise<IPaginatedProjectsDto>
+  createProject(data: ICreateProjectDto, userId: string): Promise<IProject>
+  updateProject(id: string, data: IUpdateProjectDto, userId: string): Promise<IProject | null>
   deleteProject(id: string, userId: string): Promise<boolean>
   addMember(
     projectId: string,
@@ -183,7 +183,7 @@ export interface IProjectService {
   ): Promise<boolean>
   removeMember(projectId: string, employeeId: string, userId: string): Promise<boolean>
   getMembers(projectId: string, userId: string): Promise<any[]>
-  getGanttData(projectId: string, userId: string): Promise<GanttDataDto>
+  getGanttData(projectId: string, userId: string): Promise<IGanttDataDto>
   updateMember(
     projectId: string,
     employeeId: string,

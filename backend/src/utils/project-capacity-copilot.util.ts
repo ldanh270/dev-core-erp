@@ -20,7 +20,7 @@ export const CAPACITY_RISK = {
   HIGH: "high",
 } as const
 
-export interface CapacityMemberInput {
+export interface ICapacityMemberInput {
   employeeId: string
   fullName: string
   roleCode: string
@@ -31,7 +31,7 @@ export interface CapacityMemberInput {
   skillMatchFactor?: number
 }
 
-export interface CapacityMemberForecast {
+export interface ICapacityMemberForecast {
   employeeId: string
   fullName: string
   roleCode: string
@@ -42,13 +42,13 @@ export interface CapacityMemberForecast {
   effectiveHours: number
 }
 
-export interface CapacityRoleForecast {
+export interface ICapacityRoleForecast {
   roleCode: string
   roleName: string
   effectiveHours: number
 }
 
-export interface CapacityForecastResult {
+export interface ICapacityForecastResult {
   targetPercent: number
   predictedPercent: number
   percentGap: number
@@ -59,8 +59,8 @@ export interface CapacityForecastResult {
   totalEffectiveHours: number
   neededEffectiveHours: number
   riskLevel: string
-  members: CapacityMemberForecast[]
-  roles: CapacityRoleForecast[]
+  members: ICapacityMemberForecast[]
+  roles: ICapacityRoleForecast[]
   history: Array<{
     weekStart: string
     spentHours: number
@@ -90,10 +90,10 @@ export const calculateVelocity = (estimatedHours: number, spentHours: number): n
  * predicted delivery = total effective hours × historical productivity (% per hour).
  */
 export const buildCapacityForecast = (
-  members: CapacityMemberInput[],
+  members: ICapacityMemberInput[],
   targetPercent: number,
-  history: CapacityForecastResult["history"],
-): CapacityForecastResult => {
+  history: ICapacityForecastResult["history"],
+): ICapacityForecastResult => {
   const memberForecasts = members.map((member) => {
     const velocity = calculateVelocity(member.estimatedHours, member.spentHours)
     const skillMatchFactor =
@@ -165,8 +165,8 @@ export const buildCapacityForecast = (
 
 /** Grades forecast confidence from usable history depth and personal-velocity coverage. */
 const buildConfidenceSignal = (
-  history: CapacityForecastResult["history"],
-  members: CapacityMemberForecast[],
+  history: ICapacityForecastResult["history"],
+  members: ICapacityMemberForecast[],
 ): { level: CapacityConfidenceLevel; reasons: string[] } => {
   const usableHistoryWeeks = history.filter(
     (week) => week.spentHours > 0 && week.completedPercent > 0,
@@ -207,7 +207,7 @@ const buildConfidenceSignal = (
 }
 
 /** Converts historical completed percentage and logged time into delivery percentage per hour. */
-const calculateProductivityRate = (history: CapacityForecastResult["history"]): number => {
+const calculateProductivityRate = (history: ICapacityForecastResult["history"]): number => {
   // Productivity rate converts historical delivery into "% completed per effective hour".
   // If there is no spent-time + done-task history, the UI must show "not enough data" instead of guessing.
   const totals = history.reduce(
@@ -235,7 +235,7 @@ const buildRecommendations = (
   productivityRate: number,
   percentGap: number,
   neededEffectiveHours: number,
-  roles: CapacityRoleForecast[],
+  roles: ICapacityRoleForecast[],
 ): string[] => {
   if (productivityRate <= 0) {
     return [

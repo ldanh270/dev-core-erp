@@ -1,8 +1,8 @@
 import { prisma } from "@/libs/database"
 import type {
-  CreateCandidateInput,
-  ListCandidatesQuery,
-  UpdateCandidateInput,
+  ICreateCandidateInput,
+  IListCandidatesQuery,
+  IUpdateCandidateInput,
 } from "@/types/recruitment.types"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
@@ -10,7 +10,7 @@ import { Prisma, type PrismaClient } from "@prisma/client"
 export class CandidateRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateCandidateInput): Promise<{ id: string }> {
+  async create(data: ICreateCandidateInput): Promise<{ id: string }> {
     return this.db.candidate.create({
       data,
       select: { id: true },
@@ -44,7 +44,7 @@ export class CandidateRepository {
     })
   }
 
-  async list(query: ListCandidatesQuery) {
+  async list(query: IListCandidatesQuery) {
     const { source, search, page = 1, pageSize = 20 } = query
     const skip = (page - 1) * pageSize
 
@@ -74,7 +74,7 @@ export class CandidateRepository {
     return { items, total, page, pageSize }
   }
 
-  async update(id: string, data: UpdateCandidateInput) {
+  async update(id: string, data: IUpdateCandidateInput) {
     return this.db.candidate.update({
       where: { id },
       data,

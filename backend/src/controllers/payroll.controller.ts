@@ -1,7 +1,7 @@
 import { PAYROLL_STATUSES, PayrollStatusType } from "@/configs/entities/payroll.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { generatePayrollSchema } from "@/schemas/payroll.schema.ts"
-import { AuthenticatedRequest } from "@/types/auth.types.ts"
+import { IAuthenticatedRequest } from "@/types/auth.types.ts"
 import { IPayrollService } from "@/types/payroll.types.ts"
 
 import { NextFunction, Request, Response } from "express"
@@ -78,7 +78,7 @@ export class PayrollController {
    */
   async approvePayroll(req: Request, res: Response, next: NextFunction) {
     const id = req.params.id as string
-    const approverId = (req as AuthenticatedRequest).user.empId
+    const approverId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.approvePayroll(id, approverId)
     res.status(HttpStatusCode.OK).json({ data: payroll })
   }
@@ -93,7 +93,7 @@ export class PayrollController {
    */
   async rejectPayroll(req: Request, res: Response, next: NextFunction) {
     const id = req.params.id as string
-    const approverId = (req as AuthenticatedRequest).user.empId
+    const approverId = (req as IAuthenticatedRequest).user.empId
     const { reason } = req.body
     const payroll = await this.service.rejectPayroll(id, approverId, reason)
     res.status(HttpStatusCode.OK).json({ data: payroll })
@@ -123,13 +123,13 @@ export class PayrollController {
    * @returns Returns nothing (void)
    */
   async getMyPayslips(req: Request, res: Response, next: NextFunction) {
-    const employeeId = (req as AuthenticatedRequest).user.empId
+    const employeeId = (req as IAuthenticatedRequest).user.empId
     const payslips = await this.service.getMyPayslips(employeeId)
     res.status(HttpStatusCode.OK).json({ data: payslips })
   }
 
   async submitMyPayslipFeedback(req: Request, res: Response, next: NextFunction) {
-    const employeeId = (req as AuthenticatedRequest).user.empId
+    const employeeId = (req as IAuthenticatedRequest).user.empId
     const payslipId = req.params.payslipId as string
     const feedback = await this.service.submitMyPayslipFeedback(employeeId, {
       payslipId,

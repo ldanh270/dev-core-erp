@@ -2,13 +2,13 @@
 import { PROJECT_MEMBER_WORK_MODE, SPENT_TIME_STATUS } from "@/configs/entities/project.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import type {
-  CreateSpentTimeDto,
+  ICreateSpentTimeDto,
   IProjectRepository,
+  ISpentTime,
+  ISpentTimeQuery,
   ISpentTimeRepository,
   ITaskRepository,
-  SpentTime,
-  SpentTimeQuery,
-  UpdateSpentTimeDto,
+  IUpdateSpentTimeDto,
 } from "@/types"
 import type { IAttendanceRepository } from "@/types/attendance.types.ts"
 
@@ -75,7 +75,7 @@ type AuthorizationContext = Awaited<ReturnType<typeof authorizationService.getAu
 const mockedGetAuthorizationContext =
   authorizationService.getAuthorizationContext as MockedGetAuthorizationContext
 
-const createSpentTimeRecord = (overrides: Partial<SpentTime> = {}): SpentTime =>
+const createSpentTimeRecord = (overrides: Partial<ISpentTime> = {}): ISpentTime =>
   ({
     id: "st-1",
     taskId: "task-1",
@@ -91,7 +91,7 @@ const createSpentTimeRecord = (overrides: Partial<SpentTime> = {}): SpentTime =>
     createdAt: new Date("2024-01-01T00:00:00.000Z"),
     updatedAt: new Date("2024-01-01T00:00:00.000Z"),
     ...overrides,
-  }) as unknown as SpentTime
+  }) as unknown as ISpentTime
 
 const createRepositories = (): {
   repository: MockedSpentTimeRepository
@@ -227,7 +227,7 @@ describe("SpentTimeService.listSpentTimes", () => {
   it("UTCID01 - returns records and scopes query to current user for non-admin without filters", async () => {
     // Arrange
     const { service, repository } = createService()
-    const query = {} as SpentTimeQuery
+    const query = {} as ISpentTimeQuery
     const records = [createSpentTimeRecord({ hours: 1 })]
     mockAuth(false)
     repository.list.mockResolvedValue(records)
@@ -244,7 +244,7 @@ describe("SpentTimeService.listSpentTimes", () => {
   it("UTCID02 - throws not found when project filter references missing project", async () => {
     // Arrange
     const { service, projectRepository } = createService()
-    const query = { projectId: "project-1" } as SpentTimeQuery
+    const query = { projectId: "project-1" } as ISpentTimeQuery
     mockAuth(false)
     projectRepository.findById.mockResolvedValue(null)
 
@@ -261,7 +261,7 @@ describe("SpentTimeService.listSpentTimes", () => {
   it("UTCID03 - throws forbidden when user has no access to project logs", async () => {
     // Arrange
     const { service, projectRepository } = createService()
-    const query = { projectId: "project-1" } as SpentTimeQuery
+    const query = { projectId: "project-1" } as ISpentTimeQuery
     mockAuth(false)
     projectRepository.findById.mockResolvedValue({
       id: "project-1",
@@ -294,7 +294,7 @@ describe("SpentTimeService.createSpentTime", () => {
       hours: 2,
       date: "2024-01-01",
       employeeId: null,
-    } as unknown as CreateSpentTimeDto
+    } as unknown as ICreateSpentTimeDto
     const created = createSpentTimeRecord()
     mockAuth(false)
     taskRepository.findById.mockResolvedValue({
@@ -337,7 +337,7 @@ describe("SpentTimeService.createSpentTime", () => {
       hours: 2,
       date: "2024-01-01",
       employeeId: null,
-    } as unknown as CreateSpentTimeDto
+    } as unknown as ICreateSpentTimeDto
     mockAuth(false)
     taskRepository.findById.mockResolvedValue(null)
 
@@ -359,7 +359,7 @@ describe("SpentTimeService.createSpentTime", () => {
       hours: 2,
       date: "2024-01-01",
       employeeId: null,
-    } as unknown as CreateSpentTimeDto
+    } as unknown as ICreateSpentTimeDto
     mockAuth(false)
     taskRepository.findById.mockResolvedValue({
       id: "task-1",
@@ -391,7 +391,7 @@ describe("SpentTimeService.createSpentTime", () => {
       hours: 2,
       date: "2024-01-01",
       employeeId: null,
-    } as unknown as CreateSpentTimeDto
+    } as unknown as ICreateSpentTimeDto
     mockAuth(false)
     taskRepository.findById.mockResolvedValue({
       id: "task-1",
@@ -437,7 +437,7 @@ describe("SpentTimeService.updateSpentTime", () => {
     const updateData = {
       hours: 3,
       date: new Date("2024-01-02T00:00:00.000Z"),
-    } as unknown as UpdateSpentTimeDto
+    } as unknown as IUpdateSpentTimeDto
     const updated = createSpentTimeRecord({
       hours: 3,
       date: new Date("2024-01-02T00:00:00.000Z"),
@@ -472,7 +472,7 @@ describe("SpentTimeService.updateSpentTime", () => {
     repository.findById.mockResolvedValue(null)
 
     // Act
-    const act = service.updateSpentTime("missing", { hours: 3 } as UpdateSpentTimeDto, "user-1")
+    const act = service.updateSpentTime("missing", { hours: 3 } as IUpdateSpentTimeDto, "user-1")
 
     // Assert
     await expect(act).rejects.toMatchObject({
@@ -491,7 +491,7 @@ describe("SpentTimeService.updateSpentTime", () => {
     )
 
     // Act
-    const act = service.updateSpentTime("st-1", { hours: 3 } as UpdateSpentTimeDto, "user-1")
+    const act = service.updateSpentTime("st-1", { hours: 3 } as IUpdateSpentTimeDto, "user-1")
 
     // Assert
     await expect(act).rejects.toMatchObject({
@@ -511,7 +511,7 @@ describe("SpentTimeService.updateSpentTime", () => {
     mockAuth(false)
 
     // Act
-    const act = service.updateSpentTime("st-1", { hours: 3 } as UpdateSpentTimeDto, "user-1")
+    const act = service.updateSpentTime("st-1", { hours: 3 } as IUpdateSpentTimeDto, "user-1")
 
     // Assert
     await expect(act).rejects.toMatchObject({
@@ -611,7 +611,7 @@ describe("SpentTimeService.approveSpentTime", () => {
         id: "lead-1",
         fullName: "Lead One",
       },
-    } as unknown as Partial<SpentTime>)
+    } as unknown as Partial<ISpentTime>)
     repository.findById.mockResolvedValue(record)
     taskRepository.findById.mockResolvedValue({
       id: "task-1",
@@ -715,7 +715,7 @@ describe("SpentTimeService.rejectSpentTime", () => {
         fullName: "Lead One",
       },
       rejectReason: "Invalid log",
-    } as unknown as Partial<SpentTime>)
+    } as unknown as Partial<ISpentTime>)
     repository.findById.mockResolvedValue(record)
     taskRepository.findById.mockResolvedValue({
       id: "task-1",

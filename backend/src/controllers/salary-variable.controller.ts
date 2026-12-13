@@ -1,5 +1,5 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthenticatedRequest } from "@/types/auth.types.ts"
+import { IAuthenticatedRequest } from "@/types/auth.types.ts"
 import { ISalaryVariableService } from "@/types/payroll.types.ts"
 
 import { NextFunction, Request, Response } from "express"
@@ -64,7 +64,7 @@ export class SalaryVariableController {
    */
   public createVariable = async (req: Request, res: Response, next: NextFunction) => {
     const validatedData = createSalaryVariableSchema.parse(req.body)
-    const createdById = (req as AuthenticatedRequest).user.empId
+    const createdById = (req as IAuthenticatedRequest).user.empId
     const variable = await this.service.createVariable(validatedData, createdById)
     res.status(HttpStatusCode.CREATED).json({ data: variable, meta: null, error: null })
   }

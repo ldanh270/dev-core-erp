@@ -1,7 +1,7 @@
 import { prisma } from "@/libs/database"
 import type {
-  CreateInterviewRoundInput,
-  UpdateInterviewRoundInput,
+  ICreateInterviewRoundInput,
+  IUpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
@@ -9,7 +9,7 @@ import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 export class InterviewRoundRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateInterviewRoundInput): Promise<{ id: string }> {
+  async create(data: ICreateInterviewRoundInput): Promise<{ id: string }> {
     return this.db.interviewRound.create({
       data: {
         applicationId: data.applicationId,
@@ -27,7 +27,7 @@ export class InterviewRoundRepository {
     })
   }
 
-  async createAndStart(data: CreateInterviewRoundInput) {
+  async createAndStart(data: ICreateInterviewRoundInput) {
     return this.db.$transaction(async (tx) => {
       const application = await tx.recruitmentApplication.findUnique({
         where: { id: data.applicationId },
@@ -93,7 +93,7 @@ export class InterviewRoundRepository {
     })
   }
 
-  async update(id: string, data: UpdateInterviewRoundInput) {
+  async update(id: string, data: IUpdateInterviewRoundInput) {
     const updateData: Prisma.InterviewRoundUpdateInput = {}
 
     if (data.title !== undefined) updateData.title = data.title

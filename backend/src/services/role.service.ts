@@ -2,14 +2,14 @@ import { PROTECTED_PERMISSIONS } from "@/configs/auth/auth.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database.ts"
 import {
-  AppRole,
-  CreateRoleDto,
+  IAppRole,
+  ICreateRoleDto,
+  IPaginatedRolesDto,
+  IPermission,
+  IRoleListQuery,
   IRoleRepository,
   IRoleService,
-  PaginatedRolesDto,
-  Permission,
-  RoleListQuery,
-  UpdateRoleDto,
+  IUpdateRoleDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -31,7 +31,7 @@ export class RoleService implements IRoleService {
    * @param query Filtering and pagination query parameters.
    * @returns A paginated list of AppRole records.
    */
-  async listRoles(query: RoleListQuery): Promise<PaginatedRolesDto> {
+  async listRoles(query: IRoleListQuery): Promise<IPaginatedRolesDto> {
     return this.repository.listRolesPaginated(query)
   }
 
@@ -41,7 +41,7 @@ export class RoleService implements IRoleService {
    * @returns The AppRole object or null.
    * @throws {AppError} If role is not found.
    */
-  async getRole(id: string): Promise<AppRole | null> {
+  async getRole(id: string): Promise<IAppRole | null> {
     const role = await this.repository.findById(id)
     if (!role) {
       throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
@@ -55,7 +55,7 @@ export class RoleService implements IRoleService {
    * @param data DTO containing role data and the creator actorId.
    * @returns The newly created AppRole record.
    */
-  async createRole(data: CreateRoleDto & { actorId: string }): Promise<AppRole> {
+  async createRole(data: ICreateRoleDto & { actorId: string }): Promise<IAppRole> {
     const trimmedName = data.name.trim()
 
     // Check if role name already exists case-insensitively (active only)
@@ -92,7 +92,10 @@ export class RoleService implements IRoleService {
    * @param data DTO containing updates and the updater actorId.
    * @returns The updated AppRole record or null.
    */
-  async updateRole(id: string, data: UpdateRoleDto & { actorId: string }): Promise<AppRole | null> {
+  async updateRole(
+    id: string,
+    data: IUpdateRoleDto & { actorId: string },
+  ): Promise<IAppRole | null> {
     const current = await this.getRole(id)
     if (!current) return null
 
@@ -289,7 +292,7 @@ export class RoleService implements IRoleService {
   /**
    * Retrieves permissions currently assigned to a specific role.
    */
-  async getRolePermissions(roleId: string): Promise<Permission[]> {
+  async getRolePermissions(roleId: string): Promise<IPermission[]> {
     const role = await this.repository.findById(roleId)
     if (!role) {
       throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")

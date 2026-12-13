@@ -1,6 +1,6 @@
 import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode, RESPONSE_STATUS } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { IAuthService, SecurityTimeRange } from "@/types/auth.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -27,7 +27,7 @@ export class SecurityController {
    * @param req - Authenticated Express request with optional `timeRange` query param (`today` | `7days` | `30days` | `all`).
    * @param res - Express response containing the security summary payload.
    */
-  getSummary = async (req: AuthRequest, res: Response) => {
+  getSummary = async (req: IAuthRequest, res: Response) => {
     const rawRange = typeof req.query.timeRange === "string" ? req.query.timeRange : "today"
     const timeRange: SecurityTimeRange = (SECURITY_TIME_RANGES as readonly string[]).includes(
       rawRange,
@@ -49,7 +49,7 @@ export class SecurityController {
    * @param req - Authenticated Express request.
    * @param res - Express response containing locked employee records.
    */
-  getLockedAccounts = async (req: AuthRequest, res: Response) => {
+  getLockedAccounts = async (req: IAuthRequest, res: Response) => {
     const result = await this.authService.getLockedAccounts()
 
     res.status(HttpStatusCode.OK).json({
@@ -65,7 +65,7 @@ export class SecurityController {
    * @param res - Express response confirming the unlock operation.
    * @throws {AppError} When the caller is unauthenticated (`401`).
    */
-  unlockAccount = async (req: AuthRequest, res: Response) => {
+  unlockAccount = async (req: IAuthRequest, res: Response) => {
     const { employeeId } = req.params
     const actorId = req.user?.empId
 

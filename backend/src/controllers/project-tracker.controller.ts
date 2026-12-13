@@ -1,11 +1,11 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createProjectTrackerSchema,
   updateProjectTrackerSchema,
 } from "@/schemas/project-tracker.schema.ts"
-import { ApiResponse, IProjectTrackerService, ProjectTracker } from "@/types"
+import { IApiResponse, IProjectTracker, IProjectTrackerService } from "@/types"
 
 import { Response } from "express"
 
@@ -20,7 +20,7 @@ export class ProjectTrackerController {
    * @param req - Express auth request with projectId in parameters.
    * @param res - Express response containing the array of trackers.
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<ProjectTracker[]>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTracker[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -38,7 +38,7 @@ export class ProjectTrackerController {
    * @param req - Express auth request containing tracker details in body and projectId in params.
    * @param res - Express response containing the created tracker.
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<ProjectTracker>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTracker>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -57,7 +57,7 @@ export class ProjectTrackerController {
    * @param req - Express auth request with updated tracker details in body.
    * @param res - Express response containing the updated tracker.
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<ProjectTracker>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IProjectTracker>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -82,7 +82,7 @@ export class ProjectTrackerController {
    * @param req - Express auth request containing tracker id and projectId.
    * @param res - Express response containing empty data.
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

@@ -2,7 +2,7 @@ import { CUSTOM_QUERY_TYPE } from "@/configs/entities/project.config.ts"
 
 export type CustomQueryType = (typeof CUSTOM_QUERY_TYPE)[keyof typeof CUSTOM_QUERY_TYPE]
 
-export interface CustomQuery {
+export interface ICustomQuery {
   id: string
   name: string
   type: string
@@ -13,7 +13,7 @@ export interface CustomQuery {
   updatedAt: Date
 }
 
-export interface CreateCustomQueryDto {
+export interface ICreateCustomQueryDto {
   name: string
   type?: string
   projectId?: string | null
@@ -25,9 +25,9 @@ export interface ICustomQueryRepository {
     employeeId: string,
     projectId?: string | null,
     type?: CustomQueryType,
-  ): Promise<CustomQuery[]>
-  findById(id: string): Promise<CustomQuery | null>
-  create(data: CreateCustomQueryDto & { employeeId: string }): Promise<CustomQuery>
+  ): Promise<ICustomQuery[]>
+  findById(id: string): Promise<ICustomQuery | null>
+  create(data: ICreateCustomQueryDto & { employeeId: string }): Promise<ICustomQuery>
   delete(id: string): Promise<boolean>
 }
 
@@ -36,7 +36,7 @@ export interface ICustomQueryService {
     employeeId: string,
     projectId?: string | null,
     type?: CustomQueryType,
-  ): Promise<CustomQuery[]>
-  saveQuery(data: CreateCustomQueryDto, employeeId: string): Promise<CustomQuery>
+  ): Promise<ICustomQuery[]>
+  saveQuery(data: ICreateCustomQueryDto, employeeId: string): Promise<ICustomQuery>
   deleteQuery(id: string, employeeId: string): Promise<boolean>
 }

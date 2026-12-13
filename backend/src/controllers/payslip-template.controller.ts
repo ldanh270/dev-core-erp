@@ -4,7 +4,7 @@ import {
   createPayslipTemplateSchema,
   updatePayslipTemplateSchema,
 } from "@/schemas/payroll.schema.ts"
-import { AuthenticatedRequest } from "@/types/auth.types.ts"
+import { IAuthenticatedRequest } from "@/types/auth.types.ts"
 import { IPayslipTemplateService } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -45,7 +45,7 @@ export class PayslipTemplateController {
    * @throws AppError if a business logic error occurs or data is not found
    */
   async createTemplate(req: Request, res: Response, next: NextFunction) {
-    const createdById = (req as AuthenticatedRequest).user.empId
+    const createdById = (req as IAuthenticatedRequest).user.empId
     if (!createdById)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 

@@ -1,9 +1,9 @@
 import {
-  AuditLogQuery,
-  AuthorizationAuditLog,
-  CreateAuditLogDto,
+  IAuditLogQuery,
   IAuditRepository,
-  PaginatedAuditLogsDto,
+  IAuthorizationAuditLog,
+  ICreateAuditLogDto,
+  IPaginatedAuditLogsDto,
 } from "@/types"
 
 import { Prisma, AuthorizationAuditLog as PrismaAuditLog, PrismaClient } from "@prisma/client"
@@ -29,7 +29,7 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
       actor?: { fullName: string } | null
       targetEmployee?: { fullName: string } | null
     },
-  ): AuthorizationAuditLog {
+  ): IAuthorizationAuditLog {
     return {
       id: log.id,
       actorId: log.actorId,
@@ -49,7 +49,7 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
   /**
    * Creates a new authorization audit log entry.
    */
-  async createLog(data: CreateAuditLogDto): Promise<AuthorizationAuditLog> {
+  async createLog(data: ICreateAuditLogDto): Promise<IAuthorizationAuditLog> {
     const log = await this.prisma.authorizationAuditLog.create({
       data: {
         actorId: data.actorId || null,
@@ -71,7 +71,7 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
   /**
    * Retrieves a single audit log by its identifier.
    */
-  async findLogById(id: string): Promise<AuthorizationAuditLog | null> {
+  async findLogById(id: string): Promise<IAuthorizationAuditLog | null> {
     const log = await this.prisma.authorizationAuditLog.findUnique({
       where: { id },
       include: {
@@ -85,7 +85,7 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
   /**
    * Lists audit logs with pagination and optional filtering.
    */
-  async listLogsPaginated(query: AuditLogQuery): Promise<PaginatedAuditLogsDto> {
+  async listLogsPaginated(query: IAuditLogQuery): Promise<IPaginatedAuditLogsDto> {
     const {
       page = 1,
       limit = 50,
@@ -162,8 +162,8 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
    */
   async listLogsByEmployeeId(
     employeeId: string,
-    query: Omit<AuditLogQuery, "targetEmployeeId">,
-  ): Promise<PaginatedAuditLogsDto> {
+    query: Omit<IAuditLogQuery, "targetEmployeeId">,
+  ): Promise<IPaginatedAuditLogsDto> {
     return this.listLogsPaginated({ ...query, targetEmployeeId: employeeId })
   }
 
@@ -172,8 +172,8 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
    */
   async listLogsByRoleId(
     roleId: string,
-    query: Omit<AuditLogQuery, "targetRoleId">,
-  ): Promise<PaginatedAuditLogsDto> {
+    query: Omit<IAuditLogQuery, "targetRoleId">,
+  ): Promise<IPaginatedAuditLogsDto> {
     return this.listLogsPaginated({ ...query, targetRoleId: roleId })
   }
 }

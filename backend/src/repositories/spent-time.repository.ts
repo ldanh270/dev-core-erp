@@ -1,15 +1,15 @@
 import { SPENT_TIME_STATUS, SPENT_TIME_WORK_TIME_TYPE } from "@/configs/entities/project.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import {
-  ApprovedSpentTimePayrollRow,
-  CreateSpentTimeDto,
+  IApprovedSpentTimePayrollRow,
+  ICreateSpentTimeDto,
+  ISpentTime,
+  ISpentTimeQuery,
   ISpentTimeRepository,
-  SpentTime,
+  IUpdateSpentTimeDto,
   SpentTimeActivity,
-  SpentTimeQuery,
   SpentTimeStatus,
   SpentTimeWorkTimeType,
-  UpdateSpentTimeDto,
 } from "@/types"
 
 import {
@@ -42,7 +42,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Maps Prisma row + relations to domain — includes task/project for approval UI and estimate cap. */
-  protected mapToDomain(spentTime: PrismaSpentTimeWithRelations): SpentTime {
+  protected mapToDomain(spentTime: PrismaSpentTimeWithRelations): ISpentTime {
     return {
       id: spentTime.id,
       taskId: spentTime.taskId,
@@ -116,7 +116,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   } as const
 
   /** Loads one Spent Time log by id with task/employee/approver relations. */
-  async findById(id: string): Promise<SpentTime | null> {
+  async findById(id: string): Promise<ISpentTime | null> {
     const record = await this.prisma.spentTime.findUnique({
       where: { id },
       include: this.spentTimeInclude,
@@ -125,7 +125,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Lists Spent Time logs by filters — projectId/status power the lead approval queue. */
-  async list(query: SpentTimeQuery): Promise<SpentTime[]> {
+  async list(query: ISpentTimeQuery): Promise<ISpentTime[]> {
     const where: Prisma.SpentTimeWhereInput = {}
 
     if (query.taskId) where.taskId = query.taskId
@@ -152,7 +152,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Creates a PT spent time log — always persisted as pending until lead approves for payroll. */
-  async create(data: CreateSpentTimeDto): Promise<SpentTime> {
+  async create(data: ICreateSpentTimeDto): Promise<ISpentTime> {
     if (!data.employeeId) {
       throw new Error("Employee ID is required to create a spent time log")
     }
@@ -175,7 +175,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Updates log fields only — status changes go through approve/reject methods. */
-  async update(id: string, data: UpdateSpentTimeDto): Promise<SpentTime | null> {
+  async update(id: string, data: IUpdateSpentTimeDto): Promise<ISpentTime | null> {
     const updateData: Prisma.SpentTimeUpdateInput = {}
     if (data.date) updateData.date = typeof data.date === "string" ? new Date(data.date) : data.date
     if (data.hours !== undefined) updateData.hours = data.hours
@@ -232,7 +232,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Marks log approved — only approved rows are queried by listApprovedForPayroll. */
-  async approve(id: string, approverId: string): Promise<SpentTime | null> {
+  async approve(id: string, approverId: string): Promise<ISpentTime | null> {
     const record = await this.prisma.spentTime.update({
       where: { id },
       data: {
@@ -247,7 +247,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   }
 
   /** Rejected logs stay visible for audit but are excluded from payroll and sumTaskHours. */
-  async reject(id: string, approverId: string, reason: string): Promise<SpentTime | null> {
+  async reject(id: string, approverId: string, reason: string): Promise<ISpentTime | null> {
     const record = await this.prisma.spentTime.update({
       where: { id },
       data: {
@@ -266,7 +266,7 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
     employeeId: string,
     startDate: Date,
     endDate: Date,
-  ): Promise<ApprovedSpentTimePayrollRow[]> {
+  ): Promise<IApprovedSpentTimePayrollRow[]> {
     // Joins task → project → member hourlyRate for PT payslip lines.
     const records = await this.prisma.spentTime.findMany({
       where: {
@@ -314,8 +314,8 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
     employeeIds: string[],
     startDate: Date,
     endDate: Date,
-  ): Promise<Map<string, ApprovedSpentTimePayrollRow[]>> {
-    const grouped = new Map<string, ApprovedSpentTimePayrollRow[]>()
+  ): Promise<Map<string, IApprovedSpentTimePayrollRow[]>> {
+    const grouped = new Map<string, IApprovedSpentTimePayrollRow[]>()
     if (employeeIds.length === 0) return grouped
 
     const records = await this.prisma.spentTime.findMany({

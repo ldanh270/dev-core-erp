@@ -6,23 +6,23 @@ import { CAPACITY_COPILOT_RULES } from "@/configs/rules/capacity-copilot.config.
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  CapacityProjectRow,
-  ForecastProjectCapacityDto,
   ICapacityCopilotRepository,
+  ICapacityProjectRow,
+  IForecastProjectCapacityDto,
 } from "@/types/capacity-copilot.types.ts"
 import { formatUtcDateKey, parseUtcDateOnly } from "@/utils/date.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 import {
-  CapacityForecastResult,
-  CapacityMemberInput,
+  ICapacityForecastResult,
+  ICapacityMemberInput,
   buildCapacityForecast,
 } from "@/utils/project-capacity-copilot.util.ts"
 
 export class CapacityCopilotService {
   // Runtime cache stores the latest auto-refreshed snapshots from cron/event jobs.
   // It is advisory only; board requests can recompute and overwrite it without changing project data.
-  private forecastCache = new Map<string, CapacityBoardProjectSnapshot>()
+  private forecastCache = new Map<string, ICapacityBoardProjectSnapshot>()
 
   constructor(private repository: ICapacityCopilotRepository) {}
 
@@ -33,8 +33,8 @@ export class CapacityCopilotService {
    */
   async forecastProjectCapacity(
     projectId: string,
-    input: ForecastProjectCapacityDto,
-  ): Promise<CapacityForecastResult> {
+    input: IForecastProjectCapacityDto,
+  ): Promise<ICapacityForecastResult> {
     const dealTargetPercent = await this.repository.getProjectDealTargetPercent(projectId)
     if (dealTargetPercent === undefined) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -72,7 +72,7 @@ export class CapacityCopilotService {
     )
     const velocityByEmployeeId = new Map(velocityEntries)
 
-    const memberInputs: CapacityMemberInput[] = members.map((member) => {
+    const memberInputs: ICapacityMemberInput[] = members.map((member) => {
       const velocity = velocityByEmployeeId.get(member.employeeId) ?? {
         estimatedHours: 0,
         spentHours: 0,
@@ -98,8 +98,8 @@ export class CapacityCopilotService {
 
   /** Forecasts every eligible project independently so Admin/PM can compare shortages and surplus. */
   async forecastCapacityBoard(
-    input: ForecastProjectCapacityDto,
-  ): Promise<CapacityBoardForecastResult> {
+    input: IForecastProjectCapacityDto,
+  ): Promise<ICapacityBoardForecastResult> {
     const weekStart = this.normalizeWeekStart(input.weekStart)
     const weekStartKey = formatUtcDateKey(weekStart)
     const projects = await this.repository.listProjectsWithDealTarget()
@@ -154,9 +154,9 @@ export class CapacityCopilotService {
 
   /** Converts one project failure into an error snapshot instead of failing the entire board. */
   private async safeForecastBoardProject(
-    project: CapacityProjectRow,
-    input: ForecastProjectCapacityDto,
-  ): Promise<CapacityBoardProjectSnapshot> {
+    project: ICapacityProjectRow,
+    input: IForecastProjectCapacityDto,
+  ): Promise<ICapacityBoardProjectSnapshot> {
     try {
       return await this.forecastAndCacheProjectCapacity(project, input)
     } catch (error: unknown) {
@@ -172,12 +172,12 @@ export class CapacityCopilotService {
 
   /** Computes and stores the latest advisory snapshot under a week/lookback-specific key. */
   private async forecastAndCacheProjectCapacity(
-    project: CapacityProjectRow,
-    input: ForecastProjectCapacityDto,
-  ): Promise<CapacityBoardProjectSnapshot> {
+    project: ICapacityProjectRow,
+    input: IForecastProjectCapacityDto,
+  ): Promise<ICapacityBoardProjectSnapshot> {
     const projectId = project.id
     const forecast = await this.forecastProjectCapacity(projectId, input)
-    const snapshot: CapacityBoardProjectSnapshot = {
+    const snapshot: ICapacityBoardProjectSnapshot = {
       projectId,
       projectName: project.name,
       forecast,
@@ -234,16 +234,16 @@ export class CapacityCopilotService {
   }
 }
 
-export interface CapacityBoardProjectSnapshot {
+export interface ICapacityBoardProjectSnapshot {
   projectId: string
   projectName: string
-  forecast: CapacityForecastResult | null
+  forecast: ICapacityForecastResult | null
   generatedAt: string
   errorMessage: string | null
 }
 
-export interface CapacityBoardForecastResult {
+export interface ICapacityBoardForecastResult {
   weekStart: string
   generatedAt: string
-  projects: CapacityBoardProjectSnapshot[]
+  projects: ICapacityBoardProjectSnapshot[]
 }

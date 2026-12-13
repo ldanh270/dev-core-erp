@@ -1,12 +1,12 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  CreateProjectTrackerDto,
+  ICreateProjectTrackerDto,
   IProjectRepository,
+  IProjectTracker,
   IProjectTrackerRepository,
   IProjectTrackerService,
-  ProjectTracker,
-  UpdateProjectTrackerDto,
+  IUpdateProjectTrackerDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -47,7 +47,7 @@ export class ProjectTrackerService implements IProjectTrackerService {
    * @param projectId - Project ID.
    * @returns Array of project task trackers.
    */
-  async list(projectId: string): Promise<ProjectTracker[]> {
+  async list(projectId: string): Promise<IProjectTracker[]> {
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new AppError("Dự án không tồn tại", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -81,7 +81,7 @@ export class ProjectTrackerService implements IProjectTrackerService {
    * @param data - Tracker details.
    * @returns The created tracker.
    */
-  async create(projectId: string, data: CreateProjectTrackerDto): Promise<ProjectTracker> {
+  async create(projectId: string, data: ICreateProjectTrackerDto): Promise<IProjectTracker> {
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new AppError("Dự án không tồn tại", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -118,8 +118,8 @@ export class ProjectTrackerService implements IProjectTrackerService {
   async update(
     projectId: string,
     id: string,
-    data: UpdateProjectTrackerDto,
-  ): Promise<ProjectTracker | null> {
+    data: IUpdateProjectTrackerDto,
+  ): Promise<IProjectTracker | null> {
     const tracker = await this.repository.findById(id)
     if (!tracker || tracker.projectId !== projectId) {
       throw new AppError(

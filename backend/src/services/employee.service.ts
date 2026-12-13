@@ -9,15 +9,15 @@ import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ENVIRONMENT, ENV_ENVIRONMENT } from "@/configs/system/server.config.ts"
 import { prisma } from "@/libs/database.ts"
 import {
-  AppRole,
-  CreateEmployeeDto,
-  Employee,
-  EmployeeListQuery,
   EmployeeStatus,
+  IAppRole,
+  ICreateEmployeeDto,
+  IEmployee,
+  IEmployeeListQuery,
   IEmployeeRepository,
   IEmployeeService,
-  PaginatedEmployeesDto,
-  UpdateEmployeeDto,
+  IPaginatedEmployeesDto,
+  IUpdateEmployeeDto,
 } from "@/types"
 import { IAuthRepository } from "@/types/auth.types.ts"
 import type { EmployeeType, WorkScheduleType } from "@/types/employee.types.ts"
@@ -79,7 +79,7 @@ export class EmployeeService implements IEmployeeService {
    * @param query - The list query parameters.
    * @returns A paginated result of employees.
    */
-  async listEmployees(query: EmployeeListQuery): Promise<PaginatedEmployeesDto> {
+  async listEmployees(query: IEmployeeListQuery): Promise<IPaginatedEmployeesDto> {
     return this.repository.listEmployeesPaginated(query)
   }
 
@@ -89,7 +89,7 @@ export class EmployeeService implements IEmployeeService {
    * @returns The employee record or null if not found.
    * @throws {AppError} If the employee is not found.
    */
-  async getEmployee(id: string): Promise<Employee | null> {
+  async getEmployee(id: string): Promise<IEmployee | null> {
     const employee = await this.repository.findById(id)
     if (!employee) {
       throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -103,7 +103,7 @@ export class EmployeeService implements IEmployeeService {
    * @returns The created employee record.
    * @throws {AppError} If password is missing or if a unique constraint is violated.
    */
-  async createEmployee(data: CreateEmployeeDto & { password?: string }): Promise<Employee> {
+  async createEmployee(data: ICreateEmployeeDto & { password?: string }): Promise<IEmployee> {
     if (!data.password) {
       throw new AppError(
         "Password is required to create employee",
@@ -206,10 +206,10 @@ export class EmployeeService implements IEmployeeService {
    */
   async updateEmployee(
     id: string,
-    data: UpdateEmployeeDto,
+    data: IUpdateEmployeeDto,
     actorId?: string,
     ipAddress?: string,
-  ): Promise<Employee | null> {
+  ): Promise<IEmployee | null> {
     // Check if exists and get current data for comparison
     const currentEmployee = await this.getEmployee(id)
     if (!currentEmployee) return null
@@ -264,7 +264,7 @@ export class EmployeeService implements IEmployeeService {
     status: EmployeeStatus,
     actorId?: string,
     ipAddress?: string,
-  ): Promise<Employee | null> {
+  ): Promise<IEmployee | null> {
     const currentEmployee = await this.getEmployee(id)
     if (!currentEmployee) return null
 
@@ -367,7 +367,7 @@ export class EmployeeService implements IEmployeeService {
    * Returns all currently assigned application roles for a specific employee.
    * Throws when the target employee does not exist.
    */
-  async getEmployeeRoles(employeeId: string): Promise<AppRole[]> {
+  async getEmployeeRoles(employeeId: string): Promise<IAppRole[]> {
     const emp = await this.repository.findById(employeeId)
     if (!emp) {
       throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)

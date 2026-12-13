@@ -3,7 +3,7 @@ import { IContractStatus, IContractType } from "@/configs/entities/employee-cont
 export type ContractStatus = IContractStatus
 export type ContractType = IContractType
 
-export interface EmployeeContract {
+export interface IEmployeeContract {
   id: string
   employeeId: string
   contractType: ContractType
@@ -15,7 +15,7 @@ export interface EmployeeContract {
   trialEndDate?: string | null
   salary: number
   currency: string
-  allowances?: AllowanceItem[]
+  allowances?: IAllowanceItem[]
   attachments?: string[]
   status: ContractStatus
   terminationReason?: string | null
@@ -30,13 +30,13 @@ export interface EmployeeContract {
   updatedAt: string
 }
 
-export interface AllowanceItem {
+export interface IAllowanceItem {
   type: string
   value: number
   isTaxable: boolean
 }
 
-export interface CreateContractDto {
+export interface ICreateContractDto {
   employeeId: string
   contractType: ContractType
   contractNumber: string
@@ -47,14 +47,14 @@ export interface CreateContractDto {
   trialEndDate?: string
   salary: number
   currency?: string
-  allowances?: AllowanceItem[]
+  allowances?: IAllowanceItem[]
   attachments?: string[]
   probationSalary?: number
   probationSalaryRate?: number
   note?: string
 }
 
-export interface UpdateContractDto {
+export interface IUpdateContractDto {
   contractType?: ContractType
   contractNumber?: string
   title?: string
@@ -64,7 +64,7 @@ export interface UpdateContractDto {
   trialEndDate?: string
   salary?: number
   currency?: string
-  allowances?: AllowanceItem[]
+  allowances?: IAllowanceItem[]
   attachments?: string[]
   probationSalary?: number
   probationSalaryRate?: number
@@ -72,16 +72,16 @@ export interface UpdateContractDto {
   status?: ContractStatus
 }
 
-export interface TerminateContractDto {
+export interface ITerminateContractDto {
   terminationReason: string
   terminationDate?: string
 }
 
-export interface RenewContractDto {
-  newContract: CreateContractDto
+export interface IRenewContractDto {
+  newContract: ICreateContractDto
 }
 
-export interface ContractListQuery {
+export interface IContractListQuery {
   employeeId?: string
   status?: ContractStatus
   type?: ContractType
@@ -89,8 +89,8 @@ export interface ContractListQuery {
   limit?: number
 }
 
-export interface PaginatedContracts {
-  data: EmployeeContract[]
+export interface IPaginatedContracts {
+  data: IEmployeeContract[]
   meta: {
     total: number
     page: number

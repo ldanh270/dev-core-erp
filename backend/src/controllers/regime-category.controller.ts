@@ -1,8 +1,8 @@
 import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { IRegimeCategoryService } from "@/services/regime-category.service.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Request, Response } from "express"
@@ -33,7 +33,7 @@ const updateSchema = z.object({
 })
 
 /** Returns the authenticated employee identifier or rejects the request. */
-function getRequesterId(req: AuthRequest): string {
+function getRequesterId(req: IAuthRequest): string {
   if (!req.user) {
     throw new AppError(
       ErrorMessage.UNAUTHORIZED,
@@ -52,14 +52,14 @@ export class RegimeCategoryController {
   constructor(private service: IRegimeCategoryService) {}
 
   /** GET /regime-categories — list all (with lazy defaults seeding) */
-  list = async (req: AuthRequest, res: Response<ApiResponse<IRegimeCategoryDto[]>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IRegimeCategoryDto[]>>) => {
     const requesterId = getRequesterId(req)
     const items = await this.service.list(requesterId)
     res.status(HttpStatusCode.OK).json({ data: items, error: null })
   }
 
   /** POST /regime-categories — create new */
-  create = async (req: AuthRequest, res: Response<ApiResponse<IRegimeCategoryDto | null>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IRegimeCategoryDto | null>>) => {
     const body = createSchema.parse(req.body)
     const category = await this.service.create({
       ...body,
@@ -70,8 +70,8 @@ export class RegimeCategoryController {
 
   /** PATCH /regime-categories/:id — update */
   update = async (
-    req: AuthRequest & Request<{ id: string }>,
-    res: Response<ApiResponse<IRegimeCategoryDto>>,
+    req: IAuthRequest & Request<{ id: string }>,
+    res: Response<IApiResponse<IRegimeCategoryDto>>,
   ) => {
     const body = updateSchema.parse(req.body)
     const category = await this.service.update(req.params.id, body, getRequesterId(req))
@@ -79,7 +79,10 @@ export class RegimeCategoryController {
   }
 
   /** DELETE /regime-categories/:id */
-  delete = async (req: AuthRequest & Request<{ id: string }>, res: Response<ApiResponse<null>>) => {
+  delete = async (
+    req: IAuthRequest & Request<{ id: string }>,
+    res: Response<IApiResponse<null>>,
+  ) => {
     await this.service.delete(req.params.id, getRequesterId(req))
     res.status(HttpStatusCode.OK).json({ data: null, error: null })
   }

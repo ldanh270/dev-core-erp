@@ -1,8 +1,8 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { createTaskSchema, listTasksQuerySchema, updateTaskSchema } from "@/schemas/task.schema.ts"
-import { ApiResponse, ITaskService, PaginatedTasksDto, Task } from "@/types"
+import { IApiResponse, IPaginatedTasksDto, ITask, ITaskService } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
@@ -15,7 +15,7 @@ export class TaskController {
    * Filters include project ID, status, priority, assignee, and search parameters
    * Access control: Users can only view tasks from projects they have access to
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedTasksDto>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedTasksDto>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -32,7 +32,7 @@ export class TaskController {
    * Retrieves a single task by ID
    * Validates user has access to the parent project before returning task details
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<Task>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -55,7 +55,7 @@ export class TaskController {
    * Enforces task creation policy of the project (leader_only or all_members)
    * Validates assignee is a member of the project
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<Task>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -73,7 +73,7 @@ export class TaskController {
    * Only Admins, project Team Leaders, task creator, or assignee can update
    * Validates new assignee is a member of the project
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<Task>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -96,7 +96,7 @@ export class TaskController {
    * Deletes a task by ID
    * Only Admins, project Team Leaders, or task creator can delete
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

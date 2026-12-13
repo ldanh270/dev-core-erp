@@ -4,12 +4,12 @@ import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { eventBus } from "@/libs/event-bus.ts"
 import type {
-  CreateNotificationDto,
+  ICreateNotificationDto,
+  INotification,
+  INotificationQuery,
   INotificationRepository,
   INotificationService,
-  Notification,
-  NotificationQuery,
-  PaginatedNotifications,
+  IPaginatedNotifications,
 } from "@/types/notification.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
@@ -33,7 +33,7 @@ export class NotificationService implements INotificationService {
   /**
    * Handles background creation requests while logging asynchronous failures.
    */
-  private readonly handleCreate = (payload: CreateNotificationDto): void => {
+  private readonly handleCreate = (payload: ICreateNotificationDto): void => {
     // Catch background failures to prevent unhandled promise rejections.
     void this.createNotification(payload).catch((error) => {
       logger.error("Failed to process background notification event:", error)
@@ -58,8 +58,8 @@ export class NotificationService implements INotificationService {
    */
   async listNotifications(
     employeeId: string,
-    query?: NotificationQuery,
-  ): Promise<PaginatedNotifications> {
+    query?: INotificationQuery,
+  ): Promise<IPaginatedNotifications> {
     // Delegate filtering and recipient-specific state mapping to the repository.
     return this.repository.findByEmployeeId(employeeId, query)
   }
@@ -67,7 +67,7 @@ export class NotificationService implements INotificationService {
   /**
    * Retrieves a notification and verifies that the requesting employee belongs to its audience.
    */
-  async getNotification(id: string, employeeId: string): Promise<Notification> {
+  async getNotification(id: string, employeeId: string): Promise<INotification> {
     // Resolve read and deletion state for the requesting employee.
     const notification = await this.repository.findById(id, employeeId)
 
@@ -94,7 +94,7 @@ export class NotificationService implements INotificationService {
   /**
    * Persists a notification before publishing it to its recipient or all subscribers.
    */
-  async createNotification(data: CreateNotificationDto): Promise<Notification> {
+  async createNotification(data: ICreateNotificationDto): Promise<INotification> {
     // Publish delivery events only after persistence succeeds.
     const notification = await this.repository.create(data)
 
@@ -110,7 +110,7 @@ export class NotificationService implements INotificationService {
   /**
    * Verifies access and marks a notification as read for the requesting employee.
    */
-  async markAsRead(id: string, employeeId: string): Promise<Notification> {
+  async markAsRead(id: string, employeeId: string): Promise<INotification> {
     // Verify access before updating recipient-specific read state.
     await this.getNotification(id, employeeId)
 
@@ -156,7 +156,7 @@ export class NotificationService implements INotificationService {
    */
   subscribeToStream(
     employeeId: string,
-    onNotification: (notification: Notification) => void,
+    onNotification: (notification: INotification) => void,
   ): () => void {
     // Subscribe to both employee-specific delivery and broadcasts.
     this.bus.onNotification(employeeId, onNotification)

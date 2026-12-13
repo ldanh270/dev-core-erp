@@ -4,7 +4,7 @@ import { jobPostingRepository } from "@/repositories/job-posting.repository"
 import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
 import { recruitmentIntakeRepository } from "@/repositories/recruitment-intake.repository"
 import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { ConnectorImportInput } from "@/types/recruitment-connector.types"
+import type { IConnectorImportInput } from "@/types/recruitment-connector.types"
 import { AppError } from "@/utils/error.util"
 
 const LAYER = "RecruitmentIntakeService"
@@ -14,11 +14,11 @@ export class RecruitmentIntakeService {
     return this.importInternal(input)
   }
 
-  async importConnector(input: ConnectorImportInput) {
+  async importConnector(input: IConnectorImportInput) {
     return this.importInternal(input)
   }
 
-  private async importInternal(input: ImportRecruitmentIntakeInput | ConnectorImportInput) {
+  private async importInternal(input: ImportRecruitmentIntakeInput | IConnectorImportInput) {
     const req = await jobRequisitionRepository.findById(input.requisitionId)
     if (!req)
       throw new AppError("Không tìm thấy yêu cầu tuyển dụng", HttpStatusCode.NOT_FOUND, LAYER)

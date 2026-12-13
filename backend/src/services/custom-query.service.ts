@@ -1,8 +1,8 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  CreateCustomQueryDto,
-  CustomQuery,
   CustomQueryType,
+  ICreateCustomQueryDto,
+  ICustomQuery,
   ICustomQueryRepository,
   ICustomQueryService,
 } from "@/types/custom-query.types.ts"
@@ -31,7 +31,7 @@ export class CustomQueryService implements ICustomQueryService {
     employeeId: string,
     projectId?: string | null,
     type?: CustomQueryType,
-  ): Promise<CustomQuery[]> {
+  ): Promise<ICustomQuery[]> {
     return this.customQueryRepo.findByEmployee(employeeId, projectId, type)
   }
 
@@ -43,7 +43,7 @@ export class CustomQueryService implements ICustomQueryService {
    * @returns Newly saved CustomQuery record
    * @throws {AppError} If query name or queryData payload is empty (400 Bad Request)
    */
-  async saveQuery(data: CreateCustomQueryDto, employeeId: string): Promise<CustomQuery> {
+  async saveQuery(data: ICreateCustomQueryDto, employeeId: string): Promise<ICustomQuery> {
     if (!data.name || !data.name.trim()) {
       throw new AppError(
         "Tên truy vấn không được trống",

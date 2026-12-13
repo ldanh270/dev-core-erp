@@ -4,7 +4,7 @@ import {
   REFRESH_TOKEN_SECRET,
   REFRESH_TOKEN_TTL,
 } from "@/configs/auth/auth.config.ts"
-import { JwtPayload } from "@/types/auth.types.ts"
+import { IJwtPayload } from "@/types/auth.types.ts"
 
 import crypto from "crypto"
 import jwt from "jsonwebtoken"
@@ -45,9 +45,9 @@ export class JwtUtil {
    * @param token - Raw JWT string to verify
    * @returns Decoded JwtPayload if valid and unexpired; null if signature mismatch or expired
    */
-  static verifyAccessToken(token: string): JwtPayload | null {
+  static verifyAccessToken(token: string): IJwtPayload | null {
     try {
-      return jwt.verify(token, ACCESS_TOKEN_SECRET) as JwtPayload
+      return jwt.verify(token, ACCESS_TOKEN_SECRET) as IJwtPayload
     } catch (error) {
       return null
     }
@@ -59,9 +59,9 @@ export class JwtUtil {
    * @param token - Raw JWT string to verify
    * @returns Decoded JwtPayload if valid and unexpired; null if signature mismatch or expired
    */
-  static verifyRefreshToken(token: string): JwtPayload | null {
+  static verifyRefreshToken(token: string): IJwtPayload | null {
     try {
-      return jwt.verify(token, REFRESH_TOKEN_SECRET) as JwtPayload
+      return jwt.verify(token, REFRESH_TOKEN_SECRET) as IJwtPayload
     } catch (error) {
       return null
     }

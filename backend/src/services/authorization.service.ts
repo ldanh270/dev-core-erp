@@ -1,14 +1,14 @@
 import { logger } from "@/utils/logger.util.ts"
 
 import { prisma } from "../libs/database.ts"
-import { AuthorizationContext, IAuthorizationService, ICacheService } from "../types/index.ts"
+import { IAuthorizationContext, IAuthorizationService, ICacheService } from "../types/index.ts"
 import { cacheService } from "./cache.service.ts"
 
 /**
  * Authorization service responsible for resolving, caching, and invalidating user access context.
  */
 export class AuthorizationService implements IAuthorizationService {
-  private singleFlightMap = new Map<string, Promise<AuthorizationContext>>()
+  private singleFlightMap = new Map<string, Promise<IAuthorizationContext>>()
   private globalVersion = 1
 
   private metrics = {
@@ -68,7 +68,7 @@ export class AuthorizationService implements IAuthorizationService {
   async getAuthorizationContext(
     employeeId: string,
     options?: { skipCache?: boolean },
-  ): Promise<AuthorizationContext> {
+  ): Promise<IAuthorizationContext> {
     const skipCache = options?.skipCache ?? false
 
     // Fetch user's current authorizationVersion from DB
@@ -130,7 +130,7 @@ export class AuthorizationService implements IAuthorizationService {
     employeeId: string,
     snapshotVersion: number,
     cacheKey: string,
-  ): Promise<AuthorizationContext> {
+  ): Promise<IAuthorizationContext> {
     const start = performance.now()
 
     // Highly optimized projection query
@@ -212,7 +212,7 @@ export class AuthorizationService implements IAuthorizationService {
       }
     }
 
-    const context: AuthorizationContext = {
+    const context: IAuthorizationContext = {
       isDynamicAdmin,
       roles: rolesSet,
       permissions: permissionsSet,

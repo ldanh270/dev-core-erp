@@ -5,7 +5,7 @@ import {
   ATTENDANCE_ERROR_CODES,
   ATTENDANCE_REPORT_HEADERS,
 } from "@/constants/attendance.constants.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   attendanceMatrixQuerySchema,
   attendanceRecordQuerySchema,
@@ -13,7 +13,7 @@ import {
   checkOutSchema,
 } from "@/schemas/attendance.schema.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import {
   IAttendanceMatrixDTO,
   IAttendanceRecordDTO,
@@ -39,7 +39,7 @@ export class AttendanceController {
    * @param req - The authenticated request.
    * @param res - The API response.
    */
-  checkIn = async (req: AuthRequest, res: Response<ApiResponse<IAttendanceRecordDTO>>) => {
+  checkIn = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -62,7 +62,7 @@ export class AttendanceController {
    * @param req - The authenticated request.
    * @param res - The API response.
    */
-  checkOut = async (req: AuthRequest, res: Response<ApiResponse<IAttendanceRecordDTO>>) => {
+  checkOut = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -86,7 +86,7 @@ export class AttendanceController {
    * @param req - The authenticated request.
    * @param res - The API response.
    */
-  scan = async (req: AuthRequest, res: Response<ApiResponse<IAttendanceRecordDTO>>) => {
+  scan = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -110,7 +110,7 @@ export class AttendanceController {
    * @param req - The authenticated request.
    * @param res - The API response with an array of records.
    */
-  queryRecords = async (req: AuthRequest, res: Response<ApiResponse<IAttendanceRecordDTO[]>>) => {
+  queryRecords = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO[]>>) => {
     const query = attendanceRecordQuerySchema.parse(req.query)
     const userId = req.user?.empId
 
@@ -141,7 +141,7 @@ export class AttendanceController {
   }
 
   /** Returns workforce attendance grouped for weekly/monthly matrix rendering. */
-  queryMatrix = async (req: Request, res: Response<ApiResponse<IAttendanceMatrixDTO>>) => {
+  queryMatrix = async (req: Request, res: Response<IApiResponse<IAttendanceMatrixDTO>>) => {
     const query = attendanceMatrixQuerySchema.parse(req.query)
     const matrix = await this.service.getAttendanceMatrix(query)
     res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
@@ -152,7 +152,7 @@ export class AttendanceController {
    * @param req - The authenticated request.
    * @param res - The response object to send the CSV file.
    */
-  exportReport = async (req: AuthRequest, res: Response) => {
+  exportReport = async (req: IAuthRequest, res: Response) => {
     const query = attendanceRecordQuerySchema.parse(req.query)
     const records = await this.service.getAttendanceRecords(query)
 

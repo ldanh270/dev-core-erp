@@ -5,7 +5,7 @@ import type { EmployeeStatus, EmployeeType, WorkScheduleType } from "./employee.
 /**
  * Returned from GET /api/profile/me
  */
-export interface ProfileDto {
+export interface IProfileDto {
   id: string
   fullName: string
   username: string
@@ -39,7 +39,7 @@ export interface ProfileDto {
  * Body for PATCH /api/profile/me
  * Only user-editable fields
  */
-export interface UpdateProfileDto {
+export interface IUpdateProfileDto {
   fullName?: string
   phone?: string
   dateOfBirth?: string // ISO date string
@@ -47,14 +47,14 @@ export interface UpdateProfileDto {
   address?: string
 }
 
-export interface UpdatePersonalEmployeeLinkDto {
+export interface IUpdatePersonalEmployeeLinkDto {
   personalEmployeeId?: string | null
 }
 
 /**
  * Internal Employee document shape needed for profile operations
  */
-export interface ProfileEmployeeDocument {
+export interface IProfileEmployeeDocument {
   id: string
   fullName: string
   username: string
@@ -83,36 +83,36 @@ export interface ProfileEmployeeDocument {
   } | null
 }
 
-export interface ProfileEmployeeDocumentWithPassword extends ProfileEmployeeDocument {
+export interface IProfileEmployeeDocumentWithPassword extends IProfileEmployeeDocument {
   passwordHash: string
 }
 
 // ─── Repository Interface ────────────────────────────────────────────────────
 
 export interface IProfileRepository {
-  findById(empId: string): Promise<ProfileEmployeeDocument | null>
-  findAuthById(empId: string): Promise<ProfileEmployeeDocumentWithPassword | null>
-  updateProfile(empId: string, data: UpdateProfileDto): Promise<ProfileEmployeeDocument | null>
+  findById(empId: string): Promise<IProfileEmployeeDocument | null>
+  findAuthById(empId: string): Promise<IProfileEmployeeDocumentWithPassword | null>
+  updateProfile(empId: string, data: IUpdateProfileDto): Promise<IProfileEmployeeDocument | null>
   updateAvatar(
     empId: string,
     avatar: { url: string; id: string },
-  ): Promise<ProfileEmployeeDocument | null>
+  ): Promise<IProfileEmployeeDocument | null>
   updatePassword(empId: string, newPasswordHash: string): Promise<void>
   updatePersonalEmployeeLink(
     empId: string,
     personalEmployeeId: string | null,
-  ): Promise<ProfileEmployeeDocument | null>
+  ): Promise<IProfileEmployeeDocument | null>
 }
 
 // ─── Service Interface ───────────────────────────────────────────────────────
 
 export interface IProfileService {
-  getMyProfile(empId: string): Promise<ProfileDto>
-  updateMyProfile(empId: string, data: UpdateProfileDto): Promise<ProfileDto>
-  uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<ProfileDto>
+  getMyProfile(empId: string): Promise<IProfileDto>
+  updateMyProfile(empId: string, data: IUpdateProfileDto): Promise<IProfileDto>
+  uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<IProfileDto>
   changePassword(empId: string, oldPass: string, newPass: string): Promise<void>
   updatePersonalEmployeeLink(
     empId: string,
-    data: UpdatePersonalEmployeeLinkDto,
-  ): Promise<ProfileDto>
+    data: IUpdatePersonalEmployeeLinkDto,
+  ): Promise<IProfileDto>
 }

@@ -5,7 +5,7 @@ const GOOGLE_OAUTH_SCOPES = [
   "https://www.googleapis.com/auth/forms.responses.readonly",
 ]
 
-export interface GoogleOAuthConfig {
+export interface IGoogleOAuthConfig {
   clientId: string
   clientSecret: string
   redirectUri: string
@@ -27,7 +27,7 @@ export function getGoogleOAuthRedirectUri(): string {
   return `${baseUrl}/api/recruitment/oauth/google/callback`
 }
 
-export function getGoogleOAuthConfig(): GoogleOAuthConfig | null {
+export function getGoogleOAuthConfig(): IGoogleOAuthConfig | null {
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
     return null
   }
@@ -38,7 +38,10 @@ export function getGoogleOAuthConfig(): GoogleOAuthConfig | null {
   }
 }
 
-export function buildGoogleAuthUrl(state: string, customConfig?: GoogleOAuthConfig | null): string {
+export function buildGoogleAuthUrl(
+  state: string,
+  customConfig?: IGoogleOAuthConfig | null,
+): string {
   const config = customConfig || getGoogleOAuthConfig()
   if (!config) throw new Error("Google OAuth chưa được cấu hình")
 
@@ -57,7 +60,7 @@ export function buildGoogleAuthUrl(state: string, customConfig?: GoogleOAuthConf
 
 export async function exchangeGoogleCode(
   code: string,
-  customConfig?: GoogleOAuthConfig | null,
+  customConfig?: IGoogleOAuthConfig | null,
 ): Promise<{
   accessToken: string
   refreshToken: string

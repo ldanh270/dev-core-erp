@@ -1,8 +1,8 @@
 import { candidateRepository } from "@/repositories/candidate.repository"
 import type {
-  CreateCandidateInput,
-  ListCandidatesQuery,
-  UpdateCandidateInput,
+  ICreateCandidateInput,
+  IListCandidatesQuery,
+  IUpdateCandidateInput,
 } from "@/types/recruitment.types"
 import { ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
@@ -16,7 +16,7 @@ export class CandidateService {
    * @param input - Candidate profile creation data
    * @returns Newly created candidate record
    */
-  async create(input: CreateCandidateInput) {
+  async create(input: ICreateCandidateInput) {
     return candidateRepository.create(input)
   }
 
@@ -56,7 +56,7 @@ export class CandidateService {
    * @param query - Filter parameters, search string, and pagination options
    * @returns Paginated candidates list and metadata
    */
-  async list(query: ListCandidatesQuery) {
+  async list(query: IListCandidatesQuery) {
     return candidateRepository.list(query)
   }
 
@@ -68,7 +68,7 @@ export class CandidateService {
    * @returns Updated candidate record
    * @throws {Error} If candidate does not exist
    */
-  async update(id: string, input: UpdateCandidateInput) {
+  async update(id: string, input: IUpdateCandidateInput) {
     const existing = await this.findById(id)
 
     return candidateRepository.update(id, { ...input, id })

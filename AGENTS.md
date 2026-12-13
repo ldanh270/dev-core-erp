@@ -12,20 +12,20 @@
 
 These are the "pick one and be consistent" decisions. **To reuse this file in another project, keep Sections 1–11 intact and only update the `Chosen value` column below.** If a row is blank, infer it from existing schema/code and follow it; if nothing exists, use the `DEFAULT`. Never introduce a second style.
 
-| Decision                                                  | Chosen value                                                                                                     | DEFAULT if blank                                                                        |
-| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Package manager & scripts                                 | `@antfu/ni` (`ni` / `nr` / `nlx` / `nun`); sub-packages call binaries directly (see 9.1)                         | `@antfu/ni` (`ni` / `nr` / `nlx` / `nun`)                                               |
-| Runtime                                                   | Node `>=22.13.0` (prod: `bun` or `node`/`npm`)                                                                   | Node LTS                                                                                |
-| ID type (PKs **and** FKs, incl. `createdBy`/`updatedBy`)  | `cuid()` (`String @id @default(cuid())`)                                                                         | UUID (string) everywhere                                                                |
-| Enum strategy                                             | Prisma native enum (`UPPER_SNAKE_CASE`) + mirrored TS `as const` & `*_VALUES` (see 5.4)                          | `UPPER_SNAKE_CASE` constants + text column (see 5.4)                                    |
-| Soft delete column                                        | `deletedAt: DateTime?` (`null` = active)                                                                         | `deletedAt: DateTime?` (`null` = active)                                                |
-| Audit columns                                             | `createdAt`, `updatedAt` (all); `deletedAt?` (soft-deletable); `createdBy`/`updatedBy` (audited); `version` (OL) | `createdAt`, `updatedAt`, `createdBy`, `updatedBy`, `deletedAt?`                        |
-| Timestamp type                                            | `timestamptz` (UTC)                                                                                              | `timestamptz` (UTC)                                                                     |
-| API response envelope                                     | Success: `{ data, meta? }` · Failure: `{ data: null, error: { code, message, meta?, requestId? } }` (see 2.5)   | `{ data, meta? }` · `{ data: null, error: { code, message, meta?, requestId? } }`       |
-| Error base class                                          | `AppError` (see 2.3)                                                                                             | `AppError` / `BusinessException` (see 2.3)                                              |
-| Interface naming                                          | Mandatory `I` prefix (`IAuthRepository`, `IUserService`, `IUserTableProps`)                                      | Mandatory `I` prefix (`IUserService`, `IUserRepository`)                                |
-| Folder structure                                          | Layer-based (`backend/src/{routes,controllers,services,repositories,schemas,configs,...}`, `frontend/src/...`)   | Feature-based or Layer-based (pick one, never mix)                                      |
-| ORM / validation lib                                      | Prisma (PostgreSQL) / Zod                                                                                        | Prisma / Zod                                                                            |
+| Decision                                                 | Chosen value                                                                                                     | DEFAULT if blank                                                                  |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Package manager & scripts                                | `@antfu/ni` (`ni` / `nr` / `nlx` / `nun`); sub-packages call binaries directly (see 9.1)                         | `@antfu/ni` (`ni` / `nr` / `nlx` / `nun`)                                         |
+| Runtime                                                  | Node `>=22.13.0` (prod: `bun` or `node`/`npm`)                                                                   | Node LTS                                                                          |
+| ID type (PKs **and** FKs, incl. `createdBy`/`updatedBy`) | `cuid()` (`String @id @default(cuid())`)                                                                         | UUID (string) everywhere                                                          |
+| Enum strategy                                            | Prisma native enum (`UPPER_SNAKE_CASE`) + mirrored TS `as const` & `*_VALUES` (see 5.4)                          | `UPPER_SNAKE_CASE` constants + text column (see 5.4)                              |
+| Soft delete column                                       | `deletedAt: DateTime?` (`null` = active)                                                                         | `deletedAt: DateTime?` (`null` = active)                                          |
+| Audit columns                                            | `createdAt`, `updatedAt` (all); `deletedAt?` (soft-deletable); `createdBy`/`updatedBy` (audited); `version` (OL) | `createdAt`, `updatedAt`, `createdBy`, `updatedBy`, `deletedAt?`                  |
+| Timestamp type                                           | `timestamptz` (UTC)                                                                                              | `timestamptz` (UTC)                                                               |
+| API response envelope                                    | Success: `{ data, meta? }` · Failure: `{ data: null, error: { code, message, meta?, requestId? } }` (see 2.5)    | `{ data, meta? }` · `{ data: null, error: { code, message, meta?, requestId? } }` |
+| Error base class                                         | `AppError` (see 2.3)                                                                                             | `AppError` / `BusinessException` (see 2.3)                                        |
+| Interface naming                                         | Mandatory `I` prefix (`IAuthRepository`, `IUserService`, `IUserTableProps`)                                      | Mandatory `I` prefix (`IUserService`, `IUserRepository`)                          |
+| Folder structure                                         | Layer-based (`backend/src/{routes,controllers,services,repositories,schemas,configs,...}`, `frontend/src/...`)   | Feature-based or Layer-based (pick one, never mix)                                |
+| ORM / validation lib                                     | Prisma (PostgreSQL) / Zod                                                                                        | Prisma / Zod                                                                      |
 
 ---
 
@@ -87,13 +87,13 @@ Rule of thumb: if the same 3+ lines appear at the start/end of many functions (t
 
 ### 2.1 Two kinds of exceptions: never mix them
 
-|                    | **Business exception (`AppError` / 4xx)**                                                                                                                | **Technical exception (500)**                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Meaning            | The request is invalid or violates a business rule (not found, duplicate email, insufficient balance, wrong password, validation failure, forbidden)     | A bug or infrastructure failure (null reference, DB down, bad query, unexpected third-party response)              |
-| Whose fault        | The client / the user                                                                                                                                    | Our code / our infra                                                                                               |
+|                    | **Business exception (`AppError` / 4xx)**                                                                                                               | **Technical exception (500)**                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Meaning            | The request is invalid or violates a business rule (not found, duplicate email, insufficient balance, wrong password, validation failure, forbidden)    | A bug or infrastructure failure (null reference, DB down, bad query, unexpected third-party response)              |
+| Whose fault        | The client / the user                                                                                                                                   | Our code / our infra                                                                                               |
 | Logging            | **Do NOT log as `error`** (expected behavior; avoids alert noise). Security/abuse events (`401`/`403`/`429`) SHOULD be recorded as `info`/`warn` audit. | **MUST log as `error`** on the server with full stack and request context.                                         |
-| Fix needed?        | No.                                                                                                                                                      | **Yes.** It is a defect to investigate and fix.                                                                    |
-| Response to client | Real HTTP status (4xx), stable `code`, safe human-readable `message`                                                                                     | **Generic `500`** with a generic message only. **NEVER** leak stack traces, SQL, file paths, or internal messages. |
+| Fix needed?        | No.                                                                                                                                                     | **Yes.** It is a defect to investigate and fix.                                                                    |
+| Response to client | Real HTTP status (4xx), stable `code`, safe human-readable `message`                                                                                    | **Generic `500`** with a generic message only. **NEVER** leak stack traces, SQL, file paths, or internal messages. |
 
 ### 2.2 Rules
 
@@ -152,7 +152,10 @@ export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next) =>
   // 1) Business exception: expected. Do not log as error; audit 401/403/429 at warn/info.
   if (err instanceof AppError) {
     if (SECURITY_AUDIT_STATUSES.has(err.statusCode)) {
-      logger.warn({ requestId: req.id, code: err.errorCode, status: err.statusCode, path: req.originalUrl }, "Security-relevant business error")
+      logger.warn(
+        { requestId: req.id, code: err.errorCode, status: err.statusCode, path: req.originalUrl },
+        "Security-relevant business error",
+      )
     }
     return res.status(err.statusCode).json({
       data: null,
@@ -165,7 +168,12 @@ export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next) =>
   if (mapped) {
     return res.status(mapped.statusCode).json({
       data: null,
-      error: { code: mapped.errorCode, message: mapped.message, meta: mapped.meta, requestId: req.id },
+      error: {
+        code: mapped.errorCode,
+        message: mapped.message,
+        meta: mapped.meta,
+        requestId: req.id,
+      },
     })
   }
 
@@ -176,7 +184,11 @@ export const globalErrorHandler: ErrorRequestHandler = (err, req, res, _next) =>
   )
   return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
     data: null,
-    error: { code: ERROR_CODES.INTERNAL_SERVER_ERROR, message: "Internal server error", requestId: req.id },
+    error: {
+      code: ERROR_CODES.INTERNAL_SERVER_ERROR,
+      message: "Internal server error",
+      requestId: req.id,
+    },
   })
 }
 ```
@@ -211,13 +223,13 @@ Route → Middleware (auth, validate) → Controller → Service → Repository 
                                          DTOs      Domain logic / events
 ```
 
-| Layer            | Responsibility                                                                 | MUST NOT                                                            |
-| ---------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| **Route**        | Map path + method → middleware chain → controller method.                      | Contain logic.                                                      |
-| **Controller**   | Parse validated input, call **one** service method, shape the HTTP response.   | Contain business rules, call repositories, or access the DB.        |
-| **Service**      | Business rules, orchestration, transaction boundary, publishing domain events. | Know about `req`/`res`, HTTP status codes, or ORM query details.    |
-| **Repository**   | The only place that talks to the ORM/DB. Returns domain entities.              | Contain business rules.                                             |
-| **DTO / Mapper** | Define request/response contracts; map entity ↔ DTO.                           | Be skipped.                                                         |
+| Layer            | Responsibility                                                                 | MUST NOT                                                         |
+| ---------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| **Route**        | Map path + method → middleware chain → controller method.                      | Contain logic.                                                   |
+| **Controller**   | Parse validated input, call **one** service method, shape the HTTP response.   | Contain business rules, call repositories, or access the DB.     |
+| **Service**      | Business rules, orchestration, transaction boundary, publishing domain events. | Know about `req`/`res`, HTTP status codes, or ORM query details. |
+| **Repository**   | The only place that talks to the ORM/DB. Returns domain entities.              | Contain business rules.                                          |
+| **DTO / Mapper** | Define request/response contracts; map entity ↔ DTO.                           | Be skipped.                                                      |
 
 - **Never return raw DB entities** from the API. Map to a response DTO. Always strip `passwordHash`, tokens, `deletedAt`, and internal/security fields unless explicitly required.
 - Input is validated at the boundary (schema validation middleware). Services trust validated types but still enforce business invariants.
@@ -307,13 +319,13 @@ eventBus.subscribe(EVENTS.USER_CREATED, auditLogHandler.handle)
 
 ### 5.1 Audit columns (per Section 0)
 
-| Column                 | Type                                      | Requirement & owner                                                    |
-| ---------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
-| `createdAt`            | `timestamptz`, default `now()`            | **Mandatory on every table** (DB default).                             |
-| `updatedAt`            | `timestamptz`, auto-updated               | **Mandatory on every table** (ORM `@updatedAt`).                       |
-| `deletedAt`            | `timestamptz`, nullable (`null` = active) | **Mandatory on soft-deletable tables** (soft-delete aspect).           |
-| `createdBy`/`updatedBy`| Same ID type as User PK (`cuid` / `uuid`) | **Audited business tables** (audit aspect / request context / `SYSTEM`).|
-| `version`              | `Int`, default `1`                        | **Tables with concurrent edits** (optimistic locking).                 |
+| Column                  | Type                                      | Requirement & owner                                                      |
+| ----------------------- | ----------------------------------------- | ------------------------------------------------------------------------ |
+| `createdAt`             | `timestamptz`, default `now()`            | **Mandatory on every table** (DB default).                               |
+| `updatedAt`             | `timestamptz`, auto-updated               | **Mandatory on every table** (ORM `@updatedAt`).                         |
+| `deletedAt`             | `timestamptz`, nullable (`null` = active) | **Mandatory on soft-deletable tables** (soft-delete aspect).             |
+| `createdBy`/`updatedBy` | Same ID type as User PK (`cuid` / `uuid`) | **Audited business tables** (audit aspect / request context / `SYSTEM`). |
+| `version`               | `Int`, default `1`                        | **Tables with concurrent edits** (optimistic locking).                   |
 
 - Store request IP / security trails in centralized audit log tables (e.g. `AuthorizationAuditLog`) rather than duplicating IP columns on every table, unless Section 0 explicitly requires per-table IP columns.
 - When automated via an audit aspect (`AsyncLocalStorage` + ORM extension), application code MUST NOT hand-assign audit fields. System/cron jobs MUST pass a defined `SYSTEM` actor instead of leaving `createdBy` accidentally `null`.
@@ -463,6 +475,7 @@ export function UserTable(props: IUserTableProps) {
 | **Shared primitive** (`ui/`)    | Domain-agnostic building blocks (`Button`, `Input`, `Modal`, `Table`, `Pagination`).                                          | Import anything from a domain/feature module.                   |
 
 **When to split (any ONE trigger means extract a component):**
+
 - File exceeds ~150 lines, or JSX nests deeper than 3–4 levels.
 - More than one reason to change (e.g. filters + table layout + row actions in one file).
 - A `.map()` callback renders more than a few lines of JSX → extract `<Item />` / `<Row />`.
@@ -472,6 +485,7 @@ export function UserTable(props: IUserTableProps) {
 - Modals, drawers, and dialogs are **always** their own component (with their own hook).
 
 **When NOT to split:**
+
 - Don't extract a 3-line, single-use fragment with no meaningful name.
 - If splitting causes prop drilling across 3+ levels, fix it with **composition** (`children`/slots) or context instead.
 
@@ -485,6 +499,7 @@ export function UserTable(props: IUserTableProps) {
 | Exported components per file | **1** (file name = component name, `PascalCase`)                            |
 
 **Props rules:**
+
 - Type props as `I<ComponentName>Props` (per Section 0). Callbacks are named `on*` (`onSubmit`, `onRowClick`).
 - Pass only what the child needs (primitives or a small view-model over an entire raw entity).
 - Avoid boolean-flag explosions (`isPrimary isLarge isGhost`). Use typed `variant`/`size` props or composition (`children`/slots).
@@ -492,12 +507,12 @@ export function UserTable(props: IUserTableProps) {
 
 ### 7.3 State Management & Styling Boundaries
 
-| State category       | Tool / Home                    | Rule                                                                         |
-| -------------------- | ------------------------------ | ---------------------------------------------------------------------------- |
-| **Server state**     | TanStack Query                 | All API reads/mutations, caching, invalidation, optimistic updates.          |
-| **URL / view state** | Router search params           | Filters, search, sort, pagination, active tab (see 7.4).                     |
-| **Global client**    | Zustand / React Context        | Auth session, theme, sidebar/UI preferences only — never mirror server data. |
-| **Local UI state**   | `useState` / `useReducer`      | Ephemeral input focus, open/closed popover, local toggles.                   |
+| State category       | Tool / Home               | Rule                                                                         |
+| -------------------- | ------------------------- | ---------------------------------------------------------------------------- |
+| **Server state**     | TanStack Query            | All API reads/mutations, caching, invalidation, optimistic updates.          |
+| **URL / view state** | Router search params      | Filters, search, sort, pagination, active tab (see 7.4).                     |
+| **Global client**    | Zustand / React Context   | Auth session, theme, sidebar/UI preferences only — never mirror server data. |
+| **Local UI state**   | `useState` / `useReducer` | Ephemeral input focus, open/closed popover, local toggles.                   |
 
 - **Styling & Design System:** Never hardcode raw hex/rgb colors or arbitrary magic pixel spacing when design tokens/Tailwind utilities exist. Use semantic tokens (`bg-background`, `text-muted-foreground`, `border-destructive`) so light/dark mode and theming stay consistent.
 - **Formatting:** Format dates, timezones, numbers, and currencies exclusively through shared formatting utilities (never inline `new Date().toLocaleString()` scattered across components).
@@ -624,6 +639,7 @@ export const ORDER_STATUS = { … } as const
 **Prisma models & enums:** use `///` doc-comments for models, enums, and non-obvious columns.
 
 **Inline comments:**
+
 - Only for _why_, trade-offs, workarounds, or non-obvious constraints. Never narrate the code.
 - Tagged forms only: `// TODO(owner): …`, `// FIXME(owner): …`, `// NOTE: …`, `// HACK(owner): … (link to issue)`. A `TODO` without an owner or context is not allowed.
 - Delete outdated comments in the same change that makes them outdated.

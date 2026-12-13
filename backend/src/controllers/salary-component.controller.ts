@@ -5,7 +5,7 @@ import {
   createSalaryComponentSchema,
   updateSalaryComponentSchema,
 } from "@/schemas/payroll.schema.ts"
-import { AuthenticatedRequest } from "@/types/auth.types.ts"
+import { IAuthenticatedRequest } from "@/types/auth.types.ts"
 import { ISalaryComponentService } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -50,7 +50,7 @@ export class SalaryComponentController {
    * @throws AppError if a business logic error occurs or data is not found
    */
   async createComponent(req: Request, res: Response, next: NextFunction) {
-    const createdById = (req as AuthenticatedRequest).user.empId
+    const createdById = (req as IAuthenticatedRequest).user.empId
     if (!createdById)
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 

@@ -1,9 +1,9 @@
 import { CHAT_SOCKET_EVENT } from "@/configs/entities/chat.config.ts"
-import type { ChatStreamEvent } from "@/types/chat.types.ts"
+import type { IChatStreamEvent } from "@/types/chat.types.ts"
 
 /** Event signatures emitted by the chat server to authenticated sockets. */
-export interface ChatSocketServerToClientEvents {
-  [CHAT_SOCKET_EVENT.MESSAGE]: (event: ChatStreamEvent, acknowledge: () => void) => void
+export interface IChatSocketServerToClientEvents {
+  [CHAT_SOCKET_EVENT.MESSAGE]: (event: IChatStreamEvent, acknowledge: () => void) => void
   [CHAT_SOCKET_EVENT.PRESENCE_CHANGED]: (event: { employeeId: string; isOnline: boolean }) => void
   [CHAT_SOCKET_EVENT.PRESENCE_SNAPSHOT]: (event: {
     conversationId: string
@@ -28,7 +28,7 @@ export interface ChatSocketServerToClientEvents {
 }
 
 /** Event signatures accepted from authenticated chat clients. */
-export interface ChatSocketClientToServerEvents {
+export interface IChatSocketClientToServerEvents {
   [CHAT_SOCKET_EVENT.CONVERSATION_JOIN]: (conversationId: string) => void
   [CHAT_SOCKET_EVENT.CONVERSATION_LEAVE]: (conversationId: string) => void
   [CHAT_SOCKET_EVENT.TYPING_CHANGED]: (event: { conversationId: string; isTyping: boolean }) => void
@@ -36,6 +36,6 @@ export interface ChatSocketClientToServerEvents {
 }
 
 /** Authenticated identity attached to a chat socket after handshake validation. */
-export interface ChatSocketData {
+export interface IChatSocketData {
   employeeId: string
 }

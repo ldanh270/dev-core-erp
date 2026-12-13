@@ -102,14 +102,14 @@ export type BgcCheckField =
   | "financialCheckCompleted"
   | "creditScoreCheck"
 
-export interface BgcCheckDefinition {
+export interface IBgcCheckDefinition {
   name: string
   description: string
   field: BgcCheckField
   required: boolean
 }
 
-export const BGC_CHECKS: Record<BgcGroup, BgcCheckDefinition[]> = {
+export const BGC_CHECKS: Record<BgcGroup, IBgcCheckDefinition[]> = {
   [BGC_GROUP.A]: [
     {
       name: "ID Verification",
@@ -203,14 +203,14 @@ export const BGC_STATUS_TRANSITIONS: Record<BgcStatus, BgcStatus[]> = {
 // Maps application status to Kanban columns for UI
 // ═══════════════════════════════════════════════════════════════════════════════
 
-export interface KanbanColumn {
+export interface IKanbanColumn {
   id: string
   title: string
   statuses: ApplicationStatus[]
   color: string
 }
 
-export const KANBAN_COLUMNS: KanbanColumn[] = [
+export const KANBAN_COLUMNS: IKanbanColumn[] = [
   {
     id: "new",
     title: "New Applications",
@@ -254,14 +254,14 @@ export const KANBAN_COLUMNS: KanbanColumn[] = [
 // Maps status changes to email templates
 // ═══════════════════════════════════════════════════════════════════════════════
 
-export interface EmailTemplateMapping {
+export interface IEmailTemplateMapping {
   status: ApplicationStatus
   templateKey: string
   sendEmail: boolean
   requiresConfirmation: boolean
 }
 
-export const STATUS_EMAIL_MAPPINGS: EmailTemplateMapping[] = [
+export const STATUS_EMAIL_MAPPINGS: IEmailTemplateMapping[] = [
   {
     status: RECRUITMENT_APPLICATION_STATUS.REVIEWING,
     templateKey: "application_under_review",

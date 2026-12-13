@@ -1,14 +1,14 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   CreateEmployeeSchemaType,
   ListEmployeesQuerySchemaType,
   UpdateEmployeeSchemaType,
   UpdateEmployeeStatusSchemaType,
 } from "@/schemas/employee.schema.ts"
-import { ApiResponse, Employee, IEmployeeService, PaginatedEmployeesDto } from "@/types"
+import { IApiResponse, IEmployee, IEmployeeService, IPaginatedEmployeesDto } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
@@ -32,7 +32,7 @@ export class EmployeeController {
    * @param req Express Request object containing query filters (page, limit, search, status, etc.)
    * @param res Express Response object returning paginated data
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedEmployeesDto>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedEmployeesDto>>) => {
     const query = req.query as unknown as ListEmployeesQuerySchemaType
     const paginatedEmployees = await this.service.listEmployees(query)
     res.status(HttpStatusCode.OK).json({ data: paginatedEmployees, error: null })
@@ -44,7 +44,7 @@ export class EmployeeController {
    * Used to populate the "Người duyệt đơn" dropdown in the application form.
    * @route GET /employees/approvers
    */
-  listApprovers = async (req: AuthRequest, res: Response<ApiResponse<unknown[]>>) => {
+  listApprovers = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     const approvers = await this.service.listApprovers()
     res.status(HttpStatusCode.OK).json({ data: approvers, error: null })
   }
@@ -56,7 +56,7 @@ export class EmployeeController {
    * @param req Express Request object containing the employee ID param
    * @param res Express Response object returning the employee domain object
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<Employee>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<IEmployee>>) => {
     const employee = await this.service.getEmployee(String(req.params.id))
     if (!employee) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
@@ -74,7 +74,7 @@ export class EmployeeController {
    * @param req Express Request object containing body details mapping to CreateEmployeeSchemaType
    * @param res Express Response object returning the newly created Employee record
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<Employee>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IEmployee>>) => {
     const data = req.body as CreateEmployeeSchemaType
     const employee = await this.service.createEmployee(data)
     res.status(HttpStatusCode.CREATED).json({ data: employee, error: null })
@@ -87,7 +87,7 @@ export class EmployeeController {
    * @param req Express Request object containing ID param and partial details in body
    * @param res Express Response object returning the updated Employee record
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<Employee>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IEmployee>>) => {
     const data = req.body as UpdateEmployeeSchemaType
     const actorId = req.user?.empId
     const employee = await this.service.updateEmployee(String(req.params.id), data, actorId, req.ip)
@@ -107,7 +107,7 @@ export class EmployeeController {
    * @param req Express Request object containing status in body
    * @param res Express Response object returning the updated Employee record
    */
-  updateStatus = async (req: AuthRequest, res: Response<ApiResponse<Employee>>) => {
+  updateStatus = async (req: IAuthRequest, res: Response<IApiResponse<IEmployee>>) => {
     const { status } = req.body as UpdateEmployeeStatusSchemaType
     const actorId = req.user?.empId
     const employee = await this.service.updateStatus(String(req.params.id), status, actorId, req.ip)
@@ -127,7 +127,7 @@ export class EmployeeController {
    * @param req Express Request object containing the employee ID param
    * @param res Express Response object returning success indication
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     const success = await this.service.deleteEmployee(String(req.params.id))
     if (!success) {
       throw new AppError(

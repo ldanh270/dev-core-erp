@@ -1,9 +1,9 @@
 import { RequestCategory } from "@/configs/rules/approval.config.ts"
 import { ErrorCode, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { processApprovalSchema } from "@/schemas/approval.schema.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import { IApprovalService } from "@/types/approval.types.ts"
 
 import { Request, Response } from "express"
@@ -14,7 +14,7 @@ export class ApprovalController {
   /**
    * List all pending approvals that the current authenticated user can approve
    */
-  listPending = async (req: AuthRequest, res: Response<ApiResponse<any[]>>) => {
+  listPending = async (req: IAuthRequest, res: Response<IApiResponse<any[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -34,7 +34,7 @@ export class ApprovalController {
   /**
    * Process (approve or reject) a specific request
    */
-  process = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  process = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

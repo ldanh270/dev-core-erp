@@ -13,25 +13,25 @@ import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ENVIRONMENT, ENV_ENVIRONMENT } from "@/configs/system/server.config.ts"
 import { AUTH_ERROR_MESSAGES } from "@/constants/auth.constants.ts"
 import {
-  ActivityLogItem,
-  ActivityLogQuery,
-  AuthEmployeeDocument,
-  AuthResponseDto,
-  ChangePasswordDto,
-  ForgotPasswordDto,
-  GenericAuthResponseDto,
+  IActivityLogItem,
+  IActivityLogQuery,
+  IAuthEmployeeDocument,
   IAuthRepository,
+  IAuthResponseDto,
   IAuthService,
-  LockedAccountItem,
-  LoginDto,
-  LogoutResponseDto,
-  PaginatedActivityLogsDto,
-  RefreshResultDto,
-  ResetPasswordDto,
-  SecuritySummaryDto,
+  IChangePasswordDto,
+  IForgotPasswordDto,
+  IGenericAuthResponseDto,
+  ILockedAccountItem,
+  ILoginDto,
+  ILogoutResponseDto,
+  IPaginatedActivityLogsDto,
+  IRefreshResultDto,
+  IResetPasswordDto,
+  ISecuritySummaryDto,
+  ITokenValidationResponseDto,
+  IValidateResetTokenDto,
   SecurityTimeRange,
-  TokenValidationResponseDto,
-  ValidateResetTokenDto,
 } from "@/types/auth.types.ts"
 import { getPersonalEmployeeLink } from "@/utils/attendance/resolve-personal-employee-id.ts"
 import { EmailUtil } from "@/utils/email.util.ts"
@@ -48,8 +48,8 @@ import { authorizationService } from "./authorization.service.ts"
  * Maps an authenticated employee into the auth response shape with resolved access context.
  */
 async function toAuthEmployee(
-  employee: AuthEmployeeDocument,
-): Promise<AuthResponseDto["employee"]> {
+  employee: IAuthEmployeeDocument,
+): Promise<IAuthResponseDto["employee"]> {
   const link = await getPersonalEmployeeLink(employee.id)
   const authContext = await authorizationService.getAuthorizationContext(employee.id, {
     skipCache: false,
@@ -82,7 +82,7 @@ export class AuthService implements IAuthService {
    * Rotation may pass the previous expiration time to preserve the original session lifetime.
    */
   private async generateTokens(
-    employee: AuthEmployeeDocument,
+    employee: IAuthEmployeeDocument,
     existingExpiresAt?: Date,
   ): Promise<{ accessToken: string; refreshToken: string; refreshExpiresAt: Date }> {
     const payload = {
@@ -111,10 +111,10 @@ export class AuthService implements IAuthService {
    * Normalizes input by trimming and converting to lowercase before repository lookup
    */
   async login(
-    data: LoginDto,
+    data: ILoginDto,
     ipAddress?: string,
   ): Promise<
-    AuthResponseDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
+    IAuthResponseDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
   > {
     const { username, password } = data
 
@@ -250,7 +250,7 @@ export class AuthService implements IAuthService {
   async refresh(
     rawRefreshToken: string,
   ): Promise<
-    RefreshResultDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
+    IRefreshResultDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
   > {
     const decoded = JwtUtil.verifyRefreshToken(rawRefreshToken)
     if (!decoded) {
@@ -324,7 +324,7 @@ export class AuthService implements IAuthService {
   /**
    * Retrieves current authenticated employee profile details.
    */
-  async getMe(empId: string): Promise<AuthResponseDto["employee"]> {
+  async getMe(empId: string): Promise<IAuthResponseDto["employee"]> {
     const employee = await this.repo.findById(empId)
     if (!employee || employee.status !== EMPLOYEE_STATUS.ACTIVE) {
       throw new AppError(
@@ -344,7 +344,7 @@ export class AuthService implements IAuthService {
     empId: string,
     rawRefreshToken?: string,
     ipAddress?: string,
-  ): Promise<LogoutResponseDto> {
+  ): Promise<ILogoutResponseDto> {
     if (rawRefreshToken) {
       const tokenHash = crypto.createHash("sha256").update(rawRefreshToken).digest("hex")
       const tokenDoc = await this.repo.findRefreshTokenByHash(tokenHash)
@@ -369,7 +369,7 @@ export class AuthService implements IAuthService {
    * Handles forgot password logic: generates token and sends reset email
    * Always returns a generic response to prevent user enumeration
    */
-  async forgotPassword(data: ForgotPasswordDto): Promise<GenericAuthResponseDto> {
+  async forgotPassword(data: IForgotPasswordDto): Promise<IGenericAuthResponseDto> {
     const { email } = data
     const genericResponse = {
       message: "If an account exists, a reset email has been sent.",
@@ -426,7 +426,7 @@ export class AuthService implements IAuthService {
   /**
    * Validates a password reset token for status and expiration
    */
-  async validateResetToken(data: ValidateResetTokenDto): Promise<TokenValidationResponseDto> {
+  async validateResetToken(data: IValidateResetTokenDto): Promise<ITokenValidationResponseDto> {
     const { token } = data
 
     // Find request by token (only checks status: PENDING in repo)
@@ -452,7 +452,7 @@ export class AuthService implements IAuthService {
   /**
    * Resets a user's password using a valid token
    */
-  async resetPassword(data: ResetPasswordDto): Promise<GenericAuthResponseDto> {
+  async resetPassword(data: IResetPasswordDto): Promise<IGenericAuthResponseDto> {
     const { token, newPassword } = data
 
     // Validate token status and expiration
@@ -503,7 +503,7 @@ export class AuthService implements IAuthService {
   /**
    * Changes an authenticated user's password
    */
-  async changePassword(empId: string, data: ChangePasswordDto): Promise<GenericAuthResponseDto> {
+  async changePassword(empId: string, data: IChangePasswordDto): Promise<IGenericAuthResponseDto> {
     const { oldPassword, newPassword } = data
 
     // Fetch employee with password hash
@@ -542,7 +542,7 @@ export class AuthService implements IAuthService {
   /**
    * Returns activity logs based on the provided query filters.
    */
-  async getActivityLogs(query: ActivityLogQuery): Promise<PaginatedActivityLogsDto> {
+  async getActivityLogs(query: IActivityLogQuery): Promise<IPaginatedActivityLogsDto> {
     return this.repo.listActivityLogs(query)
   }
 
@@ -552,8 +552,8 @@ export class AuthService implements IAuthService {
    */
   async getMyActivityLogs(
     empId: string,
-    query: ActivityLogQuery,
-  ): Promise<PaginatedActivityLogsDto> {
+    query: IActivityLogQuery,
+  ): Promise<IPaginatedActivityLogsDto> {
     // IDOR Protection: Always use empId from token, ignoring anything in query
     return this.repo.listActivityLogs({ ...query, employeeId: empId })
   }
@@ -561,21 +561,21 @@ export class AuthService implements IAuthService {
   /**
    * Gets a single activity log detail
    */
-  async getActivityLogDetail(id: string): Promise<ActivityLogItem | null> {
+  async getActivityLogDetail(id: string): Promise<IActivityLogItem | null> {
     return this.repo.getActivityLogById(id)
   }
 
   /**
    * Retrieves a single personal activity log when it belongs to the authenticated employee.
    */
-  async getMyActivityLogDetail(empId: string, id: string): Promise<ActivityLogItem | null> {
+  async getMyActivityLogDetail(empId: string, id: string): Promise<IActivityLogItem | null> {
     return this.repo.getActivityLogByIdForEmployee(id, empId)
   }
 
   /**
    * Gets security dashboard summary
    */
-  async getSecuritySummary(timeRange: SecurityTimeRange = "today"): Promise<SecuritySummaryDto> {
+  async getSecuritySummary(timeRange: SecurityTimeRange = "today"): Promise<ISecuritySummaryDto> {
     const [
       lockedAccounts,
       failedLoginsToday,
@@ -602,7 +602,7 @@ export class AuthService implements IAuthService {
   /**
    * Gets all currently locked accounts
    */
-  async getLockedAccounts(): Promise<LockedAccountItem[]> {
+  async getLockedAccounts(): Promise<ILockedAccountItem[]> {
     return this.repo.getLockedEmployees()
   }
 

@@ -1,6 +1,6 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { AUTH_ERROR_CODES, AUTH_ERROR_MESSAGES } from "@/constants/auth.constants.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   activityLogQuerySchema,
   changePasswordSchema,
@@ -51,7 +51,7 @@ export class AuthController {
   /**
    * Handles the logout request: extracts user info from AuthRequest and delegates to service
    */
-  logout = async (req: AuthRequest, res: Response) => {
+  logout = async (req: IAuthRequest, res: Response) => {
     // Security guard: req.user should be populated by authenticate middleware
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -116,7 +116,7 @@ export class AuthController {
   /**
    * Gets the currently authenticated user's information
    */
-  getMe = async (req: AuthRequest, res: Response) => {
+  getMe = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -157,7 +157,7 @@ export class AuthController {
   /**
    * Handles password change for authenticated users
    */
-  changePassword = async (req: AuthRequest, res: Response) => {
+  changePassword = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -216,7 +216,7 @@ export class AuthController {
   /**
    * Lists activity logs for the authenticated user (Personal History)
    */
-  listMyActivityLogs = async (req: AuthRequest, res: Response) => {
+  listMyActivityLogs = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -242,7 +242,7 @@ export class AuthController {
   /**
    * Gets a single activity log detail for the authenticated user
    */
-  getMyActivityLogDetail = async (req: AuthRequest, res: Response) => {
+  getMyActivityLogDetail = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -274,7 +274,7 @@ export class AuthController {
   /**
    * Lists activity logs with filters
    */
-  listActivityLogs = async (req: AuthRequest, res: Response) => {
+  listActivityLogs = async (req: IAuthRequest, res: Response) => {
     const validatedQuery = activityLogQuerySchema.parse(req.query)
     const result = await this.service.getActivityLogs(validatedQuery)
 
@@ -287,7 +287,7 @@ export class AuthController {
   /**
    * Gets a single activity log detail
    */
-  getActivityLogDetail = async (req: AuthRequest, res: Response) => {
+  getActivityLogDetail = async (req: IAuthRequest, res: Response) => {
     const result = await this.service.getActivityLogDetail(String(req.params.id))
 
     if (!result) {

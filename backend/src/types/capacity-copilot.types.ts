@@ -2,12 +2,12 @@
  * Contracts for Capacity Copilot data access.
  * These types intentionally describe project capacity forecasting only, not Project Task assignment.
  */
-export interface ForecastProjectCapacityDto {
+export interface IForecastProjectCapacityDto {
   weekStart: string
   lookbackWeeks?: number
 }
 
-export interface CapacityProjectMemberRow {
+export interface ICapacityProjectMemberRow {
   employeeId: string
   fullName: string
   workScheduleType: string
@@ -15,24 +15,24 @@ export interface CapacityProjectMemberRow {
   roleName: string
 }
 
-export interface CapacityVelocityRow {
+export interface ICapacityVelocityRow {
   estimatedHours: number
   spentHours: number
 }
 
-export interface CapacityDeliveryHistoryRow {
+export interface ICapacityDeliveryHistoryRow {
   weekStart: string
   spentHours: number
   completedPercent: number
 }
 
-export interface CapacityProjectRow {
+export interface ICapacityProjectRow {
   id: string
   name: string
   dealTargetPercent: number
 }
 
-export interface CapacityAvailabilityRow {
+export interface ICapacityAvailabilityRow {
   employeeId: string
   status: string
   days: Array<{
@@ -46,14 +46,14 @@ export interface CapacityAvailabilityRow {
 
 export interface ICapacityCopilotRepository {
   getProjectDealTargetPercent(projectId: string): Promise<number | null | undefined>
-  listProjectsWithDealTarget(): Promise<CapacityProjectRow[]>
-  listProjectsByEmployeeWithDealTarget(employeeId: string): Promise<CapacityProjectRow[]>
-  listProjectMembers(projectId: string): Promise<CapacityProjectMemberRow[]>
-  listWeeklyAvailabilities(weekStart: Date): Promise<CapacityAvailabilityRow[]>
-  getEmployeeVelocity(employeeId: string): Promise<CapacityVelocityRow>
+  listProjectsWithDealTarget(): Promise<ICapacityProjectRow[]>
+  listProjectsByEmployeeWithDealTarget(employeeId: string): Promise<ICapacityProjectRow[]>
+  listProjectMembers(projectId: string): Promise<ICapacityProjectMemberRow[]>
+  listWeeklyAvailabilities(weekStart: Date): Promise<ICapacityAvailabilityRow[]>
+  getEmployeeVelocity(employeeId: string): Promise<ICapacityVelocityRow>
   listDeliveryHistory(
     projectId: string,
     beforeWeekStart: Date,
     lookbackWeeks: number,
-  ): Promise<CapacityDeliveryHistoryRow[]>
+  ): Promise<ICapacityDeliveryHistoryRow[]>
 }

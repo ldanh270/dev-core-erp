@@ -3,13 +3,13 @@ import {
   PART_TIME_PAYROLL_VARIABLE_DEFAULTS,
 } from "@/configs/entities/part-time-payroll.config.ts"
 
-export interface ResolvedPartTimePayrollVariables {
+export interface IResolvedPartTimePayrollVariables {
   overtimeMultiplier: number
   workingDayMultiplier: number
   defaultHourlyRate: number | null
 }
 
-export interface PartTimePayrollContext {
+export interface IPartTimePayrollContext {
   partTimeOvertimeMultiplier?: number
   partTimeWorkingDayMultiplier?: number
   partTimeDefaultHourlyRate?: number
@@ -26,7 +26,7 @@ function readOptionalNumber(value: number | undefined, fallback: number): number
 /** Maps SalaryVariable rows to typed PT payroll inputs via Map lookup (no dynamic object indexing). */
 export function pickPartTimePayrollContext(
   variables: Record<string, number>,
-): PartTimePayrollContext {
+): IPartTimePayrollContext {
   const variableMap = new Map<string, number>(Object.entries(variables))
 
   return {
@@ -40,8 +40,8 @@ export function pickPartTimePayrollContext(
 
 /** Reads PT SalaryVariable codes from payroll context; zero default rate means "must set on project". */
 export function resolvePartTimePayrollVariables(
-  context: PartTimePayrollContext,
-): ResolvedPartTimePayrollVariables {
+  context: IPartTimePayrollContext,
+): IResolvedPartTimePayrollVariables {
   const { partTimeOvertimeMultiplier, partTimeWorkingDayMultiplier, partTimeDefaultHourlyRate } =
     context
 

@@ -3,9 +3,9 @@ import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitm
 import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config"
 import { prisma } from "@/libs/database"
 import type {
-  CreateJobRequisitionInput,
-  ListRequisitionsQuery,
-  UpdateJobRequisitionInput,
+  ICreateJobRequisitionInput,
+  IListRequisitionsQuery,
+  IUpdateJobRequisitionInput,
 } from "@/types/recruitment.types"
 import { generateRequisitionCode } from "@/types/recruitment.types"
 
@@ -14,7 +14,7 @@ import { type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
 export class JobRequisitionRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateJobRequisitionInput, requestedById: string): Promise<{ id: string }> {
+  async create(data: ICreateJobRequisitionInput, requestedById: string): Promise<{ id: string }> {
     const year = new Date().getFullYear()
     const candidateSchema = data.candidateSchema ?? GOOGLE_FORM_DEFAULT_FIELDS
     for (let attempt = 0; attempt < 3; attempt += 1) {
@@ -282,7 +282,7 @@ export class JobRequisitionRepository {
     })
   }
 
-  async list(query: ListRequisitionsQuery) {
+  async list(query: IListRequisitionsQuery) {
     const { status, department, priority, page = 1, pageSize = 20 } = query
     const skip = (page - 1) * pageSize
 
@@ -311,7 +311,7 @@ export class JobRequisitionRepository {
     return { items, total, page, pageSize }
   }
 
-  async update(id: string, data: UpdateJobRequisitionInput) {
+  async update(id: string, data: IUpdateJobRequisitionInput) {
     const updateData: Prisma.JobRequisitionUpdateInput = {}
     if (data.status !== undefined) updateData.status = data.status
     if (data.title !== undefined) updateData.title = data.title

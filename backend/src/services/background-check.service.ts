@@ -3,13 +3,13 @@ import { BGC_CHECKS } from "@/configs/rules/recruitment.config"
 import { backgroundCheckRepository } from "@/repositories/background-check.repository"
 import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
 import type {
-  CreateBackgroundCheckInput,
-  UpdateBackgroundCheckInput,
+  ICreateBackgroundCheckInput,
+  IUpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 export class BackgroundCheckService {
-  async create(input: CreateBackgroundCheckInput) {
+  async create(input: ICreateBackgroundCheckInput) {
     // Validate offer exists
     const offer = await recruitmentOfferRepository.findById(input.offerId)
     if (!offer) {
@@ -44,7 +44,7 @@ export class BackgroundCheckService {
     return backgroundCheckRepository.list(query)
   }
 
-  async update(id: string, input: UpdateBackgroundCheckInput, checkedById?: string) {
+  async update(id: string, input: IUpdateBackgroundCheckInput, checkedById?: string) {
     const existing = await this.findById(id)
 
     // Cannot update completed checks

@@ -1,6 +1,6 @@
 import { logger } from "@/utils/logger.util.ts"
 
-export interface AiMessage {
+export interface IAiMessage {
   role: "system" | "user" | "assistant"
   content: string
 }
@@ -14,7 +14,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
   logger.info("Fallback triggered: Calling Google Gemini API...")
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`
 
-  interface GeminiRequestBody {
+  interface IGeminiRequestBody {
     contents: Array<{
       parts: Array<{ text: string }>
     }>
@@ -23,7 +23,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
     }
   }
 
-  const body: GeminiRequestBody = {
+  const body: IGeminiRequestBody = {
     contents: [
       {
         parts: [{ text: prompt }],
@@ -59,7 +59,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
       throw new Error(`Gemini API error! Status: ${response.status}`)
     }
 
-    interface GeminiResponse {
+    interface IGeminiResponse {
       candidates: Array<{
         content: {
           parts: Array<{ text: string }>
@@ -67,7 +67,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
       }>
     }
 
-    const data = (await response.json()) as GeminiResponse
+    const data = (await response.json()) as IGeminiResponse
     return data.candidates[0].content.parts[0].text.trim()
   } catch (err) {
     clearTimeout(timeoutId)
@@ -105,7 +105,7 @@ export const aiClient = {
       finalPrompt += "\nReturn valid JSON format."
     }
 
-    const messages: AiMessage[] = []
+    const messages: IAiMessage[] = []
     if (systemPrompt) {
       messages.push({ role: "system", content: systemPrompt })
     }
@@ -145,7 +145,7 @@ export const aiClient = {
         throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
       }
 
-      interface ChatCompletionResponse {
+      interface IChatCompletionResponse {
         choices: Array<{
           message: {
             content: string
@@ -153,7 +153,7 @@ export const aiClient = {
         }>
       }
 
-      const resData = (await response.json()) as ChatCompletionResponse
+      const resData = (await response.json()) as IChatCompletionResponse
       responseText = resData.choices[0].message.content.trim()
     } catch (err) {
       clearTimeout(timeoutId)
@@ -202,7 +202,7 @@ export const aiClient = {
   generateText: async (prompt: string, systemPrompt?: string): Promise<string> => {
     const { apiKey, baseURL, model } = getAiConfig()
 
-    const messages: AiMessage[] = []
+    const messages: IAiMessage[] = []
     if (systemPrompt) {
       messages.push({ role: "system", content: systemPrompt })
     }
@@ -241,7 +241,7 @@ export const aiClient = {
         throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
       }
 
-      interface ChatCompletionResponse {
+      interface IChatCompletionResponse {
         choices: Array<{
           message: {
             content: string
@@ -249,7 +249,7 @@ export const aiClient = {
         }>
       }
 
-      const resData = (await response.json()) as ChatCompletionResponse
+      const resData = (await response.json()) as IChatCompletionResponse
       responseText = resData.choices[0].message.content.trim()
     } catch (err) {
       clearTimeout(timeoutId)

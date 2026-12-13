@@ -1,7 +1,7 @@
 import { ErrorCode, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { getRequestContext } from "@/libs/request-context.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { IRequestWithId } from "@/middlewares/request-context.middleware.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
@@ -120,7 +120,7 @@ function mapClientLibraryError(err: unknown): IMappedClientError | null {
  */
 export const globalErrorHandler = (
   err: unknown,
-  req: AuthRequest & IRequestWithId,
+  req: IAuthRequest & IRequestWithId,
   res: Response,
   _next: NextFunction,
 ) => {

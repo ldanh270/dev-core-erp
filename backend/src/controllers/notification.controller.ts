@@ -1,16 +1,16 @@
 import { NOTIFICATION_STREAM_CONFIG } from "@/configs/entities/notification.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createNotificationSchema,
   notificationIdParamSchema,
   notificationQuerySchema,
 } from "@/schemas/notification.schema.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import {
+  INotification,
   INotificationService,
-  Notification,
-  PaginatedNotifications,
+  IPaginatedNotifications,
 } from "@/types/notification.types.ts"
 
 import { Response } from "express"
@@ -25,8 +25,8 @@ export class NotificationController {
   }
 
   list = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<PaginatedNotifications>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<IPaginatedNotifications>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -49,8 +49,8 @@ export class NotificationController {
   }
 
   getOne = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -73,8 +73,8 @@ export class NotificationController {
   }
 
   create = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -97,8 +97,8 @@ export class NotificationController {
   }
 
   markAsRead = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -121,8 +121,8 @@ export class NotificationController {
   }
 
   markAllAsRead = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ updatedCount: number }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ updatedCount: number }>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -142,8 +142,8 @@ export class NotificationController {
   }
 
   delete = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ success: boolean }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ success: boolean }>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -166,8 +166,8 @@ export class NotificationController {
   }
 
   getUnreadCount = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ count: number }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ count: number }>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -189,7 +189,7 @@ export class NotificationController {
   /**
    * Keeps the HTTP response open so the server can push notifications through SSE.
    */
-  stream = (req: AuthRequest, res: Response): void => {
+  stream = (req: IAuthRequest, res: Response): void => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
       res.status(HttpStatusCode.UNAUTHORIZED).json({

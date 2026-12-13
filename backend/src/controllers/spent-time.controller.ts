@@ -1,12 +1,12 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createSpentTimeSchema,
   rejectSpentTimeSchema,
   spentTimeQuerySchema,
   updateSpentTimeSchema,
 } from "@/schemas/spent-time.schema.ts"
-import { ApiResponse, ISpentTimeService, SpentTime } from "@/types"
+import { IApiResponse, ISpentTime, ISpentTimeService } from "@/types"
 
 import { Response } from "express"
 
@@ -14,7 +14,7 @@ export class SpentTimeController {
   constructor(private service: ISpentTimeService) {}
 
   /** List PT spent-time logs; project leads filter by projectId for approval queue. */
-  list = async (req: AuthRequest, res: Response<ApiResponse<SpentTime[]>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -33,7 +33,7 @@ export class SpentTimeController {
   }
 
   /** Single log — PT employees see own rows; leads/admins see project queue entries. */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<SpentTime>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -52,7 +52,7 @@ export class SpentTimeController {
   }
 
   /** PT employees log hours on tasks; record starts pending until lead approves. */
-  create = async (req: AuthRequest, res: Response<ApiResponse<SpentTime>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -74,7 +74,7 @@ export class SpentTimeController {
   }
 
   /** Edit allowed only while pending — approved rows are payroll input and locked. */
-  update = async (req: AuthRequest, res: Response<ApiResponse<SpentTime>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -98,7 +98,7 @@ export class SpentTimeController {
   }
 
   /** Remove pending/rejected logs; approved logs cannot be deleted (payroll audit trail). */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<null>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -111,7 +111,7 @@ export class SpentTimeController {
   }
 
   /** Lead approves hours → included in next PT payroll run (rate × hours × OT multiplier). */
-  approve = async (req: AuthRequest, res: Response<ApiResponse<SpentTime>>) => {
+  approve = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -124,7 +124,7 @@ export class SpentTimeController {
   }
 
   /** Lead rejects with reason; hours excluded from payroll and task spent totals. */
-  reject = async (req: AuthRequest, res: Response<ApiResponse<SpentTime>>) => {
+  reject = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

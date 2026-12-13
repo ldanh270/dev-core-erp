@@ -3,14 +3,14 @@ import { SPENT_TIME_RULES } from "@/configs/rules/project.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import {
-  CreateSpentTimeDto,
+  ICreateSpentTimeDto,
   IProjectRepository,
+  ISpentTime,
+  ISpentTimeQuery,
   ISpentTimeRepository,
   ISpentTimeService,
   ITaskRepository,
-  SpentTime,
-  SpentTimeQuery,
-  UpdateSpentTimeDto,
+  IUpdateSpentTimeDto,
 } from "@/types"
 import { IAttendanceRepository } from "@/types/attendance.types.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -95,7 +95,7 @@ export class SpentTimeService implements ISpentTimeService {
   /**
    * Returns a single spent-time record if the caller owns it or can review the parent project.
    */
-  async getSpentTime(id: string, userId: string): Promise<SpentTime | null> {
+  async getSpentTime(id: string, userId: string): Promise<ISpentTime | null> {
     const record = await this.repository.findById(id)
     if (!record) {
       throw new AppError("Spent time record not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -119,7 +119,7 @@ export class SpentTimeService implements ISpentTimeService {
   /**
    * Lists spent-time rows with automatic scoping for non-admin users.
    */
-  async listSpentTimes(query: SpentTimeQuery, userId: string): Promise<SpentTime[]> {
+  async listSpentTimes(query: ISpentTimeQuery, userId: string): Promise<ISpentTime[]> {
     const isGlobalApprover = await this.isAuthorizedAdminOrGM(userId)
     if (!isGlobalApprover) {
       if (query.projectId) {
@@ -165,7 +165,7 @@ export class SpentTimeService implements ISpentTimeService {
   /**
    * Creates a new spent-time log after membership and business-rule validation.
    */
-  async createSpentTime(data: CreateSpentTimeDto, userId: string): Promise<SpentTime> {
+  async createSpentTime(data: ICreateSpentTimeDto, userId: string): Promise<ISpentTime> {
     const task = await this.taskRepository.findById(data.taskId)
     if (!task) {
       throw new AppError("Task not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -203,9 +203,9 @@ export class SpentTimeService implements ISpentTimeService {
    */
   async updateSpentTime(
     id: string,
-    data: UpdateSpentTimeDto,
+    data: IUpdateSpentTimeDto,
     userId: string,
-  ): Promise<SpentTime | null> {
+  ): Promise<ISpentTime | null> {
     const record = await this.repository.findById(id)
     if (!record) {
       throw new AppError("Spent time record not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -251,7 +251,7 @@ export class SpentTimeService implements ISpentTimeService {
   /**
    * Approves one pending log and makes it eligible for downstream payroll calculations.
    */
-  async approveSpentTime(id: string, userId: string): Promise<SpentTime> {
+  async approveSpentTime(id: string, userId: string): Promise<ISpentTime> {
     const record = await this.repository.findById(id)
     if (!record) {
       throw new AppError("Spent time record not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -278,7 +278,7 @@ export class SpentTimeService implements ISpentTimeService {
   /**
    * Rejects one pending log with a reason supplied by the reviewer.
    */
-  async rejectSpentTime(id: string, reason: string, userId: string): Promise<SpentTime> {
+  async rejectSpentTime(id: string, reason: string, userId: string): Promise<ISpentTime> {
     const record = await this.repository.findById(id)
     if (!record) {
       throw new AppError("Spent time record not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)

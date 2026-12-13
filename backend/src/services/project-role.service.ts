@@ -2,12 +2,12 @@ import { PROJECT_ROLE } from "@/configs/entities/project.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  CreateProjectRoleDto,
+  ICreateProjectRoleDto,
   IProjectRepository,
+  IProjectRole,
   IProjectRoleRepository,
   IProjectRoleService,
-  ProjectRole,
-  UpdateProjectRoleDto,
+  IUpdateProjectRoleDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -48,7 +48,7 @@ export class ProjectRoleService implements IProjectRoleService {
    * @param projectId - Project ID.
    * @returns Array of project roles.
    */
-  async list(projectId: string): Promise<ProjectRole[]> {
+  async list(projectId: string): Promise<IProjectRole[]> {
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new AppError("Dự án không tồn tại", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -104,7 +104,7 @@ export class ProjectRoleService implements IProjectRoleService {
    * @param data - Role details.
    * @returns The created role.
    */
-  async create(projectId: string, data: CreateProjectRoleDto): Promise<ProjectRole> {
+  async create(projectId: string, data: ICreateProjectRoleDto): Promise<IProjectRole> {
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new AppError("Dự án không tồn tại", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -140,8 +140,8 @@ export class ProjectRoleService implements IProjectRoleService {
   async update(
     projectId: string,
     id: string,
-    data: UpdateProjectRoleDto,
-  ): Promise<ProjectRole | null> {
+    data: IUpdateProjectRoleDto,
+  ): Promise<IProjectRole | null> {
     const role = await this.repository.findById(id)
     if (!role || role.projectId !== projectId) {
       throw new AppError(

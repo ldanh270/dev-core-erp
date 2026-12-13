@@ -2,7 +2,7 @@ import { TASK_STATUS } from "@/configs/entities/project.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  CompletedTaskSuggestionRow,
+  ICompletedTaskSuggestionRow,
   IEmployeeRepository,
   IProjectRepository,
   ISpentTimeRepository,
@@ -19,7 +19,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const RECENT_COMPLETED_TASKS_LIMIT = 20
 const ACTIVE_TASKS_FALLBACK_LIMIT = 100
 
-export interface TaskEstimateAiSuggestion {
+export interface ITaskEstimateAiSuggestion {
   employeeId: string
   fullName: string
   position: string | null
@@ -30,7 +30,7 @@ export interface TaskEstimateAiSuggestion {
   reasons: string[]
 }
 
-export interface GeneratedTaskSuggestion {
+export interface IGeneratedTaskSuggestion {
   title: string
   description: string
   tracker: string
@@ -53,7 +53,7 @@ export class TaskEstimateAiService {
    * 2. Gemini API calculates Skill Match Score and writes Vietnamese descriptions.
    * 3. Backend merges and ranks candidates.
    */
-  async getAssigneeSuggestions(taskId: string): Promise<TaskEstimateAiSuggestion[]> {
+  async getAssigneeSuggestions(taskId: string): Promise<ITaskEstimateAiSuggestion[]> {
     // 1. Fetch Task details
     const task = await this.taskRepository.findById(taskId)
     if (!task) {
@@ -66,7 +66,7 @@ export class TaskEstimateAiService {
       return []
     }
 
-    interface GeminiCandidateContext {
+    interface IGeminiCandidateContext {
       employeeId: string
       fullName: string
       position: string
@@ -74,8 +74,8 @@ export class TaskEstimateAiService {
       personalVelocity: string
     }
 
-    const suggestions: TaskEstimateAiSuggestion[] = []
-    const geminiCandidatesContext: GeminiCandidateContext[] = []
+    const suggestions: ITaskEstimateAiSuggestion[] = []
+    const geminiCandidatesContext: IGeminiCandidateContext[] = []
     const velocities = new Map<string, number>()
 
     const startDate = task.startDate || new Date()
@@ -265,7 +265,7 @@ export class TaskEstimateAiService {
   /**
    * Generates a list of suggested tasks to complete a project using General AI.
    */
-  async generateProjectTasks(projectId: string): Promise<GeneratedTaskSuggestion[]> {
+  async generateProjectTasks(projectId: string): Promise<IGeneratedTaskSuggestion[]> {
     const project = await this.projectRepository.findById(projectId)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -289,7 +289,7 @@ export class TaskEstimateAiService {
       Chú ý: Trả về duy nhất dữ liệu JSON sạch.
     `
 
-    const taskSuggestions = await aiClient.generateJson<GeneratedTaskSuggestion[]>(prompt)
+    const taskSuggestions = await aiClient.generateJson<IGeneratedTaskSuggestion[]>(prompt)
     return taskSuggestions
   }
 
@@ -339,7 +339,7 @@ export class TaskEstimateAiService {
 
   private async loadRecentCompletedTasks(
     employeeIds: string[],
-  ): Promise<Map<string, CompletedTaskSuggestionRow[]>> {
+  ): Promise<Map<string, ICompletedTaskSuggestionRow[]>> {
     if (this.taskRepository.listRecentCompletedByAssignees) {
       return this.taskRepository.listRecentCompletedByAssignees(
         employeeIds,

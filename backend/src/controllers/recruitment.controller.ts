@@ -7,7 +7,7 @@ import {
   getGoogleOAuthConfig,
   getGoogleOAuthRedirectUri,
 } from "@/configs/system/oauth-google.config"
-import type { AuthRequest } from "@/middlewares/auth.middleware"
+import type { IAuthRequest } from "@/middlewares/auth.middleware"
 import {
   approveRequisitionSchema,
   completeBackgroundCheckSchema,
@@ -47,7 +47,7 @@ import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-acc
 import { recruitmentOfferService } from "@/services/recruitment-offer.service"
 import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service"
 import { scorecardService } from "@/services/scorecard.service"
-import type { ApiResponse } from "@/types"
+import type { IApiResponse } from "@/types"
 import { AppError } from "@/utils/error.util"
 import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util"
 
@@ -71,7 +71,7 @@ export class RecruitmentController {
     return result.data
   }
 
-  private getActorEmployeeId(req: AuthRequest): string {
+  private getActorEmployeeId(req: IAuthRequest): string {
     const employeeId = req.user?.empId
     if (!employeeId) {
       throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "RecruitmentController")
@@ -80,7 +80,7 @@ export class RecruitmentController {
   }
 
   private sendSuccess<T>(res: Response, data: T, status = 200) {
-    const response: ApiResponse<T> = { data, error: null }
+    const response: IApiResponse<T> = { data, error: null }
     res.status(status).json(response)
   }
 
@@ -94,22 +94,22 @@ export class RecruitmentController {
 
   // ── Job Requisition ─────────────────────────────────────────────────────────
 
-  createRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createJobRequisitionSchema, req.body)
     const result = await jobRequisitionService.create(body, this.getActorEmployeeId(req))
     this.sendCreated(res, result)
   }
 
-  getRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await jobRequisitionService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getRequisitionWorkspace = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getRequisitionWorkspace = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobRequisitionService.getWorkspace(req.params.id as string))
   }
 
-  getRequisitionActivities = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getRequisitionActivities = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 50))
     this.sendSuccess(
@@ -118,11 +118,11 @@ export class RecruitmentController {
     )
   }
 
-  listRequisitionStages = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listRequisitionStages = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobRequisitionService.listPipelineStages(req.params.id as string))
   }
 
-  createRequisitionStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createRequisitionStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({
         name: z.string().trim().min(1).max(100),
@@ -141,7 +141,7 @@ export class RecruitmentController {
     )
   }
 
-  updateRequisitionStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateRequisitionStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({
         name: z.string().trim().min(1).max(100).optional(),
@@ -161,7 +161,7 @@ export class RecruitmentController {
     )
   }
 
-  deleteRequisitionStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteRequisitionStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const fallbackStageId = z.string().cuid().parse(req.query.fallbackStageId)
     await jobRequisitionService.deletePipelineStage(
       req.params.id as string,
@@ -172,7 +172,7 @@ export class RecruitmentController {
     res.status(204).send()
   }
 
-  reorderRequisitionStages = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  reorderRequisitionStages = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z.object({ stageIds: z.array(z.string().cuid()).min(1) }).parse(req.body)
     this.sendSuccess(
       res,
@@ -184,7 +184,7 @@ export class RecruitmentController {
     )
   }
 
-  moveRequisitionApplication = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  moveRequisitionApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({ applicationId: z.string().cuid(), pipelineStageId: z.string().cuid() })
       .parse(req.body)
@@ -199,29 +199,29 @@ export class RecruitmentController {
     )
   }
 
-  listRequisitionApprovers = async (_req: AuthRequest, res: Response, next: NextFunction) => {
+  listRequisitionApprovers = async (_req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await jobRequisitionService.listApprovers()
     this.sendSuccess(res, result)
   }
 
-  listRequisitions = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listRequisitions = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const query = this.parseQuery(listRequisitionsQuerySchema, req.query)
     const result = await jobRequisitionService.list(query)
     this.sendSuccess(res, result)
   }
 
-  updateRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateJobRequisitionSchema, req.body)
     const result = await jobRequisitionService.update(req.params.id as string, body)
     this.sendSuccess(res, result)
   }
 
-  submitRequisitionForApproval = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  submitRequisitionForApproval = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await jobRequisitionService.submitForApproval(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  approveRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  approveRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(approveRequisitionSchema, req.body)
     const result = await jobRequisitionService.approve(
       req.params.id as string,
@@ -231,42 +231,42 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  closeRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  closeRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await jobRequisitionService.close(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  deleteRequisition = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     await jobRequisitionService.delete(req.params.id as string)
     res.status(204).send()
   }
 
-  getRequisitionStats = async (_req: AuthRequest, res: Response, next: NextFunction) => {
+  getRequisitionStats = async (_req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await jobRequisitionService.getStats()
     this.sendSuccess(res, result)
   }
 
   // ── Job postings and intake ────────────────────────────────
 
-  createJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createJobPostingSchema, req.body)
     this.sendCreated(res, await jobPostingService.create(body, this.getActorEmployeeId(req)))
   }
 
-  listJobPostings = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listJobPostings = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const query = this.parseQuery(listJobPostingsQuerySchema, req.query)
     this.sendSuccess(res, await jobPostingService.list(query))
   }
 
-  getJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobPostingService.findById(req.params.id as string))
   }
 
-  getJobPostingOverview = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getJobPostingOverview = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobPostingService.getOverview(req.params.id as string))
   }
 
-  getJobPostingActivities = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getJobPostingActivities = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const page = Math.max(1, Number(req.query.page) || 1)
     const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 30))
     await jobPostingService.findById(req.params.id as string)
@@ -276,14 +276,14 @@ export class RecruitmentController {
     )
   }
 
-  getJobPostingResponses = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getJobPostingResponses = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobPostingService.listConnectorResponses(req.params.id as string))
   }
 
-  listPostingStages = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listPostingStages = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(res, await jobPostingService.listPipelineStages(req.params.id as string))
   }
-  createPostingStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createPostingStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({
         name: z.string().trim().min(1).max(100),
@@ -301,7 +301,7 @@ export class RecruitmentController {
       ),
     )
   }
-  updatePostingStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updatePostingStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({
         name: z.string().trim().min(1).max(100).optional(),
@@ -320,7 +320,7 @@ export class RecruitmentController {
       ),
     )
   }
-  deletePostingStage = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deletePostingStage = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const fallbackStageId = z.string().cuid().parse(req.query.fallbackStageId)
     await jobPostingService.deletePipelineStage(
       req.params.id as string,
@@ -330,7 +330,7 @@ export class RecruitmentController {
     )
     res.status(204).send()
   }
-  reorderPostingStages = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  reorderPostingStages = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z.object({ stageIds: z.array(z.string().cuid()).min(1) }).parse(req.body)
     this.sendSuccess(
       res,
@@ -341,7 +341,7 @@ export class RecruitmentController {
       ),
     )
   }
-  movePostingApplication = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  movePostingApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = z
       .object({ applicationId: z.string().cuid(), pipelineStageId: z.string().cuid() })
       .parse(req.body)
@@ -355,7 +355,7 @@ export class RecruitmentController {
       ),
     )
   }
-  createPostingCandidate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createPostingCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createPostingCandidateSchema, req.body)
     this.sendCreated(
       res,
@@ -367,7 +367,7 @@ export class RecruitmentController {
     )
   }
 
-  updateJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateJobPostingSchema, req.body)
     this.sendSuccess(
       res,
@@ -375,7 +375,7 @@ export class RecruitmentController {
     )
   }
 
-  publishJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  publishJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(publishJobPostingSchema, req.body)
     this.sendSuccess(
       res,
@@ -383,45 +383,45 @@ export class RecruitmentController {
     )
   }
 
-  syncJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  syncJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(
       res,
       await jobPostingService.sync(req.params.id as string, this.getActorEmployeeId(req)),
     )
   }
 
-  archiveJobPosting = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  archiveJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     this.sendSuccess(
       res,
       await jobPostingService.archive(req.params.id as string, this.getActorEmployeeId(req)),
     )
   }
 
-  importRecruitmentIntake = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  importRecruitmentIntake = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(importRecruitmentIntakeSchema, req.body)
     this.sendSuccess(res, await recruitmentIntakeService.import(body))
   }
 
   // ── Candidate ──────────────────────────────────────────────────────────────
 
-  createCandidate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createCandidateSchema, req.body)
     const result = await candidateService.create(body)
     this.sendCreated(res, result)
   }
 
-  getCandidate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await candidateService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  listCandidates = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listCandidates = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const query = this.parseQuery(listCandidatesQuerySchema, req.query)
     const result = await candidateService.list(query)
     this.sendSuccess(res, result)
   }
 
-  updateCandidate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateCandidateSchema, req.body)
     const result = await candidateService.update(req.params.id as string, body)
     await Promise.all(
@@ -446,37 +446,37 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  deleteCandidate = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     await candidateService.delete(req.params.id as string)
     res.status(204).send()
   }
 
   // ── Application ────────────────────────────────────────────────────────────
 
-  createApplication = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createApplicationSchema, req.body)
     const result = await recruitmentApplicationService.create(body)
     this.sendCreated(res, result)
   }
 
-  getApplication = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentApplicationService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  listApplications = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listApplications = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const query = this.parseQuery(listApplicationsQuerySchema, req.query)
     const result = await recruitmentApplicationService.list(query)
     this.sendSuccess(res, result)
   }
 
-  listKanban = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listKanban = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const query = this.parseQuery(listApplicationsQuerySchema, req.query)
     const result = await recruitmentApplicationService.listKanban(query)
     this.sendSuccess(res, result)
   }
 
-  moveKanban = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  moveKanban = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(moveKanbanSchema, req.body)
     const result = await recruitmentApplicationService.moveKanban(
       body.applicationId,
@@ -486,7 +486,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  assignRecruiter = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  assignRecruiter = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const assignedToId = req.body.assignedToId as string
     const result = await recruitmentApplicationService.assignRecruiter(
       req.params.id as string,
@@ -495,7 +495,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  addApplicationNote = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  addApplicationNote = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const note = req.body.note as string
     const result = await recruitmentApplicationService.addNote(
       req.params.id as string,
@@ -505,41 +505,41 @@ export class RecruitmentController {
     this.sendCreated(res, result)
   }
 
-  getApplicationNotes = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getApplicationNotes = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentApplicationService.getNotes(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getApplicationStats = async (_req: AuthRequest, res: Response, next: NextFunction) => {
+  getApplicationStats = async (_req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentApplicationService.getStats()
     this.sendSuccess(res, result)
   }
 
   // ── Interview ──────────────────────────────────────────────────────────────
 
-  createInterviewRound = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createInterviewRound = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createInterviewRoundSchema, req.body)
     const result = await interviewRoundService.create(body)
     this.sendCreated(res, result)
   }
 
-  getInterviewRound = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getInterviewRound = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await interviewRoundService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  listInterviewsByApplication = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listInterviewsByApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await interviewRoundService.listByApplication(req.params.applicationId as string)
     this.sendSuccess(res, result)
   }
 
-  updateInterviewRound = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateInterviewRound = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateInterviewRoundSchema, req.body)
     const result = await interviewRoundService.update(req.params.id as string, body)
     this.sendSuccess(res, result)
   }
 
-  completeInterview = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  completeInterview = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = req.body.result as string | undefined
     const feedback = req.body.feedback as string | undefined
     const result2 = await interviewRoundService.markCompleted(
@@ -550,17 +550,17 @@ export class RecruitmentController {
     this.sendSuccess(res, result2)
   }
 
-  cancelInterview = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  cancelInterview = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await interviewRoundService.cancel(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  markNoShow = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  markNoShow = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await interviewRoundService.markNoShow(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getUpcomingInterviews = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getUpcomingInterviews = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const days = req.query.days ? parseInt(req.query.days as string) : 7
     const result = await interviewRoundService.getUpcoming(this.getActorEmployeeId(req), days)
     this.sendSuccess(res, result)
@@ -568,23 +568,23 @@ export class RecruitmentController {
 
   // ── Scorecard ─────────────────────────────────────────────────────────
 
-  createScorecard = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createScorecard = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createScorecardSchema, req.body)
     const result = await scorecardService.create(body, this.getActorEmployeeId(req))
     this.sendCreated(res, result)
   }
 
-  getScorecard = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getScorecard = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await scorecardService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  listScorecardsByInterview = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listScorecardsByInterview = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await scorecardService.findByInterview(req.params.interviewId as string)
     this.sendSuccess(res, result)
   }
 
-  updateScorecard = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateScorecard = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateScorecardSchema, req.body)
     const result = await scorecardService.update(
       req.params.id as string,
@@ -594,43 +594,43 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  deleteScorecard = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteScorecard = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     await scorecardService.delete(req.params.id as string, this.getActorEmployeeId(req))
     res.status(204).send()
   }
 
   // ── Offer ─────────────────────────────────────────────────────────────────
 
-  createOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createOfferSchema, req.body)
     const result = await recruitmentOfferService.create(body, this.getActorEmployeeId(req))
     this.sendCreated(res, result)
   }
 
-  getOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentOfferService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  listOffers = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listOffers = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const page = req.query.page ? parseInt(req.query.page as string) : undefined
     const pageSize = req.query.pageSize ? parseInt(req.query.pageSize as string) : undefined
     const result = await recruitmentOfferService.list({ page, pageSize })
     this.sendSuccess(res, result)
   }
 
-  updateOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createOfferSchema.partial(), req.body)
     const result = await recruitmentOfferService.update(req.params.id as string, body)
     this.sendSuccess(res, result)
   }
 
-  sendOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  sendOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentOfferService.send(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  respondToOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  respondToOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(respondToOfferSchema, req.body)
     const result = await recruitmentOfferService.respond(
       body.offerId,
@@ -640,46 +640,46 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  rescindOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  rescindOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const { reason } = this.parseBody(offerActionReasonSchema, req.body)
     const result = await recruitmentOfferService.rescind(req.params.id as string, reason)
     this.sendSuccess(res, result)
   }
 
-  expireOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  expireOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentOfferService.expire(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getOfferVersions = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getOfferVersions = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentOfferService.getVersions(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getOfferStats = async (_req: AuthRequest, res: Response, next: NextFunction) => {
+  getOfferStats = async (_req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await recruitmentOfferService.getStats()
     this.sendSuccess(res, result)
   }
 
   // ── Background Check ───────────────────────────────────────────────────────
 
-  createBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  createBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createBackgroundCheckSchema, req.body)
     const result = await backgroundCheckService.create(body)
     this.sendCreated(res, result)
   }
 
-  getBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await backgroundCheckService.findById(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  getBackgroundCheckByOffer = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  getBackgroundCheckByOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await backgroundCheckService.findByOffer(req.params.offerId as string)
     this.sendSuccess(res, result)
   }
 
-  listBackgroundChecks = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listBackgroundChecks = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const page = req.query.page ? parseInt(req.query.page as string) : undefined
     const pageSize = req.query.pageSize ? parseInt(req.query.pageSize as string) : undefined
     const status = req.query.status as string | undefined
@@ -687,7 +687,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  updateBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  updateBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(updateBackgroundCheckSchema, req.body)
     const result = await backgroundCheckService.update(
       req.params.id as string,
@@ -697,12 +697,12 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  startBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  startBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await backgroundCheckService.start(req.params.id as string)
     this.sendSuccess(res, result)
   }
 
-  completeBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  completeBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const { passed, failReason } = this.parseBody(completeBackgroundCheckSchema, req.body)
     const result = await backgroundCheckService.complete(
       req.params.id as string,
@@ -713,25 +713,25 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  deleteBackgroundCheck = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     await backgroundCheckService.delete(req.params.id as string)
     res.status(204).send()
   }
 
-  getBackgroundCheckStats = async (_req: AuthRequest, res: Response, next: NextFunction) => {
+  getBackgroundCheckStats = async (_req: IAuthRequest, res: Response, next: NextFunction) => {
     const result = await backgroundCheckService.getStats()
     this.sendSuccess(res, result)
   }
 
   // ── OAuth Accounts ─────────────────────────────────────────────────────────
 
-  listOAuthAccounts = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  listOAuthAccounts = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     const result = await recruitmentOAuthAccountService.list(userId)
     this.sendSuccess(res, result)
   }
 
-  upsertOAuthAccount = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  upsertOAuthAccount = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     const { channel, name, clientId, clientSecret, refreshToken } = req.body
     const result = await recruitmentOAuthAccountService.upsert(userId, {
@@ -744,7 +744,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  deleteOAuthAccount = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  deleteOAuthAccount = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     await recruitmentOAuthAccountService.delete(
       userId,
@@ -759,7 +759,7 @@ export class RecruitmentController {
    * Initiate Google OAuth flow. Returns redirect URL for frontend to navigate to.
    * State param contains userId + channel + name to persist after callback.
    */
-  initiateGoogleOAuth = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  initiateGoogleOAuth = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     const { channel, name, accountId } = req.query as {
       channel?: string
@@ -792,7 +792,7 @@ export class RecruitmentController {
    * Handle Google OAuth callback. Exchange code for tokens and save to DB.
    * Redirects to frontend with success/error status.
    */
-  handleGoogleOAuthCallback = async (req: AuthRequest, res: Response, _next: NextFunction) => {
+  handleGoogleOAuthCallback = async (req: IAuthRequest, res: Response, _next: NextFunction) => {
     const { code, state, error } = req.query as {
       code?: string
       state?: string

@@ -1,12 +1,12 @@
 import { prisma } from "@/libs/database"
-import type { CreateScorecardInput, UpdateScorecardInput } from "@/types/recruitment.types"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 
 export class ScorecardRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateScorecardInput): Promise<{ id: string }> {
+  async create(data: ICreateScorecardInput): Promise<{ id: string }> {
     return this.db.scorecard.create({
       data: {
         interviewId: data.interviewId,
@@ -69,7 +69,7 @@ export class ScorecardRepository {
     })
   }
 
-  async update(id: string, data: UpdateScorecardInput) {
+  async update(id: string, data: IUpdateScorecardInput) {
     const updateData: Prisma.ScorecardUpdateInput = {}
 
     if (data.overallRating !== undefined) updateData.overallRating = data.overallRating

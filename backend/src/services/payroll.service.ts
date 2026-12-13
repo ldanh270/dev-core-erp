@@ -31,7 +31,7 @@ import {
   PayrollWithPayslips,
   PayslipWithDetails,
 } from "@/types/payroll.types.ts"
-import { ApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
+import { IApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
@@ -410,7 +410,7 @@ export class PayrollService implements IPayrollService {
     employeeIds: string[],
     startDate: Date,
     endDate: Date,
-  ): Promise<Map<string, ApprovedSpentTimePayrollRow[]>> {
+  ): Promise<Map<string, IApprovedSpentTimePayrollRow[]>> {
     if (employeeIds.length === 0) return new Map()
     if (this.spentTimeRepo.listApprovedForPayrollByEmployees) {
       return this.spentTimeRepo.listApprovedForPayrollByEmployees(employeeIds, startDate, endDate)
@@ -546,7 +546,7 @@ export class PayrollService implements IPayrollService {
   private computePartTimePayslipDraft(
     employeeId: string,
     config: EmployeeSalaryConfigWithTemplate,
-    rows: ApprovedSpentTimePayrollRow[],
+    rows: IApprovedSpentTimePayrollRow[],
     variablesContext: Record<string, number>,
   ): Extract<ComputedPayslipDraft, { kind: "part_time_project" }> | null {
     if (rows.length === 0) {
