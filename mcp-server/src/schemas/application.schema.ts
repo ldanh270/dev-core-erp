@@ -7,11 +7,11 @@ import {
   REGIME_TYPES,
 } from "../constants/entities/attendance.config.js"
 
-// ─── Enums ────────────────────────────────────────────────────────────────────
+// Enums
 const ApplicationTypeEnum = z.enum(APPLICATION_TYPE_VALUES)
 const ApplicationStatusEnum = z.enum(APPLICATION_STATUSES)
 
-// ─── Detail schemas per type ──────────────────────────────────────────────────
+// Detail schemas per type
 
 // leave
 export const LeaveDetailSchema = z
@@ -81,7 +81,7 @@ export const RecruitmentDetailSchema = z.object({
 // resignation
 export const ResignationDetailSchema = z.object({}).strict()
 
-// ─── Base fields ──────────────────────────────────────────────────────────────
+// Base fields
 // Shared optional fields in all application types
 export const ApplicationBaseOptionalSchema = z
   .object({
@@ -108,7 +108,7 @@ export const ApplicationFormSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("RECRUITMENT"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: RecruitmentDetailSchema }).strict(),
 ])
 
-// ─── List filter schema ───────────────────────────────────────────────────────
+// List filter schema
 export const ListApplicationsSchema = z
   .object({
     page: z.number().int().positive().optional(),
@@ -121,7 +121,7 @@ export const ListApplicationsSchema = z
   })
   .strict()
 
-// ─── Approve / Reject ─────────────────────────────────────────────────────────
+// Approve / Reject
 export const ApproveApplicationSchema = z
   .object({
     status: z.literal("APPROVED"),
@@ -134,7 +134,7 @@ export const RejectApplicationSchema = z
   })
   .strict()
 
-// ─── Create Payload Type ───────────────────────────────────────────────────────
+// Create Payload Type
 // This is the combined payload that the service will expect
 export type CreateApplicationPayload = {
   type: z.infer<typeof ApplicationTypeEnum>
@@ -155,6 +155,6 @@ export type CreateApplicationPayload = {
     | z.infer<typeof ResignationDetailSchema>
 }
 
-// ─── Inferred Types ───────────────────────────────────────────────────────────
+// Inferred Types
 export type ListApplicationsInput = z.infer<typeof ListApplicationsSchema>
 export type RejectApplicationInput = z.infer<typeof RejectApplicationSchema>

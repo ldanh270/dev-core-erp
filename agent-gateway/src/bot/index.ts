@@ -6,16 +6,14 @@ import { rateLimitMiddleware } from "../middlewares/rate-limit.middleware.js"
 import { redisService } from "../services/redis.service.js"
 import { handleAgentMessage } from "./handler.js"
 
-// ---------------------------------------------------------------------------
 // Bot factory
-// ---------------------------------------------------------------------------
 export function createBot(): Telegraf {
   const bot = new Telegraf(env.TELEGRAM_BOT_TOKEN)
 
-  // ----- Global middlewares (order matters) -----
+  // Global middlewares (order matters)
   bot.use(rateLimitMiddleware)
 
-  // ----- Commands (no auth required) -----
+  // Commands (no auth required)
 
   bot.command("start", async (ctx) => {
     const name = ctx.from.first_name ?? "bạn"
@@ -58,10 +56,10 @@ export function createBot(): Telegraf {
     )
   })
 
-  // ----- Text messages (requires auth) -----
+  // Text messages (requires auth)
   bot.on("text", authMiddleware, handleAgentMessage)
 
-  // ----- Non-text media: reject gracefully -----
+  // Non-text media: reject gracefully
   const UNSUPPORTED_TYPES = ["photo", "document", "video", "audio", "voice", "sticker"] as const
   for (const type of UNSUPPORTED_TYPES) {
     bot.on(type as "photo", async (ctx) => {
@@ -69,7 +67,7 @@ export function createBot(): Telegraf {
     })
   }
 
-  // ----- Global error handler -----
+  // Global error handler
   bot.catch((err, ctx) => {
     console.error(`[Bot] Unhandled error for update ${ctx.updateType}:`, err)
   })

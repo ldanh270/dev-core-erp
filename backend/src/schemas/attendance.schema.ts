@@ -14,14 +14,14 @@ import { APPLICATION_RULES } from "@/configs/rules/attendance.config.ts"
 
 import { z } from "zod"
 
-// ─── GPS ──────────────────────────────────────────────────────
+// GPS
 
 const gpsScanSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 })
 
-// ─── ATTENDANCE RECORD (Check In/Out) ────────────────────────
+// ATTENDANCE RECORD (Check In/Out)
 
 export const checkInSchema = z
   .object({
@@ -39,7 +39,7 @@ export const checkOutSchema = z
 
 export type CheckOutSchemaType = z.infer<typeof checkOutSchema>
 
-// ─── QUERY & REPORT ──────────────────────────────────────────
+// QUERY & REPORT
 
 export const attendanceRecordQuerySchema = z
   .object({
@@ -77,7 +77,7 @@ export const attendanceMatrixQuerySchema = z
 
 export type AttendanceMatrixQuerySchemaType = z.infer<typeof attendanceMatrixQuerySchema>
 
-// ─── SHARED DATE FIELD ───────────────────────────────────────
+// SHARED DATE FIELD
 
 const dateString = z
   .string()
@@ -91,7 +91,7 @@ const baseApplicationFields = {
   assignedToId: z.string().cuid("Invalid assignedTo employee ID").optional(),
 }
 
-// ─── TYPE-SPECIFIC APPLICATION SCHEMAS ───────────────────────
+// TYPE-SPECIFIC APPLICATION SCHEMAS
 
 /** leave: nghỉ phép — requires leaveType + regimeType */
 const leaveApplicationSchema = z
@@ -179,7 +179,7 @@ const forgotCardApplicationSchema = z
   })
   .strict()
 
-// ─── DISCRIMINATED UNION ─────────────────────────────────────
+// DISCRIMINATED UNION
 
 /** regime: chế độ — requires regimeCategoryId + start/end dates */
 const regimeApplicationSchema = z
@@ -257,7 +257,7 @@ export const submitBulkApplicationsSchema = z.object({
 
 export type SubmitBulkApplicationsSchemaType = z.infer<typeof submitBulkApplicationsSchema>
 
-// ─── APPROVE ─────────────────────────────────────────────────
+// APPROVE
 
 /**
  * Used by PATCH /:id/approve — only accepts status=approved.
@@ -271,7 +271,7 @@ export const approveApplicationSchema = z
 
 export type ApproveApplicationSchemaType = z.infer<typeof approveApplicationSchema>
 
-// ─── REJECT ──────────────────────────────────────────────────
+// REJECT
 
 /**
  * Used by PATCH /:id/reject — rejectReason is mandatory (min 5 chars).
@@ -294,7 +294,7 @@ export const swapRejectApplicationSchema = z
 
 export type SwapRejectApplicationSchemaType = z.infer<typeof swapRejectApplicationSchema>
 
-// ─── CANCEL ──────────────────────────────────────────────────
+// CANCEL
 
 export const cancelApplicationSchema = z
   .object({
@@ -304,7 +304,7 @@ export const cancelApplicationSchema = z
 
 export type CancelApplicationSchemaType = z.infer<typeof cancelApplicationSchema>
 
-// ─── LIST / QUERY ─────────────────────────────────────────────
+// LIST / QUERY
 
 export const listApplicationsQuerySchema = z
   .object({
@@ -321,7 +321,7 @@ export const listApplicationsQuerySchema = z
 
 export type ListApplicationsQuerySchemaType = z.infer<typeof listApplicationsQuerySchema>
 
-// ─── HOLIDAY ─────────────────────────────────────────────────
+// HOLIDAY
 
 export const createHolidaySchema = z
   .object({

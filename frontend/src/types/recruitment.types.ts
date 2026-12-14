@@ -1,6 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════════════════
 // RECRUITMENT TYPES — Frontend type definitions
-// ═══════════════════════════════════════════════════════════════════════════════
 import type {
   BGC_GROUPS,
   BGC_STATUSES,
@@ -14,7 +12,7 @@ import type {
   REQUISITION_STATUSES,
 } from "@/config/entities/recruitment.config"
 
-// ── Requisition ──────────────────────────────────────────────────────────────
+// Requisition
 
 export type RequisitionStatus = (typeof REQUISITION_STATUSES)[number]
 export type RequisitionPriority = (typeof REQUISITION_PRIORITIES)[number]
@@ -146,7 +144,7 @@ export interface IApplicantImportResult {
   errors: Array<{ row: number; message: string }>
 }
 
-// ── Candidate ────────────────────────────────────────────────────────────────
+// Candidate
 
 export interface ICandidate {
   id: string
@@ -175,7 +173,7 @@ export interface ICandidate {
   updatedAt: string
 }
 
-// ── Application ─────────────────────────────────────────────────────────────
+// Application
 
 export type ApplicationStatus = (typeof RECRUITMENT_APPLICATION_STATUSES)[number]
 
@@ -285,7 +283,7 @@ export interface IKanbanApplication {
   }[]
 }
 
-// ── Interview ────────────────────────────────────────────────────────────────
+// Interview
 
 export type InterviewFormat = (typeof INTERVIEW_FORMATS)[number]
 export type InterviewRoundStatus = (typeof INTERVIEW_ROUND_STATUSES)[number]
@@ -321,7 +319,7 @@ export interface IInterviewRound {
   updatedAt: string
 }
 
-// ── Scorecard ────────────────────────────────────────────────────────────────
+// Scorecard
 
 export interface IScorecard {
   id: string
@@ -338,7 +336,7 @@ export interface IScorecard {
   updatedAt: string
 }
 
-// ── Offer ─────────────────────────────────────────────────────────────────────
+// Offer
 
 export type OfferStatus = (typeof RECRUITMENT_OFFER_STATUSES)[number]
 
@@ -393,7 +391,7 @@ export interface IOfferVersion {
   createdAt: string
 }
 
-// ── Background Check ─────────────────────────────────────────────────────────
+// Background Check
 
 export type BgcGroup = (typeof BGC_GROUPS)[number]
 export type BgcStatus = (typeof BGC_STATUSES)[number]
@@ -428,7 +426,7 @@ export interface IBackgroundCheck {
   updatedAt: string
 }
 
-// ── Stats ─────────────────────────────────────────────────────────────────────
+// Stats
 
 export interface IRequisitionStats {
   total: number
@@ -457,7 +455,7 @@ export interface IBackgroundCheckStats {
   inProgress: number
 }
 
-// ── API Response ──────────────────────────────────────────────────────────────
+// API Response
 
 export interface IPaginatedResponse<T> {
   data: T[]

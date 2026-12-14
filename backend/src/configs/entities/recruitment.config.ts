@@ -1,9 +1,7 @@
-// ═══════════════════════════════════════════════════════════════════════════════
 // RECRUITMENT CONFIG — Source of truth for all enum values
 // Values MUST match Prisma schema enums exactly
-// ═══════════════════════════════════════════════════════════════════════════════
 
-// ── Requisition ──────────────────────────────────────────────────────────────
+// Requisition
 
 export const REQUISITION_STATUS = {
   DRAFT: "DRAFT",
@@ -37,7 +35,7 @@ export const REQUISITION_PRIORITIES = [
   REQUISITION_PRIORITY.URGENT,
 ] as const
 
-// ── Posting ───────────────────────────────────────────────────────────────────
+// Posting
 
 export const POSTING_STATUS = {
   DRAFT: "DRAFT",
@@ -110,7 +108,7 @@ export const RECRUITMENT_PIPELINE_STAGE_TEMPLATE = [
   { name: "Đã từ chối", color: "#EF4444", position: 5, isDefault: false, isCompleted: true },
 ] as const
 
-// ── Recruitment Application ────────────────────────────────────────────────────
+// Recruitment Application
 
 export const RECRUITMENT_APPLICATION_STATUS = {
   NEW: "NEW",
@@ -159,7 +157,7 @@ export const TERMINAL_APPLICATION_STATUSES = [
 // The database partial unique index uses the same exact values.
 export const INACTIVE_APPLICATION_STATUSES = TERMINAL_APPLICATION_STATUSES
 
-// ── Recruitment Source ─────────────────────────────────────────────────────────
+// Recruitment Source
 
 export const RECRUITMENT_SOURCE = {
   WEBSITE: "WEBSITE",
@@ -185,7 +183,7 @@ export const RECRUITMENT_SOURCES = [
   RECRUITMENT_SOURCE.OTHER,
 ] as const
 
-// ── Interview ──────────────────────────────────────────────────────────────────
+// Interview
 
 export const INTERVIEW_FORMAT = {
   IN_PERSON: "IN_PERSON",
@@ -227,7 +225,7 @@ export const INTERVIEW_RESULTS = [
   INTERVIEW_RESULT.NO_SHOW,
 ] as const
 
-// ── Background Check ──────────────────────────────────────────────────────────
+// Background Check
 
 export const BGC_GROUP = {
   A: "A", // Basic: ID verification, address, education
@@ -254,7 +252,7 @@ export const BGC_STATUSES = [
   BGC_STATUS.FAILED,
 ] as const
 
-// ── Offer ─────────────────────────────────────────────────────────────────────
+// Offer
 
 export const RECRUITMENT_OFFER_STATUS = {
   DRAFT: "DRAFT",
@@ -274,7 +272,7 @@ export const RECRUITMENT_OFFER_STATUSES = [
   RECRUITMENT_OFFER_STATUS.EXPIRED,
 ] as const
 
-// ── Legacy Exports (for backward compatibility) ────────────────────────────────
+// Legacy Exports (for backward compatibility)
 
 export const PROPOSAL_STATUS = {
   PENDING: "PENDING",

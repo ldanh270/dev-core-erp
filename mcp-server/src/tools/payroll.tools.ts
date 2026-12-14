@@ -7,9 +7,7 @@ import { requireSession } from "../utils/session-guard.js"
 import { buildError, buildSuccess } from "../utils/tool-response.js"
 
 export const registerPayrollTools = () => {
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — SALARY COMPONENTS (5 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_component_list",
@@ -116,9 +114,7 @@ export const registerPayrollTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP B — SALARY VARIABLES (4 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_variable_list",
@@ -202,9 +198,7 @@ export const registerPayrollTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP C — PAYSLIP TEMPLATES (4 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "payslip_template_list",
@@ -302,9 +296,7 @@ export const registerPayrollTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP D — EMPLOYEE SALARY CONFIG (3 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_config_get",
@@ -367,9 +359,7 @@ export const registerPayrollTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP E — PAYROLLS & PAYSLIPS (7 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "payroll_get_settings",

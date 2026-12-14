@@ -15,9 +15,7 @@ import { requireSession } from "../utils/session-guard.js"
 import { buildError, buildSuccess } from "../utils/tool-response.js"
 
 export const registerProjectTools = () => {
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — PROJECTS (8 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 1. project_list
   mcpServer.tool(
@@ -265,9 +263,7 @@ export const registerProjectTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP B — TASKS (5 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 9. task_list
   mcpServer.tool(
@@ -404,9 +400,7 @@ export const registerProjectTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP C — CATEGORIES (4 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 14. category_list
   mcpServer.tool(
@@ -488,9 +482,7 @@ export const registerProjectTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP D — SPENT TIMES (5 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 18. spent_time_list
   mcpServer.tool(

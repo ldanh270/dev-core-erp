@@ -6,7 +6,7 @@ import type {
   ISalaryComponent,
 } from "@/types/payroll.types.ts"
 
-// --- Salary Components ---
+// Salary Components
 
 /**
  * Fetches salary components optionally filtered by component type and active status.
@@ -32,7 +32,7 @@ export const createSalaryComponent = async (data: Partial<ISalaryComponent>) => 
   return response.data.data
 }
 
-// --- Payslip Templates ---
+// Payslip Templates
 
 /**
  * Fetches payslip templates with optional active state filter.
@@ -96,7 +96,7 @@ export const deletePayslipTemplate = async (id: string) => {
   return response.data
 }
 
-// --- Payrolls ---
+// Payrolls
 
 /**
  * Fetches list of payroll periods/runs.

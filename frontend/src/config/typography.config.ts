@@ -3,19 +3,19 @@
  */
 
 export const TYPOGRAPHY = {
-  // ── 1. Page Header Level ──────────────────────────────────
+  // 1. Page Header Level
   /** Primary page title (24px, Bold) */
   PAGE_TITLE: "text-2xl font-bold tracking-tight text-foreground",
   /** Page subtitle or descriptive context (14px, Regular/Muted) */
   PAGE_SUBTITLE: "text-sm text-muted-foreground",
 
-  // ── 2. Toolbar & Interactive Controls ─────────────────────
+  // 2. Toolbar & Interactive Controls
   /** Standard text size for Inputs, Selects, and DatePickers (14px, Medium) */
   TOOLBAR_CONTROL: "text-sm font-medium text-foreground",
   /** Descriptive labels placed next to controls in toolbars (14px, Medium, Muted) */
   TOOLBAR_LABEL: "text-sm font-medium text-muted-foreground whitespace-nowrap",
 
-  // ── 3. Data Table Typography ──────────────────────────────
+  // 3. Data Table Typography
   /** Table column header (12px, Uppercase, Semibold, Tracking wider) */
   TABLE_HEADER: "text-xs font-semibold uppercase tracking-wider text-muted-foreground",
   /** Primary text in table cells - e.g. Full name, Contract title (14px, Medium) */
@@ -33,7 +33,7 @@ export const TYPOGRAPHY = {
   /** Status badge pill text (12px, Medium) */
   STATUS_PILL: "text-xs font-medium",
 
-  // ── 4. Forms, Modals & Drawers ────────────────────────────
+  // 4. Forms, Modals & Drawers
   /** Modal and Drawer sheet title (18px, Bold) */
   MODAL_TITLE: "text-lg font-bold text-foreground",
   /** Modal and Drawer description (14px, Muted) */
@@ -45,7 +45,7 @@ export const TYPOGRAPHY = {
   /** Form validation error message (12px, Medium, Destructive red) */
   FORM_ERROR: "text-xs font-medium text-destructive",
 
-  // ── 5. Board & Kanban Typography ─────────────────────────
+  // 5. Board & Kanban Typography
   /** Column Header primary title (14px, Semibold) */
   BOARD_COLUMN_TITLE: "text-sm font-semibold text-foreground",
   /** Column Header secondary date / subtext (12px, Medium, Muted) */

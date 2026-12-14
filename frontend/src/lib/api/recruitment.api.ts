@@ -48,7 +48,7 @@ function toPaginatedResult<T>(payload: IPaginatedPayload<T>): IPaginatedResult<T
   }
 }
 
-// ── Requisition API ──────────────────────────────────────────────────────────
+// Requisition API
 
 export interface ICreateRequisitionDto {
   title: string
@@ -213,7 +213,7 @@ export const requisitionApi = {
   },
 }
 
-// ── JD, posting & applicant intake ──────────────────────────────────────────
+// JD, posting & applicant intake
 
 export interface ICreateJobDescriptionDto {
   requisitionId: string
@@ -363,7 +363,7 @@ export const applicantIntakeApi = {
   },
 }
 
-// ── OAuth Account API ─────────────────────────────────────────────────────────
+// OAuth Account API
 
 export interface IOAuthAccount {
   id: string
@@ -399,7 +399,7 @@ export const oauthAccountApi = {
   },
 }
 
-// ── Candidate API ─────────────────────────────────────────────────────────────
+// Candidate API
 
 export interface ICreateCandidateDto {
   fullName: string
@@ -462,7 +462,7 @@ export const candidateApi = {
   },
 }
 
-// ── Application API ───────────────────────────────────────────────────────────
+// Application API
 
 export interface ICreateApplicationDto {
   requisitionId: string
@@ -577,7 +577,7 @@ export const applicationApi = {
   },
 }
 
-// ── Interview API ─────────────────────────────────────────────────────────────
+// Interview API
 
 export interface ICreateInterviewDto {
   applicationId: string
@@ -660,7 +660,7 @@ export const interviewApi = {
   },
 }
 
-// ── Scorecard API ─────────────────────────────────────────────────────────────
+// Scorecard API
 
 export interface ICreateScorecardDto {
   interviewId: string
@@ -703,7 +703,7 @@ export const scorecardApi = {
   },
 }
 
-// ── Offer API ─────────────────────────────────────────────────────────────────
+// Offer API
 
 export interface ICreateOfferDto {
   applicationId: string
@@ -799,7 +799,7 @@ export const offerApi = {
   },
 }
 
-// ── Background Check API ───────────────────────────────────────────────────────
+// Background Check API
 
 export interface ICreateBackgroundCheckDto {
   offerId: string

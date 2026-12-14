@@ -32,7 +32,7 @@ function getRecruitmentErrorMessage(error: IRecruitmentApiError, fallback: strin
   return apiError?.message ?? fallback
 }
 
-// ── Requisition Hooks ─────────────────────────────────────────────────────────
+// Requisition Hooks
 
 export function useJobPostings(requisitionId?: string) {
   return useQuery({
@@ -233,7 +233,7 @@ export function useCloseRequisition() {
   })
 }
 
-// ── Candidate Hooks ────────────────────────────────────────────────────────────
+// Candidate Hooks
 
 export function useCandidates(query?: {
   status?: string
@@ -286,7 +286,7 @@ export function useUpdateCandidate() {
   })
 }
 
-// ── Application Hooks ─────────────────────────────────────────────────────────
+// Application Hooks
 
 export function useApplications(query?: {
   requisitionId?: string
@@ -352,7 +352,7 @@ export function useUpdateApplicationStatus() {
   })
 }
 
-// ── Kanban Hooks ──────────────────────────────────────────────────────────────
+// Kanban Hooks
 
 export function useKanban(query?: {
   requisitionId?: string
@@ -381,7 +381,7 @@ export function useMoveKanban() {
   })
 }
 
-// ── Interview Hooks ────────────────────────────────────────────────────────────
+// Interview Hooks
 
 export function useInterviews(applicationId: string) {
   return useQuery({
@@ -452,7 +452,7 @@ export function useCompleteInterview() {
   })
 }
 
-// ── Scorecard Hooks ────────────────────────────────────────────────────────────
+// Scorecard Hooks
 
 export function useScorecards(interviewId: string) {
   return useQuery({
@@ -493,7 +493,7 @@ export function useUpdateScorecard() {
   })
 }
 
-// ── Offer Hooks ────────────────────────────────────────────────────────────────
+// Offer Hooks
 
 export function useOffers(query?: { page?: number; pageSize?: number }) {
   return useQuery({
@@ -560,7 +560,7 @@ export function useRespondToOffer() {
   })
 }
 
-// ── Background Check Hooks ─────────────────────────────────────────────────────
+// Background Check Hooks
 
 export function useBackgroundChecks(query?: { status?: string; page?: number; pageSize?: number }) {
   return useQuery({
@@ -636,7 +636,7 @@ export function useCompleteBackgroundCheck() {
   })
 }
 
-// ── OAuth Account Hooks ──────────────────────────────────────────────────────
+// OAuth Account Hooks
 
 export function useOAuthAccounts() {
   return useQuery({

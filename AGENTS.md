@@ -638,9 +638,10 @@ export const ORDER_STATUS = { … } as const
 
 **Prisma models & enums:** use `///` doc-comments for models, enums, and non-obvious columns.
 
-**Inline comments:**
+**Inline & section comments:**
 
 - Only for _why_, trade-offs, workarounds, or non-obvious constraints. Never narrate the code.
+- **Section dividers:** use a single plain comment `// Section Name` (or `{/* Section Name */}` in JSX). **MUST NOT** use decorative ASCII/Unicode divider bars or multi-line banners (`// ── … ──`, `// ═══`, `// --- … ---`, `// ===`) — they cause style drift and noisy diffs.
 - Tagged forms only: `// TODO(owner): …`, `// FIXME(owner): …`, `// NOTE: …`, `// HACK(owner): … (link to issue)`. A `TODO` without an owner or context is not allowed.
 - Delete outdated comments in the same change that makes them outdated.
 

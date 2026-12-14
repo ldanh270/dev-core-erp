@@ -25,7 +25,7 @@ export class AttendanceService {
     throw new Error(`Connection error: ${error.message}`)
   }
 
-  // ─── Attendance (Chấm công) ─────────────────────────────────────────────────
+  // Attendance (Chấm công)
 
   /** POST /api/attendance/check-in */
   async checkIn(session: SessionData, location: LocationInput) {
@@ -78,7 +78,7 @@ export class AttendanceService {
     }
   }
 
-  // ─── Shifts (Ca làm việc) ───────────────────────────────────────────────────
+  // Shifts (Ca làm việc)
 
   /** GET /api/shifts */
   async listShifts(session: SessionData) {
@@ -123,7 +123,7 @@ export class AttendanceService {
     }
   }
 
-  // ─── Schedules (Lịch ca) ────────────────────────────────────────────────────
+  // Schedules (Lịch ca)
 
   /** GET /api/schedules/my */
   async getMySchedule(session: SessionData) {
@@ -173,7 +173,7 @@ export class AttendanceService {
     }
   }
 
-  // ─── Shift Change Requests (Đổi ca) ─────────────────────────────────────────
+  // Shift Change Requests (Đổi ca)
 
   /** GET /api/shift-change-requests/mine */
   async getMyShiftChangeRequests(session: SessionData) {

@@ -29,7 +29,7 @@ export class PayrollService {
     throw new Error(`Connection error: ${error.message}`)
   }
 
-  // ─── Salary Components ────────────────────────────────────────────────────────
+  // Salary Components
 
   async listSalaryComponents(session: SessionData) {
     try {
@@ -89,7 +89,7 @@ export class PayrollService {
     }
   }
 
-  // ─── Salary Variables ─────────────────────────────────────────────────────────
+  // Salary Variables
 
   async listSalaryVariables(session: SessionData) {
     try {
@@ -148,7 +148,7 @@ export class PayrollService {
     }
   }
 
-  // ─── Payslip Templates ────────────────────────────────────────────────────────
+  // Payslip Templates
 
   async listPayslipTemplates(session: SessionData) {
     try {
@@ -196,7 +196,7 @@ export class PayrollService {
     }
   }
 
-  // ─── Employee Salary Config ───────────────────────────────────────────────────
+  // Employee Salary Config
 
   async getEmployeeSalaryConfig(session: SessionData, empId: string) {
     try {
@@ -232,7 +232,7 @@ export class PayrollService {
     }
   }
 
-  // ─── Payrolls & Payslips ──────────────────────────────────────────────────────
+  // Payrolls & Payslips
 
   async getPayrollSettings(session: SessionData) {
     try {

@@ -38,7 +38,7 @@ const controller = new ApplicationController(service)
 // All routes require authentication
 applicationRoutes.use(authenticate)
 
-// ─── Multer (memory storage — no temp files on disk) ─────────────────────────
+// Multer (memory storage — no temp files on disk)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: UPLOAD_CONFIG.MAX_FILE_SIZE },
@@ -51,7 +51,7 @@ const upload = multer({
   },
 })
 
-// ─── Employee endpoints ───────────────────────────────────────
+// Employee endpoints
 
 // Upload an attachment for an application
 applicationRoutes.post(
@@ -69,7 +69,7 @@ applicationRoutes.post("/bulk", controller.submitBulk)
 // List own applications (with pagination + filters)
 applicationRoutes.get("/me", controller.listMine)
 
-// ─── Manager endpoints ────────────────────────────────────────
+// Manager endpoints
 
 // List applications that the current user has permission to approve (or is a swap partner for)
 applicationRoutes.get("/approvals", controller.listApprovals)

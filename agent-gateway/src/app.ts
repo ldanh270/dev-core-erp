@@ -25,9 +25,7 @@ const waitForMcpServer = async (): Promise<void> => {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Startup
-// ---------------------------------------------------------------------------
 async function main(): Promise<void> {
   console.log(`[App] Starting DevCore ERP Agent Gateway (${env.NODE_ENV})...`)
 

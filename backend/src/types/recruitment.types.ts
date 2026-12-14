@@ -23,7 +23,7 @@ import type {
   Scorecard,
 } from "@prisma/client"
 
-// ── Requisition Types ──────────────────────────────────────────────────────────
+// Requisition Types
 
 export type RequisitionStatus = (typeof REQUISITION_STATUS)[keyof typeof REQUISITION_STATUS]
 export type RequisitionPriority = (typeof REQUISITION_PRIORITY)[keyof typeof REQUISITION_PRIORITY]
@@ -61,7 +61,7 @@ export interface IApproveRequisitionInput {
   comment?: string
 }
 
-// ── Job Description Types ─────────────────────────────────────────────────────
+// Job Description Types
 
 export type PostingStatus = (typeof POSTING_STATUS)[keyof typeof POSTING_STATUS]
 
@@ -80,7 +80,7 @@ export interface IUpdateJobDescriptionInput extends Partial<
   Omit<ICreateJobDescriptionInput, "requisitionId">
 > {}
 
-// ── Candidate Types ───────────────────────────────────────────────────────────
+// Candidate Types
 
 export type RecruitmentSource = (typeof RECRUITMENT_SOURCE)[keyof typeof RECRUITMENT_SOURCE]
 
@@ -103,7 +103,7 @@ export interface IUpdateCandidateInput extends Partial<ICreateCandidateInput> {
   id: string
 }
 
-// ── Application Types ────────────────────────────────────────────────────────
+// Application Types
 
 export type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
@@ -130,7 +130,7 @@ export interface IMoveKanbanInput {
   version?: number
 }
 
-// ── Interview Types ───────────────────────────────────────────────────────────
+// Interview Types
 
 export type InterviewFormat = (typeof INTERVIEW_FORMAT)[keyof typeof INTERVIEW_FORMAT]
 export type InterviewRoundStatus =
@@ -155,7 +155,7 @@ export interface IUpdateInterviewRoundInput extends Partial<ICreateInterviewRoun
   feedback?: string
 }
 
-// ── Scorecard Types ──────────────────────────────────────────────────────────
+// Scorecard Types
 
 export interface ICreateScorecardInput {
   interviewId: string
@@ -170,7 +170,7 @@ export interface ICreateScorecardInput {
 
 export interface IUpdateScorecardInput extends Partial<ICreateScorecardInput> {}
 
-// ── Offer Types ──────────────────────────────────────────────────────────────
+// Offer Types
 
 export type OfferStatus = (typeof RECRUITMENT_OFFER_STATUS)[keyof typeof RECRUITMENT_OFFER_STATUS]
 
@@ -206,7 +206,7 @@ export interface IRespondToOfferInput {
   negotiateStartDate?: string
 }
 
-// ── Background Check Types ────────────────────────────────────────────────────
+// Background Check Types
 
 export type BgcGroup = (typeof BGC_GROUP)[keyof typeof BGC_GROUP]
 export type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
@@ -230,7 +230,7 @@ export interface IUpdateBackgroundCheckInput {
   documents?: Record<string, unknown>
 }
 
-// ── Response Types ────────────────────────────────────────────────────────────
+// Response Types
 
 export interface IJobRequisitionWithRelations extends JobRequisition {
   applications: RecruitmentApplication[]
@@ -282,7 +282,7 @@ export interface IBackgroundCheckWithRelations extends BackgroundCheck {
   checkedBy?: { id: string; fullName: string } | null
 }
 
-// ── List/Query Types ────────────────────────────────────────────────────────
+// List/Query Types
 
 export interface IListRequisitionsQuery {
   status?: RequisitionStatus
@@ -308,7 +308,7 @@ export interface IListApplicationsQuery {
   pageSize?: number
 }
 
-// ── Stats Types ──────────────────────────────────────────────────────────────
+// Stats Types
 
 export interface IRecruitmentStats {
   totalRequisitions: number
@@ -321,7 +321,7 @@ export interface IRecruitmentStats {
   hiresThisMonth: number
 }
 
-// ── Requisition Code Generator ────────────────────────────────────────────────
+// Requisition Code Generator
 
 export function generateRequisitionCode(year: number, sequence: number): string {
   return `REQ-${year}-${String(sequence).padStart(4, "0")}`

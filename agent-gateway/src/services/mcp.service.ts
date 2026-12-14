@@ -3,9 +3,7 @@ import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js"
 
 import { env } from "../config/env.js"
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 
 /** Raw tool definition as returned by MCP SDK */
 export interface McpToolDefinition {
@@ -36,9 +34,7 @@ export type ToolCallResult<T = unknown> =
   | { success: true; data: T }
   | { success: false; error: string; code: "UNAUTHORIZED" | "VALIDATION_ERROR" | "UNKNOWN" }
 
-// ---------------------------------------------------------------------------
 // IMcpService Interface
-// ---------------------------------------------------------------------------
 export interface IMcpService {
   /** List all available tools (cached) */
   getTools(): Promise<McpToolDefinition[]>
@@ -57,19 +53,15 @@ export interface IMcpService {
   pollLoginStatus(loginId: string): Promise<ToolCallResult<LoginStatusResult>>
 }
 
-// ---------------------------------------------------------------------------
 // Tools that do NOT require a sessionId (auth flow tools)
-// ---------------------------------------------------------------------------
 const SESSION_EXEMPT_TOOLS = new Set(["login_start", "login_status"])
 
 // Tool cache TTL in milliseconds
 const TOOLS_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
-// ---------------------------------------------------------------------------
 // MCP Client factory
 // Creates a fresh SSE client, runs the operation, then closes.
 // This avoids managing persistent SSE connections per user.
-// ---------------------------------------------------------------------------
 // Async arrow avoids security-node's null-handler crash on try/finally declarations.
 const withMcpClient = async <T>(
   operation: (client: Client) => Promise<T>,
@@ -88,14 +80,12 @@ const withMcpClient = async <T>(
   }
 }
 
-// ---------------------------------------------------------------------------
 // Implementation
-// ---------------------------------------------------------------------------
 class McpService implements IMcpService {
   private cachedTools: McpToolDefinition[] | null = null
   private toolsCachedAt = 0
 
-  // --- Tool listing ---
+  // Tool listing
 
   async getTools(): Promise<McpToolDefinition[]> {
     const now = Date.now()
@@ -113,7 +103,7 @@ class McpService implements IMcpService {
     return this.cachedTools
   }
 
-  // --- Tool calling ---
+  // Tool calling
 
   async callTool(
     name: string,
@@ -145,7 +135,7 @@ class McpService implements IMcpService {
     }
   }
 
-  // --- Login flow helpers ---
+  // Login flow helpers
 
   async startLogin(): Promise<ToolCallResult<LoginStartResult>> {
     const result = await this.callTool("login_start", {}, "")
@@ -184,7 +174,7 @@ class McpService implements IMcpService {
     }
   }
 
-  // --- Error classifier ---
+  // Error classifier
 
   private classifyError(err: unknown): ToolCallResult {
     const message = err instanceof Error ? err.message : String(err)
@@ -202,7 +192,5 @@ class McpService implements IMcpService {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Singleton export
-// ---------------------------------------------------------------------------
 export const mcpService: IMcpService = new McpService()

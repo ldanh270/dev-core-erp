@@ -1,7 +1,7 @@
 import type { IApplicationStatus } from "@/config/entities/attendance.config"
 import apiClient from "@/lib/api-client"
 
-// ─── Response Envelope ───────────────────────────────────────────────────────
+// Response Envelope
 
 interface IApiResponse<T> {
   data: T
@@ -15,7 +15,7 @@ interface IApiResponse<T> {
   }
 }
 
-// ─── Application Detail Shapes ───────────────────────────────────────────────
+// Application Detail Shapes
 
 export interface ILeaveDetail {
   leaveType: string
@@ -93,7 +93,7 @@ export interface IRecruitmentDetail {
   requirements?: string | null
 }
 
-// ─── Core Application Interface ───────────────────────────────────────────────
+// Core Application Interface
 
 export interface IApplication {
   id: string
@@ -141,7 +141,7 @@ export type IApplicationListItem = Pick<
   "id" | "employeeId" | "type" | "status" | "createdAt" | "employee" | "assignedTo" | "approvedBy"
 >
 
-// ─── Submit DTO ───────────────────────────────────────────────────────────────
+// Submit DTO
 
 export interface ISubmitApplicationDTO {
   type: string
@@ -153,7 +153,7 @@ export interface ISubmitApplicationDTO {
   detail: IApplicationDetail & Record<string, unknown>
 }
 
-// ─── Query DTO ────────────────────────────────────────────────────────────────
+// Query DTO
 
 export interface IListApplicationsQuery {
   page?: number
@@ -166,7 +166,7 @@ export interface IListApplicationsQuery {
   endDate?: string
 }
 
-// ─── API Client ───────────────────────────────────────────────────────────────
+// API Client
 
 export const applicationApi = {
   /** List the authenticated employee's own applications */

@@ -160,7 +160,7 @@ export const LEAVE_TYPE_VALUES = [
 ] as const
 export type ILeaveType = (typeof LEAVE_TYPE_VALUES)[number]
 
-// ─── Label Maps ───────────────────────────────────────────────
+// Label Maps
 
 export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
   ON_TIME: "Đúng giờ",

@@ -6,9 +6,7 @@ import { requireSession } from "../utils/session-guard.js"
 import { buildError, buildSuccess } from "../utils/tool-response.js"
 
 export const registerAttendanceTools = () => {
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — ATTENDANCE (Chấm công)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 1. attendance_check_in
   mcpServer.tool(

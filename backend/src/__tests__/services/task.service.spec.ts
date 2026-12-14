@@ -4,9 +4,7 @@ import { eventBus } from "@/libs/event-bus.ts"
 
 import { TaskService } from "../../services/task.service"
 
-// ==========================================
 // MOCKS OF SYSTEM DEPENDENCIES AND CONFIGS
-// ==========================================
 
 jest.mock(
   "@/configs/entities/project.config.ts",
@@ -291,9 +289,7 @@ describe("TaskService Suite", () => {
     })
   })
 
-  // ==========================================
   // getTask() TESTS
-  // ==========================================
   describe("getTask", () => {
     it("should successfully return the task if user is a global approver", async () => {
       // Arrange
@@ -354,9 +350,7 @@ describe("TaskService Suite", () => {
     })
   })
 
-  // ==========================================
   // listTasks() TESTS
-  // ==========================================
   describe("listTasks", () => {
     it("should list tasks successfully for global approver", async () => {
       // Arrange
@@ -418,9 +412,7 @@ describe("TaskService Suite", () => {
     })
   })
 
-  // ==========================================
   // createTask() TESTS
-  // ==========================================
   describe("createTask", () => {
     it("should successfully create a task with default status mapping", async () => {
       // Arrange
@@ -580,9 +572,7 @@ describe("TaskService Suite", () => {
     })
   })
 
-  // ==========================================
   // updateTask() TESTS
-  // ==========================================
   describe("updateTask", () => {
     it("should update task details successfully", async () => {
       // Arrange
@@ -820,9 +810,7 @@ describe("TaskService Suite", () => {
     })
   })
 
-  // ==========================================
   // deleteTask() TESTS
-  // ==========================================
   describe("deleteTask", () => {
     it("should delete task successfully when caller is the creator", async () => {
       // Arrange

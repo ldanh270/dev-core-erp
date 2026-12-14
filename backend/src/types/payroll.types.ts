@@ -78,7 +78,7 @@ export interface IPayslipFeedbackDTO {
   checkOutAt?: string | null
 }
 
-// ── SalaryVariable ──────────────────────────────────────────────────────────
+// SalaryVariable
 
 export interface ISalaryVariableRepository {
   findAll(filter?: { isActive?: boolean }): Promise<SalaryVariable[]>
@@ -108,7 +108,7 @@ export interface IUpdateSalaryVariableDTO extends Partial<ICreateSalaryVariableD
   isActive?: boolean
 }
 
-// ── SalaryComponent ──────────────────────────────────────────────────────────
+// SalaryComponent
 
 export interface ISalaryComponentRepository {
   findAll(filter: { type?: ComponentType; isActive?: boolean }): Promise<SalaryComponent[]>
@@ -138,7 +138,7 @@ export interface IUpdateSalaryComponentDTO extends Partial<ICreateSalaryComponen
   isActive?: boolean
 }
 
-// ── PayslipTemplate ──────────────────────────────────────────────────────────
+// PayslipTemplate
 
 export interface IPayslipTemplateRepository {
   findAll(filter: { isActive?: boolean }): Promise<PayslipTemplateWithComponents[]>
@@ -170,7 +170,7 @@ export interface IUpdatePayslipTemplateDTO extends Partial<ICreatePayslipTemplat
   isActive?: boolean
 }
 
-// ── EmployeeSalaryConfig ─────────────────────────────────────────────────────
+// EmployeeSalaryConfig
 
 export interface IEmployeeSalaryConfigRepository {
   findActiveByEmployee(
@@ -217,7 +217,7 @@ export interface IBulkAssignSalaryTemplateDTO {
   note?: string
 }
 
-// ── Payroll Computation ──────────────────────────────────────────────────────
+// Payroll Computation
 
 export interface IPayrollRepository {
   findByPeriod(month: number, year: number, name: string): Promise<Payroll | null>
@@ -273,7 +273,7 @@ export interface ICreatePayslipDTO {
   }>
 }
 
-// ── Formula Context ──────────────────────────────────────────────────────────
+// Formula Context
 
 export interface IFormulaContext {
   [key: string]: number

@@ -1,9 +1,7 @@
 import "dotenv/config"
 import { z } from "zod"
 
-// ---------------------------------------------------------------------------
 // Schema
-// ---------------------------------------------------------------------------
 const EnvSchema = z.object({
   // Telegram
   TELEGRAM_BOT_TOKEN: z.string().min(1, "TELEGRAM_BOT_TOKEN is required"),
@@ -26,9 +24,7 @@ const EnvSchema = z.object({
   AGENT_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
 })
 
-// ---------------------------------------------------------------------------
 // Parse & fail-fast
-// ---------------------------------------------------------------------------
 const parsed = EnvSchema.safeParse(process.env)
 
 if (!parsed.success) {

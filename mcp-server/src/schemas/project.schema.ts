@@ -10,7 +10,7 @@ import {
   TASK_TRACKERS,
 } from "../constants/entities/project.config.js"
 
-// ─── Projects ────────────────────────────────────────────────────────────────
+// Projects
 const ProjectStatusEnum = z.enum(PROJECT_STATUSES)
 const TaskCreationPolicyEnum = z.enum(TASK_CREATION_POLICIES)
 
@@ -52,7 +52,7 @@ export const ListProjectsSchema = z
   })
   .strict()
 
-// ─── Tasks ────────────────────────────────────────────────────────────────────
+// Tasks
 const TaskTrackerEnum = z.enum(TASK_TRACKERS)
 const TaskStatusEnum = z.enum(TASK_STATUSES)
 const TaskPriorityEnum = z.enum(TASK_PRIORITIES)
@@ -107,7 +107,7 @@ export const ListTasksSchema = z
   })
   .strict()
 
-// ─── Spent Times ──────────────────────────────────────────────────────────────
+// Spent Times
 const ActivityEnum = z.enum(SPENT_TIME_ACTIVITIES)
 const WorkTimeTypeEnum = z.enum(SPENT_TIME_WORK_TIME_TYPES)
 
@@ -143,7 +143,7 @@ export const ListSpentTimesSchema = z
   })
   .strict()
 
-// ─── Inferred types ───────────────────────────────────────────────────────────
+// Inferred types
 export type CreateProjectInput = z.infer<typeof CreateProjectSchema>
 export type UpdateProjectInput = z.infer<typeof UpdateProjectSchema>
 export type ListProjectsInput = z.infer<typeof ListProjectsSchema>

@@ -36,7 +36,7 @@ export interface IGpsScanDTO {
   lng: number
 }
 
-// ─── ATTENDANCE RECORD ────────────────────────────────────────
+// ATTENDANCE RECORD
 export interface ICheckInDTO {
   employeeId: string
   location: IGpsScanDTO
@@ -107,7 +107,7 @@ export interface IAttendanceMatrixDTO {
   employees: IAttendanceMatrixEmployeeDTO[]
 }
 
-// ─── APPLICATION DETAIL DTOs ──────────────────────────────────
+// APPLICATION DETAIL DTOs
 
 export interface ILeaveDetailDTO {
   leaveType: ILeaveType
@@ -156,7 +156,7 @@ export interface IForgotCardDetailDTO {
   documentUrl?: string | null
 }
 
-// ─── BASE APPLICATION FIELDS ──────────────────────────────────
+// BASE APPLICATION FIELDS
 
 interface IBaseApplicationDTO {
   employeeId: string
@@ -167,7 +167,7 @@ interface IBaseApplicationDTO {
   assignedToId?: string
 }
 
-// ─── DISCRIMINATED UNION SUBMIT DTO ──────────────────────────
+// DISCRIMINATED UNION SUBMIT DTO
 
 export type ISubmitApplicationDTO =
   | (IBaseApplicationDTO & { type: "LEAVE"; detail: ILeaveDetailDTO })
@@ -188,7 +188,7 @@ export interface IApproveApplicationDTO {
   status: IApplicationStatus
 }
 
-// ─── QUERY DTOs ───────────────────────────────────────────────
+// QUERY DTOs
 
 export interface IListApplicationsQueryDTO {
   page?: number
@@ -267,7 +267,7 @@ export interface IHolidayCalendarDTO {
   }>
 }
 
-// ─── REPOSITORY INTERFACES ────────────────────────────────────
+// REPOSITORY INTERFACES
 export interface IAttendanceMetricsDTO {
   status?: IAttendanceStatus
   lateMinutes?: number

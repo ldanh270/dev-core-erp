@@ -6,15 +6,13 @@ import {
   TERMINAL_APPLICATION_STATUSES,
 } from "@/configs/entities/recruitment.config"
 
-// ── Type Aliases ──────────────────────────────────────────────────────────────
+// Type Aliases
 
 type BgcGroup = (typeof BGC_GROUP)[keyof typeof BGC_GROUP]
 type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // APPLICATION STATUS TRANSITIONS
 // Defines valid status transitions for the recruitment application lifecycle
-// ═══════════════════════════════════════════════════════════════════════════════
 
 type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
@@ -87,10 +85,8 @@ export function isTerminalApplicationStatus(status: ApplicationStatus): boolean 
   return (TERMINAL_APPLICATION_STATUSES as readonly ApplicationStatus[]).includes(status)
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // BACKGROUND CHECK STRATEGY CONFIG
 // Defines which checks are required for each BGC group (A, B, C, D)
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export type BgcCheckField =
   | "idVerified"
@@ -198,10 +194,8 @@ export const BGC_STATUS_TRANSITIONS: Record<BgcStatus, BgcStatus[]> = {
   [BGC_STATUS.FAILED]: [],
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // KANBAN COLUMN MAPPING
 // Maps application status to Kanban columns for UI
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export interface IKanbanColumn {
   id: string
@@ -249,10 +243,8 @@ export const KANBAN_COLUMNS: IKanbanColumn[] = [
   },
 ]
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // EMAIL TEMPLATE MAPPING
 // Maps status changes to email templates
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export interface IEmailTemplateMapping {
   status: ApplicationStatus

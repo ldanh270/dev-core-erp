@@ -6,9 +6,7 @@ import { mcpService } from "../services/mcp.service.js"
 import { redisService } from "../services/redis.service.js"
 import { convertMcpToolsToAiSdk, generateAgentResponse } from "../services/llm.service.js"
 
-// ---------------------------------------------------------------------------
 // Main Agent Handler
-// ---------------------------------------------------------------------------
 
 /**
  * Processes a user text message through the full AI agent loop:

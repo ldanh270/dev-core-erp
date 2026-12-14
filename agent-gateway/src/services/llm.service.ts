@@ -6,9 +6,7 @@ import { z } from "zod"
 import { env } from "../config/env.js"
 import type { McpToolDefinition } from "./mcp.service.js"
 
-// ---------------------------------------------------------------------------
 // System Prompt
-// ---------------------------------------------------------------------------
 const SYSTEM_PROMPT = `Bạn là trợ lý AI nội bộ DevCore ERP thông minh và chủ động.
 
 Quy tắc BẮTBUỘC:
@@ -22,18 +20,14 @@ Quy tắc BẮTBUỘC:
 
 Phong cách: Thân thiện, chuyên nghiệp, như một nhân viên HR giỏi.`
 
-// ---------------------------------------------------------------------------
 // 9Router provider (OpenAI-compatible API)
-// ---------------------------------------------------------------------------
 const nineRouter = createOpenAI({
   name: "9router",
   baseURL: env.NINE_ROUTER_BASE_URL,
   apiKey: env.NINE_ROUTER_API_KEY,
 })
 
-// ---------------------------------------------------------------------------
 // MCP Tool → AI SDK Tool converter
-// ---------------------------------------------------------------------------
 
 /**
  * Converts MCP tool definitions to Vercel AI SDK CoreTool format.
@@ -130,9 +124,7 @@ function zodFromJsonSchema(schema: Record<string, unknown>, fallbackDescription:
   return result.describe(fallbackDescription)
 }
 
-// ---------------------------------------------------------------------------
 // Generate Agent Response
-// ---------------------------------------------------------------------------
 export interface GenerateOptions {
   history: CoreMessage[]
   tools: Record<string, CoreTool>

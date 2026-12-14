@@ -9,9 +9,7 @@ import { useMemo } from "react"
 
 import { Lock, Unlock } from "lucide-react"
 
-// ---------------------------------------------------------------------------
 // Main Hook
-// ---------------------------------------------------------------------------
 
 export function usePermissionMatrixColumns() {
   return useMemo<IDataTableColumn<IRouteManifestEntry>[]>(

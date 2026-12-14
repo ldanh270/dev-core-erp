@@ -13,12 +13,12 @@ import multer from "multer"
  */
 const profileRoutes = express.Router()
 
-// ─── DI Wiring ───────────────────────────────────────────────────────────────
+// DI Wiring
 const repository = new PrismaProfileRepository(prisma)
 const service = new ProfileService(repository)
 const controller = new ProfileController(service)
 
-// ─── Multer (memory storage — no temp files on disk) ─────────────────────────
+// Multer (memory storage — no temp files on disk)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
@@ -32,7 +32,7 @@ const upload = multer({
   },
 })
 
-// ─── Routes (all protected) ───────────────────────────────────────────────────
+// Routes (all protected)
 
 /**
  * @route GET /api/profile/me

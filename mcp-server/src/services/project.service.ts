@@ -27,7 +27,7 @@ export class ProjectService {
     throw new Error(`Connection error: ${error.message}`)
   }
 
-  // ─── Projects ────────────────────────────────────────────────────────────────
+  // Projects
 
   async listProjects(session: SessionData, params?: ListProjectsInput) {
     try {
@@ -111,7 +111,7 @@ export class ProjectService {
     }
   }
 
-  // ─── Tasks ────────────────────────────────────────────────────────────────────
+  // Tasks
 
   async listTasks(session: SessionData, params?: ListTasksInput) {
     try {
@@ -167,7 +167,7 @@ export class ProjectService {
     }
   }
 
-  // ─── Categories ───────────────────────────────────────────────────────────────
+  // Categories
 
   async listCategories(session: SessionData, projectId: string) {
     try {
@@ -215,7 +215,7 @@ export class ProjectService {
     }
   }
 
-  // ─── Spent Times ──────────────────────────────────────────────────────────────
+  // Spent Times
 
   async listSpentTimes(session: SessionData, params?: ListSpentTimesInput) {
     try {

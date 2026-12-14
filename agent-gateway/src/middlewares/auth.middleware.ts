@@ -3,9 +3,7 @@ import type { Context, MiddlewareFn } from "telegraf"
 import { mcpService } from "../services/mcp.service.js"
 import { redisService } from "../services/redis.service.js"
 
-// ---------------------------------------------------------------------------
 // Poll login_status until completed/failed/timeout
-// ---------------------------------------------------------------------------
 const LOGIN_POLL_INTERVAL_MS = 5_000   // Check every 5 seconds
 const LOGIN_POLL_MAX_MS = 5 * 60_000  // Give up after 5 minutes
 
@@ -66,9 +64,7 @@ async function pollLoginCompletion(
   return poll()
 }
 
-// ---------------------------------------------------------------------------
 // Auth Middleware
-// ---------------------------------------------------------------------------
 
 /**
  * Attaches `ctx.state.sessionId` if the user has an active session.

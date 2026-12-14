@@ -3,17 +3,13 @@ import { Redis } from "ioredis"
 
 import { env } from "../config/env.js"
 
-// ---------------------------------------------------------------------------
 // Types
-// ---------------------------------------------------------------------------
 export interface SessionData {
   sessionId: string
   expiresAt: number
 }
 
-// ---------------------------------------------------------------------------
 // Redis Key Builders
-// ---------------------------------------------------------------------------
 const KEYS = {
   session: (userId: string) => `session:${userId}`,
   history: (userId: string) => `history:${userId}`,
@@ -21,9 +17,7 @@ const KEYS = {
   rateLimit: (userId: string) => `rate_limit:${userId}`,
 } as const
 
-// ---------------------------------------------------------------------------
 // TTLs (seconds)
-// ---------------------------------------------------------------------------
 const TTL = {
   SESSION: 8 * 60 * 60,     // 8 hours — matches MCP SessionManager DEFAULT_TTL
   HISTORY: 24 * 60 * 60,    // 24 hours — auto-clear stale context
@@ -34,9 +28,7 @@ const TTL = {
 // Max messages to keep in history (older ones are trimmed)
 const MAX_HISTORY_MESSAGES = 20
 
-// ---------------------------------------------------------------------------
 // IRedisService Interface
-// ---------------------------------------------------------------------------
 export interface IRedisService {
   // Session
   getSession(userId: string): Promise<SessionData | null>
@@ -61,9 +53,7 @@ export interface IRedisService {
   quit(): Promise<void>
 }
 
-// ---------------------------------------------------------------------------
 // Implementation
-// ---------------------------------------------------------------------------
 class RedisService implements IRedisService {
   private readonly client: Redis
 
@@ -78,7 +68,7 @@ class RedisService implements IRedisService {
     })
   }
 
-  // --- Session ---
+  // Session
 
   async getSession(userId: string): Promise<SessionData | null> {
     const raw = await this.client.get(KEYS.session(userId))
@@ -105,7 +95,7 @@ class RedisService implements IRedisService {
     await this.client.del(KEYS.session(userId))
   }
 
-  // --- History ---
+  // History
 
   async getHistory(userId: string): Promise<CoreMessage[]> {
     const raw = await this.client.get(KEYS.history(userId))
@@ -127,7 +117,7 @@ class RedisService implements IRedisService {
     await this.client.del(KEYS.history(userId))
   }
 
-  // --- Login polling ---
+  // Login polling
 
   async getPendingLogin(userId: string): Promise<string | null> {
     return this.client.get(KEYS.pendingLogin(userId))
@@ -141,7 +131,7 @@ class RedisService implements IRedisService {
     await this.client.del(KEYS.pendingLogin(userId))
   }
 
-  // --- Rate limiting ---
+  // Rate limiting
 
   /**
    * Returns `true` if the user is allowed to send a message (not rate-limited).
@@ -156,7 +146,7 @@ class RedisService implements IRedisService {
     return count <= 1
   }
 
-  // --- Lifecycle ---
+  // Lifecycle
 
   async ping(): Promise<void> {
     await this.client.ping()
@@ -167,7 +157,5 @@ class RedisService implements IRedisService {
   }
 }
 
-// ---------------------------------------------------------------------------
 // Singleton export
-// ---------------------------------------------------------------------------
 export const redisService: IRedisService = new RedisService()

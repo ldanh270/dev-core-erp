@@ -6,9 +6,7 @@ import { PrismaClient } from "@prisma/client"
 
 import { ProjectService } from "../../services/project.service"
 
-// ----------------------------------------------------
 // Mocks
-// ----------------------------------------------------
 
 jest.mock("@/configs/entities/project.config.ts", () => ({
   DEFAULT_PROJECT_TASK_STATUSES: [
@@ -117,9 +115,7 @@ describe("ProjectService", () => {
     })
   }
 
-  // ----------------------------------------------------
   // ProjectService.getProject
-  // ----------------------------------------------------
   describe("getProject", () => {
     it("should successfully return the project when the user is Admin/GM", async () => {
       // Arrange
@@ -209,9 +205,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.listProjects
-  // ----------------------------------------------------
   describe("listProjects", () => {
     it("should list projects when permission context returns correctly", async () => {
       // Arrange
@@ -254,9 +248,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.createProject
-  // ----------------------------------------------------
   describe("createProject", () => {
     it("should successfully create a project with default statuses inside a transaction when caller is admin", async () => {
       // Arrange
@@ -414,9 +406,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.updateProject
-  // ----------------------------------------------------
   describe("updateProject", () => {
     it("should successfully update project properties when caller is Admin and values are valid", async () => {
       // Arrange
@@ -602,9 +592,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.deleteProject
-  // ----------------------------------------------------
   describe("deleteProject", () => {
     it("should successfully delete a project when caller is admin", async () => {
       // Arrange
@@ -650,9 +638,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.addMember
-  // ----------------------------------------------------
   describe("addMember", () => {
     it("should successfully add full-time member to project", async () => {
       // Arrange
@@ -756,9 +742,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.removeMember
-  // ----------------------------------------------------
   describe("removeMember", () => {
     it("should successfully remove member when authorization check passes", async () => {
       // Arrange
@@ -822,9 +806,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.updateMember
-  // ----------------------------------------------------
   describe("updateMember", () => {
     it("should successfully update member data when validations pass", async () => {
       // Arrange
@@ -936,9 +918,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.getMembers
-  // ----------------------------------------------------
   describe("getMembers", () => {
     it("should return list of project members when project access is verified", async () => {
       // Arrange
@@ -987,9 +967,7 @@ describe("ProjectService", () => {
     })
   })
 
-  // ----------------------------------------------------
   // ProjectService.getGanttData
-  // ----------------------------------------------------
   describe("getGanttData", () => {
     it("should load gantt chart payload when access is allowed", async () => {
       // Arrange

@@ -39,7 +39,7 @@ export function BoardView({
       )}
       style={height ? { height } : undefined}
     >
-      {/* ── Toolbar Header ────────────────────────────────────────── */}
+      {/* Toolbar Header */}
       {hasToolbar && (
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/40 p-4 shrink-0 bg-card">
           {toolbarLeft ? <div className="flex items-center gap-3">{toolbarLeft}</div> : <div />}
@@ -47,7 +47,7 @@ export function BoardView({
         </div>
       )}
 
-      {/* ── Horizontal Scrollable Board Viewport ───────────────────── */}
+      {/* Horizontal Scrollable Board Viewport */}
       <ScrollArea
         type={scrollType}
         className={cn("w-full flex-1 min-h-0", !height && "h-full", "[&>div]:!h-full")}
@@ -69,7 +69,7 @@ export function BoardView({
         />
       </ScrollArea>
 
-      {/* ── Footer / Legend ───────────────────────────────────────── */}
+      {/* Footer / Legend */}
       {hasFooter && (
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/40 px-4 py-3 text-xs text-muted-foreground shrink-0 bg-muted/10">
           {legend && <div className="flex items-center gap-4">{legend}</div>}

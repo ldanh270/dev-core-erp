@@ -1,9 +1,7 @@
-// ═══════════════════════════════════════════════════════════════════════════════
 // RECRUITMENT CONFIG — Source of truth for all enum values (frontend)
 // Values MUST match Prisma schema enums exactly
-// ═══════════════════════════════════════════════════════════════════════════════
 
-// ── Requisition ──────────────────────────────────────────────────────────────
+// Requisition
 
 export const REQUISITION_STATUS = {
   DRAFT: "DRAFT",
@@ -37,7 +35,7 @@ export const REQUISITION_PRIORITIES = [
   REQUISITION_PRIORITY.URGENT,
 ] as const
 
-// ── Posting ───────────────────────────────────────────────────────────────────
+// Posting
 
 export const POSTING_STATUS = {
   DRAFT: "DRAFT",
@@ -70,7 +68,7 @@ export const RECRUITMENT_FORM_FIELD_TYPES = [
   { value: "PARAGRAPH", label: "Đoạn văn" },
 ] as const
 
-// ── Recruitment Application ────────────────────────────────────────────────────
+// Recruitment Application
 
 export const RECRUITMENT_APPLICATION_STATUS = {
   NEW: "NEW",
@@ -126,7 +124,7 @@ export const TERMINAL_APPLICATION_STATUSES = [
   RECRUITMENT_APPLICATION_STATUS.CANDIDATE_WITHDREW,
 ] as const
 
-// ── Recruitment Source ─────────────────────────────────────────────────────────
+// Recruitment Source
 
 export const RECRUITMENT_SOURCE = {
   WEBSITE: "WEBSITE",
@@ -152,7 +150,7 @@ export const RECRUITMENT_SOURCES = [
   RECRUITMENT_SOURCE.OTHER,
 ] as const
 
-// ── Interview ──────────────────────────────────────────────────────────────────
+// Interview
 
 export const INTERVIEW_FORMAT = {
   IN_PERSON: "IN_PERSON",
@@ -194,7 +192,7 @@ export const INTERVIEW_RESULTS = [
   INTERVIEW_RESULT.NO_SHOW,
 ] as const
 
-// ── Background Check ──────────────────────────────────────────────────────────
+// Background Check
 
 export const BGC_GROUP = {
   A: "A",
@@ -221,7 +219,7 @@ export const BGC_STATUSES = [
   BGC_STATUS.FAILED,
 ] as const
 
-// ── Offer ─────────────────────────────────────────────────────────────────────
+// Offer
 
 export const RECRUITMENT_OFFER_STATUS = {
   DRAFT: "DRAFT",
@@ -241,7 +239,7 @@ export const RECRUITMENT_OFFER_STATUSES = [
   RECRUITMENT_OFFER_STATUS.EXPIRED,
 ] as const
 
-// ── Offer Response ──────────────────────────────────────────────────────────────
+// Offer Response
 
 export const OFFER_RESPONSE = {
   ACCEPT: "accept",
@@ -261,7 +259,7 @@ export const CURRENCY = {
   EUR: "EUR",
 } as const
 
-// ── Labels ─────────────────────────────────────────────────────────────────────
+// Labels
 
 export const REQUISITION_STATUS_LABELS: Record<string, string> = {
   [REQUISITION_STATUS.DRAFT]: "Nháp",
@@ -405,7 +403,7 @@ export const APPLICANT_IMPORT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 export const APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL = "5 MB"
 export const APPLICANT_IMPORT_ALLOWED_FILE_PATTERN = /\.(csv|xlsx|xls)$/i
 
-// ── Kanban Columns ─────────────────────────────────────────────────────────────
+// Kanban Columns
 
 export interface IKanbanColumn {
   id: string

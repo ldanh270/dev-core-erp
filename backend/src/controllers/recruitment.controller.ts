@@ -92,7 +92,7 @@ export class RecruitmentController {
     res.status(HttpStatusCode.FOUND).location(location).end()
   }
 
-  // ── Job Requisition ─────────────────────────────────────────────────────────
+  // Job Requisition
 
   createRequisition = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createJobRequisitionSchema, req.body)
@@ -246,7 +246,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  // ── Job postings and intake ────────────────────────────────
+  // Job postings and intake
 
   createJobPosting = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createJobPostingSchema, req.body)
@@ -402,7 +402,7 @@ export class RecruitmentController {
     this.sendSuccess(res, await recruitmentIntakeService.import(body))
   }
 
-  // ── Candidate ──────────────────────────────────────────────────────────────
+  // Candidate
 
   createCandidate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createCandidateSchema, req.body)
@@ -451,7 +451,7 @@ export class RecruitmentController {
     res.status(204).send()
   }
 
-  // ── Application ────────────────────────────────────────────────────────────
+  // Application
 
   createApplication = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createApplicationSchema, req.body)
@@ -515,7 +515,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  // ── Interview ──────────────────────────────────────────────────────────────
+  // Interview
 
   createInterviewRound = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createInterviewRoundSchema, req.body)
@@ -566,7 +566,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  // ── Scorecard ─────────────────────────────────────────────────────────
+  // Scorecard
 
   createScorecard = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createScorecardSchema, req.body)
@@ -599,7 +599,7 @@ export class RecruitmentController {
     res.status(204).send()
   }
 
-  // ── Offer ─────────────────────────────────────────────────────────────────
+  // Offer
 
   createOffer = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createOfferSchema, req.body)
@@ -661,7 +661,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  // ── Background Check ───────────────────────────────────────────────────────
+  // Background Check
 
   createBackgroundCheck = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const body = this.parseBody(createBackgroundCheckSchema, req.body)
@@ -723,7 +723,7 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  // ── OAuth Accounts ─────────────────────────────────────────────────────────
+  // OAuth Accounts
 
   listOAuthAccounts = async (req: IAuthRequest, res: Response, next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
@@ -753,7 +753,7 @@ export class RecruitmentController {
     res.status(204).send()
   }
 
-  // ── Google OAuth Flow ─────────────────────────────────────────────────────
+  // Google OAuth Flow
 
   /**
    * Initiate Google OAuth flow. Returns redirect URL for frontend to navigate to.

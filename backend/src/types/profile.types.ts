@@ -1,6 +1,6 @@
 import type { EmployeeStatus, EmployeeType, WorkScheduleType } from "./employee.types.ts"
 
-// ─── DTOs ───────────────────────────────────────────────────────────────────
+// DTOs
 
 /**
  * Returned from GET /api/profile/me
@@ -87,7 +87,7 @@ export interface IProfileEmployeeDocumentWithPassword extends IProfileEmployeeDo
   passwordHash: string
 }
 
-// ─── Repository Interface ────────────────────────────────────────────────────
+// Repository Interface
 
 export interface IProfileRepository {
   findById(empId: string): Promise<IProfileEmployeeDocument | null>
@@ -104,7 +104,7 @@ export interface IProfileRepository {
   ): Promise<IProfileEmployeeDocument | null>
 }
 
-// ─── Service Interface ───────────────────────────────────────────────────────
+// Service Interface
 
 export interface IProfileService {
   getMyProfile(empId: string): Promise<IProfileDto>

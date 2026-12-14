@@ -25,9 +25,7 @@ export const registerApplicationTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — CREATE APPLICATION (7 tools, 1 tool per type)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "application_create_leave",
@@ -226,9 +224,7 @@ export const registerApplicationTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP B — MANAGE APPLICATION (7 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "application_get_mine",

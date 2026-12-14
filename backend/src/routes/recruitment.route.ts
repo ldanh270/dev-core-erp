@@ -10,7 +10,7 @@ const router = Router()
 // Instantiate controller
 const controller = new RecruitmentController()
 
-// ── Public Routes (No authentication required) ────────────────────────────────
+// Public Routes (No authentication required)
 router.get("/oauth/google/callback", (req, res, next) =>
   controller.handleGoogleOAuthCallback(req as IAuthRequest, res, next),
 )
@@ -18,7 +18,7 @@ router.get("/oauth/google/callback", (req, res, next) =>
 // Apply auth middleware to all remaining routes
 router.use(authenticate)
 
-// ── Job Requisitions ────────────────────────────────────────────────────────
+// Job Requisitions
 
 router.post(
   "/requisitions",
@@ -109,7 +109,7 @@ router.delete(
   (req, res, next) => controller.deleteRequisition(req as IAuthRequest, res, next),
 )
 
-// ── Job Postings & Intake ─────────────────────────────
+// Job Postings & Intake
 
 router.post(
   "/job-postings",
@@ -202,7 +202,7 @@ router.post(
   (req, res, next) => controller.importRecruitmentIntake(req as IAuthRequest, res, next),
 )
 
-// ── Candidates ─────────────────────────────────────────────────────────────
+// Candidates
 
 router.post(
   "/candidates",
@@ -228,7 +228,7 @@ router.delete(
   (req, res, next) => controller.deleteCandidate(req as IAuthRequest, res, next),
 )
 
-// ── Applications ────────────────────────────────────────────────────────────
+// Applications
 
 router.post(
   "/applications",
@@ -274,7 +274,7 @@ router.get(
   (req, res, next) => controller.getApplicationNotes(req as IAuthRequest, res, next),
 )
 
-// ── Interview Rounds ─────────────────────────────────────────────────────
+// Interview Rounds
 
 router.post(
   "/interviews",
@@ -317,7 +317,7 @@ router.post(
   (req, res, next) => controller.markNoShow(req as IAuthRequest, res, next),
 )
 
-// ── Scorecards ─────────────────────────────────────────────────────────────
+// Scorecards
 
 router.post(
   "/scorecards",
@@ -345,7 +345,7 @@ router.delete(
   (req, res, next) => controller.deleteScorecard(req as IAuthRequest, res, next),
 )
 
-// ── Offers ─────────────────────────────────────────────────────────────────
+// Offers
 
 router.post("/offers", requirePermission(PERMISSION_CODE.RECRUITMENT_CREATE), (req, res, next) =>
   controller.createOffer(req as IAuthRequest, res, next),
@@ -390,7 +390,7 @@ router.get(
   (req, res, next) => controller.getOfferVersions(req as IAuthRequest, res, next),
 )
 
-// ── Background Checks ───────────────────────────────────────────────────────
+// Background Checks
 
 router.post(
   "/background-checks",
@@ -438,7 +438,7 @@ router.delete(
   (req, res, next) => controller.deleteBackgroundCheck(req as IAuthRequest, res, next),
 )
 
-// ── OAuth Accounts ────────────────────────────────────────────────────────
+// OAuth Accounts
 
 router.get(
   "/oauth-accounts",
@@ -456,7 +456,7 @@ router.delete(
   (req, res, next) => controller.deleteOAuthAccount(req as IAuthRequest, res, next),
 )
 
-// ── Google OAuth Flow ─────────────────────────────────────────────────────
+// Google OAuth Flow
 
 router.get(
   "/oauth/google/connect",
