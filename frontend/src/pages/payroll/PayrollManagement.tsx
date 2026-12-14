@@ -18,12 +18,7 @@ export default function PayrollManagement() {
     payrolls,
     rawPayrolls,
     isLoading,
-    totalItems,
-    totalPages,
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
+    paginationConfig,
     selectedPayrollId,
     setSelectedPayrollId,
     handleCloseDetail,
@@ -67,15 +62,7 @@ export default function PayrollManagement() {
           title: "Chưa có kỳ lương nào",
           description: "Khởi tạo bảng lương đầu tiên để bắt đầu tính toán chi trả.",
         }}
-        pagination={{
-          currentPage,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setCurrentPage,
-          onItemsPerPageChange: setPageSize,
-          pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
-        }}
+        pagination={paginationConfig}
       />
 
       {selectedPayrollId && (

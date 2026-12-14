@@ -1,4 +1,5 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useClientPagination } from "@/hooks/use-pagination"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -6,7 +7,11 @@ import { toast } from "sonner"
 
 import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { filterTables } from "../database-reference.utils"
-import { DATABASE_ALL_TABLES, DATABASE_SCHEMA_DATA } from "../database-schema.data"
+import {
+  DATABASE_ALL_TABLES,
+  DATABASE_PAGE_SIZE_OPTIONS,
+  DATABASE_SCHEMA_DATA,
+} from "../database-schema.data"
 
 export type ActiveTab = "tables" | "diagram"
 
@@ -31,8 +36,6 @@ export function useDatabaseReference({
   const [activeTab, setActiveTab] = useState<ActiveTab>("tables")
   const [selectedModule, setSelectedModule] = useState("ALL")
   const [searchQuery, setSearchQuery] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(initialPageSize)
   const [selectedTable, setSelectedTable] = useState<ITableDef | null>(null)
   const [copiedTableName, setCopiedTableName] = useState<string | null>(null)
 
@@ -41,12 +44,19 @@ export function useDatabaseReference({
     [allTables, dbSchema.modules, dbSchema.enums, selectedModule, searchQuery],
   )
 
-  const totalPages = Math.ceil(filteredTables.length / pageSize)
-
-  const visibleTables = useMemo(
-    () => filteredTables.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [filteredTables, currentPage, pageSize],
-  )
+  const {
+    paginatedItems: visibleTables,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalPages,
+    resetPage,
+    paginationConfig,
+  } = useClientPagination(filteredTables, {
+    initialPageSize,
+    pageSizeOptions: DATABASE_PAGE_SIZE_OPTIONS,
+  })
 
   const isSelectedTableCopied = selectedTable !== null && copiedTableName === selectedTable.name
 
@@ -66,20 +76,23 @@ export function useDatabaseReference({
     [allTables],
   )
 
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchQuery(value)
-    setCurrentPage(1)
-  }, [])
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchQuery(value)
+      resetPage()
+    },
+    [resetPage],
+  )
 
-  const handleModuleChange = useCallback((moduleId: string) => {
-    setSelectedModule(moduleId)
-    setCurrentPage(1)
-  }, [])
+  const handleModuleChange = useCallback(
+    (moduleId: string) => {
+      setSelectedModule(moduleId)
+      resetPage()
+    },
+    [resetPage],
+  )
 
-  const handleItemsPerPageChange = useCallback((limit: number) => {
-    setPageSize(limit)
-    setCurrentPage(1)
-  }, [])
+  const handleItemsPerPageChange = setPageSize
 
   const handleViewErd = useCallback((moduleId: string) => {
     setSelectedModule(moduleId)
@@ -118,6 +131,7 @@ export function useDatabaseReference({
       isSelectedTableCopied,
       filteredTables,
       visibleTables,
+      paginationConfig,
     },
     actions: {
       setActiveTab,

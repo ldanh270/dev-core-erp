@@ -16,12 +16,9 @@ export default function ShiftManagement() {
   const {
     shifts,
     isLoading,
-    totalItems,
-    totalPages,
     currentPage,
-    setCurrentPage,
     pageSize,
-    setPageSize,
+    paginationConfig,
     sheetOpen,
     setSheetOpen,
     editing,
@@ -66,14 +63,7 @@ export default function ShiftManagement() {
           title: "Chưa có ca làm việc nào",
           description: "Tạo ca làm việc để áp dụng vào lịch phân ca cho nhân viên.",
         }}
-        pagination={{
-          currentPage,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setCurrentPage,
-          onItemsPerPageChange: setPageSize,
-        }}
+        pagination={paginationConfig}
       />
 
       <ShiftDialog open={sheetOpen} onOpenChange={setSheetOpen} initialData={editing} />

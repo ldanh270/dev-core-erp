@@ -2,6 +2,7 @@ import { usePrompt } from "@/components/common"
 import { PAYROLL_DETAIL_SEARCH_PARAM } from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
+import { useClientPagination } from "@/hooks/use-pagination"
 import type { IPayroll } from "@/types/payroll.types"
 import { exportPayrollsToCSV } from "@/utils/export.util"
 
@@ -24,8 +25,6 @@ export function usePayrollManagement() {
   const linkedPayrollId = searchParams.get(PAYROLL_DETAIL_SEARCH_PARAM)
   const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const activePayrollId = linkedPayrollId ?? selectedPayrollId
 
@@ -69,11 +68,6 @@ export function usePayrollManagement() {
     [prompt, rejectPayroll],
   )
 
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
-  }, [])
-
   const filteredData = useMemo(() => {
     if (!payrolls) return []
     if (!searchTerm.trim()) return payrolls
@@ -89,23 +83,39 @@ export function usePayrollManagement() {
     })
   }, [payrolls, searchTerm])
 
-  const totalPages = Math.ceil(filteredData.length / limit) || 1
+  const {
+    paginatedItems: paginatedData,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    resetPage,
+    paginationConfig,
+  } = useClientPagination(filteredData, {
+    pageSizeOptions: [...SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS],
+  })
 
-  const paginatedData = useMemo(() => {
-    const startIndex = (page - 1) * limit
-    return filteredData.slice(startIndex, startIndex + limit)
-  }, [filteredData, page, limit])
+  const handleSearch = useCallback(
+    (val: string) => {
+      setSearchTerm(val)
+      resetPage()
+    },
+    [resetPage],
+  )
 
   return {
     payrolls: paginatedData,
     rawPayrolls: payrolls,
     isLoading,
-    totalItems: filteredData.length,
+    totalItems,
     totalPages,
-    currentPage: page,
-    setCurrentPage: setPage,
-    pageSize: limit,
-    setPageSize: setLimit,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    paginationConfig,
     selectedPayrollId: activePayrollId,
     setSelectedPayrollId,
     handleCloseDetail,

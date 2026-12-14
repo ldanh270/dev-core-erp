@@ -3,7 +3,6 @@ import { DatabaseDiagramView } from "@/components/features/system/database-refer
 import { DatabaseReferenceHeaderActions } from "@/components/features/system/database-reference/components/DatabaseReferenceHeaderActions"
 import { DatabaseTableSheet } from "@/components/features/system/database-reference/components/DatabaseTableSheet"
 import type { ITableDef } from "@/components/features/system/database-reference/database-reference.types"
-import { DATABASE_PAGE_SIZE_OPTIONS } from "@/components/features/system/database-reference/database-schema.data"
 import { useDatabaseCategoryTabs } from "@/components/features/system/database-reference/hooks/use-database-category-tabs"
 import { useDatabaseReference } from "@/components/features/system/database-reference/hooks/use-database-reference"
 import { useDatabaseTableColumns } from "@/components/features/system/database-reference/hooks/use-database-table-columns"
@@ -96,15 +95,7 @@ export default function DatabaseReference() {
         title: "Không tìm thấy bảng",
         description: "Thử từ khóa khác hoặc bỏ bộ lọc phân hệ.",
       }}
-      pagination={{
-        currentPage: state.currentPage,
-        totalPages: state.totalPages,
-        totalItems: state.filteredTables.length,
-        itemsPerPage: state.pageSize,
-        onPageChange: actions.setCurrentPage,
-        onItemsPerPageChange: actions.handleItemsPerPageChange,
-        pageSizeOptions: DATABASE_PAGE_SIZE_OPTIONS,
-      }}
+      pagination={state.paginationConfig}
       extraContent={detailSheet}
     />
   )

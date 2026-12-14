@@ -17,12 +17,7 @@ export default function WeeklySchedules() {
   const {
     templates,
     isLoading,
-    totalItems,
-    totalPages,
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
+    paginationConfig,
     dialogOpen,
     setDialogOpen,
     editing,
@@ -63,14 +58,7 @@ export default function WeeklySchedules() {
         data={templates}
         keyExtractor={(template) => template.id}
         isLoading={isLoading}
-        pagination={{
-          currentPage,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setCurrentPage,
-          onItemsPerPageChange: setPageSize,
-        }}
+        pagination={paginationConfig}
       />
 
       <WeeklyScheduleTemplateDialog

@@ -8,6 +8,7 @@ import {
 } from "@/config/entities/employee.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useUnlockAccount } from "@/hooks/security/queries/use-security-query"
+import { useServerPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
 
@@ -72,28 +73,29 @@ export const useEmployeeMaster = () => {
     query.type = activeTab as EmployeeType
   }
 
-  const setQuery = (
-    updater: IEmployeeListQuery | ((prev: IEmployeeListQuery) => IEmployeeListQuery),
-  ) => {
-    const params = new URLSearchParams(searchParams)
-    const prevQuery: IEmployeeListQuery = {
-      page,
-      limit,
-      search,
-    }
-    const nextQuery = typeof updater === "function" ? updater(prevQuery) : updater
-
-    if (nextQuery.page) params.set("page", nextQuery.page.toString())
-    if (nextQuery.limit) params.set("limit", nextQuery.limit.toString())
-    if (nextQuery.search !== undefined) {
-      if (nextQuery.search) {
-        params.set("search", nextQuery.search)
-      } else {
-        params.delete("search")
+  const setQuery = useCallback(
+    (updater: IEmployeeListQuery | ((prev: IEmployeeListQuery) => IEmployeeListQuery)) => {
+      const params = new URLSearchParams(searchParams)
+      const prevQuery: IEmployeeListQuery = {
+        page,
+        limit,
+        search,
       }
-    }
-    setSearchParams(params)
-  }
+      const nextQuery = typeof updater === "function" ? updater(prevQuery) : updater
+
+      if (nextQuery.page) params.set("page", nextQuery.page.toString())
+      if (nextQuery.limit) params.set("limit", nextQuery.limit.toString())
+      if (nextQuery.search !== undefined) {
+        if (nextQuery.search) {
+          params.set("search", nextQuery.search)
+        } else {
+          params.delete("search")
+        }
+      }
+      setSearchParams(params)
+    },
+    [limit, page, search, searchParams, setSearchParams],
+  )
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editEmployee, setEditEmployee] = useState<IEmployee | null>(null)
@@ -262,12 +264,39 @@ export const useEmployeeMaster = () => {
     [activeTab, getTabCount, handleTabChange],
   )
 
+  const paginationConfig = useServerPagination({
+    currentPage: page,
+    pageSize: limit,
+    totalItems: data?.meta.total ?? 0,
+    totalPages: data?.meta.totalPages ?? 0,
+    onPageChange: (nextPage) => {
+      setQuery((prev) => ({ ...prev, page: nextPage }))
+    },
+    onItemsPerPageChange: (nextLimit) => {
+      setQuery((prev) => ({ ...prev, limit: nextLimit, page: 1 }))
+    },
+    pageSizeOptions: [10, 20, 50, 100],
+  })
+
+  const handleSearchKeyword = useCallback(
+    (keyword: string) => {
+      setQuery((prev) => ({ ...prev, search: keyword, page: 1 }))
+    },
+    [setQuery],
+  )
+
+  const handleResetFilters = useCallback(() => {
+    setQuery((prev) => ({ ...prev, page: 1, search: "" }))
+    handleTabChange("all")
+  }, [handleTabChange, setQuery])
+
   return {
     // State
     query,
     setQuery,
     activeTab,
     tabsConfig,
+    paginationConfig,
     isCreateModalOpen,
     setIsCreateModalOpen,
     editEmployee,
@@ -280,6 +309,8 @@ export const useEmployeeMaster = () => {
     isFetching,
     // Handlers
     handleSearch,
+    handleSearchKeyword,
+    handleResetFilters,
     handleTabChange,
     handleStatusChange,
     handleDelete,
