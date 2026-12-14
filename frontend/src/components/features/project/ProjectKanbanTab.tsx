@@ -98,114 +98,114 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
       loadingFallback={<ProjectKanbanSkeleton />}
     >
       <div className="h-full min-h-0 flex-1 flex flex-col">
-      <BoardView
-        layout="fixed"
-        className="h-full min-h-0 flex-1"
-        toolbarLeft={
-          <div className="flex items-center gap-2">
-            <div className="rounded-full bg-primary/10 p-2 text-primary">
-              <FolderKanban className="size-5" />
+        <BoardView
+          layout="fixed"
+          className="h-full min-h-0 flex-1"
+          toolbarLeft={
+            <div className="flex items-center gap-2">
+              <div className="rounded-full bg-primary/10 p-2 text-primary">
+                <FolderKanban className="size-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-foreground">Kanban Board</h3>
+                <p className="text-xs text-muted-foreground">
+                  Kéo thả để cập nhật tiến độ công việc động
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="font-bold text-base text-foreground">Kanban Board</h3>
-              <p className="text-xs text-muted-foreground">
-                Kéo thả để cập nhật tiến độ công việc động
-              </p>
-            </div>
-          </div>
-        }
-        toolbarRight={
-          canManageStatuses ? (
-            <Button
+          }
+          toolbarRight={
+            canManageStatuses ? (
+              <Button
+                onClick={() => {
+                  resetForm()
+                  setIsAddColumnOpen(true)
+                }}
+                className="rounded-full text-xs font-bold gap-1 px-4 shadow-sm"
+              >
+                <Plus className="size-3.5" />
+                Thêm cột trạng thái
+              </Button>
+            ) : undefined
+          }
+          footerText="Kéo thả thẻ để cập nhật trạng thái hoặc kéo thả tiêu đề cột để sắp xếp thứ tự"
+        >
+          {statuses.map((status) => (
+            <ProjectKanbanColumn
+              key={status.id}
+              status={status}
+              colTasks={tasksByStatus[status.id] || []}
+              statuses={statuses}
+              canManageStatuses={canManageStatuses}
+              draggingColumnId={draggingColumnId}
+              dragOverColumnId={dragOverColumnId}
+              draggingTaskId={draggingTaskId}
+              dragOverInfo={dragOverInfo}
+              onColumnDragOver={handleColumnDragOver}
+              onColumnDrop={handleColumnDrop}
+              onDrop={handleDrop}
+              onColumnDragStart={handleColumnDragStart}
+              onColumnDragEnd={handleColumnDragEnd}
+              setDragOverColumnId={setDragOverColumnId}
+              setDragOverInfo={setDragOverInfo}
+              onOpenEditColumn={(s) => {
+                setSelectedColumn(s)
+                setColumnName(s.name)
+                setColumnColor(s.color)
+                setColumnIsCompleted(s.isCompleted)
+                setColumnIsDefault(s.isDefault)
+                setIsEditColumnOpen(true)
+              }}
+              onOpenDeleteColumn={(s) => {
+                setSelectedColumn(s)
+                setFallbackColumnId(statuses.find((item) => item.id !== s.id)?.id || "")
+                setIsDeleteConfirmOpen(true)
+              }}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onCardDragOver={handleCardDragOver}
+              onCardDrop={handleCardDrop}
+            />
+          ))}
+
+          {canManageStatuses && (
+            <BoardAddColumnCard
               onClick={() => {
                 resetForm()
                 setIsAddColumnOpen(true)
               }}
-              className="rounded-full text-xs font-bold gap-1 px-4 shadow-sm"
-            >
-              <Plus className="size-3.5" />
-              Thêm cột trạng thái
-            </Button>
-          ) : undefined
-        }
-        footerText="Kéo thả thẻ để cập nhật trạng thái hoặc kéo thả tiêu đề cột để sắp xếp thứ tự"
-      >
-        {statuses.map((status) => (
-          <ProjectKanbanColumn
-            key={status.id}
-            status={status}
-            colTasks={tasksByStatus[status.id] || []}
-            statuses={statuses}
-            canManageStatuses={canManageStatuses}
-            draggingColumnId={draggingColumnId}
-            dragOverColumnId={dragOverColumnId}
-            draggingTaskId={draggingTaskId}
-            dragOverInfo={dragOverInfo}
-            onColumnDragOver={handleColumnDragOver}
-            onColumnDrop={handleColumnDrop}
-            onDrop={handleDrop}
-            onColumnDragStart={handleColumnDragStart}
-            onColumnDragEnd={handleColumnDragEnd}
-            setDragOverColumnId={setDragOverColumnId}
-            setDragOverInfo={setDragOverInfo}
-            onOpenEditColumn={(s) => {
-              setSelectedColumn(s)
-              setColumnName(s.name)
-              setColumnColor(s.color)
-              setColumnIsCompleted(s.isCompleted)
-              setColumnIsDefault(s.isDefault)
-              setIsEditColumnOpen(true)
-            }}
-            onOpenDeleteColumn={(s) => {
-              setSelectedColumn(s)
-              setFallbackColumnId(statuses.find((item) => item.id !== s.id)?.id || "")
-              setIsDeleteConfirmOpen(true)
-            }}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onCardDragOver={handleCardDragOver}
-            onCardDrop={handleCardDrop}
-          />
-        ))}
+              label="Thêm cột trạng thái"
+              className="w-[290px] h-full min-h-[160px]"
+            />
+          )}
+        </BoardView>
 
-        {canManageStatuses && (
-          <BoardAddColumnCard
-            onClick={() => {
-              resetForm()
-              setIsAddColumnOpen(true)
-            }}
-            label="Thêm cột trạng thái"
-            className="w-[290px] h-full min-h-[160px]"
-          />
-        )}
-      </BoardView>
-
-      <ProjectKanbanDialogs
-        isAddColumnOpen={isAddColumnOpen}
-        setIsAddColumnOpen={setIsAddColumnOpen}
-        isEditColumnOpen={isEditColumnOpen}
-        setIsEditColumnOpen={setIsEditColumnOpen}
-        isDeleteConfirmOpen={isDeleteConfirmOpen}
-        setIsDeleteConfirmOpen={setIsDeleteConfirmOpen}
-        columnName={columnName}
-        setColumnName={setColumnName}
-        columnColor={columnColor}
-        setColumnColor={setColumnColor}
-        columnIsCompleted={columnIsCompleted}
-        setColumnIsCompleted={setColumnIsCompleted}
-        columnIsDefault={columnIsDefault}
-        setColumnIsDefault={setColumnIsDefault}
-        selectedColumn={selectedColumn}
-        fallbackColumnId={fallbackColumnId}
-        setFallbackColumnId={setFallbackColumnId}
-        statuses={statuses}
-        handleCreateColumn={handleCreateColumn}
-        handleUpdateColumn={handleUpdateColumn}
-        handleDeleteColumn={handleDeleteColumn}
-        isCreating={createStatusMutation.isPending}
-        isUpdating={updateStatusMutation.isPending}
-        isDeleting={deleteStatusMutation.isPending}
-      />
+        <ProjectKanbanDialogs
+          isAddColumnOpen={isAddColumnOpen}
+          setIsAddColumnOpen={setIsAddColumnOpen}
+          isEditColumnOpen={isEditColumnOpen}
+          setIsEditColumnOpen={setIsEditColumnOpen}
+          isDeleteConfirmOpen={isDeleteConfirmOpen}
+          setIsDeleteConfirmOpen={setIsDeleteConfirmOpen}
+          columnName={columnName}
+          setColumnName={setColumnName}
+          columnColor={columnColor}
+          setColumnColor={setColumnColor}
+          columnIsCompleted={columnIsCompleted}
+          setColumnIsCompleted={setColumnIsCompleted}
+          columnIsDefault={columnIsDefault}
+          setColumnIsDefault={setColumnIsDefault}
+          selectedColumn={selectedColumn}
+          fallbackColumnId={fallbackColumnId}
+          setFallbackColumnId={setFallbackColumnId}
+          statuses={statuses}
+          handleCreateColumn={handleCreateColumn}
+          handleUpdateColumn={handleUpdateColumn}
+          handleDeleteColumn={handleDeleteColumn}
+          isCreating={createStatusMutation.isPending}
+          isUpdating={updateStatusMutation.isPending}
+          isDeleting={deleteStatusMutation.isPending}
+        />
       </div>
     </QueryState>
   )

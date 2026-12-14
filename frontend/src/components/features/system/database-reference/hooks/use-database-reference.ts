@@ -48,8 +48,7 @@ export function useDatabaseReference({
     [filteredTables, currentPage, pageSize],
   )
 
-  const isSelectedTableCopied =
-    selectedTable !== null && copiedTableName === selectedTable.name
+  const isSelectedTableCopied = selectedTable !== null && copiedTableName === selectedTable.name
 
   const handleSelectTable = useCallback((table: ITableDef) => {
     setSelectedTable(table)

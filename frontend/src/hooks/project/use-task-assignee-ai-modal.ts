@@ -1,4 +1,4 @@
-import { taskEstimateAiApi, type ITaskEstimateAiSuggestion } from "@/lib/api/task-estimate-ai.api"
+import { type ITaskEstimateAiSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
 
 import { useCallback, useEffect, useState } from "react"
 

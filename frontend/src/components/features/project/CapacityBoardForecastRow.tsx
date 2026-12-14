@@ -60,9 +60,7 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
   }
 
   const isShortage = forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD
-  const highlightRole = isShortage
-    ? getWeakestRoleName(forecast)
-    : getStrongestRoleName(forecast)
+  const highlightRole = isShortage ? getWeakestRoleName(forecast) : getStrongestRoleName(forecast)
 
   return (
     <div className="rounded-xl border border-border bg-card p-4 shadow-2xs hover:border-border/90 transition-colors">
@@ -105,7 +103,10 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
           Cần thêm
         </div>
         <div className="rounded-lg bg-muted/50 p-2.5">
-          <span className="block font-semibold text-foreground text-sm truncate" title={highlightRole}>
+          <span
+            className="block font-semibold text-foreground text-sm truncate"
+            title={highlightRole}
+          >
             {highlightRole}
           </span>
           {isShortage ? "Role nên bổ sung" : "Role đang dư"}

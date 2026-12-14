@@ -72,7 +72,9 @@ export function useProjectCapacityBoard() {
   const shortageItems = useMemo(
     () =>
       forecastItems
-        .filter((item) => item.forecast && item.forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD)
+        .filter(
+          (item) => item.forecast && item.forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD,
+        )
         .sort(sortByGapDescending),
     [forecastItems],
   )
@@ -80,15 +82,14 @@ export function useProjectCapacityBoard() {
   const surplusItems = useMemo(
     () =>
       forecastItems
-        .filter((item) => item.forecast && item.forecast.percentGap <= CAPACITY_PERCENT_WARNING_THRESHOLD)
+        .filter(
+          (item) => item.forecast && item.forecast.percentGap <= CAPACITY_PERCENT_WARNING_THRESHOLD,
+        )
         .sort(sortByGapDescending),
     [forecastItems],
   )
 
-  const failedItems = useMemo(
-    () => forecastItems.filter((item) => !item.forecast),
-    [forecastItems],
-  )
+  const failedItems = useMemo(() => forecastItems.filter((item) => !item.forecast), [forecastItems])
 
   const weekRangeLabel = useMemo(() => getWeekRangeLabel(weekStart), [weekStart])
 

@@ -28,9 +28,9 @@ import { AlertTriangle, HelpCircle } from "lucide-react"
 
 import {
   ConfirmContext,
-  PromptContext,
   type IConfirmOptions,
   type IPromptOptions,
+  PromptContext,
 } from "./confirm-context"
 
 /**

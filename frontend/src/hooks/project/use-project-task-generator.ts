@@ -1,4 +1,4 @@
-import { taskEstimateAiApi, type IGeneratedTaskSuggestion } from "@/lib/api/task-estimate-ai.api"
+import { type IGeneratedTaskSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
 import { taskApi } from "@/lib/api/task.api"
 import type { TaskPriority, TaskTracker } from "@/types/task.types"
 

@@ -5,7 +5,7 @@ import { projectApi } from "@/lib/api/project.api"
 import type { IProjectMember } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useCallback, useState, type FormEvent } from "react"
+import { type FormEvent, useCallback, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"

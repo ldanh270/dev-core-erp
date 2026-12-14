@@ -25,12 +25,7 @@ export { DataTableToolbar } from "./DataTableToolbar"
 export { AppDrawer } from "./AppDrawer"
 export { AppModal } from "./AppModal"
 export { ConfirmProvider } from "./ConfirmProvider"
-export {
-  useConfirm,
-  usePrompt,
-  type IConfirmOptions,
-  type IPromptOptions,
-} from "./confirm-context"
+export { useConfirm, usePrompt, type IConfirmOptions, type IPromptOptions } from "./confirm-context"
 export { EntityFormPage } from "./EntityFormPage"
 export {
   DetailPageLayout,

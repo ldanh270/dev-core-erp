@@ -29,11 +29,7 @@ export function SalaryConfigHistoryTimeline({
         </div>
       }
       emptyFallback={
-        <EmptyState
-          compact
-          icon={Calendar}
-          title="Chưa có lịch sử thay đổi cấu hình lương nào."
-        />
+        <EmptyState compact icon={Calendar} title="Chưa có lịch sử thay đổi cấu hình lương nào." />
       }
     >
       {(items) => (

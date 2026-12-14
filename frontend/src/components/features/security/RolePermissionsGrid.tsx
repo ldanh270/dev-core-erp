@@ -73,7 +73,9 @@ export function RolePermissionsGrid({
               meta={
                 <span className="text-xs text-muted-foreground font-medium truncate">
                   Có{" "}
-                  <span className="font-semibold text-foreground">{role.permissionsCount ?? 0}</span>{" "}
+                  <span className="font-semibold text-foreground">
+                    {role.permissionsCount ?? 0}
+                  </span>{" "}
                   quyền được gán
                 </span>
               }

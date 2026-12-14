@@ -49,9 +49,7 @@ export function useProjectSpentTimeTab({
 
   const pendingIds = useMemo(
     () =>
-      (spentTimes ?? [])
-        .filter((st) => st.status === SPENT_TIME_STATUS.PENDING)
-        .map((st) => st.id),
+      (spentTimes ?? []).filter((st) => st.status === SPENT_TIME_STATUS.PENDING).map((st) => st.id),
     [spentTimes],
   )
 

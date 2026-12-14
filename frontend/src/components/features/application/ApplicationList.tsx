@@ -1,7 +1,7 @@
 import { DataTablePage } from "@/components/common"
 import {
-  useApplicationList,
   type ApplicationListHookState,
+  useApplicationList,
 } from "@/hooks/application/use-application-list"
 import type { IApplicationListItem } from "@/lib/api/application.api"
 
