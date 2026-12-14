@@ -1,23 +1,17 @@
 import { EntityFormPage } from "@/components/common"
 import { CreateApplicationFormsList } from "@/components/features/application/CreateApplicationFormsList"
 import { CreateApplicationInfoSection } from "@/components/features/application/CreateApplicationInfoSection"
-import { APPLICATION_TYPE_LABELS } from "@/config/entities/attendance.config"
-import { ROUTES } from "@/config/routes.config"
-import { useCreateApplicationForm } from "@/hooks/application/use-create-application-form"
-import { routerNavigate } from "@/lib/router-navigator"
-import { useAuthStore } from "@/store/auth-store"
-
-import { useParams } from "react-router-dom"
+import { useCreateApplicationPage } from "@/hooks/application/use-create-application-page"
 
 /**
  * Standardized CreateApplicationPage workflow.
- * Thin declarative composition shell powered by EntityFormPage layout.
+ * Pure dumb UI; route params, type labels, and form actions live in `useCreateApplicationPage`.
  */
 export default function CreateApplicationPage() {
-  const { type = "leave" } = useParams<{ type?: string }>()
-  const { user } = useAuthStore()
-
   const {
+    type,
+    typeLabel,
+    user,
     forms,
     addForm,
     removeForm,
@@ -27,28 +21,23 @@ export default function CreateApplicationPage() {
     approvers,
     employees,
     isSubmitting,
-    handleSubmit,
-  } = useCreateApplicationForm(type)
-
-  const typeLabel =
-    Object.entries(APPLICATION_TYPE_LABELS).find(([k]) => k === type)?.[1] || "đơn từ"
-
-  const handleBack = () => {
-    routerNavigate(ROUTES.APPLICATION.BASE, { replace: true })
-  }
+    handleBack,
+    handleUpdatePrimaryForm,
+    handleSubmitForm,
+  } = useCreateApplicationPage()
 
   return (
     <EntityFormPage
       title={`Tạo mới ${typeLabel.toLowerCase()}`}
       onBack={handleBack}
-      onSubmit={() => void handleSubmit()}
+      onSubmit={handleSubmitForm}
       submitLabel={isSubmitting ? "Đang gửi..." : `Gửi ${forms.length} đơn`}
       isPending={isSubmitting}
     >
       <CreateApplicationInfoSection
         type={type}
         form={forms[0]}
-        set={(k, v) => updateForm(0, k, v)}
+        set={handleUpdatePrimaryForm}
         assignedToId={assignedToId}
         setAssignedToId={setAssignedToId}
         user={user}
