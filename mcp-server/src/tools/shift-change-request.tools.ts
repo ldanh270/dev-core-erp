@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { shiftChangeRequestService } from "../services/shift-change-request.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerShiftChangeRequestTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerShiftChangeRequestTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftChangeRequestService.getMine(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch my shift change requests", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch my shift change requests", extractErrorMessage(error))
       }
     },
   )
@@ -42,8 +42,8 @@ export const registerShiftChangeRequestTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftChangeRequestService.create(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create shift change request", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create shift change request", extractErrorMessage(error))
       }
     },
   )
@@ -60,8 +60,8 @@ export const registerShiftChangeRequestTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftChangeRequestService.approve(session, requestId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to approve shift change request", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to approve shift change request", extractErrorMessage(error))
       }
     },
   )
@@ -78,8 +78,8 @@ export const registerShiftChangeRequestTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftChangeRequestService.reject(session, requestId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to reject shift change request", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to reject shift change request", extractErrorMessage(error))
       }
     },
   )

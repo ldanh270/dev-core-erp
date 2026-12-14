@@ -1,56 +1,75 @@
-import axios, { AxiosInstance } from "axios"
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from "axios"
 
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import { logger } from "./logger.js"
 
+interface ITimedAxiosRequestConfig extends InternalAxiosRequestConfig {
+  _startTime?: number
+}
+
+interface IAxiosErrorShape {
+  config?: ITimedAxiosRequestConfig
+  response?: {
+    status?: number
+    data?: { message?: string; error?: { message?: string } }
+  }
+  message?: string
+}
+
 /**
- * Attach request/response interceptors for debug logging.
- * Logs method, URL, status, duration, and error details.
+ * Attaches request and response interceptors to log HTTP method, URL, status, and duration.
+ *
+ * @param client - Axios instance to instrument.
+ * @param label - Short tag distinguishing public vs authenticated traffic in logs.
  */
 function attachLoggingInterceptors(client: AxiosInstance, label: string): void {
   client.interceptors.request.use((config) => {
+    const timedConfig = config as ITimedAxiosRequestConfig
     const method = config.method?.toUpperCase() ?? "?"
     const url = config.url ?? ""
     logger.http(`→ [${label}] ${method} ${url}`)
     if (process.env.DEBUG === "true" && config.data) {
-      logger.debug(`  Body:`, config.data)
+      logger.debug("  Body:", config.data)
     }
     const authHeader = config.headers?.["Authorization"] || config.headers?.authorization
     if (label === "authed") {
-      logger.debug(`  Auth Header:`, authHeader)
+      logger.debug("  Auth Header:", authHeader)
     }
-    // Attach start time for duration tracking
-    ;(config as any)._startTime = Date.now()
-    return config
+    timedConfig._startTime = Date.now()
+    return timedConfig
   })
 
   client.interceptors.response.use(
     (response) => {
-      const elapsed = Date.now() - ((response.config as any)._startTime ?? Date.now())
+      const timedConfig = response.config as ITimedAxiosRequestConfig
+      const elapsed = Date.now() - (timedConfig._startTime ?? Date.now())
       const method = response.config.method?.toUpperCase() ?? "?"
       const url = response.config.url ?? ""
       logger.success(`← [${label}] ${method} ${url} ${response.status} (${elapsed}ms)`)
       return response
     },
-    (error) => {
-      const config = error.config ?? {}
-      const elapsed = Date.now() - ((config as any)._startTime ?? Date.now())
+    (error: unknown) => {
+      const err = (error ?? {}) as IAxiosErrorShape
+      const config = err.config ?? ({} as ITimedAxiosRequestConfig)
+      const elapsed = Date.now() - (config._startTime ?? Date.now())
       const method = config.method?.toUpperCase() ?? "?"
       const url = config.url ?? ""
-      const status = error.response?.status ?? "ERR"
-      const message = error.response?.data?.message ?? error.message ?? "Unknown error"
+      const status = err.response?.status ?? "ERR"
+      const message =
+        err.response?.data?.message ??
+        err.response?.data?.error?.message ??
+        err.message ??
+        "Unknown error"
       logger.error(`← [${label}] ${method} ${url} ${status} (${elapsed}ms) — ${message}`)
-      if (process.env.DEBUG === "true" && error.response?.data) {
-        logger.debug(`  Response body:`, error.response.data)
+      if (process.env.DEBUG === "true" && err.response?.data) {
+        logger.debug("  Response body:", err.response.data)
       }
       return Promise.reject(error)
     },
   )
 }
 
-/**
- * Default HTTP Client without authentication (Used for login, forgot-password, etc.)
- */
+/** Default HTTP client for unauthenticated DevCore API requests (login, password reset). */
 export const devcoreClient = axios.create({
   baseURL: DEVCORE_API_CONSTANTS.BASE_URL,
   headers: {
@@ -61,11 +80,17 @@ attachLoggingInterceptors(devcoreClient, "public")
 
 export const hrpClient = devcoreClient
 
+/** Factory signature for creating session-scoped authenticated HTTP clients. */
+export type AuthedClientFactory = (session: { jwt: string; cookies?: string[] }) => AxiosInstance
+
 /**
- * Create an HTTP Client with a Bearer token and optional Cookies (Used for authenticated requests)
+ * Creates an authenticated Axios client carrying the session's Bearer token and optional cookies.
+ *
+ * @param session - Active user session credentials.
+ * @returns Configured `AxiosInstance` with logging interceptors attached.
  */
-export const createAuthedClient = (session: { jwt: string; cookies?: string[] }) => {
-  const headers: any = {
+export const createAuthedClient: AuthedClientFactory = (session) => {
+  const headers: Record<string, string> = {
     "Content-Type": "application/json",
   }
 

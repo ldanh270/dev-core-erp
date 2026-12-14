@@ -1,4 +1,5 @@
 import { EMPLOYEE_SHIFT_STATUS, HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
+import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import {
   ICreateHolidayDTO,
   IHolidayCalendarDTO,
@@ -195,6 +196,26 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
         status: ShiftStatus.SCHEDULED,
       },
       data: { status: EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as ShiftStatus },
+    })
+  }
+
+  /** Checks whether an active (non-deleted) position exists by ID. */
+  async positionExists(positionId: string): Promise<boolean> {
+    const position = await this.prisma.position.findFirst({
+      where: { id: positionId, deletedAt: null },
+      select: { id: true },
+    })
+    return position !== null
+  }
+
+  /** Counts active/on-leave employees matching the provided unique IDs. */
+  async countAssignableEmployees(employeeIds: string[]): Promise<number> {
+    return this.prisma.employee.count({
+      where: {
+        id: { in: employeeIds },
+        deletedAt: null,
+        status: { in: [EMPLOYEE_STATUS.ACTIVE, EMPLOYEE_STATUS.ON_LEAVE] },
+      },
     })
   }
 

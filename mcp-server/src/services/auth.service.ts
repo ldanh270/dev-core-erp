@@ -1,15 +1,37 @@
+import type { AxiosInstance } from "axios"
+
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import { LoginInput } from "../schemas/auth.schema.js"
 import { GenericResponse, LoginResponse } from "../types/devcore-api.types.js"
-import { createAuthedClient, devcoreClient } from "../utils/devcore-client.js"
+import {
+  createAuthedClient,
+  devcoreClient,
+  type AuthedClientFactory,
+} from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class AuthService {
+/**
+ * Handles DevCore ERP authentication API calls for MCP sessions.
+ *
+ * @layer Service
+ */
+export class AuthService extends BaseApiService {
+  constructor(
+    private readonly publicClient: AxiosInstance = devcoreClient,
+    clientFactory: AuthedClientFactory = createAuthedClient,
+  ) {
+    super(clientFactory)
+  }
+
   /**
-   * Call DevCore API to login and obtain a JWT Token
+   * Authenticates with DevCore ERP to obtain a JWT token and session cookies.
+   *
+   * @param input - Login credentials payload.
+   * @returns Login response payload and any `Set-Cookie` headers returned by the API.
    */
   public async login(input: LoginInput): Promise<{ data: LoginResponse; cookies?: string[] }> {
-    try {
-      const response = await devcoreClient.post<LoginResponse>(
+    return this.execute(async () => {
+      const response = await this.publicClient.post<LoginResponse>(
         DEVCORE_API_CONSTANTS.ENDPOINTS.AUTH.LOGIN,
         input,
       )
@@ -17,30 +39,23 @@ export class AuthService {
         data: response.data,
         cookies: response.headers["set-cookie"],
       }
-    } catch (error: any) {
-      if (error.response) {
-        throw new Error(error.response.data?.message || "Login failed from DevCore API")
-      }
-      throw new Error(`Connection error: ${error.message}`)
-    }
+    }, "Login failed from DevCore API")
   }
 
   /**
-   * Call DevCore API to logout and invalidate the token on the server
+   * Invalidates the active session token on the DevCore ERP backend.
+   *
+   * @param session - Active session JWT and optional cookies.
+   * @returns Generic logout confirmation payload.
    */
   public async logout(session: { jwt: string; cookies?: string[] }): Promise<GenericResponse> {
-    try {
-      const authedClient = createAuthedClient(session)
+    return this.execute(async () => {
+      const authedClient = this.client(session)
       const response = await authedClient.post<GenericResponse>(
         DEVCORE_API_CONSTANTS.ENDPOINTS.AUTH.LOGOUT,
       )
       return response.data
-    } catch (error: any) {
-      if (error.response) {
-        throw new Error(error.response.data?.message || "Logout failed from DevCore API")
-      }
-      throw new Error(`Connection error: ${error.message}`)
-    }
+    }, "Logout failed from DevCore API")
   }
 }
 

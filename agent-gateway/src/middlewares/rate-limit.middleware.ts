@@ -1,22 +1,23 @@
 import type { Context, MiddlewareFn } from "telegraf"
 
-import { redisService } from "../services/redis.service.js"
+import { redisService, type IRedisService } from "../services/redis.service.js"
 
 /**
- * Rate limit middleware: allows 1 message per second per user.
- * Uses Redis atomic INCR to prevent race conditions.
+ * Factory creating a per-user Redis rate-limiting middleware (1 message/second).
+ *
+ * @param redis - Redis service providing atomic rate-limit checks.
+ * @returns Telegraf middleware that silently drops burst messages exceeding the quota.
  */
-export const rateLimitMiddleware: MiddlewareFn<Context> = async (ctx, next) => {
-  const userId = String(ctx.from?.id)
-  if (!userId) return next()
+export function createRateLimitMiddleware(redis: IRedisService): MiddlewareFn<Context> {
+  return async (ctx, next) => {
+    const userId = String(ctx.from?.id)
+    if (!userId) return next()
 
-  const allowed = await redisService.checkRateLimit(userId)
+    const allowed = await redis.checkRateLimit(userId)
+    if (!allowed) return
 
-  if (!allowed) {
-    // Silent drop — do not send any reply to avoid feedback loop on rapid messages.
-    // Optionally reply once: await ctx.reply("⏱ Vui lòng chờ 1 giây.")
-    return
+    return next()
   }
-
-  return next()
 }
+
+export const rateLimitMiddleware: MiddlewareFn<Context> = createRateLimitMiddleware(redisService)

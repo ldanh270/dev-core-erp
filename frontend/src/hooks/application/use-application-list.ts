@@ -1,0 +1,144 @@
+import type { useAllApplications } from "@/hooks/application/use-all-applications"
+import type { useManageApplications } from "@/hooks/application/use-manage-applications"
+import type { useMyApplications } from "@/hooks/application/use-my-applications"
+
+import { useCallback, useEffect, useMemo, useState } from "react"
+
+/** Union of application list data-fetching hook states supported by `ApplicationList`. */
+export type ApplicationListHookState =
+  | ReturnType<typeof useMyApplications>
+  | ReturnType<typeof useManageApplications>
+  | ReturnType<typeof useAllApplications>
+
+const TRANSITION_DELAY_MS = 150
+
+/**
+ * Manages transition loading feedback, status tab metadata, and filter/pagination handlers
+ * for `ApplicationList`.
+ *
+ * @param hookState - Underlying query state returned by one of the application list hooks.
+ * @returns Normalized list state, status tabs, and filter/pagination callbacks.
+ */
+export function useApplicationList(hookState: ApplicationListHookState) {
+  const {
+    applications,
+    isLoading,
+    isRefreshing,
+    statusFilter,
+    setStatusFilter,
+    typeFilter,
+    setTypeFilter,
+    keyword,
+    setKeyword,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    totalPages,
+    total,
+    stats,
+  } = hookState as ReturnType<typeof useMyApplications> &
+    ReturnType<typeof useManageApplications> &
+    ReturnType<typeof useAllApplications>
+
+  const [isTransitionLoading, setIsTransitionLoading] = useState(true)
+  const showLoading = isLoading || isRefreshing || isTransitionLoading
+
+  const beginTransition = useCallback(() => {
+    setIsTransitionLoading(true)
+  }, [])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsTransitionLoading(false)
+    }, TRANSITION_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [applications, statusFilter, typeFilter, keyword, page, pageSize])
+
+  const statusTabs = useMemo(
+    () => [
+      { id: "all", label: "Tất cả", count: stats.total },
+      { id: "pending", label: "Chờ duyệt", count: stats.pending },
+      { id: "approved", label: "Đã duyệt", count: stats.approved },
+      { id: "rejected", label: "Không duyệt", count: stats.rejected },
+    ],
+    [stats],
+  )
+
+  const handleResetFilters = useCallback(() => {
+    beginTransition()
+    setKeyword("")
+    setTypeFilter("all")
+    setPage(1)
+  }, [beginTransition, setKeyword, setPage, setTypeFilter])
+
+  const handleTypeFilterChange = useCallback(
+    (value: string) => {
+      beginTransition()
+      setTypeFilter(value)
+      setPage(1)
+    },
+    [beginTransition, setPage, setTypeFilter],
+  )
+
+  const handleTabChange = useCallback(
+    (id: string) => {
+      beginTransition()
+      setStatusFilter(id as "all" | "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED")
+      setPage(1)
+    },
+    [beginTransition, setPage, setStatusFilter],
+  )
+
+  const handleSearch = useCallback(
+    (value: string) => {
+      beginTransition()
+      setKeyword(value)
+      setPage(1)
+    },
+    [beginTransition, setKeyword, setPage],
+  )
+
+  const handleClearSearch = useCallback(() => {
+    beginTransition()
+    setKeyword("")
+    setPage(1)
+  }, [beginTransition, setKeyword, setPage])
+
+  const handlePageChange = useCallback(
+    (nextPage: number) => {
+      beginTransition()
+      setPage(nextPage)
+    },
+    [beginTransition, setPage],
+  )
+
+  const handleItemsPerPageChange = useCallback(
+    (nextPageSize: number) => {
+      beginTransition()
+      setPageSize(nextPageSize)
+      setPage(1)
+    },
+    [beginTransition, setPage, setPageSize],
+  )
+
+  return {
+    applications,
+    showLoading,
+    statusFilter,
+    typeFilter,
+    keyword,
+    page,
+    pageSize,
+    totalPages: totalPages || 1,
+    total,
+    statusTabs,
+    handleResetFilters,
+    handleTypeFilterChange,
+    handleTabChange,
+    handleSearch,
+    handleClearSearch,
+    handlePageChange,
+    handleItemsPerPageChange,
+  }
+}

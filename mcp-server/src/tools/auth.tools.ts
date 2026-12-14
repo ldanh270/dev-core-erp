@@ -5,7 +5,7 @@ import { mcpServer } from "../mcp.js"
 import { authService } from "../services/auth.service.js"
 import { sessionManager } from "../session/session.manager.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerAuthTools = () => {
   // Tool: login_start
@@ -37,8 +37,8 @@ export const registerAuthTools = () => {
           loginId,
           instruction: `CRITICAL: Present the loginUrl to the user. Then, periodically call the 'login_status' tool with loginId='${loginId}' to check if they have completed the login.`,
         })
-      } catch (error: any) {
-        return buildError("Failed to start login process", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to start login process", extractErrorMessage(error))
       }
     },
   )
@@ -77,8 +77,8 @@ export const registerAuthTools = () => {
           instruction:
             "CRITICAL: Keep this sessionId and pass it as an argument to all other tools.",
         })
-      } catch (error: any) {
-        return buildError("Failed to check login status", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to check login status", extractErrorMessage(error))
       }
     },
   )
@@ -100,8 +100,8 @@ export const registerAuthTools = () => {
         return buildSuccess({
           message: "Logout successful. Session invalidated.",
         })
-      } catch (error: any) {
-        return buildError("Logout failed", error.message)
+      } catch (error: unknown) {
+        return buildError("Logout failed", extractErrorMessage(error))
       }
     },
   )

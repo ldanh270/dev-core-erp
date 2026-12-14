@@ -1,8 +1,6 @@
 import { HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
-import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   ICreateHolidayDTO,
   IHolidayCalendarDTO,
@@ -79,11 +77,8 @@ export class HolidayService implements IHolidayService {
       if (!data.positionId) {
         throw new AppError("Position is required", HttpStatusCode.BAD_REQUEST, ErrorLayer.SERVICE)
       }
-      const position = await prisma.position.findFirst({
-        where: { id: data.positionId, deletedAt: null },
-        select: { id: true },
-      })
-      if (!position) {
+      const exists = await this.holidayRepo.positionExists(data.positionId)
+      if (!exists) {
         throw new AppError(
           "Position not found",
           HttpStatusCode.NOT_FOUND,
@@ -97,13 +92,7 @@ export class HolidayService implements IHolidayService {
     if (scope === HOLIDAY_SCOPE.EMPLOYEES) {
       // Duplicate IDs must not inflate validation, and inactive employees are not assignable.
       const ids = [...new Set(data.employeeIds ?? [])]
-      const count = await prisma.employee.count({
-        where: {
-          id: { in: ids },
-          deletedAt: null,
-          status: { in: [EMPLOYEE_STATUS.ACTIVE, EMPLOYEE_STATUS.ON_LEAVE] },
-        },
-      })
+      const count = await this.holidayRepo.countAssignableEmployees(ids)
       if (count === 0) {
         throw new AppError(
           "No active employees found for the provided ids",

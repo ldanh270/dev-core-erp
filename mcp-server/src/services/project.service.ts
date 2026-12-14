@@ -11,21 +11,9 @@ import type {
   UpdateTaskInput,
 } from "../schemas/project.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ProjectService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ProjectService extends BaseApiService {
 
   // Projects
 
@@ -35,7 +23,7 @@ export class ProjectService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch projects")
     }
   }
@@ -44,7 +32,7 @@ export class ProjectService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch project")
     }
   }
@@ -53,7 +41,7 @@ export class ProjectService {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.BASE, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create project")
     }
   }
@@ -65,7 +53,7 @@ export class ProjectService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update project")
     }
   }
@@ -74,7 +62,7 @@ export class ProjectService {
     try {
       const res = await this.client(session).delete(DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete project")
     }
   }
@@ -83,7 +71,7 @@ export class ProjectService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.MEMBERS(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch project members")
     }
   }
@@ -95,7 +83,7 @@ export class ProjectService {
         { employeeId },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to add project member")
     }
   }
@@ -106,7 +94,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.MEMBER_BY_ID(projectId, employeeId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to remove project member")
     }
   }
@@ -119,7 +107,7 @@ export class ProjectService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch tasks")
     }
   }
@@ -130,7 +118,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.TASK_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch task")
     }
   }
@@ -139,7 +127,7 @@ export class ProjectService {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.TASKS, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create task")
     }
   }
@@ -151,7 +139,7 @@ export class ProjectService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update task")
     }
   }
@@ -162,7 +150,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.TASK_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete task")
     }
   }
@@ -175,7 +163,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.CATEGORIES(projectId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch categories")
     }
   }
@@ -187,7 +175,7 @@ export class ProjectService {
         { name },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create category")
     }
   }
@@ -199,7 +187,7 @@ export class ProjectService {
         { name },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update category")
     }
   }
@@ -210,7 +198,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.CATEGORY_BY_ID(projectId, categoryId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete category")
     }
   }
@@ -223,7 +211,7 @@ export class ProjectService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch spent times")
     }
   }
@@ -234,7 +222,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.SPENT_TIME_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch spent time")
     }
   }
@@ -246,7 +234,7 @@ export class ProjectService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to log spent time")
     }
   }
@@ -258,7 +246,7 @@ export class ProjectService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update spent time")
     }
   }
@@ -269,7 +257,7 @@ export class ProjectService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PROJECTS.SPENT_TIME_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete spent time")
     }
   }

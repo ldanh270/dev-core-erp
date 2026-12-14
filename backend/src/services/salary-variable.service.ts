@@ -1,7 +1,6 @@
 import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   ICreateSalaryVariableDTO,
   ISalaryVariableRepository,
@@ -118,12 +117,9 @@ export class SalaryVariableService implements ISalaryVariableService {
       )
     }
 
-    const activeComponents = await prisma.salaryComponent.findMany({
-      where: { isActive: true },
-      select: { formula: true },
-    })
-    const isReferenced = activeComponents.some((c) => {
-      const identifiers: string[] = c.formula.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? []
+    const activeFormulas = await this.repo.findActiveComponentFormulas()
+    const isReferenced = activeFormulas.some((formula) => {
+      const identifiers: string[] = formula.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? []
       return identifiers.includes(existing.code)
     })
     if (isReferenced) {

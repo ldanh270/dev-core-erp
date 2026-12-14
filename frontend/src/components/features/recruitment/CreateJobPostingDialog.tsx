@@ -17,138 +17,15 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
-import { ROUTES } from "@/config/routes.config"
-import {
-  useCreateJobPosting,
-  useOAuthAccounts,
-  useRequisitions,
-} from "@/hooks/recruitment/use-recruitment-queries"
-import type { IOAuthAccount } from "@/lib/api/recruitment.api"
-import type { IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
+import { useCreateJobPostingDialog } from "@/hooks/recruitment/use-create-job-posting-dialog"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
-import { useEffect, useMemo, useState } from "react"
+import { FileSpreadsheet, KeyRound } from "lucide-react"
 
-import { ExternalLink, FileSpreadsheet, KeyRound, ShieldAlert } from "lucide-react"
-import { Link } from "react-router-dom"
+import { JobPostingOAuthNotice } from "./JobPostingOAuthNotice"
+import { JobPostingSchemaPreview } from "./JobPostingSchemaPreview"
 
-const DEFAULT_FIELDS: IRecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
-  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
-  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
-]
-
-// eslint-disable-next-line security/detect-unsafe-regex -- linear-time anchored snake_case validation bounded to <=50 chars
-const FIELD_KEY_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
-
-/**
- * Validates dynamic recruitment form fields for label presence, format, and uniqueness.
- */
-function getFieldError(fields: IRecruitmentFormField[]): string | null {
-  if (fields.some((field) => !field.label.trim())) return "Mỗi field cần có nhãn hiển thị."
-  if (fields.some((field) => !FIELD_KEY_PATTERN.test(field.key) || field.key.length > 50)) {
-    return "Mã field phải là lower_snake_case và không quá 50 ký tự."
-  }
-  if (new Set(fields.map((field) => field.key)).size !== fields.length)
-    return "Mã field không được trùng nhau."
-  return null
-}
-
-/**
- * Presentational warning and helper banner alerting the user when OAuth credentials are required.
- */
-function JobPostingOAuthNotice({
-  isLoadingOAuthAccounts,
-  channel,
-  filteredOAuthAccounts,
-  onOpenChange,
-}: {
-  isLoadingOAuthAccounts: boolean
-  channel: string
-  filteredOAuthAccounts: IOAuthAccount[]
-  onOpenChange: (open: boolean) => void
-}) {
-  return (
-    <>
-      {!isLoadingOAuthAccounts &&
-        channel === "GOOGLE_FORM" &&
-        filteredOAuthAccounts.length === 0 && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-500 shrink-0" />
-              <div>
-                <p className="font-semibold text-amber-800 dark:text-amber-300">
-                  Chưa kết nối tài khoản Google Form
-                </p>
-                <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-0.5">
-                  Bạn cần liên kết ít nhất 1 tài khoản Google OAuth để xuất bản bài đăng trực tiếp.
-                </p>
-              </div>
-            </div>
-            <Link
-              to={ROUTES.RECRUITMENT.OAUTH_ACCOUNTS}
-              onClick={() => {
-                onOpenChange(false)
-              }}
-            >
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-full border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 text-xs shrink-0 gap-1.5"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                Kết nối ngay
-              </Button>
-            </Link>
-          </div>
-        )}
-
-      <div className="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
-        <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        <div>
-          <p className="font-medium text-foreground">Google Forms Integration</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Họ tên và email luôn là trường bắt buộc để khởi tạo hồ sơ ứng viên. Sau khi tạo bài
-            đăng, bấm nút <strong>Public</strong> để phát hành Google Form tự động.
-          </p>
-        </div>
-      </div>
-    </>
-  )
-}
-
-function JobPostingSchemaPreview({
-  fields,
-  fieldError,
-}: {
-  fields: IRecruitmentFormField[]
-  fieldError: string | null
-}) {
-  return (
-    <>
-      <div className="rounded-xl border border-border p-4">
-        <p className="text-sm font-semibold">Schema ứng viên từ Yêu cầu tuyển dụng</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Bài đăng sẽ giữ một snapshot riêng khi được tạo.
-        </p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {fields.map((field) => (
-            <span key={field.key} className="rounded-full border border-border px-3 py-1 text-xs">
-              {field.label}
-              {field.required ? " *" : ""}
-            </span>
-          ))}
-        </div>
-      </div>
-      {fieldError && (
-        <p role="alert" className="text-sm text-destructive font-medium">
-          {fieldError}
-        </p>
-      )}
-    </>
-  )
-}
-
+/** Props for the create job posting modal dialog. */
 export interface ICreateJobPostingDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -157,8 +34,10 @@ export interface ICreateJobPostingDialogProps {
 }
 
 /**
- * Modal dialog orchestrating the creation of a job posting linked to an approved requisition,
- * selecting channels (Google Form/LinkedIn/Facebook), and binding OAuth credentials.
+ * Renders the job posting creation dialog.
+ * UI only; requisition loading, OAuth filtering, and submission live in `useCreateJobPostingDialog`.
+ *
+ * @param props - Dialog open state, visibility callback, and optional requisition context.
  */
 export function CreateJobPostingDialog({
   open,
@@ -166,52 +45,26 @@ export function CreateJobPostingDialog({
   jobRequisitions,
   initialRequisitionId,
 }: ICreateJobPostingDialogProps) {
-  const create = useCreateJobPosting()
-  const { data: reqData, isLoading: isLoadingRequisitions } = useRequisitions({
-    status: "APPROVED",
+  const {
+    requisitions,
+    isLoadingRequisitions,
+    isLoadingOAuthAccounts,
+    requisitionId,
+    setRequisitionId,
+    channel,
+    setChannel,
+    oauthAccountId,
+    setOauthAccountId,
+    filteredOAuthAccounts,
+    fields,
+    fieldError,
+    isPending,
+    handleSubmit,
+  } = useCreateJobPostingDialog({
+    onOpenChange,
+    jobRequisitions,
+    initialRequisitionId,
   })
-  const { data: oauthAccounts = [], isLoading: isLoadingOAuthAccounts } = useOAuthAccounts()
-
-  const requisitions = useMemo(() => {
-    const list = jobRequisitions ?? reqData?.data ?? []
-    return list.filter((r) => r.status === "APPROVED" || r.id === initialRequisitionId)
-  }, [jobRequisitions, reqData, initialRequisitionId])
-
-  const [requisitionId, setRequisitionId] = useState(initialRequisitionId ?? "")
-  const [channel, setChannel] = useState("google_form")
-  const [oauthAccountId, setOauthAccountId] = useState<string>("")
-  const selectedRequisition = requisitions.find((item) => item.id === requisitionId)
-  const fields = selectedRequisition?.candidateFields?.length
-    ? selectedRequisition.candidateFields
-    : DEFAULT_FIELDS
-
-  const fieldError = useMemo(() => getFieldError(fields), [fields])
-
-  const filteredOAuthAccounts = useMemo(() => {
-    return oauthAccounts.filter((acc) => acc.channel === channel)
-  }, [oauthAccounts, channel])
-
-  useEffect(() => {
-    if (filteredOAuthAccounts.length > 0 && !oauthAccountId) {
-      setOauthAccountId(filteredOAuthAccounts[0].id)
-    }
-  }, [filteredOAuthAccounts, oauthAccountId])
-
-  const submit = () => {
-    if (!requisitionId || fieldError) return
-    create.mutate(
-      {
-        requisitionId,
-        channel,
-        oauthAccountId: oauthAccountId || undefined,
-      },
-      {
-        onSuccess: () => {
-          onOpenChange(false)
-        },
-      },
-    )
-  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -334,18 +187,16 @@ export function CreateJobPostingDialog({
           <Button
             variant="outline"
             className="rounded-full border-border text-foreground hover:bg-muted"
-            onClick={() => {
-              onOpenChange(false)
-            }}
+            onClick={() => onOpenChange(false)}
           >
             Hủy
           </Button>
           <Button
             className="rounded-full"
-            onClick={submit}
-            disabled={!requisitionId || Boolean(fieldError) || create.isPending}
+            onClick={handleSubmit}
+            disabled={!requisitionId || Boolean(fieldError) || isPending}
           >
-            {create.isPending ? "Đang lưu..." : "Lưu cấu hình"}
+            {isPending ? "Đang lưu..." : "Lưu cấu hình"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { scheduleService } from "../services/schedule.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerScheduleTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.getMySchedule(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch my schedule", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch my schedule", extractErrorMessage(error))
       }
     },
   )
@@ -34,8 +34,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.listMySchedules(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list my schedules", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list my schedules", extractErrorMessage(error))
       }
     },
   )
@@ -52,8 +52,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.getEmployeeSchedule(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee schedule", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee schedule", extractErrorMessage(error))
       }
     },
   )
@@ -70,8 +70,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.listEmployeeSchedules(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list employee schedules", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list employee schedules", extractErrorMessage(error))
       }
     },
   )
@@ -91,8 +91,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.assign(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to assign schedule", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to assign schedule", extractErrorMessage(error))
       }
     },
   )
@@ -112,8 +112,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.override(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to override shift", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to override shift", extractErrorMessage(error))
       }
     },
   )
@@ -131,8 +131,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.previewGenerate(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to preview generated schedule", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to preview generated schedule", extractErrorMessage(error))
       }
     },
   )
@@ -150,8 +150,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.generate(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to generate schedule", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to generate schedule", extractErrorMessage(error))
       }
     },
   )
@@ -167,8 +167,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.getSettings(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch schedule settings", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch schedule settings", extractErrorMessage(error))
       }
     },
   )
@@ -192,8 +192,8 @@ export const registerScheduleTools = () => {
         const session = requireSession(sessionId)
         const data = await scheduleService.updateSettings(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update schedule settings", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update schedule settings", extractErrorMessage(error))
       }
     },
   )

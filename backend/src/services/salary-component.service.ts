@@ -1,7 +1,6 @@
 import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   ICreateSalaryComponentDTO,
   IFormulaContext,
@@ -91,10 +90,7 @@ export class SalaryComponentService implements ISalaryComponentService {
       )
     }
 
-    const [templateUsages, payslipUsages] = await Promise.all([
-      prisma.payslipTemplateComponent.count({ where: { componentId: id } }),
-      prisma.payslipDetail.count({ where: { componentId: id } }),
-    ])
+    const { templateUsages, payslipUsages } = await this.componentRepo.countUsages(id)
     if (templateUsages > 0 || payslipUsages > 0) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
@@ -115,9 +111,7 @@ export class SalaryComponentService implements ISalaryComponentService {
    */
   async validateFormula(formula: string): Promise<{ valid: boolean; error?: string }> {
     try {
-      const globalVariables = await prisma.salaryVariable.findMany({
-        where: { isActive: true },
-      })
+      const globalVariables = await this.componentRepo.findActiveVariables()
       const variablesContext: Record<string, number> = {}
       globalVariables.forEach((v) => {
         variablesContext[v.code] = Number(v.value)

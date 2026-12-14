@@ -5,7 +5,7 @@ import { mcpServer } from "../mcp.js"
 import { ApplicationFormSchema } from "../schemas/application.schema.js"
 import { applicationService } from "../services/application.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerApplicationTools = () => {
   mcpServer.tool(
@@ -68,8 +68,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create leave application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create leave application", extractErrorMessage(error))
       }
     },
   )
@@ -98,8 +98,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create overtime application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create overtime application", extractErrorMessage(error))
       }
     },
   )
@@ -129,8 +129,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create WFH application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create WFH application", extractErrorMessage(error))
       }
     },
   )
@@ -177,8 +177,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create shift swap application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create shift swap application", extractErrorMessage(error))
       }
     },
   )
@@ -218,8 +218,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create late/early application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create late/early application", extractErrorMessage(error))
       }
     },
   )
@@ -248,8 +248,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch my applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch my applications", extractErrorMessage(error))
       }
     },
   )
@@ -266,8 +266,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.getApplication(session, applicationId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch application", extractErrorMessage(error))
       }
     },
   )
@@ -285,8 +285,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.cancelApplication(session, applicationId, reason)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to cancel application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to cancel application", extractErrorMessage(error))
       }
     },
   )
@@ -314,8 +314,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list applications", extractErrorMessage(error))
       }
     },
   )
@@ -344,8 +344,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee applications", extractErrorMessage(error))
       }
     },
   )
@@ -362,8 +362,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.approveApplication(session, applicationId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to approve application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to approve application", extractErrorMessage(error))
       }
     },
   )
@@ -385,8 +385,8 @@ export const registerApplicationTools = () => {
           rejectReason,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to reject application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to reject application", extractErrorMessage(error))
       }
     },
   )

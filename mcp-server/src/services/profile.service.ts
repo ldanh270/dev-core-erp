@@ -5,27 +5,15 @@ import type {
   UpdateProfileInput,
 } from "../schemas/profile.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ProfileService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ProfileService extends BaseApiService {
 
   async getMe(session: SessionData) {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PROFILE.ME)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch profile")
     }
   }
@@ -34,7 +22,7 @@ export class ProfileService {
     try {
       const res = await this.client(session).patch(DEVCORE_API_CONSTANTS.ENDPOINTS.PROFILE.ME, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update profile")
     }
   }
@@ -44,7 +32,7 @@ export class ProfileService {
       // This will likely require reading the file and sending it as multipart/form-data
       // In MCP context, maybe we don't implement file upload directly, but we can provide the base implementation
       throw new Error("File upload not fully supported in MCP via direct paths currently")
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to upload avatar")
     }
   }
@@ -56,7 +44,7 @@ export class ProfileService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to change password")
     }
   }
@@ -68,7 +56,7 @@ export class ProfileService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to link employee profile")
     }
   }

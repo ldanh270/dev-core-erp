@@ -16,26 +16,15 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
-  PROJECT_MEMBER_WORK_MODE,
   PROJECT_MEMBER_WORK_MODES,
   getProjectMemberWorkModeLabel,
 } from "@/config/entities/project.config"
-import { PROJECT_MESSAGES } from "@/config/messages/project.message"
-import { useProjectRoles } from "@/hooks/project/use-project-role"
-import { projectApi } from "@/lib/api/project.api"
+import { ADD_MEMBER_NONE_VALUE, useAddMemberModal } from "@/hooks/project/use-add-member-modal"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProjectMember } from "@/types/project.types"
-import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
-import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useEffect, useState } from "react"
-
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
-
-const SELECT_NONE_VALUE = "none"
-
-interface IAddMemberModalProps {
+/** Props for the add-project-member dialog. */
+export interface IAddMemberModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
@@ -44,7 +33,11 @@ interface IAddMemberModalProps {
   teamLeaderId?: string | null
 }
 
-/** Add employee to project with PT-specific hourlyRate and workMode (remote/onsite). */
+/**
+ * Renders the dialog for adding an employee to a project. UI only; form state and submission live in `useAddMemberModal`.
+ *
+ * @param props - Dialog open state, project ID, and employee/member lists.
+ */
 export function AddMemberModal({
   isOpen,
   onOpenChange,
@@ -53,84 +46,33 @@ export function AddMemberModal({
   allEmployees,
   teamLeaderId,
 }: IAddMemberModalProps) {
-  const queryClient = useQueryClient()
-  const { data: roles = [] } = useProjectRoles(projectId)
-
-  const [memberEmployeeId, setMemberEmployeeId] = useState(SELECT_NONE_VALUE)
-  const [hourlyRate, setHourlyRate] = useState("")
-  const [workMode, setWorkMode] = useState<string>(PROJECT_MEMBER_WORK_MODE.REMOTE)
-  const [roleId, setRoleId] = useState("")
-  const [memberError, setMemberError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (roles.length > 0 && !roleId) {
-      const devRole = roles.find((r) => r.code === "developer")
-      if (devRole) {
-        setRoleId(devRole.id)
-      } else {
-        setRoleId(roles[0].id)
-      }
-    }
-  }, [roles, roleId])
-
-  const selectedEmployee = allEmployees.find((e) => e.id === memberEmployeeId)
-  const isPartTime = selectedEmployee ? isPartTimeWorkSchedule(selectedEmployee) : false
-
-  const resetForm = () => {
-    setMemberEmployeeId(SELECT_NONE_VALUE)
-    setHourlyRate("")
-    setWorkMode(PROJECT_MEMBER_WORK_MODE.REMOTE)
-    const devRole = roles.find((r) => r.code === "developer")
-    setRoleId(devRole ? devRole.id : roles[0]?.id || "")
-    setMemberError(null)
-  }
-
-  const addMemberMutation = useMutation({
-    mutationFn: async () => {
-      if (memberEmployeeId === SELECT_NONE_VALUE) {
-        throw new Error("Vui lòng chọn nhân viên")
-      }
-      if (isPartTime && (!hourlyRate || Number(hourlyRate) <= 0)) {
-        throw new Error(PROJECT_MESSAGES.PART_TIME_HOURLY_RATE_REQUIRED)
-      }
-
-      return projectApi.addMember(projectId, {
-        employeeId: memberEmployeeId,
-        hourlyRate: hourlyRate ? Number(hourlyRate) : null,
-        workMode,
-        roleId: roleId || null,
-      })
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
-      resetForm()
-      onOpenChange(false)
-      toast.success("Thêm thành viên vào dự án thành công")
-    },
-    onError: (err: unknown) => {
-      setMemberError(extractErrorMessage(err))
-    },
+  const {
+    roles,
+    availableEmployees,
+    memberEmployeeId,
+    setMemberEmployeeId,
+    hourlyRate,
+    setHourlyRate,
+    workMode,
+    setWorkMode,
+    roleId,
+    setRoleId,
+    isPartTime,
+    memberError,
+    isPending,
+    handleClose,
+    handleDialogOpenChange,
+    handleSubmit,
+  } = useAddMemberModal({
+    projectId,
+    members,
+    allEmployees,
+    teamLeaderId,
+    onOpenChange,
   })
 
-  const handleClose = () => {
-    resetForm()
-    onOpenChange(false)
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setMemberError(null)
-    addMemberMutation.mutate()
-  }
-
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) handleClose()
-        else onOpenChange(true)
-      }}
-    >
+    <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
@@ -160,19 +102,14 @@ export function AddMemberModal({
                 <SelectValue placeholder="Chọn nhân sự" />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
-                <SelectItem value={SELECT_NONE_VALUE} className="rounded-lg">
+                <SelectItem value={ADD_MEMBER_NONE_VALUE} className="rounded-lg">
                   Chọn nhân viên
                 </SelectItem>
-                {allEmployees
-                  .filter(
-                    (emp) =>
-                      !members.some((m) => m.employeeId === emp.id) && emp.id !== teamLeaderId,
-                  )
-                  .map((emp) => (
-                    <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
-                      {emp.fullName}
-                    </SelectItem>
-                  ))}
+                {availableEmployees.map((emp) => (
+                  <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
+                    {emp.fullName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -187,9 +124,7 @@ export function AddMemberModal({
               min="0"
               step="1000"
               value={hourlyRate}
-              onChange={(e) => {
-                setHourlyRate(e.target.value)
-              }}
+              onChange={(event) => setHourlyRate(event.target.value)}
               placeholder="VD: 50000"
               className="h-10 rounded-full"
             />
@@ -228,9 +163,9 @@ export function AddMemberModal({
                 <SelectValue placeholder="Chọn vai trò" />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
-                {roles.map((r) => (
-                  <SelectItem key={r.id} value={r.id} className="rounded-lg">
-                    {r.name}
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id} className="rounded-lg">
+                    {role.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -243,16 +178,16 @@ export function AddMemberModal({
               variant="outline"
               onClick={handleClose}
               className="h-10 rounded-full px-5 text-sm"
-              disabled={addMemberMutation.isPending}
+              disabled={isPending}
             >
               Hủy
             </Button>
             <Button
               type="submit"
               className="h-10 rounded-full px-5 text-sm bg-primary text-primary-foreground hover:bg-primary/95"
-              disabled={addMemberMutation.isPending}
+              disabled={isPending}
             >
-              {addMemberMutation.isPending ? "Đang thêm..." : "Thêm thành viên"}
+              {isPending ? "Đang thêm..." : "Thêm thành viên"}
             </Button>
           </div>
         </form>

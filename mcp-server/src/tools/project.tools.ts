@@ -12,7 +12,7 @@ import {
 import { mcpServer } from "../mcp.js"
 import { projectService } from "../services/project.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerProjectTools = () => {
   // GROUP A — PROJECTS (8 tools)
@@ -43,8 +43,8 @@ export const registerProjectTools = () => {
         }
         const data = await projectService.listProjects(session, params)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch projects", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch projects", extractErrorMessage(error))
       }
     },
   )
@@ -62,8 +62,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.getProject(session, projectId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch project", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch project", extractErrorMessage(error))
       }
     },
   )
@@ -118,8 +118,8 @@ export const registerProjectTools = () => {
         }
         const data = await projectService.createProject(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create project", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create project", extractErrorMessage(error))
       }
     },
   )
@@ -179,8 +179,8 @@ export const registerProjectTools = () => {
 
         const data = await projectService.updateProject(session, projectId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update project", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update project", extractErrorMessage(error))
       }
     },
   )
@@ -198,8 +198,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.deleteProject(session, projectId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete project", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete project", extractErrorMessage(error))
       }
     },
   )
@@ -217,8 +217,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.getProjectMembers(session, projectId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch project members", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch project members", extractErrorMessage(error))
       }
     },
   )
@@ -237,8 +237,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.addProjectMember(session, projectId, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to add project member", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to add project member", extractErrorMessage(error))
       }
     },
   )
@@ -257,8 +257,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.removeProjectMember(session, projectId, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to remove project member", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to remove project member", extractErrorMessage(error))
       }
     },
   )
@@ -291,8 +291,8 @@ export const registerProjectTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch tasks", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch tasks", extractErrorMessage(error))
       }
     },
   )
@@ -310,8 +310,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.getTask(session, taskId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch task", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch task", extractErrorMessage(error))
       }
     },
   )
@@ -340,8 +340,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.createTask(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create task", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create task", extractErrorMessage(error))
       }
     },
   )
@@ -375,8 +375,8 @@ export const registerProjectTools = () => {
           Object.keys(payload).length > 0 ? payload : {},
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update task", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update task", extractErrorMessage(error))
       }
     },
   )
@@ -394,8 +394,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.deleteTask(session, taskId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete task", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete task", extractErrorMessage(error))
       }
     },
   )
@@ -415,8 +415,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.listCategories(session, projectId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch categories", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch categories", extractErrorMessage(error))
       }
     },
   )
@@ -435,8 +435,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.createCategory(session, projectId, name)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create category", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create category", extractErrorMessage(error))
       }
     },
   )
@@ -456,8 +456,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.updateCategory(session, projectId, categoryId, name)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update category", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update category", extractErrorMessage(error))
       }
     },
   )
@@ -476,8 +476,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.deleteCategory(session, projectId, categoryId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete category", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete category", extractErrorMessage(error))
       }
     },
   )
@@ -504,8 +504,8 @@ export const registerProjectTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch spent times", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch spent times", extractErrorMessage(error))
       }
     },
   )
@@ -523,8 +523,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.getSpentTime(session, spentTimeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch spent time", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch spent time", extractErrorMessage(error))
       }
     },
   )
@@ -551,8 +551,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.logSpentTime(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to log spent time", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to log spent time", extractErrorMessage(error))
       }
     },
   )
@@ -579,8 +579,8 @@ export const registerProjectTools = () => {
           Object.keys(payload).length > 0 ? payload : {},
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update spent time", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update spent time", extractErrorMessage(error))
       }
     },
   )
@@ -598,8 +598,8 @@ export const registerProjectTools = () => {
         const session = requireSession(sessionId)
         const data = await projectService.deleteSpentTime(session, spentTimeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete spent time", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete spent time", extractErrorMessage(error))
       }
     },
   )

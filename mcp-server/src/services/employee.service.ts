@@ -6,21 +6,9 @@ import type {
   UpdateEmployeeStatusInput,
 } from "../schemas/employee.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class EmployeeService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class EmployeeService extends BaseApiService {
 
   async list(session: SessionData, params?: ListEmployeesInput) {
     try {
@@ -28,7 +16,7 @@ export class EmployeeService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list employees")
     }
   }
@@ -37,7 +25,7 @@ export class EmployeeService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.APPROVERS)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list approvers")
     }
   }
@@ -46,7 +34,7 @@ export class EmployeeService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee")
     }
   }
@@ -55,7 +43,7 @@ export class EmployeeService {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BASE, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create employee")
     }
   }
@@ -67,7 +55,7 @@ export class EmployeeService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update employee")
     }
   }
@@ -79,7 +67,7 @@ export class EmployeeService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update employee status")
     }
   }
@@ -88,7 +76,7 @@ export class EmployeeService {
     try {
       const res = await this.client(session).delete(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete employee")
     }
   }

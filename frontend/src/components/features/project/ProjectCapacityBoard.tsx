@@ -1,252 +1,39 @@
-/**
- * Weekly capacity board for Admin/PM.
- * It displays cron/event-refreshed project forecasts so managers can compare shortage/surplus projects.
- */
 import { EmptyState, PageCard } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  CAPACITY_CONFIDENCE_LEVEL,
-  CAPACITY_COPILOT_RULES,
-  type CapacityConfidenceLevel,
-} from "@/config/rules/capacity-copilot.config"
-import { TYPOGRAPHY } from "@/config/typography.config"
-import { usePermission } from "@/hooks/use-permission"
-import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
-import { cn } from "@/lib/utils"
-import type {
-  ICapacityBoardProjectSnapshot,
-  ICapacityForecastResult,
-} from "@/types/capacity-copilot.types"
+import { useProjectCapacityBoard } from "@/hooks/project/use-project-capacity-board"
 import { formatDateTime } from "@/utils/formatters"
 
-import type React from "react"
-import { useState } from "react"
-
-import { useQuery } from "@tanstack/react-query"
 import {
   AlertTriangle,
   BrainCircuit,
   CalendarDays,
   CheckCircle2,
   Inbox,
-  Info,
   RefreshCw,
 } from "lucide-react"
 
-const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
-const PERCENT_WARNING_THRESHOLD = 0
-
-const padDatePart = (value: number) => value.toString().padStart(2, "0")
-
-const formatDateParam = (date: Date) =>
-  `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`
-
-const parseLocalDateParam = (dateParam: string) => {
-  const [year = "0", month = "1", day = "1"] = dateParam.split("-")
-  return new Date(Number(year), Number(month) - 1, Number(day))
-}
-
-const getCurrentWeekStart = () => {
-  const date = new Date()
-  const day = date.getDay()
-  const distanceFromMonday = day === 0 ? 6 : day - 1
-  date.setDate(date.getDate() - distanceFromMonday)
-  date.setHours(0, 0, 0, 0)
-  return date
-}
-
-const getWeekStartDateKey = (date: Date) => formatDateParam(date)
-
-const getWeekRangeLabel = (weekStart: string) => {
-  const start = parseLocalDateParam(weekStart)
-  const end = new Date(start)
-  end.setDate(start.getDate() + CAPACITY_COPILOT_RULES.DAYS_PER_WEEK - 1)
-  return `${start.toLocaleDateString("vi-VN")} - ${end.toLocaleDateString("vi-VN")}`
-}
-
-const sortByGapDescending = (
-  left: ICapacityBoardProjectSnapshot,
-  right: ICapacityBoardProjectSnapshot,
-) =>
-  (right.forecast?.percentGap ?? Number.NEGATIVE_INFINITY) -
-  (left.forecast?.percentGap ?? Number.NEGATIVE_INFINITY)
-
-const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel) => {
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) return "Độ tin cậy cao"
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) return "Độ tin cậy vừa"
-  return "Độ tin cậy thấp"
-}
-
-const getWeakestRoleName = (forecast: ICapacityForecastResult) => {
-  const weakestRole = forecast.roles.reduce(
-    (current, role) => (role.effectiveHours < current.effectiveHours ? role : current),
-    forecast.roles[0],
-  )
-  return weakestRole?.roleName ?? "Chưa có role"
-}
-
-function CapacityBoardForecastRow({ item }: { item: ICapacityBoardProjectSnapshot }) {
-  const { forecast, projectName, errorMessage } = item
-
-  if (!forecast) {
-    return (
-      <div className="rounded-xl border border-border bg-card p-4 text-sm">
-        <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold text-foreground")}>
-          {projectName}
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">{errorMessage}</p>
-      </div>
-    )
-  }
-
-  const isShortage = forecast.percentGap > PERCENT_WARNING_THRESHOLD
-  const strongestRole = forecast.roles.reduce(
-    (current, role) => (role.effectiveHours > current.effectiveHours ? role : current),
-    forecast.roles[0],
-  )
-
-  return (
-    <div className="rounded-xl border border-border bg-card p-4 shadow-2xs hover:border-border/90 transition-colors">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold text-foreground")}>
-            {projectName}
-          </div>
-          <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-1")}>
-            Target {forecast.targetPercent}% · Predicted {forecast.predictedPercent}% · Gap{" "}
-            {forecast.percentGap}%
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground font-medium">
-            {getConfidenceLabel(forecast.confidenceLevel)}
-          </p>
-        </div>
-        <Badge
-          variant="outline"
-          className={cn(
-            "rounded-full px-3 py-1 text-xs font-semibold",
-            isShortage
-              ? "border-destructive/30 bg-destructive/10 text-destructive"
-              : "border-primary/30 bg-primary/10 text-primary",
-          )}
-        >
-          {isShortage ? "Thiếu capacity" : "Đủ / dư capacity"}
-        </Badge>
-      </div>
-      <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-3">
-        <div className="rounded-lg bg-muted/50 p-2.5">
-          <span className="block font-semibold text-foreground text-sm">
-            {forecast.totalEffectiveHours}h
-          </span>
-          Effective hours
-        </div>
-        <div className="rounded-lg bg-muted/50 p-2.5">
-          <span className="block font-semibold text-foreground text-sm">
-            {forecast.neededEffectiveHours}h
-          </span>
-          Cần thêm
-        </div>
-        <div className="rounded-lg bg-muted/50 p-2.5">
-          <span
-            className="block font-semibold text-foreground text-sm truncate"
-            title={
-              isShortage
-                ? getWeakestRoleName(forecast)
-                : (strongestRole?.roleName ?? "Chưa có role")
-            }
-          >
-            {isShortage
-              ? getWeakestRoleName(forecast)
-              : (strongestRole?.roleName ?? "Chưa có role")}
-          </span>
-          {isShortage ? "Role nên bổ sung" : "Role đang dư"}
-        </div>
-      </div>
-      {forecast.confidenceReasons.length > 0 && (
-        <div className="mt-3 flex items-start gap-2 rounded-lg border border-border/80 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
-          <Info className="size-3.5 shrink-0 mt-0.5 text-primary" />
-          <span>{forecast.confidenceReasons[0]}</span>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function CapacityBoardProjectColumn({
-  title,
-  count,
-  icon,
-  titleClassName,
-  items,
-  emptyMessage,
-}: {
-  title: string
-  count: number
-  icon: React.ReactNode
-  titleClassName: string
-  items: ICapacityBoardProjectSnapshot[]
-  emptyMessage: string
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-muted/20 p-5 flex flex-col min-w-0 h-full overflow-hidden">
-      <div
-        className={`mb-4 flex items-center gap-2 font-semibold text-sm shrink-0 ${titleClassName}`}
-      >
-        {icon}
-        <span>
-          {title} ({count})
-        </span>
-      </div>
-      <div className="space-y-3 flex-1 min-w-0 overflow-y-auto pr-1">
-        {items.length === 0 ? (
-          <div className="h-full min-h-[200px] flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/60 p-8 text-center">
-            <div className="rounded-full bg-secondary p-2.5 mb-2 text-muted-foreground">
-              <Inbox className="size-5" />
-            </div>
-            <p className="text-xs text-muted-foreground">{emptyMessage}</p>
-          </div>
-        ) : (
-          items.map((item) => <CapacityBoardForecastRow key={item.projectId} item={item} />)
-        )}
-      </div>
-    </div>
-  )
-}
+import { CapacityBoardProjectColumn } from "./CapacityBoardProjectColumn"
 
 /**
- * Weekly capacity board presenter component for managers to track staffing forecasts.
+ * Renders the weekly capacity forecast board comparing shortage and surplus projects.
+ * UI only; week navigation, querying, and categorization live in `useProjectCapacityBoard`.
  */
 export function ProjectCapacityBoard() {
-  const { hasPermission } = usePermission()
-  const [weekStart, setWeekStart] = useState(getWeekStartDateKey(getCurrentWeekStart()))
-  const canForecast = hasPermission("project.update")
-
-  const forecastQuery = useQuery({
-    queryKey: ["capacity-copilot", "weekly-board", weekStart],
-    queryFn: () =>
-      capacityCopilotApi.forecastWeeklyBoard({
-        weekStart,
-        lookbackWeeks: CAPACITY_COPILOT_RULES.DEFAULT_LOOKBACK_WEEKS,
-      }),
-    enabled: canForecast,
-  })
-
-  const forecastItems = forecastQuery.data?.projects ?? []
-  const shortageItems = forecastItems
-    .filter((item) => item.forecast && item.forecast.percentGap > PERCENT_WARNING_THRESHOLD)
-    .sort(sortByGapDescending)
-  const surplusItems = forecastItems
-    .filter((item) => item.forecast && item.forecast.percentGap <= PERCENT_WARNING_THRESHOLD)
-    .sort(sortByGapDescending)
-  const failedItems = forecastItems.filter((item) => !item.forecast)
-  const selectedWeekDate = parseLocalDateParam(weekStart)
-  const nextWeekStart = new Date(
-    selectedWeekDate.getTime() + CAPACITY_COPILOT_RULES.DAYS_PER_WEEK * MILLISECONDS_PER_DAY,
-  )
-  const previousWeekStart = new Date(
-    selectedWeekDate.getTime() - CAPACITY_COPILOT_RULES.DAYS_PER_WEEK * MILLISECONDS_PER_DAY,
-  )
+  const {
+    canForecast,
+    weekRangeLabel,
+    generatedAt,
+    isLoading,
+    isFetching,
+    forecastItems,
+    shortageItems,
+    surplusItems,
+    failedItems,
+    handlePreviousWeek,
+    handleNextWeek,
+    handleRefetch,
+  } = useProjectCapacityBoard()
 
   if (!canForecast) return null
 
@@ -263,9 +50,9 @@ export function ProjectCapacityBoard() {
               Cronjob chạy ngầm mỗi tuần để refresh dự báo. Màn hình tải kết quả forecast mới nhất
               để Admin/PM thấy project thiếu hoặc dư capacity.
             </p>
-            {forecastQuery.data?.generatedAt && (
+            {generatedAt && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Cập nhật gần nhất: {formatDateTime(forecastQuery.data.generatedAt)}
+                Cập nhật gần nhất: {formatDateTime(generatedAt)}
               </p>
             )}
           </div>
@@ -276,33 +63,27 @@ export function ProjectCapacityBoard() {
             type="button"
             variant="outline"
             className="rounded-full font-semibold"
-            onClick={() => {
-              setWeekStart(getWeekStartDateKey(previousWeekStart))
-            }}
+            onClick={handlePreviousWeek}
           >
             Tuần trước
           </Button>
           <div className="flex h-10 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground shadow-xs">
             <CalendarDays className="mr-2 inline size-4 text-muted-foreground" />
-            {getWeekRangeLabel(weekStart)}
+            {weekRangeLabel}
           </div>
           <Button
             type="button"
             variant="outline"
             className="rounded-full font-semibold"
-            onClick={() => {
-              setWeekStart(getWeekStartDateKey(nextWeekStart))
-            }}
+            onClick={handleNextWeek}
           >
             Tuần sau
           </Button>
           <Button
             type="button"
             className="rounded-full font-semibold"
-            disabled={forecastQuery.isFetching}
-            onClick={() => {
-              void forecastQuery.refetch()
-            }}
+            disabled={isFetching}
+            onClick={handleRefetch}
           >
             <RefreshCw className="mr-2 size-4" />
             Tải lại kết quả
@@ -310,7 +91,7 @@ export function ProjectCapacityBoard() {
         </div>
       </div>
 
-      {forecastQuery.isLoading ? (
+      {isLoading ? (
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 flex-1 min-h-0">
           <Skeleton className="h-full min-h-[240px] rounded-xl" />
           <Skeleton className="h-full min-h-[240px] rounded-xl" />

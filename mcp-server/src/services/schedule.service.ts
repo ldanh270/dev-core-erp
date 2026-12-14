@@ -6,27 +6,15 @@ import type {
   UpdateScheduleSettingsInput,
 } from "../schemas/shift.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ScheduleService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ScheduleService extends BaseApiService {
 
   async getMySchedule(session: SessionData) {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_MY)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch my schedule")
     }
   }
@@ -37,7 +25,7 @@ export class ScheduleService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_MY_ALL,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list my schedules")
     }
   }
@@ -48,7 +36,7 @@ export class ScheduleService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_EMPLOYEE(employeeId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee schedule")
     }
   }
@@ -59,7 +47,7 @@ export class ScheduleService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_EMPLOYEE_ALL(employeeId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list employee schedules")
     }
   }
@@ -71,7 +59,7 @@ export class ScheduleService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to assign schedule")
     }
   }
@@ -83,7 +71,7 @@ export class ScheduleService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to override shift")
     }
   }
@@ -95,7 +83,7 @@ export class ScheduleService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to preview generated schedule")
     }
   }
@@ -107,7 +95,7 @@ export class ScheduleService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to generate schedule")
     }
   }
@@ -118,7 +106,7 @@ export class ScheduleService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_SETTINGS,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch schedule settings")
     }
   }
@@ -130,7 +118,7 @@ export class ScheduleService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update schedule settings")
     }
   }

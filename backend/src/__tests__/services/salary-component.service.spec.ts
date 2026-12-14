@@ -1,25 +1,10 @@
 /// <reference types="jest" />
-import { prisma } from "@/libs/database.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { ComponentType } from "@prisma/client"
 import * as math from "mathjs"
 
 import { SalaryComponentService } from "../../services/salary-component.service"
-
-jest.mock("@/libs/database.ts", () => ({
-  prisma: {
-    salaryVariable: {
-      findMany: jest.fn(),
-    },
-    payslipTemplateComponent: {
-      count: jest.fn(),
-    },
-    payslipDetail: {
-      count: jest.fn(),
-    },
-  },
-}))
 
 jest.mock("mathjs", () => ({
   evaluate: jest.fn(),
@@ -70,9 +55,9 @@ describe("SalaryComponentService", () => {
       create: jest.fn(),
       update: jest.fn(),
       softDelete: jest.fn(),
+      countUsages: jest.fn().mockResolvedValue({ templateUsages: 0, payslipUsages: 0 }),
+      findActiveVariables: jest.fn().mockResolvedValue([]),
     }
-    ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
-    ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
     service = new SalaryComponentService(mockRepo)
   })
 
@@ -127,7 +112,7 @@ describe("SalaryComponentService", () => {
         isActive: true,
       }
       const createdComponent = { ...data, id: "1", createdById: "user-1" }
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockReturnValue(1000)
       mockRepo.create.mockResolvedValue(createdComponent)
 
@@ -150,7 +135,7 @@ describe("SalaryComponentService", () => {
         description: undefined,
         isActive: true,
       }
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockImplementation(() => {
         throw new Error("Parse error")
       })
@@ -170,7 +155,7 @@ describe("SalaryComponentService", () => {
         description: undefined,
         isActive: true,
       }
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockReturnValue(100)
       mockRepo.create.mockRejectedValue(new Error("Write lock failure"))
 
@@ -184,7 +169,7 @@ describe("SalaryComponentService", () => {
       // Arrange
       const data = { formula: "baseSalary * 0.2" }
       const updatedComponent = { id: "1", formula: "baseSalary * 0.2" }
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockReturnValue(2000)
       mockRepo.update.mockResolvedValue(updatedComponent)
 
@@ -199,7 +184,7 @@ describe("SalaryComponentService", () => {
     it("UTCID02 - throws AppError if updated formula is invalid", async () => {
       // Arrange
       const data = { formula: "NaN_Value" }
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockReturnValue(NaN)
 
       // Act & Assert
@@ -220,8 +205,7 @@ describe("SalaryComponentService", () => {
     it("UTCID01 - successfully soft deletes component", async () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "1" })
-      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
-      ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
+      mockRepo.countUsages.mockResolvedValue({ templateUsages: 0, payslipUsages: 0 })
       mockRepo.softDelete.mockResolvedValue(undefined)
 
       // Act
@@ -234,8 +218,7 @@ describe("SalaryComponentService", () => {
     it("UTCID02 - throws error if repository softDelete fails", async () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "1" })
-      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(0)
-      ;(prisma.payslipDetail.count as jest.Mock).mockResolvedValue(0)
+      mockRepo.countUsages.mockResolvedValue({ templateUsages: 0, payslipUsages: 0 })
       mockRepo.softDelete.mockRejectedValue(new Error("Delete prohibited"))
 
       // Act & Assert
@@ -254,7 +237,7 @@ describe("SalaryComponentService", () => {
     it("UTCID04 - throws 409 when component is used in an active payslip template", async () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "1" })
-      ;(prisma.payslipTemplateComponent.count as jest.Mock).mockResolvedValue(2)
+      mockRepo.countUsages.mockResolvedValue({ templateUsages: 2, payslipUsages: 0 })
 
       // Act & Assert
       await expect(service.deleteComponent("1")).rejects.toThrow("SALARY_COMPONENT_IN_USE")
@@ -266,7 +249,7 @@ describe("SalaryComponentService", () => {
     it("UTCID01 - returns valid true for valid math expression", async () => {
       // Arrange
       const variables = [{ code: "CUSTOM_VAR", value: "100", isActive: true }]
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue(variables)
+      mockRepo.findActiveVariables.mockResolvedValue(variables)
       ;(math.evaluate as jest.Mock).mockReturnValue(1500)
 
       // Act
@@ -285,7 +268,7 @@ describe("SalaryComponentService", () => {
 
     it("UTCID02 - returns valid false and error message when math.evaluate throws", async () => {
       // Arrange
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockImplementation(() => {
         throw new Error("Evaluation error")
       })
@@ -299,7 +282,7 @@ describe("SalaryComponentService", () => {
 
     it("UTCID03 - returns valid false when math.evaluate returns NaN", async () => {
       // Arrange
-      ;(prisma.salaryVariable.findMany as jest.Mock).mockResolvedValue([])
+      mockRepo.findActiveVariables.mockResolvedValue([])
       ;(math.evaluate as jest.Mock).mockReturnValue(NaN)
 
       // Act

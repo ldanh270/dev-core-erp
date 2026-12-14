@@ -2,12 +2,16 @@ import { type CoreMessage } from "ai"
 import { Redis } from "ioredis"
 
 import { env } from "../config/env.js"
+import { logger, type ILogger } from "../utils/logger.js"
 
 // Types
-export interface SessionData {
+export interface ISessionData {
   sessionId: string
   expiresAt: number
 }
+
+/** @deprecated Use `ISessionData`. */
+export type SessionData = ISessionData
 
 // Redis Key Builders
 const KEYS = {
@@ -54,17 +58,17 @@ export interface IRedisService {
 }
 
 // Implementation
-class RedisService implements IRedisService {
+export class RedisService implements IRedisService {
   private readonly client: Redis
 
-  constructor() {
+  constructor(private readonly log: ILogger = logger) {
     this.client = new Redis(env.REDIS_URL, {
       maxRetriesPerRequest: 3,
       lazyConnect: true,
     })
 
     this.client.on("error", (err: Error) => {
-      console.error("[Redis] Connection error:", err.message)
+      this.log.error("Redis", "Connection error", err)
     })
   }
 

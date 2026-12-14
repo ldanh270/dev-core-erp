@@ -11,26 +11,18 @@ import {
 } from "@/components/ui/table"
 import { SPENT_TIME_STATUS, getSpentTimeStatusLabel } from "@/config/entities/project.config"
 import {
-  SPENT_TIME_FILTER,
   SPENT_TIME_UI,
-  type SpentTimeFilterValue,
-  buildSpentTimeFilterOptions,
   formatBulkApproveLabel,
   getSpentTimeStatusPillVariant,
 } from "@/config/rules/spent-time.config"
-import { usePermission } from "@/hooks/use-permission"
-import { taskApi } from "@/lib/api/task.api"
+import { useProjectSpentTimeTab } from "@/hooks/project/use-project-spent-time-tab"
 import type { ISpentTime } from "@/types/spent-time.types"
-import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useMemo, useState } from "react"
-
-import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Check, Clock, ExternalLink, X } from "lucide-react"
 import { Link } from "react-router-dom"
-import { toast } from "sonner"
 
-interface IProjectSpentTimeTabProps {
+/** Props for the project spent-time approval tab. */
+export interface IProjectSpentTimeTabProps {
   projectId: string
   spentTimes: ISpentTime[] | undefined
   isLoading: boolean
@@ -38,8 +30,9 @@ interface IProjectSpentTimeTabProps {
 }
 
 /**
- * Project-level Spent Time queue for leads — approve/reject without opening each task.
- * PT payroll only includes approved logs; this tab is the lead's gate before payroll run.
+ * Renders the project-level Spent Time approval queue. UI only; filtering and mutations live in `useProjectSpentTimeTab`.
+ *
+ * @param props - Project ID, spent-time list, loading flag, and leader status.
  */
 export function ProjectSpentTimeTab({
   projectId,
@@ -47,59 +40,20 @@ export function ProjectSpentTimeTab({
   isLoading,
   isLeader,
 }: IProjectSpentTimeTabProps) {
-  const queryClient = useQueryClient()
-  const [statusFilter, setStatusFilter] = useState<SpentTimeFilterValue>(SPENT_TIME_FILTER.ALL)
-
-  const { hasAnyPermission } = usePermission()
-  const canApprove = isLeader || hasAnyPermission(["project.update", "project.task.approve"])
-
-  const filteredLogs = useMemo(() => {
-    const list = spentTimes ?? []
-    if (statusFilter === SPENT_TIME_FILTER.ALL) return list
-    return list.filter((st) => st.status === statusFilter)
-  }, [spentTimes, statusFilter])
-
-  const pendingIds = useMemo(
-    () =>
-      (spentTimes ?? []).filter((st) => st.status === SPENT_TIME_STATUS.PENDING).map((st) => st.id),
-    [spentTimes],
-  )
-
-  const filterOptions = useMemo(() => buildSpentTimeFilterOptions(), [])
-
-  const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: ["spentTimes", "project", projectId] })
-  }
-
-  const approveMutation = useMutation({
-    mutationFn: (id: string) => taskApi.approveSpentTime(id),
-    onSuccess: () => {
-      invalidate()
-      toast.success(SPENT_TIME_UI.TOAST_APPROVED)
-    },
-    onError: (err: unknown) => toast.error(extractErrorMessage(err)),
-  })
-
-  const rejectMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      taskApi.rejectSpentTime(id, reason),
-    onSuccess: () => {
-      invalidate()
-      toast.success(SPENT_TIME_UI.TOAST_REJECTED)
-    },
-    onError: (err: unknown) => toast.error(extractErrorMessage(err)),
-  })
-
-  const bulkApproveMutation = useMutation({
-    mutationFn: async (ids: string[]) => {
-      await Promise.all(ids.map((id) => taskApi.approveSpentTime(id)))
-    },
-    onSuccess: () => {
-      invalidate()
-      toast.success(SPENT_TIME_UI.TOAST_BULK_APPROVED)
-    },
-    onError: (err: unknown) => toast.error(extractErrorMessage(err)),
-  })
+  const {
+    statusFilter,
+    setStatusFilter,
+    canApprove,
+    filteredLogs,
+    pendingIds,
+    filterOptions,
+    isApproving,
+    isRejecting,
+    isBulkApproving,
+    handleApprove,
+    handleReject,
+    handleBulkApprove,
+  } = useProjectSpentTimeTab({ projectId, spentTimes, isLeader })
 
   return (
     <PageCard className="p-6 space-y-4">
@@ -113,10 +67,8 @@ export function ProjectSpentTimeTab({
           <Button
             size="sm"
             className="rounded-full h-9"
-            disabled={bulkApproveMutation.isPending}
-            onClick={() => {
-              bulkApproveMutation.mutate(pendingIds)
-            }}
+            disabled={isBulkApproving}
+            onClick={handleBulkApprove}
           >
             {formatBulkApproveLabel(pendingIds.length)}
           </Button>
@@ -131,9 +83,7 @@ export function ProjectSpentTimeTab({
             size="sm"
             variant={statusFilter === opt.value ? "default" : "outline"}
             className="rounded-full h-8 text-xs"
-            onClick={() => {
-              setStatusFilter(opt.value)
-            }}
+            onClick={() => setStatusFilter(opt.value)}
           >
             {opt.label}
           </Button>
@@ -209,10 +159,8 @@ export function ProjectSpentTimeTab({
                               size="icon-xs"
                               className="text-primary hover:bg-primary/10 rounded-full size-7"
                               title={SPENT_TIME_UI.APPROVE_ACTION_TITLE}
-                              disabled={approveMutation.isPending}
-                              onClick={() => {
-                                approveMutation.mutate(st.id)
-                              }}
+                              disabled={isApproving}
+                              onClick={() => handleApprove(st.id)}
                             >
                               <Check className="size-3.5" />
                             </Button>
@@ -221,13 +169,8 @@ export function ProjectSpentTimeTab({
                               size="icon-xs"
                               className="text-destructive hover:bg-destructive/10 rounded-full size-7"
                               title={SPENT_TIME_UI.REJECT_ACTION_TITLE}
-                              disabled={rejectMutation.isPending}
-                              onClick={() => {
-                                const reason = window.prompt(SPENT_TIME_UI.REJECT_REASON_PROMPT)
-                                if (reason?.trim()) {
-                                  rejectMutation.mutate({ id: st.id, reason: reason.trim() })
-                                }
-                              }}
+                              disabled={isRejecting}
+                              onClick={() => handleReject(st.id)}
                             >
                               <X className="size-3.5" />
                             </Button>

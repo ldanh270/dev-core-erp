@@ -87,6 +87,7 @@ export interface ISalaryVariableRepository {
   create(data: ICreateSalaryVariableDTO & { createdById: string }): Promise<SalaryVariable>
   update(id: string, data: IUpdateSalaryVariableDTO): Promise<SalaryVariable>
   softDelete(id: string): Promise<void>
+  findActiveComponentFormulas(): Promise<string[]>
 }
 
 export interface ISalaryVariableService {
@@ -116,6 +117,8 @@ export interface ISalaryComponentRepository {
   create(data: ICreateSalaryComponentDTO & { createdById: string }): Promise<SalaryComponent>
   update(id: string, data: IUpdateSalaryComponentDTO): Promise<SalaryComponent>
   softDelete(id: string): Promise<void> // isActive = false
+  countUsages(componentId: string): Promise<{ templateUsages: number; payslipUsages: number }>
+  findActiveVariables(): Promise<Array<{ code: string; value: unknown }>>
 }
 
 export interface ISalaryComponentService {

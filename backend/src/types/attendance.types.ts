@@ -447,6 +447,10 @@ export interface IHolidayRepository {
   deleteHoliday(id: string, deleteBatch?: boolean): Promise<void>
   /** Checks if a specific date is a company-wide holiday. */
   checkIsHoliday(date: string | Date): Promise<boolean>
+  /** Checks whether an active (non-deleted) position exists by ID. */
+  positionExists(positionId: string): Promise<boolean>
+  /** Counts active/on-leave employees matching the provided unique IDs. */
+  countAssignableEmployees(employeeIds: string[]): Promise<number>
 }
 
 /**

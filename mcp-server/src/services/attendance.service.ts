@@ -9,21 +9,9 @@ import type {
   UpdateShiftInput,
 } from "../schemas/attendance.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class AttendanceService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class AttendanceService extends BaseApiService {
 
   // Attendance (Chấm công)
 
@@ -34,7 +22,7 @@ export class AttendanceService {
         location,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Check-in failed")
     }
   }
@@ -49,7 +37,7 @@ export class AttendanceService {
         },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Check-out failed")
     }
   }
@@ -61,7 +49,7 @@ export class AttendanceService {
         location,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Attendance scan failed")
     }
   }
@@ -73,7 +61,7 @@ export class AttendanceService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch attendance history")
     }
   }
@@ -85,7 +73,7 @@ export class AttendanceService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BASE)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch shifts")
     }
   }
@@ -95,7 +83,7 @@ export class AttendanceService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch shift")
     }
   }
@@ -105,7 +93,7 @@ export class AttendanceService {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BASE, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create shift")
     }
   }
@@ -118,7 +106,7 @@ export class AttendanceService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update shift")
     }
   }
@@ -130,7 +118,7 @@ export class AttendanceService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_MY)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch current schedule")
     }
   }
@@ -142,7 +130,7 @@ export class AttendanceService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SCHEDULES_MY_ALL,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch schedule history")
     }
   }
@@ -155,7 +143,7 @@ export class AttendanceService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to assign schedule")
     }
   }
@@ -168,7 +156,7 @@ export class AttendanceService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to override schedule")
     }
   }
@@ -182,7 +170,7 @@ export class AttendanceService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SHIFT_CHANGE_MINE,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch shift change requests")
     }
   }
@@ -195,7 +183,7 @@ export class AttendanceService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to submit shift change request")
     }
   }
@@ -208,7 +196,7 @@ export class AttendanceService {
         { status: "APPROVED" },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to approve shift change request")
     }
   }
@@ -221,7 +209,7 @@ export class AttendanceService {
         { rejectReason },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to reject shift change request")
     }
   }

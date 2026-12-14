@@ -6,7 +6,7 @@ import { env } from "../config/env.js"
 // Types
 
 /** Raw tool definition as returned by MCP SDK */
-export interface McpToolDefinition {
+export interface IMcpToolDefinition {
   name: string
   description?: string
   inputSchema: {
@@ -16,14 +16,17 @@ export interface McpToolDefinition {
   }
 }
 
+/** @deprecated Use `IMcpToolDefinition`. */
+export type McpToolDefinition = IMcpToolDefinition
+
 /** Result of a login_start tool call */
-export interface LoginStartResult {
+export interface ILoginStartResult {
   loginId: string
   loginUrl: string
 }
 
 /** Result of a login_status tool call */
-export interface LoginStatusResult {
+export interface ILoginStatusResult {
   status: "pending" | "completed" | "failed"
   sessionId?: string
   error?: string
@@ -37,7 +40,7 @@ export type ToolCallResult<T = unknown> =
 // IMcpService Interface
 export interface IMcpService {
   /** List all available tools (cached) */
-  getTools(): Promise<McpToolDefinition[]>
+  getTools(): Promise<IMcpToolDefinition[]>
 
   /** Call a tool, auto-injecting sessionId into args when required */
   callTool(
@@ -47,10 +50,10 @@ export interface IMcpService {
   ): Promise<ToolCallResult>
 
   /** Start a browser-based login flow */
-  startLogin(): Promise<ToolCallResult<LoginStartResult>>
+  startLogin(): Promise<ToolCallResult<ILoginStartResult>>
 
   /** Poll the status of a pending login */
-  pollLoginStatus(loginId: string): Promise<ToolCallResult<LoginStatusResult>>
+  pollLoginStatus(loginId: string): Promise<ToolCallResult<ILoginStatusResult>>
 }
 
 // Tools that do NOT require a sessionId (auth flow tools)
@@ -81,13 +84,13 @@ const withMcpClient = async <T>(
 }
 
 // Implementation
-class McpService implements IMcpService {
-  private cachedTools: McpToolDefinition[] | null = null
+export class McpService implements IMcpService {
+  private cachedTools: IMcpToolDefinition[] | null = null
   private toolsCachedAt = 0
 
   // Tool listing
 
-  async getTools(): Promise<McpToolDefinition[]> {
+  async getTools(): Promise<IMcpToolDefinition[]> {
     const now = Date.now()
     if (this.cachedTools && now - this.toolsCachedAt < TOOLS_CACHE_TTL_MS) {
       return this.cachedTools
@@ -98,7 +101,7 @@ class McpService implements IMcpService {
       return tools
     })
 
-    this.cachedTools = result as McpToolDefinition[]
+    this.cachedTools = result as IMcpToolDefinition[]
     this.toolsCachedAt = Date.now()
     return this.cachedTools
   }
@@ -137,7 +140,7 @@ class McpService implements IMcpService {
 
   // Login flow helpers
 
-  async startLogin(): Promise<ToolCallResult<LoginStartResult>> {
+  async startLogin(): Promise<ToolCallResult<ILoginStartResult>> {
     const result = await this.callTool("login_start", {}, "")
     if (!result.success) return result
 
@@ -157,7 +160,7 @@ class McpService implements IMcpService {
     }
   }
 
-  async pollLoginStatus(loginId: string): Promise<ToolCallResult<LoginStatusResult>> {
+  async pollLoginStatus(loginId: string): Promise<ToolCallResult<ILoginStatusResult>> {
     const result = await this.callTool("login_status", { loginId }, "")
     if (!result.success) return result
 
@@ -167,7 +170,7 @@ class McpService implements IMcpService {
     return {
       success: true,
       data: {
-        status: (innerData.status ?? "pending") as LoginStatusResult["status"],
+        status: (innerData.status ?? "pending") as ILoginStatusResult["status"],
         ...(innerData.sessionId !== undefined && { sessionId: innerData.sessionId as string }),
         ...(innerData.error !== undefined && { error: innerData.error as string }),
       },

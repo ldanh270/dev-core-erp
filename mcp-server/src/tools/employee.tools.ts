@@ -4,7 +4,7 @@ import { EMPLOYEE_STATUSES } from "../constants/entities/employee.config.js"
 import { mcpServer } from "../mcp.js"
 import { employeeService } from "../services/employee.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerEmployeeTools = () => {
   mcpServer.tool(
@@ -26,8 +26,8 @@ export const registerEmployeeTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list employees", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list employees", extractErrorMessage(error))
       }
     },
   )
@@ -43,8 +43,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.listApprovers(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list approvers", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list approvers", extractErrorMessage(error))
       }
     },
   )
@@ -61,8 +61,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.getOne(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee", extractErrorMessage(error))
       }
     },
   )
@@ -83,8 +83,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.create(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create employee", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create employee", extractErrorMessage(error))
       }
     },
   )
@@ -104,8 +104,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.update(session, employeeId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update employee", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update employee", extractErrorMessage(error))
       }
     },
   )
@@ -124,8 +124,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.updateStatus(session, employeeId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update employee status", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update employee status", extractErrorMessage(error))
       }
     },
   )
@@ -142,8 +142,8 @@ export const registerEmployeeTools = () => {
         const session = requireSession(sessionId)
         const data = await employeeService.delete(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete employee", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete employee", extractErrorMessage(error))
       }
     },
   )
