@@ -190,7 +190,7 @@ export class ProjectController {
   /**
    * Retrieves all members of a project (includes hourlyRate/workMode for PT payroll setup).
    */
-  getMembers = async (req: IAuthRequest, res: Response<IApiResponse<any[]>>) => {
+  getMembers = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

@@ -14,7 +14,7 @@ import { Response } from "express"
 /** Message returned when avatar upload is invoked without an attached image file. */
 const MISSING_AVATAR_FILE_MESSAGE = "No image file provided. Use field name: avatar"
 /** Message returned when an authenticated user successfully updates their password. */
-const PASSWORD_CHANGED_MESSAGE = "Thay đổi mật khẩu thành công"
+const CREDENTIAL_UPDATED_MESSAGE = "Thay đổi mật khẩu thành công"
 
 /**
  * Handles HTTP requests for authenticated user profile management.
@@ -103,7 +103,7 @@ export class ProfileController {
 
     return res.status(HttpStatusCode.OK).json({
       status: RESPONSE_STATUS.SUCCESS,
-      message: PASSWORD_CHANGED_MESSAGE,
+      message: CREDENTIAL_UPDATED_MESSAGE,
     })
   }
 

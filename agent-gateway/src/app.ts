@@ -77,7 +77,9 @@ async function main(): Promise<void> {
       {
         allowedUpdates: ["message", "callback_query"],
       },
-      () => logger.info("App", "Telegram bot is running (long polling)"),
+      () => {
+        logger.info("App", "Telegram bot is running (long polling)")
+      },
     )
     .catch((err: unknown) => {
       logger.error("App", "Telegram bot failed", err)

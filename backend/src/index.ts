@@ -183,10 +183,20 @@ const shutdownGracefully = async (signal: string): Promise<void> => {
 
   try {
     if (activeSocketServer) {
-      await new Promise<void>((resolve) => activeSocketServer?.close(() => resolve()))
+      await new Promise<void>((resolve) => {
+        activeSocketServer?.close(() => {
+          resolve()
+        })
+      })
     }
     await new Promise<void>((resolve, reject) => {
-      httpServer.close((err) => (err ? reject(err) : resolve()))
+      httpServer.close((err) => {
+        if (err) {
+          reject(err)
+          return
+        }
+        resolve()
+      })
     })
     await disconnectDB()
     logger.info("Graceful shutdown completed.")

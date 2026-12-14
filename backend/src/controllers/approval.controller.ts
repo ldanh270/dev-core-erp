@@ -14,7 +14,7 @@ export class ApprovalController {
   /**
    * List all pending approvals that the current authenticated user can approve
    */
-  listPending = async (req: IAuthRequest, res: Response<IApiResponse<any[]>>) => {
+  listPending = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,

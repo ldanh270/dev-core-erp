@@ -61,12 +61,11 @@ function zodFromJsonSchema(
           ? schema.required.filter((value): value is string => typeof value === "string")
           : [],
       )
-      const shape: Record<string, z.ZodTypeAny> = {}
-      for (const [childKey, childSchema] of Object.entries(childProperties)) {
+      const shapeEntries = Object.entries(childProperties).map(([childKey, childSchema]) => {
         const child = zodFromJsonSchema(childSchema as Record<string, unknown>, childKey)
-        shape[childKey] = childRequired.has(childKey) ? child : child.optional()
-      }
-      result = z.object(shape)
+        return [childKey, childRequired.has(childKey) ? child : child.optional()] as const
+      })
+      result = z.object(Object.fromEntries(shapeEntries))
       break
     }
     default:
@@ -94,28 +93,25 @@ export function convertMcpToolsToAiSdk(
   mcpTools: IMcpToolDefinition[],
   onToolCall: (name: string, args: Record<string, unknown>) => Promise<unknown>,
 ): Record<string, CoreTool> {
-  const aiTools: Record<string, CoreTool> = {}
-
-  for (const mcpTool of mcpTools) {
+  const toolEntries = mcpTools.map((mcpTool) => {
     const properties = mcpTool.inputSchema.properties ?? {}
     const required = mcpTool.inputSchema.required ?? []
-    const schemaShape: Record<string, z.ZodTypeAny> = {}
+    const schemaEntries = Object.entries(properties)
+      .filter(([key]) => key !== SESSION_ID_PARAM)
+      .map(([key, propDef]) => {
+        const prop = propDef as Record<string, unknown>
+        const description = (prop.description as string | undefined) ?? key
+        const zodType = zodFromJsonSchema(prop, description)
+        return [key, required.includes(key) ? zodType : zodType.optional()] as const
+      })
 
-    for (const [key, propDef] of Object.entries(properties)) {
-      if (key === SESSION_ID_PARAM) continue
-
-      const prop = propDef as Record<string, unknown>
-      const description = (prop.description as string | undefined) ?? key
-      const zodType = zodFromJsonSchema(prop, description)
-      schemaShape[key] = required.includes(key) ? zodType : zodType.optional()
-    }
-
-    aiTools[mcpTool.name] = tool({
+    const aiTool = tool({
       description: mcpTool.description ?? mcpTool.name,
-      parameters: z.object(schemaShape),
+      parameters: z.object(Object.fromEntries(schemaEntries)),
       execute: async (args) => onToolCall(mcpTool.name, args as Record<string, unknown>),
     })
-  }
+    return [mcpTool.name, aiTool] as const
+  })
 
-  return aiTools
+  return Object.fromEntries(toolEntries)
 }

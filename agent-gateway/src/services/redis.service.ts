@@ -61,15 +61,17 @@ export interface IRedisService {
 export class RedisService implements IRedisService {
   private readonly client: Redis
 
+  private readonly handleClientError = (err: Error): void => {
+    this.log.error("Redis", "Connection error", err)
+  }
+
   constructor(private readonly log: ILogger = logger) {
     this.client = new Redis(env.REDIS_URL, {
       maxRetriesPerRequest: 3,
       lazyConnect: true,
     })
 
-    this.client.on("error", (err: Error) => {
-      this.log.error("Redis", "Connection error", err)
-    })
+    this.client.on("error", this.handleClientError)
   }
 
   // Session

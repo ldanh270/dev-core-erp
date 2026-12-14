@@ -48,7 +48,10 @@ const SESSION_EXPIRED_MESSAGE = "Session expired. Please login again."
  * @param next - Express next callback forwarding control or errors.
  */
 export const authenticate = async (req: IAuthRequest, res: Response, next: NextFunction) => {
-  let token = req.cookies?.[ACCESS_TOKEN_COOKIE]
+  const cookiesMap = new Map<string, string>(
+    Object.entries((req.cookies ?? {}) as Record<string, string>),
+  )
+  let token = cookiesMap.get(ACCESS_TOKEN_COOKIE)
 
   // Fallback: check Authorization header
   if (!token && req.headers.authorization?.startsWith("Bearer ")) {

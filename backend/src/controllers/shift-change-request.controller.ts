@@ -40,7 +40,7 @@ export class ShiftChangeRequestController {
    * @param req - Authenticated request.
    * @param res - API response with a list of requests.
    */
-  listMine = async (req: IAuthRequest, res: Response<IApiResponse<any[]>>) => {
+  listMine = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     const employeeId = req.user?.empId
     if (!employeeId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({

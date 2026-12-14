@@ -68,15 +68,16 @@ export function handleDbUniqueError(
       const fields = extractUniqueFields(dbError, fieldMap)
       if (fields.length > 0) {
         const dbField = fields[0]
-        const matchedKey = Object.keys(fieldMap).find(
-          (key) =>
+        const fieldEntries = new Map(Object.entries(fieldMap))
+        const matchedEntry = Array.from(fieldEntries.entries()).find(
+          ([key]) =>
             key.toLowerCase() === dbField.toLowerCase() ||
             key.replace(/_/g, "").toLowerCase() === dbField.replace(/_/g, "").toLowerCase(),
         )
 
-        if (matchedKey) {
+        if (matchedEntry) {
           throw new AppError(
-            `${fieldMap[matchedKey]} already exists`,
+            `${matchedEntry[1]} already exists`,
             HttpStatusCode.CONFLICT,
             layer,
             ErrorCode.CONFLICT,

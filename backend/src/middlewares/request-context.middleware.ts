@@ -25,7 +25,7 @@ export function requestContextMiddleware(
   res: Response,
   next: NextFunction,
 ): void {
-  const incomingHeader = req.headers[REQUEST_ID_HEADER]
+  const incomingHeader = req.header(REQUEST_ID_HEADER)
   const incomingId =
     typeof incomingHeader === "string" && incomingHeader.trim().length > 0
       ? incomingHeader.trim().slice(0, 128)

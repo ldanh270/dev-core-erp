@@ -73,13 +73,14 @@ export function redactSensitiveData(
     return value.map((item) => redactSensitiveData(item, depth + 1, seen))
   }
 
-  const out: Record<string, unknown> = {}
-  for (const [key, entry] of Object.entries(value)) {
-    out[key] = SENSITIVE_KEY_PATTERN.test(key)
-      ? REDACTED_VALUE
-      : redactSensitiveData(entry, depth + 1, seen)
-  }
-  return out
+  return Object.fromEntries(
+    Object.entries(value).map(([key, entry]) => [
+      key,
+      SENSITIVE_KEY_PATTERN.test(key)
+        ? REDACTED_VALUE
+        : redactSensitiveData(entry, depth + 1, seen),
+    ]),
+  )
 }
 
 /**
@@ -140,8 +141,9 @@ export const logger = {
    * @param first - Message string or structured metadata object.
    * @param args - Optional metadata arguments or trailing message.
    */
-  debug: (first: string | Record<string, unknown>, ...args: unknown[]): void =>
-    emitLog(LOG_LEVEL.DEBUG, first, args),
+  debug: (first: string | Record<string, unknown>, ...args: unknown[]): void => {
+    emitLog(LOG_LEVEL.DEBUG, first, args)
+  },
 
   /**
    * Emits an informational lifecycle or audit log entry.
@@ -149,8 +151,9 @@ export const logger = {
    * @param first - Message string or structured metadata object.
    * @param args - Optional metadata arguments or trailing message.
    */
-  info: (first: string | Record<string, unknown>, ...args: unknown[]): void =>
-    emitLog(LOG_LEVEL.INFO, first, args),
+  info: (first: string | Record<string, unknown>, ...args: unknown[]): void => {
+    emitLog(LOG_LEVEL.INFO, first, args)
+  },
 
   /**
    * Emits a warning for recoverable anomalies or security-relevant 4xx denials (`401`/`403`/`429`).
@@ -158,8 +161,9 @@ export const logger = {
    * @param first - Message string or structured metadata object.
    * @param args - Optional metadata arguments or trailing message.
    */
-  warn: (first: string | Record<string, unknown>, ...args: unknown[]): void =>
-    emitLog(LOG_LEVEL.WARN, first, args),
+  warn: (first: string | Record<string, unknown>, ...args: unknown[]): void => {
+    emitLog(LOG_LEVEL.WARN, first, args)
+  },
 
   /**
    * Emits an error record for technical exceptions requiring operator investigation.
@@ -167,6 +171,7 @@ export const logger = {
    * @param first - Message string or structured metadata object.
    * @param args - Optional error/metadata arguments or trailing message.
    */
-  error: (first: string | Record<string, unknown>, ...args: unknown[]): void =>
-    emitLog(LOG_LEVEL.ERROR, first, args),
+  error: (first: string | Record<string, unknown>, ...args: unknown[]): void => {
+    emitLog(LOG_LEVEL.ERROR, first, args)
+  },
 }

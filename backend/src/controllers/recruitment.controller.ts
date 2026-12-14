@@ -88,8 +88,12 @@ export class RecruitmentController {
     this.sendSuccess(res, data, 201)
   }
 
-  private redirectToFrontend(res: Response, location: string) {
-    res.status(HttpStatusCode.FOUND).location(location).end()
+  private redirectToOAuthAccounts(res: Response, paramKey: "success" | "error", paramVal: string) {
+    const safeVal = paramVal.replace(/[^a-zA-Z0-9_.-]/g, "_").slice(0, 64)
+    const targetUrl = new URL("/recruitment/oauth-accounts", FRONTEND_URL)
+    targetUrl.searchParams.set(paramKey, safeVal)
+    res.setHeader("Location", targetUrl.toString())
+    res.status(HttpStatusCode.FOUND).end()
   }
 
   // Job Requisition
@@ -798,36 +802,19 @@ export class RecruitmentController {
       state?: string
       error?: string
     }
-    const buildRedirectUrl = (path: string, paramKey?: string, paramVal?: string) => {
-      const url = new URL(path, FRONTEND_URL)
-      if (paramKey && paramVal) {
-        url.searchParams.set(paramKey, paramVal)
-      }
-      return url.toString()
-    }
-
     if (!state || (!code && !error)) {
-      this.redirectToFrontend(
-        res,
-        buildRedirectUrl("/recruitment/oauth-accounts", "error", "missing_params"),
-      )
+      this.redirectToOAuthAccounts(res, "error", "missing_params")
       return
     }
 
     try {
       const { userId, channel, name, accountId } = await consumeOAuthState(state)
       if (error) {
-        this.redirectToFrontend(
-          res,
-          buildRedirectUrl("/recruitment/oauth-accounts", "error", error),
-        )
+        this.redirectToOAuthAccounts(res, "error", error)
         return
       }
       if (!code) {
-        this.redirectToFrontend(
-          res,
-          buildRedirectUrl("/recruitment/oauth-accounts", "error", "missing_code"),
-        )
+        this.redirectToOAuthAccounts(res, "error", "missing_code")
         return
       }
 
@@ -850,14 +837,7 @@ export class RecruitmentController {
       }
 
       if (!config) {
-        // Build the URL through the shared helper to keep it a literal redirect target.
-        const missingConfigUrl = buildRedirectUrl(
-          "/recruitment/oauth-accounts",
-          "error",
-          "missing_google_oauth_config",
-        )
-        // eslint-disable-next-line
-        res.redirect(missingConfigUrl)
+        this.redirectToOAuthAccounts(res, "error", "missing_google_oauth_config")
         return
       }
 
@@ -877,16 +857,10 @@ export class RecruitmentController {
         accountId,
       )
 
-      this.redirectToFrontend(
-        res,
-        buildRedirectUrl("/recruitment/oauth-accounts", "success", "connected"),
-      )
+      this.redirectToOAuthAccounts(res, "success", "connected")
       return
-    } catch (err: unknown) {
-      const reason = err instanceof Error ? err.message : "token_exchange_failed"
-      const failureUrl = buildRedirectUrl("/recruitment/oauth-accounts", "error", reason)
-      // eslint-disable-next-line
-      res.redirect(failureUrl)
+    } catch {
+      this.redirectToOAuthAccounts(res, "error", "token_exchange_failed")
       return
     }
   }
