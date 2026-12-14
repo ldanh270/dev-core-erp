@@ -4,7 +4,9 @@ import { cn } from "@/lib/utils"
 import type { HTMLAttributes, ReactNode } from "react"
 
 export interface IPageHeaderProps extends HTMLAttributes<HTMLDivElement> {
-  title: string
+  /** Retained for backwards compatibility; page titles are displayed in the top `HeaderBreadcrumb`. */
+  title?: string
+  /** Retained for backwards compatibility. */
   description?: string
   actions?: ReactNode
   backHref?: string
@@ -15,13 +17,11 @@ export interface IPageHeaderProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * PageHeader — Standard page header for enterprise minimalist layout.
- * Conforms to Slot Pattern (actions prop) and aligns with PageContainer gap-6.
- * Seamlessly integrates BackButton for unified detail and wizard sub-pages.
+ * PageHeader — Slim action/back-navigation bar for pages.
+ * Omits redundant `<h1>`/`description` headings (already shown by `HeaderBreadcrumb`)
+ * and collapses completely when neither a back button nor action controls are provided.
  */
 export function PageHeader({
-  title,
-  description,
   actions,
   backHref,
   fallbackHref,
@@ -33,31 +33,31 @@ export function PageHeader({
 }: IPageHeaderProps) {
   const showBackButton = Boolean(backHref || fallbackHref || onBack)
 
+  if (!showBackButton && !actions) {
+    return null
+  }
+
   return (
     <div
-      className={cn("flex flex-wrap items-start justify-between gap-4 shrink-0", className)}
+      className={cn(
+        "flex flex-wrap items-center gap-4 shrink-0",
+        showBackButton ? "justify-between" : "justify-end",
+        className,
+      )}
       {...props}
     >
-      {/* Left: Optional BackButton + Title and Subtitle */}
-      <div className="flex items-start gap-3">
-        {showBackButton && (
-          <div className="pt-0.5">
-            <BackButton
-              backHref={backHref}
-              fallbackHref={fallbackHref}
-              onBack={onBack}
-              label={backLabel}
-              variant={backVariant}
-            />
-          </div>
-        )}
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-          {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+      {showBackButton && (
+        <div className="flex items-center">
+          <BackButton
+            backHref={backHref}
+            fallbackHref={fallbackHref}
+            onBack={onBack}
+            label={backLabel}
+            variant={backVariant}
+          />
         </div>
-      </div>
+      )}
 
-      {/* Right: Slot for Header Action Buttons */}
       {actions && <div className="flex items-center gap-3 shrink-0">{actions}</div>}
     </div>
   )

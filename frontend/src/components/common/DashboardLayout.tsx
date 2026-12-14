@@ -1,14 +1,13 @@
 import { PageContainer } from "@/components/common/PageContainer"
-import { PageHeader } from "@/components/common/PageHeader"
 import { QueryState } from "@/components/common/QueryState"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
 
 export interface IDashboardLayoutProps {
-  /** Page title */
-  title: string
-  /** Subtitle or description */
+  /** Retained for backwards compatibility; page title is rendered in `HeaderBreadcrumb`. */
+  title?: string
+  /** Retained for backwards compatibility. */
   description?: string
   /** Toolbar filters (e.g. DateRangePicker, Dropdowns) */
   filters?: ReactNode
@@ -35,12 +34,10 @@ export interface IDashboardLayoutProps {
 
 /**
  * Standardized DashboardLayout component.
- * Encapsulates responsive header, loading/error fallbacks via `QueryState`, KPI stats, charts,
- * and widgets so dashboard pages render a single declarative shell without duplicating wrappers.
+ * Renders optional top controls, unified loading/error states via `QueryState`, KPI stats,
+ * charts, and widgets without duplicating the top breadcrumb heading.
  */
 export function DashboardLayout({
-  title,
-  description,
   filters,
   actions,
   statsSection,
@@ -55,15 +52,12 @@ export function DashboardLayout({
 }: IDashboardLayoutProps) {
   return (
     <PageContainer className={cn("space-y-6 pb-12", className)}>
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
-        <PageHeader title={title} description={description} />
-        {(filters || actions) && (
-          <div className="flex items-center gap-3 flex-wrap">
-            {filters}
-            {actions}
-          </div>
-        )}
-      </div>
+      {(filters || actions) && (
+        <div className="flex items-center justify-end gap-3 flex-wrap">
+          {filters}
+          {actions}
+        </div>
+      )}
 
       <QueryState
         isLoading={isLoading}

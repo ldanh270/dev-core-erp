@@ -254,6 +254,9 @@ export function DataTablePage<T>({
     return cardElement
   }
 
+  const renderedPrimaryAction = renderPrimaryAction()
+  const hasHeaderActions = Boolean(headerActions || renderedPrimaryAction)
+
   return (
     <PageContainer
       variant={variant === "viewport" ? "table" : "default"}
@@ -267,10 +270,12 @@ export function DataTablePage<T>({
         onBack={onBack}
         backLabel={backLabel}
         actions={
-          <div className="flex items-center gap-3">
-            {headerActions}
-            {renderPrimaryAction()}
-          </div>
+          hasHeaderActions ? (
+            <div className="flex items-center gap-3">
+              {headerActions}
+              {renderedPrimaryAction}
+            </div>
+          ) : undefined
         }
       />
 
