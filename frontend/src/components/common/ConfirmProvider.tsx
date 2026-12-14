@@ -9,24 +9,60 @@ import {
   AlertDialogMedia,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
-import type { ReactNode } from "react"
+import type { FormEvent, ReactNode } from "react"
 import { useState } from "react"
 
 import { AlertTriangle, HelpCircle } from "lucide-react"
 
-import { ConfirmContext, type IConfirmOptions } from "./confirm-context"
+import {
+  ConfirmContext,
+  PromptContext,
+  type IConfirmOptions,
+  type IPromptOptions,
+} from "./confirm-context"
 
+/**
+ * Global provider for app-styled confirmation (`useConfirm`) and text-input prompt (`usePrompt`) dialogs,
+ * eliminating native `window.confirm()` and `window.prompt()` across the application.
+ */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [options, setOptions] = useState<IConfirmOptions>({})
   const [resolveRef, setResolveRef] = useState<{ resolve: (value: boolean) => void } | null>(null)
+
+  const [isPromptOpen, setIsPromptOpen] = useState(false)
+  const [promptOptions, setPromptOptions] = useState<IPromptOptions>({})
+  const [promptValue, setPromptValue] = useState("")
+  const [promptResolveRef, setPromptResolveRef] = useState<{
+    resolve: (value: string | null) => void
+  } | null>(null)
 
   const confirm = (opts: IConfirmOptions): Promise<boolean> => {
     return new Promise((resolve) => {
       setOptions(opts)
       setResolveRef({ resolve })
       setIsOpen(true)
+    })
+  }
+
+  const prompt = (opts: IPromptOptions): Promise<string | null> => {
+    return new Promise((resolve) => {
+      setPromptOptions(opts)
+      setPromptValue(opts.defaultValue ?? "")
+      setPromptResolveRef({ resolve })
+      setIsPromptOpen(true)
     })
   }
 
@@ -40,65 +76,141 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
     resolveRef?.resolve(true)
   }
 
+  const handlePromptCancel = () => {
+    setIsPromptOpen(false)
+    promptResolveRef?.resolve(null)
+  }
+
+  const handlePromptSubmit = (event: FormEvent) => {
+    event.preventDefault()
+    const trimmed = promptValue.trim()
+    if (promptOptions.required && !trimmed) return
+    setIsPromptOpen(false)
+    promptResolveRef?.resolve(trimmed)
+  }
+
   const isDestructive = options.variant === "destructive"
+  const isPromptSubmitDisabled = Boolean(promptOptions.required && !promptValue.trim())
 
   return (
     <ConfirmContext.Provider value={confirm}>
-      {children}
-      <AlertDialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            handleCancel()
-          }
-        }}
-      >
-        <AlertDialogContent
-          size="default"
-          className="sm:max-w-md rounded-2xl border border-border/40 p-5 gap-5 shadow-2xl bg-background"
+      <PromptContext.Provider value={prompt}>
+        {children}
+
+        <AlertDialog
+          open={isOpen}
+          onOpenChange={(open) => {
+            if (!open) handleCancel()
+          }}
         >
-          <AlertDialogHeader className="sm:grid-cols-[auto_1fr] sm:gap-x-4 sm:place-items-start sm:text-left">
-            <AlertDialogMedia
-              className={
-                isDestructive
-                  ? "bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
-                  : "bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
-              }
-            >
-              {options.icon ||
-                (isDestructive ? (
-                  <AlertTriangle size={20} strokeWidth={2} />
-                ) : (
-                  <HelpCircle size={20} strokeWidth={2} />
-                ))}
-            </AlertDialogMedia>
-            <AlertDialogTitle className="text-base font-semibold tracking-tight text-foreground sm:col-start-2">
-              {options.title || "Xác nhận hành động"}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed sm:col-start-2">
-              {options.description || "Bạn có chắc chắn muốn thực hiện hành động này?"}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="sm:justify-end gap-2 border-t border-border/30 pt-3">
-            <AlertDialogCancel
-              variant="outline"
-              size="sm"
-              onClick={handleCancel}
-              className="h-8 px-4 text-xs font-medium rounded-full"
-            >
-              {options.cancelText || "Hủy bỏ"}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              variant={options.variant || "default"}
-              size="sm"
-              onClick={handleConfirm}
-              className="h-8 px-4 text-xs font-medium rounded-full"
-            >
-              {options.confirmText || "Xác nhận"}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+          <AlertDialogContent
+            size="default"
+            className="sm:max-w-md rounded-2xl border border-border/40 p-5 gap-5 shadow-2xl bg-background"
+          >
+            <AlertDialogHeader className="sm:grid-cols-[auto_1fr] sm:gap-x-4 sm:place-items-start sm:text-left">
+              <AlertDialogMedia
+                className={
+                  isDestructive
+                    ? "bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
+                    : "bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
+                }
+              >
+                {options.icon ||
+                  (isDestructive ? (
+                    <AlertTriangle size={20} strokeWidth={2} />
+                  ) : (
+                    <HelpCircle size={20} strokeWidth={2} />
+                  ))}
+              </AlertDialogMedia>
+              <AlertDialogTitle className="text-base font-semibold tracking-tight text-foreground sm:col-start-2">
+                {options.title || "Xác nhận hành động"}
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed sm:col-start-2">
+                {options.description || "Bạn có chắc chắn muốn thực hiện hành động này?"}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="sm:justify-end gap-2 border-t border-border/30 pt-3">
+              <AlertDialogCancel
+                variant="outline"
+                size="sm"
+                onClick={handleCancel}
+                className="h-8 px-4 text-xs font-medium rounded-full"
+              >
+                {options.cancelText || "Hủy bỏ"}
+              </AlertDialogCancel>
+              <AlertDialogAction
+                variant={options.variant || "default"}
+                size="sm"
+                onClick={handleConfirm}
+                className="h-8 px-4 text-xs font-medium rounded-full"
+              >
+                {options.confirmText || "Xác nhận"}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <Dialog
+          open={isPromptOpen}
+          onOpenChange={(open) => {
+            if (!open) handlePromptCancel()
+          }}
+        >
+          <DialogContent className="sm:max-w-md rounded-2xl border border-border/40 p-5 gap-4 shadow-2xl bg-background">
+            <form onSubmit={handlePromptSubmit} className="space-y-4">
+              <DialogHeader>
+                <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
+                  {promptOptions.title || "Nhập thông tin"}
+                </DialogTitle>
+                {promptOptions.description && (
+                  <DialogDescription className="text-xs text-muted-foreground">
+                    {promptOptions.description}
+                  </DialogDescription>
+                )}
+              </DialogHeader>
+
+              {promptOptions.multiline ? (
+                <Textarea
+                  autoFocus
+                  value={promptValue}
+                  onChange={(event) => setPromptValue(event.target.value)}
+                  placeholder={promptOptions.placeholder}
+                  className="min-h-24 resize-none rounded-xl text-sm"
+                />
+              ) : (
+                <Input
+                  autoFocus
+                  value={promptValue}
+                  onChange={(event) => setPromptValue(event.target.value)}
+                  placeholder={promptOptions.placeholder}
+                  className="h-10 rounded-full text-sm"
+                />
+              )}
+
+              <DialogFooter className="gap-2 border-t border-border/30 pt-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePromptCancel}
+                  className="h-8 px-4 text-xs font-medium rounded-full"
+                >
+                  {promptOptions.cancelText || "Hủy bỏ"}
+                </Button>
+                <Button
+                  type="submit"
+                  variant={promptOptions.variant || "default"}
+                  size="sm"
+                  disabled={isPromptSubmitDisabled}
+                  className="h-8 px-4 text-xs font-medium rounded-full"
+                >
+                  {promptOptions.confirmText || "Xác nhận"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </PromptContext.Provider>
     </ConfirmContext.Provider>
   )
 }

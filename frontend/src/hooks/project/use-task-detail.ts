@@ -1,4 +1,5 @@
-﻿import { PROJECT_ROLE } from "@/config/entities/project.config"
+﻿import { useConfirm } from "@/components/common"
+import { PROJECT_ROLE } from "@/config/entities/project.config"
 import { ROUTES } from "@/config/routes.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
@@ -26,6 +27,7 @@ export { cleanHtml } from "./use-task-detail-edit-form"
  * and associated spent-time records.
  */
 export function useTaskDetail() {
+  const confirm = useConfirm()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const { user } = useAuthStore()
@@ -186,11 +188,17 @@ export function useTaskDetail() {
     },
   })
 
-  const handleDeleteTask = useCallback(() => {
-    if (window.confirm("Bạn có chắc chắn muốn xóa công việc này không?")) {
+  const handleDeleteTask = useCallback(async () => {
+    const confirmed = await confirm({
+      title: "Xóa công việc",
+      description: "Bạn có chắc chắn muốn xóa công việc này không?",
+      confirmText: "Xóa",
+      variant: "destructive",
+    })
+    if (confirmed) {
       deleteTaskMutation.mutate()
     }
-  }, [deleteTaskMutation])
+  }, [confirm, deleteTaskMutation])
 
   const currentTaskIndex = siblingTasks.findIndex((t: ITask) => t.id === id)
   const prevTaskId = currentTaskIndex > 0 ? siblingTasks[currentTaskIndex - 1].id : null

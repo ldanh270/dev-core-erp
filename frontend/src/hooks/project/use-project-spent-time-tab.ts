@@ -1,3 +1,4 @@
+import { usePrompt } from "@/components/common"
 import { SPENT_TIME_STATUS } from "@/config/entities/project.config"
 import {
   SPENT_TIME_FILTER,
@@ -34,6 +35,7 @@ export function useProjectSpentTimeTab({
   isLeader,
 }: IUseProjectSpentTimeTabOptions) {
   const queryClient = useQueryClient()
+  const prompt = usePrompt()
   const [statusFilter, setStatusFilter] = useState<SpentTimeFilterValue>(SPENT_TIME_FILTER.ALL)
 
   const { hasAnyPermission } = usePermission()
@@ -97,13 +99,21 @@ export function useProjectSpentTimeTab({
   )
 
   const handleReject = useCallback(
-    (id: string) => {
-      const reason = window.prompt(SPENT_TIME_UI.REJECT_REASON_PROMPT)
-      if (reason?.trim()) {
-        rejectMutation.mutate({ id, reason: reason.trim() })
+    async (id: string) => {
+      const reason = await prompt({
+        title: SPENT_TIME_UI.REJECT_ACTION_TITLE,
+        description: SPENT_TIME_UI.REJECT_REASON_PROMPT,
+        placeholder: "Nhập lý do từ chối...",
+        confirmText: "Từ chối",
+        variant: "destructive",
+        multiline: true,
+        required: true,
+      })
+      if (reason) {
+        rejectMutation.mutate({ id, reason })
       }
     },
-    [rejectMutation],
+    [prompt, rejectMutation],
   )
 
   const handleBulkApprove = useCallback(() => {

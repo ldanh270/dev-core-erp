@@ -1,4 +1,5 @@
-﻿import { Label } from "@/components/ui/label"
+﻿import { useConfirm } from "@/components/common"
+import { Label } from "@/components/ui/label"
 import {
   useCreateProjectTracker,
   useDeleteProjectTracker,
@@ -160,6 +161,7 @@ function useProjectTrackersDropdown({
   onApplyTrackers: (trackers: string[]) => void
   setTempTrackers: React.Dispatch<React.SetStateAction<string[]>>
 }) {
+  const confirm = useConfirm()
   const createTrackerMutation = useCreateProjectTracker(projectId)
   const updateTrackerMutation = useUpdateProjectTracker(projectId)
   const deleteTrackerMutation = useDeleteProjectTracker(projectId)
@@ -208,8 +210,14 @@ function useProjectTrackersDropdown({
     )
   }
 
-  const handleDeleteTracker = (id: string, code: string) => {
-    if (window.confirm("Bạn có chắc chắn muốn xóa loại yêu cầu này?")) {
+  const handleDeleteTracker = async (id: string, code: string) => {
+    const confirmed = await confirm({
+      title: "Xóa loại yêu cầu",
+      description: "Bạn có chắc chắn muốn xóa loại yêu cầu này?",
+      confirmText: "Xóa",
+      variant: "destructive",
+    })
+    if (confirmed) {
       deleteTrackerMutation.mutate(id, {
         onSuccess: () => {
           setTempTrackers((prev) => prev.filter((k) => k !== code))

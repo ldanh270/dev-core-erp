@@ -1,4 +1,4 @@
-import { PageCard, StatusPill } from "@/components/common"
+import { PageCard, StatusPill, useConfirm, usePrompt } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -43,6 +43,9 @@ export function TaskDetailSpentTimeCard({
   onEdit,
   onDelete,
 }: ITaskDetailSpentTimeCardProps) {
+  const confirm = useConfirm()
+  const prompt = usePrompt()
+
   return (
     <PageCard className="p-6">
       <h3 className="mb-4 flex items-center justify-between border-b border-border pb-2 text-base font-bold text-foreground">
@@ -119,10 +122,18 @@ export function TaskDetailSpentTimeCard({
                           className="size-6 cursor-pointer rounded-full p-0 text-destructive hover:bg-destructive/10"
                           aria-label="Từ chối nhật ký thời gian"
                           title={SPENT_TIME_UI.REJECT_ACTION_TITLE}
-                          onClick={() => {
-                            const reason = window.prompt(SPENT_TIME_UI.REJECT_REASON_PROMPT)
-                            if (reason?.trim()) {
-                              onReject(st.id, reason.trim())
+                          onClick={async () => {
+                            const reason = await prompt({
+                              title: SPENT_TIME_UI.REJECT_ACTION_TITLE,
+                              description: SPENT_TIME_UI.REJECT_REASON_PROMPT,
+                              placeholder: "Nhập lý do từ chối...",
+                              confirmText: "Từ chối",
+                              variant: "destructive",
+                              multiline: true,
+                              required: true,
+                            })
+                            if (reason) {
+                              onReject(st.id, reason)
                             }
                           }}
                         >
@@ -149,8 +160,14 @@ export function TaskDetailSpentTimeCard({
                         variant="ghost"
                         size="icon-xs"
                         className="size-6 cursor-pointer rounded-full p-0 text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          if (window.confirm(SPENT_TIME_UI.TASK_DELETE_CONFIRM)) {
+                        onClick={async () => {
+                          const confirmed = await confirm({
+                            title: "Xóa nhật ký thời gian",
+                            description: SPENT_TIME_UI.TASK_DELETE_CONFIRM,
+                            confirmText: "Xóa",
+                            variant: "destructive",
+                          })
+                          if (confirmed) {
                             onDelete(st.id)
                           }
                         }}

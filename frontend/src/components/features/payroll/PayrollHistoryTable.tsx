@@ -4,6 +4,7 @@ import {
   EmptyState,
   QueryState,
   StatusPill,
+  usePrompt,
 } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
@@ -98,6 +99,7 @@ interface IPayrollHistoryTableProps {
  * Data table displaying past payroll execution cycles, employee counts, and approval statuses.
  */
 export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTableProps) {
+  const prompt = usePrompt()
   const { mutate: approvePayroll } = useApprovePayroll()
   const { mutate: rejectPayroll } = useRejectPayroll()
   const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null)
@@ -118,8 +120,16 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
     approvePayroll(id)
   }
 
-  const handleReject = (id: string) => {
-    const reason = window.prompt("Enter rejection reason:")
+  const handleReject = async (id: string) => {
+    const reason = await prompt({
+      title: "Từ chối bảng lương",
+      description: "Nhập lý do từ chối bảng lương này.",
+      placeholder: "Nhập lý do từ chối...",
+      confirmText: "Từ chối",
+      variant: "destructive",
+      multiline: true,
+      required: true,
+    })
     if (reason) {
       rejectPayroll({ id, reason })
     }

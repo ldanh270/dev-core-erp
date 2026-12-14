@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common"
 import {
   useCreatePosition,
   useDeletePosition,
@@ -28,6 +29,7 @@ export const TRACKER_LABELS: Record<string, string> = {
  * Custom hook managing position CRUD operations, tracker selections, and modal state.
  */
 export function usePositionsManagement() {
+  const confirm = useConfirm()
   const { data: positions = [], isLoading, refetch } = usePositions()
   const createMutation = useCreatePosition()
   const updateMutation = useUpdatePosition()
@@ -101,17 +103,22 @@ export function usePositionsManagement() {
 
   const handleDelete = useCallback(
     async (id: string) => {
-      if (window.confirm("Bạn có chắc chắn muốn xóa chức vụ này?")) {
-        try {
-          await deleteMutation.mutateAsync(id)
-          toast.success("Xóa chức vụ thành công")
-          refetch()
-        } catch {
-          toast.error("Xóa chức vụ thất bại")
-        }
+      const confirmed = await confirm({
+        title: "Xóa chức vụ",
+        description: "Bạn có chắc chắn muốn xóa chức vụ này?",
+        confirmText: "Xóa",
+        variant: "destructive",
+      })
+      if (!confirmed) return
+      try {
+        await deleteMutation.mutateAsync(id)
+        toast.success("Xóa chức vụ thành công")
+        refetch()
+      } catch {
+        toast.error("Xóa chức vụ thất bại")
       }
     },
-    [deleteMutation, refetch],
+    [confirm, deleteMutation, refetch],
   )
 
   return {

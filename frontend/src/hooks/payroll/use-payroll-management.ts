@@ -1,3 +1,4 @@
+import { usePrompt } from "@/components/common"
 import { PAYROLL_DETAIL_SEARCH_PARAM } from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
@@ -13,6 +14,7 @@ import { useSearchParams } from "react-router-dom"
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function usePayrollManagement() {
+  const prompt = usePrompt()
   const [filters] = useState<{ status?: string; year?: number }>({})
   const { data: payrolls, isLoading } = usePayrolls(filters)
   const { mutate: approvePayroll } = useApprovePayroll()
@@ -50,13 +52,21 @@ export function usePayrollManagement() {
   )
 
   const handleReject = useCallback(
-    (id: string) => {
-      const reason = window.prompt("Nhập lý do từ chối:")
+    async (id: string) => {
+      const reason = await prompt({
+        title: "Từ chối bảng lương",
+        description: "Nhập lý do từ chối bảng lương này.",
+        placeholder: "Nhập lý do từ chối...",
+        confirmText: "Từ chối",
+        variant: "destructive",
+        multiline: true,
+        required: true,
+      })
       if (reason) {
         rejectPayroll({ id, reason })
       }
     },
-    [rejectPayroll],
+    [prompt, rejectPayroll],
   )
 
   const handleSearch = useCallback((val: string) => {

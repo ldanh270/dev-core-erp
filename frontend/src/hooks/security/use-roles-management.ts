@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import {
   useCreateRole,
@@ -15,6 +16,7 @@ import { toast } from "sonner"
  * Custom hook orchestrating role definitions, create/edit modals, member lists, and deletion mutations.
  */
 export function useRolesManagement() {
+  const confirm = useConfirm()
   const [selectedRole, setSelectedRole] = useState<IRole | null>(null)
   const [drawerPage, setDrawerPage] = useState(1)
 
@@ -127,7 +129,13 @@ export function useRolesManagement() {
 
   const handleDeleteRole = useCallback(
     async (id: string) => {
-      if (!confirm("Bạn có chắc chắn muốn xóa vai trò này? Hành động này không thể hoàn tác.")) {
+      const confirmed = await confirm({
+        title: "Xóa vai trò",
+        description: "Bạn có chắc chắn muốn xóa vai trò này? Hành động này không thể hoàn tác.",
+        confirmText: "Xóa",
+        variant: "destructive",
+      })
+      if (!confirmed) {
         return
       }
       try {
@@ -140,7 +148,7 @@ export function useRolesManagement() {
         toast.error("Không thể xóa vai trò")
       }
     },
-    [deleteRoleMutation, selectedRole],
+    [confirm, deleteRoleMutation, selectedRole],
   )
 
   const roles = rolesData?.data ?? []

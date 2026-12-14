@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useDeleteShift, useShifts } from "@/hooks/attendance/use-shifts"
@@ -12,6 +13,7 @@ const { SHIFT_MANAGEMENT } = ATTENDANCE_MESSAGES
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useShiftManagement() {
+  const confirm = useConfirm()
   const { data: shifts = [], isLoading } = useShifts()
   const deleteMutation = useDeleteShift()
 
@@ -32,11 +34,17 @@ export function useShiftManagement() {
   }, [])
 
   const handleDelete = useCallback(
-    (id: string) => {
-      if (!window.confirm(SHIFT_MANAGEMENT.DELETE_CONFIRM)) return
+    async (id: string) => {
+      const confirmed = await confirm({
+        title: "Xóa ca làm việc",
+        description: SHIFT_MANAGEMENT.DELETE_CONFIRM,
+        confirmText: "Xóa",
+        variant: "destructive",
+      })
+      if (!confirmed) return
       deleteMutation.mutate(id)
     },
-    [deleteMutation],
+    [confirm, deleteMutation],
   )
 
   const handleSearch = useCallback((value: string) => {

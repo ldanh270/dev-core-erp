@@ -1,4 +1,5 @@
-﻿import { QUICK_QUERY_TYPE } from "@/constants/gantt.constants"
+﻿import { useConfirm } from "@/components/common"
+import { QUICK_QUERY_TYPE } from "@/constants/gantt.constants"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Trash2 } from "lucide-react"
@@ -23,6 +24,8 @@ export function GanttSidebarQueries({
   applySavedQuery,
   deleteQueryMutation,
 }: IGanttSidebarQueriesProps) {
+  const confirm = useConfirm()
+
   if (!isSidebarExpanded) {
     return (
       <button
@@ -112,9 +115,15 @@ export function GanttSidebarQueries({
                   {q.name}
                 </button>
                 <button
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation()
-                    if (confirm(`Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`)) {
+                    const confirmed = await confirm({
+                      title: "Xóa truy vấn",
+                      description: `Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`,
+                      confirmText: "Xóa",
+                      variant: "destructive",
+                    })
+                    if (confirmed) {
                       deleteQueryMutation.mutate(q.id)
                     }
                   }}

@@ -1,3 +1,5 @@
+import { usePrompt } from "@/components/common/confirm-context"
+
 import { useCallback, useEffect, useRef } from "react"
 
 import Image from "@tiptap/extension-image"
@@ -80,9 +82,17 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
     e.target.value = ""
   }
 
-  const setLink = useCallback(() => {
-    const previousUrl = editor?.getAttributes("link").href
-    const url = window.prompt("URL liên kết", previousUrl)
+  const prompt = usePrompt()
+
+  const setLink = useCallback(async () => {
+    const previousUrl = (editor?.getAttributes("link").href as string | undefined) ?? ""
+    const url = await prompt({
+      title: "Chèn liên kết",
+      description: "Nhập URL liên kết (để trống để gỡ liên kết).",
+      placeholder: "https://example.com",
+      defaultValue: previousUrl,
+      confirmText: "Áp dụng",
+    })
 
     if (url === null) {
       return
@@ -94,7 +104,7 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
     }
 
     editor?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
-  }, [editor])
+  }, [editor, prompt])
 
   if (!editor) {
     return null

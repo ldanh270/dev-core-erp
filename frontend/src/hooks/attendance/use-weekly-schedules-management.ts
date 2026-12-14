@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/common"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import {
@@ -18,6 +19,7 @@ const { WEEKLY_SCHEDULES: WEEKLY_SCHEDULE_MSGS } = ATTENDANCE_MESSAGES
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useWeeklySchedulesManagement() {
+  const confirm = useConfirm()
   const { hasPermission } = usePermission()
   const canReadSchedules = hasPermission("attendance.weekly_schedule.read")
 
@@ -42,15 +44,21 @@ export function useWeeklySchedulesManagement() {
   }, [])
 
   const handleDelete = useCallback(
-    (id: string) => {
-      if (!window.confirm(WEEKLY_SCHEDULE_MSGS.DELETE_CONFIRM)) return
+    async (id: string) => {
+      const confirmed = await confirm({
+        title: "Xóa mẫu lịch tuần",
+        description: WEEKLY_SCHEDULE_MSGS.DELETE_CONFIRM,
+        confirmText: "Xóa",
+        variant: "destructive",
+      })
+      if (!confirmed) return
       deleteMutation.mutate(id, {
         onSuccess: () => {
           toast.success(WEEKLY_SCHEDULE_MSGS.DELETE_SUCCESS)
         },
       })
     },
-    [deleteMutation],
+    [confirm, deleteMutation],
   )
 
   const handleSearch = useCallback((value: string) => {

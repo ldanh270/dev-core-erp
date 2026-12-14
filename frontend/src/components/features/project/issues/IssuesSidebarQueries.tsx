@@ -1,4 +1,4 @@
-import { PageCard } from "@/components/common"
+import { PageCard, useConfirm } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
@@ -44,6 +44,7 @@ export function IssuesSidebarQueries({
   onDeleteQuery,
   onOpenNewQueryDialog,
 }: IIssuesSidebarQueriesProps) {
+  const confirm = useConfirm()
   return (
     <div className="col-span-12 lg:col-span-3 space-y-4">
       {/* Quick Queries Card */}
@@ -131,9 +132,15 @@ export function IssuesSidebarQueries({
                   {q.name}
                 </button>
                 <button
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation()
-                    if (confirm(`Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`)) {
+                    const confirmed = await confirm({
+                      title: "Xóa truy vấn",
+                      description: `Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`,
+                      confirmText: "Xóa",
+                      variant: "destructive",
+                    })
+                    if (confirmed) {
                       onDeleteQuery(q.id)
                     }
                   }}
