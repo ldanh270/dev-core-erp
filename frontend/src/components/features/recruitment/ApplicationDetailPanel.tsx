@@ -368,101 +368,97 @@ export function ApplicationDetailPanel({
   const [isOfferDialogOpen, setIsOfferDialogOpen] = useState(false)
   const queryClient = useQueryClient()
 
-  if (!application && isLoading) {
-    return (
-      <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent className="w-full sm:max-w-xl md:max-w-2xl">
-          <div className="flex h-full items-center justify-center">
-            <span className="text-sm text-muted-foreground">Đang tải...</span>
-          </div>
-        </SheetContent>
-      </Sheet>
-    )
-  }
-
-  if (!application) return null
+  if (!application && !isLoading) return null
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col p-0 sm:max-w-xl md:max-w-2xl">
-        <ApplicationPanelHeader application={application} />
-
-        <Tabs defaultValue="overview" className="flex flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border/40 px-6">
-            <TabsList className="h-auto bg-transparent p-0">
-              <TabsTrigger
-                value="overview"
-                className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                Tổng quan
-              </TabsTrigger>
-              <TabsTrigger
-                value="interviews"
-                className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                Phỏng vấn ({interviews.length})
-              </TabsTrigger>
-              <TabsTrigger
-                value="offers"
-                className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                Offer ({application.offers?.length ?? 0})
-              </TabsTrigger>
-              <TabsTrigger
-                value="notes"
-                className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
-              >
-                Ghi chú ({notes.length})
-              </TabsTrigger>
-            </TabsList>
+        {!application ? (
+          <div className="flex h-full items-center justify-center">
+            <span className="text-sm text-muted-foreground">Đang tải...</span>
           </div>
+        ) : (
+          <>
+            <ApplicationPanelHeader application={application} />
 
-          <div className="flex-1 overflow-hidden">
-            <ScrollArea className="h-full">
-              <div className="p-6">
-                <TabsContent value="overview" className="m-0 focus-visible:outline-none">
-                  <ApplicationPanelOverviewTab application={application} />
-                </TabsContent>
-
-                <TabsContent value="interviews" className="m-0 focus-visible:outline-none">
-                  <ApplicationPanelInterviewsTab
-                    applicationId={application.id}
-                    interviews={interviews}
-                    isLoading={isLoadingInterviews}
-                    canManageInterviews={canManageInterviews}
-                  />
-                </TabsContent>
-
-                <TabsContent value="offers" className="m-0 focus-visible:outline-none">
-                  <ApplicationPanelOffersTab
-                    offers={application.offers ?? []}
-                    canManageInterviews={canManageInterviews}
-                    onOpenCreateOffer={() => {
-                      setIsOfferDialogOpen(true)
-                    }}
-                  />
-                </TabsContent>
-
-                <TabsContent value="notes" className="m-0 focus-visible:outline-none">
-                  <ApplicationPanelNotesTab notes={notes} />
-                </TabsContent>
+            <Tabs defaultValue="overview" className="flex flex-1 flex-col overflow-hidden">
+              <div className="border-b border-border/40 px-6">
+                <TabsList className="h-auto bg-transparent p-0">
+                  <TabsTrigger
+                    value="overview"
+                    className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  >
+                    Tổng quan
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="interviews"
+                    className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  >
+                    Phỏng vấn ({interviews.length})
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="offers"
+                    className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  >
+                    Offer ({application.offers?.length ?? 0})
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="notes"
+                    className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
+                  >
+                    Ghi chú ({notes.length})
+                  </TabsTrigger>
+                </TabsList>
               </div>
-            </ScrollArea>
-          </div>
-        </Tabs>
 
-        {isOfferDialogOpen && (
-          <CreateOfferDialog
-            open={isOfferDialogOpen}
-            onOpenChange={setIsOfferDialogOpen}
-            applications={[application as unknown as IKanbanApplication]}
-            defaultApplicationId={application.id}
-            onCreated={() => {
-              void queryClient.invalidateQueries({
-                queryKey: ["recruitment", "application", application.id],
-              })
-            }}
-          />
+              <div className="flex-1 overflow-hidden">
+                <ScrollArea className="h-full">
+                  <div className="p-6">
+                    <TabsContent value="overview" className="m-0 focus-visible:outline-none">
+                      <ApplicationPanelOverviewTab application={application} />
+                    </TabsContent>
+
+                    <TabsContent value="interviews" className="m-0 focus-visible:outline-none">
+                      <ApplicationPanelInterviewsTab
+                        applicationId={application.id}
+                        interviews={interviews}
+                        isLoading={isLoadingInterviews}
+                        canManageInterviews={canManageInterviews}
+                      />
+                    </TabsContent>
+
+                    <TabsContent value="offers" className="m-0 focus-visible:outline-none">
+                      <ApplicationPanelOffersTab
+                        offers={application.offers ?? []}
+                        canManageInterviews={canManageInterviews}
+                        onOpenCreateOffer={() => {
+                          setIsOfferDialogOpen(true)
+                        }}
+                      />
+                    </TabsContent>
+
+                    <TabsContent value="notes" className="m-0 focus-visible:outline-none">
+                      <ApplicationPanelNotesTab notes={notes} />
+                    </TabsContent>
+                  </div>
+                </ScrollArea>
+              </div>
+            </Tabs>
+
+            {isOfferDialogOpen && (
+              <CreateOfferDialog
+                open={isOfferDialogOpen}
+                onOpenChange={setIsOfferDialogOpen}
+                applications={[application as unknown as IKanbanApplication]}
+                defaultApplicationId={application.id}
+                onCreated={() => {
+                  void queryClient.invalidateQueries({
+                    queryKey: ["recruitment", "application", application.id],
+                  })
+                }}
+              />
+            )}
+          </>
         )}
       </SheetContent>
     </Sheet>

@@ -7,25 +7,24 @@ import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-sched
 
 import { Navigate } from "react-router-dom"
 
+/**
+ * Part-time employee availability page.
+ * Redirects full-time employees to their fixed weekly schedule view.
+ */
 export default function MyPartTimeAvailability() {
   const { data: profile, isLoading } = useProfile()
 
-  if (isLoading) {
-    return (
-      <PageContainer variant="default">
-        <Skeleton className="h-40 w-full rounded-xl" />
-      </PageContainer>
-    )
-  }
-
-  if (!profile || !isPartTimeWorkSchedule(profile)) {
-    // Full-time employees use fixed weekly schedule, not availability submission.
+  if (!isLoading && (!profile || !isPartTimeWorkSchedule(profile))) {
     return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
   }
 
   return (
     <PageContainer variant="default">
-      <EmployeePartTimeAvailabilityView />
+      {isLoading ? (
+        <Skeleton className="h-40 w-full rounded-xl" />
+      ) : (
+        <EmployeePartTimeAvailabilityView />
+      )}
     </PageContainer>
   )
 }

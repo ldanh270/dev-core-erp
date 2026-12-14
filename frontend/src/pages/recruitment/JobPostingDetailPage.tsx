@@ -1,4 +1,4 @@
-import { PageCard, PageContainer } from "@/components/common"
+import { DetailNotFound, PageCard, PageContainer } from "@/components/common"
 import { StatusPill } from "@/components/common/StatusPill"
 import { RecruitmentWorkspaceSkeleton } from "@/components/features/recruitment/RecruitmentWorkspaceSkeleton"
 import { CreateCandidateDialog } from "@/components/features/recruitment/job-posting-detail/CreateCandidateDialog"
@@ -25,7 +25,7 @@ import {
   Search,
   Users,
 } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 
 import KanbanPage from "./KanbanPage"
 
@@ -56,6 +56,7 @@ function formatActivity(type: string) {
  * Kanban pipeline, and activity feed. UI only; logic lives in `useJobPostingDetail`.
  */
 export default function JobPostingDetailPage() {
+  const navigate = useNavigate()
   const {
     id,
     activeTab,
@@ -83,12 +84,11 @@ export default function JobPostingDetailPage() {
   if (isLoading) return <RecruitmentWorkspaceSkeleton />
   if (isError || !posting) {
     return (
-      <div className="container space-y-3 p-8">
-        <p className="font-semibold text-destructive">Không tải được bài đăng tuyển dụng.</p>
-        <Button asChild variant="outline" className="rounded-full">
-          <Link to={ROUTES.RECRUITMENT.REQUISITIONS}>Quay lại yêu cầu tuyển dụng</Link>
-        </Button>
-      </div>
+      <DetailNotFound
+        title="Không tải được bài đăng tuyển dụng"
+        description="Bài đăng không tồn tại hoặc đã bị xóa."
+        onBack={() => navigate(ROUTES.RECRUITMENT.REQUISITIONS)}
+      />
     )
   }
 

@@ -14,30 +14,14 @@ export default function SecurityDashboard() {
   const { timeRange, setTimeRange, data, isLoading, isError, handleRefresh } =
     useSecurityDashboard()
 
-  if (isLoading) {
-    return (
-      <DashboardLayout
-        title="Tổng quan bảo mật"
-        description="Theo dõi trạng thái tài khoản và nhật ký hoạt động quan trọng."
-        statsSection={<SecurityDashboardLoading />}
-      />
-    )
-  }
-
-  if (isError || !data) {
-    return (
-      <DashboardLayout
-        title="Tổng quan bảo mật"
-        description="Theo dõi trạng thái tài khoản và nhật ký hoạt động quan trọng."
-        statsSection={<SecurityDashboardError onRetry={handleRefresh} />}
-      />
-    )
-  }
-
   return (
     <DashboardLayout
       title="Tổng quan bảo mật"
       description="Theo dõi trạng thái tài khoản và nhật ký hoạt động quan trọng."
+      isLoading={isLoading}
+      isError={isError || !data}
+      loadingFallback={<SecurityDashboardLoading />}
+      errorFallback={<SecurityDashboardError onRetry={handleRefresh} />}
       actions={
         <SecurityDashboardActions
           timeRange={timeRange}
@@ -46,18 +30,22 @@ export default function SecurityDashboard() {
         />
       }
       statsSection={
-        <SecurityStatsRow
-          timeRange={timeRange}
-          lockedAccountsCount={data.lockedAccountsCount}
-          failedLoginsToday={data.failedLoginsToday}
-          successfulLoginsToday={data.successfulLoginsToday}
-        />
+        data ? (
+          <SecurityStatsRow
+            timeRange={timeRange}
+            lockedAccountsCount={data.lockedAccountsCount}
+            failedLoginsToday={data.failedLoginsToday}
+            successfulLoginsToday={data.successfulLoginsToday}
+          />
+        ) : undefined
       }
     >
-      <SecurityEventsSection
-        recentSecurityEvents={data.recentSecurityEvents}
-        recentRoleEvents={data.recentRoleEvents}
-      />
+      {data && (
+        <SecurityEventsSection
+          recentSecurityEvents={data.recentSecurityEvents}
+          recentRoleEvents={data.recentRoleEvents}
+        />
+      )}
     </DashboardLayout>
   )
 }

@@ -454,35 +454,41 @@ export function ApplicationDetail({
   onSwapConfirm,
   onSwapReject,
 }: IApplicationDetailProps) {
-  if (isLoading || !application) {
-    return (
-      <PageContainer variant="default" className="space-y-4" aria-label="Đang tải chi tiết đơn">
-        <Skeleton className="h-10 w-10 rounded-full" />
-        <Skeleton className="h-52 w-full rounded-xl" />
-        <Skeleton className="h-72 w-full rounded-xl" />
-      </PageContainer>
-    )
-  }
+  const showSkeleton = isLoading || !application
 
   return (
-    <PageContainer variant="default" className="space-y-6">
-      <ApplicationDetailHeader
-        application={application}
-        mode={mode}
-        onBack={onBack}
-        onApprove={onApprove}
-        onReject={onReject}
-        onSwapConfirm={onSwapConfirm}
-        onSwapReject={onSwapReject}
-      />
+    <PageContainer
+      variant="default"
+      className={showSkeleton ? "space-y-4" : "space-y-6"}
+      aria-label={showSkeleton ? "Đang tải chi tiết đơn" : undefined}
+    >
+      {showSkeleton ? (
+        <>
+          <Skeleton className="h-10 w-10 rounded-full" />
+          <Skeleton className="h-52 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </>
+      ) : (
+        <>
+          <ApplicationDetailHeader
+            application={application}
+            mode={mode}
+            onBack={onBack}
+            onApprove={onApprove}
+            onReject={onReject}
+            onSwapConfirm={onSwapConfirm}
+            onSwapReject={onSwapReject}
+          />
 
-      <div className="flex-1 space-y-6">
-        <ApplicationGeneralInfoCard application={application} />
-        <ApplicationTimeTableCard application={application} />
-        {application.type === "FORGOT_CARD" && (
-          <ApplicationForgotCardSection application={application} />
-        )}
-      </div>
+          <div className="flex-1 space-y-6">
+            <ApplicationGeneralInfoCard application={application} />
+            <ApplicationTimeTableCard application={application} />
+            {application.type === "FORGOT_CARD" && (
+              <ApplicationForgotCardSection application={application} />
+            )}
+          </div>
+        </>
+      )}
     </PageContainer>
   )
 }

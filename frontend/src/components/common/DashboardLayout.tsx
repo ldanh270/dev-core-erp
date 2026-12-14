@@ -14,18 +14,26 @@ export interface IDashboardLayoutProps {
   /** Primary / secondary actions (Export, Create button) */
   actions?: ReactNode
   /** Top KPI stats section (e.g. StatRow / summary cards) */
-  statsSection: ReactNode
+  statsSection?: ReactNode
   /** Optional analytics / charts grid */
   chartsSection?: ReactNode
   /** Main widgets or detailed tables */
   children?: ReactNode
+  /** When true, renders `loadingFallback` in place of dashboard body sections. */
+  isLoading?: boolean
+  /** When true (and not loading), renders `errorFallback` in place of dashboard body sections. */
+  isError?: boolean
+  /** Custom skeleton/spinner rendered while `isLoading` is true. */
+  loadingFallback?: ReactNode
+  /** Custom error state rendered while `isError` is true. */
+  errorFallback?: ReactNode
   className?: string
 }
 
 /**
  * Standardized DashboardLayout component.
- * Encapsulates responsive grid layout for analytics, KPI statistics, and widgets.
- * Keeps dashboard pages purely declarative.
+ * Encapsulates responsive header, loading/error fallbacks, KPI stats, charts, and widgets
+ * so dashboard pages render a single declarative shell without duplicating layout wrappers.
  */
 export function DashboardLayout({
   title,
@@ -35,11 +43,14 @@ export function DashboardLayout({
   statsSection,
   chartsSection,
   children,
+  isLoading = false,
+  isError = false,
+  loadingFallback,
+  errorFallback,
   className,
 }: IDashboardLayoutProps) {
   return (
     <PageContainer className={cn("space-y-6 pb-12", className)}>
-      {/* Dashboard Header with Filters & Actions */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
         <PageHeader title={title} description={description} />
         {(filters || actions) && (
@@ -50,14 +61,17 @@ export function DashboardLayout({
         )}
       </div>
 
-      {/* KPI Stats Overview Section */}
-      <div className="w-full">{statsSection}</div>
-
-      {/* Analytics & Charts Section */}
-      {chartsSection && <div className="w-full">{chartsSection}</div>}
-
-      {/* Main Widgets & Data Tables Section */}
-      {children && <div className="w-full space-y-6">{children}</div>}
+      {isLoading && loadingFallback ? (
+        <div className="w-full">{loadingFallback}</div>
+      ) : isError && errorFallback ? (
+        <div className="w-full">{errorFallback}</div>
+      ) : (
+        <>
+          {statsSection && <div className="w-full">{statsSection}</div>}
+          {chartsSection && <div className="w-full">{chartsSection}</div>}
+          {children && <div className="w-full space-y-6">{children}</div>}
+        </>
+      )}
     </PageContainer>
   )
 }
