@@ -185,15 +185,6 @@ export function DataTablePage<T>({
         />
       )}
 
-      {/* Tab navigation */}
-      {tabs && (
-        <DataTableTabs
-          items={tabs.items}
-          activeTab={tabs.activeTab}
-          onTabChange={tabs.onTabChange}
-        />
-      )}
-
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (
         <div className="relative z-30 flex flex-col gap-2.5 border-b border-border px-4 py-3 sm:flex-row sm:items-center justify-between bg-card shrink-0">
@@ -218,6 +209,15 @@ export function DataTablePage<T>({
             </div>
           )}
         </div>
+      )}
+
+      {/* Tab navigation */}
+      {tabs && (
+        <DataTableTabs
+          items={tabs.items}
+          activeTab={tabs.activeTab}
+          onTabChange={tabs.onTabChange}
+        />
       )}
 
       {/* Table grid viewport */}
