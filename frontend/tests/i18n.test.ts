@@ -2,8 +2,13 @@ import {
   PART_TIME_AVAILABILITY_ASSIGN_VALIDATION,
   PART_TIME_AVAILABILITY_FORM_VALIDATION,
 } from "@/config/entities/part-time-availability.config"
+import { ROUTES } from "@/config/routes.config"
 import { changeAppLocale, getCurrentLocale, i18n } from "@/i18n"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import {
+  getLocalizedNavItemName,
+  getLocalizedSubsystemName,
+} from "@/utils/navigation/translate-nav-label"
 
 import { afterEach, describe, expect, it } from "vitest"
 
@@ -38,5 +43,10 @@ describe("i18n VI/EN translation engine", () => {
     expect(PART_TIME_AVAILABILITY_ASSIGN_VALIDATION.OUTSIDE_FREE_RANGE).toBe(
       "Assigned shift falls outside the employee's available slots",
     )
+    expect(getLocalizedSubsystemName({ id: "hrm", name: "Nhân sự" })).toBe("HR Management")
+    expect(getLocalizedNavItemName({ path: ROUTES.HRM.EMPLOYEES, name: "Hồ sơ nhân sự" })).toBe(
+      "Employee Directory",
+    )
+    expect(i18n.t("navigation:userMenu.logout")).toBe("Sign out")
   })
 })

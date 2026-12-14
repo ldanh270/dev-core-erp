@@ -8,16 +8,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ROUTES } from "@/config/routes.config"
 import { useAuth } from "@/hooks/use-auth.ts"
+import { useLocale } from "@/hooks/use-locale"
 import { useAuthStore } from "@/store/auth-store.ts"
 import { useSidebarStore } from "@/store/sidebar-store"
 
 import { ChevronsUpDown, History, LogOut, User as UserIcon } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
-
-const USER_MENU_ITEMS = [
-  { icon: UserIcon, label: "Hồ sơ cá nhân", to: ROUTES.HRM.PROFILE },
-  { icon: History, label: "Lịch sử đăng nhập", to: ROUTES.HRM.LOGIN_HISTORY },
-]
 
 /**
  * UserMenu — Displays user avatar and profile dropdown in the Sidebar Footer.
@@ -28,10 +24,16 @@ interface IUserMenuProps {
 
 export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
   const navigate = useNavigate()
+  const { t } = useLocale()
   const { logout, isLoggingOut } = useAuth()
   const { user } = useAuthStore()
   const { isCollapsed: storeCollapsed } = useSidebarStore()
   const isCollapsed = collapsed !== undefined ? collapsed : storeCollapsed
+
+  const userMenuItems = [
+    { icon: UserIcon, label: t("navigation:userMenu.profile"), to: ROUTES.HRM.PROFILE },
+    { icon: History, label: t("navigation:userMenu.loginHistory"), to: ROUTES.HRM.LOGIN_HISTORY },
+  ]
 
   const handleLogout = async () => {
     try {
@@ -82,17 +84,17 @@ export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
         className="w-56 rounded-xl"
       >
         <DropdownMenuLabel className="px-3 py-2 font-normal">
-          <p className="text-xs text-muted-foreground">Đăng nhập với</p>
+          <p className="text-xs text-muted-foreground">{t("navigation:userMenu.signedInAs")}</p>
           <p className="mt-1 truncate text-sm font-medium text-foreground">{user?.fullName}</p>
           <p className="mt-0.5 truncate text-xs text-muted-foreground">{user?.email}</p>
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator />
 
-        {USER_MENU_ITEMS.map((item) => {
+        {userMenuItems.map((item) => {
           const Icon = item.icon
           return (
-            <DropdownMenuItem key={item.label} asChild className="cursor-pointer gap-3 px-3 py-2">
+            <DropdownMenuItem key={item.to} asChild className="cursor-pointer gap-3 px-3 py-2">
               <Link to={item.to} className="w-full">
                 <Icon size={14} strokeWidth={1.5} />
                 <span>{item.label}</span>
@@ -109,7 +111,9 @@ export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
           className="cursor-pointer gap-3 px-3 py-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
         >
           <LogOut size={14} strokeWidth={1.5} />
-          <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}</span>
+          <span>
+            {isLoggingOut ? t("navigation:userMenu.loggingOut") : t("navigation:userMenu.logout")}
+          </span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

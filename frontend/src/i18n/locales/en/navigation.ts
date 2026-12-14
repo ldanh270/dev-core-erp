@@ -1,0 +1,90 @@
+import type { NavigationDictionary } from "../vi/navigation"
+
+/** English navigation, sidebar, subsystem switcher, user menu, and header strings. */
+export const enNavigation: NavigationDictionary = {
+  subsystems: {
+    hrm: {
+      name: "HR Management",
+      description: "Manage employee profiles, contracts, insurance, and records...",
+    },
+    application: {
+      name: "Applications",
+      description: "Submit and approve employee requests online",
+    },
+    attendance: {
+      name: "Attendance",
+      description: "Manage shifts, timekeeping, schedules, and holidays",
+    },
+    payroll: {
+      name: "Payroll",
+      description: "Automated payroll calculation and payslip distribution",
+    },
+    recruitment: {
+      name: "Recruitment",
+      description: "Manage job requisitions, candidates, and interviews",
+    },
+    project: {
+      name: "Projects",
+      description: "Track projects, tasks, capacity, and progress reports",
+    },
+    settings: {
+      name: "Settings",
+      description: "System roles and access permissions",
+    },
+    chat: {
+      name: "Messages",
+      description: "Internal team chat and work discussions",
+    },
+  },
+  items: {
+    hrmEmployees: "Employee Directory",
+    hrmContracts: "Labor Contracts",
+    hrmInsurance: "Insurance",
+    hrmActivityLogs: "Activity Logs",
+    hrmSecurityDashboard: "Security Overview",
+    appMyApplications: "My Applications",
+    appManage: "Approvals",
+    appAll: "All Applications",
+    attMySchedule: "My Schedule",
+    attMyAvailability: "My Availability",
+    attDashboard: "Attendance Dashboard",
+    attSummary: "My Attendance",
+    attWorkSchedules: "Work Schedules",
+    attPartTimeAvailability: "Part-time Scheduling",
+    attWeeklySchedules: "Weekly Templates",
+    attWeeklyScheduleConfig: "Weekly Schedule Config",
+    attShifts: "Working Shifts",
+    attHolidays: "Holidays",
+    payrollList: "Payroll Runs",
+    payrollComponents: "Salary Components",
+    payrollVariables: "System Variables",
+    payrollTemplates: "Payslip Templates",
+    payrollCycle: "Payroll Cycle",
+    payrollEmployeeSalary: "Employee Salaries",
+    payrollMyPayslips: "My Payslips",
+    recruitmentDashboard: "Overview",
+    recruitmentRequisitions: "Job Requisitions",
+    recruitmentCandidates: "Candidates",
+    recruitmentMyInterviews: "My Interviews",
+    recruitmentOAuthAccounts: "OAuth Accounts",
+    recruitmentIntake: "Applicant Intake",
+    projectMyProjects: "My Projects",
+    projectList: "All Projects",
+    projectCapacityBoard: "Capacity Forecast",
+    settingsRoles: "Roles",
+    settingsRolePermissions: "Role Permissions",
+    settingsPermissions: "Permissions Matrix",
+    chatInbox: "Conversations",
+  },
+  userMenu: {
+    signedInAs: "Signed in as",
+    profile: "My Profile",
+    loginHistory: "Login History",
+    logout: "Sign out",
+    loggingOut: "Signing out...",
+  },
+  theme: {
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
+  },
+}

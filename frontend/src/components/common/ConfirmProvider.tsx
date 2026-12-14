@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { FormEvent, ReactNode } from "react"
 import { useState } from "react"
@@ -38,6 +39,7 @@ import {
  * eliminating native `window.confirm()` and `window.prompt()` across the application.
  */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
+  const { t } = useLocale()
   const [isOpen, setIsOpen] = useState(false)
   const [options, setOptions] = useState<IConfirmOptions>({})
   const [resolveRef, setResolveRef] = useState<{ resolve: (value: boolean) => void } | null>(null)
@@ -123,10 +125,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   ))}
               </AlertDialogMedia>
               <AlertDialogTitle className="text-base font-semibold tracking-tight text-foreground sm:col-start-2">
-                {options.title || "Xác nhận hành động"}
+                {options.title || t("confirm.defaultTitle")}
               </AlertDialogTitle>
               <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed sm:col-start-2">
-                {options.description || "Bạn có chắc chắn muốn thực hiện hành động này?"}
+                {options.description || t("confirm.defaultDescription")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="sm:justify-end gap-2 border-t border-border/30 pt-3">
@@ -136,7 +138,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 onClick={handleCancel}
                 className="h-8 px-4 text-xs font-medium rounded-full"
               >
-                {options.cancelText || "Hủy bỏ"}
+                {options.cancelText || t("actions.cancel")}
               </AlertDialogCancel>
               <AlertDialogAction
                 variant={options.variant || "default"}
@@ -144,7 +146,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 onClick={handleConfirm}
                 className="h-8 px-4 text-xs font-medium rounded-full"
               >
-                {options.confirmText || "Xác nhận"}
+                {options.confirmText || t("actions.confirm")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -160,7 +162,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <form onSubmit={handlePromptSubmit} className="space-y-4">
               <DialogHeader>
                 <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
-                  {promptOptions.title || "Nhập thông tin"}
+                  {promptOptions.title || t("prompt.defaultTitle")}
                 </DialogTitle>
                 {promptOptions.description && (
                   <DialogDescription className="text-xs text-muted-foreground">
@@ -195,7 +197,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   onClick={handlePromptCancel}
                   className="h-8 px-4 text-xs font-medium rounded-full"
                 >
-                  {promptOptions.cancelText || "Hủy bỏ"}
+                  {promptOptions.cancelText || t("actions.cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -204,7 +206,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   disabled={isPromptSubmitDisabled}
                   className="h-8 px-4 text-xs font-medium rounded-full"
                 >
-                  {promptOptions.confirmText || "Xác nhận"}
+                  {promptOptions.confirmText || t("actions.confirm")}
                 </Button>
               </DialogFooter>
             </form>

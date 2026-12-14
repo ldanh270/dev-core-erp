@@ -1,12 +1,14 @@
 import SubsystemDropdown from "@/components/layouts/SubsystemDropdown"
 import UserMenu from "@/components/layouts/UserMenu"
 import type { INavItem } from "@/config/subsystem.config"
+import { useLocale } from "@/hooks/use-locale"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useProfile } from "@/hooks/use-profile"
 import { useAuthStore } from "@/store/auth-store"
 import { useSidebarStore } from "@/store/sidebar-store"
 import { useSubsystemStore } from "@/store/subsystem-store"
 import { filterNavItems } from "@/utils/navigation/filter-nav-items"
+import { getLocalizedNavItemName } from "@/utils/navigation/translate-nav-label"
 
 import { Link, useLocation } from "react-router-dom"
 
@@ -21,6 +23,7 @@ interface ISidebarProps {
  * Shadcn style layout with Team Switcher (SubsystemDropdown) at top, User Menu at bottom.
  */
 export default function Sidebar({ className, isMobile, onNavClick }: ISidebarProps = {}) {
+  useLocale()
   const location = useLocation()
 
   const { getActiveSubsystemConfig } = useSubsystemStore()
@@ -100,12 +103,13 @@ export default function Sidebar({ className, isMobile, onNavClick }: ISidebarPro
             }
           }
           const Icon = item.icon
+          const itemLabel = getLocalizedNavItemName(item)
 
           return (
             <Link
               key={item.path}
               to={item.path}
-              title={effectiveCollapsed ? item.name : undefined}
+              title={effectiveCollapsed ? itemLabel : undefined}
               onClick={onNavClick}
               className={`flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-all duration-150 ${
                 effectiveCollapsed ? "justify-center px-0" : ""
@@ -118,7 +122,7 @@ export default function Sidebar({ className, isMobile, onNavClick }: ISidebarPro
               <Icon size={18} strokeWidth={isActive ? 2 : 1.5} className="shrink-0" />
               {!effectiveCollapsed && (
                 <span className="min-w-0 flex-1 truncate transition-opacity duration-200">
-                  {item.name}
+                  {itemLabel}
                 </span>
               )}
             </Link>

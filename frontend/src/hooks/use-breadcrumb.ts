@@ -1,4 +1,9 @@
 import { SUBSYSTEMS } from "@/config/subsystem.config"
+import { useLocale } from "@/hooks/use-locale"
+import {
+  getLocalizedNavItemName,
+  getLocalizedSubsystemName,
+} from "@/utils/navigation/translate-nav-label"
 
 import { useMemo } from "react"
 
@@ -10,13 +15,15 @@ export interface IBreadcrumbItem {
 }
 
 /**
- * useBreadcrumb — Derives breadcrumb from current URL + subsystem config.
- * Returns [subsystemName, ...navItemName] trail.
+ * useBreadcrumb — Derives localized breadcrumb trail from current URL + subsystem config.
+ * Re-computes automatically whenever the active i18n locale changes.
  */
 export function useBreadcrumb(): IBreadcrumbItem[] {
   const location = useLocation()
+  const { locale } = useLocale()
 
   return useMemo(() => {
+    void locale
     const pathname = location.pathname
 
     const subsystem = SUBSYSTEMS.find((s) => pathname.startsWith(s.routePrefix))
@@ -37,24 +44,22 @@ export function useBreadcrumb(): IBreadcrumbItem[] {
       return false
     })
 
-    // 2. Fallback to pathname match if no query params match
     if (!navItem) {
       navItem = subsystem.sidebarItems.find((item) => {
         if (pathname === item.path) return true
-        // Avoid dashboard matching everything
         const isDashboard = item.path === subsystem.sidebarItems[0]?.path
         return !isDashboard && pathname.startsWith(item.path)
       })
     }
 
     const crumbs: IBreadcrumbItem[] = [
-      { label: subsystem.name, path: subsystem.sidebarItems[0]?.path },
+      { label: getLocalizedSubsystemName(subsystem), path: subsystem.sidebarItems[0]?.path },
     ]
 
     if (navItem) {
-      crumbs.push({ label: navItem.name })
+      crumbs.push({ label: getLocalizedNavItemName(navItem) })
     }
 
     return crumbs
-  }, [location.pathname, location.search])
+  }, [locale, location.pathname, location.search])
 }

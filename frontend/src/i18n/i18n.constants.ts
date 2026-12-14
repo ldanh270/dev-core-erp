@@ -32,6 +32,7 @@ export const LOCALE_OPTIONS: readonly ILocaleOption[] = [
 /** Registered i18next namespaces. */
 export const I18N_NAMESPACES = {
   COMMON: "common",
+  NAVIGATION: "navigation",
   ATTENDANCE: "attendance",
   ERRORS: "errors",
 } as const

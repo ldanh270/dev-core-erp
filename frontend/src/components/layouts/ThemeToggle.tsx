@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useLocale } from "@/hooks/use-locale"
 import { useTheme } from "@/hooks/use-theme"
 
 import { Moon, Sun } from "lucide-react"
@@ -9,6 +10,7 @@ import { Moon, Sun } from "lucide-react"
  */
 export default function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme()
+  const { t } = useLocale()
 
   return (
     <TooltipProvider>
@@ -23,7 +25,9 @@ export default function ThemeToggle() {
             {isDark ? <Sun size={18} strokeWidth={1.5} /> : <Moon size={18} strokeWidth={1.5} />}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>{isDark ? "Chế độ sáng" : "Chế độ tối"}</TooltipContent>
+        <TooltipContent>
+          {isDark ? t("navigation:theme.lightMode") : t("navigation:theme.darkMode")}
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   )

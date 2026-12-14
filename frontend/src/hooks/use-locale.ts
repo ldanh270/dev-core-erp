@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next"
 export function useLocale() {
   const { t, i18n } = useTranslation([
     I18N_NAMESPACES.COMMON,
+    I18N_NAMESPACES.NAVIGATION,
     I18N_NAMESPACES.ATTENDANCE,
     I18N_NAMESPACES.ERRORS,
   ])

@@ -12,19 +12,23 @@ import {
 import { enAttendance } from "./locales/en/attendance"
 import { enCommon } from "./locales/en/common"
 import { enErrors } from "./locales/en/errors"
+import { enNavigation } from "./locales/en/navigation"
 import { viAttendance } from "./locales/vi/attendance"
 import { viCommon } from "./locales/vi/common"
 import { viErrors } from "./locales/vi/errors"
+import { viNavigation } from "./locales/vi/navigation"
 
 /** Complete i18next resource bundle indexed by locale and domain namespace. */
 export const i18nResources = {
   [SUPPORTED_LOCALES.VI]: {
     [I18N_NAMESPACES.COMMON]: viCommon,
+    [I18N_NAMESPACES.NAVIGATION]: viNavigation,
     [I18N_NAMESPACES.ATTENDANCE]: viAttendance,
     [I18N_NAMESPACES.ERRORS]: viErrors,
   },
   [SUPPORTED_LOCALES.EN]: {
     [I18N_NAMESPACES.COMMON]: enCommon,
+    [I18N_NAMESPACES.NAVIGATION]: enNavigation,
     [I18N_NAMESPACES.ATTENDANCE]: enAttendance,
     [I18N_NAMESPACES.ERRORS]: enErrors,
   },
@@ -58,7 +62,12 @@ void i18next.use(initReactI18next).init({
   lng: initialLocale,
   fallbackLng: DEFAULT_LOCALE,
   defaultNS: I18N_NAMESPACES.COMMON,
-  ns: [I18N_NAMESPACES.COMMON, I18N_NAMESPACES.ATTENDANCE, I18N_NAMESPACES.ERRORS],
+  ns: [
+    I18N_NAMESPACES.COMMON,
+    I18N_NAMESPACES.NAVIGATION,
+    I18N_NAMESPACES.ATTENDANCE,
+    I18N_NAMESPACES.ERRORS,
+  ],
   interpolation: {
     escapeValue: false,
   },
