@@ -1,4 +1,5 @@
 import HeaderBreadcrumb from "@/components/layouts/HeaderBreadcrumb"
+import { LanguageSwitcher } from "@/components/layouts/LanguageSwitcher"
 import NotificationPanel from "@/components/layouts/NotificationPanel"
 import Sidebar from "@/components/layouts/Sidebar"
 import ThemeToggle from "@/components/layouts/ThemeToggle"
@@ -66,6 +67,7 @@ export default function Header() {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-2 sm:gap-4">
+          <LanguageSwitcher />
           <ThemeToggle />
           <NotificationPanel />
         </div>

@@ -8,22 +8,31 @@ import { ArrowLeft, Home, ShieldAlert } from "lucide-react"
  * Pure dumb UI powered by `ErrorPageLayout` and `useNotFoundPage`.
  */
 export default function NotFound() {
-  const { primaryActionLabel, handleGoHome, handleGoBack, quickLinks } = useNotFoundPage()
+  const {
+    badgeLabel,
+    title,
+    description,
+    primaryActionLabel,
+    secondaryActionLabel,
+    handleGoHome,
+    handleGoBack,
+    quickLinks,
+  } = useNotFoundPage()
 
   return (
     <ErrorPageLayout
       code="404"
-      badgeLabel="ERROR 404 • PAGE NOT FOUND"
+      badgeLabel={badgeLabel}
       badgeIcon={ShieldAlert}
-      title="Trang Không Tồn Tại"
-      description="Đường dẫn liên kết không chính xác, trang đã bị xóa hoặc tài khoản của bạn chưa được cấp quyền truy cập."
+      title={title}
+      description={description}
       primaryAction={{
         label: primaryActionLabel,
         icon: Home,
         onClick: handleGoHome,
       }}
       secondaryAction={{
-        label: "Quay Lại Trang Trước",
+        label: secondaryActionLabel,
         icon: ArrowLeft,
         onClick: handleGoBack,
       }}

@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -50,11 +51,12 @@ export function EmptyState({
   className,
   compact = false,
 }: IEmptyStateProps) {
+  const { t } = useLocale()
   // Support backward compatibility with `message`
-  const displayTitle = title || message || "Không tìm thấy dữ liệu"
+  const displayTitle = title || message || t("states.emptyTitle")
   const displayDesc = title
     ? description
-    : description || (message ? undefined : "Chưa có bản ghi nào được ghi nhận.")
+    : description || (message ? undefined : t("states.emptyDescription"))
 
   return (
     <div

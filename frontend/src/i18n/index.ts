@@ -1,0 +1,94 @@
+import i18next from "i18next"
+import { initReactI18next } from "react-i18next"
+
+import {
+  DEFAULT_LOCALE,
+  I18N_NAMESPACES,
+  LOCALE_STORAGE_KEY,
+  SUPPORTED_LOCALES,
+  SUPPORTED_LOCALE_VALUES,
+  type SupportedLocale,
+} from "./i18n.constants"
+import { enAttendance } from "./locales/en/attendance"
+import { enCommon } from "./locales/en/common"
+import { enErrors } from "./locales/en/errors"
+import { viAttendance } from "./locales/vi/attendance"
+import { viCommon } from "./locales/vi/common"
+import { viErrors } from "./locales/vi/errors"
+
+/** Complete i18next resource bundle indexed by locale and domain namespace. */
+export const i18nResources = {
+  [SUPPORTED_LOCALES.VI]: {
+    [I18N_NAMESPACES.COMMON]: viCommon,
+    [I18N_NAMESPACES.ATTENDANCE]: viAttendance,
+    [I18N_NAMESPACES.ERRORS]: viErrors,
+  },
+  [SUPPORTED_LOCALES.EN]: {
+    [I18N_NAMESPACES.COMMON]: enCommon,
+    [I18N_NAMESPACES.ATTENDANCE]: enAttendance,
+    [I18N_NAMESPACES.ERRORS]: enErrors,
+  },
+} as const
+
+const isSupportedLocale = (value: string | null): value is SupportedLocale =>
+  value !== null && (SUPPORTED_LOCALE_VALUES as readonly string[]).includes(value)
+
+/** Reads the persisted UI locale from `localStorage`, falling back to `DEFAULT_LOCALE`. */
+function readPersistedLocale(): SupportedLocale {
+  if (typeof window === "undefined") return DEFAULT_LOCALE
+  try {
+    const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY)
+    return isSupportedLocale(stored) ? stored : DEFAULT_LOCALE
+  } catch {
+    return DEFAULT_LOCALE
+  }
+}
+
+/** Syncs the HTML `<html lang="...">` attribute with the active locale. */
+function syncDocumentLanguage(locale: SupportedLocale): void {
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = locale
+  }
+}
+
+const initialLocale = readPersistedLocale()
+
+void i18next.use(initReactI18next).init({
+  resources: i18nResources,
+  lng: initialLocale,
+  fallbackLng: DEFAULT_LOCALE,
+  defaultNS: I18N_NAMESPACES.COMMON,
+  ns: [I18N_NAMESPACES.COMMON, I18N_NAMESPACES.ATTENDANCE, I18N_NAMESPACES.ERRORS],
+  interpolation: {
+    escapeValue: false,
+  },
+})
+
+syncDocumentLanguage(initialLocale)
+
+/**
+ * Switches the active application locale, persists it to `localStorage`,
+ * and updates `<html lang>` for accessibility.
+ *
+ * @param locale - Target locale (`"vi"` or `"en"`).
+ */
+export async function changeAppLocale(locale: SupportedLocale): Promise<void> {
+  await i18next.changeLanguage(locale)
+  syncDocumentLanguage(locale)
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(LOCALE_STORAGE_KEY, locale)
+    } catch {
+      // Ignore storage quota or private-mode errors.
+    }
+  }
+}
+
+/** Returns the currently active `SupportedLocale`. */
+export function getCurrentLocale(): SupportedLocale {
+  const current = i18next.resolvedLanguage ?? i18next.language ?? DEFAULT_LOCALE
+  return isSupportedLocale(current) ? current : DEFAULT_LOCALE
+}
+
+export { i18next as i18n }
+export default i18next

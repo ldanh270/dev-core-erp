@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -33,17 +34,19 @@ export interface IErrorStateProps {
  */
 export function ErrorState({
   icon: Icon = AlertTriangle,
-  title = "Không thể tải dữ liệu",
+  title,
   description,
   error,
   onRetry,
-  retryLabel = "Thử lại",
+  retryLabel,
   compact = false,
   className,
 }: IErrorStateProps) {
+  const { t } = useLocale()
+  const displayTitle = title ?? t("states.errorTitle")
+  const displayRetryLabel = retryLabel ?? t("actions.retry")
   const displayDescription =
-    description ??
-    (error ? extractErrorMessage(error) : "Đã xảy ra sự cố khi tải dữ liệu. Vui lòng thử lại.")
+    description ?? (error ? extractErrorMessage(error) : t("states.errorDescription"))
 
   return (
     <div
@@ -64,7 +67,7 @@ export function ErrorState({
       </div>
 
       <h3 className={cn("font-semibold text-foreground", compact ? "text-xs" : "text-sm")}>
-        {title}
+        {displayTitle}
       </h3>
 
       {displayDescription && (
@@ -87,7 +90,7 @@ export function ErrorState({
           className={cn("rounded-full gap-1.5", compact ? "mt-3 h-8 text-xs" : "mt-4")}
         >
           <RefreshCw className="size-3.5" />
-          {retryLabel}
+          {displayRetryLabel}
         </Button>
       )}
     </div>

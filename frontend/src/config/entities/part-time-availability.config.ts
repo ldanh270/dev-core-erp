@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /** Lifecycle: draft → submitted → approved/rejected. Assign allowed when submitted (approval optional). */
 export const PART_TIME_AVAILABILITY_STATUS = {
   DRAFT: "DRAFT",
@@ -91,20 +93,40 @@ export const PART_TIME_AVAILABILITY_ASSIGN_LABELS = {
 } as const
 
 export const PART_TIME_AVAILABILITY_ASSIGN_VALIDATION = {
-  INCOMPLETE: "Nhập đủ giờ bắt đầu và kết thúc",
-  END_BEFORE_START: "Giờ kết thúc phải sau giờ bắt đầu",
-  OUTSIDE_FREE_RANGE: "Giờ làm ngoài khung rảnh của nhân viên",
-  CHECK_ASSIGNMENTS: "Kiểm tra lại khung giờ xếp ca",
-} as const
+  get INCOMPLETE(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.incomplete")
+  },
+  get END_BEFORE_START(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.endBeforeStart")
+  },
+  get OUTSIDE_FREE_RANGE(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.outsideFreeRange")
+  },
+  get CHECK_ASSIGNMENTS(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.checkAssignments")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_FORM_VALIDATION = {
-  BUSY_WITH_SLOTS: "Ngày bận cả ngày không được có khung giờ rảnh",
-  EMPTY_DAY_SLOTS: "Phải khai báo khung rảnh hoặc đánh dấu bận cả ngày",
-  SLOT_TOO_SHORT: "Mỗi khung rảnh phải dài ít nhất 30 phút",
-  SLOT_OVERLAP: "Khung giờ trong cùng ngày không được chồng lấn",
-  MAX_SLOTS: "Mỗi ngày tối đa 4 khung giờ rảnh",
-  CHECK_FORM: "Kiểm tra lại lịch rảnh trước khi gửi",
-} as const
+  get BUSY_WITH_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.busyWithSlots")
+  },
+  get EMPTY_DAY_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.emptyDaySlots")
+  },
+  get SLOT_TOO_SHORT(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.slotTooShort")
+  },
+  get SLOT_OVERLAP(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.slotOverlap")
+  },
+  get MAX_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.maxSlots")
+  },
+  get CHECK_FORM(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.checkForm")
+  },
+}
 
 /** Intended edit gate: draft/submitted/rejected only. Approved is optional review — assign does not require it. */
 export const PART_TIME_AVAILABILITY_EDITABLE_STATUSES: IPartTimeAvailabilityStatus[] = [
