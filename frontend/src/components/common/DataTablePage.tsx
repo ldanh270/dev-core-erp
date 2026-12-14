@@ -1,7 +1,6 @@
 import { AppPagination } from "@/components/common/AppPagination"
 import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
-import { PageHeader } from "@/components/common/PageHeader"
 import { SearchInput } from "@/components/common/SearchInput"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -109,10 +108,6 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
 export function DataTablePage<T>({
   title,
   description,
-  backHref,
-  fallbackHref,
-  onBack,
-  backLabel,
   primaryAction,
   headerActions,
   subHeader,
@@ -166,6 +161,11 @@ export function DataTablePage<T>({
     return primaryAction
   }
 
+  const renderedPrimaryAction = renderPrimaryAction()
+  const hasRightToolbarActions = Boolean(
+    toolbarActions || (variant !== "card" && (headerActions || renderedPrimaryAction)),
+  )
+
   const cardElement = (
     <PageCard
       padding="none"
@@ -195,7 +195,7 @@ export function DataTablePage<T>({
       )}
 
       {/* Toolbar & filters */}
-      {(search || filters || toolbarActions) && (
+      {(search || filters || hasRightToolbarActions) && (
         <div className="relative z-30 flex flex-col gap-2.5 border-b border-border px-4 py-3 sm:flex-row sm:items-center justify-between bg-card shrink-0">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {search && (
@@ -210,8 +210,12 @@ export function DataTablePage<T>({
             )}
             {filters}
           </div>
-          {toolbarActions && (
-            <div className="flex items-center gap-2 shrink-0">{toolbarActions}</div>
+          {hasRightToolbarActions && (
+            <div className="flex items-center gap-2 shrink-0 flex-wrap">
+              {toolbarActions}
+              {variant !== "card" && headerActions}
+              {variant !== "card" && renderedPrimaryAction}
+            </div>
           )}
         </div>
       )}
@@ -254,31 +258,11 @@ export function DataTablePage<T>({
     return cardElement
   }
 
-  const renderedPrimaryAction = renderPrimaryAction()
-  const hasHeaderActions = Boolean(headerActions || renderedPrimaryAction)
-
   return (
     <PageContainer
       variant={variant === "viewport" ? "table" : "default"}
       className={containerClassName}
     >
-      <PageHeader
-        title={title}
-        description={description}
-        backHref={backHref}
-        fallbackHref={fallbackHref}
-        onBack={onBack}
-        backLabel={backLabel}
-        actions={
-          hasHeaderActions ? (
-            <div className="flex items-center gap-3">
-              {headerActions}
-              {renderedPrimaryAction}
-            </div>
-          ) : undefined
-        }
-      />
-
       {subHeader}
 
       {cardElement}

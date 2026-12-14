@@ -1,4 +1,3 @@
-import { BackButton } from "@/components/common/BackButton"
 import { PageContainer } from "@/components/common/PageContainer"
 import { cn } from "@/lib/utils"
 
@@ -9,7 +8,7 @@ export interface IMatrixPageLayoutProps {
   title?: string
   /** Retained for backwards compatibility. */
   description?: string
-  /** Optional back navigation */
+  /** Retained for backwards compatibility. */
   backHref?: string
   fallbackHref?: string
   onBack?: () => void
@@ -29,32 +28,19 @@ export interface IMatrixPageLayoutProps {
  * Layout primitive for high-density matrix grids (Attendance, Weekly Schedules, Permission Matrices).
  */
 export function MatrixPageLayout({
-  backHref,
-  fallbackHref,
-  onBack,
   periodNavigation,
   toolbar,
   children,
   legend,
   className,
 }: IMatrixPageLayoutProps) {
-  const showBack = Boolean(backHref || onBack)
-
   return (
     <PageContainer
       className={cn("flex flex-col h-[calc(100vh-4rem)] overflow-hidden gap-4", className)}
     >
-      {(showBack || periodNavigation) && (
-        <div
-          className={cn(
-            "flex flex-wrap items-center gap-4 shrink-0",
-            showBack ? "justify-between" : "justify-end",
-          )}
-        >
-          {showBack && (
-            <BackButton backHref={backHref} fallbackHref={fallbackHref} onBack={onBack} />
-          )}
-          {periodNavigation && <div className="flex items-center gap-2">{periodNavigation}</div>}
+      {periodNavigation && (
+        <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
+          {periodNavigation}
         </div>
       )}
 

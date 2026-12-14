@@ -1,4 +1,3 @@
-import { BackButton } from "@/components/common/BackButton"
 import { PageContainer } from "@/components/common/PageContainer"
 import { cn } from "@/lib/utils"
 
@@ -9,7 +8,7 @@ export interface ISettingsPageLayoutProps {
   title?: string
   /** Retained for backwards compatibility. */
   description?: string
-  /** Back navigation */
+  /** Retained for backwards compatibility. */
   backHref?: string
   fallbackHref?: string
   onBack?: () => void
@@ -25,21 +24,12 @@ export interface ISettingsPageLayoutProps {
  * Dual-panel split layout for system configuration screens (PayrollCycle, RolePermissions).
  */
 export function SettingsPageLayout({
-  backHref,
-  fallbackHref,
-  onBack,
   contextPanel,
   children,
   className,
 }: ISettingsPageLayoutProps) {
   return (
     <PageContainer className={cn("space-y-6 pb-12", className)}>
-      {(backHref || onBack) && (
-        <div className="flex items-center">
-          <BackButton backHref={backHref} fallbackHref={fallbackHref} onBack={onBack} />
-        </div>
-      )}
-
       <div className="flex flex-col lg:flex-row rounded-xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="w-full lg:w-96 shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-muted/20 p-6 md:p-8">
           {contextPanel}
