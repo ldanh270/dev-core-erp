@@ -1,15 +1,15 @@
 import type { IEmployeeType, IWorkScheduleType } from "@/config/entities/employee.config"
-import type { NavItem } from "@/config/subsystem.config"
+import type { INavItem } from "@/config/subsystem.config"
 import type { User } from "@/store/auth-store"
 import { resolveWorkScheduleType } from "@/utils/employee/is-part-time-work-schedule.util"
 
 /** Filters sidebar items by role, employment category, and work schedule (PT vs FT). */
 export function filterNavItems(
-  items: NavItem[],
+  items: INavItem[],
   user: User | null,
   employeeType?: IEmployeeType | null,
   workScheduleType?: IWorkScheduleType | null,
-): NavItem[] {
+): INavItem[] {
   const scheduleFields = { employeeType, workScheduleType }
 
   return items.filter((item) => {

@@ -20,7 +20,7 @@ import {
 } from "@/config/rules/spent-time.config"
 import { usePermission } from "@/hooks/use-permission"
 import { taskApi } from "@/lib/api/task.api"
-import type { SpentTime } from "@/types/spent-time.types"
+import type { ISpentTime } from "@/types/spent-time.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMemo, useState } from "react"
@@ -30,9 +30,9 @@ import { Check, Clock, ExternalLink, X } from "lucide-react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 
-interface ProjectSpentTimeTabProps {
+interface IProjectSpentTimeTabProps {
   projectId: string
-  spentTimes: SpentTime[] | undefined
+  spentTimes: ISpentTime[] | undefined
   isLoading: boolean
   isLeader: boolean
 }
@@ -46,7 +46,7 @@ export function ProjectSpentTimeTab({
   spentTimes,
   isLoading,
   isLeader,
-}: ProjectSpentTimeTabProps) {
+}: IProjectSpentTimeTabProps) {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<SpentTimeFilterValue>(SPENT_TIME_FILTER.ALL)
 

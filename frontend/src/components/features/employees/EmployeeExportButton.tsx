@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 
 import { FileDown } from "lucide-react"
 
-export interface EmployeeExportButtonProps {
+export interface IEmployeeExportButtonProps {
   onExport?: () => void
   disabled?: boolean
 }
@@ -10,7 +10,7 @@ export interface EmployeeExportButtonProps {
 /**
  * Presentational export button for triggering employee Excel export workflows.
  */
-export function EmployeeExportButton({ onExport, disabled }: EmployeeExportButtonProps) {
+export function EmployeeExportButton({ onExport, disabled }: IEmployeeExportButtonProps) {
   return (
     <Button
       type="button"

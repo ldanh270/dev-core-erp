@@ -1,5 +1,5 @@
 import { PageContainer } from "@/components/common"
-import { EmployeePartTimeAvailabilityView } from "@/components/features/attendance/part-time-availability/employee-part-time-availability-view"
+import { EmployeePartTimeAvailabilityView } from "@/components/features/attendance/part-time-availability/EmployeePartTimeAvailabilityView"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/routes.config"
 import { useProfile } from "@/hooks/use-profile"

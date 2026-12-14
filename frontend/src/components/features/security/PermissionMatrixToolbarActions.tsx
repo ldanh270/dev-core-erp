@@ -11,7 +11,7 @@ import { ArrowUpDown, Filter } from "lucide-react"
 /**
  * Props for PermissionMatrixToolbarActions component.
  */
-export interface PermissionMatrixToolbarActionsProps {
+export interface IPermissionMatrixToolbarActionsProps {
   sortBy: string
   onSortChange: (sort: string) => void
   methodFilter: string
@@ -26,7 +26,7 @@ export function PermissionMatrixToolbarActions({
   onSortChange,
   methodFilter,
   onMethodChange,
-}: PermissionMatrixToolbarActionsProps) {
+}: IPermissionMatrixToolbarActionsProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-2">

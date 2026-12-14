@@ -4,7 +4,7 @@ import EmployeeSalaryConfigDialog from "@/components/features/payroll/EmployeeSa
 import { useEmployeeSalaryColumns } from "@/components/features/payroll/use-employee-salary-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployeeSalaryManagement } from "@/hooks/payroll/use-employee-salary-management"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Inbox } from "lucide-react"
 
@@ -45,7 +45,7 @@ export default function EmployeeSalary() {
 
   return (
     <>
-      <DataTablePage<Employee>
+      <DataTablePage<IEmployee>
         title="Lương nhân sự"
         description="Quản lý cấu hình mức lương cơ bản và mẫu phiếu lương của nhân viên."
         variant="viewport"

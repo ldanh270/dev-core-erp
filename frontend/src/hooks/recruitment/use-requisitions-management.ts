@@ -2,7 +2,7 @@ import { REQUISITION_STATUS, REQUISITION_STATUS_LABELS } from "@/config/entities
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
 import { useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -37,7 +37,7 @@ export function useRequisitionsManagement() {
   const [priorityFilter, setPriorityFilter] = useState("all")
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [selectedRequisition, setSelectedRequisition] = useState<JobRequisition | null>(null)
+  const [selectedRequisition, setSelectedRequisition] = useState<IJobRequisition | null>(null)
   const [viewingRequisitionId, setViewingRequisitionId] = useState<string | null>(null)
   const [isEditOpen, setIsEditOpen] = useState(false)
 
@@ -101,7 +101,7 @@ export function useRequisitionsManagement() {
     setIsCreateOpen(true)
   }, [])
 
-  const handleOpenEdit = useCallback((req: JobRequisition) => {
+  const handleOpenEdit = useCallback((req: IJobRequisition) => {
     setSelectedRequisition(req)
     setIsEditOpen(true)
   }, [])

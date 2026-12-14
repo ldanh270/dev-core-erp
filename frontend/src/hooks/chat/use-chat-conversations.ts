@@ -1,6 +1,6 @@
 import { chatApi } from "@/lib/chat-api"
 import { useAuthStore } from "@/store/auth-store"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import { useQuery } from "@tanstack/react-query"
 
@@ -12,7 +12,7 @@ import { CHAT_QUERY_KEYS } from "./chat-query-keys"
 export function useChatConversations() {
   const { isAuthenticated } = useAuthStore()
 
-  return useQuery<ConversationSummaryDto[]>({
+  return useQuery<IConversationSummaryDto[]>({
     queryKey: CHAT_QUERY_KEYS.CONVERSATIONS,
     queryFn: () => chatApi.getConversations(),
     enabled: isAuthenticated,

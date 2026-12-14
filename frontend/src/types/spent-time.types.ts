@@ -9,7 +9,7 @@ export type SpentTimeWorkTimeType = (typeof SPENT_TIME_WORK_TIME_TYPES)[number]
 /** pending → lead review | approved → payroll | rejected → excluded from totals */
 export type SpentTimeStatus = (typeof SPENT_TIME_STATUSES)[number]
 
-export interface SpentTime {
+export interface ISpentTime {
   id: string
   taskId: string
   employeeId: string
@@ -44,7 +44,7 @@ export interface SpentTime {
   } | null
 }
 
-export interface CreateSpentTimeDto {
+export interface ICreateSpentTimeDto {
   taskId: string
   employeeId?: string
   date: string
@@ -54,7 +54,7 @@ export interface CreateSpentTimeDto {
   workTimeType?: SpentTimeWorkTimeType
 }
 
-export interface UpdateSpentTimeDto {
+export interface IUpdateSpentTimeDto {
   date?: string
   hours?: number
   comment?: string | null
@@ -62,7 +62,7 @@ export interface UpdateSpentTimeDto {
   workTimeType?: SpentTimeWorkTimeType
 }
 
-export interface SpentTimeQuery {
+export interface ISpentTimeQuery {
   taskId?: string
   employeeId?: string
   projectId?: string

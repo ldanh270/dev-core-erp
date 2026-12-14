@@ -1,12 +1,12 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
 } from "@/components/common"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn, formatCurrency } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo } from "react"
 
@@ -18,7 +18,7 @@ import { User } from "lucide-react"
  *
  * @returns Array of data table columns for employee insurance view
  */
-export function useInsuranceColumns(): DataTableColumn<Employee>[] {
+export function useInsuranceColumns(): IDataTableColumn<IEmployee>[] {
   return useMemo(
     () => [
       {

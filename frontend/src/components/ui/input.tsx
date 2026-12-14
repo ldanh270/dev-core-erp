@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils"
 
 import * as React from "react"
 
-export interface InputProps extends Omit<React.ComponentProps<"input">, "size"> {
+export interface IInputProps extends Omit<React.ComponentProps<"input">, "size"> {
   size?: ControlSize
 }
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
+const Input = React.forwardRef<HTMLInputElement, IInputProps>(
   ({ className, type, size = "default", ...props }, ref) => {
     return (
       <input

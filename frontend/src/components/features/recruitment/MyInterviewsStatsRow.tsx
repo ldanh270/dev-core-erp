@@ -2,7 +2,7 @@ import { TYPOGRAPHY } from "@/config/typography.config"
 
 import { Calendar as CalendarIcon, CheckCircle2, Clock, Layers } from "lucide-react"
 
-export interface MyInterviewsStatsRowProps {
+export interface IMyInterviewsStatsRowProps {
   totalCount: number
   todayCount: number
   pendingCount: number
@@ -17,7 +17,7 @@ export function MyInterviewsStatsRow({
   todayCount,
   pendingCount,
   completedCount,
-}: MyInterviewsStatsRowProps) {
+}: IMyInterviewsStatsRowProps) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 shrink-0">
       <div className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-primary/40 hover:shadow-xs space-y-1.5">

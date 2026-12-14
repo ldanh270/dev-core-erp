@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 
 import { CheckSquare, ChevronDown, Square } from "lucide-react"
 
-interface ProjectTrackerSelectorProps {
+interface IProjectTrackerSelectorProps {
   trackersList: { key: string; label: string }[]
   selectedTrackers: string[]
   isOpen: boolean
@@ -23,7 +23,7 @@ export function ProjectTrackerSelector({
   onToggleTracker,
   onSelectAll,
   onClearAll,
-}: ProjectTrackerSelectorProps) {
+}: IProjectTrackerSelectorProps) {
   return (
     <div className="space-y-1.5 relative">
       <Label className={TYPOGRAPHY.FORM_LABEL}>Các loại yêu cầu được phép hoạt động</Label>

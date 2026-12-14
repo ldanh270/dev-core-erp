@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 
 import { toast } from "sonner"
 
-import type { DbSchemaData, TableDef } from "../database-reference.types"
+import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { filterTables } from "../database-reference.utils"
 
 export type ActiveTab = "tables" | "diagram"
@@ -12,9 +12,9 @@ export type ActiveTab = "tables" | "diagram"
 // Duration in milliseconds to display the copy feedback badge.
 const CLIPBOARD_FEEDBACK_DURATION_MS = 2000
 
-export interface UseDatabaseReferenceParams {
-  allTables: TableDef[]
-  dbSchema: DbSchemaData
+export interface IUseDatabaseReferenceParams {
+  allTables: ITableDef[]
+  dbSchema: IDbSchemaData
   pageSize?: number
 }
 
@@ -26,13 +26,13 @@ export function useDatabaseReference({
   allTables,
   dbSchema,
   pageSize: initialPageSize = SYSTEM_CONFIG.PAGINATION.DEFAULT_LIMIT,
-}: UseDatabaseReferenceParams) {
+}: IUseDatabaseReferenceParams) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("tables")
   const [selectedModule, setSelectedModule] = useState("ALL")
   const [searchQuery, setSearchQuery] = useState("")
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(initialPageSize)
-  const [selectedTable, setSelectedTable] = useState<TableDef | null>(null)
+  const [selectedTable, setSelectedTable] = useState<ITableDef | null>(null)
   const [copiedTableName, setCopiedTableName] = useState<string | null>(null)
 
   // Filter tables by current module selection and multi-field keyword search.
@@ -42,7 +42,7 @@ export function useDatabaseReference({
   )
 
   // Open the detail drawer for a selected table object.
-  const handleSelectTable = (table: TableDef) => {
+  const handleSelectTable = (table: ITableDef) => {
     setSelectedTable(table)
   }
 

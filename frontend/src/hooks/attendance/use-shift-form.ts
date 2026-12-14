@@ -26,7 +26,7 @@ const {
 } = WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
 
-interface UseShiftFormOptions {
+interface IUseShiftFormOptions {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialData?: IWorkingShift | null
@@ -36,7 +36,7 @@ interface UseShiftFormOptions {
  * Manages working shift form validation, GPS coordinate bindings, and create/update mutations.
  * Encapsulates time conversion between minutes and HH:mm representation.
  */
-export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOptions) {
+export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormOptions) {
   const form = useForm<ShiftFormValues>({
     resolver: zodResolver(shiftFormSchema),
     defaultValues: {

@@ -1,5 +1,5 @@
 import { EMPLOYEE_TYPE, WORK_SCHEDULE_TYPE } from "@/config/entities/employee.config"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import type { EmployeeEditFormValues } from "./employee-edit-form.schema"
 
@@ -11,7 +11,7 @@ export function formatDateForEmployeeEditInput(date: string | Date | null | unde
 }
 
 /** Maps Employee entity to react-hook-form default values — legacy PT category → workScheduleType. */
-export function buildEmployeeEditFormValues(employee: Employee): EmployeeEditFormValues {
+export function buildEmployeeEditFormValues(employee: IEmployee): EmployeeEditFormValues {
   return {
     fullName: employee.fullName,
     email: employee.email,

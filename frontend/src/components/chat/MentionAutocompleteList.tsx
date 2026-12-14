@@ -4,39 +4,43 @@ import {
   CHAT_BUTTON_VARIANT,
   MENTION_PREFIX,
 } from "@/config/entities/chat.config"
-import type { MentionEmployeeItem, MentionProjectItem, MentionTaskItem } from "@/types/chat.types"
+import type {
+  IMentionEmployeeItem,
+  IMentionProjectItem,
+  IMentionTaskItem,
+} from "@/types/chat.types"
 
 import { Briefcase, CheckSquare, User } from "lucide-react"
 
 /**
  * Properties for rendering the multi-entity mention autocomplete suggestions popup.
  */
-interface MentionAutocompleteListProps {
+interface IMentionAutocompleteListProps {
   /** The currently active trigger symbol (@ for employee, # for project, ! for task). */
   activeTrigger: (typeof MENTION_PREFIX)[keyof typeof MENTION_PREFIX]
   /** Zero-based index of the currently highlighted suggestion item for keyboard navigation. */
   mentionIndex: number
   /** List of matching employee suggestions when activeTrigger is '@'. */
-  employees: MentionEmployeeItem[]
+  employees: IMentionEmployeeItem[]
   /** List of matching project suggestions when activeTrigger is '#'. */
-  projects: MentionProjectItem[]
+  projects: IMentionProjectItem[]
   /** List of matching task suggestions when activeTrigger is '!'. */
-  tasks: MentionTaskItem[]
+  tasks: IMentionTaskItem[]
   /** Whether autocomplete query search is actively fetching suggestions from the server. */
   isLoading: boolean
   /** Callback fired when an employee suggestion is selected by click or Enter key. */
-  onSelectEmployee: (employee: MentionEmployeeItem) => void
+  onSelectEmployee: (employee: IMentionEmployeeItem) => void
   /** Callback fired when a project suggestion is selected by click or Enter key. */
-  onSelectProject: (project: MentionProjectItem) => void
+  onSelectProject: (project: IMentionProjectItem) => void
   /** Callback fired when a task suggestion is selected by click or Enter key. */
-  onSelectTask: (task: MentionTaskItem) => void
+  onSelectTask: (task: IMentionTaskItem) => void
 }
 
 /**
  * Renders an autocomplete popup list for mentions, dynamically displaying
  * matching employees (@), projects (#), or tasks (!) with keyboard navigation support.
  *
- * @param props - Properties conforming to {@link MentionAutocompleteListProps}.
+ * @param props - Properties conforming to {@link IMentionAutocompleteListProps}.
  * @returns Rendered mention suggestion popover element.
  */
 export function MentionAutocompleteList({
@@ -49,7 +53,7 @@ export function MentionAutocompleteList({
   onSelectEmployee,
   onSelectProject,
   onSelectTask,
-}: MentionAutocompleteListProps) {
+}: IMentionAutocompleteListProps) {
   return (
     <div className="absolute bottom-full left-4 z-50 mb-2 max-h-64 w-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg">
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground">

@@ -14,7 +14,7 @@ export type SecurityTimeRange = "today" | "7days" | "30days"
 /**
  * Props for SecurityDashboardActions component.
  */
-export interface SecurityDashboardActionsProps {
+export interface ISecurityDashboardActionsProps {
   timeRange: SecurityTimeRange
   onTimeRangeChange: (val: SecurityTimeRange) => void
   onRefresh: () => void
@@ -27,7 +27,7 @@ export function SecurityDashboardActions({
   timeRange,
   onTimeRangeChange,
   onRefresh,
-}: SecurityDashboardActionsProps) {
+}: ISecurityDashboardActionsProps) {
   return (
     <div className="flex items-center gap-3">
       <Select value={timeRange} onValueChange={onTimeRangeChange}>

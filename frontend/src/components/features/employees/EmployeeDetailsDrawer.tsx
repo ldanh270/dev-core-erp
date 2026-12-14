@@ -10,10 +10,10 @@ import {
   getRoleLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import { useEmployee } from "@/hooks/employees/queries/useEmployeeQuery"
-import { useEmployeeContractActions } from "@/hooks/employees/useEmployeeContractActions"
+import { useEmployee } from "@/hooks/employees/queries/use-employee-query"
+import { useEmployeeContractActions } from "@/hooks/employees/use-employee-contract-actions"
 import type { IContract } from "@/types/employee-contract.types"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import {
   Briefcase,
@@ -28,10 +28,10 @@ import {
   User,
 } from "lucide-react"
 
-interface EmployeeDetailsDrawerProps {
+interface IEmployeeDetailsDrawerProps {
   employeeId: string | null
   onClose: () => void
-  onEdit?: (employee: Employee) => void
+  onEdit?: (employee: IEmployee) => void
 }
 
 function formatDate(dateStr?: string | null) {
@@ -43,7 +43,7 @@ function formatDate(dateStr?: string | null) {
   })
 }
 
-export function EmployeeDetailsDrawer({ employeeId, onClose }: EmployeeDetailsDrawerProps) {
+export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsDrawerProps) {
   const { data: employee, isLoading, error } = useEmployee(employeeId || "")
   const {
     isContractModalOpen,
@@ -122,7 +122,7 @@ export function EmployeeDetailsDrawer({ employeeId, onClose }: EmployeeDetailsDr
   )
 }
 
-function EmployeeDrawerHeader({ employee }: { employee: Employee }) {
+function EmployeeDrawerHeader({ employee }: { employee: IEmployee }) {
   return (
     <div className="px-10 pt-14 pb-8 bg-muted/20 border-b border-border">
       <div className="flex flex-col sm:row gap-6 items-start sm:items-center">
@@ -161,7 +161,7 @@ function EmployeeDrawerHeader({ employee }: { employee: Employee }) {
   )
 }
 
-function EmployeeOrganizationSection({ employee }: { employee: Employee }) {
+function EmployeeOrganizationSection({ employee }: { employee: IEmployee }) {
   return (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
@@ -254,7 +254,7 @@ function EmployeeContractsSection({
   )
 }
 
-function EmployeeContactAndBioSection({ employee }: { employee: Employee }) {
+function EmployeeContactAndBioSection({ employee }: { employee: IEmployee }) {
   return (
     <>
       <section>

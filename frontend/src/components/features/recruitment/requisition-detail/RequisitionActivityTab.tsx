@@ -1,7 +1,7 @@
 import { PageCard } from "@/components/common"
 import { formatDateTime } from "@/utils/formatters"
 
-interface ActivityItem {
+interface IActivityItem {
   id: string
   type: string
   metadata: Record<string, unknown> | null
@@ -9,8 +9,8 @@ interface ActivityItem {
   actor: { fullName: string } | null
 }
 
-interface RequisitionActivityTabProps {
-  activities: ActivityItem[]
+interface IRequisitionActivityTabProps {
+  activities: IActivityItem[]
 }
 
 /**
@@ -28,7 +28,7 @@ function getMetadataMessage(metadata: Record<string, unknown> | null | undefined
  * Pure UI presentational tab rendering audit trail and lifecycle logs
  * for a specific job requisition across candidate moves, rounds, and postings.
  */
-export function RequisitionActivityTab({ activities }: RequisitionActivityTabProps) {
+export function RequisitionActivityTab({ activities }: IRequisitionActivityTabProps) {
   return (
     <PageCard>
       <h2 className="font-semibold text-foreground">Hoạt động yêu cầu tuyển dụng</h2>

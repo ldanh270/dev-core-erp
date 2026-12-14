@@ -1,20 +1,20 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
 } from "@/components/common"
+import { ConnectorStatus } from "@/components/features/recruitment/ConnectorStatus"
+import { PostingActions } from "@/components/features/recruitment/PostingActions"
 import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
-import type { JobPosting } from "@/types/recruitment.types"
-
-import { ConnectorStatus, PostingActions } from "./JobPostingTableCells"
+import type { IJobPosting } from "@/types/recruitment.types"
 
 /**
  * Factory function defining data table column schema for job postings.
  */
 export function getJobPostingsColumns(
-  onOpenWorkspace: (posting: JobPosting) => void,
-): DataTableColumn<JobPosting>[] {
+  onOpenWorkspace: (posting: IJobPosting) => void,
+): IDataTableColumn<IJobPosting>[] {
   return [
     {
       id: "requisition",

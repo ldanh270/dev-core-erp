@@ -9,23 +9,23 @@ import {
 } from "@/components/ui/dialog"
 import { EXPORT_STATUS } from "@/config/entities/security.config"
 import { useActivityExport } from "@/hooks/security/use-activity-export"
-import type { ActivityLogQuery } from "@/types/security.types"
+import type { IActivityLogQuery } from "@/types/security.types"
 
 import { Download, FileWarning, Loader2 } from "lucide-react"
 
 /**
  * Props for ExportLogsModal component.
  */
-interface ExportLogsModalProps {
+interface IExportLogsModalProps {
   isOpen: boolean
   onClose: () => void
-  query: ActivityLogQuery
+  query: IActivityLogQuery
 }
 
 /**
  * Modal dialog for initiating, monitoring, and downloading exported activity logs.
  */
-export function ExportLogsModal({ isOpen, onClose, query }: ExportLogsModalProps) {
+export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProps) {
   const { progress, startExport, cancelExport } = useActivityExport(query)
 
   const handleClose = () => {

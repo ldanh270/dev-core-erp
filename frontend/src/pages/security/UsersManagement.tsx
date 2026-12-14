@@ -1,7 +1,7 @@
 import { DataTablePage } from "@/components/common"
 import { UsersManagementStatusLegend } from "@/components/features/security/UsersManagementStatusLegend"
 import {
-  type UserListItem,
+  type IUserListItem,
   useUsersManagementColumns,
 } from "@/components/features/security/use-users-management-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
@@ -34,7 +34,7 @@ export default function UsersManagement() {
     totalPages,
   } = useUsersManagementMaster()
 
-  const rows = (displayData ?? []) as UserListItem[]
+  const rows = (displayData ?? []) as IUserListItem[]
 
   const columns = useUsersManagementColumns({
     activeTab,
@@ -68,7 +68,7 @@ export default function UsersManagement() {
   )
 
   return (
-    <DataTablePage<UserListItem>
+    <DataTablePage<IUserListItem>
       title="Quản lý người dùng & Bảo mật"
       description="Giám sát trạng thái tài khoản, vai trò và xử lý khóa truy cập."
       variant="viewport"

@@ -5,7 +5,7 @@ import { GanttHeaderDateNav } from "./GanttHeaderDateNav"
 import { GanttMonthZoomControls } from "./GanttMonthZoomControls"
 import { GanttViewOptionsPanel } from "./GanttViewOptionsPanel"
 
-interface GanttToolbarProps {
+interface IGanttToolbarProps {
   timelineStart: Date
   timelineDaysLength: number
   resetTimelineToProjectStart: () => void
@@ -86,7 +86,7 @@ export function GanttToolbar({
   shiftTimelineByMonth,
   getMonthOffsetLabel,
   statuses,
-}: GanttToolbarProps) {
+}: IGanttToolbarProps) {
   return (
     <div className="space-y-4">
       {/* Gantt Header Tools */}

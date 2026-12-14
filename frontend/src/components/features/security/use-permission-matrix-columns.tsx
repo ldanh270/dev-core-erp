@@ -1,20 +1,20 @@
-import { type DataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { type IDataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { MethodBadge } from "@/components/features/security/MethodBadge"
+import { PermissionsListBadge } from "@/components/features/security/PermissionsListBadge"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { RouteManifestEntry } from "@/types/system/route.types"
+import type { IRouteManifestEntry } from "@/types/system/route.types"
 
 import { useMemo } from "react"
 
 import { Lock, Unlock } from "lucide-react"
-
-import { MethodBadge, PermissionsListBadge } from "./PermissionMatrixBadges"
 
 // ---------------------------------------------------------------------------
 // Main Hook
 // ---------------------------------------------------------------------------
 
 export function usePermissionMatrixColumns() {
-  return useMemo<DataTableColumn<RouteManifestEntry>[]>(
+  return useMemo<IDataTableColumn<IRouteManifestEntry>[]>(
     () => [
       {
         id: "name",

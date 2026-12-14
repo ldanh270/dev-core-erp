@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
@@ -13,7 +13,7 @@ import { Lock, ShieldCheck, Unlock, User } from "lucide-react"
 /**
  * Data item representing a user in the Users Management table.
  */
-export interface UserListItem {
+export interface IUserListItem {
   id?: string
   employeeId?: string
   fullName?: string
@@ -27,7 +27,7 @@ export interface UserListItem {
 /**
  * Options for useUsersManagementColumns hook.
  */
-export interface UseUsersManagementColumnsOptions {
+export interface IUseUsersManagementColumnsOptions {
   activeTab: "all" | "locked"
   lockedUsers?: Array<{ employeeId?: string }>
   handleUnlock: (id: string) => void
@@ -48,8 +48,8 @@ export function useUsersManagementColumns({
   lockedUsers,
   handleUnlock,
   isUnlockPending,
-}: UseUsersManagementColumnsOptions) {
-  return useMemo<DataTableColumn<UserListItem>[]>(
+}: IUseUsersManagementColumnsOptions) {
+  return useMemo<IDataTableColumn<IUserListItem>[]>(
     () => [
       {
         id: "user",

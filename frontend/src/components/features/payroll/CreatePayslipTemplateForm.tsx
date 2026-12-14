@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  type ExtendedFormData,
+  type IExtendedFormData,
   usePayslipTemplateForm,
 } from "@/hooks/payroll/use-payslip-template-form"
 import type { IPayslipTemplate } from "@/types/payroll.types"
@@ -38,7 +38,7 @@ import { SalaryComponentSelectModal } from "./SalaryComponentSelectModal"
 /**
  * Form presenter component for creating or editing payslip templates with component rules.
  */
-export interface CreatePayslipTemplateFormProps {
+export interface ICreatePayslipTemplateFormProps {
   initialData?: IPayslipTemplate | null
   isReadOnly?: boolean
   onSuccess?: () => void
@@ -51,7 +51,7 @@ function TemplateBasicInfoCard({
   form,
   isReadOnly,
 }: {
-  form: UseFormReturn<ExtendedFormData>
+  form: UseFormReturn<IExtendedFormData>
   isReadOnly?: boolean
 }) {
   return (
@@ -112,8 +112,8 @@ function TemplateSalaryComponentsTable({
   isReadOnly,
   onOpenSelectModal,
 }: {
-  form: UseFormReturn<ExtendedFormData>
-  fields: FieldArrayWithId<ExtendedFormData, "components", "id">[]
+  form: UseFormReturn<IExtendedFormData>
+  fields: FieldArrayWithId<IExtendedFormData, "components", "id">[]
   remove: (index: number) => void
   isReadOnly?: boolean
   onOpenSelectModal: () => void
@@ -318,7 +318,7 @@ export function CreatePayslipTemplateForm({
   onSuccess,
   onCancel,
   onEdit,
-}: CreatePayslipTemplateFormProps) {
+}: ICreatePayslipTemplateFormProps) {
   const {
     form,
     fields,

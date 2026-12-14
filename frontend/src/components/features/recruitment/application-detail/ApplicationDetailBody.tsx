@@ -1,26 +1,26 @@
 import { ApplicationDetailTabs } from "@/components/features/recruitment/application-detail/ApplicationDetailTabs"
 import { ApplicationSidebarPanel } from "@/components/features/recruitment/application-detail/ApplicationSidebarPanel"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import type {
-  ApplicationNote,
-  InterviewRound,
-  RecruitmentApplication,
+  IApplicationNote,
+  IInterviewRound,
+  IRecruitmentApplication,
 } from "@/types/recruitment.types"
 
-export interface ApplicationDetailBodyProps {
-  application: RecruitmentApplication
-  employees: Employee[]
+export interface IApplicationDetailBodyProps {
+  application: IRecruitmentApplication
+  employees: IEmployee[]
   canManage: boolean
   activeTab: string
   setActiveTab: (tab: string) => void
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoadingInterviews: boolean
-  notes: ApplicationNote[]
+  notes: IApplicationNote[]
   isLoadingNotes: boolean
   noteText: string
   setNoteText: (text: string) => void
   onScheduleInterview: () => void
-  onEditRound: (round: InterviewRound) => void
+  onEditRound: (round: IInterviewRound) => void
   onCreateOffer: () => void
   onAddNote: (text: string) => void
   isAddingNote: boolean
@@ -54,7 +54,7 @@ export function ApplicationDetailBody({
   isStatusUpdating,
   onAssignRecruiter,
   isAssignUpdating,
-}: ApplicationDetailBodyProps) {
+}: IApplicationDetailBodyProps) {
   return (
     <div className="grid grid-cols-12 gap-6">
       <div className="col-span-12 space-y-6 lg:col-span-8">

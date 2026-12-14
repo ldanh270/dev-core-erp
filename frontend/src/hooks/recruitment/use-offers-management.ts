@@ -1,8 +1,8 @@
-import type { DataTableTabItem } from "@/components/common"
+import type { IDataTableTabItem } from "@/components/common"
 import { OFFER_STATUS_LABELS, RECRUITMENT_OFFER_STATUS } from "@/config/entities/recruitment.config"
 import { useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -34,7 +34,7 @@ const OFFER_TAB_DEFINITIONS = [
   },
 ] as const
 
-export interface UseOffersManagementReturn {
+export interface IUseOffersManagementReturn {
   page: number
   setPage: (page: number) => void
   pageSize: number
@@ -44,15 +44,15 @@ export interface UseOffersManagementReturn {
   activeTab: string
   hasActiveFilters: boolean
   tabsConfig: {
-    items: DataTableTabItem[]
+    items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
   }
-  selectedOffer: RecruitmentOffer | null
+  selectedOffer: IRecruitmentOffer | null
   viewOfferOpen: boolean
   setViewOfferOpen: (open: boolean) => void
-  handleViewDetails: (offer: RecruitmentOffer) => void
-  filteredOffers: RecruitmentOffer[]
+  handleViewDetails: (offer: IRecruitmentOffer) => void
+  filteredOffers: IRecruitmentOffer[]
   isLoading: boolean
   totalItems: number
   totalPages: number
@@ -64,16 +64,16 @@ export interface UseOffersManagementReturn {
  * Custom hook managing state, pagination, tab filtering, and view modals for OffersPage.
  * Decouples state from UI presentation per Tier 1 orchestration rules.
  */
-export function useOffersManagement(): UseOffersManagementReturn {
+export function useOffersManagement(): IUseOffersManagementReturn {
   const { hasPermission } = usePermission()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [keyword, setKeyword] = useState("")
   const [activeTab, setActiveTab] = useState("all")
-  const [selectedOffer, setSelectedOffer] = useState<RecruitmentOffer | null>(null)
+  const [selectedOffer, setSelectedOffer] = useState<IRecruitmentOffer | null>(null)
   const [viewOfferOpen, setViewOfferOpen] = useState(false)
 
-  const handleViewDetails = useCallback((offer: RecruitmentOffer) => {
+  const handleViewDetails = useCallback((offer: IRecruitmentOffer) => {
     setSelectedOffer(offer)
     setViewOfferOpen(true)
   }, [])

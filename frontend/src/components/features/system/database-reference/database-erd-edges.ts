@@ -3,16 +3,16 @@ import {
   buildStreetCenters,
   waypointsToOrthogonalPath,
 } from "./database-erd-collision"
-import type { ErdEdge, ErdPoint } from "./database-erd-geometry"
+import type { IErdEdge, IErdPoint } from "./database-erd-geometry"
 import { ERD_NODE_WIDTH, FIRST_FIELD_ANCHOR_Y, MIN_NODE_HEIGHT } from "./database-erd-geometry"
-import type { HorizontalTrack, VerticalTrack } from "./database-erd-tracks"
-import type { EdgeDraft } from "./database-erd-waypoints"
+import type { IHorizontalTrack, IVerticalTrack } from "./database-erd-tracks"
+import type { IEdgeDraft } from "./database-erd-waypoints"
 import {
   buildOrthogonalWaypoints,
   getFieldOffsetY,
   resolveEndpoints,
 } from "./database-erd-waypoints"
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
 export { getErdEdgeClassName } from "./database-erd-edge-style"
 
@@ -29,17 +29,17 @@ export { getErdEdgeClassName } from "./database-erd-edge-style"
  * @returns Sorted collection of orthogonal relationship edges.
  */
 export function createEdges(
-  tables: TableDef[],
-  tableByName: Map<string, TableDef>,
-  positions: Map<string, ErdPoint>,
+  tables: ITableDef[],
+  tableByName: Map<string, ITableDef>,
+  positions: Map<string, IErdPoint>,
   heights: Map<string, number>,
   selectedTableName: string | null,
   onlyConnectedToTable?: string | null,
-  previousEdges?: ErdEdge[],
-): ErdEdge[] {
+  previousEdges?: IErdEdge[],
+): IErdEdge[] {
   const boxes = buildNodeBoxes(positions, heights, ERD_NODE_WIDTH, MIN_NODE_HEIGHT)
   const streetCenters = buildStreetCenters(boxes)
-  const drafts: EdgeDraft[] = []
+  const drafts: IEdgeDraft[] = []
   const filterByTable = Boolean(onlyConnectedToTable && previousEdges && previousEdges.length > 0)
 
   for (const table of tables) {
@@ -107,8 +107,8 @@ export function createEdges(
     return spanA - spanB
   })
 
-  const verticalTracks: VerticalTrack[] = []
-  const horizontalTracks: HorizontalTrack[] = []
+  const verticalTracks: IVerticalTrack[] = []
+  const horizontalTracks: IHorizontalTrack[] = []
 
   const edges = drafts.map((draft) => {
     const waypoints = buildOrthogonalWaypoints(

@@ -9,7 +9,7 @@ import type { FieldErrors, UseFormRegister } from "react-hook-form"
 /**
  * Props for ResetPasswordForm component.
  */
-export interface ResetPasswordFormProps {
+export interface IResetPasswordFormProps {
   register: UseFormRegister<ResetPasswordSchemaType>
   errors: FieldErrors<ResetPasswordSchemaType>
   showPassword: boolean
@@ -30,7 +30,7 @@ export function ResetPasswordForm({
   isResettingPassword,
   onSubmit,
   onBackToLogin,
-}: ResetPasswordFormProps) {
+}: IResetPasswordFormProps) {
   return (
     <>
       <div className="space-y-2">

@@ -1,6 +1,6 @@
 import apiClient from "@/lib/api-client"
 
-export interface ApiResponse<T> {
+export interface IApiResponse<T> {
   data: T
   error?: { message: string; code: string } | null
   meta?: unknown
@@ -28,7 +28,7 @@ export const regimeCategoryApi = {
    * Get all regime categories.
    */
   list: async () => {
-    const res = await apiClient.get<ApiResponse<IRegimeCategory[]>>("/regime-categories")
+    const res = await apiClient.get<IApiResponse<IRegimeCategory[]>>("/regime-categories")
     return res.data.data
   },
 
@@ -36,7 +36,7 @@ export const regimeCategoryApi = {
    * Create a new regime category.
    */
   create: async (payload: ICreateRegimeCategoryPayload) => {
-    const res = await apiClient.post<ApiResponse<IRegimeCategory>>("/regime-categories", payload)
+    const res = await apiClient.post<IApiResponse<IRegimeCategory>>("/regime-categories", payload)
     return res.data.data
   },
 }

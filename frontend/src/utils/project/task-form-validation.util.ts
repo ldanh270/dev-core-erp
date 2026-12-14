@@ -1,18 +1,18 @@
 import { PROJECT_ROLE } from "@/config/entities/project.config"
-import type { Project, ProjectMember } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
+import type { IProject, IProjectMember } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 
 import { toast } from "sonner"
 
 /**
  * Parameters for calculating permitted task trackers based on user role and project policy.
  */
-interface ComputeAllowedTrackersParams {
+interface IComputeAllowedTrackersParams {
   trackers: Array<{ code: string }>
-  project?: Project | null
+  project?: IProject | null
   user?: { personalEmployeeId?: string | null; id?: string | null } | null
   profile?: { personalEmployeeId?: string | null; id?: string | null } | null
-  members?: ProjectMember[]
+  members?: IProjectMember[]
   isAdminOrGM: boolean
 }
 
@@ -27,7 +27,7 @@ export function computeAllowedTrackers({
   profile,
   members,
   isAdminOrGM,
-}: ComputeAllowedTrackersParams): string[] {
+}: IComputeAllowedTrackersParams): string[] {
   const activeTrackers = trackers.map((t) => t.code)
 
   const projectAllowed =
@@ -73,7 +73,7 @@ export function validateTaskDateConstraints(
   taskStart: string,
   taskDue: string,
   parentTaskId: string,
-  projectTasks: Task[],
+  projectTasks: ITask[],
 ): boolean {
   if (taskStart && taskDue && new Date(taskStart) > new Date(taskDue)) {
     toast.warning("Ngày bắt đầu không được sau hạn hoàn thành")

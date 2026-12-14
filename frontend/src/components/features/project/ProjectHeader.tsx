@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Plus, Settings, Sparkles, UserPlus } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-interface ProjectHeaderProps {
+interface IProjectHeaderProps {
   projectId: string
   name: string
   description?: string | null
@@ -25,7 +25,7 @@ export function ProjectHeader({
   onOpenEditProject,
   onOpenAddMember,
   onOpenAiDecompose,
-}: ProjectHeaderProps) {
+}: IProjectHeaderProps) {
   const navigate = useNavigate()
 
   return (

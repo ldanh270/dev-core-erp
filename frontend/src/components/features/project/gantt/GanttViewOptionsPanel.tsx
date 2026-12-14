@@ -1,4 +1,4 @@
-interface GanttViewOptionsPanelProps {
+interface IGanttViewOptionsPanelProps {
   showEstTime: boolean
   setShowEstTime: (show: boolean) => void
   showAssignee: boolean
@@ -15,7 +15,7 @@ export function GanttViewOptionsPanel({
   setShowAssignee,
   showProgress,
   setShowProgress,
-}: GanttViewOptionsPanelProps) {
+}: IGanttViewOptionsPanelProps) {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-muted/10 p-4 rounded-xl border border-border/40 text-xs">
       <div className="space-y-2">

@@ -3,58 +3,36 @@ import { NOTIFICATION_TYPE } from "@/config/entities/notification.config"
 import apiClient from "@/lib/api-client"
 import { routerNavigate } from "@/lib/router-navigator"
 import { useAuthStore } from "@/store/auth-store"
-import type { NotificationItem, NotificationListResponse } from "@/types/notification.types"
+import type { INotificationItem, INotificationListResponse } from "@/types/notification.types"
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
 import { toast } from "sonner"
 
 /**
- * State and actions consumed by the notification bell.
+ * Keeps the notification bell synchronized with the persisted inbox and live SSE events.
  *
- * @typedef {object} NotificationInboxState
- * @property {NotificationItem[]} notifications - Currently displayed inbox items.
- * @property {number} unreadCount - Number of unread notifications.
- * @property {boolean} isLoading - Whether an inbox request is in progress.
- * @property {(id: string) => Promise<void>} markAsRead - Marks one notification as read.
- * @property {() => Promise<void>} markAllAsRead - Marks all notifications as read.
- * @property {(id: string) => Promise<void>} deleteNotification - Hides a notification from the inbox.
- * @property {() => Promise<void>} refetch - Reloads the inbox from the server.
- */
-/**
- * Keeps the notification bell in sync with the saved inbox and realtime events.
- *
- * @returns {NotificationInboxState} Inbox contents, unread state, and available actions.
+ * @returns Inbox items, unread badge count, loading indicator, and optimistic inbox actions.
  */
 export function useNotifications() {
-  const { isAuthenticated, accessToken } = useAuthStore()
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
+  const { isAuthenticated } = useAuthStore()
+  const [notifications, setNotifications] = useState<INotificationItem[]>([])
   const [unreadCount, setUnreadCount] = useState<number>(0)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const isMountedRef = useRef(true)
-  /**
-   * Tracks the latest inbox request so an earlier response cannot replace newer data.
-   * @type {{ current: number }}
-   */
+  // Tracks the latest inbox request so stale responses cannot overwrite newer state.
   const latestFetchRef = useRef(0)
 
-  /**
-   * Refreshes inbox contents and the authoritative unread count.
-   * @returns {Promise<void>} Resolves when the refresh has been handled.
-   */
+  /** Refreshes inbox contents and the authoritative unread count from the server. */
   const fetchNotifications = useCallback(async () => {
     if (!isAuthenticated) return
 
-    /**
-     * Identifies the inbox request that may update the displayed state.
-     * @type {number}
-     */
     const requestId = ++latestFetchRef.current
     setIsLoading(true)
 
     try {
       const response = await apiClient.get<{
-        data: NotificationListResponse
+        data: INotificationListResponse
         error: null | { message: string }
       }>(API_ENDPOINTS.NOTIFICATIONS.BASE)
 
@@ -70,9 +48,9 @@ export function useNotifications() {
   }, [isAuthenticated])
 
   /**
-   * Marks one notification as read and reconciles the inbox if the update fails.
-   * @param {string} id - Notification identifier.
-   * @returns {Promise<void>} Resolves when the read update has been handled.
+   * Optimistically marks one notification as read and reconciles the inbox on failure.
+   *
+   * @param id - CUID of the notification to mark read.
    */
   const markAsRead = useCallback(
     async (id: string) => {
@@ -91,10 +69,7 @@ export function useNotifications() {
     [fetchNotifications],
   )
 
-  /**
-   * Marks all inbox notifications as read.
-   * @returns {Promise<void>} Resolves when the bulk update has been handled.
-   */
+  /** Optimistically marks all inbox notifications as read and reconciles on failure. */
   const markAllAsRead = useCallback(async () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, read: true })))
     setUnreadCount(0)
@@ -108,9 +83,9 @@ export function useNotifications() {
   }, [fetchNotifications])
 
   /**
-   * Removes a notification from the current employee’s inbox.
-   * @param {string} id - Notification identifier.
-   * @returns {Promise<void>} Resolves when the removal has been handled.
+   * Optimistically removes a notification from the employee's inbox and reconciles on failure.
+   *
+   * @param id - CUID of the notification to dismiss.
    */
   const deleteNotification = useCallback(
     async (id: string) => {
@@ -143,40 +118,26 @@ export function useNotifications() {
     }
   }, [fetchNotifications])
 
-  // Native Browser EventSource for Real-Time SSE
+  // Native Browser EventSource for Real-Time SSE (authenticated via HTTP-only cookie)
   useEffect(() => {
     if (!isAuthenticated) return
 
-    const tokenParam = accessToken ? `?token=${encodeURIComponent(accessToken)}` : ""
-    const streamUrl = `${API_BASE_URL}${API_ENDPOINTS.NOTIFICATIONS.STREAM}${tokenParam}`
+    const streamUrl = `${API_BASE_URL}${API_ENDPOINTS.NOTIFICATIONS.STREAM}`
 
     let eventSource: EventSource | null = null
 
     try {
       eventSource = new EventSource(streamUrl, { withCredentials: true })
 
-      /**
-       * Tracks notification identifiers already delivered on this stream.
-       * @type {Set<string>}
-       */
       const receivedIds = new Set<string>()
-      /**
-       * Reloads saved notifications when the realtime connection opens or reconnects.
-       * @returns {void}
-       */
       eventSource.onopen = () => {
         // Recover persisted notifications sent while this connection was offline.
         void fetchNotifications()
       }
 
-      /**
-       * Refreshes the inbox and displays a toast for a new notification.
-       * @param {MessageEvent<string>} event - Notification payload or stream control message.
-       * @returns {void}
-       */
       eventSource.onmessage = (event) => {
         try {
-          const data = JSON.parse(event.data) as NotificationItem & { type?: string }
+          const data = JSON.parse(event.data) as INotificationItem & { type?: string }
 
           if (data?.id && data.title && !receivedIds.has(data.id)) {
             receivedIds.add(data.id)
@@ -211,11 +172,6 @@ export function useNotifications() {
         }
       }
 
-      /**
-       * Records a stream interruption while EventSource handles reconnection.
-       * @param {Event} error - EventSource error event.
-       * @returns {void}
-       */
       eventSource.onerror = (error) => {
         console.warn("EventSource notification stream error / reconnecting...", error)
       }
@@ -229,7 +185,7 @@ export function useNotifications() {
         eventSource = null
       }
     }
-  }, [isAuthenticated, accessToken, fetchNotifications])
+  }, [isAuthenticated, fetchNotifications])
 
   return {
     notifications,

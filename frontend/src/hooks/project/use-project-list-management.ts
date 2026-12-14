@@ -4,7 +4,7 @@ import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -120,7 +120,7 @@ export function useProjectListManagement() {
   )
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((p: Project) => {
+    return projects.filter((p: IProject) => {
       const matchesSearch =
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))

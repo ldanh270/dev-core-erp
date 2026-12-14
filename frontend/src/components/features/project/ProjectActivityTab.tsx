@@ -4,7 +4,7 @@ import { formatDateTime } from "@/utils/formatters"
 
 import { Activity } from "lucide-react"
 
-interface ActivityItem {
+interface IActivityItem {
   id: string
   type: "spent_time" | "task"
   user: string
@@ -14,13 +14,13 @@ interface ActivityItem {
   hours?: number
 }
 
-interface ProjectActivityTabProps {
-  activitiesList: ActivityItem[]
+interface IProjectActivityTabProps {
+  activitiesList: IActivityItem[]
   isLoading: boolean
 }
 
 /** Activity audit stream tab displaying task actions and logged work hours chronologically. */
-export function ProjectActivityTab({ activitiesList, isLoading }: ProjectActivityTabProps) {
+export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivityTabProps) {
   return (
     <PageCard className="p-6">
       <h3 className="font-bold text-base text-foreground mb-6 border-b border-border pb-2 flex items-center gap-1.5">

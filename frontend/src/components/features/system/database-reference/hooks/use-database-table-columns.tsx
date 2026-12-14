@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
@@ -6,15 +6,15 @@ import { useMemo } from "react"
 
 import { ArrowUpRight } from "lucide-react"
 
-import type { TableDef } from "../database-reference.types"
+import type { ITableDef } from "../database-reference.types"
 import { buildTableRelations, getModuleTheme } from "../database-reference.utils"
 
 // Maximum relationship badges to display inline before showing +N overflow indicator.
 const MAX_VISIBLE_RELATION_CHIPS = 8
 
-export interface UseDatabaseTableColumnsParams {
-  allTables: TableDef[]
-  onSelectTable: (table: TableDef) => void
+export interface IUseDatabaseTableColumnsParams {
+  allTables: ITableDef[]
+  onSelectTable: (table: ITableDef) => void
   onSelectTableByName: (tableName: string) => void
 }
 
@@ -25,13 +25,13 @@ export function useDatabaseTableColumns({
   allTables,
   onSelectTable,
   onSelectTableByName,
-}: UseDatabaseTableColumnsParams) {
+}: IUseDatabaseTableColumnsParams) {
   const moduleByTableName = useMemo(
     () => new Map(allTables.map((item) => [item.name, item.module])),
     [allTables],
   )
 
-  const columns = useMemo<DataTableColumn<TableDef>[]>(
+  const columns = useMemo<IDataTableColumn<ITableDef>[]>(
     () => [
       {
         id: "model",

@@ -1,7 +1,7 @@
 /** Non-persisted authorization bootstrap lifecycle for protected route gating. */
 export const AUTHORIZATION_STATUS = {
-  IDLE: "idle",
-  LOADING: "loading",
+  IDLE: "IDLE",
+  LOADING: "LOADING",
   READY: "READY",
   ERROR: "ERROR",
 } as const

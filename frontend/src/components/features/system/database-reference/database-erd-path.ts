@@ -1,4 +1,4 @@
-import type { ErdPoint } from "./database-erd-geometry"
+import type { IErdPoint } from "./database-erd-geometry"
 
 const CORNER_RADIUS = 7
 
@@ -8,7 +8,7 @@ const CORNER_RADIUS = 7
  * @param points - Array of orthogonal Manhattan waypoints.
  * @returns SVG path definition string (`M ... L ... Q ...`).
  */
-export function waypointsToOrthogonalPath(points: ErdPoint[]): string {
+export function waypointsToOrthogonalPath(points: IErdPoint[]): string {
   if (points.length < 2) return ""
 
   const first = points.at(0)

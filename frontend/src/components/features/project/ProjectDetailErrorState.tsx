@@ -6,7 +6,7 @@ import React from "react"
 import { AlertCircle } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-export interface ProjectDetailErrorStateProps {
+export interface IProjectDetailErrorStateProps {
   title?: string
   description?: string
   backUrl?: string
@@ -16,7 +16,7 @@ export interface ProjectDetailErrorStateProps {
 /**
  * Presenter component that displays error and not found state for the Project Detail page.
  */
-export const ProjectDetailErrorState: React.FC<ProjectDetailErrorStateProps> = ({
+export const ProjectDetailErrorState: React.FC<IProjectDetailErrorStateProps> = ({
   title = "Không tìm thấy dự án",
   description = "Dự án không tồn tại hoặc bạn không có quyền truy cập.",
   backUrl = "/project/list",

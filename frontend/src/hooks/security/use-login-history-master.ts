@@ -1,5 +1,5 @@
 import { useMyActivityLogs } from "@/hooks/security/queries/use-security-query"
-import type { ActivityLogQuery } from "@/types/security.types"
+import type { IActivityLogQuery } from "@/types/security.types"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -13,7 +13,7 @@ export function useLoginHistoryMaster() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   // Initialize query state from search params
-  const [query, setQuery] = useState<ActivityLogQuery>({
+  const [query, setQuery] = useState<IActivityLogQuery>({
     page: Number(searchParams.get("page")) || 1,
     limit: Number(searchParams.get("limit")) || 10,
     actionType: searchParams.get("actionType") || undefined,
@@ -37,7 +37,7 @@ export function useLoginHistoryMaster() {
 
   const { data, isLoading, isFetching, isError, refetch } = useMyActivityLogs(query)
 
-  const handleFilterChange = useCallback((updates: Partial<ActivityLogQuery>) => {
+  const handleFilterChange = useCallback((updates: Partial<IActivityLogQuery>) => {
     setQuery((prev) => ({ ...prev, ...updates, page: 1 }))
   }, [])
 

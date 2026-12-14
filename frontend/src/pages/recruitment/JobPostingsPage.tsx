@@ -5,7 +5,7 @@ import {
   JOB_POSTINGS_TABS,
   useJobPostingsManagement,
 } from "@/hooks/recruitment/use-job-postings-management"
-import type { JobPosting } from "@/types/recruitment.types"
+import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -54,7 +54,7 @@ export default function JobPostingsPage() {
 
   return (
     <>
-      <DataTablePage<JobPosting>
+      <DataTablePage<IJobPosting>
         title="Tin đăng tuyển dụng"
         description="Quản lý việc phát hành vị trí tuyển dụng lên các kênh mạng xã hội, Google Form và cổng việc làm"
         density="compact"

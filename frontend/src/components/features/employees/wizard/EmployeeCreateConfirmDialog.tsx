@@ -10,7 +10,7 @@ import {
 
 import { HelpCircle } from "lucide-react"
 
-export interface EmployeeCreateConfirmDialogProps {
+export interface IEmployeeCreateConfirmDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isSubmitting: boolean
@@ -25,7 +25,7 @@ export function EmployeeCreateConfirmDialog({
   onOpenChange,
   isSubmitting,
   onConfirm,
-}: EmployeeCreateConfirmDialogProps) {
+}: IEmployeeCreateConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[420px] rounded-xl text-center">

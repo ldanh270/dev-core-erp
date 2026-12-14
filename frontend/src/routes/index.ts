@@ -5,20 +5,20 @@ import { type ComponentType, lazy } from "react"
 
 const MainLayout = lazy(() => import("@/layouts/MainLayout.tsx"))
 
-export interface RouteConfig {
+export interface IRouteConfig {
   path: string
   component?: ComponentType
   layout?: ComponentType | null
   permissions?: string[]
   roles?: string[]
-  children?: RouteConfig[]
+  children?: IRouteConfig[]
 }
 
 /**
  * Public routes (guest-only: e.g. login, forgot password).
  * Authenticated users are redirected away to their dashboard.
  */
-export const publicRoutes: RouteConfig[] = [
+export const publicRoutes: IRouteConfig[] = [
   {
     path: ROUTES.AUTH.LOGIN,
     component: lazy(() => import("@/pages/auth/Login.tsx")),
@@ -34,7 +34,7 @@ export const publicRoutes: RouteConfig[] = [
 /**
  * Open routes (unrestricted: anyone can access with zero authentication).
  */
-export const openRoutes: RouteConfig[] = [
+export const openRoutes: IRouteConfig[] = [
   {
     path: "/database",
     component: lazy(() => import("@/pages/system/DatabaseReference.tsx")),
@@ -47,7 +47,7 @@ export const openRoutes: RouteConfig[] = [
   },
 ]
 
-export const privateRoutes: RouteConfig[] = [
+export const privateRoutes: IRouteConfig[] = [
   // HRM
   {
     path: ROUTES.HRM.EMPLOYEES,
@@ -384,12 +384,12 @@ export const privateRoutes: RouteConfig[] = [
   // Both entry points render the same page; ChatPage reads the optional route ID as active state.
   {
     path: ROUTES.CHAT.BASE,
-    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
+    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
     layout: MainLayout,
   },
   {
     path: ROUTES.CHAT.CONVERSATION,
-    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
+    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
     layout: MainLayout,
   },
 ]

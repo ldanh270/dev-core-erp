@@ -2,7 +2,7 @@ import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayslipDetail } from "@/types/payroll.types"
 
-interface PayslipComponentsTabProps {
+interface IPayslipComponentsTabProps {
   details: IPayslipDetail[]
   type: (typeof COMPONENT_TYPE)[keyof typeof COMPONENT_TYPE]
 }
@@ -10,7 +10,7 @@ interface PayslipComponentsTabProps {
 /**
  * Presenter tab listing line-item salary components, base pay, and custom allowances.
  */
-export function PayslipComponentsTab({ details, type }: PayslipComponentsTabProps) {
+export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabProps) {
   const filtered = details.filter((d) => d.type === type)
   const isAddition = type === COMPONENT_TYPE.ADDITION
 

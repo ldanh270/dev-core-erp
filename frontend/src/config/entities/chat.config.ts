@@ -39,9 +39,9 @@ export type IChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
  * - ! for Task mention
  */
 export const MENTION_TYPE = {
-  EMPLOYEE: "employee",
-  PROJECT: "project",
-  TASK: "task",
+  EMPLOYEE: "EMPLOYEE",
+  PROJECT: "PROJECT",
+  TASK: "TASK",
 } as const
 
 /** Runtime values accepted for structured message mention categories. */

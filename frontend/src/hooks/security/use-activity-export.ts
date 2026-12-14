@@ -1,8 +1,9 @@
 import { EXPORT_STATUS, type IExportStatus } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
 import { securityApi } from "@/lib/api/security.api"
-import type { ActivityLogItem, ActivityLogQuery } from "@/types/security.types"
+import type { IActivityLogItem, IActivityLogQuery } from "@/types/security.types"
 import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
+import { normalizeApiError } from "@/utils/error-helper"
 import { formatDateTime } from "@/utils/formatters"
 
 import { useRef, useState } from "react"
@@ -13,7 +14,7 @@ import { toast } from "sonner"
 const MAX_EXPORT_ROWS = 50000
 const EXPORT_BATCH_SIZE = 500
 
-interface ExportProgress {
+interface IExportProgress {
   status: IExportStatus
   totalRows: number
   fetchedRows: number
@@ -27,8 +28,8 @@ interface ExportProgress {
  * @param baseQuery The filter and sorting query to base the export on.
  * @returns State and methods to control the export progress.
  */
-export function useActivityExport(baseQuery: ActivityLogQuery) {
-  const [progress, setProgress] = useState<ExportProgress>({
+export function useActivityExport(baseQuery: IActivityLogQuery) {
+  const [progress, setProgress] = useState<IExportProgress>({
     status: EXPORT_STATUS.IDLE,
     totalRows: 0,
     fetchedRows: 0,
@@ -41,25 +42,25 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
   const columns = [
     {
       header: "Thời gian",
-      accessor: (log: ActivityLogItem) => formatDateTime(log.createdAt),
+      accessor: (log: IActivityLogItem) => formatDateTime(log.createdAt),
     },
     {
       header: "Mã Nhân Viên",
-      accessor: (log: ActivityLogItem) => log.employeeId || COMMON_TEXTS.NOT_AVAILABLE,
+      accessor: (log: IActivityLogItem) => log.employeeId || COMMON_TEXTS.NOT_AVAILABLE,
     },
     {
       header: "Họ Tên",
-      accessor: (log: ActivityLogItem) => log.employeeName || COMMON_TEXTS.SYSTEM,
+      accessor: (log: IActivityLogItem) => log.employeeName || COMMON_TEXTS.SYSTEM,
     },
-    { header: "Danh mục", accessor: (log: ActivityLogItem) => log.category },
-    { header: "Hành động", accessor: (log: ActivityLogItem) => log.actionType },
+    { header: "Danh mục", accessor: (log: IActivityLogItem) => log.category },
+    { header: "Hành động", accessor: (log: IActivityLogItem) => log.actionType },
     {
       header: "Địa chỉ IP",
-      accessor: (log: ActivityLogItem) => log.ipAddress || COMMON_TEXTS.NOT_AVAILABLE,
+      accessor: (log: IActivityLogItem) => log.ipAddress || COMMON_TEXTS.NOT_AVAILABLE,
     },
     {
       header: "Chi tiết JSON",
-      accessor: (log: ActivityLogItem) => {
+      accessor: (log: IActivityLogItem) => {
         if (!log.details) return ""
         try {
           const parsed = typeof log.details === "string" ? JSON.parse(log.details) : log.details
@@ -174,8 +175,8 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
         }
       }, 3000)
     } catch (error: unknown) {
-      const err = error as { message?: string; code?: string }
-      if (err.message === "canceled" || err.code === "ERR_CANCELED" || controller.signal.aborted) {
+      const apiError = normalizeApiError(error)
+      if (apiError.isCanceled || controller.signal.aborted) {
         toast.info("Đã hủy xuất báo cáo.")
       } else {
         console.error("Export error:", error)

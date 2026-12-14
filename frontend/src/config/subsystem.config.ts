@@ -5,7 +5,7 @@ import {
   ROLE,
   WORK_SCHEDULE_TYPE,
 } from "@/config/entities/employee.config"
-import { PERSONAL_TAB_LABELS } from "@/config/entities/personal.config"
+import { PERSONAL_TAB, PERSONAL_TAB_LABELS } from "@/config/entities/personal.config"
 import { ROUTES } from "@/config/routes.config"
 
 import {
@@ -41,7 +41,7 @@ export type SubsystemId =
   | "project"
   | "chat"
 
-export interface NavItem {
+export interface INavItem {
   name: string
   path: string
   icon: LucideIcon
@@ -52,13 +52,13 @@ export interface NavItem {
   subItems?: { name: string; path: string; icon?: LucideIcon }[]
 }
 
-export interface SubsystemConfig {
+export interface ISubsystemConfig {
   id: SubsystemId
   name: string
   description: string
   icon: LucideIcon
   routePrefix: string
-  sidebarItems: NavItem[]
+  sidebarItems: INavItem[]
   permissions?: string[]
 }
 
@@ -73,7 +73,7 @@ export const PAYROLL_SUBSYSTEM_PERMISSION = "payroll.read"
  * own attendance summary. Admins get the full dashboard. */
 export const ATTENDANCE_SUBSYSTEM_PERMISSION = "attendance.read"
 
-export const SUBSYSTEMS: SubsystemConfig[] = [
+export const SUBSYSTEMS: ISubsystemConfig[] = [
   {
     id: "hrm",
     name: "Nhân sự",
@@ -121,7 +121,7 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
     routePrefix: ROUTES.APPLICATION.BASE,
     sidebarItems: [
       {
-        name: PERSONAL_TAB_LABELS.applications,
+        name: PERSONAL_TAB_LABELS[PERSONAL_TAB.APPLICATIONS],
         path: ROUTES.APPLICATION.MY_APPLICATIONS,
         icon: FileText,
       },
@@ -146,12 +146,12 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
     routePrefix: ROUTES.ATTENDANCE.BASE,
     sidebarItems: [
       {
-        name: PERSONAL_TAB_LABELS.schedule,
+        name: PERSONAL_TAB_LABELS[PERSONAL_TAB.SCHEDULE],
         path: ROUTES.ATTENDANCE.MY_SCHEDULE,
         icon: CalendarClock,
       },
       {
-        name: PERSONAL_TAB_LABELS.availability,
+        name: PERSONAL_TAB_LABELS[PERSONAL_TAB.AVAILABILITY],
         path: ROUTES.ATTENDANCE.MY_AVAILABILITY,
         icon: CalendarRange,
         workScheduleTypes: [WORK_SCHEDULE_TYPE.PART_TIME],
@@ -252,7 +252,7 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
       {
         // No permission gate: filterNavItems removes the admin entries above and leaves
         // this as the only payroll sidebar item for a regular employee.
-        name: PERSONAL_TAB_LABELS.payslips,
+        name: PERSONAL_TAB_LABELS[PERSONAL_TAB.PAYSLIPS],
         path: ROUTES.PAYROLL.MY_PAYSLIPS,
         icon: CircleDollarSign,
       },
@@ -310,7 +310,7 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
     routePrefix: ROUTES.PROJECT.BASE,
     sidebarItems: [
       {
-        name: PERSONAL_TAB_LABELS.projects,
+        name: PERSONAL_TAB_LABELS[PERSONAL_TAB.PROJECTS],
         path: ROUTES.PROJECT.MY_PROJECTS,
         icon: Briefcase,
       },

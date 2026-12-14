@@ -1,7 +1,7 @@
 import { DataTablePage } from "@/components/common"
 import { useInsuranceColumns } from "@/components/features/employees/insurance-columns"
 import { useInsuranceManagement } from "@/hooks/employees/use-insurance-management"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Plus } from "lucide-react"
 
@@ -26,7 +26,7 @@ export default function InsurancePage() {
   const columns = useInsuranceColumns()
 
   return (
-    <DataTablePage<Employee>
+    <DataTablePage<IEmployee>
       title="Bảo hiểm xã hội & Y tế"
       description="Quản lý thông tin số sổ BHXH, thẻ BHYT và mức lương đóng bảo hiểm"
       density="compact"

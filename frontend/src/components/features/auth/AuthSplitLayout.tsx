@@ -31,7 +31,7 @@ function BrandLogo({
   return <img src={BRANDING_CONFIG.LOGO_URL} alt={BRANDING_CONFIG.LOGO_ALT} className={className} />
 }
 
-interface AuthSplitLayoutProps {
+interface IAuthSplitLayoutProps {
   title: string
   description: string
   showSliderDots?: boolean
@@ -49,7 +49,7 @@ export function AuthSplitLayout({
   showSliderDots = false,
   bottomSlot,
   children,
-}: AuthSplitLayoutProps) {
+}: IAuthSplitLayoutProps) {
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
       {/* Left Column: Visual branding and teaser (Only on lg screens) */}

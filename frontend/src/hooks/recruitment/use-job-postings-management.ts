@@ -2,7 +2,7 @@ import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { JobPosting } from "@/types/recruitment.types"
+import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -43,8 +43,8 @@ export function useJobPostingsManagement() {
   const { data: postings = [], isLoading } = useJobPostings()
 
   const handleOpenWorkspace = useCallback(
-    (posting: JobPosting) => {
-      sessionStorage.setItem("activeJobPostingId", posting.id)
+    (posting: IJobPosting) => {
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_JOB_POSTING_ID, posting.id)
       navigate(`/recruitment/job-postings/${posting.id}/overview`)
     },
     [navigate],

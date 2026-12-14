@@ -1,4 +1,4 @@
-import { RejectRequisitionDialog } from "@/components/features/recruitment/reject-requisition-dialog"
+import { RejectRequisitionDialog } from "@/components/features/recruitment/RejectRequisitionDialog"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
@@ -6,20 +6,20 @@ import {
   useSubmitRequisitionForApproval,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useState } from "react"
 
 import { Check, Eye, FilePlus2, Pencil, Send, X } from "lucide-react"
 
-export interface RequisitionRowActionsProps {
-  requisition: JobRequisition
+export interface IRequisitionRowActionsProps {
+  requisition: IJobRequisition
   canCreateJd: boolean
   canSubmit: boolean
   canApprove: boolean
   canEdit: boolean
   onViewDetails: (id: string) => void
-  onEdit: (req: JobRequisition) => void
+  onEdit: (req: IJobRequisition) => void
 }
 
 /**
@@ -34,7 +34,7 @@ export function RequisitionRowActions({
   canEdit,
   onViewDetails,
   onEdit,
-}: RequisitionRowActionsProps) {
+}: IRequisitionRowActionsProps) {
   const submit = useSubmitRequisitionForApproval()
   const approve = useApproveRequisition()
   const [isRejectOpen, setIsRejectOpen] = useState(false)

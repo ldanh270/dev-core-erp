@@ -1,4 +1,4 @@
-export interface ProjectRole {
+export interface IProjectRole {
   id: string
   projectId: string
   name: string
@@ -8,12 +8,12 @@ export interface ProjectRole {
   updatedAt: string
 }
 
-export interface CreateProjectRoleDto {
+export interface ICreateProjectRoleDto {
   name: string
   allowedTaskTrackers?: string[]
 }
 
-export interface UpdateProjectRoleDto {
+export interface IUpdateProjectRoleDto {
   name?: string
   allowedTaskTrackers?: string[]
 }

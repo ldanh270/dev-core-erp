@@ -8,13 +8,13 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 
 import { Settings } from "lucide-react"
 
-import { KanbanColorPicker } from "./ProjectKanbanDialogs"
+import { KanbanColorPicker } from "./KanbanColorPicker"
 
-interface KanbanEditColumnDialogProps {
+interface IKanbanEditColumnDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   columnName: string
@@ -25,7 +25,7 @@ interface KanbanEditColumnDialogProps {
   setColumnIsCompleted: (isCompleted: boolean) => void
   columnIsDefault: boolean
   setColumnIsDefault: (isDefault: boolean) => void
-  selectedColumn: ProjectTaskStatus | null
+  selectedColumn: IProjectTaskStatus | null
   onSubmit: (e: React.FormEvent) => void
   isUpdating: boolean
 }
@@ -45,7 +45,7 @@ export function KanbanEditColumnDialog({
   selectedColumn,
   onSubmit,
   isUpdating,
-}: KanbanEditColumnDialogProps) {
+}: IKanbanEditColumnDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-popover max-w-sm">

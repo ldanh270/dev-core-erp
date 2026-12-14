@@ -34,7 +34,7 @@ const formSchema = z.object({
  */
 export type SalaryComponentFormValues = z.infer<typeof formSchema>
 
-interface UseSalaryComponentFormProps {
+interface IUseSalaryComponentFormProps {
   initialData?: ISalaryComponent | null
   onSuccess?: () => void
 }
@@ -43,7 +43,7 @@ interface UseSalaryComponentFormProps {
 export function useSalaryComponentForm({
   initialData,
   onSuccess,
-}: UseSalaryComponentFormProps = {}) {
+}: IUseSalaryComponentFormProps = {}) {
   const form = useForm<SalaryComponentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {

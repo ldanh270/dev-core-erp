@@ -43,7 +43,7 @@ type GeneratePayrollFormData = z.infer<typeof generatePayrollSchema>
 /**
  * Modal dialog configuring batch payroll generation across employee groups and period dates.
  */
-export interface GeneratePayrollModalProps {
+export interface IGeneratePayrollModalProps {
   triggerLabel?: string
   trigger?: React.ReactNode
 }
@@ -52,7 +52,7 @@ export interface GeneratePayrollModalProps {
 export function GeneratePayrollModal({
   triggerLabel = "Tạo bảng lương",
   trigger,
-}: GeneratePayrollModalProps = {}) {
+}: IGeneratePayrollModalProps = {}) {
   const [open, setOpen] = useState(false)
   const { mutateAsync: generatePayroll, isPending } = useGeneratePayroll()
 

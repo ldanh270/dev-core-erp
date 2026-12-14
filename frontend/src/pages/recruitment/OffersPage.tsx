@@ -1,10 +1,10 @@
 import { DataTablePage } from "@/components/common"
+import { ViewOfferDialog } from "@/components/features/recruitment/ViewOfferDialog"
 import { getOffersColumns } from "@/components/features/recruitment/offers-columns"
-import { ViewOfferDialog } from "@/components/features/recruitment/view-offer-dialog"
 import { ROUTES } from "@/config/routes.config"
 import { useOffersManagement } from "@/hooks/recruitment/use-offers-management"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -53,7 +53,7 @@ export default function OffersPage() {
 
   return (
     <>
-      <DataTablePage<RecruitmentOffer>
+      <DataTablePage<IRecruitmentOffer>
         title="Quản lý Offer"
         description="Tạo và quản lý offer cho ứng viên"
         variant="viewport"

@@ -1,18 +1,19 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
-import { CreateOfferDialog } from "@/components/features/recruitment/create-offer-dialog"
+import { StatusPill } from "@/components/common/StatusPill"
+import { CreateOfferDialog } from "@/components/features/recruitment/CreateOfferDialog"
 import { Button } from "@/components/ui/button"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
 import { Plus } from "lucide-react"
 
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionOffersTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionOffersTabProps {
+  applications: IKanbanApplication[]
   canCreate: boolean
   onCreated: () => void
 }
@@ -30,7 +31,7 @@ export function RequisitionOffersTab({
   applications,
   canCreate,
   onCreated,
-}: RequisitionOffersTabProps) {
+}: IRequisitionOffersTabProps) {
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const offers = applications.flatMap((application) =>
     (application.offers ?? []).map((offer) => ({ application, offer })),

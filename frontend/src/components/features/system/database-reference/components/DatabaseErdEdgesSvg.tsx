@@ -1,9 +1,9 @@
 import { memo } from "react"
 
 import { getErdEdgeClassName } from "../database-erd-edge-style"
-import type { ErdEdge } from "../database-erd-geometry"
+import type { IErdEdge } from "../database-erd-geometry"
 
-interface DatabaseErdEdgeItemProps {
+interface IDatabaseErdEdgeItemProps {
   d: string
   isHighlighted: boolean
   isDimmed: boolean
@@ -18,7 +18,7 @@ const DatabaseErdEdgeItem = memo(function DatabaseErdEdgeItem({
   isHighlighted,
   isDimmed,
   crossModule,
-}: DatabaseErdEdgeItemProps) {
+}: IDatabaseErdEdgeItemProps) {
   const markerEnd = isHighlighted
     ? "url(#database-arrow-active)"
     : isDimmed
@@ -64,8 +64,8 @@ const DatabaseErdEdgeItem = memo(function DatabaseErdEdgeItem({
   )
 })
 
-interface DatabaseErdEdgesSvgProps {
-  edges: ErdEdge[]
+interface IDatabaseErdEdgesSvgProps {
+  edges: IErdEdge[]
   activeFocusTable: string | null
 }
 
@@ -75,7 +75,7 @@ interface DatabaseErdEdgesSvgProps {
 export const DatabaseErdEdgesSvg = memo(function DatabaseErdEdgesSvg({
   edges,
   activeFocusTable,
-}: DatabaseErdEdgesSvgProps) {
+}: IDatabaseErdEdgesSvgProps) {
   return (
     <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
       <defs>

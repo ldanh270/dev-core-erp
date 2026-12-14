@@ -1,7 +1,7 @@
-import type { DbSchemaData, ModuleTheme, TableDef } from "./database-reference.types"
+import type { IDbSchemaData, IModuleTheme, ITableDef } from "./database-reference.types"
 
 // Normalized relationship item rendered in the "Quan hệ liên kết" column (-> outgoing, <- incoming).
-export interface TableRelationItem {
+export interface ITableRelationItem {
   id: string
   type: "out" | "in"
   targetTableName: string
@@ -11,7 +11,7 @@ export interface TableRelationItem {
 }
 
 // Centralized semantic Tailwind utility themes per business module (no hardcoded hex literals).
-export const MODULE_THEMES: Record<string, ModuleTheme> = {
+export const MODULE_THEMES: Record<string, IModuleTheme> = {
   HRM: {
     badge: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
     border: "border-sky-500/30",
@@ -65,17 +65,17 @@ export const MODULE_THEMES: Record<string, ModuleTheme> = {
 
 const moduleThemeMap = new Map(Object.entries(MODULE_THEMES))
 
-export function getModuleTheme(moduleId: string): ModuleTheme {
+export function getModuleTheme(moduleId: string): IModuleTheme {
   return moduleThemeMap.get(moduleId) ?? MODULE_THEMES.SYSTEM
 }
 
 export function filterTables(
-  tables: TableDef[],
-  modules: DbSchemaData["modules"],
-  enums: DbSchemaData["enums"],
+  tables: ITableDef[],
+  modules: IDbSchemaData["modules"],
+  enums: IDbSchemaData["enums"],
   selectedModule: string,
   searchQuery: string,
-): TableDef[] {
+): ITableDef[] {
   const query = searchQuery.trim().toLocaleLowerCase()
   const moduleName = new Map(modules.map((module) => [module.id, module.name]))
   const enumDefinitions = new Map(Object.entries(enums))
@@ -101,7 +101,7 @@ export function filterTables(
   })
 }
 
-export function formatTableSummary(table: TableDef): string {
+export function formatTableSummary(table: ITableDef): string {
   return JSON.stringify(
     {
       model: table.name,
@@ -120,10 +120,10 @@ export function formatTableSummary(table: TableDef): string {
 
 // Combine outgoing (->) and incoming (<-) foreign-key relations for a table row.
 export function buildTableRelations(
-  table: TableDef,
+  table: ITableDef,
   moduleByTableName: ReadonlyMap<string, string>,
-): TableRelationItem[] {
-  const outgoing: TableRelationItem[] = table.outgoingRelations.map((rel, index) => ({
+): ITableRelationItem[] {
+  const outgoing: ITableRelationItem[] = table.outgoingRelations.map((rel, index) => ({
     id: `out-${rel.sourceColumn}-${rel.targetTable}-${rel.targetColumn}-${index}`,
     type: "out",
     targetTableName: rel.targetTable,
@@ -132,7 +132,7 @@ export function buildTableRelations(
     module: moduleByTableName.get(rel.targetTable) ?? null,
   }))
 
-  const incoming: TableRelationItem[] = table.incomingRelations.map((rel, index) => ({
+  const incoming: ITableRelationItem[] = table.incomingRelations.map((rel, index) => ({
     id: `in-${rel.sourceTable}-${rel.sourceColumn}-${rel.targetColumn}-${index}`,
     type: "in",
     targetTableName: rel.sourceTable,

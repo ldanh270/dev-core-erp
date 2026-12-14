@@ -67,10 +67,10 @@ export type IAttendanceMatrixView = (typeof ATTENDANCE_MATRIX_VIEW_VALUES)[numbe
 
 /** Check-in timing relative to the scheduled shift start. */
 export const CHECK_IN_VARIANCE_STATUS = {
-  EARLY: "early",
-  ON_TIME: "on_time",
-  LATE: "late",
-  UNAVAILABLE: "unavailable",
+  EARLY: "EARLY",
+  ON_TIME: "ON_TIME",
+  LATE: "LATE",
+  UNAVAILABLE: "UNAVAILABLE",
 } as const
 
 export const CHECK_IN_VARIANCE_STATUS_VALUES = [

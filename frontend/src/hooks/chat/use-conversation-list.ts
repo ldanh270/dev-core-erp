@@ -6,7 +6,7 @@ import {
   type IChatConversationFilter,
 } from "@/config/entities/chat.config"
 import { useDeleteConversation, useUpdateChatSettings } from "@/hooks/chat/use-chat"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -25,7 +25,7 @@ import { vi } from "date-fns/locale"
  *   useConversationList(conversations)
  * ```
  */
-export function useConversationList(conversations: ConversationSummaryDto[]) {
+export function useConversationList(conversations: IConversationSummaryDto[]) {
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState<IChatConversationFilter>(
     CHAT_CONVERSATION_FILTER.ALL,
@@ -66,7 +66,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle pin state.
    */
   const togglePin = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isPinned: !conversation.isPinned },
@@ -81,7 +81,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle mute state.
    */
   const toggleMute = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isMuted: !conversation.isMuted },
@@ -96,7 +96,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle restriction state.
    */
   const toggleRestricted = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isRestricted: !conversation.isRestricted },
@@ -111,7 +111,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to hide/delete from view.
    */
   const deleteConversation = useCallback(
-    async (conversation: ConversationSummaryDto) => {
+    async (conversation: IConversationSummaryDto) => {
       const confirmed = await confirm({
         title: "Xoá cuộc trò chuyện?",
         description: `Cuộc trò chuyện với "${conversation.title}" sẽ bị ẩn khỏi tài khoản của bạn.`,
@@ -144,7 +144,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
  * @param conversation - The conversation summary holding the latest message metadata.
  * @returns Formatted human-readable message preview string.
  */
-function getLastMessagePreview(conversation: ConversationSummaryDto): string {
+function getLastMessagePreview(conversation: IConversationSummaryDto): string {
   const lastMessage = conversation.lastMessage
   if (!lastMessage) return "Bắt đầu trò chuyện"
   if (lastMessage.isRecalled) return "Tin nhắn đã được thu hồi"

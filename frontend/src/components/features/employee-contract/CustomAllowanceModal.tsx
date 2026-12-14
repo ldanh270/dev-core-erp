@@ -13,7 +13,7 @@ import { useState } from "react"
 
 import { toast } from "sonner"
 
-interface CustomAllowanceModalProps {
+interface ICustomAllowanceModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onAddAllowanceOption: (name: string) => void
@@ -23,7 +23,7 @@ export function CustomAllowanceModal({
   open,
   onOpenChange,
   onAddAllowanceOption,
-}: CustomAllowanceModalProps) {
+}: ICustomAllowanceModalProps) {
   const [newAllowanceName, setNewAllowanceName] = useState("")
 
   const handleCreateCustomAllowance = () => {

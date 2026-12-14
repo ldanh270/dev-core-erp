@@ -17,33 +17,34 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { ROUTES } from "@/config/routes.config"
 import {
   useCreateJobPosting,
   useOAuthAccounts,
   useRequisitions,
 } from "@/hooks/recruitment/use-recruitment-queries"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
-import type { JobRequisition, RecruitmentFormField } from "@/types/recruitment.types"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
+import type { IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
 
 import { useEffect, useMemo, useState } from "react"
 
 import { ExternalLink, FileSpreadsheet, KeyRound, ShieldAlert } from "lucide-react"
 import { Link } from "react-router-dom"
 
-const DEFAULT_FIELDS: RecruitmentFormField[] = [
+const DEFAULT_FIELDS: IRecruitmentFormField[] = [
   { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
   { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
   { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
   { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
 ]
 
-// eslint-disable-next-line security/detect-unsafe-regex
+// eslint-disable-next-line security/detect-unsafe-regex -- linear-time anchored snake_case validation bounded to <=50 chars
 const FIELD_KEY_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
 
 /**
  * Validates dynamic recruitment form fields for label presence, format, and uniqueness.
  */
-function getFieldError(fields: RecruitmentFormField[]): string | null {
+function getFieldError(fields: IRecruitmentFormField[]): string | null {
   if (fields.some((field) => !field.label.trim())) return "Mỗi field cần có nhãn hiển thị."
   if (fields.some((field) => !FIELD_KEY_PATTERN.test(field.key) || field.key.length > 50)) {
     return "Mã field phải là lower_snake_case và không quá 50 ký tự."
@@ -64,7 +65,7 @@ function JobPostingOAuthNotice({
 }: {
   isLoadingOAuthAccounts: boolean
   channel: string
-  filteredOAuthAccounts: OAuthAccount[]
+  filteredOAuthAccounts: IOAuthAccount[]
   onOpenChange: (open: boolean) => void
 }) {
   return (
@@ -85,7 +86,7 @@ function JobPostingOAuthNotice({
               </div>
             </div>
             <Link
-              to="/recruitment/oauth-accounts"
+              to={ROUTES.RECRUITMENT.OAUTH_ACCOUNTS}
               onClick={() => {
                 onOpenChange(false)
               }}
@@ -120,7 +121,7 @@ function JobPostingSchemaPreview({
   fields,
   fieldError,
 }: {
-  fields: RecruitmentFormField[]
+  fields: IRecruitmentFormField[]
   fieldError: string | null
 }) {
   return (
@@ -148,10 +149,10 @@ function JobPostingSchemaPreview({
   )
 }
 
-export interface CreateJobPostingDialogProps {
+export interface ICreateJobPostingDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  jobRequisitions?: JobRequisition[]
+  jobRequisitions?: IJobRequisition[]
   initialRequisitionId?: string
 }
 
@@ -164,7 +165,7 @@ export function CreateJobPostingDialog({
   onOpenChange,
   jobRequisitions,
   initialRequisitionId,
-}: CreateJobPostingDialogProps) {
+}: ICreateJobPostingDialogProps) {
   const create = useCreateJobPosting()
   const { data: reqData, isLoading: isLoadingRequisitions } = useRequisitions({
     status: "APPROVED",

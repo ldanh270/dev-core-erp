@@ -83,7 +83,7 @@ function usePayrollHistoryFilter(payrolls: IPayroll[]) {
   }
 }
 
-interface PayrollHistoryTableProps {
+interface IPayrollHistoryTableProps {
   payrolls: IPayroll[]
   isLoading: boolean
 }
@@ -91,7 +91,7 @@ interface PayrollHistoryTableProps {
 /**
  * Data table displaying past payroll execution cycles, employee counts, and approval statuses.
  */
-export function PayrollHistoryTable({ payrolls, isLoading }: PayrollHistoryTableProps) {
+export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTableProps) {
   const { mutate: approvePayroll } = useApprovePayroll()
   const { mutate: rejectPayroll } = useRejectPayroll()
   const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null)

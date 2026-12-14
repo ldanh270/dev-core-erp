@@ -18,7 +18,7 @@ import { toast } from "sonner"
 /**
  * Custom hook managing payslip template creation and formula component selection.
  */
-export interface ExtendedFormData extends CreatePayslipTemplateFormData {
+export interface IExtendedFormData extends CreatePayslipTemplateFormData {
   components: Array<{
     componentId: string
     overrideFormula?: string
@@ -29,20 +29,20 @@ export interface ExtendedFormData extends CreatePayslipTemplateFormData {
   }>
 }
 
-interface UsePayslipTemplateFormProps {
+interface IUsePayslipTemplateFormProps {
   initialData?: IPayslipTemplate | null
   onSuccess?: () => void
 }
 
 /** Custom hook managing payslip template creation, component ordering, and formula logic. */
-export function usePayslipTemplateForm({ initialData, onSuccess }: UsePayslipTemplateFormProps) {
+export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTemplateFormProps) {
   const { mutateAsync: createTemplate, isPending: isCreating } = useCreatePayslipTemplate()
   const { mutateAsync: updateTemplate, isPending: isUpdating } = useUpdatePayslipTemplate()
   const isPending = isCreating || isUpdating
 
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const form = useForm<ExtendedFormData>({
+  const form = useForm<IExtendedFormData>({
     resolver: zodResolver(createPayslipTemplateSchema),
     defaultValues: {
       name: initialData?.name || "",
@@ -77,7 +77,7 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: UsePayslipTem
     })
   }
 
-  const onSubmit = async (data: ExtendedFormData) => {
+  const onSubmit = async (data: IExtendedFormData) => {
     try {
       const payload = {
         name: data.name,

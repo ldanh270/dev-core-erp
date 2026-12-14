@@ -10,7 +10,7 @@ import { Search } from "lucide-react"
 /**
  * Props for the ConversationMessageSearch component.
  */
-export interface ConversationMessageSearchProps {
+export interface IConversationMessageSearchProps {
   /** Unique identifier of the conversation to search messages within. */
   conversationId: string
 }
@@ -20,7 +20,7 @@ export interface ConversationMessageSearchProps {
  */
 export const ConversationMessageSearch = React.memo(function ConversationMessageSearch({
   conversationId,
-}: ConversationMessageSearchProps) {
+}: IConversationMessageSearchProps) {
   const { messageQuery, setMessageQuery, debouncedMessageQuery, isFetching, isError, messages } =
     useConversationMessageSearch(conversationId)
   const hasValidQuery = debouncedMessageQuery.length >= CHAT_CONFIG.MIN_SEARCH_QUERY_LENGTH

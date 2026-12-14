@@ -3,11 +3,11 @@ import { Button } from "@/components/ui/button"
 
 import { ExternalLink } from "lucide-react"
 
-import type { ColumnDef, OutgoingRelation } from "../database-reference.types"
+import type { IColumnDef, IOutgoingRelation } from "../database-reference.types"
 
-interface ColumnConstraintsCellProps {
-  column: ColumnDef
-  outgoingRelations: OutgoingRelation[]
+interface IColumnConstraintsCellProps {
+  column: IColumnDef
+  outgoingRelations: IOutgoingRelation[]
   onSelectTable: (tableName: string) => void
 }
 
@@ -18,7 +18,7 @@ export function ColumnConstraintsCell({
   column,
   outgoingRelations,
   onSelectTable,
-}: ColumnConstraintsCellProps) {
+}: IColumnConstraintsCellProps) {
   return (
     <div className="space-y-1.5 text-xs">
       {column.isPk && (

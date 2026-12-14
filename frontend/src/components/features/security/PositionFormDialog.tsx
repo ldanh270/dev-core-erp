@@ -16,7 +16,7 @@ import { CheckSquare } from "lucide-react"
 /**
  * Props for PositionFormDialog component.
  */
-export interface PositionFormDialogProps {
+export interface IPositionFormDialogProps {
   open: boolean
   editingId: string | null
   name: string
@@ -49,7 +49,7 @@ export function PositionFormDialog({
   onDescriptionChange,
   onToggleTracker,
   onSubmit,
-}: PositionFormDialogProps) {
+}: IPositionFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl">

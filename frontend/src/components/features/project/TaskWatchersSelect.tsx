@@ -1,8 +1,8 @@
 import { Label } from "@/components/ui/label"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
-export interface TaskWatchersSelectProps {
-  members: ProjectMember[]
+export interface ITaskWatchersSelectProps {
+  members: IProjectMember[]
   isLoadingMembers: boolean
   selectedWatchers: string[]
   onToggleWatcher: (empId: string) => void
@@ -36,7 +36,7 @@ export function TaskWatchersSelect({
   selectedWatchers,
   onToggleWatcher,
   onSelectAllWatchers,
-}: TaskWatchersSelectProps) {
+}: ITaskWatchersSelectProps) {
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between items-center">

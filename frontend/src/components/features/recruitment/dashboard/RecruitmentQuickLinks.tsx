@@ -1,4 +1,4 @@
-import { QuickLink } from "@/components/features/recruitment/recruitment-dashboard-widgets"
+import { QuickLink } from "@/components/features/recruitment/QuickLink"
 import { ROUTES } from "@/config/routes.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
@@ -8,14 +8,14 @@ import { CheckCircle, FileText, TrendingUp, Users } from "lucide-react"
 /**
  * Props for RecruitmentQuickLinks component.
  */
-export interface RecruitmentQuickLinksProps {
+export interface IRecruitmentQuickLinksProps {
   pendingReqCount?: number
 }
 
 /**
  * Presenter grid displaying navigation shortcuts and actionable recruitment items.
  */
-export function RecruitmentQuickLinks({ pendingReqCount = 0 }: RecruitmentQuickLinksProps) {
+export function RecruitmentQuickLinks({ pendingReqCount = 0 }: IRecruitmentQuickLinksProps) {
   return (
     <div>
       <h3 className={cn(TYPOGRAPHY.TABLE_HEADER, "mb-3")}>Thao tác nhanh</h3>

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { addDays, format } from "date-fns"
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react"
 
-interface GanttHeaderDateNavProps {
+interface IGanttHeaderDateNavProps {
   timelineStart: Date
   timelineDaysLength: number
   resetTimelineToProjectStart: () => void
@@ -16,7 +16,7 @@ export function GanttHeaderDateNav({
   timelineDaysLength,
   resetTimelineToProjectStart,
   shiftTimeline,
-}: GanttHeaderDateNavProps) {
+}: IGanttHeaderDateNavProps) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/10 pb-3">
       <div className="flex items-center gap-3">

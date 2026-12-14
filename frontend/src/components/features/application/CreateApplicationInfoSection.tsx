@@ -1,5 +1,3 @@
-"use client"
-
 import { DatePicker } from "@/components/common"
 import {
   Select,
@@ -9,16 +7,16 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
-import type { ApplicationFormState } from "@/hooks/application/useCreateApplicationForm"
+import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
 import type { IApprover } from "@/lib/api/employee.api"
 import type { User } from "@/store/auth-store"
 
 const UNASSIGNED_APPROVER_VALUE = "__unassigned_approver__"
 
-interface Props {
+interface ICreateApplicationInfoSectionProps {
   type: string
-  form?: ApplicationFormState
-  set?: <K extends keyof ApplicationFormState>(k: K, v: ApplicationFormState[K]) => void
+  form?: IApplicationFormState
+  set?: <K extends keyof IApplicationFormState>(k: K, v: IApplicationFormState[K]) => void
   assignedToId: string
   setAssignedToId: (val: string) => void
   user: User | null
@@ -34,7 +32,7 @@ export function CreateApplicationInfoSection({
   setAssignedToId,
   user,
   approvers,
-}: Props) {
+}: ICreateApplicationInfoSectionProps) {
   return (
     <section className="shrink-0 overflow-visible rounded-xl border border-border bg-card">
       <div className="px-5 py-3 border-b border-border bg-muted/50 rounded-t-lg">

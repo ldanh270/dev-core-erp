@@ -5,21 +5,21 @@ import { memo } from "react"
 import { KeyRound, Link2 } from "lucide-react"
 
 import { ERD_NODE_WIDTH } from "../database-erd-layout"
-import type { ErdPoint } from "../database-erd-layout"
-import type { ModuleDef, TableDef } from "../database-reference.types"
+import type { IErdPoint } from "../database-erd-layout"
+import type { IModuleDef, ITableDef } from "../database-reference.types"
 import { useDatabaseErdNode } from "../hooks/use-database-erd-node"
 
 /**
  * Props required to render a single draggable ERD table node card.
  */
-interface DatabaseErdNodeProps {
-  table: TableDef
-  modules: ModuleDef[]
+interface IDatabaseErdNodeProps {
+  table: ITableDef
+  modules: IModuleDef[]
   selectedModule: string
   selectedTableName: string | null
   isFocused?: boolean
-  position: ErdPoint
-  onSelectTable: (table: TableDef) => void
+  position: IErdPoint
+  onSelectTable: (table: ITableDef) => void
   onHoverTable?: (tableName: string | null) => void
 }
 
@@ -36,7 +36,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
   position,
   onSelectTable,
   onHoverTable,
-}: DatabaseErdNodeProps) {
+}: IDatabaseErdNodeProps) {
   const {
     theme,
     linkedColumns,

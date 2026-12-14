@@ -1,4 +1,4 @@
-import { EmployeeMyScheduleView } from "@/components/features/attendance/employee-my-schedule-view"
+import { EmployeeMyScheduleView } from "@/components/features/attendance/EmployeeMyScheduleView"
 
 export default function MySchedule() {
   return <EmployeeMyScheduleView />

@@ -1,10 +1,8 @@
 import { PageContainer, PageHeader } from "@/components/common"
-import {
-  ApplicantIntakeFileUploadCard,
-  ApplicantIntakePreviewCard,
-  ApplicantIntakeResultCard,
-  ApplicantIntakeSourceCard,
-} from "@/components/features/recruitment/ApplicantIntakeCards"
+import { ApplicantIntakeFileUploadCard } from "@/components/features/recruitment/ApplicantIntakeFileUploadCard"
+import { ApplicantIntakePreviewCard } from "@/components/features/recruitment/ApplicantIntakePreviewCard"
+import { ApplicantIntakeResultCard } from "@/components/features/recruitment/ApplicantIntakeResultCard"
+import { ApplicantIntakeSourceCard } from "@/components/features/recruitment/ApplicantIntakeSourceCard"
 import { ROUTES } from "@/config/routes.config"
 import { useApplicantIntake } from "@/hooks/recruitment/use-applicant-intake"
 

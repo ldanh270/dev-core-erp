@@ -3,7 +3,7 @@ import { Label } from "@/components/ui/label"
 
 import { ChevronDown, ChevronUp } from "lucide-react"
 
-interface SalaryInfoSectionProps {
+interface ISalaryInfoSectionProps {
   isOpen: boolean
   onToggle: () => void
   salary: number | ""
@@ -23,7 +23,7 @@ export function SalaryInfoSection({
   onProbationSalaryRateChange,
   insuranceSalary,
   onInsuranceSalaryChange,
-}: SalaryInfoSectionProps) {
+}: ISalaryInfoSectionProps) {
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button

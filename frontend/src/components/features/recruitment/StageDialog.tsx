@@ -14,7 +14,7 @@ import type { FormEventHandler } from "react"
 
 import { Check, Sparkles } from "lucide-react"
 
-export interface StageDialogProps {
+export interface IStageDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -52,7 +52,7 @@ export function StageDialog({
   setDefault,
   defaultDisabled,
   pending,
-}: StageDialogProps) {
+}: IStageDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm rounded-2xl border-border bg-popover">

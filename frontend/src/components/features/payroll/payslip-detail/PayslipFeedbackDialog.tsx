@@ -16,7 +16,7 @@ import { useEffect, useState } from "react"
 
 import { toast } from "sonner"
 
-interface PayslipFeedbackDialogProps {
+interface IPayslipFeedbackDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   payslipId: string
@@ -31,7 +31,7 @@ export function PayslipFeedbackDialog({
   onOpenChange,
   payslipId,
   initialDate = "",
-}: PayslipFeedbackDialogProps) {
+}: IPayslipFeedbackDialogProps) {
   const submitFeedback = useSubmitPayslipFeedback()
   const [feedbackDate, setFeedbackDate] = useState(initialDate)
   const [feedbackReason, setFeedbackReason] = useState("")

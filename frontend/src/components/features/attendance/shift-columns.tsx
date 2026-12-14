@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -18,7 +18,7 @@ import type { IWorkingShift } from "@/types/attendance.types"
 
 import { Clock, MapPin, MoreHorizontal } from "lucide-react"
 
-interface ShiftColumnsProps {
+interface IShiftColumnsProps {
   currentPage: number
   pageSize: number
   onEdit: (shift: IWorkingShift) => void
@@ -34,7 +34,7 @@ export function getShiftColumns({
   pageSize,
   onEdit,
   onDelete,
-}: ShiftColumnsProps): DataTableColumn<IWorkingShift>[] {
+}: IShiftColumnsProps): IDataTableColumn<IWorkingShift>[] {
   return [
     {
       id: "index",

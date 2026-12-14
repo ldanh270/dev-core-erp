@@ -27,6 +27,21 @@ export interface ICheckInOutRequest {
 
 // ─── WORKING SHIFT ────────────────────────────────────────────
 
+/** Summary representation of an employee shift instance returned for shift selection pickers. */
+export interface IEmployeeShiftSummary {
+  id: string
+  date?: string
+  name?: string
+  startTime?: number
+  endTime?: number
+  shift?: {
+    id?: string
+    name: string
+    startTime: number
+    endTime: number
+  }
+}
+
 export interface IWorkingShift {
   id: string
   name: string

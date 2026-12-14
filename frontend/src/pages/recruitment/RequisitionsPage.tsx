@@ -4,7 +4,7 @@ import { RequisitionDetailsDrawer } from "@/components/features/recruitment/Requ
 import { RequisitionsPriorityFilter } from "@/components/features/recruitment/RequisitionsPriorityFilter"
 import { getRequisitionsColumns } from "@/components/features/recruitment/use-requisitions-columns"
 import { useRequisitionsManagement } from "@/hooks/recruitment/use-requisitions-management"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -57,7 +57,7 @@ export default function RequisitionsPage() {
 
   return (
     <>
-      <DataTablePage<JobRequisition>
+      <DataTablePage<IJobRequisition>
         title="Yêu cầu tuyển dụng"
         description="Theo dõi nhu cầu tuyển dụng, người duyệt và tiến độ mở vị trí."
         variant="viewport"

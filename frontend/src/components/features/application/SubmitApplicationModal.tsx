@@ -1,5 +1,3 @@
-"use client"
-
 import { APP_TYPE_META, LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
 import { DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
@@ -15,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { APPLICATION_TYPES, REGIME_TYPE } from "@/config/entities/attendance.config"
 import { ROUTES } from "@/config/routes.config"
 import {
-  type SubmitApplicationFormState,
+  type ISubmitApplicationFormState,
   useSubmitApplicationForm,
 } from "@/hooks/application/use-submit-application-form"
 import { routerNavigate } from "@/lib/router-navigator"
@@ -136,10 +134,10 @@ function SubmitApplicationTypeSpecificFields({
   setFormField,
 }: {
   selectedType: string
-  form: SubmitApplicationFormState
-  setFormField: <K extends keyof SubmitApplicationFormState>(
+  form: ISubmitApplicationFormState
+  setFormField: <K extends keyof ISubmitApplicationFormState>(
     k: K,
-    v: SubmitApplicationFormState[K],
+    v: ISubmitApplicationFormState[K],
   ) => void
 }) {
   return (
@@ -356,13 +354,13 @@ function SubmitApplicationReasonFields({
   )
 }
 
-export interface SubmitModalProps {
+export interface ISubmitModalProps {
   onClose: () => void
   onSuccess: () => void
   initialType?: string
 }
 
-export function SubmitApplicationModal({ onClose, onSuccess, initialType }: SubmitModalProps) {
+export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISubmitModalProps) {
   const [step, setStep] = useState<"type" | "details">(initialType ? "details" : "type")
   const selectedType = initialType || ""
 

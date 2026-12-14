@@ -1,20 +1,20 @@
 ﻿import { DEFAULT_MONTHS_RANGE, DEFAULT_MONTHS_RANGE_STRING } from "@/constants/gantt.constants"
-import type { Project } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
+import type { IProject } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 
 import { useEffect, useMemo, useState } from "react"
 
 import { addDays, differenceInDays, eachDayOfInterval, format } from "date-fns"
 
-interface UseGanttTimelineRangeProps {
-  project: Project
-  tasks: Task[]
+interface IUseGanttTimelineRangeProps {
+  project: IProject
+  tasks: ITask[]
 }
 
 /**
  * Hook calculating timeline interval, date spans, zoom, and scrolling navigation for Gantt charts.
  */
-export function useGanttTimelineRange({ project, tasks }: UseGanttTimelineRangeProps) {
+export function useGanttTimelineRange({ project, tasks }: IUseGanttTimelineRangeProps) {
   const [timelineStart, setTimelineStart] = useState<Date>(() => {
     if (project.startDate) {
       return new Date(project.startDate)

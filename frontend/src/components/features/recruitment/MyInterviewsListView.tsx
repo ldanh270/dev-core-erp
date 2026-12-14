@@ -1,12 +1,12 @@
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { Calendar as CalendarIcon, Search } from "lucide-react"
 
 import { MyInterviewCard } from "./MyInterviewCard"
 
-export interface MyInterviewsListViewProps {
+export interface IMyInterviewsListViewProps {
   searchQuery: string
   onSearchChange: (value: string) => void
   activeTab: string
@@ -14,9 +14,9 @@ export interface MyInterviewsListViewProps {
   totalCount: number
   pendingCount: number
   completedCount: number
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoading: boolean
-  onFeedback: (interview: InterviewRound) => void
+  onFeedback: (interview: IInterviewRound) => void
 }
 
 /**
@@ -33,7 +33,7 @@ export function MyInterviewsListView({
   interviews,
   isLoading,
   onFeedback,
-}: MyInterviewsListViewProps) {
+}: IMyInterviewsListViewProps) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 bg-card border border-border/60 p-4 rounded-xl">

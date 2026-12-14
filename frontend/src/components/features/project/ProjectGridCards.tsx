@@ -1,12 +1,12 @@
 import { CardsGrid } from "@/components/common"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { Folder } from "lucide-react"
 
 import { ProjectCard } from "./ProjectCard"
 
-export interface ProjectGridCardsProps {
-  projects: Project[]
+export interface IProjectGridCardsProps {
+  projects: IProject[]
   isLoading: boolean
   currentUserId?: string
   hasAnyPermission: (permissions: string[]) => boolean
@@ -20,7 +20,7 @@ export function ProjectGridCards({
   currentUserId,
   hasAnyPermission,
   onSelectProject,
-}: ProjectGridCardsProps) {
+}: IProjectGridCardsProps) {
   return (
     <div className="shrink-0 space-y-2">
       <div className="flex items-center gap-2 border-b border-border pb-2">
@@ -33,7 +33,7 @@ export function ProjectGridCards({
         </div>
       </div>
 
-      <CardsGrid<Project>
+      <CardsGrid<IProject>
         items={projects}
         isLoading={isLoading}
         loadingCount={3}

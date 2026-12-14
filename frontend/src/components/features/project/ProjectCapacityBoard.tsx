@@ -16,8 +16,8 @@ import { usePermission } from "@/hooks/use-permission"
 import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
 import { cn } from "@/lib/utils"
 import type {
-  CapacityBoardProjectSnapshot,
-  CapacityForecastResult,
+  ICapacityBoardProjectSnapshot,
+  ICapacityForecastResult,
 } from "@/types/capacity-copilot.types"
 import { formatDateTime } from "@/utils/formatters"
 
@@ -67,8 +67,8 @@ const getWeekRangeLabel = (weekStart: string) => {
 }
 
 const sortByGapDescending = (
-  left: CapacityBoardProjectSnapshot,
-  right: CapacityBoardProjectSnapshot,
+  left: ICapacityBoardProjectSnapshot,
+  right: ICapacityBoardProjectSnapshot,
 ) =>
   (right.forecast?.percentGap ?? Number.NEGATIVE_INFINITY) -
   (left.forecast?.percentGap ?? Number.NEGATIVE_INFINITY)
@@ -79,7 +79,7 @@ const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel) => {
   return "Độ tin cậy thấp"
 }
 
-const getWeakestRoleName = (forecast: CapacityForecastResult) => {
+const getWeakestRoleName = (forecast: ICapacityForecastResult) => {
   const weakestRole = forecast.roles.reduce(
     (current, role) => (role.effectiveHours < current.effectiveHours ? role : current),
     forecast.roles[0],
@@ -87,7 +87,7 @@ const getWeakestRoleName = (forecast: CapacityForecastResult) => {
   return weakestRole?.roleName ?? "Chưa có role"
 }
 
-function CapacityBoardForecastRow({ item }: { item: CapacityBoardProjectSnapshot }) {
+function CapacityBoardForecastRow({ item }: { item: ICapacityBoardProjectSnapshot }) {
   const { forecast, projectName, errorMessage } = item
 
   if (!forecast) {
@@ -185,7 +185,7 @@ function CapacityBoardProjectColumn({
   count: number
   icon: React.ReactNode
   titleClassName: string
-  items: CapacityBoardProjectSnapshot[]
+  items: ICapacityBoardProjectSnapshot[]
   emptyMessage: string
 }) {
   return (

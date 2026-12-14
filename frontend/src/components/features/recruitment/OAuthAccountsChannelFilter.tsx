@@ -10,7 +10,7 @@ import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 
 import { Filter, RotateCcw } from "lucide-react"
 
-export interface OAuthAccountsChannelFilterProps {
+export interface IOAuthAccountsChannelFilterProps {
   channelFilter: string
   hasActiveFilters: boolean
   onChannelFilterChange: (value: string) => void
@@ -26,7 +26,7 @@ export function OAuthAccountsChannelFilter({
   hasActiveFilters,
   onChannelFilterChange,
   onResetFilters,
-}: OAuthAccountsChannelFilterProps) {
+}: IOAuthAccountsChannelFilterProps) {
   return (
     <div className="flex items-center gap-2">
       <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />

@@ -14,7 +14,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-interface RecruitmentApiError {
+interface IRecruitmentApiError {
   response?: {
     data?: {
       error?: {
@@ -25,7 +25,7 @@ interface RecruitmentApiError {
   }
 }
 
-function getRecruitmentErrorMessage(error: RecruitmentApiError, fallback: string): string {
+function getRecruitmentErrorMessage(error: IRecruitmentApiError, fallback: string): string {
   const apiError = error.response?.data?.error
   const issue = apiError?.meta?.[0]
   if (issue?.message) return issue.field ? `${issue.field}: ${issue.message}` : issue.message
@@ -57,7 +57,7 @@ export function useCreateJobPosting() {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "job-postings"] })
       toast.success("Đã lưu cấu hình Google Form")
     },
-    onError: (error: RecruitmentApiError) => {
+    onError: (error: IRecruitmentApiError) => {
       toast.error(getRecruitmentErrorMessage(error, "Không thể lưu cấu hình Google Form"))
     },
   })
@@ -90,7 +90,7 @@ export function useArchiveJobPosting() {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "job-postings"] })
       toast.success("Đã lưu trữ bài đăng, ứng viên và lịch sử vẫn được giữ lại")
     },
-    onError: (error: RecruitmentApiError) =>
+    onError: (error: IRecruitmentApiError) =>
       toast.error(getRecruitmentErrorMessage(error, "Không thể lưu trữ bài đăng")),
   })
 }

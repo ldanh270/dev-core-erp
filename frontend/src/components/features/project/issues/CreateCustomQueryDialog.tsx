@@ -8,12 +8,12 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import { CustomQueryColumnsTransfer } from "./CustomQueryColumnsTransfer"
 import { CustomQueryFilterSection } from "./CustomQueryFilterSection"
 
-interface CreateCustomQueryDialogProps {
+interface ICreateCustomQueryDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   newQueryName: string
@@ -50,7 +50,7 @@ interface CreateCustomQueryDialogProps {
   isSubmitting: boolean
   statuses: { id: string; name: string; isCompleted: boolean }[]
   teamLeader?: { id: string; fullName: string; email: string } | null
-  members: ProjectMember[]
+  members: IProjectMember[]
 }
 
 /** Modal dialog for authoring custom task filter queries in the Issues tab. */
@@ -78,7 +78,7 @@ export function CreateCustomQueryDialog({
   statuses,
   teamLeader,
   members,
-}: CreateCustomQueryDialogProps) {
+}: ICreateCustomQueryDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border">

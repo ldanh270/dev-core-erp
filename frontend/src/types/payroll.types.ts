@@ -24,7 +24,7 @@ export interface IPayslipDetail {
   value: number
 }
 
-export type PayslipReceiptStatus = "not_received" | "received"
+export type PayslipReceiptStatus = "NOT_RECEIVED" | "RECEIVED"
 
 // Daily logs are denormalized for the payslip UI so employees can audit attendance per day.
 export interface IPayslipDailyWorkLog {
@@ -49,6 +49,10 @@ export interface IPayslip {
   employeeId: string
   periodMonth?: number
   periodYear?: number
+  payroll?: {
+    periodMonth: number
+    periodYear: number
+  }
   status?: PayrollStatus
   receiptStatus?: PayslipReceiptStatus
   isPreview?: boolean

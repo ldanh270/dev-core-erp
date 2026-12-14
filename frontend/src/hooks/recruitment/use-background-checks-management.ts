@@ -4,11 +4,11 @@ import {
   useStartBackgroundCheck,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { BackgroundCheck } from "@/types/recruitment.types"
+import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-export interface UseBackgroundChecksManagementReturn {
+export interface IUseBackgroundChecksManagementReturn {
   activeTab: string
   setActiveTab: (tab: string) => void
   keyword: string
@@ -17,12 +17,12 @@ export interface UseBackgroundChecksManagementReturn {
   setPage: (page: number) => void
   pageSize: number
   handlePageSizeChange: (size: number) => void
-  selectedBgc: BackgroundCheck | null
+  selectedBgc: IBackgroundCheck | null
   viewBgcOpen: boolean
   setViewBgcOpen: (open: boolean) => void
-  handleViewDetails: (bgc: BackgroundCheck) => void
-  backgroundChecks: BackgroundCheck[]
-  filteredChecks: BackgroundCheck[]
+  handleViewDetails: (bgc: IBackgroundCheck) => void
+  backgroundChecks: IBackgroundCheck[]
+  filteredChecks: IBackgroundCheck[]
   isLoading: boolean
   totalItems: number
   totalPages: number
@@ -36,16 +36,16 @@ export interface UseBackgroundChecksManagementReturn {
  * Hook managing state, filtering, tab counts, pagination, and modal dialogs for BackgroundChecksPage.
  * Adheres to Tier 1 separation of concerns: keeps page components purely declarative.
  */
-export function useBackgroundChecksManagement(): UseBackgroundChecksManagementReturn {
+export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementReturn {
   const { hasPermission } = usePermission()
   const [activeTab, setActiveTab] = useState("all")
   const [keyword, setKeyword] = useState("")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
-  const [selectedBgc, setSelectedBgc] = useState<BackgroundCheck | null>(null)
+  const [selectedBgc, setSelectedBgc] = useState<IBackgroundCheck | null>(null)
   const [viewBgcOpen, setViewBgcOpen] = useState(false)
 
-  const handleViewDetails = useCallback((bgc: BackgroundCheck) => {
+  const handleViewDetails = useCallback((bgc: IBackgroundCheck) => {
     setSelectedBgc(bgc)
     setViewBgcOpen(true)
   }, [])

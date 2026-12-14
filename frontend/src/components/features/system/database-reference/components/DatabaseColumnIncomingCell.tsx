@@ -2,17 +2,17 @@ import { Button } from "@/components/ui/button"
 
 import { ExternalLink } from "lucide-react"
 
-import type { IncomingRelation } from "../database-reference.types"
+import type { IIncomingRelation } from "../database-reference.types"
 
-interface ColumnIncomingCellProps {
-  incomingRelations: IncomingRelation[]
+interface IColumnIncomingCellProps {
+  incomingRelations: IIncomingRelation[]
   onSelectTable: (tableName: string) => void
 }
 
 /**
  * Renders incoming foreign key references from other models (<-) for a specific column.
  */
-export function ColumnIncomingCell({ incomingRelations, onSelectTable }: ColumnIncomingCellProps) {
+export function ColumnIncomingCell({ incomingRelations, onSelectTable }: IColumnIncomingCellProps) {
   if (incomingRelations.length === 0) {
     return <span className="text-muted-foreground">—</span>
   }

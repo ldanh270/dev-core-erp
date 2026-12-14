@@ -1,12 +1,12 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { CustomQuery } from "@/lib/api/custom-query.api"
+import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Plus, Trash2 } from "lucide-react"
 
-import { ALL_FILTER_VALUE } from "./issue-columns.config"
+import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
 
-interface IssuesSidebarQueriesProps {
+interface IIssuesSidebarQueriesProps {
   user: {
     id: string
     role?: string
@@ -21,8 +21,8 @@ interface IssuesSidebarQueriesProps {
   sortOrder: string
   setSortOrder: (val: string) => void
   clearAllFilters: () => void
-  savedQueries: CustomQuery[]
-  applySavedQuery: (q: CustomQuery) => void
+  savedQueries: ICustomQuery[]
+  applySavedQuery: (q: ICustomQuery) => void
   onDeleteQuery: (id: string) => void
   onOpenNewQueryDialog: () => void
 }
@@ -43,7 +43,7 @@ export function IssuesSidebarQueries({
   applySavedQuery,
   onDeleteQuery,
   onOpenNewQueryDialog,
-}: IssuesSidebarQueriesProps) {
+}: IIssuesSidebarQueriesProps) {
   return (
     <div className="col-span-12 lg:col-span-3 space-y-4">
       {/* Quick Queries Card */}

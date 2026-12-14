@@ -1,5 +1,5 @@
 import { chatApi } from "@/lib/chat-api"
-import type { CreateGroupConversationDto } from "@/types/chat.types"
+import type { ICreateGroupConversationDto } from "@/types/chat.types"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -14,7 +14,7 @@ export function useCreateGroupChat() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (dto: CreateGroupConversationDto) => chatApi.createGroupConversation(dto),
+    mutationFn: (dto: ICreateGroupConversationDto) => chatApi.createGroupConversation(dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
       toast.success("Tạo nhóm chat thành công")

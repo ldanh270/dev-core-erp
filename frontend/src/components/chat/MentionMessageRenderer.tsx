@@ -1,7 +1,7 @@
 import { MENTION_PREFIX, MENTION_TOKEN_ENTITY } from "@/config/entities/chat.config"
 import { ROUTES } from "@/config/routes.config"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { ChatMessageMention } from "@/types/chat.types"
+import type { IChatMessageMention } from "@/types/chat.types"
 
 import React from "react"
 
@@ -10,11 +10,11 @@ import { Briefcase, CheckSquare, User } from "lucide-react"
 /**
  * Props for the MentionMessageRenderer component.
  */
-export interface MentionMessageRendererProps {
+export interface IMentionMessageRendererProps {
   /** Message text containing the bracketed mention-token syntax emitted by MentionInput. */
   content: string
   /** Optional structured metadata; token rendering is currently driven by content syntax. */
-  mentions?: ChatMessageMention[] | null
+  mentions?: IChatMessageMention[] | null
   /** Applies outgoing-message contrast styles to rendered mention pills. */
   isOutgoing?: boolean
 }
@@ -27,7 +27,7 @@ export interface MentionMessageRendererProps {
 export const MentionMessageRenderer = React.memo(function MentionMessageRenderer({
   content,
   isOutgoing = false,
-}: MentionMessageRendererProps) {
+}: IMentionMessageRendererProps) {
   if (!content) return null
 
   // Match the token syntax emitted by MentionInput: @[Name](emp:id), #[Name](proj:id), or ![Name](task:id).

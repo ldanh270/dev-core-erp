@@ -1,7 +1,7 @@
 import { DataTablePage } from "@/components/common"
 import { getWeeklySchedulesColumns } from "@/components/features/attendance/weekly-schedules-columns"
-import { ApplyWeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/apply-weekly-schedule-template-dialog"
-import { WeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/weekly-schedule-template-dialog"
+import { ApplyWeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/ApplyWeeklyScheduleTemplateDialog"
+import { WeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleTemplateDialog"
 import { useWeeklySchedulesManagement } from "@/hooks/attendance/use-weekly-schedules-management"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 

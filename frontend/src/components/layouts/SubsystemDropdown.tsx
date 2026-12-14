@@ -17,11 +17,11 @@ import { resolveSubsystemDestination } from "@/utils/navigation/resolve-subsyste
 import { ChevronsUpDown } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-interface SubsystemDropdownProps {
+interface ISubsystemDropdownProps {
   collapsed?: boolean
 }
 
-export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps = {}) {
+export default function SubsystemDropdown({ collapsed }: ISubsystemDropdownProps = {}) {
   const navigate = useNavigate()
   const { activeSubsystem, setActiveSubsystem, getActiveSubsystemConfig } = useSubsystemStore()
   const { isCollapsed: storeCollapsed } = useSidebarStore()

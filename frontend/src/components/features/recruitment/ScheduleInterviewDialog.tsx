@@ -17,9 +17,9 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useCreateInterview } from "@/hooks/recruitment/use-recruitment-queries"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 
 import { useState } from "react"
 
@@ -65,7 +65,7 @@ const TIME_OPTIONS = [
 /**
  * Props for {@link ScheduleInterviewTimingFields} component.
  */
-interface ScheduleInterviewTimingFieldsProps {
+interface IScheduleInterviewTimingFieldsProps {
   /** Interview format mode (video call, in-person, phone). */
   format: string
   /** Callback fired when interview format changes. */
@@ -90,7 +90,7 @@ function ScheduleInterviewTimingFields({
   setDurationMinutes,
   scheduledAt,
   setScheduledAt,
-}: ScheduleInterviewTimingFieldsProps) {
+}: IScheduleInterviewTimingFieldsProps) {
   return (
     <div className="grid grid-cols-3 gap-3">
       <div className="space-y-1.5">
@@ -242,7 +242,7 @@ function useScheduleInterviewForm({
   onOpenChange,
   onCreated,
 }: {
-  applications: KanbanApplication[]
+  applications: IKanbanApplication[]
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated: () => void
@@ -329,9 +329,9 @@ function useScheduleInterviewForm({
 /**
  * Props for {@link ScheduleInterviewDialog} component.
  */
-export interface ScheduleInterviewDialogProps {
+export interface IScheduleInterviewDialogProps {
   /** Candidate applications available for interview scheduling. */
-  applications: KanbanApplication[]
+  applications: IKanbanApplication[]
   /** Controlled open state of dialog modal. */
   open: boolean
   /** Callback fired when dialog open state transitions. */
@@ -349,7 +349,7 @@ export function ScheduleInterviewDialog({
   open,
   onOpenChange,
   onCreated,
-}: ScheduleInterviewDialogProps) {
+}: IScheduleInterviewDialogProps) {
   const {
     applicationId,
     setApplicationId,

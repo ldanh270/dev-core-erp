@@ -15,7 +15,7 @@ import { useState } from "react"
 
 import { ChevronDown, ChevronUp, PlusCircle, Trash2 } from "lucide-react"
 
-interface FamilyTabProps {
+interface IFamilyTabProps {
   formData: IEmployeeWizardFormData
   updateField: <K extends keyof IEmployeeWizardFormData>(
     field: K,
@@ -32,7 +32,7 @@ export function FamilyTab({
   addFamilyMember,
   updateFamilyMember,
   removeFamilyMember,
-}: FamilyTabProps) {
+}: IFamilyTabProps) {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       <HouseholdInfoSection formData={formData} updateField={updateField} />

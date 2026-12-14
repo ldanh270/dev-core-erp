@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -38,7 +38,7 @@ const getReceiptStatusVariant = (receiptStatus?: string): "success" | "neutral" 
   return receiptStatus === PAYSLIP_RECEIPT_STATUS.RECEIVED ? "success" : "neutral"
 }
 
-interface UseMyPayslipsColumnsProps {
+interface IUseMyPayslipsColumnsProps {
   page: number
   limit: number
   onSelectPayslip: (payslip: IPayslip) => void
@@ -47,8 +47,8 @@ interface UseMyPayslipsColumnsProps {
 /**
  * Hook returning DataTableColumn definitions for employee personal payslips table.
  */
-export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: UseMyPayslipsColumnsProps) {
-  return useMemo<DataTableColumn<IPayslip>[]>(
+export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPayslipsColumnsProps) {
+  return useMemo<IDataTableColumn<IPayslip>[]>(
     () => [
       {
         id: "index",

@@ -32,7 +32,7 @@ export interface IApprovalItem {
   details: IApprovalDetails
 }
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -40,7 +40,7 @@ interface ApiResponse<T> {
 
 export const approvalApi = {
   getPendingApprovals: async (): Promise<IApprovalItem[]> => {
-    const response = await apiClient.get<ApiResponse<IApprovalItem[]>>("/approvals")
+    const response = await apiClient.get<IApiResponse<IApprovalItem[]>>("/approvals")
     return response.data.data
   },
 
@@ -50,7 +50,7 @@ export const approvalApi = {
     status: IApplicationStatus,
     rejectReason?: string,
   ): Promise<{ tempPassword?: string } | null> => {
-    const response = await apiClient.patch<ApiResponse<{ tempPassword?: string } | null>>(
+    const response = await apiClient.patch<IApiResponse<{ tempPassword?: string } | null>>(
       `/approvals/${category}/${id}`,
       {
         status,

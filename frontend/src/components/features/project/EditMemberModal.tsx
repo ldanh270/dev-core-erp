@@ -23,8 +23,8 @@ import {
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
 import { projectApi } from "@/lib/api/project.api"
-import type { Employee } from "@/types/employee.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProjectMember } from "@/types/project.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -40,7 +40,7 @@ function EditMemberForm({
   onClose,
 }: {
   projectId: string
-  member: ProjectMember
+  member: IProjectMember
   isPartTime: boolean
   onClose: () => void
 }) {
@@ -172,12 +172,12 @@ function EditMemberForm({
   )
 }
 
-interface EditMemberModalProps {
+interface IEditMemberModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  member: ProjectMember | null
-  allEmployees: Employee[]
+  member: IProjectMember | null
+  allEmployees: IEmployee[]
 }
 
 /** Dialog to edit an existing project member's rate, work mode, and role. */
@@ -187,7 +187,7 @@ export function EditMemberModal({
   projectId,
   member,
   allEmployees,
-}: EditMemberModalProps) {
+}: IEditMemberModalProps) {
   if (!member) return null
 
   const employee = allEmployees.find((entry) => entry.id === member.employeeId)

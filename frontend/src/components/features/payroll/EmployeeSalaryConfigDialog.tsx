@@ -242,7 +242,7 @@ function SalaryConfigHistoryTimeline({
   )
 }
 
-interface Props {
+interface IEmployeeSalaryConfigDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   employee: { id: string; fullName: string; position?: string } | null
@@ -251,7 +251,11 @@ interface Props {
 /**
  * Modal dialog to configure base salary, allowances, and template mappings for an individual employee.
  */
-export default function EmployeeSalaryConfigDialog({ open, onOpenChange, employee }: Props) {
+export default function EmployeeSalaryConfigDialog({
+  open,
+  onOpenChange,
+  employee,
+}: IEmployeeSalaryConfigDialogProps) {
   const { hasPermission } = usePermission()
   const canReadConfig = hasPermission("payroll.read")
   const [activeTab, setActiveTab] = useState<string>("config")

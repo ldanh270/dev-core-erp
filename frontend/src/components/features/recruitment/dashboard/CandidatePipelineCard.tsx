@@ -9,7 +9,7 @@ import { ArrowRight, Users } from "lucide-react"
 /**
  * Props for CandidatePipelineCard component.
  */
-export interface CandidatePipelineCardProps {
+export interface ICandidatePipelineCardProps {
   appStats?: {
     byStatus?: {
       applied?: number
@@ -24,7 +24,7 @@ export interface CandidatePipelineCardProps {
 /**
  * Presenter card displaying candidate pipeline progress and status distribution.
  */
-export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipelineCardProps) {
+export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelineCardProps) {
   return (
     <Card className="rounded-xl border border-border/60 transition-all hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between pb-3">

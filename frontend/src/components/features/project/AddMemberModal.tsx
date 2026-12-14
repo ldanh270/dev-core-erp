@@ -23,8 +23,8 @@ import {
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
 import { projectApi } from "@/lib/api/project.api"
-import type { Employee } from "@/types/employee.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProjectMember } from "@/types/project.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -35,12 +35,12 @@ import { toast } from "sonner"
 
 const SELECT_NONE_VALUE = "none"
 
-interface AddMemberModalProps {
+interface IAddMemberModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  members: ProjectMember[]
-  allEmployees: Employee[]
+  members: IProjectMember[]
+  allEmployees: IEmployee[]
   teamLeaderId?: string | null
 }
 
@@ -52,7 +52,7 @@ export function AddMemberModal({
   members,
   allEmployees,
   teamLeaderId,
-}: AddMemberModalProps) {
+}: IAddMemberModalProps) {
   const queryClient = useQueryClient()
   const { data: roles = [] } = useProjectRoles(projectId)
 

@@ -2,16 +2,16 @@ import { CardsGrid, EntityCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { AlertTriangle, RefreshCw, Shield, ShieldCheck } from "lucide-react"
 
-export interface RolePermissionsGridProps {
-  roles?: Role[]
+export interface IRolePermissionsGridProps {
+  roles?: IRole[]
   isLoading: boolean
   isError: boolean
   onRetry: () => void
-  onOpenRoleDetail: (role: Role) => void
+  onOpenRoleDetail: (role: IRole) => void
 }
 
 /**
@@ -23,7 +23,7 @@ export function RolePermissionsGrid({
   isError,
   onRetry,
   onOpenRoleDetail,
-}: RolePermissionsGridProps) {
+}: IRolePermissionsGridProps) {
   if (isLoading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
@@ -49,7 +49,7 @@ export function RolePermissionsGrid({
   }
 
   return (
-    <CardsGrid<Role>
+    <CardsGrid<IRole>
       items={roles}
       keyExtractor={(role) => role.id}
       minItemWidth={280}

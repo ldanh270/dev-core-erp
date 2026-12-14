@@ -1,11 +1,11 @@
 /** Personal tab keys used in URL paths and sidebar navigation. */
 export const PERSONAL_TAB = {
-  SCHEDULE: "schedule",
+  SCHEDULE: "SCHEDULE",
   /** Part-time weekly free-time submission (hidden for full-time via nav filter). */
-  AVAILABILITY: "availability",
-  PAYSLIPS: "payslips",
-  PROJECTS: "projects",
-  APPLICATIONS: "applications",
+  AVAILABILITY: "AVAILABILITY",
+  PAYSLIPS: "PAYSLIPS",
+  PROJECTS: "PROJECTS",
+  APPLICATIONS: "APPLICATIONS",
 } as const
 
 export type PersonalTab = (typeof PERSONAL_TAB)[keyof typeof PERSONAL_TAB]

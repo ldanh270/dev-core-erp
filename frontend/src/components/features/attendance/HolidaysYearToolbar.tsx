@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react"
 
-interface HolidaysYearToolbarProps {
+interface IHolidaysYearToolbarProps {
   year: number
   isAdmin: boolean
   onPreviousYear: () => void
@@ -20,7 +20,7 @@ export function HolidaysYearToolbar({
   onPreviousYear,
   onNextYear,
   onOpenCreate,
-}: HolidaysYearToolbarProps) {
+}: IHolidaysYearToolbarProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">

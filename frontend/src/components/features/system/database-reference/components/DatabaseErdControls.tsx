@@ -21,12 +21,12 @@ import {
   ZoomOut,
 } from "lucide-react"
 
-import type { ModuleDef } from "../database-reference.types"
+import type { IModuleDef } from "../database-reference.types"
 import { useDatabaseErdControls } from "../hooks/use-database-erd-controls"
 
 // Props for the ERD toolbar controls and legend bar.
-interface DatabaseErdControlsProps {
-  modules: ModuleDef[]
+interface IDatabaseErdControlsProps {
+  modules: IModuleDef[]
   selectedModule: string
   onModuleChange: (moduleId: string) => void
   tableCount: number
@@ -59,7 +59,7 @@ export function DatabaseErdControls({
   onResetLayout,
   isFullscreen,
   onToggleFullscreen,
-}: DatabaseErdControlsProps) {
+}: IDatabaseErdControlsProps) {
   const { scalePercent, fullscreenLabel, fullscreenAriaLabel } = useDatabaseErdControls({
     scale,
     isFullscreen,

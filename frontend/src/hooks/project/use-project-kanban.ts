@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useKanbanDragAndDrop } from "./use-kanban-drag-and-drop"
 import { useKanbanStatusManagement } from "./use-kanban-status-management"
 
-interface UseProjectKanbanProps {
+interface IUseProjectKanbanProps {
   projectId: string
   teamLeader?: {
     id: string
@@ -25,7 +25,7 @@ interface UseProjectKanbanProps {
 /**
  * Custom hook to manage project kanban board, status columns and drag-and-drop operations.
  */
-export function useProjectKanban({ projectId, teamLeader, user }: UseProjectKanbanProps) {
+export function useProjectKanban({ projectId, teamLeader, user }: IUseProjectKanbanProps) {
   const isLeader = teamLeader?.id === user?.id
   const { hasAnyPermission } = usePermission()
   const isAdminOrGM = hasAnyPermission(["project.update", "project.task.approve"])

@@ -20,13 +20,13 @@ import {
 } from "@/components/ui/select"
 import { PROJECT_ROLES } from "@/config/entities/project.config"
 import {
-  type DisplayRoleMember,
+  type IDisplayRoleMember,
   SELECT_NONE_VALUE,
   useProjectPositionRules,
 } from "@/hooks/project/use-project-position-rules"
-import type { ProjectRole } from "@/types/project-role.types"
-import type { ProjectTracker } from "@/types/project-tracker.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectRole } from "@/types/project-role.types"
+import type { IProjectTracker } from "@/types/project-tracker.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import type React from "react"
 
@@ -136,12 +136,12 @@ function AssignMemberToRoleDialog({
 }: {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  targetRole: ProjectRole | null
+  targetRole: IProjectRole | null
   selectedEmpId: string
   onSelectedEmpIdChange: (id: string) => void
   addMemberError: string | null
   isSubmitting: boolean
-  members: ProjectMember[]
+  members: IProjectMember[]
   teamLeaderId?: string | null
   onSubmit: (e: React.FormEvent) => void
 }) {
@@ -237,18 +237,18 @@ function ProjectRoleRuleRow({
   onSelectAllTrackers,
   onClearAllTrackers,
 }: {
-  role: ProjectRole
+  role: IProjectRole
   idx: number
   totalRoles: number
   allowed: string[]
-  trackers: ProjectTracker[]
-  roleMembers: DisplayRoleMember[]
+  trackers: IProjectTracker[]
+  roleMembers: IDisplayRoleMember[]
   openDropdown: { roleId: string; type: "tracker" | null }
   setOpenDropdown: React.Dispatch<React.SetStateAction<{ roleId: string; type: "tracker" | null }>>
-  onOpenEdit: (role: ProjectRole) => void
+  onOpenEdit: (role: IProjectRole) => void
   onRoleDelete: (id: string, code: string) => void
-  onOpenAddMember: (role: ProjectRole) => void
-  onRemoveMember: (employeeId: string, role: ProjectRole) => void
+  onOpenAddMember: (role: IProjectRole) => void
+  onRemoveMember: (employeeId: string, role: IProjectRole) => void
   onToggleTracker: (key: string) => void
   onSelectAllTrackers: () => void
   onClearAllTrackers: () => void
@@ -399,14 +399,14 @@ function ProjectRoleRuleRow({
   )
 }
 
-interface ProjectPositionRulesProps {
+interface IProjectPositionRulesProps {
   projectId: string
 }
 
 /**
  * RBAC and member role assignment matrix management tab for project positions.
  */
-export function ProjectPositionRules({ projectId }: ProjectPositionRulesProps) {
+export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) {
   const {
     roles,
     trackers,

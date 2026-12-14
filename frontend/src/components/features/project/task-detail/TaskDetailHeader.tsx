@@ -1,13 +1,14 @@
 import { BackButton } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import type { Task } from "@/types/task.types"
+import { ROUTES } from "@/config/routes.config"
+import type { ITask } from "@/types/task.types"
 
 import { Edit, Folder, Plus, Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
 
-interface TaskDetailHeaderProps {
-  task: Task
+interface ITaskDetailHeaderProps {
+  task: ITask
   projectId: string
   siblingTasksLength: number
   currentTaskIndex: number
@@ -35,16 +36,18 @@ export function TaskDetailHeader({
   onLogTime,
   onOpenEdit,
   onDeleteTask,
-}: TaskDetailHeaderProps) {
+}: ITaskDetailHeaderProps) {
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
       <div className="flex items-start gap-3">
-        <BackButton fallbackHref={projectId ? `/project/${projectId}/issues` : "/project/list"} />
+        <BackButton
+          fallbackHref={projectId ? `/project/${projectId}/issues` : ROUTES.PROJECT.LIST}
+        />
         <div>
           <div className="flex w-full flex-wrap items-center justify-between gap-4 md:min-w-[450px]">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Link
-                to="/project/list"
+                to={ROUTES.PROJECT.LIST}
                 className="flex items-center gap-1 transition-colors hover:text-primary"
               >
                 <Folder className="size-3.5" />

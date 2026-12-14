@@ -4,7 +4,7 @@ import {
 } from "@/config/entities/recruitment.config"
 import { usePermission } from "@/hooks/use-permission"
 import { jobPostingApi, requisitionApi } from "@/lib/api/recruitment.api"
-import type { JobPosting } from "@/types/recruitment.types"
+import type { IJobPosting } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -39,7 +39,7 @@ export function useRequisitionDetail() {
 
   const [search, setSearch] = useState("")
   const [isPostingOpen, setIsPostingOpen] = useState(searchParams.get("createPosting") === "1")
-  const [selectedPosting, setSelectedPosting] = useState<JobPosting | null>(null)
+  const [selectedPosting, setSelectedPosting] = useState<IJobPosting | null>(null)
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null)
 
   const activeTab: RequisitionDetailTabId = REQUISITION_DETAIL_TABS.some((t) => t.id === tab)

@@ -1,6 +1,6 @@
 import type { NotificationPriority, NotificationType } from "@/config/entities/notification.config"
 
-export interface NotificationItem {
+export interface INotificationItem {
   id: string
   employeeId: string
   title: string
@@ -14,8 +14,8 @@ export interface NotificationItem {
   updatedAt: string
 }
 
-export interface NotificationListResponse {
-  notifications: NotificationItem[]
+export interface INotificationListResponse {
+  notifications: INotificationItem[]
   total: number
   page: number
   limit: number

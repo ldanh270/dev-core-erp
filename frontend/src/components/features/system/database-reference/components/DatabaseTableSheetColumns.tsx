@@ -11,20 +11,20 @@ import {
 import { KeyRound, Link2 } from "lucide-react"
 
 import type {
-  ColumnDef,
-  EnumDef,
-  IncomingRelation,
-  OutgoingRelation,
+  IColumnDef,
+  IEnumDef,
+  IIncomingRelation,
+  IOutgoingRelation,
 } from "../database-reference.types"
 import { useTableSheetColumns } from "../hooks/use-table-sheet-columns"
 import { ColumnConstraintsCell } from "./DatabaseColumnConstraintsCell"
 import { ColumnIncomingCell } from "./DatabaseColumnIncomingCell"
 
-interface TableSheetColumnsProps {
-  columns: ColumnDef[]
-  incomingRelations: IncomingRelation[]
-  outgoingRelations: OutgoingRelation[]
-  enumDefinitions: Map<string, EnumDef>
+interface ITableSheetColumnsProps {
+  columns: IColumnDef[]
+  incomingRelations: IIncomingRelation[]
+  outgoingRelations: IOutgoingRelation[]
+  enumDefinitions: Map<string, IEnumDef>
   onSelectTable: (tableName: string) => void
 }
 
@@ -40,7 +40,7 @@ export function TableSheetColumns({
   outgoingRelations,
   enumDefinitions,
   onSelectTable,
-}: TableSheetColumnsProps) {
+}: ITableSheetColumnsProps) {
   const { incomingByTargetCol, outgoingBySourceCol } = useTableSheetColumns({
     incomingRelations,
     outgoingRelations,

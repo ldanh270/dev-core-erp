@@ -109,7 +109,7 @@ export const TASK_STATUSES = [
 ] as const
 
 export const CUSTOM_QUERY_TYPE = {
-  GANTT: "gantt",
+  GANTT: "GANTT",
 } as const
 
 /**
@@ -161,7 +161,7 @@ export const SPENT_TIME_ACTIVITIES = [
 
 /** working_day = 1× rate; overtime = OT multiplier in PT payroll (see spent-time.config). */
 export const SPENT_TIME_WORK_TIME_TYPE = {
-  WORKING_DAY: "working_day",
+  WORKING_DAY: "WORKING_DAY",
   OVERTIME: "OVERTIME",
 } as const
 

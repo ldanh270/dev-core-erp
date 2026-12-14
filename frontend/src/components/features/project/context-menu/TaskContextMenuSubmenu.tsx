@@ -2,7 +2,7 @@ import type React from "react"
 
 import { ChevronRight } from "lucide-react"
 
-interface TaskContextMenuSubmenuProps {
+interface ITaskContextMenuSubmenuProps {
   label: string
   icon: React.ReactNode
   children: React.ReactNode
@@ -19,7 +19,7 @@ export function TaskContextMenuSubmenu({
   flipLeft = false,
   flipUp = false,
   dropdownClassName = "min-w-[130px]",
-}: TaskContextMenuSubmenuProps) {
+}: ITaskContextMenuSubmenuProps) {
   const submenuPosClass = flipLeft ? "right-full top-0 -mr-2 pr-3" : "left-full top-0 -ml-2 pl-3"
 
   const submenuAlignClass = flipUp ? "bottom-0 top-auto" : "top-0"

@@ -17,7 +17,7 @@ import {
 import { COMMON_TEXTS } from "@/config/system.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { Activity, Eye, FileText, Globe, Key, Lock, Shield, Unlock, User } from "lucide-react"
 
@@ -58,8 +58,8 @@ const getActionIconColor = (actionType: string) => {
   }
 }
 
-interface ActivityLogsTableProps {
-  logs: ActivityLogItem[]
+interface IActivityLogsTableProps {
+  logs: IActivityLogItem[]
   onViewDetail: (id: string) => void
   hideEmployee?: boolean
 }
@@ -69,7 +69,7 @@ export function ActivityLogsTable({
   logs,
   onViewDetail,
   hideEmployee = false,
-}: ActivityLogsTableProps) {
+}: IActivityLogsTableProps) {
   return (
     <div className="flex-1 min-h-0 overflow-auto w-full">
       <Table className="w-full text-sm">

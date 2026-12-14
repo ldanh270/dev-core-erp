@@ -8,7 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -17,9 +17,9 @@ import { Check, X } from "lucide-react"
 /**
  * Props for the ChatWindowDialogs component.
  */
-export interface ChatWindowDialogsProps {
+export interface IChatWindowDialogsProps {
   /** Available conversations eligible for message forwarding. */
-  conversations: ConversationSummaryDto[]
+  conversations: IConversationSummaryDto[]
   /** Controls open visibility state of the message forwarding dialog. */
   isForwardDialogOpen: boolean
   /** List of selected conversation IDs for forwarding target. */
@@ -48,7 +48,7 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
   onToggleConversation,
   onSubmitForward,
   onClosePreview,
-}: ChatWindowDialogsProps) {
+}: IChatWindowDialogsProps) {
   return (
     <>
       <Dialog open={isForwardDialogOpen} onOpenChange={onForwardDialogChange}>

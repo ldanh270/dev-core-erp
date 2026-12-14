@@ -1,11 +1,12 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import { StatusPill } from "@/components/common/StatusPill"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionBackgroundChecksTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionBackgroundChecksTabProps {
+  applications: IKanbanApplication[]
 }
 
 /**
@@ -14,7 +15,7 @@ interface RequisitionBackgroundChecksTabProps {
  */
 export function RequisitionBackgroundChecksTab({
   applications,
-}: RequisitionBackgroundChecksTabProps) {
+}: IRequisitionBackgroundChecksTabProps) {
   const checks = applications.flatMap((application) =>
     (application.offers ?? [])
       .filter((offer) => offer.backgroundCheck)

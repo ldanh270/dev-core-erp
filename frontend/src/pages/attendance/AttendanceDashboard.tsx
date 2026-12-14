@@ -1,12 +1,12 @@
 import { DashboardLayout } from "@/components/common"
-import { AttendanceDashboardStats } from "@/components/features/attendance/attendance-dashboard-stats"
-import { AttendanceExportAction } from "@/components/features/attendance/attendance-export-action"
-import { AttendanceMatrix } from "@/components/features/attendance/attendance-matrix"
+import { AttendanceDashboardStats } from "@/components/features/attendance/AttendanceDashboardStats"
+import { AttendanceExportAction } from "@/components/features/attendance/AttendanceExportAction"
+import { AttendanceMatrix } from "@/components/features/attendance/AttendanceMatrix"
 import {
   AttendanceAttentionCards,
   AttendanceRecordsTable,
-} from "@/components/features/attendance/attendance-records-table"
-import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/employee-attendance-summary-sheet"
+} from "@/components/features/attendance/AttendanceRecordsTable"
+import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/EmployeeAttendanceSummarySheet"
 import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import { useAdminAttendanceDashboard } from "@/hooks/attendance/use-admin-attendance-dashboard"

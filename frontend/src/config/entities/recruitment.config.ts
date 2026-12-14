@@ -354,11 +354,11 @@ export const INTERVIEW_FORMAT_LABELS: Record<string, string> = {
 }
 
 export const INTERVIEW_TYPE = {
-  SCREENING: "screening",
-  TECHNICAL: "technical",
-  HR: "hr",
-  CULTURAL_FIT: "cultural_fit",
-  FINAL: "final",
+  SCREENING: "SCREENING",
+  TECHNICAL: "TECHNICAL",
+  HR: "HR",
+  CULTURAL_FIT: "CULTURAL_FIT",
+  FINAL: "FINAL",
   OTHER: "OTHER",
 } as const
 
@@ -407,13 +407,13 @@ export const APPLICANT_IMPORT_ALLOWED_FILE_PATTERN = /\.(csv|xlsx|xls)$/i
 
 // ── Kanban Columns ─────────────────────────────────────────────────────────────
 
-export interface KanbanColumn {
+export interface IKanbanColumn {
   id: string
   title: string
   color: string
 }
 
-export const KANBAN_COLUMNS: KanbanColumn[] = [
+export const KANBAN_COLUMNS: IKanbanColumn[] = [
   { id: "new", title: "Mới", color: "blue" },
   { id: "reviewing", title: "Đang xem xét", color: "indigo" },
   { id: "shortlisted", title: "Danh sách ngắn", color: "purple" },

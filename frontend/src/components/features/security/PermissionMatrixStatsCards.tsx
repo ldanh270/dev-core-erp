@@ -5,7 +5,7 @@ import { Lock, ShieldCheck, Unlock } from "lucide-react"
 /**
  * Props for PermissionMatrixStatsCards component.
  */
-export interface PermissionMatrixStatsCardsProps {
+export interface IPermissionMatrixStatsCardsProps {
   stats: {
     total: number
     publicRoutes: number
@@ -17,7 +17,7 @@ export interface PermissionMatrixStatsCardsProps {
 /**
  * Presenter component displaying route permission counters (Public, Protected, Permission Required).
  */
-export function PermissionMatrixStatsCards({ stats }: PermissionMatrixStatsCardsProps) {
+export function PermissionMatrixStatsCards({ stats }: IPermissionMatrixStatsCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
       <PageCard className="bg-muted/20 border-border">

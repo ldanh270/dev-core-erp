@@ -1,12 +1,12 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
-import type { Employee } from "@/types/employee.types"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useCallback, useMemo } from "react"
 
 import { useSearchParams } from "react-router-dom"
 
-const EMPTY_EMPLOYEES: Employee[] = []
+const EMPTY_EMPLOYEES: IEmployee[] = []
 
 /**
  * Custom hook to encapsulate InsurancePage state, URL sync, filtering, and pagination.
@@ -64,7 +64,7 @@ export function useInsuranceManagement() {
     const normalizedTerm = searchTerm.trim().toLowerCase()
     if (!normalizedTerm) return employees
 
-    return employees.filter((employee: Employee) =>
+    return employees.filter((employee: IEmployee) =>
       [employee.fullName, employee.username, employee.nationalId]
         .filter(Boolean)
         .some((value) => value?.toLowerCase().includes(normalizedTerm)),

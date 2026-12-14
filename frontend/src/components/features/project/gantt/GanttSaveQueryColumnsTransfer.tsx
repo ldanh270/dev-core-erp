@@ -3,7 +3,7 @@ import { GANTT_AVAILABLE_COLUMNS } from "@/constants/gantt.constants"
 
 import { ArrowLeft, ArrowRight, ChevronsDown, ChevronsUp } from "lucide-react"
 
-interface GanttSaveQueryColumnsTransferProps {
+interface IGanttSaveQueryColumnsTransferProps {
   newQuerySelectedCols: string[]
   setNewQuerySelectedCols: React.Dispatch<React.SetStateAction<string[]>>
   availSelectedKey: string | null
@@ -20,7 +20,7 @@ export function GanttSaveQueryColumnsTransfer({
   setAvailSelectedKey,
   selSelectedKey,
   setSelSelectedKey,
-}: GanttSaveQueryColumnsTransferProps) {
+}: IGanttSaveQueryColumnsTransferProps) {
   const isFirstSelected = !selSelectedKey || newQuerySelectedCols.indexOf(selSelectedKey) === 0
   const isLastSelected =
     !selSelectedKey ||

@@ -1,6 +1,6 @@
-import type { NodeBox } from "./database-erd-collision"
+import type { INodeBox } from "./database-erd-collision"
 import { isHorizontalClear } from "./database-erd-collision"
-import type { ErdPoint } from "./database-erd-geometry"
+import type { IErdPoint } from "./database-erd-geometry"
 import {
   DEFAULT_EDGE_ANCHOR_Y,
   ERD_NODE_WIDTH,
@@ -8,18 +8,18 @@ import {
   FIRST_FIELD_ANCHOR_Y,
   getLinkedColumns,
 } from "./database-erd-geometry"
-import type { HorizontalTrack, VerticalTrack } from "./database-erd-tracks"
+import type { IHorizontalTrack, IVerticalTrack } from "./database-erd-tracks"
 import { allocateHorizontalY, allocateVerticalX } from "./database-erd-tracks"
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
 export type RouteMode = "self" | "same-col" | "left-to-right" | "right-to-left"
 
-export interface EdgeDraft {
+export interface IEdgeDraft {
   id: string
   sourceTable: string
   targetTable: string
-  from: ErdPoint
-  to: ErdPoint
+  from: IErdPoint
+  to: IErdPoint
   preferredMidY: number
   mode: RouteMode
   baseTrunkX: number
@@ -43,7 +43,7 @@ const SOURCE_STUB_MARGIN_X = 48
  * @param preferPk - Whether to fallback to PK row when target column is hidden.
  * @returns Vertical offset from table top.
  */
-export function getFieldOffsetY(table: TableDef, columnName: string, preferPk = false): number {
+export function getFieldOffsetY(table: ITableDef, columnName: string, preferPk = false): number {
   const linkedCols = getLinkedColumns(table)
   let colIdx = linkedCols.findIndex((c) => c.name === columnName)
   if (colIdx < 0 && preferPk) {
@@ -66,11 +66,11 @@ export function getFieldOffsetY(table: TableDef, columnName: string, preferPk = 
 export function resolveEndpoints(
   sourceTable: string,
   targetTable: string,
-  sourcePos: ErdPoint,
-  targetPos: ErdPoint,
+  sourcePos: IErdPoint,
+  targetPos: IErdPoint,
   sourceOffsetY: number,
   targetOffsetY: number,
-): { from: ErdPoint; to: ErdPoint; mode: RouteMode; baseTrunkX: number } {
+): { from: IErdPoint; to: IErdPoint; mode: RouteMode; baseTrunkX: number } {
   const sy = sourcePos.y + sourceOffsetY
   const ty = targetPos.y + targetOffsetY
 
@@ -124,12 +124,12 @@ export function resolveEndpoints(
  * @returns Array of orthogonal 2D waypoints.
  */
 export function buildOrthogonalWaypoints(
-  draft: EdgeDraft,
-  verticalTracks: VerticalTrack[],
-  horizontalTracks: HorizontalTrack[],
-  boxes: NodeBox[],
+  draft: IEdgeDraft,
+  verticalTracks: IVerticalTrack[],
+  horizontalTracks: IHorizontalTrack[],
+  boxes: INodeBox[],
   streetCenters: number[],
-): ErdPoint[] {
+): IErdPoint[] {
   const { from, to, mode, baseTrunkX, preferredMidY, busKey, sourceTable, targetTable } = draft
 
   if (mode === "self") {

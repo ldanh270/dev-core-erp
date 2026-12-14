@@ -2,19 +2,19 @@ import { Badge } from "@/components/ui/badge"
 import { ROUTES } from "@/config/routes.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { Link } from "react-router-dom"
 
-interface ProjectKanbanCardProps {
-  task: Task
+interface IProjectKanbanCardProps {
+  task: ITask
   isDragging: boolean
   dragOverPosition: "top" | "bottom" | null
-  onDragStart: (e: React.DragEvent, task: Task) => void
+  onDragStart: (e: React.DragEvent, task: ITask) => void
   onDragEnd: (e: React.DragEvent) => void
   onDragOver: (e: React.DragEvent, taskId: string) => void
   onDragLeave: () => void
-  onDrop: (e: React.DragEvent, task: Task) => void
+  onDrop: (e: React.DragEvent, task: ITask) => void
 }
 
 function getPriorityColor(priority: string) {
@@ -51,7 +51,7 @@ export function ProjectKanbanCard({
   onDragOver,
   onDragLeave,
   onDrop,
-}: ProjectKanbanCardProps) {
+}: IProjectKanbanCardProps) {
   const priorityColor = getPriorityColor(task.priority)
   const trackerColor = getTrackerColor(task.tracker)
 

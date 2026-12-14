@@ -1,4 +1,4 @@
-import { EntityFormPage } from "@/components/common/entity-form-page"
+import { EntityFormPage } from "@/components/common/EntityFormPage"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
@@ -15,7 +15,7 @@ import { PayslipDailyWorkTab } from "./payslip-detail/PayslipDailyWorkTab"
 import { PayslipFeedbackDialog } from "./payslip-detail/PayslipFeedbackDialog"
 import { PayslipOverviewCard } from "./payslip-detail/PayslipOverviewCard"
 
-interface PayslipDetailPageProps {
+interface IPayslipDetailPageProps {
   payslip: IPayslip | null
   onClose: () => void
 }
@@ -23,7 +23,7 @@ interface PayslipDetailPageProps {
 /**
  * Full-page detail view rendering breakdown of an individual payslip with attendance and earnings.
  */
-export function PayslipDetailPage({ payslip, onClose }: PayslipDetailPageProps) {
+export function PayslipDetailPage({ payslip, onClose }: IPayslipDetailPageProps) {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackDate, setFeedbackDate] = useState("")
 

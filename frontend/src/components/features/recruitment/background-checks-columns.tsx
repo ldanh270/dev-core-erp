@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { formatDisplayDate } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { BackgroundCheck } from "@/types/recruitment.types"
+import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { CheckCircle2, ChevronRight, Eye, MoreHorizontal, Play, XCircle } from "lucide-react"
 
@@ -27,8 +27,8 @@ const BGC_GROUP_LABELS: Record<string, string> = {
   technical: "Kỹ thuật",
 }
 
-export interface UseBackgroundChecksColumnsOptions {
-  onViewDetails: (bgc: BackgroundCheck) => void
+export interface IUseBackgroundChecksColumnsOptions {
+  onViewDetails: (bgc: IBackgroundCheck) => void
   onStart: (id: string) => void
   onComplete: (id: string, passed: boolean) => void
   canStart: boolean
@@ -45,7 +45,7 @@ export function getBackgroundChecksColumns({
   canComplete,
   isStarting,
   isCompleting,
-}: UseBackgroundChecksColumnsOptions): DataTableColumn<BackgroundCheck>[] {
+}: IUseBackgroundChecksColumnsOptions): IDataTableColumn<IBackgroundCheck>[] {
   return [
     {
       id: "candidate",

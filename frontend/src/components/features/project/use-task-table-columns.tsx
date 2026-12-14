@@ -1,25 +1,25 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TABLE_COL_WIDTH, getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { useMemo } from "react"
 
 import { ExternalLink, MoreHorizontal } from "lucide-react"
 import { Link } from "react-router-dom"
 
-export interface UseTaskTableColumnsOptions {
-  onOpenActionMenu: (task: Task, rect: DOMRect) => void
+export interface IUseTaskTableColumnsOptions {
+  onOpenActionMenu: (task: ITask, rect: DOMRect) => void
 }
 
 /**
  * Generates table column definitions for the task dashboard and task lists.
  */
-export function useTaskTableColumns({ onOpenActionMenu }: UseTaskTableColumnsOptions) {
-  return useMemo<DataTableColumn<Task>[]>(
+export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOptions) {
+  return useMemo<IDataTableColumn<ITask>[]>(
     () => [
       {
         id: "id",

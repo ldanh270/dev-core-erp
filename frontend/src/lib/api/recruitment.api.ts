@@ -1,34 +1,34 @@
 import apiClient from "@/lib/api-client"
 import type {
-  ApplicantImportResult,
-  ApplicantImportRow,
-  ApplicationNote,
-  ApplicationStats,
-  BackgroundCheck,
-  BackgroundCheckStats,
-  Candidate,
-  InterviewRound,
-  JobPosting,
-  JobRequisition,
-  KanbanApplication,
-  OfferStats,
-  OfferVersion,
-  RecruitmentApplication,
-  RecruitmentFormField,
-  RecruitmentOffer,
-  RecruitmentPostingActivity,
-  RequisitionStats,
-  Scorecard,
+  IApplicantImportResult,
+  IApplicantImportRow,
+  IApplicationNote,
+  IApplicationStats,
+  IBackgroundCheck,
+  IBackgroundCheckStats,
+  ICandidate,
+  IInterviewRound,
+  IJobPosting,
+  IJobRequisition,
+  IKanbanApplication,
+  IOfferStats,
+  IOfferVersion,
+  IRecruitmentApplication,
+  IRecruitmentFormField,
+  IRecruitmentOffer,
+  IRecruitmentPostingActivity,
+  IRequisitionStats,
+  IScorecard,
 } from "@/types/recruitment.types"
 
-interface PaginatedPayload<T> {
+interface IPaginatedPayload<T> {
   items: T[]
   total: number
   page: number
   pageSize: number
 }
 
-export interface PaginatedResult<T> {
+export interface IPaginatedResult<T> {
   data: T[]
   meta: {
     total: number
@@ -37,7 +37,7 @@ export interface PaginatedResult<T> {
   }
 }
 
-function toPaginatedResult<T>(payload: PaginatedPayload<T>): PaginatedResult<T> {
+function toPaginatedResult<T>(payload: IPaginatedPayload<T>): IPaginatedResult<T> {
   return {
     data: payload.items,
     meta: {
@@ -50,7 +50,7 @@ function toPaginatedResult<T>(payload: PaginatedPayload<T>): PaginatedResult<T> 
 
 // ── Requisition API ──────────────────────────────────────────────────────────
 
-export interface CreateRequisitionDto {
+export interface ICreateRequisitionDto {
   title: string
   department?: string
   positionId?: string
@@ -64,20 +64,20 @@ export interface CreateRequisitionDto {
   targetHireDate?: string
   targetCloseDate?: string
   approverId: string
-  candidateSchema?: RecruitmentFormField[]
+  candidateSchema?: IRecruitmentFormField[]
 }
 
-export interface RequisitionApprover {
+export interface IRequisitionApprover {
   id: string
   fullName: string
   position: string | null
 }
 
-export type UpdateRequisitionDto = Partial<CreateRequisitionDto>
+export type UpdateRequisitionDto = Partial<ICreateRequisitionDto>
 
 export const requisitionApi = {
-  getApprovers: async (): Promise<RequisitionApprover[]> => {
-    const response = await apiClient.get<{ data: RequisitionApprover[] }>(
+  getApprovers: async (): Promise<IRequisitionApprover[]> => {
+    const response = await apiClient.get<{ data: IRequisitionApprover[] }>(
       "/recruitment/requisitions/approvers",
     )
     return response.data.data
@@ -90,15 +90,15 @@ export const requisitionApi = {
     page?: number
     pageSize?: number
   }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<JobRequisition> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<IJobRequisition> }>(
       "/recruitment/requisitions",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  getOne: async (id: string): Promise<JobRequisition> => {
-    const response = await apiClient.get<{ data: JobRequisition }>(
+  getOne: async (id: string): Promise<IJobRequisition> => {
+    const response = await apiClient.get<{ data: IJobRequisition }>(
       `/recruitment/requisitions/${id}`,
     )
     return response.data.data
@@ -107,18 +107,18 @@ export const requisitionApi = {
   workspace: async (
     id: string,
   ): Promise<{
-    requisition: JobRequisition
-    stages: import("@/types/recruitment.types").RecruitmentPipelineStage[]
+    requisition: IJobRequisition
+    stages: import("@/types/recruitment.types").IRecruitmentPipelineStage[]
     applications: {
-      data: KanbanApplication[]
+      data: IKanbanApplication[]
       meta: { total: number; page: number; pageSize: number }
     }
   }> => {
     const response = await apiClient.get<{
       data: {
-        requisition: JobRequisition
-        stages: import("@/types/recruitment.types").RecruitmentPipelineStage[]
-        applications: { items: KanbanApplication[]; total: number; page: number; pageSize: number }
+        requisition: IJobRequisition
+        stages: import("@/types/recruitment.types").IRecruitmentPipelineStage[]
+        applications: { items: IKanbanApplication[]; total: number; page: number; pageSize: number }
       }
     }>(`/recruitment/requisitions/${id}/workspace`)
     return {
@@ -127,9 +127,9 @@ export const requisitionApi = {
       applications: toPaginatedResult(response.data.data.applications),
     }
   },
-  activities: async (id: string): Promise<RecruitmentPostingActivity[]> =>
+  activities: async (id: string): Promise<IRecruitmentPostingActivity[]> =>
     (
-      await apiClient.get<{ data: PaginatedPayload<RecruitmentPostingActivity> }>(
+      await apiClient.get<{ data: IPaginatedPayload<IRecruitmentPostingActivity> }>(
         `/recruitment/requisitions/${id}/activities`,
       )
     ).data.data.items,
@@ -137,7 +137,7 @@ export const requisitionApi = {
   stages: async (id: string) =>
     (
       await apiClient.get<{
-        data: import("@/types/recruitment.types").RecruitmentPipelineStage[]
+        data: import("@/types/recruitment.types").IRecruitmentPipelineStage[]
       }>(`/recruitment/requisitions/${id}/stages`)
     ).data.data,
   createStage: async (
@@ -160,24 +160,24 @@ export const requisitionApi = {
       })
     ).data.data,
 
-  create: async (data: CreateRequisitionDto): Promise<JobRequisition> => {
-    const response = await apiClient.post<{ data: JobRequisition }>(
+  create: async (data: ICreateRequisitionDto): Promise<IJobRequisition> => {
+    const response = await apiClient.post<{ data: IJobRequisition }>(
       "/recruitment/requisitions",
       data,
     )
     return response.data.data
   },
 
-  update: async (id: string, data: UpdateRequisitionDto): Promise<JobRequisition> => {
-    const response = await apiClient.patch<{ data: JobRequisition }>(
+  update: async (id: string, data: UpdateRequisitionDto): Promise<IJobRequisition> => {
+    const response = await apiClient.patch<{ data: IJobRequisition }>(
       `/recruitment/requisitions/${id}`,
       data,
     )
     return response.data.data
   },
 
-  submitForApproval: async (id: string): Promise<JobRequisition> => {
-    const response = await apiClient.post<{ data: JobRequisition }>(
+  submitForApproval: async (id: string): Promise<IJobRequisition> => {
+    const response = await apiClient.post<{ data: IJobRequisition }>(
       `/recruitment/requisitions/${id}/submit`,
     )
     return response.data.data
@@ -186,16 +186,16 @@ export const requisitionApi = {
   approve: async (
     id: string,
     data: { approved: boolean; comment?: string },
-  ): Promise<JobRequisition> => {
-    const response = await apiClient.post<{ data: JobRequisition }>(
+  ): Promise<IJobRequisition> => {
+    const response = await apiClient.post<{ data: IJobRequisition }>(
       `/recruitment/requisitions/${id}/approve`,
       data,
     )
     return response.data.data
   },
 
-  close: async (id: string): Promise<JobRequisition> => {
-    const response = await apiClient.post<{ data: JobRequisition }>(
+  close: async (id: string): Promise<IJobRequisition> => {
+    const response = await apiClient.post<{ data: IJobRequisition }>(
       `/recruitment/requisitions/${id}/close`,
     )
     return response.data.data
@@ -205,8 +205,8 @@ export const requisitionApi = {
     await apiClient.delete(`/recruitment/requisitions/${id}`)
   },
 
-  getStats: async (): Promise<RequisitionStats> => {
-    const response = await apiClient.get<{ data: RequisitionStats }>(
+  getStats: async (): Promise<IRequisitionStats> => {
+    const response = await apiClient.get<{ data: IRequisitionStats }>(
       "/recruitment/requisitions/stats",
     )
     return response.data.data
@@ -215,7 +215,7 @@ export const requisitionApi = {
 
 // ── JD, posting & applicant intake ──────────────────────────────────────────
 
-export interface CreateJobDescriptionDto {
+export interface ICreateJobDescriptionDto {
   requisitionId: string
   title: string
   summary?: string
@@ -226,11 +226,11 @@ export interface CreateJobDescriptionDto {
   salaryMax?: number
 }
 
-export interface CreateJobPostingDto {
+export interface ICreateJobPostingDto {
   requisitionId: string
   channel?: string
   oauthAccountId?: string | null
-  fields?: RecruitmentFormField[]
+  fields?: IRecruitmentFormField[]
 }
 
 export type PublishJobPostingDto = { id: string; mode: "connector" }
@@ -239,38 +239,38 @@ export const jobPostingApi = {
   overview: async (
     id: string,
   ): Promise<{
-    posting: JobPosting
+    posting: IJobPosting
     applicationTotal: number
     stageGroups: Array<{ pipelineStageId: string | null; _count: { _all: number } }>
   }> => (await apiClient.get(`/recruitment/job-postings/${id}/overview`)).data.data,
-  getOne: async (id: string): Promise<JobPosting> => {
-    const response = await apiClient.get<{ data: JobPosting }>(`/recruitment/job-postings/${id}`)
+  getOne: async (id: string): Promise<IJobPosting> => {
+    const response = await apiClient.get<{ data: IJobPosting }>(`/recruitment/job-postings/${id}`)
     return response.data.data
   },
-  list: async (requisitionId?: string): Promise<JobPosting[]> => {
-    const response = await apiClient.get<{ data: JobPosting[] | PaginatedPayload<JobPosting> }>(
+  list: async (requisitionId?: string): Promise<IJobPosting[]> => {
+    const response = await apiClient.get<{ data: IJobPosting[] | IPaginatedPayload<IJobPosting> }>(
       "/recruitment/job-postings",
       { params: { requisitionId } },
     )
     const payload = response.data.data
     return Array.isArray(payload) ? payload : payload.items
   },
-  create: async (data: CreateJobPostingDto): Promise<JobPosting> => {
-    const response = await apiClient.post<{ data: JobPosting }>("/recruitment/job-postings", data)
+  create: async (data: ICreateJobPostingDto): Promise<IJobPosting> => {
+    const response = await apiClient.post<{ data: IJobPosting }>("/recruitment/job-postings", data)
     return response.data.data
   },
   update: async (
     id: string,
-    data: { status?: JobPosting["status"]; postingUrl?: string },
-  ): Promise<JobPosting> => {
-    const response = await apiClient.patch<{ data: JobPosting }>(
+    data: { status?: IJobPosting["status"]; postingUrl?: string },
+  ): Promise<IJobPosting> => {
+    const response = await apiClient.patch<{ data: IJobPosting }>(
       `/recruitment/job-postings/${id}`,
       data,
     )
     return response.data.data
   },
-  publish: async ({ id, ...data }: PublishJobPostingDto): Promise<JobPosting> => {
-    const response = await apiClient.post<{ data: JobPosting }>(
+  publish: async ({ id, ...data }: PublishJobPostingDto): Promise<IJobPosting> => {
+    const response = await apiClient.post<{ data: IJobPosting }>(
       `/recruitment/job-postings/${id}/publish`,
       data,
     )
@@ -278,18 +278,20 @@ export const jobPostingApi = {
   },
   sync: async (
     id: string,
-  ): Promise<ApplicantImportResult & { postingId: string; syncedAt: string }> => {
+  ): Promise<IApplicantImportResult & { postingId: string; syncedAt: string }> => {
     const response = await apiClient.post<{
-      data: ApplicantImportResult & { postingId: string; syncedAt: string }
+      data: IApplicantImportResult & { postingId: string; syncedAt: string }
     }>(`/recruitment/job-postings/${id}/sync`)
     return response.data.data
   },
-  archive: async (id: string): Promise<JobPosting> => {
-    const response = await apiClient.delete<{ data: JobPosting }>(`/recruitment/job-postings/${id}`)
+  archive: async (id: string): Promise<IJobPosting> => {
+    const response = await apiClient.delete<{ data: IJobPosting }>(
+      `/recruitment/job-postings/${id}`,
+    )
     return response.data.data
   },
-  activities: async (id: string): Promise<RecruitmentPostingActivity[]> => {
-    const response = await apiClient.get<{ data: PaginatedPayload<RecruitmentPostingActivity> }>(
+  activities: async (id: string): Promise<IRecruitmentPostingActivity[]> => {
+    const response = await apiClient.get<{ data: IPaginatedPayload<IRecruitmentPostingActivity> }>(
       `/recruitment/job-postings/${id}/activities`,
     )
     return response.data.data.items
@@ -316,7 +318,7 @@ export const jobPostingApi = {
   },
   stages: async (
     id: string,
-  ): Promise<import("@/types/recruitment.types").RecruitmentPipelineStage[]> =>
+  ): Promise<import("@/types/recruitment.types").IRecruitmentPipelineStage[]> =>
     (await apiClient.get(`/recruitment/job-postings/${id}/stages`)).data.data,
   createStage: async (
     id: string,
@@ -332,7 +334,7 @@ export const jobPostingApi = {
   reorderStages: async (
     postingId: string,
     stageIds: string[],
-  ): Promise<import("@/types/recruitment.types").RecruitmentPipelineStage[]> =>
+  ): Promise<import("@/types/recruitment.types").IRecruitmentPipelineStage[]> =>
     (await apiClient.put(`/recruitment/job-postings/${postingId}/stages/reorder`, { stageIds }))
       .data.data,
   moveApplicationStage: async (postingId: string, applicationId: string, pipelineStageId: string) =>
@@ -342,7 +344,7 @@ export const jobPostingApi = {
         pipelineStageId,
       })
     ).data.data,
-  createCandidate: async (postingId: string, data: Omit<CreateCandidateDto, "source">) =>
+  createCandidate: async (postingId: string, data: Omit<ICreateCandidateDto, "source">) =>
     (await apiClient.post(`/recruitment/job-postings/${postingId}/candidates`, data)).data.data,
 }
 
@@ -351,9 +353,9 @@ export const applicantIntakeApi = {
     requisitionId: string
     postingId: string
     source: string
-    rows: ApplicantImportRow[]
-  }): Promise<ApplicantImportResult> => {
-    const response = await apiClient.post<{ data: ApplicantImportResult }>(
+    rows: IApplicantImportRow[]
+  }): Promise<IApplicantImportResult> => {
+    const response = await apiClient.post<{ data: IApplicantImportResult }>(
       "/recruitment/intake/import",
       data,
     )
@@ -363,7 +365,7 @@ export const applicantIntakeApi = {
 
 // ── OAuth Account API ─────────────────────────────────────────────────────────
 
-export interface OAuthAccount {
+export interface IOAuthAccount {
   id: string
   userId: string
   channel: string
@@ -375,8 +377,8 @@ export interface OAuthAccount {
 }
 
 export const oauthAccountApi = {
-  list: async (): Promise<OAuthAccount[]> => {
-    const response = await apiClient.get<{ data: OAuthAccount[] }>("/recruitment/oauth-accounts")
+  list: async (): Promise<IOAuthAccount[]> => {
+    const response = await apiClient.get<{ data: IOAuthAccount[] }>("/recruitment/oauth-accounts")
     return response.data.data
   },
   upsert: async (data: {
@@ -385,8 +387,8 @@ export const oauthAccountApi = {
     clientId: string
     clientSecret: string
     refreshToken: string
-  }): Promise<OAuthAccount> => {
-    const response = await apiClient.post<{ data: OAuthAccount }>(
+  }): Promise<IOAuthAccount> => {
+    const response = await apiClient.post<{ data: IOAuthAccount }>(
       "/recruitment/oauth-accounts",
       data,
     )
@@ -399,7 +401,7 @@ export const oauthAccountApi = {
 
 // ── Candidate API ─────────────────────────────────────────────────────────────
 
-export interface CreateCandidateDto {
+export interface ICreateCandidateDto {
   fullName: string
   email: string
   phone?: string
@@ -420,7 +422,7 @@ export interface CreateCandidateDto {
   notes?: string
 }
 
-export type UpdateCandidateDto = Partial<CreateCandidateDto>
+export type UpdateCandidateDto = Partial<ICreateCandidateDto>
 
 export const candidateApi = {
   list: async (query?: {
@@ -430,25 +432,25 @@ export const candidateApi = {
     page?: number
     pageSize?: number
   }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<Candidate> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<ICandidate> }>(
       "/recruitment/candidates",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  getOne: async (id: string): Promise<Candidate> => {
-    const response = await apiClient.get<{ data: Candidate }>(`/recruitment/candidates/${id}`)
+  getOne: async (id: string): Promise<ICandidate> => {
+    const response = await apiClient.get<{ data: ICandidate }>(`/recruitment/candidates/${id}`)
     return response.data.data
   },
 
-  create: async (data: CreateCandidateDto): Promise<Candidate> => {
-    const response = await apiClient.post<{ data: Candidate }>("/recruitment/candidates", data)
+  create: async (data: ICreateCandidateDto): Promise<ICandidate> => {
+    const response = await apiClient.post<{ data: ICandidate }>("/recruitment/candidates", data)
     return response.data.data
   },
 
-  update: async (id: string, data: UpdateCandidateDto): Promise<Candidate> => {
-    const response = await apiClient.patch<{ data: Candidate }>(
+  update: async (id: string, data: UpdateCandidateDto): Promise<ICandidate> => {
+    const response = await apiClient.patch<{ data: ICandidate }>(
       `/recruitment/candidates/${id}`,
       data,
     )
@@ -462,20 +464,20 @@ export const candidateApi = {
 
 // ── Application API ───────────────────────────────────────────────────────────
 
-export interface CreateApplicationDto {
+export interface ICreateApplicationDto {
   requisitionId: string
   postingId: string
   candidateId: string
   source: string
 }
 
-export interface UpdateApplicationStatusDto {
+export interface IUpdateApplicationStatusDto {
   status: string
   rejectReason?: string
   withdrawReason?: string
 }
 
-export interface MoveKanbanDto {
+export interface IMoveKanbanDto {
   applicationId: string
   pipelineStageId: string
 }
@@ -489,22 +491,22 @@ export const applicationApi = {
     page?: number
     pageSize?: number
   }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<RecruitmentApplication> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<IRecruitmentApplication> }>(
       "/recruitment/applications",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  getOne: async (id: string): Promise<RecruitmentApplication> => {
-    const response = await apiClient.get<{ data: RecruitmentApplication }>(
+  getOne: async (id: string): Promise<IRecruitmentApplication> => {
+    const response = await apiClient.get<{ data: IRecruitmentApplication }>(
       `/recruitment/applications/${id}`,
     )
     return response.data.data
   },
 
-  create: async (data: CreateApplicationDto): Promise<RecruitmentApplication> => {
-    const response = await apiClient.post<{ data: RecruitmentApplication }>(
+  create: async (data: ICreateApplicationDto): Promise<IRecruitmentApplication> => {
+    const response = await apiClient.post<{ data: IRecruitmentApplication }>(
       "/recruitment/applications",
       data,
     )
@@ -513,9 +515,9 @@ export const applicationApi = {
 
   updateStatus: async (
     id: string,
-    data: UpdateApplicationStatusDto,
-  ): Promise<RecruitmentApplication> => {
-    const response = await apiClient.patch<{ data: RecruitmentApplication }>(
+    data: IUpdateApplicationStatusDto,
+  ): Promise<IRecruitmentApplication> => {
+    const response = await apiClient.patch<{ data: IRecruitmentApplication }>(
       `/recruitment/applications/${id}/status`,
       data,
     )
@@ -529,46 +531,46 @@ export const applicationApi = {
     page?: number
     pageSize?: number
   }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<KanbanApplication> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<IKanbanApplication> }>(
       "/recruitment/applications/kanban",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  moveKanban: async (data: MoveKanbanDto): Promise<RecruitmentApplication> => {
-    const response = await apiClient.post<{ data: RecruitmentApplication }>(
+  moveKanban: async (data: IMoveKanbanDto): Promise<IRecruitmentApplication> => {
+    const response = await apiClient.post<{ data: IRecruitmentApplication }>(
       "/recruitment/applications/kanban/move",
       data,
     )
     return response.data.data
   },
 
-  assignRecruiter: async (id: string, assignedToId: string): Promise<RecruitmentApplication> => {
-    const response = await apiClient.patch<{ data: RecruitmentApplication }>(
+  assignRecruiter: async (id: string, assignedToId: string): Promise<IRecruitmentApplication> => {
+    const response = await apiClient.patch<{ data: IRecruitmentApplication }>(
       `/recruitment/applications/${id}/assign`,
       { assignedToId },
     )
     return response.data.data
   },
 
-  addNote: async (id: string, note: string): Promise<ApplicationNote> => {
-    const response = await apiClient.post<{ data: ApplicationNote }>(
+  addNote: async (id: string, note: string): Promise<IApplicationNote> => {
+    const response = await apiClient.post<{ data: IApplicationNote }>(
       `/recruitment/applications/${id}/notes`,
       { note },
     )
     return response.data.data
   },
 
-  getNotes: async (id: string): Promise<ApplicationNote[]> => {
-    const response = await apiClient.get<{ data: ApplicationNote[] }>(
+  getNotes: async (id: string): Promise<IApplicationNote[]> => {
+    const response = await apiClient.get<{ data: IApplicationNote[] }>(
       `/recruitment/applications/${id}/notes`,
     )
     return response.data.data
   },
 
-  getStats: async (): Promise<ApplicationStats> => {
-    const response = await apiClient.get<{ data: ApplicationStats }>(
+  getStats: async (): Promise<IApplicationStats> => {
+    const response = await apiClient.get<{ data: IApplicationStats }>(
       "/recruitment/applications/stats",
     )
     return response.data.data
@@ -577,7 +579,7 @@ export const applicationApi = {
 
 // ── Interview API ─────────────────────────────────────────────────────────────
 
-export interface CreateInterviewDto {
+export interface ICreateInterviewDto {
   applicationId: string
   roundNumber: number
   title: string
@@ -589,32 +591,35 @@ export interface CreateInterviewDto {
   interviewerIds: string[]
 }
 
-export interface UpdateInterviewDto extends Partial<
-  Omit<CreateInterviewDto, "applicationId" | "interviewerIds">
+export interface IUpdateInterviewDto extends Partial<
+  Omit<ICreateInterviewDto, "applicationId" | "interviewerIds">
 > {
   interviewerIds?: string[]
 }
 
 export const interviewApi = {
-  listByApplication: async (applicationId: string): Promise<InterviewRound[]> => {
-    const response = await apiClient.get<{ data: InterviewRound[] }>(
+  listByApplication: async (applicationId: string): Promise<IInterviewRound[]> => {
+    const response = await apiClient.get<{ data: IInterviewRound[] }>(
       `/recruitment/applications/${applicationId}/interviews`,
     )
     return response.data.data
   },
 
-  getOne: async (id: string): Promise<InterviewRound> => {
-    const response = await apiClient.get<{ data: InterviewRound }>(`/recruitment/interviews/${id}`)
+  getOne: async (id: string): Promise<IInterviewRound> => {
+    const response = await apiClient.get<{ data: IInterviewRound }>(`/recruitment/interviews/${id}`)
     return response.data.data
   },
 
-  create: async (data: CreateInterviewDto): Promise<InterviewRound> => {
-    const response = await apiClient.post<{ data: InterviewRound }>("/recruitment/interviews", data)
+  create: async (data: ICreateInterviewDto): Promise<IInterviewRound> => {
+    const response = await apiClient.post<{ data: IInterviewRound }>(
+      "/recruitment/interviews",
+      data,
+    )
     return response.data.data
   },
 
-  update: async (id: string, data: UpdateInterviewDto): Promise<InterviewRound> => {
-    const response = await apiClient.patch<{ data: InterviewRound }>(
+  update: async (id: string, data: IUpdateInterviewDto): Promise<IInterviewRound> => {
+    const response = await apiClient.patch<{ data: IInterviewRound }>(
       `/recruitment/interviews/${id}`,
       data,
     )
@@ -624,30 +629,30 @@ export const interviewApi = {
   complete: async (
     id: string,
     data: { result?: string; feedback?: string },
-  ): Promise<InterviewRound> => {
-    const response = await apiClient.post<{ data: InterviewRound }>(
+  ): Promise<IInterviewRound> => {
+    const response = await apiClient.post<{ data: IInterviewRound }>(
       `/recruitment/interviews/${id}/complete`,
       data,
     )
     return response.data.data
   },
 
-  cancel: async (id: string): Promise<InterviewRound> => {
-    const response = await apiClient.post<{ data: InterviewRound }>(
+  cancel: async (id: string): Promise<IInterviewRound> => {
+    const response = await apiClient.post<{ data: IInterviewRound }>(
       `/recruitment/interviews/${id}/cancel`,
     )
     return response.data.data
   },
 
-  markNoShow: async (id: string): Promise<InterviewRound> => {
-    const response = await apiClient.post<{ data: InterviewRound }>(
+  markNoShow: async (id: string): Promise<IInterviewRound> => {
+    const response = await apiClient.post<{ data: IInterviewRound }>(
       `/recruitment/interviews/${id}/no-show`,
     )
     return response.data.data
   },
 
-  getUpcoming: async (days = 7): Promise<InterviewRound[]> => {
-    const response = await apiClient.get<{ data: InterviewRound[] }>(
+  getUpcoming: async (days = 7): Promise<IInterviewRound[]> => {
+    const response = await apiClient.get<{ data: IInterviewRound[] }>(
       "/recruitment/interviews/upcoming",
       { params: { days } },
     )
@@ -657,7 +662,7 @@ export const interviewApi = {
 
 // ── Scorecard API ─────────────────────────────────────────────────────────────
 
-export interface CreateScorecardDto {
+export interface ICreateScorecardDto {
   interviewId: string
   overallRating: number
   strengths?: string
@@ -668,25 +673,25 @@ export interface CreateScorecardDto {
 }
 
 export const scorecardApi = {
-  listByInterview: async (interviewId: string): Promise<Scorecard[]> => {
-    const response = await apiClient.get<{ data: Scorecard[] }>(
+  listByInterview: async (interviewId: string): Promise<IScorecard[]> => {
+    const response = await apiClient.get<{ data: IScorecard[] }>(
       `/recruitment/interviews/${interviewId}/scorecards`,
     )
     return response.data.data
   },
 
-  getOne: async (id: string): Promise<Scorecard> => {
-    const response = await apiClient.get<{ data: Scorecard }>(`/recruitment/scorecards/${id}`)
+  getOne: async (id: string): Promise<IScorecard> => {
+    const response = await apiClient.get<{ data: IScorecard }>(`/recruitment/scorecards/${id}`)
     return response.data.data
   },
 
-  create: async (data: CreateScorecardDto): Promise<Scorecard> => {
-    const response = await apiClient.post<{ data: Scorecard }>("/recruitment/scorecards", data)
+  create: async (data: ICreateScorecardDto): Promise<IScorecard> => {
+    const response = await apiClient.post<{ data: IScorecard }>("/recruitment/scorecards", data)
     return response.data.data
   },
 
-  update: async (id: string, data: Partial<CreateScorecardDto>): Promise<Scorecard> => {
-    const response = await apiClient.patch<{ data: Scorecard }>(
+  update: async (id: string, data: Partial<ICreateScorecardDto>): Promise<IScorecard> => {
+    const response = await apiClient.patch<{ data: IScorecard }>(
       `/recruitment/scorecards/${id}`,
       data,
     )
@@ -700,7 +705,7 @@ export const scorecardApi = {
 
 // ── Offer API ─────────────────────────────────────────────────────────────────
 
-export interface CreateOfferDto {
+export interface ICreateOfferDto {
   applicationId: string
   offeredSalary: number
   currency?: string
@@ -714,9 +719,9 @@ export interface CreateOfferDto {
   notes?: string
 }
 
-export type UpdateOfferDto = Partial<CreateOfferDto>
+export type UpdateOfferDto = Partial<ICreateOfferDto>
 
-export interface RespondToOfferDto {
+export interface IRespondToOfferDto {
   offerId: string
   response: "accept" | "decline" | "negotiate"
   responseNote?: string
@@ -726,83 +731,83 @@ export interface RespondToOfferDto {
 
 export const offerApi = {
   list: async (query?: { page?: number; pageSize?: number }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<RecruitmentOffer> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<IRecruitmentOffer> }>(
       "/recruitment/offers",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  getOne: async (id: string): Promise<RecruitmentOffer> => {
-    const response = await apiClient.get<{ data: RecruitmentOffer }>(`/recruitment/offers/${id}`)
+  getOne: async (id: string): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.get<{ data: IRecruitmentOffer }>(`/recruitment/offers/${id}`)
     return response.data.data
   },
 
-  create: async (data: CreateOfferDto): Promise<RecruitmentOffer> => {
-    const response = await apiClient.post<{ data: RecruitmentOffer }>("/recruitment/offers", data)
+  create: async (data: ICreateOfferDto): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.post<{ data: IRecruitmentOffer }>("/recruitment/offers", data)
     return response.data.data
   },
 
-  update: async (id: string, data: UpdateOfferDto): Promise<RecruitmentOffer> => {
-    const response = await apiClient.patch<{ data: RecruitmentOffer }>(
+  update: async (id: string, data: UpdateOfferDto): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.patch<{ data: IRecruitmentOffer }>(
       `/recruitment/offers/${id}`,
       data,
     )
     return response.data.data
   },
 
-  send: async (id: string): Promise<RecruitmentOffer> => {
-    const response = await apiClient.post<{ data: RecruitmentOffer }>(
+  send: async (id: string): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.post<{ data: IRecruitmentOffer }>(
       `/recruitment/offers/${id}/send`,
     )
     return response.data.data
   },
 
-  respond: async (data: RespondToOfferDto): Promise<RecruitmentOffer> => {
-    const response = await apiClient.post<{ data: RecruitmentOffer }>(
+  respond: async (data: IRespondToOfferDto): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.post<{ data: IRecruitmentOffer }>(
       "/recruitment/offers/respond",
       data,
     )
     return response.data.data
   },
 
-  rescind: async (id: string, reason?: string): Promise<RecruitmentOffer> => {
-    const response = await apiClient.post<{ data: RecruitmentOffer }>(
+  rescind: async (id: string, reason?: string): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.post<{ data: IRecruitmentOffer }>(
       `/recruitment/offers/${id}/rescind`,
       { reason },
     )
     return response.data.data
   },
 
-  expire: async (id: string): Promise<RecruitmentOffer> => {
-    const response = await apiClient.post<{ data: RecruitmentOffer }>(
+  expire: async (id: string): Promise<IRecruitmentOffer> => {
+    const response = await apiClient.post<{ data: IRecruitmentOffer }>(
       `/recruitment/offers/${id}/expire`,
     )
     return response.data.data
   },
 
-  getVersions: async (id: string): Promise<OfferVersion[]> => {
-    const response = await apiClient.get<{ data: OfferVersion[] }>(
+  getVersions: async (id: string): Promise<IOfferVersion[]> => {
+    const response = await apiClient.get<{ data: IOfferVersion[] }>(
       `/recruitment/offers/${id}/versions`,
     )
     return response.data.data
   },
 
-  getStats: async (): Promise<OfferStats> => {
-    const response = await apiClient.get<{ data: OfferStats }>("/recruitment/offers/stats")
+  getStats: async (): Promise<IOfferStats> => {
+    const response = await apiClient.get<{ data: IOfferStats }>("/recruitment/offers/stats")
     return response.data.data
   },
 }
 
 // ── Background Check API ───────────────────────────────────────────────────────
 
-export interface CreateBackgroundCheckDto {
+export interface ICreateBackgroundCheckDto {
   offerId: string
   candidateId: string
   group: string
 }
 
-export interface UpdateBackgroundCheckDto {
+export interface IUpdateBackgroundCheckDto {
   status?: string
   idVerified?: boolean
   addressVerified?: boolean
@@ -818,45 +823,45 @@ export interface UpdateBackgroundCheckDto {
 
 export const backgroundCheckApi = {
   list: async (query?: { status?: string; page?: number; pageSize?: number }) => {
-    const response = await apiClient.get<{ data: PaginatedPayload<BackgroundCheck> }>(
+    const response = await apiClient.get<{ data: IPaginatedPayload<IBackgroundCheck> }>(
       "/recruitment/background-checks",
       { params: query },
     )
     return toPaginatedResult(response.data.data)
   },
 
-  getOne: async (id: string): Promise<BackgroundCheck> => {
-    const response = await apiClient.get<{ data: BackgroundCheck }>(
+  getOne: async (id: string): Promise<IBackgroundCheck> => {
+    const response = await apiClient.get<{ data: IBackgroundCheck }>(
       `/recruitment/background-checks/${id}`,
     )
     return response.data.data
   },
 
-  getByOffer: async (offerId: string): Promise<BackgroundCheck> => {
-    const response = await apiClient.get<{ data: BackgroundCheck }>(
+  getByOffer: async (offerId: string): Promise<IBackgroundCheck> => {
+    const response = await apiClient.get<{ data: IBackgroundCheck }>(
       `/recruitment/offers/${offerId}/background-check`,
     )
     return response.data.data
   },
 
-  create: async (data: CreateBackgroundCheckDto): Promise<BackgroundCheck> => {
-    const response = await apiClient.post<{ data: BackgroundCheck }>(
+  create: async (data: ICreateBackgroundCheckDto): Promise<IBackgroundCheck> => {
+    const response = await apiClient.post<{ data: IBackgroundCheck }>(
       "/recruitment/background-checks",
       data,
     )
     return response.data.data
   },
 
-  update: async (id: string, data: UpdateBackgroundCheckDto): Promise<BackgroundCheck> => {
-    const response = await apiClient.patch<{ data: BackgroundCheck }>(
+  update: async (id: string, data: IUpdateBackgroundCheckDto): Promise<IBackgroundCheck> => {
+    const response = await apiClient.patch<{ data: IBackgroundCheck }>(
       `/recruitment/background-checks/${id}`,
       data,
     )
     return response.data.data
   },
 
-  start: async (id: string): Promise<BackgroundCheck> => {
-    const response = await apiClient.post<{ data: BackgroundCheck }>(
+  start: async (id: string): Promise<IBackgroundCheck> => {
+    const response = await apiClient.post<{ data: IBackgroundCheck }>(
       `/recruitment/background-checks/${id}/start`,
     )
     return response.data.data
@@ -865,8 +870,8 @@ export const backgroundCheckApi = {
   complete: async (
     id: string,
     data: { passed: boolean; failReason?: string },
-  ): Promise<BackgroundCheck> => {
-    const response = await apiClient.post<{ data: BackgroundCheck }>(
+  ): Promise<IBackgroundCheck> => {
+    const response = await apiClient.post<{ data: IBackgroundCheck }>(
       `/recruitment/background-checks/${id}/complete`,
       data,
     )
@@ -877,8 +882,8 @@ export const backgroundCheckApi = {
     await apiClient.delete(`/recruitment/background-checks/${id}`)
   },
 
-  getStats: async (): Promise<BackgroundCheckStats> => {
-    const response = await apiClient.get<{ data: BackgroundCheckStats }>(
+  getStats: async (): Promise<IBackgroundCheckStats> => {
+    const response = await apiClient.get<{ data: IBackgroundCheckStats }>(
       "/recruitment/background-checks/stats",
     )
     return response.data.data

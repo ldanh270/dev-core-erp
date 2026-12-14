@@ -14,7 +14,7 @@ import {
   GANTT_FILTER_TYPE,
 } from "@/constants/gantt.constants"
 
-interface GanttFilterValueSelectorProps {
+interface IGanttFilterValueSelectorProps {
   filterKey: string
   operator: string
   value: string
@@ -29,7 +29,7 @@ export function GanttFilterValueSelector({
   value,
   assignees,
   onChange,
-}: GanttFilterValueSelectorProps) {
+}: IGanttFilterValueSelectorProps) {
   const def = Reflect.get(FILTER_DEFINITIONS, filterKey) as
     { label: string; type: string; group: string } | undefined
   if (def === undefined) return null

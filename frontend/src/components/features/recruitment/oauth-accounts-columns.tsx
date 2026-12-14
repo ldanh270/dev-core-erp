@@ -1,11 +1,11 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 import { cn } from "@/lib/utils"
 
 import { Link2, RefreshCw, Trash2 } from "lucide-react"
@@ -14,7 +14,7 @@ function getChannelLabel(channel: string): string {
   return POSTING_CHANNELS.find((ch) => ch.value === channel)?.label || channel
 }
 
-export interface OAuthAccountsColumnsOptions {
+export interface IOAuthAccountsColumnsOptions {
   onOpenConnect: (channel?: string, accountId?: string) => void
   onDelete: (id: string, name?: string) => void
 }
@@ -25,7 +25,7 @@ export interface OAuthAccountsColumnsOptions {
 export function getOAuthAccountsColumns({
   onOpenConnect,
   onDelete,
-}: OAuthAccountsColumnsOptions): DataTableColumn<OAuthAccount>[] {
+}: IOAuthAccountsColumnsOptions): IDataTableColumn<IOAuthAccount>[] {
   return [
     {
       id: "account",

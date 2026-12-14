@@ -1,6 +1,7 @@
 import { PAYROLL_QUERY_KEYS } from "@/config/entities/payroll.config"
 import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
 import apiClient from "@/lib/api-client"
+import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -69,11 +70,8 @@ export function useCreateSalaryVariable() {
       toast.success(PAYROLL_MESSAGES.SUCCESS.CREATE_SALARY_VARIABLE)
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_VARIABLES })
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      toast.error(
-        error.response?.data?.error?.message || PAYROLL_MESSAGES.ERRORS.CREATE_SALARY_VARIABLE,
-      )
+    onError: (error: unknown) => {
+      toast.error(extractErrorMessage(error) || PAYROLL_MESSAGES.ERRORS.CREATE_SALARY_VARIABLE)
     },
   })
 }
@@ -90,11 +88,8 @@ export function useUpdateSalaryVariable() {
       toast.success(PAYROLL_MESSAGES.SUCCESS.UPDATE_SALARY_VARIABLE)
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_VARIABLES })
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      toast.error(
-        error.response?.data?.error?.message || PAYROLL_MESSAGES.ERRORS.UPDATE_SALARY_VARIABLE,
-      )
+    onError: (error: unknown) => {
+      toast.error(extractErrorMessage(error) || PAYROLL_MESSAGES.ERRORS.UPDATE_SALARY_VARIABLE)
     },
   })
 }
@@ -110,11 +105,8 @@ export function useDeleteSalaryVariable() {
       toast.success(PAYROLL_MESSAGES.SUCCESS.DELETE_SALARY_VARIABLE)
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_VARIABLES })
     },
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onError: (error: any) => {
-      toast.error(
-        error.response?.data?.error?.message || PAYROLL_MESSAGES.ERRORS.DELETE_SALARY_VARIABLE,
-      )
+    onError: (error: unknown) => {
+      toast.error(extractErrorMessage(error) || PAYROLL_MESSAGES.ERRORS.DELETE_SALARY_VARIABLE)
     },
   })
 }

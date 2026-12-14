@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { LucideIcon } from "lucide-react"
 
-export interface DataTableColumn<T> {
+export interface IDataTableColumn<T> {
   id: string
   header: ReactNode | string
   className?: string
@@ -24,14 +24,14 @@ export interface DataTableColumn<T> {
   truncate?: boolean
 }
 
-export interface DataTableTabItem {
+export interface IDataTableTabItem {
   id: string
   label: string
   count?: number | string
   icon?: LucideIcon
 }
 
-export interface DataTablePaginationConfig {
+export interface IDataTablePaginationConfig {
   currentPage: number
   totalPages: number
   totalItems?: number
@@ -41,7 +41,7 @@ export interface DataTablePaginationConfig {
   pageSizeOptions?: number[]
 }
 
-export interface DataTablePageProps<T> {
+export interface IDataTablePageProps<T> {
   title: string
   description?: string
   backHref?: string
@@ -67,7 +67,7 @@ export interface DataTablePageProps<T> {
   containerClassName?: string
   density?: "normal" | "compact"
   tabs?: {
-    items: DataTableTabItem[]
+    items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
   }
@@ -81,7 +81,7 @@ export interface DataTablePageProps<T> {
   onResetFilters?: () => void
   filters?: ReactNode
   toolbarActions?: ReactNode
-  columns: DataTableColumn<T>[]
+  columns: IDataTableColumn<T>[]
   data: T[]
   keyExtractor?: (item: T, index: number) => string | number
   renderRows?: () => ReactNode
@@ -96,6 +96,6 @@ export interface DataTablePageProps<T> {
     description?: string
     action?: ReactNode
   }
-  pagination?: DataTablePaginationConfig
+  pagination?: IDataTablePaginationConfig
   extraContent?: ReactNode
 }

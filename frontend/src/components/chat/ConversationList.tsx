@@ -14,7 +14,7 @@ import {
   CONVERSATION_TYPE,
 } from "@/config/entities/chat.config"
 import { useConversationList } from "@/hooks/chat/use-conversation-list"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -36,9 +36,9 @@ import {
 /**
  * Properties for rendering the searchable conversation sidebar list.
  */
-interface ConversationListProps {
+interface IConversationListProps {
   /** Conversation summaries already scoped to the signed-in employee. */
-  conversations: ConversationSummaryDto[]
+  conversations: IConversationSummaryDto[]
   /** Route-selected conversation, used only for the active-row appearance. */
   activeConversationId?: string
   /** Parent callback owns navigation so the URL remains the source of selection state. */
@@ -54,7 +54,7 @@ interface ConversationListProps {
  * Pin, mute, restriction, and hide operations are delegated to mutations; selection is delegated
  * to the parent so this component does not maintain a second active-conversation state.
  */
-export const ConversationList: React.FC<ConversationListProps> = ({
+export const ConversationList: React.FC<IConversationListProps> = ({
   conversations,
   activeConversationId,
   onSelectConversation,

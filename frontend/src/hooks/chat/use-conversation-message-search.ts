@@ -1,7 +1,7 @@
 import { CHAT_CONFIG, CHAT_MESSAGE_TYPE } from "@/config/entities/chat.config"
 import { CHAT_QUERY_KEYS } from "@/hooks/chat/chat-query-keys"
 import { chatApi } from "@/lib/chat-api"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { useEffect, useMemo, useState } from "react"
 
@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query"
 /**
  * Message search result entity enriched with parsed plain-text preview.
  */
-export interface ConversationMessageSearchResult extends ChatMessageDto {
+export interface IConversationMessageSearchResult extends IChatMessageDto {
   /** Formatted plain-text snippet without markdown or mention tokens. */
   preview: string
 }
@@ -41,7 +41,7 @@ export function useConversationMessageSearch(conversationId: string) {
     enabled: debouncedMessageQuery.length >= CHAT_CONFIG.MIN_SEARCH_QUERY_LENGTH,
   })
 
-  const messages = useMemo<ConversationMessageSearchResult[]>(
+  const messages = useMemo<IConversationMessageSearchResult[]>(
     () =>
       messageSearchQuery.data?.map((message) => ({
         ...message,
@@ -67,7 +67,7 @@ export function useConversationMessageSearch(conversationId: string) {
  * @param message Raw message data
  * @returns Plain-text preview string
  */
-function getMessagePreview(message: ChatMessageDto): string {
+function getMessagePreview(message: IChatMessageDto): string {
   if (message.content) {
     return message.content.replace(/[@#!]\[(.+?)\]\((?:emp|proj|task):[^)]+\)/g, "$1")
   }

@@ -1,12 +1,12 @@
 import apiClient from "@/lib/api-client"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
 }
 
-export interface TaskEstimateAiSuggestion {
+export interface ITaskEstimateAiSuggestion {
   employeeId: string
   fullName: string
   position: string | null
@@ -17,7 +17,7 @@ export interface TaskEstimateAiSuggestion {
   reasons: string[]
 }
 
-export interface GeneratedTaskSuggestion {
+export interface IGeneratedTaskSuggestion {
   title: string
   description: string
   tracker: string
@@ -26,15 +26,15 @@ export interface GeneratedTaskSuggestion {
 }
 
 export const taskEstimateAiApi = {
-  getSuggestions: async (taskId: string): Promise<TaskEstimateAiSuggestion[]> => {
-    const response = await apiClient.get<ApiResponse<TaskEstimateAiSuggestion[]>>(
+  getSuggestions: async (taskId: string): Promise<ITaskEstimateAiSuggestion[]> => {
+    const response = await apiClient.get<IApiResponse<ITaskEstimateAiSuggestion[]>>(
       `/task-estimate-ai/tasks/${taskId}/suggestions`,
     )
     return response.data.data
   },
 
-  generateTasks: async (projectId: string): Promise<GeneratedTaskSuggestion[]> => {
-    const response = await apiClient.post<ApiResponse<GeneratedTaskSuggestion[]>>(
+  generateTasks: async (projectId: string): Promise<IGeneratedTaskSuggestion[]> => {
+    const response = await apiClient.post<IApiResponse<IGeneratedTaskSuggestion[]>>(
       `/task-estimate-ai/projects/${projectId}/generate-tasks`,
     )
     return response.data.data

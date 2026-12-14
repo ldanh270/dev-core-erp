@@ -14,7 +14,7 @@ import { Save } from "lucide-react"
 import { GanttSaveQueryColumnsTransfer } from "./GanttSaveQueryColumnsTransfer"
 import { GanttSaveQueryFiltersList } from "./GanttSaveQueryFiltersList"
 
-interface GanttSaveQueryDialogProps {
+interface IGanttSaveQueryDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   newQueryName: string
@@ -71,7 +71,7 @@ export function GanttSaveQueryDialog({
   assignees,
   getDefaultOperator,
   getDefaultValue,
-}: GanttSaveQueryDialogProps) {
+}: IGanttSaveQueryDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl rounded-2xl max-h-[85vh] overflow-y-auto">

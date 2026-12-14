@@ -28,8 +28,8 @@ import {
   SPENT_TIME_WORK_TIME_TYPE,
   SPENT_TIME_WORK_TIME_TYPES,
 } from "@/config/entities/project.config"
-import { useLogTimeForm } from "@/hooks/project/useLogTimeForm"
-import type { SpentTime, SpentTimeActivity, SpentTimeWorkTimeType } from "@/types/spent-time.types"
+import { useLogTimeForm } from "@/hooks/project/use-log-time-form"
+import type { ISpentTime, SpentTimeActivity, SpentTimeWorkTimeType } from "@/types/spent-time.types"
 
 const formatLabel = (val: string) => {
   if (val === SPENT_TIME_ACTIVITY.DEVELOP) return "Phát triển (Develop)"
@@ -195,12 +195,12 @@ function LogTimeFormFields({
   )
 }
 
-interface LogTimeModalProps {
+interface ILogTimeModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   taskId: string
   taskTitle: string
-  spentTime?: SpentTime
+  spentTime?: ISpentTime
   estimatedTime?: number | null
   loggedHours?: number
   onSuccess?: () => void
@@ -218,7 +218,7 @@ export default function LogTimeModal({
   estimatedTime,
   loggedHours = 0,
   onSuccess,
-}: LogTimeModalProps) {
+}: ILogTimeModalProps) {
   const {
     date,
     setDate,

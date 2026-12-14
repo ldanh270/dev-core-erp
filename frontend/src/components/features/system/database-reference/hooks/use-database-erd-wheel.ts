@@ -1,15 +1,15 @@
 import { useCallback, useEffect } from "react"
 import type { RefObject } from "react"
 
-import type { ErdPoint } from "../database-erd-geometry"
+import type { IErdPoint } from "../database-erd-geometry"
 import { MAX_SCALE, MIN_SCALE, ZOOM_STEP } from "./use-database-erd-viewport"
 
-interface UseDatabaseErdWheelParams {
+interface IUseDatabaseErdWheelParams {
   viewportRef: RefObject<HTMLDivElement | null>
   scale: number
   setScale: React.Dispatch<React.SetStateAction<number>>
-  pan: ErdPoint
-  setPan: React.Dispatch<React.SetStateAction<ErdPoint>>
+  pan: IErdPoint
+  setPan: React.Dispatch<React.SetStateAction<IErdPoint>>
 }
 
 /**
@@ -23,7 +23,7 @@ export function useDatabaseErdWheel({
   setScale,
   pan,
   setPan,
-}: UseDatabaseErdWheelParams) {
+}: IUseDatabaseErdWheelParams) {
   const handleWheel = useCallback(
     (event: WheelEvent) => {
       event.preventDefault()

@@ -10,7 +10,7 @@ import { REQUISITION_PRIORITY } from "@/config/entities/recruitment.config"
 
 import { Filter, RotateCcw } from "lucide-react"
 
-export interface RequisitionsPriorityFilterProps {
+export interface IRequisitionsPriorityFilterProps {
   priorityFilter: string
   hasActiveFilters: boolean
   onPriorityChange: (value: string) => void
@@ -26,7 +26,7 @@ export function RequisitionsPriorityFilter({
   hasActiveFilters,
   onPriorityChange,
   onResetFilters,
-}: RequisitionsPriorityFilterProps) {
+}: IRequisitionsPriorityFilterProps) {
   return (
     <div className="flex items-center gap-2">
       <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />

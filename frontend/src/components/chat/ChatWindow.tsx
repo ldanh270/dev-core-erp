@@ -1,5 +1,5 @@
-import type { ChatWindowProps } from "@/components/chat/chat-window.types"
-import { EmptyState } from "@/components/common/empty-state"
+import type { IChatWindowProps } from "@/components/chat/chat-window.types"
+import { EmptyState } from "@/components/common/EmptyState"
 import { Button } from "@/components/ui/button"
 import { CHAT_BUTTON_VARIANT, CONVERSATION_TYPE } from "@/config/entities/chat.config"
 import { useChatWindow } from "@/hooks/chat/use-chat-window"
@@ -18,7 +18,7 @@ import { MentionInput } from "./MentionInput"
  * Main chat presentation component managing active conversation view,
  * message streaming, input mentions, side details panel, and interaction dialogs.
  */
-export const ChatWindow: React.FC<ChatWindowProps> = ({
+export const ChatWindow: React.FC<IChatWindowProps> = ({
   conversation,
   messages,
   conversations,

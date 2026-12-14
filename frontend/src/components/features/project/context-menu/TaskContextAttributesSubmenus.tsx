@@ -1,12 +1,12 @@
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Folder, Plus } from "lucide-react"
 
 import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 import { PRIORITY_OPTIONS, PROGRESS_OPTIONS, TRACKER_OPTIONS } from "./task-context-menu.constants"
 
-interface TaskContextAttributesSubmenusProps {
-  task: Task
+interface ITaskContextAttributesSubmenusProps {
+  task: ITask
   flipLeft?: boolean
   flipUp?: boolean
   onUpdateTask: (data: Record<string, unknown>) => void
@@ -20,7 +20,7 @@ export function TaskContextAttributesSubmenus({
   flipUp,
   onUpdateTask,
   onClose,
-}: TaskContextAttributesSubmenusProps) {
+}: ITaskContextAttributesSubmenusProps) {
   return (
     <>
       {/* Submenu: Tracker */}

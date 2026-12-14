@@ -1,10 +1,10 @@
-import type { SpentTime } from "@/types/spent-time.types"
-import type { Task } from "@/types/task.types"
+import type { ISpentTime } from "@/types/spent-time.types"
+import type { ITask } from "@/types/task.types"
 
 /**
  * Represents an audit activity event (task creation or spent time logged) in project stream.
  */
-export interface ActivityItem {
+export interface IActivityItem {
   id: string
   type: "spent_time" | "task"
   user: string
@@ -28,8 +28,8 @@ export type ProjectTab = (typeof PROJECT_TABS)[keyof typeof PROJECT_TABS]
 /**
  * Merges and sorts logged spent time records and created tasks into chronological activity feed.
  */
-export function buildActivitiesList(spentTimes?: SpentTime[], tasks?: Task[]): ActivityItem[] {
-  const list: ActivityItem[] = []
+export function buildActivitiesList(spentTimes?: ISpentTime[], tasks?: ITask[]): IActivityItem[] {
+  const list: IActivityItem[] = []
 
   spentTimes?.forEach((st) => {
     list.push({

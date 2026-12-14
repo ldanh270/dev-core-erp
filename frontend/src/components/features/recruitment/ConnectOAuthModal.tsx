@@ -24,7 +24,7 @@ import { Link2, RefreshCw } from "lucide-react"
 /**
  * Props for ConnectOAuthModal component.
  */
-export interface ConnectOAuthModalProps {
+export interface IConnectOAuthModalProps {
   /** Controls modal visibility */
   open: boolean
   /** Callback fired when dialog open state changes */
@@ -56,7 +56,7 @@ export function ConnectOAuthModal({
   onAccountNameChange,
   isConnecting,
   onStartOAuth,
-}: ConnectOAuthModalProps) {
+}: IConnectOAuthModalProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md rounded-xl">

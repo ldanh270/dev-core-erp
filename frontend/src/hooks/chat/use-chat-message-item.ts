@@ -1,5 +1,5 @@
 import { CONVERSATION_TYPE } from "@/config/entities/chat.config"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { useCallback } from "react"
 
@@ -9,9 +9,9 @@ import { vi } from "date-fns/locale"
 /**
  * Options accepted by the useChatMessageItem hook.
  */
-export interface UseChatMessageItemOptions {
+export interface IUseChatMessageItemOptions {
   /** The chat message item being rendered. */
-  message: ChatMessageDto
+  message: IChatMessageDto
   /** Type of the parent conversation (direct or group). */
   conversationType: string
   /** Logged-in employee ID to identify sent vs received messages. */
@@ -21,7 +21,7 @@ export interface UseChatMessageItemOptions {
   /** Callback saving edited message content. */
   onSaveEdit: (messageId: string) => void
   /** Callback initiating message editing mode. */
-  onStartEdit: (message: ChatMessageDto) => void
+  onStartEdit: (message: IChatMessageDto) => void
   /** Callback opening forward dialog for this message. */
   onForward: (messageId: string) => void
   /** Callback toggling message pin status. */
@@ -38,7 +38,7 @@ export interface UseChatMessageItemOptions {
  * @param options Configuration options and callbacks
  * @returns Formatted display values and memoized event handlers
  */
-export function useChatMessageItem(options: UseChatMessageItemOptions) {
+export function useChatMessageItem(options: IUseChatMessageItemOptions) {
   const {
     message,
     conversationType,

@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -6,12 +6,12 @@ import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Candidate } from "@/types/recruitment.types"
+import type { ICandidate } from "@/types/recruitment.types"
 
 import { Eye, Mail, Phone } from "lucide-react"
 
-export interface CandidatesColumnsOptions {
-  onViewDetails: (candidate: Candidate) => void
+export interface ICandidatesColumnsOptions {
+  onViewDetails: (candidate: ICandidate) => void
 }
 
 /**
@@ -19,7 +19,7 @@ export interface CandidatesColumnsOptions {
  */
 export function getCandidatesColumns({
   onViewDetails,
-}: CandidatesColumnsOptions): DataTableColumn<Candidate>[] {
+}: ICandidatesColumnsOptions): IDataTableColumn<ICandidate>[] {
   return [
     {
       id: "candidate",

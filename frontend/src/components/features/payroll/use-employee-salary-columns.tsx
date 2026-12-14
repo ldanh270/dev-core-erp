@@ -1,4 +1,4 @@
-import { type DataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { type IDataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
 import { EmployeeSalaryInfoCell } from "@/components/features/payroll/EmployeeSalaryInfoCell"
 import { Button } from "@/components/ui/button"
 import {
@@ -9,25 +9,25 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { useMemo } from "react"
 
 import { FileText, History, MoreHorizontal, User } from "lucide-react"
 
-interface SelectedEmployeeBrief {
+interface ISelectedEmployeeBrief {
   id: string
   fullName: string
   position?: string
 }
 
-interface UseEmployeeSalaryColumnsProps {
+interface IUseEmployeeSalaryColumnsProps {
   page: number
   limit: number
   templates?: IPayslipTemplate[]
-  onOpenConfigDialog: (emp: SelectedEmployeeBrief) => void
-  onOpenHistoryDialog: (emp: SelectedEmployeeBrief) => void
+  onOpenConfigDialog: (emp: ISelectedEmployeeBrief) => void
+  onOpenHistoryDialog: (emp: ISelectedEmployeeBrief) => void
 }
 
 /**
@@ -39,8 +39,8 @@ export function useEmployeeSalaryColumns({
   templates = [],
   onOpenConfigDialog,
   onOpenHistoryDialog,
-}: UseEmployeeSalaryColumnsProps) {
-  return useMemo<DataTableColumn<Employee>[]>(
+}: IUseEmployeeSalaryColumnsProps) {
+  return useMemo<IDataTableColumn<IEmployee>[]>(
     () => [
       {
         id: "index",

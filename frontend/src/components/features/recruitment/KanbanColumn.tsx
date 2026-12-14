@@ -6,7 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { MoreHorizontal, Sparkles } from "lucide-react"
 
@@ -18,10 +18,10 @@ function DropIndicator({ className }: { className?: string }) {
   )
 }
 
-interface KanbanColumnProps {
-  stage: RecruitmentPipelineStage
-  applications: KanbanApplication[]
-  statuses: RecruitmentPipelineStage[]
+interface IKanbanColumnProps {
+  stage: IRecruitmentPipelineStage
+  applications: IKanbanApplication[]
+  statuses: IRecruitmentPipelineStage[]
   canManageStages: boolean
   draggingColumnId: string | null
   dragOverColumnId: string | null
@@ -34,12 +34,12 @@ interface KanbanColumnProps {
   onColumnDrop: (event: React.DragEvent, columnId: string) => void
   onColumnDragLeave: () => void
   onDrop: (event: React.DragEvent, columnId: string) => void
-  onEditColumn: (stage: RecruitmentPipelineStage) => void
-  onDeleteColumn: (stage: RecruitmentPipelineStage) => void
-  onCardDragStart: (event: React.DragEvent, application: KanbanApplication) => void
+  onEditColumn: (stage: IRecruitmentPipelineStage) => void
+  onDeleteColumn: (stage: IRecruitmentPipelineStage) => void
+  onCardDragStart: (event: React.DragEvent, application: IKanbanApplication) => void
   onCardDragEnd: () => void
   onCardDragOver: (event: React.DragEvent, taskId: string) => void
-  onCardDrop: (event: React.DragEvent, application: KanbanApplication) => void
+  onCardDrop: (event: React.DragEvent, application: IKanbanApplication) => void
   onMoveApplication: (taskId: string, statusId: string) => void
   onApplicationClick: (applicationId: string) => void
   setDragOverInfo: (info: { taskId: string; position: "top" | "bottom" } | null) => void
@@ -74,7 +74,7 @@ export function KanbanColumn({
   onMoveApplication,
   onApplicationClick,
   setDragOverInfo,
-}: KanbanColumnProps) {
+}: IKanbanColumnProps) {
   return (
     <div
       onDragOver={(event) => {

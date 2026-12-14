@@ -6,7 +6,7 @@ import {
   useProjectListManagement,
 } from "@/hooks/project/use-project-list-management"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { Plus } from "lucide-react"
 
@@ -39,7 +39,7 @@ export default function ProjectList() {
 
   return (
     <>
-      <DataTablePage<Project>
+      <DataTablePage<IProject>
         title="Quản lý dự án"
         description="Tổng quan danh sách dự án phần mềm và tiến độ thực thi"
         density="compact"

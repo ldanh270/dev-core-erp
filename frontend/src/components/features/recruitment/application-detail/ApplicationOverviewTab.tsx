@@ -1,19 +1,19 @@
 import { PageCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import type { RecruitmentApplication } from "@/types/recruitment.types"
+import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { Building, ExternalLink, FileText, Link as LinkIcon, Mail, Phone } from "lucide-react"
 
-interface ApplicationOverviewTabProps {
-  application: RecruitmentApplication
+interface IApplicationOverviewTabProps {
+  application: IRecruitmentApplication
 }
 
 /**
  * Pure UI presentational tab presenting candidate contact details,
  * attached CV document, resume summary, and custom application form values.
  */
-export function ApplicationOverviewTab({ application }: ApplicationOverviewTabProps) {
+export function ApplicationOverviewTab({ application }: IApplicationOverviewTabProps) {
   const candidatePortfolioUrl = (application.candidate as { portfolioUrl?: string | null })
     .portfolioUrl
 

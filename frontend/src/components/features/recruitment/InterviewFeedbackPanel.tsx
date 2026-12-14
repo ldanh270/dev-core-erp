@@ -4,7 +4,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Textarea } from "@/components/ui/textarea"
 import { interviewApi, scorecardApi } from "@/lib/api/recruitment.api"
-import type { InterviewRound, Scorecard } from "@/types/recruitment.types"
+import type { IInterviewRound, IScorecard } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useEffect, useState } from "react"
@@ -27,7 +27,7 @@ const RECOMMENDATION_OPTIONS = [
   },
 ] as const
 
-function InterviewCandidateHeader({ interview }: { interview: InterviewRound }) {
+function InterviewCandidateHeader({ interview }: { interview: IInterviewRound }) {
   return (
     <SheetHeader className="border-b border-border/40 px-6 py-4">
       <div className="flex items-center justify-between">
@@ -73,7 +73,7 @@ function InterviewCandidateHeader({ interview }: { interview: InterviewRound }) 
   )
 }
 
-interface InterviewFeedbackFieldsProps {
+interface IInterviewFeedbackFieldsProps {
   rating: number
   setRating: (v: number) => void
   strengths: string
@@ -93,7 +93,7 @@ function InterviewFeedbackFields({
   setWeaknesses,
   recommendation,
   setRecommendation,
-}: InterviewFeedbackFieldsProps) {
+}: IInterviewFeedbackFieldsProps) {
   return (
     <div className="p-6 space-y-6">
       <div className="space-y-3">
@@ -186,12 +186,12 @@ function useInterviewFeedbackForm({
   open,
   onOpenChange,
 }: {
-  interview: InterviewRound | null
+  interview: IInterviewRound | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
   const queryClient = useQueryClient()
-  const [existingScorecard, setExistingScorecard] = useState<Scorecard | null>(null)
+  const [existingScorecard, setExistingScorecard] = useState<IScorecard | null>(null)
   const [rating, setRating] = useState<number>(0)
   const [strengths, setStrengths] = useState("")
   const [weaknesses, setWeaknesses] = useState("")
@@ -285,8 +285,8 @@ function useInterviewFeedbackForm({
   }
 }
 
-export interface InterviewFeedbackPanelProps {
-  interview: InterviewRound | null
+export interface IInterviewFeedbackPanelProps {
+  interview: IInterviewRound | null
   open: boolean
   onOpenChange: (open: boolean) => void
 }
@@ -299,7 +299,7 @@ export function InterviewFeedbackPanel({
   interview,
   open,
   onOpenChange,
-}: InterviewFeedbackPanelProps) {
+}: IInterviewFeedbackPanelProps) {
   const {
     existingScorecard,
     rating,

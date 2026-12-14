@@ -1,13 +1,13 @@
 import { PageCard, SectionHeader } from "@/components/common"
-import { PersonalEmployeeLinkSection } from "@/components/features/profile/personal-employee-link-section"
-import type { ProfileDto } from "@/types/profile.types"
+import { PersonalEmployeeLinkSection } from "@/components/features/profile/PersonalEmployeeLinkSection"
+import type { IProfileDto } from "@/types/profile.types"
 
 import type { ChangeEvent, RefObject } from "react"
 
 import { Camera } from "lucide-react"
 
-export interface ProfileOverviewSidebarProps {
-  profile: ProfileDto
+export interface IProfileOverviewSidebarProps {
+  profile: IProfileDto
   isEditing: boolean
   fileInputRef: RefObject<HTMLInputElement | null>
   handleAvatarChange: (e: ChangeEvent<HTMLInputElement>) => void
@@ -25,7 +25,7 @@ export function ProfileOverviewSidebar({
   handleAvatarChange,
   uploadAvatarPending,
   uploadAvatarError,
-}: ProfileOverviewSidebarProps) {
+}: IProfileOverviewSidebarProps) {
   return (
     <div className="space-y-6">
       {/* Avatar Card */}

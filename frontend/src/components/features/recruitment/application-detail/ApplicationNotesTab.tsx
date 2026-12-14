@@ -1,13 +1,13 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import type { ApplicationNote } from "@/types/recruitment.types"
+import type { IApplicationNote } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { Send } from "lucide-react"
 
-interface ApplicationNotesTabProps {
-  notes: ApplicationNote[]
+interface IApplicationNotesTabProps {
+  notes: IApplicationNote[]
   isLoadingNotes: boolean
   noteText: string
   setNoteText: (val: string) => void
@@ -25,7 +25,7 @@ export function ApplicationNotesTab({
   setNoteText,
   onAddNote,
   isPending,
-}: ApplicationNotesTabProps) {
+}: IApplicationNotesTabProps) {
   return (
     <PageCard className="space-y-4 border border-border/60 p-6">
       <h3 className="border-b border-border pb-2 text-base font-bold text-foreground">
@@ -62,7 +62,7 @@ export function ApplicationNotesTab({
         ) : notes.length === 0 ? (
           <p className="py-4 text-center text-xs text-muted-foreground">Chưa có ghi chú nào.</p>
         ) : (
-          notes.map((note: ApplicationNote) => (
+          notes.map((note: IApplicationNote) => (
             <div
               key={note.id}
               className="space-y-1 rounded-xl border border-border/50 bg-secondary/10 p-3.5 transition-all duration-200 hover:border-primary/30 hover:bg-secondary/20"

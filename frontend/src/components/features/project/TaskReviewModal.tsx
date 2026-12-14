@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { RichTextEditor } from "@/components/ui/rich-text-editor"
 import { Textarea } from "@/components/ui/textarea"
 import { useTaskReview } from "@/hooks/project/use-task-review"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import type { FormEvent } from "react"
 
@@ -25,7 +25,7 @@ import {
   XCircle,
 } from "lucide-react"
 
-function TaskReviewStatusBanner({ task }: { task: Task }) {
+function TaskReviewStatusBanner({ task }: { task: ITask }) {
   return (
     <>
       <div className="flex items-center justify-between text-xs border-b border-border/40 pb-2">
@@ -77,7 +77,7 @@ function TaskEmployeeSubmitSection({
   isPending,
   handleSubmitWork,
 }: {
-  task: Task
+  task: ITask
   resultNotes: string
   setResultNotes: (v: string) => void
   isPending: boolean
@@ -147,7 +147,7 @@ function TaskLeaderReviewSection({
   handleApprove,
   handleReject,
 }: {
-  task: Task
+  task: ITask
   isRejecting: boolean
   setIsRejecting: (v: boolean) => void
   rejectionReason: string
@@ -260,10 +260,10 @@ function TaskLeaderReviewSection({
   return null
 }
 
-interface TaskReviewModalProps {
+interface ITaskReviewModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  task: Task
+  task: ITask
   projectId: string
   isLeader: boolean
   isAdminOrGM: boolean
@@ -277,7 +277,7 @@ export function TaskReviewModal({
   projectId,
   isLeader,
   isAdminOrGM,
-}: TaskReviewModalProps) {
+}: ITaskReviewModalProps) {
   const {
     resultNotes,
     setResultNotes,

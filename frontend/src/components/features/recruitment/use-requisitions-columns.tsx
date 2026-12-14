@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -11,7 +11,7 @@ import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { routerNavigate } from "@/lib/router-navigator"
 import { cn } from "@/lib/utils"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 import { formatCurrency, formatDate as formatDateUtil } from "@/utils/formatters"
 
 import { RequisitionRowActions } from "./RequisitionRowActions"
@@ -23,7 +23,7 @@ const priorityVariantMap: Record<string, "destructive" | "secondary" | "outline"
   [REQUISITION_PRIORITY.LOW]: "outline",
 }
 
-function formatCurrencyRange(requisition: JobRequisition) {
+function formatCurrencyRange(requisition: IJobRequisition) {
   if (requisition.salaryMin && requisition.salaryMax)
     return `${formatCurrency(requisition.salaryMin)} – ${formatCurrency(requisition.salaryMax)}`
   return requisition.salaryMin ? `Từ ${formatCurrency(requisition.salaryMin)}` : "Chưa xác định"
@@ -33,11 +33,11 @@ function formatDate(value?: string | null) {
   return value ? formatDateUtil(value) : "—"
 }
 
-export interface RequisitionsColumnsOptions {
+export interface IRequisitionsColumnsOptions {
   hasPermission: (permission: string) => boolean
   employeeId?: string | null
   onViewDetails: (id: string) => void
-  onEdit: (requisition: JobRequisition) => void
+  onEdit: (requisition: IJobRequisition) => void
 }
 
 /**
@@ -48,7 +48,7 @@ export function getRequisitionsColumns({
   employeeId,
   onViewDetails,
   onEdit,
-}: RequisitionsColumnsOptions): DataTableColumn<JobRequisition>[] {
+}: IRequisitionsColumnsOptions): IDataTableColumn<IJobRequisition>[] {
   return [
     {
       id: "code",

@@ -1,25 +1,25 @@
-import { InterviewItem } from "@/components/features/recruitment/recruitment-dashboard-widgets"
+import { InterviewItem } from "@/components/features/recruitment/InterviewItem"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/routes.config"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { ArrowRight, Calendar } from "lucide-react"
 
 /**
  * Props for UpcomingInterviewsCard component.
  */
-export interface UpcomingInterviewsCardProps {
-  interviews?: InterviewRound[]
+export interface IUpcomingInterviewsCardProps {
+  interviews?: IInterviewRound[]
   isLoading: boolean
 }
 
 /**
  * Presenter card displaying schedule of upcoming interview rounds for the next 7 days.
  */
-export function UpcomingInterviewsCard({ interviews, isLoading }: UpcomingInterviewsCardProps) {
+export function UpcomingInterviewsCard({ interviews, isLoading }: IUpcomingInterviewsCardProps) {
   return (
     <Card className="rounded-xl border border-border/60 transition-all hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between pb-3">

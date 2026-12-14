@@ -2,21 +2,21 @@ import { PageCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { APPLICATION_STATUS_LABELS } from "@/config/entities/recruitment.config"
 import type {
-  InterviewRound,
-  RecruitmentApplication,
-  RecruitmentPipelineStage,
+  IInterviewRound,
+  IRecruitmentApplication,
+  IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { CheckCircle2, Star } from "lucide-react"
 
-interface PipelineStageItem {
+interface IPipelineStageItem {
   id: string
   name: string
   isCompleted?: boolean
 }
 
-const FALLBACK_STAGES: PipelineStageItem[] = [
+const FALLBACK_STAGES: IPipelineStageItem[] = [
   { id: "new", name: "Nộp CV" },
   { id: "reviewing", name: "Sàng lọc hồ sơ" },
   { id: "interviewing", name: "Phỏng vấn" },
@@ -24,10 +24,10 @@ const FALLBACK_STAGES: PipelineStageItem[] = [
   { id: "hired", name: "Đã tuyển dụng" },
 ]
 
-interface ApplicationPipelineStepperProps {
-  application: RecruitmentApplication
-  dynamicStages: RecruitmentPipelineStage[]
-  interviews: InterviewRound[]
+interface IApplicationPipelineStepperProps {
+  application: IRecruitmentApplication
+  dynamicStages: IRecruitmentPipelineStage[]
+  interviews: IInterviewRound[]
 }
 
 /**
@@ -38,13 +38,15 @@ export function ApplicationPipelineStepper({
   application,
   dynamicStages,
   interviews,
-}: ApplicationPipelineStepperProps) {
-  const stagesList: PipelineStageItem[] = dynamicStages.length > 0 ? dynamicStages : FALLBACK_STAGES
+}: IApplicationPipelineStepperProps) {
+  const stagesList: IPipelineStageItem[] =
+    dynamicStages.length > 0 ? dynamicStages : FALLBACK_STAGES
 
   const currentStageId =
     (application as { pipelineStageId?: string }).pipelineStageId || application.pipelineStage?.id
   const currentStageIndex = stagesList.findIndex(
-    (s: PipelineStageItem) => s.id === currentStageId || s.name === application.pipelineStage?.name,
+    (s: IPipelineStageItem) =>
+      s.id === currentStageId || s.name === application.pipelineStage?.name,
   )
   const activeIdx = currentStageIndex >= 0 ? currentStageIndex : 0
 
@@ -71,7 +73,7 @@ export function ApplicationPipelineStepper({
       </div>
 
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
-        {stagesList.map((stg: PipelineStageItem, idx: number) => {
+        {stagesList.map((stg: IPipelineStageItem, idx: number) => {
           const isCurrent = idx === activeIdx
           const isPast = idx < activeIdx || application.status === "HIRED"
 

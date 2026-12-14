@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ROUTES } from "@/config/routes.config"
 import type { LoginSchemaType } from "@/schemas/auth.schema"
 
 import { Database, Eye, EyeOff, KeyRound } from "lucide-react"
@@ -10,7 +11,7 @@ import { Link } from "react-router-dom"
 /**
  * Props for LoginForm component.
  */
-export interface LoginFormProps {
+export interface ILoginFormProps {
   register: UseFormRegister<LoginSchemaType>
   errors: FieldErrors<LoginSchemaType>
   showPassword: boolean
@@ -31,7 +32,7 @@ export function LoginForm({
   isLoggingIn,
   onSubmit,
   onOpenForgotPassword,
-}: LoginFormProps) {
+}: ILoginFormProps) {
   return (
     <>
       <div className="space-y-2">
@@ -118,7 +119,7 @@ export function LoginForm({
       {/* Public Data Architecture Reference Link */}
       <div className="pt-2 text-center">
         <Link
-          to="/database"
+          to={ROUTES.SYSTEM.DATABASE}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors py-1 px-3 rounded-full hover:bg-muted/60"
         >
           <Database size={13} className="text-primary" />

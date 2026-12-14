@@ -1,6 +1,6 @@
 import SubsystemDropdown from "@/components/layouts/SubsystemDropdown"
-import UserMenu from "@/components/layouts/user-menu"
-import type { NavItem } from "@/config/subsystem.config"
+import UserMenu from "@/components/layouts/UserMenu"
+import type { INavItem } from "@/config/subsystem.config"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { useProfile } from "@/hooks/use-profile"
 import { useAuthStore } from "@/store/auth-store"
@@ -10,7 +10,7 @@ import { filterNavItems } from "@/utils/navigation/filter-nav-items"
 
 import { Link, useLocation } from "react-router-dom"
 
-interface SidebarProps {
+interface ISidebarProps {
   className?: string
   isMobile?: boolean
   onNavClick?: () => void
@@ -20,7 +20,7 @@ interface SidebarProps {
  * Sidebar component
  * Shadcn style layout with Team Switcher (SubsystemDropdown) at top, User Menu at bottom.
  */
-export default function Sidebar({ className, isMobile, onNavClick }: SidebarProps = {}) {
+export default function Sidebar({ className, isMobile, onNavClick }: ISidebarProps = {}) {
   const location = useLocation()
 
   const { getActiveSubsystemConfig } = useSubsystemStore()
@@ -29,7 +29,7 @@ export default function Sidebar({ className, isMobile, onNavClick }: SidebarProp
   const { data: profile } = useProfile()
   const { isCollapsed } = useSidebarStore()
 
-  const navItems: NavItem[] = filterNavItems(
+  const navItems: INavItem[] = filterNavItems(
     activeSubsystemConfig?.sidebarItems ?? [],
     user,
     profile?.employeeType,

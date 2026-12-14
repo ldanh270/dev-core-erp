@@ -1,17 +1,17 @@
 /**
  * Notification entity configuration for frontend.
- * Mirrors backend enums exactly per Enum Naming Law (lower_snake_case value, UPPER_SNAKE key).
+ * Mirrors backend enums exactly in UPPER_SNAKE_CASE.
  */
 
 export const NOTIFICATION_TYPE = {
-  INFO: "info",
-  SUCCESS: "success",
-  WARNING: "warning",
-  ERROR: "error",
-  APPLICATION: "application",
-  TASK: "task",
-  PAYROLL: "payroll",
-  SYSTEM: "system",
+  INFO: "INFO",
+  SUCCESS: "SUCCESS",
+  WARNING: "WARNING",
+  ERROR: "ERROR",
+  APPLICATION: "APPLICATION",
+  TASK: "TASK",
+  PAYROLL: "PAYROLL",
+  SYSTEM: "SYSTEM",
 } as const
 
 export const NOTIFICATION_TYPES = [
@@ -28,10 +28,10 @@ export const NOTIFICATION_TYPES = [
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
 export const NOTIFICATION_PRIORITY = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
 } as const
 
 export const NOTIFICATION_PRIORITIES = [

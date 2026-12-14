@@ -22,7 +22,8 @@ import { useState } from "react"
 
 import { FileText, Loader2 } from "lucide-react"
 
-interface Props {
+/** Props accepted by `EmployeePayslipHistoryDialog`. */
+interface IEmployeePayslipHistoryDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   employee: { id: string; fullName: string; position?: string } | null
@@ -31,7 +32,11 @@ interface Props {
 /**
  * Modal dialog displaying the historical list of generated payslips for a specific employee.
  */
-export default function EmployeePayslipHistoryDialog({ open, onOpenChange, employee }: Props) {
+export default function EmployeePayslipHistoryDialog({
+  open,
+  onOpenChange,
+  employee,
+}: IEmployeePayslipHistoryDialogProps) {
   const { data: payslips, isLoading } = useEmployeePayslipsHistory(
     open ? employee?.id || null : null,
   )
@@ -110,11 +115,8 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
                         {index + 1}
                       </TableCell>
                       <TableCell className="px-4 py-3 font-medium">
-                        {/* Assuming the backend populates payroll.periodMonth and periodYear, if not we fallback */}
-                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                        {(payslip as any).payroll?.periodMonth
-                          ? /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                            `Tháng ${(payslip as any).payroll.periodMonth}/${(payslip as any).payroll.periodYear}`
+                        {payslip.payroll?.periodMonth
+                          ? `Tháng ${payslip.payroll.periodMonth}/${payslip.payroll.periodYear}`
                           : "Kỳ hiện tại"}
                       </TableCell>
                       <TableCell className="px-4 py-3 text-right text-success font-medium">

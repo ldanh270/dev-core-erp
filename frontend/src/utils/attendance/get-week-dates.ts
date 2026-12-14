@@ -3,7 +3,7 @@ import { addDays } from "@/utils/attendance/add-days"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 import { formatShortDate } from "@/utils/attendance/format-short-date"
 
-export interface WeekDay {
+export interface IWeekDay {
   dayOfWeek: number
   date: Date
   dateKey: string
@@ -15,7 +15,7 @@ export interface WeekDay {
 export function getWeekDates(
   weekStart: Date,
   getLabel: (dayOfWeek: number) => string = getDayOfWeekFullLabel,
-): WeekDay[] {
+): IWeekDay[] {
   return Array.from({ length: 7 }, (_, index) => {
     const date = addDays(weekStart, index)
     const dayOfWeek = date.getDay()

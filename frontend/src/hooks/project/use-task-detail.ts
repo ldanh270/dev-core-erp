@@ -1,5 +1,6 @@
 ﻿import { PROJECT_ROLE } from "@/config/entities/project.config"
 import { ROUTES } from "@/config/routes.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
@@ -7,7 +8,7 @@ import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
 import { useAuthStore } from "@/store/auth-store"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
@@ -15,10 +16,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 
-import { useTaskDetailEditForm } from "./useTaskDetailEditForm"
-import { useTaskSpentTimeActions } from "./useTaskSpentTimeActions"
+import { useTaskDetailEditForm } from "./use-task-detail-edit-form"
+import { useTaskSpentTimeActions } from "./use-task-spent-time-actions"
 
-export { cleanHtml } from "./useTaskDetailEditForm"
+export { cleanHtml } from "./use-task-detail-edit-form"
 
 /**
  * Tier 1 Business Hook managing task details, sibling navigation, tracker permissions,
@@ -32,7 +33,8 @@ export function useTaskDetail() {
   const { data: profile } = useProfile()
 
   const { id: taskId } = useParams<{ id: string }>()
-  const activeTaskId = taskId || sessionStorage.getItem("activeTaskId") || ""
+  const activeTaskId =
+    taskId || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_TASK_ID) || ""
 
   useEffect(() => {
     if (!taskId) {
@@ -43,7 +45,7 @@ export function useTaskDetail() {
         navigate(ROUTES.PROJECT.LIST, { replace: true })
       }
     } else {
-      sessionStorage.setItem("activeTaskId", taskId)
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_TASK_ID, taskId)
     }
   }, [taskId, activeTaskId, navigate])
 
@@ -60,7 +62,7 @@ export function useTaskDetail() {
 
   useEffect(() => {
     if (task?.projectId) {
-      sessionStorage.setItem("activeProjectId", task.projectId)
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, task.projectId)
     }
   }, [task?.projectId])
 
@@ -190,7 +192,7 @@ export function useTaskDetail() {
     }
   }, [deleteTaskMutation])
 
-  const currentTaskIndex = siblingTasks.findIndex((t: Task) => t.id === id)
+  const currentTaskIndex = siblingTasks.findIndex((t: ITask) => t.id === id)
   const prevTaskId = currentTaskIndex > 0 ? siblingTasks[currentTaskIndex - 1].id : null
   const nextTaskId =
     currentTaskIndex < siblingTasks.length - 1 && currentTaskIndex !== -1
@@ -200,7 +202,7 @@ export function useTaskDetail() {
   const handleNavigateSibling = useCallback(
     (targetId: string | null) => {
       if (!targetId) return
-      sessionStorage.setItem("activeTaskId", targetId)
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_TASK_ID, targetId)
       navigate(`/project/task/${targetId}`)
     },
     [navigate],

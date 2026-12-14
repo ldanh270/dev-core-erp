@@ -1,7 +1,7 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 import { formatDateTime } from "@/utils/formatters"
 
 import { useState } from "react"
@@ -9,10 +9,11 @@ import { useState } from "react"
 import { Plus } from "lucide-react"
 
 import { ScheduleInterviewDialog } from "../ScheduleInterviewDialog"
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionInterviewsTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionInterviewsTabProps {
+  applications: IKanbanApplication[]
   canSchedule: boolean
   onCreated: () => void
 }
@@ -25,7 +26,7 @@ export function RequisitionInterviewsTab({
   applications,
   canSchedule,
   onCreated,
-}: RequisitionInterviewsTabProps) {
+}: IRequisitionInterviewsTabProps) {
   const [isScheduleOpen, setIsScheduleOpen] = useState(false)
   const interviews = applications.flatMap((application) =>
     (application.interviewRounds ?? []).map((interview) => ({ application, interview })),

@@ -1,14 +1,14 @@
 import { KanbanColumn } from "@/components/features/recruitment/KanbanColumn"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import type { DragEvent } from "react"
 
 import { Plus } from "lucide-react"
 
-interface KanbanBoardAreaProps {
-  statuses: RecruitmentPipelineStage[]
-  applicationsByStageMap: Map<string, KanbanApplication[]>
+interface IKanbanBoardAreaProps {
+  statuses: IRecruitmentPipelineStage[]
+  applicationsByStageMap: Map<string, IKanbanApplication[]>
   canManageStages: boolean
   draggingColumnId: string | null
   dragOverColumnId: string | null
@@ -21,12 +21,12 @@ interface KanbanBoardAreaProps {
   onColumnDrop: (event: DragEvent, columnId: string) => void
   onColumnDragLeave: () => void
   onDrop: (event: DragEvent, columnId: string) => void
-  onEditColumn: (stage: RecruitmentPipelineStage) => void
-  onDeleteColumn: (stage: RecruitmentPipelineStage) => void
-  onCardDragStart: (event: DragEvent, application: KanbanApplication) => void
+  onEditColumn: (stage: IRecruitmentPipelineStage) => void
+  onDeleteColumn: (stage: IRecruitmentPipelineStage) => void
+  onCardDragStart: (event: DragEvent, application: IKanbanApplication) => void
   onCardDragEnd: () => void
   onCardDragOver: (event: DragEvent, taskId: string) => void
-  onCardDrop: (event: DragEvent, application: KanbanApplication) => void
+  onCardDrop: (event: DragEvent, application: IKanbanApplication) => void
   onMoveApplication: (taskId: string, statusId: string) => void
   setDragOverInfo: (info: { taskId: string; position: "top" | "bottom" } | null) => void
   onAddColumnClick: () => void
@@ -60,7 +60,7 @@ export function KanbanBoardArea({
   onMoveApplication,
   setDragOverInfo,
   onAddColumnClick,
-}: KanbanBoardAreaProps) {
+}: IKanbanBoardAreaProps) {
   return (
     <div className="flex min-h-[500px] select-none items-start gap-5 overflow-x-auto pb-6">
       {statuses.map((stage) => (

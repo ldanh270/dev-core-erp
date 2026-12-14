@@ -1,5 +1,5 @@
 import { DatePicker } from "@/components/common"
-import { HolidayEmployeePicker } from "@/components/features/attendance/holiday-employee-picker"
+import { HolidayEmployeePicker } from "@/components/features/attendance/HolidayEmployeePicker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -28,10 +28,10 @@ import {
   type IHolidayType,
 } from "@/config/entities/attendance.config"
 import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePositions } from "@/hooks/use-position-query"
 import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
 
 import { type Dispatch, type FormEvent, type SetStateAction, useState } from "react"
@@ -39,7 +39,7 @@ import { type Dispatch, type FormEvent, type SetStateAction, useState } from "re
 import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
-export interface HolidayFormState {
+export interface IHolidayFormState {
   name: string
   startDate: string
   endDate: string
@@ -49,7 +49,7 @@ export interface HolidayFormState {
   employeeIds: string[]
 }
 
-const DEFAULT_FORM: HolidayFormState = {
+const DEFAULT_FORM: IHolidayFormState = {
   name: "",
   startDate: "",
   endDate: "",
@@ -63,7 +63,7 @@ function toDateInputValue(date: string) {
   return new Date(date).toISOString().slice(0, 10)
 }
 
-function createInitialForm(editingHoliday: IHoliday | null): HolidayFormState {
+function createInitialForm(editingHoliday: IHoliday | null): IHolidayFormState {
   if (!editingHoliday) return DEFAULT_FORM
   const day = toDateInputValue(editingHoliday.date)
   return {
@@ -85,10 +85,10 @@ function HolidayScopeFields({
   employeeSearch,
   setEmployeeSearch,
 }: {
-  form: HolidayFormState
-  setForm: Dispatch<SetStateAction<HolidayFormState>>
+  form: IHolidayFormState
+  setForm: Dispatch<SetStateAction<IHolidayFormState>>
   positions: Array<{ id: string; name: string }>
-  employees: Employee[]
+  employees: IEmployee[]
   employeeSearch: string
   setEmployeeSearch: (v: string) => void
 }) {
@@ -158,7 +158,7 @@ function HolidayScopeFields({
   )
 }
 
-export interface HolidayFormDialogProps {
+export interface IHolidayFormDialogProps {
   open: boolean
   editingHoliday: IHoliday | null
   isSaving: boolean
@@ -177,8 +177,8 @@ export function HolidayFormDialog({
   onOpenChange,
   onSubmitCreate,
   onSubmitUpdate,
-}: HolidayFormDialogProps) {
-  const [form, setForm] = useState<HolidayFormState>(() => createInitialForm(editingHoliday))
+}: IHolidayFormDialogProps) {
+  const [form, setForm] = useState<IHolidayFormState>(() => createInitialForm(editingHoliday))
   const [employeeSearch, setEmployeeSearch] = useState("")
 
   const { data: positions = [] } = usePositions()

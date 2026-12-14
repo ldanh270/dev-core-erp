@@ -6,7 +6,7 @@ import { type ChangeEvent, type DragEvent, useRef } from "react"
 import { UploadCloud, X } from "lucide-react"
 import { toast } from "sonner"
 
-export interface TaskAttachmentDropzoneProps {
+export interface ITaskAttachmentDropzoneProps {
   selectedFiles: File[]
   onFilesChange: (files: File[]) => void
   isDragOver: boolean
@@ -19,7 +19,7 @@ export function TaskAttachmentDropzone({
   onFilesChange,
   isDragOver,
   onDragOverChange,
-}: TaskAttachmentDropzoneProps) {
+}: ITaskAttachmentDropzoneProps) {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDragOver = (e: DragEvent) => {

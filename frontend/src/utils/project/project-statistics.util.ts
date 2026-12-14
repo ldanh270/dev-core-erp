@@ -1,11 +1,11 @@
 import { SPENT_TIME_STATUS, TASK_TRACKERS } from "@/config/entities/project.config"
-import type { SpentTime } from "@/types/spent-time.types"
-import type { Task } from "@/types/task.types"
+import type { ISpentTime } from "@/types/spent-time.types"
+import type { ITask } from "@/types/task.types"
 
 /**
  * Computes counts of open, closed, total tasks and cumulative estimated hours.
  */
-export function computeTaskCounts(overviewTasks: Task[]) {
+export function computeTaskCounts(overviewTasks: ITask[]) {
   const openTasksCount = overviewTasks.filter((t) =>
     ["todo", "in_progress", "in_review", "reopened"].includes(t.status),
   ).length
@@ -24,7 +24,7 @@ export function computeTaskCounts(overviewTasks: Task[]) {
 /**
  * Computes breakdown of open and closed tasks grouped by tracker type.
  */
-export function computeTrackerStats(overviewTasks: Task[]) {
+export function computeTrackerStats(overviewTasks: ITask[]) {
   return TASK_TRACKERS.reduce((acc, tr) => {
     const trTasks = overviewTasks.filter((t) => t.tracker === tr)
     const open = trTasks.filter((t) =>
@@ -39,7 +39,7 @@ export function computeTrackerStats(overviewTasks: Task[]) {
 /**
  * Computes sum of approved or pending spent-time hours, excluding rejected records.
  */
-export function computeTotalSpentHours(spentTimes?: SpentTime[]) {
+export function computeTotalSpentHours(spentTimes?: ISpentTime[]) {
   return (
     spentTimes
       ?.filter((st) => st.status !== SPENT_TIME_STATUS.REJECTED)

@@ -18,7 +18,7 @@ import type { IContract } from "@/types/employee-contract.types"
 
 import { CheckCircle2, FileText, Pencil, RefreshCw, Trash2 } from "lucide-react"
 
-interface ContractListProps {
+interface IContractListProps {
   employeeId: string
   onEdit?: (contract: IContract) => void
   onTerminate?: (contract: IContract) => void
@@ -37,7 +37,7 @@ export function ContractList({
   onRenew,
   onCreateContract,
   onSign,
-}: ContractListProps) {
+}: IContractListProps) {
   const { data: contracts, isLoading } = useEmployeeContracts(employeeId)
 
   const getStatusBadgeClass = (status: string) => {

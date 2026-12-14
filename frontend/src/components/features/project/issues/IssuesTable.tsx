@@ -9,20 +9,20 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { AlertCircle, MoreVertical } from "lucide-react"
 
-import { COLUMN_METADATA } from "./issue-columns.config"
+import { COLUMN_METADATA } from "./COLUMN_METADATA"
 
 const columnMetadataMap = new Map(Object.entries(COLUMN_METADATA))
 
-interface IssuesTableProps {
+interface IIssuesTableProps {
   isLoadingTasks: boolean
-  tasks: Task[]
+  tasks: ITask[]
   displayColumns: string[]
   statuses: { id: string; name: string; isCompleted: boolean }[]
-  onOpenContextMenu: (task: Task, clientX: number, clientY: number) => void
+  onOpenContextMenu: (task: ITask, clientX: number, clientY: number) => void
 }
 
 /** Table presentation component rendering project issues and task records. */
@@ -32,7 +32,7 @@ export function IssuesTable({
   displayColumns,
   statuses,
   onOpenContextMenu,
-}: IssuesTableProps) {
+}: IIssuesTableProps) {
   return (
     <PageCard className="p-6">
       {isLoadingTasks ? (

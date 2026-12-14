@@ -1,8 +1,8 @@
 import { PageCard, SectionHeader, StatusPill } from "@/components/common"
-import { IconBox } from "@/components/common/icon-box"
+import { IconBox } from "@/components/common/IconBox"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { History, Lock, type LucideIcon, ShieldCheck, UserCheck, UserX } from "lucide-react"
 
@@ -36,7 +36,7 @@ function parseRoleDetails(details: unknown): string {
   }
 }
 
-interface SecurityEventRowProps {
+interface ISecurityEventRowProps {
   icon: LucideIcon
   label: string
   subtitle: string
@@ -56,7 +56,7 @@ function SecurityEventRow({
   timestamp,
   colorClass,
   isLast,
-}: SecurityEventRowProps) {
+}: ISecurityEventRowProps) {
   return (
     <div
       className={cn(
@@ -82,9 +82,9 @@ function SecurityEventRow({
 /**
  * Props for SecurityEventsSection component.
  */
-export interface SecurityEventsSectionProps {
-  recentSecurityEvents: ActivityLogItem[]
-  recentRoleEvents: ActivityLogItem[]
+export interface ISecurityEventsSectionProps {
+  recentSecurityEvents: IActivityLogItem[]
+  recentRoleEvents: IActivityLogItem[]
 }
 
 /**
@@ -93,7 +93,7 @@ export interface SecurityEventsSectionProps {
 export function SecurityEventsSection({
   recentSecurityEvents,
   recentRoleEvents,
-}: SecurityEventsSectionProps) {
+}: ISecurityEventsSectionProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <PageCard className="h-full">

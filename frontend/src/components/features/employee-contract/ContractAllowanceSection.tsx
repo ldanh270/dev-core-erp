@@ -39,7 +39,7 @@ const DEFAULT_ALLOWANCE_OPTIONS = [
 
 const ADD_NEW_ALLOWANCE_SENTINEL = "__ADD_NEW__"
 
-export interface ContractAllowanceSectionProps {
+export interface IContractAllowanceSectionProps {
   allowanceRows: IAllowanceRow[]
   onAddRow: () => void
   onUpdateRow: (id: string, field: "type" | "value", val: string | number) => void
@@ -51,7 +51,7 @@ export function ContractAllowanceSection({
   onAddRow,
   onUpdateRow,
   onRemoveRow,
-}: ContractAllowanceSectionProps) {
+}: IContractAllowanceSectionProps) {
   const [isOpen, setIsOpen] = useState(true)
   const [allowanceOptions, setAllowanceOptions] = useState<string[]>(DEFAULT_ALLOWANCE_OPTIONS)
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false)

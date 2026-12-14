@@ -12,7 +12,7 @@ export const GEOLOCATION_TIMEOUT_MS = 10_000
 
 export type ScanAction = "check_in" | "check_out"
 
-export interface TodayShiftInfo {
+export interface ITodayShiftInfo {
   name: string
   workWindow: string
   checkInWindow: string
@@ -48,7 +48,9 @@ export function getScannerApiErrorMessage(error: unknown, fallback: string): str
   return err.response?.data?.error?.message ?? fallback
 }
 
-export function buildTodayShiftInfo(scheduleShift?: Partial<IWorkingShift>): TodayShiftInfo | null {
+export function buildTodayShiftInfo(
+  scheduleShift?: Partial<IWorkingShift>,
+): ITodayShiftInfo | null {
   const shiftName = scheduleShift?.name
   const startTime = scheduleShift?.startTime
   const endTime = scheduleShift?.endTime

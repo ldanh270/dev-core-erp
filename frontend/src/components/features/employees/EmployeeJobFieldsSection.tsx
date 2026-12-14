@@ -28,7 +28,7 @@ import type {
   UseFormWatch,
 } from "react-hook-form"
 
-export interface EmployeeJobFieldsValues {
+export interface IEmployeeJobFieldsValues {
   positionId?: string
   employeeType?: IEmploymentCategoryType | string
   status?: EmployeeStatus | string
@@ -37,8 +37,8 @@ export interface EmployeeJobFieldsValues {
   endDate?: string
 }
 
-interface EmployeeJobFieldsSectionProps<
-  TFieldValues extends FieldValues & EmployeeJobFieldsValues = EmployeeJobFieldsValues,
+interface IEmployeeJobFieldsSectionProps<
+  TFieldValues extends FieldValues & IEmployeeJobFieldsValues = IEmployeeJobFieldsValues,
 > {
   errors: FieldErrors<TFieldValues>
   watch: UseFormWatch<TFieldValues>
@@ -52,14 +52,14 @@ interface EmployeeJobFieldsSectionProps<
  * Consolidates position, employee type, status, work schedule, and date pickers.
  */
 export function EmployeeJobFieldsSection<
-  TFieldValues extends FieldValues & EmployeeJobFieldsValues,
+  TFieldValues extends FieldValues & IEmployeeJobFieldsValues,
 >({
   errors,
   watch,
   setValue,
   positions,
   isEdit = false,
-}: EmployeeJobFieldsSectionProps<TFieldValues>) {
+}: IEmployeeJobFieldsSectionProps<TFieldValues>) {
   return (
     <section className={isEdit ? "" : "grid grid-cols-12 gap-8"}>
       {!isEdit ? (

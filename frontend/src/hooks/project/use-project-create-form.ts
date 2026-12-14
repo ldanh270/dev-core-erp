@@ -6,14 +6,14 @@ import React, { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-interface UseProjectCreateFormProps {
+interface IUseProjectCreateFormProps {
   onClose: () => void
 }
 
 /**
  * Tier 1 Business Hook managing state, field validation, and mutation for creating new projects.
  */
-export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
+export function useProjectCreateForm({ onClose }: IUseProjectCreateFormProps) {
   const queryClient = useQueryClient()
 
   const [newProjectName, setNewProjectName] = useState("")

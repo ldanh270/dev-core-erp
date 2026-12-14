@@ -4,7 +4,7 @@ import {
   CHAT_BUTTON_VARIANT,
   CHAT_MESSAGE_TYPE,
 } from "@/config/entities/chat.config"
-import type { AttachedFile } from "@/hooks/chat/use-mention-input"
+import type { IAttachedFile } from "@/hooks/chat/use-mention-input"
 
 import React from "react"
 
@@ -13,9 +13,9 @@ import { Image as ImageIcon, Paperclip, X } from "lucide-react"
 /**
  * Props for the MentionAttachmentChip component.
  */
-export interface MentionAttachmentChipProps {
+export interface IMentionAttachmentChipProps {
   /** Uploaded file information including data URL, MIME type, and filename. */
-  attachedFile: AttachedFile
+  attachedFile: IAttachedFile
   /** Callback fired when the user removes the attached file chip. */
   onRemove: () => void
 }
@@ -26,7 +26,7 @@ export interface MentionAttachmentChipProps {
 export const MentionAttachmentChip = React.memo(function MentionAttachmentChip({
   attachedFile,
   onRemove,
-}: MentionAttachmentChipProps) {
+}: IMentionAttachmentChipProps) {
   return (
     <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-xs">
       {attachedFile.type === CHAT_MESSAGE_TYPE.IMAGE ? (

@@ -9,9 +9,9 @@ import {
   ChevronsUp,
 } from "lucide-react"
 
-import { AVAILABLE_COLUMNS } from "./issue-columns.config"
+import { AVAILABLE_COLUMNS } from "./COLUMN_METADATA"
 
-interface CustomQueryColumnsTransferProps {
+interface ICustomQueryColumnsTransferProps {
   newQuerySelectedCols: string[]
   setNewQuerySelectedCols: React.Dispatch<React.SetStateAction<string[]>>
   availSelectedKey: string | null
@@ -28,7 +28,7 @@ export function CustomQueryColumnsTransfer({
   setAvailSelectedKey,
   selSelectedKey,
   setSelSelectedKey,
-}: CustomQueryColumnsTransferProps) {
+}: ICustomQueryColumnsTransferProps) {
   const isFirstSelected = !selSelectedKey || newQuerySelectedCols.indexOf(selSelectedKey) === 0
   const isLastSelected =
     !selSelectedKey ||

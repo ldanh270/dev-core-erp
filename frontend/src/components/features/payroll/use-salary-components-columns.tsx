@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -27,7 +27,7 @@ import { MoreHorizontal, Pencil, Trash2 } from "lucide-react"
 const COMPONENT_TYPE_LABELS_MAP = new Map(Object.entries(COMPONENT_TYPE_LABELS))
 const COMPONENT_VALUE_TYPE_LABELS_MAP = new Map(Object.entries(COMPONENT_VALUE_TYPE_LABELS))
 
-interface UseSalaryComponentsColumnsProps {
+interface IUseSalaryComponentsColumnsProps {
   currentPage: number
   pageSize: number
   onEdit: (item: ISalaryComponent) => void
@@ -42,8 +42,8 @@ export function useSalaryComponentsColumns({
   pageSize,
   onEdit,
   onDelete,
-}: UseSalaryComponentsColumnsProps) {
-  return useMemo<DataTableColumn<ISalaryComponent>[]>(
+}: IUseSalaryComponentsColumnsProps) {
+  return useMemo<IDataTableColumn<ISalaryComponent>[]>(
     () => [
       {
         id: "index",

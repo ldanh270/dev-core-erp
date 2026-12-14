@@ -1256,7 +1256,7 @@ model SpentTime {
   hours           Float
   comment         String?
   activity        String
-  workTimeType    String          @default("working_day")
+  workTimeType    String          @default("WORKING_DAY")
   status          SpentTimeStatus @default(PENDING)
   approvedById    String?
   approvedBy      Employee?       @relation("SpentTimeApprover", fields: [approvedById], references: [id], onDelete: SetNull)
@@ -1276,7 +1276,7 @@ model SpentTime {
 model CustomQuery {
   id         String   @id @default(cuid())
   name       String
-  type       String   @default("gantt")
+  type       String   @default("GANTT")
   projectId  String?
   project    Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
   employeeId String

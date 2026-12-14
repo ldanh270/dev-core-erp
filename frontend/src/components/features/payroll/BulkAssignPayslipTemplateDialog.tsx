@@ -12,9 +12,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useBulkAssignSalaryTemplate } from "@/hooks/payroll/use-employee-salary-config"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { useState } from "react"
@@ -35,7 +35,7 @@ function BulkAssignEmployeePicker({
 }: {
   search: string
   onSearchChange: (value: string) => void
-  employees: Employee[]
+  employees: IEmployee[]
   isLoading: boolean
   selectedIds: string[]
   allVisibleSelected: boolean
@@ -76,7 +76,7 @@ function BulkAssignEmployeePicker({
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : (
-            employees.map((employee: Employee) => (
+            employees.map((employee: IEmployee) => (
               <label
                 key={employee.id}
                 className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-muted/40"
@@ -109,7 +109,7 @@ function BulkAssignEmployeePicker({
   )
 }
 
-interface BulkAssignPayslipTemplateDialogProps {
+interface IBulkAssignPayslipTemplateDialogProps {
   template: IPayslipTemplate | null
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -122,7 +122,7 @@ export function BulkAssignPayslipTemplateDialog({
   template,
   open,
   onOpenChange,
-}: BulkAssignPayslipTemplateDialogProps) {
+}: IBulkAssignPayslipTemplateDialogProps) {
   const [search, setSearch] = useState("")
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [defaultBaseSalary, setDefaultBaseSalary] = useState(0)

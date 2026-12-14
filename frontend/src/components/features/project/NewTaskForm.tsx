@@ -12,16 +12,16 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TASK_PRIORITIES } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { ProjectMember } from "@/types/project.types"
-import type { Task, TaskPriority, TaskTracker } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectMember } from "@/types/project.types"
+import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
 import { formatPriority } from "@/utils/formatters"
 
 import React from "react"
 
 const PROGRESS_OPTIONS: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
-export interface NewTaskFormProps {
+export interface INewTaskFormProps {
   formId?: string
   onSubmit: (e: React.FormEvent, createAnother: boolean) => void
   taskError: string | null
@@ -31,7 +31,7 @@ export interface NewTaskFormProps {
   formatTracker: (tracker: string) => string
   taskStatusId: string
   setTaskStatusId: (statusId: string) => void
-  statuses: ProjectTaskStatus[]
+  statuses: IProjectTaskStatus[]
   taskTitle: string
   setTaskTitle: (title: string) => void
   taskDesc: string
@@ -40,10 +40,10 @@ export interface NewTaskFormProps {
   setTaskPriority: (priority: TaskPriority) => void
   taskAssignee: string
   setTaskAssignee: (assignee: string) => void
-  members: ProjectMember[]
+  members: IProjectMember[]
   parentTask: string
   setParentTask: (parentTask: string) => void
-  projectTasks: Task[]
+  projectTasks: ITask[]
   taskStart: string
   setTaskStart: (date: string) => void
   taskDue: string
@@ -65,7 +65,7 @@ export interface NewTaskFormProps {
 /**
  * Presenter component that renders the full New Task form content.
  */
-export const NewTaskForm: React.FC<NewTaskFormProps> = ({
+export const NewTaskForm: React.FC<INewTaskFormProps> = ({
   formId = "new-task-form",
   onSubmit,
   taskError,
@@ -166,7 +166,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
                 <SelectValue placeholder="Chọn trạng thái..." />
               </SelectTrigger>
               <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                {statuses.map((st: ProjectTaskStatus) => (
+                {statuses.map((st: IProjectTaskStatus) => (
                   <SelectItem key={st.id} value={st.id} className="rounded-lg">
                     <span className="flex items-center gap-2">
                       <span

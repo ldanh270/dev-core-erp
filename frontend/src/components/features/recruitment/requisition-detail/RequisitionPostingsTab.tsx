@@ -1,12 +1,12 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
-import type { JobPosting } from "@/types/recruitment.types"
+import type { IJobPosting } from "@/types/recruitment.types"
 
 import { ExternalLink, FileSpreadsheet, RefreshCw } from "lucide-react"
 
-interface RequisitionPostingsTabProps {
-  postings: JobPosting[]
+interface IRequisitionPostingsTabProps {
+  postings: IJobPosting[]
   onPublish: (id: string) => void
   publishing: boolean
   canPublish: boolean
@@ -29,7 +29,7 @@ export function RequisitionPostingsTab({
   syncing,
   canSync,
   onOpen,
-}: RequisitionPostingsTabProps) {
+}: IRequisitionPostingsTabProps) {
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex items-center justify-between">

@@ -1,4 +1,4 @@
-import { StatCard } from "@/components/features/recruitment/recruitment-dashboard-widgets"
+import { StatCard } from "@/components/features/recruitment/StatCard"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/routes.config"
 import { routerNavigate } from "@/lib/router-navigator"
@@ -8,7 +8,7 @@ import { Briefcase, CheckCircle, FileText, Users } from "lucide-react"
 /**
  * Props for RecruitmentStatsGrid component.
  */
-export interface RecruitmentStatsGridProps {
+export interface IRecruitmentStatsGridProps {
   isLoading: boolean
   reqStats?: { total?: number; pending?: number }
   appStats?: { total?: number; active?: number }
@@ -25,7 +25,7 @@ export function RecruitmentStatsGrid({
   appStats,
   offerStats,
   bgcStats,
-}: RecruitmentStatsGridProps) {
+}: IRecruitmentStatsGridProps) {
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {isLoading ? (

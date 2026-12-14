@@ -1,6 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
-interface ApplicationSubHeaderProps {
+interface IApplicationSubHeaderProps {
   activeTab: string
   mineSubTab: "list" | "leaves"
   onSubTabChange: (val: "list" | "leaves") => void
@@ -13,7 +13,7 @@ export function ApplicationSubHeader({
   activeTab,
   mineSubTab,
   onSubTabChange,
-}: ApplicationSubHeaderProps) {
+}: IApplicationSubHeaderProps) {
   if (activeTab !== "mine") return null
 
   return (

@@ -1,4 +1,4 @@
-export interface ProjectTracker {
+export interface IProjectTracker {
   id: string
   projectId: string
   name: string
@@ -8,12 +8,12 @@ export interface ProjectTracker {
   updatedAt: string
 }
 
-export interface CreateProjectTrackerDto {
+export interface ICreateProjectTrackerDto {
   name: string
   isActive?: boolean
 }
 
-export interface UpdateProjectTrackerDto {
+export interface IUpdateProjectTrackerDto {
   name?: string
   isActive?: boolean
 }

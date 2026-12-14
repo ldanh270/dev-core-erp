@@ -1,7 +1,7 @@
-import type { ErdPoint } from "./database-erd-geometry"
-import type { HorizontalTrack, VerticalTrack } from "./database-erd-tracks"
+import type { IErdPoint } from "./database-erd-geometry"
+import type { IHorizontalTrack, IVerticalTrack } from "./database-erd-tracks"
 
-export type { HorizontalTrack, VerticalTrack }
+export type { IHorizontalTrack, IVerticalTrack }
 export {
   allocateHorizontalY,
   allocateVerticalX,
@@ -13,7 +13,7 @@ export { waypointsToOrthogonalPath } from "./database-erd-path"
 /**
  * Bounding box of a rendered table card on the ERD canvas.
  */
-export interface NodeBox {
+export interface INodeBox {
   name: string
   left: number
   right: number
@@ -34,12 +34,12 @@ const OBSTACLE_CLEARANCE_Y = 12
  * @returns Array of table bounding boxes.
  */
 export function buildNodeBoxes(
-  positions: Map<string, ErdPoint>,
+  positions: Map<string, IErdPoint>,
   heights: Map<string, number>,
   nodeWidth: number,
   defaultHeight: number,
-): NodeBox[] {
-  const boxes: NodeBox[] = []
+): INodeBox[] {
+  const boxes: INodeBox[] = []
   for (const [name, pos] of positions) {
     const h = heights.get(name) ?? defaultHeight
     boxes.push({
@@ -59,7 +59,7 @@ export function buildNodeBoxes(
  * @param boxes - Collection of table obstacle boxes.
  * @returns Array of deduplicated street center Y values.
  */
-export function buildStreetCenters(boxes: NodeBox[]): number[] {
+export function buildStreetCenters(boxes: INodeBox[]): number[] {
   const uniqueCenters = new Set<number>()
   for (const box of boxes) {
     if (box.top - 60 > 16) uniqueCenters.add(Math.round((box.top - 60) / 4) * 4)
@@ -83,7 +83,7 @@ export function isHorizontalClear(
   x1: number,
   x2: number,
   y: number,
-  boxes: NodeBox[],
+  boxes: INodeBox[],
   excludeA: string,
   excludeB: string,
 ): boolean {
@@ -114,7 +114,7 @@ export function isHorizontalClear(
  * @param boxes - Table bounding boxes.
  * @returns True if segment has clear line of sight.
  */
-export function isVerticalClear(x: number, y1: number, y2: number, boxes: NodeBox[]): boolean {
+export function isVerticalClear(x: number, y1: number, y2: number, boxes: INodeBox[]): boolean {
   const minY = Math.min(y1, y2) + 2
   const maxY = Math.max(y1, y2) - 2
   if (maxY <= minY) return true

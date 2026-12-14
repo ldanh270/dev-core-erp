@@ -77,7 +77,7 @@ export const TASK_STATUSES = [
 ] as const
 
 export const CUSTOM_QUERY_TYPE = {
-  GANTT: "gantt",
+  GANTT: "GANTT",
 } as const
 
 /**
@@ -131,7 +131,7 @@ export const SPENT_TIME_ACTIVITIES = [
  * Spent time work time types — overtime uses SPENT_TIME_RULES.OVERTIME_MULTIPLIER in PT payroll.
  */
 export const SPENT_TIME_WORK_TIME_TYPE = {
-  WORKING_DAY: "working_day",
+  WORKING_DAY: "WORKING_DAY",
   OVERTIME: "OVERTIME",
 } as const
 

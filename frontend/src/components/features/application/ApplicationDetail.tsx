@@ -432,7 +432,7 @@ function ApplicationForgotCardSection({ application }: { application: IApplicati
   )
 }
 
-export interface ApplicationDetailProps {
+export interface IApplicationDetailProps {
   application: IApplication | null
   isLoading: boolean
   mode: "mine" | "manage" | "all"
@@ -453,7 +453,7 @@ export function ApplicationDetail({
   onReject,
   onSwapConfirm,
   onSwapReject,
-}: ApplicationDetailProps) {
+}: IApplicationDetailProps) {
   if (isLoading || !application) {
     return (
       <PageContainer variant="default" className="space-y-4" aria-label="Đang tải chi tiết đơn">

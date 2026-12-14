@@ -6,7 +6,7 @@ import {
   uploadAvatar,
 } from "@/lib/api/profile.api.ts"
 import { useAuthStore } from "@/store/auth-store"
-import type { ProfileDto, UpdateProfileDto } from "@/types/profile.types.ts"
+import type { IProfileDto, IUpdateProfileDto } from "@/types/profile.types.ts"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -18,7 +18,7 @@ const PROFILE_QUERY_KEY = ["profile", "me"]
  * @returns React Query result containing ProfileDto
  */
 export const useProfile = () => {
-  return useQuery<ProfileDto>({
+  return useQuery<IProfileDto>({
     queryKey: PROFILE_QUERY_KEY,
     queryFn: getMyProfile,
     staleTime: 5 * 60 * 1000, // 5 minutes
@@ -34,7 +34,7 @@ export const useUpdateProfile = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (data: UpdateProfileDto) => updateMyProfile(data),
+    mutationFn: (data: IUpdateProfileDto) => updateMyProfile(data),
     onSuccess: (updatedProfile) => {
       // Optimistically update the cache with the new profile data
       queryClient.setQueryData(PROFILE_QUERY_KEY, updatedProfile)

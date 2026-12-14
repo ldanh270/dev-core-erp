@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -29,7 +29,7 @@ const formatDate = (dateStr?: string | null) => {
   return new Date(dateStr).toLocaleDateString("vi-VN")
 }
 
-interface UseContractsColumnsProps {
+interface IUseContractsColumnsProps {
   confirm: ReturnType<typeof useConfirm>
   onEdit: (contract: IContract) => void
   onRenew: (contract: IContract) => void
@@ -43,8 +43,8 @@ export function useContractsColumns({
   onRenew,
   onTerminate,
   onSignContract,
-}: UseContractsColumnsProps) {
-  return useMemo<DataTableColumn<IContract>[]>(
+}: IUseContractsColumnsProps) {
+  return useMemo<IDataTableColumn<IContract>[]>(
     () => [
       {
         id: "contractNumber",

@@ -1,8 +1,8 @@
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
 import { ROUTES } from "@/config/routes.config"
-import { useAllApplications } from "@/hooks/application/useAllApplications"
-import { useManageApplications } from "@/hooks/application/useManageApplications"
-import { useMyApplications } from "@/hooks/application/useMyApplications"
+import { useAllApplications } from "@/hooks/application/use-all-applications"
+import { useManageApplications } from "@/hooks/application/use-manage-applications"
+import { useMyApplications } from "@/hooks/application/use-my-applications"
 import {
   type IApplication,
   type IApplicationListItem,
@@ -20,7 +20,7 @@ type UseMyApplicationsReturn = ReturnType<typeof useMyApplications>
 type UseManageApplicationsReturn = ReturnType<typeof useManageApplications>
 type UseAllApplicationsReturn = ReturnType<typeof useAllApplications>
 
-export interface UseApplicationDashboardReturn {
+export interface IUseApplicationDashboardReturn {
   view: "list" | "detail"
   selectedApp: IApplication | null
   isDetailLoading: boolean
@@ -47,7 +47,7 @@ export interface UseApplicationDashboardReturn {
  * Custom hook to coordinate application lists, view switching, modals, and queries.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
-export function useApplicationDashboard(): UseApplicationDashboardReturn {
+export function useApplicationDashboard(): IUseApplicationDashboardReturn {
   const [view, setView] = useState<"list" | "detail">("list")
   const [selectedApp, setSelectedApp] = useState<IApplication | null>(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)

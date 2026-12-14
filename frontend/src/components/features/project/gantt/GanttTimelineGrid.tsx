@@ -1,5 +1,5 @@
-import type { HoveredTaskState } from "@/types/gantt.types"
-import type { Task } from "@/types/task.types"
+import type { IHoveredTaskState } from "@/types/gantt.types"
+import type { ITask } from "@/types/task.types"
 
 import React from "react"
 
@@ -7,16 +7,16 @@ import { differenceInDays, format } from "date-fns"
 import { vi } from "date-fns/locale"
 import { CheckCircle2, Clock, FileText } from "lucide-react"
 
-interface GanttTimelineGridProps {
+interface IGanttTimelineGridProps {
   timelineDays: Date[]
   dayWidth: number
   monthSpans: { label: string; startCol: number; endCol: number }[]
-  treeTasks: (Task & { depth: number })[]
-  getTaskGridStyle: (task: Task) => React.CSSProperties | null
+  treeTasks: (ITask & { depth: number })[]
+  getTaskGridStyle: (task: ITask) => React.CSSProperties | null
   statuses: { id: string; name: string; color?: string; isCompleted: boolean }[]
   showProgress: boolean
-  onSelectTaskForReview: (task: Task) => void
-  onHoverTask: (state: HoveredTaskState | null) => void
+  onSelectTaskForReview: (task: ITask) => void
+  onHoverTask: (state: IHoveredTaskState | null) => void
 }
 
 /** Main interactive timeline grid rendering calendar columns and task milestone bars. */
@@ -30,7 +30,7 @@ export function GanttTimelineGrid({
   showProgress,
   onSelectTaskForReview,
   onHoverTask,
-}: GanttTimelineGridProps) {
+}: IGanttTimelineGridProps) {
   const getDueDateCol = (dueDateStr: string | null | undefined) => {
     if (!dueDateStr) return null
     const dueDate = new Date(dueDateStr)
@@ -108,7 +108,7 @@ export function GanttTimelineGrid({
 
         {/* Rows: Task bars display */}
         <div className="flex flex-col relative">
-          {treeTasks.map((task: Task) => {
+          {treeTasks.map((task: ITask) => {
             const gridStyle = getTaskGridStyle(task)
             const isOverdue =
               task.status !== "DONE" && task.dueDate && new Date(task.dueDate) < new Date()

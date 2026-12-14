@@ -5,7 +5,7 @@ import { groupTasksByStatus } from "@/components/features/project/kanban/project
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProjectKanban } from "@/hooks/project/use-project-kanban"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import { useMemo } from "react"
 
@@ -25,9 +25,9 @@ function ProjectKanbanSkeleton() {
   )
 }
 
-interface ProjectKanbanTabProps {
+interface IProjectKanbanTabProps {
   projectId: string
-  members: ProjectMember[]
+  members: IProjectMember[]
   teamLeader?: {
     id: string
     fullName: string
@@ -41,7 +41,7 @@ interface ProjectKanbanTabProps {
 }
 
 /** Kanban board workspace rendering columns, drag-and-drop cards, and workflow controls. */
-export function ProjectKanbanTab({ projectId, teamLeader, user }: ProjectKanbanTabProps) {
+export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanbanTabProps) {
   const {
     canManageStatuses,
     isAddColumnOpen,

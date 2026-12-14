@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 
 import { Plus } from "lucide-react"
 
-export interface RequisitionCreatePostingButtonProps {
+export interface IRequisitionCreatePostingButtonProps {
   canManagePosting: boolean
   onClick: () => void
 }
@@ -13,7 +13,7 @@ export interface RequisitionCreatePostingButtonProps {
 export function RequisitionCreatePostingButton({
   canManagePosting,
   onClick,
-}: RequisitionCreatePostingButtonProps) {
+}: IRequisitionCreatePostingButtonProps) {
   return (
     <Button className="rounded-full font-semibold" onClick={onClick} disabled={!canManagePosting}>
       <Plus className="mr-2 size-4" />

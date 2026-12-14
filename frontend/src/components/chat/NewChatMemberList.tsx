@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
-import type { MentionEmployeeItem } from "@/types/chat.types"
+import type { IMentionEmployeeItem } from "@/types/chat.types"
 
 import React from "react"
 
@@ -9,17 +9,17 @@ import { Check } from "lucide-react"
 /**
  * Props for the NewChatMemberList component.
  */
-export interface NewChatMemberListProps {
+export interface INewChatMemberListProps {
   /** Filtered or searched employee candidates eligible for chat. */
-  employees: MentionEmployeeItem[]
+  employees: IMentionEmployeeItem[]
   /** Members currently selected in group creation mode. */
-  selectedMembers: MentionEmployeeItem[]
+  selectedMembers: IMentionEmployeeItem[]
   /** Whether employee search is currently fetching results. */
   isLoading: boolean
   /** Whether the modal is currently in group conversation mode. */
   isGroup: boolean
   /** Callback fired when an employee candidate row is clicked. */
-  onEmployeeClick: (employee: MentionEmployeeItem) => void
+  onEmployeeClick: (employee: IMentionEmployeeItem) => void
 }
 
 /**
@@ -31,7 +31,7 @@ export const NewChatMemberList = React.memo(function NewChatMemberList({
   isLoading,
   isGroup,
   onEmployeeClick,
-}: NewChatMemberListProps) {
+}: INewChatMemberListProps) {
   if (isLoading) {
     return <div className="p-4 text-center text-xs text-muted-foreground">Đang tìm...</div>
   }

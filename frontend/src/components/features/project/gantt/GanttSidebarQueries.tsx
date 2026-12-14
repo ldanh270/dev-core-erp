@@ -1,14 +1,14 @@
 ﻿import { QUICK_QUERY_TYPE } from "@/constants/gantt.constants"
-import type { CustomQuery } from "@/lib/api/custom-query.api"
+import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Trash2 } from "lucide-react"
 
-interface GanttSidebarQueriesProps {
+interface IGanttSidebarQueriesProps {
   isSidebarExpanded: boolean
   setIsSidebarExpanded: (expanded: boolean) => void
   handleQuickQuery: (type: string) => void
-  savedQueries: CustomQuery[]
-  applySavedQuery: (q: CustomQuery) => void
+  savedQueries: ICustomQuery[]
+  applySavedQuery: (q: ICustomQuery) => void
   deleteQueryMutation: {
     mutate: (id: string) => void
   }
@@ -22,7 +22,7 @@ export function GanttSidebarQueries({
   savedQueries,
   applySavedQuery,
   deleteQueryMutation,
-}: GanttSidebarQueriesProps) {
+}: IGanttSidebarQueriesProps) {
   if (!isSidebarExpanded) {
     return (
       <button
@@ -100,7 +100,7 @@ export function GanttSidebarQueries({
             <li className="border-t border-border/10 my-2 pt-2 text-[10px] uppercase tracking-wider text-muted-foreground font-bold select-none">
               Truy vấn đã lưu
             </li>
-            {savedQueries.map((q: CustomQuery) => (
+            {savedQueries.map((q: ICustomQuery) => (
               <li key={q.id} className="flex items-center justify-between group">
                 <button
                   onClick={() => {

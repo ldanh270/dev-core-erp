@@ -6,16 +6,16 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { Forward, MoreVertical, Pencil, Pin, PinOff, Trash2 } from "lucide-react"
 
 /**
  * Properties for rendering message-specific action dropdown menu.
  */
-interface ChatMessageActionsProps {
+interface IChatMessageActionsProps {
   /** The message entity associated with these actions. */
-  message: ChatMessageDto
+  message: IChatMessageDto
   /** Whether the message was authored by the authenticated employee. */
   isMe: boolean
   /** Whether this message is currently being edited in inline mode. */
@@ -34,7 +34,7 @@ interface ChatMessageActionsProps {
  * Renders an action menu dropdown for a message row, providing options for editing,
  * forwarding, pinning, and recalling messages based on ownership permissions.
  *
- * @param props - Properties conforming to {@link ChatMessageActionsProps}.
+ * @param props - Properties conforming to {@link IChatMessageActionsProps}.
  * @returns Rendered dropdown menu trigger and contents, or null if recalled/editing.
  */
 export function ChatMessageActions({
@@ -45,7 +45,7 @@ export function ChatMessageActions({
   onForward,
   onTogglePin,
   onRecall,
-}: ChatMessageActionsProps) {
+}: IChatMessageActionsProps) {
   if (message.isRecalled || isEditing) return null
 
   return (

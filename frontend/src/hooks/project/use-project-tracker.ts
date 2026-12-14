@@ -1,7 +1,7 @@
 import { projectTrackerApi } from "@/lib/api/project-tracker.api"
 import type {
-  CreateProjectTrackerDto,
-  UpdateProjectTrackerDto,
+  ICreateProjectTrackerDto,
+  IUpdateProjectTrackerDto,
 } from "@/types/project-tracker.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -27,7 +27,7 @@ export function useProjectTrackers(projectId: string) {
 export function useCreateProjectTracker(projectId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateProjectTrackerDto) => projectTrackerApi.create(projectId, data),
+    mutationFn: (data: ICreateProjectTrackerDto) => projectTrackerApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectTrackers", projectId] })
       toast.success("Đã thêm loại yêu cầu mới")
@@ -45,7 +45,7 @@ export function useCreateProjectTracker(projectId: string) {
 export function useUpdateProjectTracker(projectId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateProjectTrackerDto }) =>
+    mutationFn: ({ id, data }: { id: string; data: IUpdateProjectTrackerDto }) =>
       projectTrackerApi.update(projectId, id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectTrackers", projectId] })

@@ -1,19 +1,17 @@
-"use client"
-
 import { APP_TYPE_META } from "@/components/attendance/attendance-ui.meta"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import type { IApplication } from "@/lib/api/application.api"
 
 import { AlertTriangle } from "lucide-react"
 
-export interface CancelDialogProps {
+export interface ICancelDialogProps {
   app: IApplication
   onCancel: () => void
   onConfirm: () => void
   isLoading: boolean
 }
 
-export function CancelDialog({ app, onCancel, onConfirm, isLoading }: CancelDialogProps) {
+export function CancelDialog({ app, onCancel, onConfirm, isLoading }: ICancelDialogProps) {
   const typeMeta = APP_TYPE_META[app.type] || APP_TYPE_META[APPLICATION_TYPES.LEAVE.LABEL]
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">

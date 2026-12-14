@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { getProjectStatusLabel, getProjectStatusVariant } from "@/config/entities/project.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { useMemo } from "react"
 
@@ -16,7 +16,7 @@ import { useMemo } from "react"
  * Generates table column definitions for the projects directory table.
  */
 export function useProjectListColumns() {
-  return useMemo<DataTableColumn<Project>[]>(
+  return useMemo<IDataTableColumn<IProject>[]>(
     () => [
       {
         id: "name",

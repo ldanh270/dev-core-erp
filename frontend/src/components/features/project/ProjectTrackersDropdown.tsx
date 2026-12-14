@@ -4,13 +4,13 @@ import {
   useDeleteProjectTracker,
   useUpdateProjectTracker,
 } from "@/hooks/project/use-project-tracker"
-import type { ProjectTracker } from "@/types/project-tracker.types"
+import type { IProjectTracker } from "@/types/project-tracker.types"
 
 import { useState } from "react"
 
 import { Check, CheckSquare, ChevronDown, Edit2, Plus, Square, Trash2, X } from "lucide-react"
 
-interface TrackerCreateSectionProps {
+interface ITrackerCreateSectionProps {
   newTrackerName: string
   setNewTrackerName: (name: string) => void
   onCreate: () => void
@@ -22,7 +22,7 @@ function TrackerCreateSection({
   setNewTrackerName,
   onCreate,
   isCreating,
-}: TrackerCreateSectionProps) {
+}: ITrackerCreateSectionProps) {
   return (
     <div className="border-t border-border pt-2 mt-2">
       <div className="flex gap-2">
@@ -54,8 +54,8 @@ function TrackerCreateSection({
   )
 }
 
-interface TrackerItemRowProps {
-  tracker: ProjectTracker
+interface ITrackerItemRowProps {
+  tracker: IProjectTracker
   isChecked: boolean
   isEditing: boolean
   editingTrackerName: string
@@ -78,7 +78,7 @@ function TrackerItemRow({
   onSaveRename,
   onCancelEdit,
   onDelete,
-}: TrackerItemRowProps) {
+}: ITrackerItemRowProps) {
   return (
     <div className="group flex items-center justify-between gap-1 p-1 hover:bg-muted/30 rounded-lg">
       <button
@@ -155,7 +155,7 @@ function useProjectTrackersDropdown({
   setTempTrackers,
 }: {
   projectId: string
-  trackers: ProjectTracker[]
+  trackers: IProjectTracker[]
   selectedTrackers: string[]
   onApplyTrackers: (trackers: string[]) => void
   setTempTrackers: React.Dispatch<React.SetStateAction<string[]>>
@@ -233,9 +233,9 @@ function useProjectTrackersDropdown({
   }
 }
 
-export interface ProjectTrackersDropdownProps {
+export interface IProjectTrackersDropdownProps {
   projectId: string
-  trackers: ProjectTracker[]
+  trackers: IProjectTracker[]
   selectedTrackers: string[]
   onApplyTrackers: (trackers: string[]) => void
   tempTrackers: string[]
@@ -254,7 +254,7 @@ export function ProjectTrackersDropdown({
   setTempTrackers,
   isOpen,
   onOpenChange,
-}: ProjectTrackersDropdownProps) {
+}: IProjectTrackersDropdownProps) {
   const {
     editingTrackerId,
     setEditingTrackerId,

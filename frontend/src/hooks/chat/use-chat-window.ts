@@ -1,7 +1,7 @@
-import type { ChatWindowProps } from "@/components/chat/chat-window.types"
+import type { IChatWindowProps } from "@/components/chat/chat-window.types"
 import { useConfirm } from "@/components/common"
 import { CHAT_BUTTON_VARIANT, CHAT_RECEIPT_STATUS } from "@/config/entities/chat.config"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
  * Options accepted by the useChatWindow hook.
  */
 export type UseChatWindowOptions = Pick<
-  ChatWindowProps,
+  IChatWindowProps,
   | "conversation"
   | "messages"
   | "onlineEmployeeIds"
@@ -126,7 +126,7 @@ export function useChatWindow(options: UseChatWindowOptions) {
    * @returns Formatted receipt label string
    */
   const getMessageReceipt = useCallback(
-    (message: ChatMessageDto) => {
+    (message: IChatMessageDto) => {
       const hasBeenRead = otherParticipants.some((participant) => {
         const lastReadAt = readAtByEmployeeId[participant.employeeId]
         return lastReadAt && new Date(lastReadAt) >= new Date(message.createdAt)
@@ -146,7 +146,7 @@ export function useChatWindow(options: UseChatWindowOptions) {
    *
    * @param message Target message to edit
    */
-  const startEditingMessage = useCallback((message: ChatMessageDto) => {
+  const startEditingMessage = useCallback((message: IChatMessageDto) => {
     setEditContent(message.content)
     setEditingMessageId(message.id)
   }, [])

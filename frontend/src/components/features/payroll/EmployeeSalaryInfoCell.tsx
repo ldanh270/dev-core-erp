@@ -5,13 +5,13 @@ import { cn, formatCurrency } from "@/lib/utils"
 /**
  * Table cell presenter displaying employee identity, title, and formatted base salary.
  */
-export interface EmployeeSalaryInfoCellProps {
+export interface IEmployeeSalaryInfoCellProps {
   employeeId: string
   templates?: { id: string; name: string }[]
 }
 
 /** Table cell presenter rendering formatted employee salary information and base pay. */
-export function EmployeeSalaryInfoCell({ employeeId, templates }: EmployeeSalaryInfoCellProps) {
+export function EmployeeSalaryInfoCell({ employeeId, templates }: IEmployeeSalaryInfoCellProps) {
   const { data: config, isLoading } = useActiveSalaryConfig(employeeId)
   const templateName = templates?.find((t) => t.id === config?.templateId)?.name || "Chưa thiết lập"
 

@@ -1,7 +1,5 @@
-import {
-  WeeklyScheduleConfigSkeleton,
-  WeeklyScheduleConfigView,
-} from "@/components/features/attendance/weekly-schedules/weekly-schedule-config-view"
+import { WeeklyScheduleConfigSkeleton } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleConfigSkeleton"
+import { WeeklyScheduleConfigView } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleConfigView"
 import { ROUTES } from "@/config/routes.config"
 import { useWeeklyScheduleConfigForm } from "@/hooks/attendance/use-weekly-schedule-config-form"
 import { useWeeklyScheduleSettings } from "@/hooks/attendance/use-weekly-schedule-settings"

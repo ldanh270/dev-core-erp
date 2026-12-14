@@ -5,31 +5,31 @@ import { ProjectKanbanTab } from "@/components/features/project/ProjectKanbanTab
 import { ProjectOverviewTab } from "@/components/features/project/ProjectOverviewTab"
 import { ProjectPositionRules } from "@/components/features/project/ProjectPositionRules"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { type ActivityItem, PROJECT_TABS } from "@/hooks/project/use-project-detail"
+import { type IActivityItem, PROJECT_TABS } from "@/hooks/project/use-project-detail"
 import { cn } from "@/lib/utils"
 import type { User } from "@/store/auth-store"
-import type { Project, ProjectMember } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
+import type { IProject, IProjectMember } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 
-export interface ProjectDetailTabsProps {
+export interface IProjectDetailTabsProps {
   projectId: string
   activeTab: string
   onTabChange: (tab: string) => void
-  project: Project
-  overviewTasks: Task[]
+  project: IProject
+  overviewTasks: ITask[]
   totalTasksCount: number
   openTasksCount: number
   closedTasksCount: number
   trackerStats: Map<string, { open: number; closed: number; total: number }>
   totalEstimatedHours: number
   totalSpentHours: number
-  projectMembers: ProjectMember[]
+  projectMembers: IProjectMember[]
   canManageMembers: boolean
   canManageRules: boolean
   onRemoveMember: (id: string) => void
-  onEditMember: (member: ProjectMember) => void
+  onEditMember: (member: IProjectMember) => void
   user: User | null
-  activitiesList: ActivityItem[]
+  activitiesList: IActivityItem[]
   isLoadingSpent: boolean
 }
 
@@ -54,7 +54,7 @@ export function ProjectDetailTabs({
   user,
   activitiesList,
   isLoadingSpent,
-}: ProjectDetailTabsProps) {
+}: IProjectDetailTabsProps) {
   return (
     <Tabs
       value={activeTab}

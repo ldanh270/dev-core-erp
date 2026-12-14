@@ -1,5 +1,5 @@
 import { useChatMessageItem } from "@/hooks/chat/use-chat-message-item"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { memo } from "react"
 
@@ -9,9 +9,9 @@ import { ChatMessageContent } from "./ChatMessageContent"
 /**
  * Properties for rendering an individual chat message row.
  */
-interface ChatMessageItemProps {
+interface IChatMessageItemProps {
   /** The chat message entity to render. */
-  message: ChatMessageDto
+  message: IChatMessageDto
   /** Category of the current conversation (e.g. direct or group). */
   conversationType: string
   /** The authenticated employee ID used to determine message ownership and alignment. */
@@ -29,7 +29,7 @@ interface ChatMessageItemProps {
   /** Callback to persist updated message content. */
   onSaveEdit: (messageId: string) => void
   /** Callback to start editing mode for this message. */
-  onStartEdit: (message: ChatMessageDto) => void
+  onStartEdit: (message: IChatMessageDto) => void
   /** Callback to open the message forwarding dialog. */
   onForward: (messageId: string) => void
   /** Callback to toggle the pinned status of this message. */
@@ -45,7 +45,7 @@ interface ChatMessageItemProps {
  * action menu, and delivery timestamp.
  * Wrapped in React.memo to prevent unnecessary re-rendering across long message lists.
  *
- * @param props - Properties conforming to {@link ChatMessageItemProps}.
+ * @param props - Properties conforming to {@link IChatMessageItemProps}.
  * @returns Memoized chat message element.
  */
 export const ChatMessageItem = memo(function ChatMessageItem({
@@ -63,7 +63,7 @@ export const ChatMessageItem = memo(function ChatMessageItem({
   onTogglePin,
   onRecall,
   onPreviewImage,
-}: ChatMessageItemProps) {
+}: IChatMessageItemProps) {
   const {
     isMe,
     timeText,

@@ -6,7 +6,7 @@ import type { FormEvent } from "react"
 /**
  * Props for ForgotPasswordDialog.
  */
-interface ForgotPasswordDialogProps {
+interface IForgotPasswordDialogProps {
   isOpen: boolean
   onClose: () => void
   email: string
@@ -25,7 +25,7 @@ export function ForgotPasswordDialog({
   onEmailChange,
   onSubmit,
   isSubmitting,
-}: ForgotPasswordDialogProps) {
+}: IForgotPasswordDialogProps) {
   if (!isOpen) return null
 
   return (

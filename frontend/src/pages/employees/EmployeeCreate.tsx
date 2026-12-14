@@ -5,7 +5,7 @@ import { EmployeeWizardNav } from "@/components/features/employees/wizard/Employ
 import { FamilyTab } from "@/components/features/employees/wizard/FamilyTab"
 import { JobTab } from "@/components/features/employees/wizard/JobTab"
 import { ROUTES } from "@/config/routes.config"
-import { useEmployeeCreateWizard } from "@/hooks/employees/useEmployeeCreateWizard"
+import { useEmployeeCreateWizard } from "@/hooks/employees/use-employee-create-wizard"
 import { routerNavigate } from "@/lib/router-navigator"
 
 /**

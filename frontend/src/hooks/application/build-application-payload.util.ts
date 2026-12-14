@@ -1,10 +1,10 @@
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 
-import { type ApplicationFormState, combineDateAndTime } from "./application-form.types"
+import { type IApplicationFormState, combineDateAndTime } from "./application-form.types"
 
 /** Builds the API payload list for single or bulk application submission. */
 export function buildApplicationPayload(
-  forms: ApplicationFormState[],
+  forms: IApplicationFormState[],
   type: string,
   assignedToId: string,
 ) {

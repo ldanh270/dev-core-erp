@@ -1,5 +1,5 @@
 import { DetailNotFound, DetailPageLayout, StatusPill } from "@/components/common"
-import { RecruitmentWorkspaceSkeleton } from "@/components/features/recruitment/recruitment-workspace-skeleton"
+import { RecruitmentWorkspaceSkeleton } from "@/components/features/recruitment/RecruitmentWorkspaceSkeleton"
 import { RequisitionCreatePostingButton } from "@/components/features/recruitment/requisition-detail/RequisitionCreatePostingButton"
 import { RequisitionDetailDialogs } from "@/components/features/recruitment/requisition-detail/RequisitionDetailDialogs"
 import { RequisitionDetailTabsContent } from "@/components/features/recruitment/requisition-detail/RequisitionDetailTabsContent"

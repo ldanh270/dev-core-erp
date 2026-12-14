@@ -5,7 +5,7 @@ import {
   INTERVIEW_RESULT_LABELS,
   INTERVIEW_TYPE_LABELS,
 } from "@/config/entities/recruitment.config"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format, parseISO } from "date-fns"
 import { vi } from "date-fns/locale"
@@ -17,8 +17,8 @@ const resultIconMap: Record<string, React.ReactNode> = {
   [INTERVIEW_RESULT.PENDING]: <Minus className="h-4 w-4 text-amber-500" />,
 }
 
-export interface InterviewCardProps {
-  interview: InterviewRound
+export interface IInterviewCardProps {
+  interview: IInterviewRound
   onClick?: () => void
 }
 
@@ -42,7 +42,7 @@ function formatTime(dateStr: string) {
  * Pure UI presenter displaying an interview round card with schedule times,
  * round number badges, format tags, and result status indicators.
  */
-export function InterviewCard({ interview, onClick }: InterviewCardProps) {
+export function InterviewCard({ interview, onClick }: IInterviewCardProps) {
   const isOnline = interview.format === "VIDEO_CALL"
 
   return (

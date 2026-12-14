@@ -1,6 +1,6 @@
 import { INTERVIEW_RESULT } from "@/config/entities/recruitment.config"
 import { useUpcomingInterviews } from "@/hooks/recruitment/use-recruitment-queries"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -22,7 +22,7 @@ export function useInterviewsManagement() {
   const [activeTab, setActiveTab] = useState("all")
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
-  const [selectedInterview, setSelectedInterview] = useState<InterviewRound | null>(null)
+  const [selectedInterview, setSelectedInterview] = useState<IInterviewRound | null>(null)
   const [viewInterviewOpen, setViewInterviewOpen] = useState(false)
 
   const { data: upcomingData, isLoading } = useUpcomingInterviews(14)
@@ -58,7 +58,7 @@ export function useInterviewsManagement() {
     return filteredInterviews.slice((page - 1) * pageSize, page * pageSize)
   }, [filteredInterviews, page, pageSize])
 
-  const handleViewDetails = useCallback((interview: InterviewRound) => {
+  const handleViewDetails = useCallback((interview: IInterviewRound) => {
     setSelectedInterview(interview)
     setViewInterviewOpen(true)
   }, [])

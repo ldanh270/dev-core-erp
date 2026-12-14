@@ -1,15 +1,15 @@
+import { CreateOfferDialog } from "@/components/features/recruitment/CreateOfferDialog"
 import { EditInterviewRoundDialog } from "@/components/features/recruitment/application-detail/EditInterviewRoundDialog"
 import { ScheduleInterviewDialog } from "@/components/features/recruitment/application-detail/ScheduleInterviewDialog"
-import { CreateOfferDialog } from "@/components/features/recruitment/create-offer-dialog"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import type {
-  KanbanApplication,
-  RecruitmentApplication,
-  RecruitmentPipelineStage,
+  IKanbanApplication,
+  IRecruitmentApplication,
+  IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
 
-export interface ApplicationDetailDialogsProps {
-  application: RecruitmentApplication
+export interface IApplicationDetailDialogsProps {
+  application: IRecruitmentApplication
   /** Offer creation dialog state and callbacks */
   isOfferDialogOpen: boolean
   setIsOfferDialogOpen: (open: boolean) => void
@@ -27,8 +27,8 @@ export interface ApplicationDetailDialogsProps {
   setRoundScheduledAt: (val: string) => void
   roundInterviewerId: string
   setRoundInterviewerId: (val: string) => void
-  dynamicStages: RecruitmentPipelineStage[]
-  employees: Employee[]
+  dynamicStages: IRecruitmentPipelineStage[]
+  employees: IEmployee[]
   onCreateInterview: () => void
   isCreatingInterview: boolean
   /** Interview round editing dialog state and form controls */
@@ -87,13 +87,13 @@ export function ApplicationDetailDialogs({
   setEditInterviewerId,
   onUpdateRound,
   isUpdatingRound,
-}: ApplicationDetailDialogsProps) {
+}: IApplicationDetailDialogsProps) {
   return (
     <>
       <CreateOfferDialog
         open={isOfferDialogOpen}
         onOpenChange={setIsOfferDialogOpen}
-        applications={[application as unknown as KanbanApplication]}
+        applications={[application as unknown as IKanbanApplication]}
         onCreated={onOfferCreated}
       />
 

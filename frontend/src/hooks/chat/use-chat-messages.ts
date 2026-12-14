@@ -1,7 +1,11 @@
 import { CHAT_CONFIG, CHAT_STREAM_EVENT } from "@/config/entities/chat.config"
 import { chatApi } from "@/lib/chat-api"
 import { useAuthStore } from "@/store/auth-store"
-import type { ConversationSummaryDto, ForwardMessageDto, SendMessageDto } from "@/types/chat.types"
+import type {
+  IConversationSummaryDto,
+  IForwardMessageDto,
+  ISendMessageDto,
+} from "@/types/chat.types"
 
 import { useCallback } from "react"
 
@@ -40,7 +44,7 @@ export function useChatMessages(conversationId?: string) {
   const messages = messagesQuery.data?.pages.slice().reverse().flat() ?? []
 
   const sendMutation = useMutation({
-    mutationFn: (dto: SendMessageDto) => {
+    mutationFn: (dto: ISendMessageDto) => {
       if (!conversationId) throw new Error("Conversation ID is required")
       return chatApi.sendMessage(conversationId, dto)
     },
@@ -85,7 +89,7 @@ export function useChatMessages(conversationId?: string) {
   })
 
   const forwardMessageMutation = useMutation({
-    mutationFn: ({ messageId, ...dto }: { messageId: string } & ForwardMessageDto) =>
+    mutationFn: ({ messageId, ...dto }: { messageId: string } & IForwardMessageDto) =>
       chatApi.forwardMessage(messageId, dto),
     onSuccess: (messages) => {
       messages.forEach((message) => {
@@ -104,7 +108,7 @@ export function useChatMessages(conversationId?: string) {
       return chatApi.markAsRead(conversationId)
     },
     onSuccess: () => {
-      queryClient.setQueryData<ConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
+      queryClient.setQueryData<IConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
         if (!old) return old
         return old.map((conversation) =>
           conversation.id === conversationId ? { ...conversation, unreadCount: 0 } : conversation,

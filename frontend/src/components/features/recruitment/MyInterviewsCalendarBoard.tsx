@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { INTERVIEW_FORMAT_LABELS } from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format, isSameDay, isToday } from "date-fns"
 import { ChevronLeft, ChevronRight, Clock, MapPin, Search, Video } from "lucide-react"
@@ -31,8 +31,8 @@ function MyInterviewCalendarCard({
   interview,
   onSelect,
 }: {
-  interview: InterviewRound
-  onSelect: (interview: InterviewRound) => void
+  interview: IInterviewRound
+  onSelect: (interview: IInterviewRound) => void
 }) {
   const pill = getStatusPillInfo(interview.status)
 
@@ -106,9 +106,9 @@ function MyInterviewCalendarColumn({
 }: {
   day: Date
   dayIndex: number
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoading: boolean
-  onSelectInterview: (interview: InterviewRound) => void
+  onSelectInterview: (interview: IInterviewRound) => void
 }) {
   const dayIsToday = isToday(day)
   const dayInterviews = interviews.filter(
@@ -155,16 +155,16 @@ function MyInterviewCalendarColumn({
   )
 }
 
-export interface MyInterviewsCalendarBoardProps {
+export interface IMyInterviewsCalendarBoardProps {
   weekDays: Date[]
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoading: boolean
   searchQuery: string
   onSearchChange: (value: string) => void
   onPrevWeek: () => void
   onNextWeek: () => void
   onCurrentWeek: () => void
-  onSelectInterview: (interview: InterviewRound) => void
+  onSelectInterview: (interview: IInterviewRound) => void
 }
 
 /**
@@ -181,7 +181,7 @@ export function MyInterviewsCalendarBoard({
   onNextWeek,
   onCurrentWeek,
   onSelectInterview,
-}: MyInterviewsCalendarBoardProps) {
+}: IMyInterviewsCalendarBoardProps) {
   const startDay = weekDays.at(0)
   const endDay = weekDays.at(6)
 

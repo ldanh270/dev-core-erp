@@ -3,18 +3,18 @@ import { Button } from "@/components/ui/button"
 import { EMPLOYEE_STATUS_VARIANTS, ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
-import type { Role } from "@/types/security.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRole } from "@/types/security.types"
 
 import { AlertTriangle, FolderLock, Inbox, RefreshCw, User } from "lucide-react"
 
 /**
  * Props for RoleMembersDrawer component.
  */
-export interface RoleMembersDrawerProps {
-  selectedRole: Role | null
+export interface IRoleMembersDrawerProps {
+  selectedRole: IRole | null
   onClose: () => void
-  members: Employee[]
+  members: IEmployee[]
   isLoading: boolean
   isPlaceholderData?: boolean
   isError: boolean
@@ -38,7 +38,7 @@ export function RoleMembersDrawer({
   currentPage,
   totalPages,
   onPageChange,
-}: RoleMembersDrawerProps) {
+}: IRoleMembersDrawerProps) {
   return (
     <AppDrawer isOpen={!!selectedRole} onClose={onClose} widthClassName="w-full sm:max-w-[32rem]">
       <div className="p-6 h-full flex flex-col justify-between">

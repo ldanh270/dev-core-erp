@@ -9,8 +9,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { TASK_TRACKERS, getProjectMemberWorkModeLabel } from "@/config/entities/project.config"
-import type { Project, ProjectMember } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
+import type { IProject, IProjectMember } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 import { formatCurrency } from "@/utils/formatters"
 
 import { useMemo } from "react"
@@ -19,7 +19,7 @@ import { BarChart3, Clock, TrendingUp, Users } from "lucide-react"
 
 import { ProjectCapacityCopilotCard } from "./ProjectCapacityCopilotCard"
 
-interface TaskStatusSegment {
+interface ITaskStatusSegment {
   value: number
   label: string
   color: string
@@ -31,15 +31,15 @@ const RADIUS = 50
 const STROKE_WIDTH = 14
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-interface SegmentWithOffset extends TaskStatusSegment {
+interface ISegmentWithOffset extends ITaskStatusSegment {
   segmentPercent: number
   accumulatedOffset: number
 }
 
 function computeSegmentsWithOffsets(
-  segments: TaskStatusSegment[],
+  segments: ITaskStatusSegment[],
   totalTasksCount: number,
-): SegmentWithOffset[] {
+): ISegmentWithOffset[] {
   let acc = 0
   return segments.map((seg) => {
     const segmentPercent = totalTasksCount > 0 ? (seg.value / totalTasksCount) * 100 : 0
@@ -108,7 +108,7 @@ function ProjectTaskStatusDonutCard({
   segments,
 }: {
   totalTasksCount: number
-  segments: TaskStatusSegment[]
+  segments: ITaskStatusSegment[]
 }) {
   const segmentsWithOffsets = useMemo(
     () => computeSegmentsWithOffsets(segments, totalTasksCount),
@@ -310,11 +310,11 @@ function ProjectMembersPanel({
   onRemoveMember,
   onEditMember,
 }: {
-  project: Project
-  members: ProjectMember[]
+  project: IProject
+  members: IProjectMember[]
   canManageMembers: boolean
   onRemoveMember: (employeeId: string) => void
-  onEditMember?: (member: ProjectMember) => void
+  onEditMember?: (member: IProjectMember) => void
 }) {
   return (
     <PageCard className="p-6">
@@ -413,20 +413,20 @@ function ProjectMembersPanel({
   )
 }
 
-interface ProjectOverviewTabProps {
-  project: Project
+interface IProjectOverviewTabProps {
+  project: IProject
   projectId: string
-  tasks: Task[]
+  tasks: ITask[]
   totalTasksCount: number
   openTasksCount: number
   closedTasksCount: number
   trackerStats: Map<string, { open: number; closed: number; total: number }>
   totalEstimatedHours: number
   totalSpentHours: number
-  members: ProjectMember[]
+  members: IProjectMember[]
   canManageMembers: boolean
   onRemoveMember: (employeeId: string) => void
-  onEditMember?: (member: ProjectMember) => void
+  onEditMember?: (member: IProjectMember) => void
 }
 
 /** Project overview tab presenting description, trackers breakdown, and progress stats. */
@@ -444,7 +444,7 @@ export function ProjectOverviewTab({
   canManageMembers,
   onRemoveMember,
   onEditMember,
-}: ProjectOverviewTabProps) {
+}: IProjectOverviewTabProps) {
   const { done, completionRate, segments } = useMemo(() => {
     const todo = tasks.filter((t) => t.status === "TODO").length
     const inProgress = tasks.filter((t) => t.status === "IN_PROGRESS").length
@@ -455,7 +455,7 @@ export function ProjectOverviewTab({
 
     const rate = totalTasksCount > 0 ? Math.round((doneCount / totalTasksCount) * 100) : 0
 
-    const segs: TaskStatusSegment[] = [
+    const segs: ITaskStatusSegment[] = [
       {
         value: doneCount,
         label: "Đã xong (Done)",

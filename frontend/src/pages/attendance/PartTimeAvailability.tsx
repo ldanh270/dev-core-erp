@@ -1,5 +1,5 @@
 import { PageContainer, PageHeader } from "@/components/common"
-import { AdminPartTimeAvailabilityView } from "@/components/features/attendance/part-time-availability/admin-part-time-availability-view"
+import { AdminPartTimeAvailabilityView } from "@/components/features/attendance/part-time-availability/AdminPartTimeAvailabilityView"
 
 export default function PartTimeAvailabilityPage() {
   // Admin-only page: assign shifts within employee-declared free-time windows.

@@ -11,14 +11,14 @@ import {
   APPLICATION_STATUS_LABELS,
   RECRUITMENT_APPLICATION_STATUSES,
 } from "@/config/entities/recruitment.config"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentApplication } from "@/types/recruitment.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { Mail, Phone } from "lucide-react"
 
-interface ApplicationSidebarPanelProps {
-  application: RecruitmentApplication
-  employees: Employee[]
+interface IApplicationSidebarPanelProps {
+  application: IRecruitmentApplication
+  employees: IEmployee[]
   onStatusChange: (status: string) => void
   isStatusUpdating: boolean
   onAssignRecruiter: (employeeId: string) => void
@@ -36,7 +36,7 @@ export function ApplicationSidebarPanel({
   isStatusUpdating,
   onAssignRecruiter,
   isAssignUpdating,
-}: ApplicationSidebarPanelProps) {
+}: IApplicationSidebarPanelProps) {
   const statusLabelsMap = new Map(Object.entries(APPLICATION_STATUS_LABELS))
 
   return (

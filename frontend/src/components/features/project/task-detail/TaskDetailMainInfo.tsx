@@ -1,8 +1,8 @@
 import { PageCard, SafeHtml, StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TASK_STATUS } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ITask } from "@/types/task.types"
 
 import { Calendar, Clock, User } from "lucide-react"
 
@@ -33,13 +33,13 @@ function getPriorityColor(priority: string) {
   return "bg-secondary text-secondary-foreground"
 }
 
-interface TaskDetailMainInfoProps {
-  task: Task
-  statuses: ProjectTaskStatus[]
+interface ITaskDetailMainInfoProps {
+  task: ITask
+  statuses: IProjectTaskStatus[]
 }
 
 /** Detailed metadata and attribute inspector for a selected task. */
-export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) {
+export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps) {
   const customStatus = statuses.find((s) => s.id === task.statusId)
   const statusLabel = customStatus ? customStatus.name : formatStatus(task.status)
   const isCompleted = customStatus

@@ -12,13 +12,13 @@ import { useRoles } from "@/hooks/security/queries/use-security-query"
 import { getJobFieldError } from "@/lib/employee-form-validation"
 import { cn } from "@/lib/utils"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { useState } from "react"
 
 import { ChevronDown, ChevronUp } from "lucide-react"
 
-interface JobTabProps {
+interface IJobTabProps {
   formData: IEmployeeWizardFormData
   updateField: <K extends keyof IEmployeeWizardFormData>(
     field: K,
@@ -27,7 +27,7 @@ interface JobTabProps {
   hasAttemptedSubmit?: boolean
 }
 
-export function JobTab({ formData, updateField, hasAttemptedSubmit }: JobTabProps) {
+export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabProps) {
   const { data: rolesData } = useRoles()
   const roles = Array.isArray(rolesData?.data) ? rolesData.data : []
 
@@ -296,7 +296,7 @@ function JobAccountSection({
     field: K,
     value: IEmployeeWizardFormData[K],
   ) => void
-  roles: Role[]
+  roles: IRole[]
 }) {
   const [openAccountInfo, setOpenAccountInfo] = useState(true)
 

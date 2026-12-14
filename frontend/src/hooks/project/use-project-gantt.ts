@@ -10,8 +10,8 @@ import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
 import { useAuthStore } from "@/store/auth-store"
-import type { Project } from "@/types/project.types"
-import type { Task, UpdateTaskDto } from "@/types/task.types"
+import type { IProject } from "@/types/project.types"
+import type { ITask, IUpdateTaskDto } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 import {
   buildGanttTaskTree,
@@ -30,21 +30,21 @@ import { toast } from "sonner"
 import { useGanttCustomQueries } from "./use-gantt-custom-queries"
 import { useGanttTimelineRange } from "./use-gantt-timeline-range"
 
-interface UseProjectGanttProps {
+interface IUseProjectGanttProps {
   projectId: string
-  project: Project
+  project: IProject
 }
 
 /**
  * Hook coordinating data loading, timeline intervals, quick filters, custom queries,
  * and task status updates for the project Gantt chart workspace.
  */
-export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
+export function useProjectGantt({ projectId, project }: IUseProjectGanttProps) {
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
   const { hasAnyPermission } = usePermission()
 
-  const [selectedTaskForReview, setSelectedTaskForReview] = useState<Task | null>(null)
+  const [selectedTaskForReview, setSelectedTaskForReview] = useState<ITask | null>(null)
   const [isOptionsExpanded, setIsOptionsExpanded] = useState(false)
   const [showEstTime, setShowEstTime] = useState(true)
   const [showAssignee, setShowAssignee] = useState(true)
@@ -132,7 +132,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
   })
 
   const updateTaskMutation = useMutation({
-    mutationFn: async ({ taskId, data }: { taskId: string; data: UpdateTaskDto }) => {
+    mutationFn: async ({ taskId, data }: { taskId: string; data: IUpdateTaskDto }) => {
       return taskApi.update(taskId, data)
     },
     onSuccess: () => {
@@ -155,7 +155,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     return buildGanttTaskTree(filteredTasks)
   }, [filteredTasks])
 
-  const getTaskGridStyleFn = (task: Task) => {
+  const getTaskGridStyleFn = (task: ITask) => {
     return getGanttTaskGridStyle(
       task,
       tasks,
@@ -165,13 +165,13 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     )
   }
 
-  const shiftTaskDates = (task: Task, days: number) => {
+  const shiftTaskDates = (task: ITask, days: number) => {
     if (!task.startDate || !task.dueDate) return
     const newStart = addDays(new Date(task.startDate), days)
     const newDue = addDays(new Date(task.dueDate), days)
 
     if (task.parentTaskId) {
-      const parent = tasks.find((t: Task) => t.id === task.parentTaskId)
+      const parent = tasks.find((t: ITask) => t.id === task.parentTaskId)
       if (parent) {
         if (parent.startDate && newStart < new Date(parent.startDate)) {
           toast.warning(
@@ -188,7 +188,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
       }
     }
 
-    const children = tasks.filter((t: Task) => t.parentTaskId === task.id)
+    const children = tasks.filter((t: ITask) => t.parentTaskId === task.id)
     if (children.length > 0) {
       for (const child of children) {
         if (child.startDate && newStart > new Date(child.startDate)) {

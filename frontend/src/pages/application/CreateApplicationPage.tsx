@@ -1,11 +1,9 @@
-"use client"
-
 import { EntityFormPage } from "@/components/common"
 import { CreateApplicationFormsList } from "@/components/features/application/CreateApplicationFormsList"
 import { CreateApplicationInfoSection } from "@/components/features/application/CreateApplicationInfoSection"
 import { APPLICATION_TYPE_LABELS } from "@/config/entities/attendance.config"
 import { ROUTES } from "@/config/routes.config"
-import { useCreateApplicationForm } from "@/hooks/application/useCreateApplicationForm"
+import { useCreateApplicationForm } from "@/hooks/application/use-create-application-form"
 import { routerNavigate } from "@/lib/router-navigator"
 import { useAuthStore } from "@/store/auth-store"
 

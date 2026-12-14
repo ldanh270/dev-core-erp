@@ -7,7 +7,7 @@ import { Link } from "react-router-dom"
 
 import { useDatabaseReferenceHeader } from "../hooks/use-database-reference-header"
 
-export interface DatabaseReferenceHeaderActionsProps {
+export interface IDatabaseReferenceHeaderActionsProps {
   activeTab: "tables" | "diagram"
   totalTables: number
   totalColumns: number
@@ -26,7 +26,7 @@ export function DatabaseReferenceHeaderActions({
   totalRelations,
   totalEnums,
   onTabChange,
-}: DatabaseReferenceHeaderActionsProps) {
+}: IDatabaseReferenceHeaderActionsProps) {
   const { metricItems, handleTabChange } = useDatabaseReferenceHeader({
     totalTables,
     totalColumns,

@@ -6,15 +6,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ITask } from "@/types/task.types"
 
 import { MoreHorizontal, Sparkles } from "lucide-react"
 
-interface ProjectKanbanColumnProps {
-  status: ProjectTaskStatus
-  colTasks: Task[]
-  statuses: ProjectTaskStatus[]
+interface IProjectKanbanColumnProps {
+  status: IProjectTaskStatus
+  colTasks: ITask[]
+  statuses: IProjectTaskStatus[]
   canManageStatuses: boolean
   draggingColumnId: string | null
   dragOverColumnId: string | null
@@ -27,12 +27,12 @@ interface ProjectKanbanColumnProps {
   onColumnDragEnd: () => void
   setDragOverColumnId: (id: string | null) => void
   setDragOverInfo: (info: { taskId: string; position: "top" | "bottom" } | null) => void
-  onOpenEditColumn: (status: ProjectTaskStatus) => void
-  onOpenDeleteColumn: (status: ProjectTaskStatus) => void
-  onDragStart: (e: React.DragEvent, task: Task) => void
+  onOpenEditColumn: (status: IProjectTaskStatus) => void
+  onOpenDeleteColumn: (status: IProjectTaskStatus) => void
+  onDragStart: (e: React.DragEvent, task: ITask) => void
   onDragEnd: (e: React.DragEvent) => void
   onCardDragOver: (e: React.DragEvent, taskId: string) => void
-  onCardDrop: (e: React.DragEvent, task: Task) => void
+  onCardDrop: (e: React.DragEvent, task: ITask) => void
 }
 
 /** Droppable Kanban column container representing a workflow stage. */
@@ -58,7 +58,7 @@ export function ProjectKanbanColumn({
   onDragEnd,
   onCardDragOver,
   onCardDrop,
-}: ProjectKanbanColumnProps) {
+}: IProjectKanbanColumnProps) {
   const isDraggingThisColumn = draggingColumnId === status.id
   const isDragOverThisColumn = dragOverColumnId === status.id
 

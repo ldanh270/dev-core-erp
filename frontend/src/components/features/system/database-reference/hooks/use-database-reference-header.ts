@@ -2,7 +2,7 @@ import { useCallback, useMemo } from "react"
 
 import { Code2, Layers, Network, Table2 } from "lucide-react"
 
-export interface UseDatabaseReferenceHeaderParams {
+export interface IUseDatabaseReferenceHeaderParams {
   totalTables: number
   totalColumns: number
   totalRelations: number
@@ -19,7 +19,7 @@ export function useDatabaseReferenceHeader({
   totalRelations,
   totalEnums,
   onTabChange,
-}: UseDatabaseReferenceHeaderParams) {
+}: IUseDatabaseReferenceHeaderParams) {
   const metricItems = useMemo(
     () => [
       { icon: Table2, label: "Bảng", value: totalTables },

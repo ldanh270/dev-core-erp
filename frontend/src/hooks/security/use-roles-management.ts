@@ -1,11 +1,11 @@
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import {
   useCreateRole,
   useDeleteRole,
   useRoles,
   useUpdateRole,
 } from "@/hooks/security/queries/use-security-query"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { useCallback, useState } from "react"
 
@@ -15,12 +15,12 @@ import { toast } from "sonner"
  * Custom hook orchestrating role definitions, create/edit modals, member lists, and deletion mutations.
  */
 export function useRolesManagement() {
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+  const [selectedRole, setSelectedRole] = useState<IRole | null>(null)
   const [drawerPage, setDrawerPage] = useState(1)
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const [editingRole, setEditingRole] = useState<Role | null>(null)
+  const [editingRole, setEditingRole] = useState<IRole | null>(null)
 
   const {
     data: rolesData,
@@ -50,7 +50,7 @@ export function useRolesManagement() {
     },
   )
 
-  const handleOpenRoleDetail = useCallback((role: Role) => {
+  const handleOpenRoleDetail = useCallback((role: IRole) => {
     setSelectedRole(role)
     setDrawerPage(1)
   }, [])
@@ -67,7 +67,7 @@ export function useRolesManagement() {
     setIsCreateOpen(open)
   }, [])
 
-  const handleOpenEdit = useCallback((role: Role) => {
+  const handleOpenEdit = useCallback((role: IRole) => {
     setEditingRole(role)
     setIsEditOpen(true)
   }, [])

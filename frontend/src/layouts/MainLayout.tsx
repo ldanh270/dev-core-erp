@@ -8,11 +8,11 @@ import { useEffect } from "react"
 
 import { useLocation } from "react-router-dom"
 
-interface MainLayoutProps {
+interface IMainLayoutProps {
   children?: ReactNode
 }
 
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout({ children }: IMainLayoutProps) {
   const location = useLocation()
   const { setActiveSubsystem } = useSubsystemStore()
 

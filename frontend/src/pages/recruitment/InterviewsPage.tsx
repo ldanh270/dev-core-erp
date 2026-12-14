@@ -1,10 +1,10 @@
 import { DataTablePage } from "@/components/common"
 import { InterviewsCardsView } from "@/components/features/recruitment/InterviewsCardsView"
 import { InterviewsViewToggle } from "@/components/features/recruitment/InterviewsViewToggle"
+import { ViewInterviewDialog } from "@/components/features/recruitment/ViewInterviewDialog"
 import { getInterviewsColumns } from "@/components/features/recruitment/interviews-columns"
-import { ViewInterviewDialog } from "@/components/features/recruitment/view-interview-dialog"
 import { useInterviewsManagement } from "@/hooks/recruitment/use-interviews-management"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -75,7 +75,7 @@ export default function InterviewsPage() {
           pagination={paginationConfig}
         />
       ) : (
-        <DataTablePage<InterviewRound>
+        <DataTablePage<IInterviewRound>
           title="Lịch phỏng vấn"
           description="Quản lý lịch phỏng vấn và đánh giá ứng viên"
           variant="viewport"

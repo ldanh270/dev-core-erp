@@ -1,8 +1,8 @@
 import { useConfirm } from "@/components/common"
 import { PROJECT_ROLE } from "@/config/entities/project.config"
 import { projectApi } from "@/lib/api/project.api"
-import type { ProjectRole } from "@/types/project-role.types"
-import type { Project, ProjectMember } from "@/types/project.types"
+import type { IProjectRole } from "@/types/project-role.types"
+import type { IProject, IProjectMember } from "@/types/project.types"
 
 import { useEffect, useState } from "react"
 
@@ -19,7 +19,7 @@ import { useProjectTrackers } from "./use-project-tracker"
 
 export const SELECT_NONE_VALUE = "none"
 
-export interface DisplayRoleMember {
+export interface IDisplayRoleMember {
   id: string
   employeeId: string
   employee?: {
@@ -58,13 +58,13 @@ export function useProjectPositionRules(projectId: string) {
   } = useProjectRoles(projectId)
   const { data: trackers = [] } = useProjectTrackers(projectId)
 
-  const { data: members = [] } = useQuery<ProjectMember[]>({
+  const { data: members = [] } = useQuery<IProjectMember[]>({
     queryKey: ["members", projectId],
     queryFn: () => projectApi.getMembers(projectId),
     enabled: !!projectId,
   })
 
-  const { data: project } = useQuery<Project>({
+  const { data: project } = useQuery<IProject>({
     queryKey: ["project", projectId],
     queryFn: () => projectApi.getOne(projectId),
     enabled: !!projectId,
@@ -75,7 +75,7 @@ export function useProjectPositionRules(projectId: string) {
   const deleteRoleMutation = useDeleteProjectRole(projectId)
 
   const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false)
-  const [targetRole, setTargetRole] = useState<ProjectRole | null>(null)
+  const [targetRole, setTargetRole] = useState<IProjectRole | null>(null)
   const [selectedEmpId, setSelectedEmpId] = useState(SELECT_NONE_VALUE)
   const [addMemberError, setAddMemberError] = useState<string | null>(null)
   const [isSubmittingMember, setIsSubmittingMember] = useState(false)
@@ -105,8 +105,8 @@ export function useProjectPositionRules(projectId: string) {
     }
   }, [roles, trackers])
 
-  const getRoleMembers = (role: ProjectRole): DisplayRoleMember[] => {
-    const assignedMembers: DisplayRoleMember[] = members
+  const getRoleMembers = (role: IProjectRole): IDisplayRoleMember[] => {
+    const assignedMembers: IDisplayRoleMember[] = members
       .filter((m) => m.roleId === role.id)
       .map((m) => ({
         id: m.id,
@@ -121,7 +121,7 @@ export function useProjectPositionRules(projectId: string) {
     if (role.code === PROJECT_ROLE.LEADER && teamLeader) {
       const isAlreadyIncluded = assignedMembers.some((m) => m.employeeId === teamLeader.id)
       if (!isAlreadyIncluded) {
-        const leaderMember: DisplayRoleMember = {
+        const leaderMember: IDisplayRoleMember = {
           id: `leader_${teamLeader.id}`,
           employeeId: teamLeader.id,
           employee: {
@@ -136,14 +136,14 @@ export function useProjectPositionRules(projectId: string) {
     return assignedMembers
   }
 
-  const handleOpenAddMemberToRole = (role: ProjectRole) => {
+  const handleOpenAddMemberToRole = (role: IProjectRole) => {
     setTargetRole(role)
     setSelectedEmpId(SELECT_NONE_VALUE)
     setAddMemberError(null)
     setIsAddMemberModalOpen(true)
   }
 
-  const handleRemoveMemberFromRole = async (employeeId: string, role: ProjectRole) => {
+  const handleRemoveMemberFromRole = async (employeeId: string, role: IProjectRole) => {
     const memberName =
       members.find((m) => m.employeeId === employeeId)?.employee?.fullName || "nhân sự này"
     const ok = await confirm({
@@ -211,7 +211,7 @@ export function useProjectPositionRules(projectId: string) {
     setIsModalOpen(true)
   }
 
-  const handleOpenEdit = (role: ProjectRole) => {
+  const handleOpenEdit = (role: IProjectRole) => {
     setEditingId(role.id)
     setRoleName(role.name)
     setRoleCode(role.code)

@@ -6,7 +6,7 @@ import {
   ROLE_LABELS,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import type { ProfileDto } from "@/types/profile.types"
+import type { IProfileDto } from "@/types/profile.types"
 
 import { Briefcase, Calendar, Mail, MapPin, Phone, ShieldCheck, User } from "lucide-react"
 
@@ -14,14 +14,14 @@ const ROLE_LABEL_MAP = new Map(Object.entries(ROLE_LABELS))
 const EMPLOYEE_TYPE_LABEL_MAP = new Map(Object.entries(EMPLOYEE_TYPE_LABELS))
 const EMPLOYEE_STATUS_LABEL_MAP = new Map(Object.entries(EMPLOYEE_STATUS_LABELS))
 
-export interface ProfileOverviewSectionProps {
-  profile: ProfileDto
+export interface IProfileOverviewSectionProps {
+  profile: IProfileDto
 }
 
 /**
  * Renders the read-only overview profile cards: personal info, contact info, and job configuration.
  */
-export function ProfileOverviewSection({ profile }: ProfileOverviewSectionProps) {
+export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps) {
   const roleLabels =
     profile.roles && profile.roles.length > 0
       ? profile.roles.map((role) => ROLE_LABEL_MAP.get(role) || role).join(", ")

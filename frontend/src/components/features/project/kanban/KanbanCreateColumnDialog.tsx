@@ -11,9 +11,9 @@ import { Label } from "@/components/ui/label"
 
 import { Sparkles } from "lucide-react"
 
-import { KanbanColorPicker } from "./ProjectKanbanDialogs"
+import { KanbanColorPicker } from "./KanbanColorPicker"
 
-interface KanbanCreateColumnDialogProps {
+interface IKanbanCreateColumnDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   columnName: string
@@ -42,7 +42,7 @@ export function KanbanCreateColumnDialog({
   setColumnIsDefault,
   onSubmit,
   isCreating,
-}: KanbanCreateColumnDialogProps) {
+}: IKanbanCreateColumnDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-popover max-w-sm">

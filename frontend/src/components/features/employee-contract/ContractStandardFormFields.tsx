@@ -17,7 +17,7 @@ import {
 
 const CONTRACT_TYPE_MAP = new Map(Object.entries(CONTRACT_TYPE_LABELS))
 
-interface ContractStandardFormFieldsProps {
+interface IContractStandardFormFieldsProps {
   contractType: ContractType
   setContractType: (val: ContractType) => void
   contractNumber: string
@@ -61,7 +61,7 @@ export function ContractStandardFormFields({
   setProbationSalary,
   note,
   setNote,
-}: ContractStandardFormFieldsProps) {
+}: IContractStandardFormFieldsProps) {
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="col-span-2 sm:col-span-1 space-y-2">

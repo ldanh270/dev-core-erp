@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -35,7 +35,7 @@ const getPayrollStatusVariant = (status: string): "info" | "success" | "danger" 
   }
 }
 
-interface UsePayrollManagementColumnsProps {
+interface IUsePayrollManagementColumnsProps {
   onSelectPayroll: (id: string) => void
   onApprove: (id: string) => void
   onReject: (id: string) => void
@@ -48,8 +48,8 @@ export function usePayrollManagementColumns({
   onSelectPayroll,
   onApprove,
   onReject,
-}: UsePayrollManagementColumnsProps) {
-  return useMemo<DataTableColumn<IPayroll>[]>(
+}: IUsePayrollManagementColumnsProps) {
+  return useMemo<IDataTableColumn<IPayroll>[]>(
     () => [
       {
         id: "cycle",

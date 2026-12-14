@@ -3,13 +3,13 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { APPLICATION_STATUS_LABELS } from "@/config/entities/recruitment.config"
 import { ROUTES } from "@/config/routes.config"
-import type { RecruitmentApplication } from "@/types/recruitment.types"
+import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { MessageSquare, Plus } from "lucide-react"
 import { Link } from "react-router-dom"
 
-interface ApplicationDetailHeaderProps {
-  application: RecruitmentApplication
+interface IApplicationDetailHeaderProps {
+  application: IRecruitmentApplication
   canManage: boolean
   onScheduleInterview: () => void
   onAddNote: () => void
@@ -24,7 +24,7 @@ export function ApplicationDetailHeader({
   canManage,
   onScheduleInterview,
   onAddNote,
-}: ApplicationDetailHeaderProps) {
+}: IApplicationDetailHeaderProps) {
   const stageName =
     application.pipelineStage?.name ??
     APPLICATION_STATUS_LABELS[application.status] ??

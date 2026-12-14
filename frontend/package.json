@@ -10,6 +10,7 @@
     "typecheck": "tsc -b",
     "lint": "eslint .",
     "lint:styles": "stylelint \"src/**/*.{css,scss,sass}\"",
+    "test": "vitest run",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -77,6 +78,7 @@
     "tailwindcss": "^4.3.0",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.59.2",
-    "vite": "^8.0.12"
+    "vite": "^8.0.12",
+    "vitest": "^5.1.2"
   }
 }

@@ -37,9 +37,9 @@ export type IChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
  * The matching trigger characters are defined separately in `MENTION_PREFIX`.
  */
 export const MENTION_TYPE = {
-  EMPLOYEE: "employee",
-  PROJECT: "project",
-  TASK: "task",
+  EMPLOYEE: "EMPLOYEE",
+  PROJECT: "PROJECT",
+  TASK: "TASK",
 } as const
 
 /** Runtime values accepted for a structured message mention. */

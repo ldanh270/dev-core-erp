@@ -1,7 +1,7 @@
 import { CHAT_CONFIG, CONVERSATION_TYPE } from "@/config/entities/chat.config"
 import { useAddChatParticipants } from "@/hooks/chat/use-add-chat-participants"
 import { chatApi } from "@/lib/chat-api"
-import type { ConversationSummaryDto, MentionEmployeeItem } from "@/types/chat.types"
+import type { IConversationSummaryDto, IMentionEmployeeItem } from "@/types/chat.types"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
@@ -11,11 +11,11 @@ import { useCallback, useEffect, useMemo, useState } from "react"
  * @param conversation Target conversation whose participants are being managed
  * @returns State and event handlers for participant administration
  */
-export function useConversationMemberManager(conversation: ConversationSummaryDto) {
+export function useConversationMemberManager(conversation: IConversationSummaryDto) {
   const [memberQuery, setMemberQuery] = useState("")
   const [isAddingMembers, setIsAddingMembers] = useState(false)
   const [employeeQuery, setEmployeeQuery] = useState("")
-  const [employeeResults, setEmployeeResults] = useState<MentionEmployeeItem[]>([])
+  const [employeeResults, setEmployeeResults] = useState<IMentionEmployeeItem[]>([])
   const [selectedEmployeeIds, setSelectedEmployeeIds] = useState<string[]>([])
   const [isSearchingEmployees, setIsSearchingEmployees] = useState(false)
   const [employeeSearchError, setEmployeeSearchError] = useState(false)

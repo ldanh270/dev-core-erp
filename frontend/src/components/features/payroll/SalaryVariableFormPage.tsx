@@ -1,4 +1,4 @@
-import { EntityFormPage } from "@/components/common/entity-form-page"
+import { EntityFormPage } from "@/components/common/EntityFormPage"
 import {
   Form,
   FormControl,
@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea"
 import type { ISalaryVariable } from "@/hooks/payroll/use-salary-variable"
 import { useSalaryVariableForm } from "@/hooks/payroll/use-salary-variable-form"
 
-interface SalaryVariableFormPageProps {
+interface ISalaryVariableFormPageProps {
   initialData?: ISalaryVariable | null
   isReadOnly?: boolean
   onCancel: () => void
@@ -31,7 +31,7 @@ export function SalaryVariableFormPage({
   onCancel,
   onSuccess,
   onEdit,
-}: SalaryVariableFormPageProps) {
+}: ISalaryVariableFormPageProps) {
   const { form, isPending, onSubmit, handleFormatCode } = useSalaryVariableForm({
     initialData,
     onSuccess,
@@ -52,7 +52,7 @@ export function SalaryVariableFormPage({
     >
       <Form {...form}>
         <form id="salary-variable-form" onSubmit={onSubmit} className="space-y-6">
-          {/* Card Section 1: Thông tin chung */}
+          {/* Card Section 1: General information */}
           <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="px-6 py-4 border-b border-border bg-muted/20">
               <h2 className="font-semibold text-foreground">Thông tin chung</h2>
@@ -127,7 +127,7 @@ export function SalaryVariableFormPage({
             </div>
           </div>
 
-          {/* Card Section 2: Cấu hình */}
+          {/* Card Section 2: Configuration */}
           <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="px-6 py-4 border-b border-border bg-muted/20">
               <h2 className="font-semibold text-foreground">Cấu hình</h2>

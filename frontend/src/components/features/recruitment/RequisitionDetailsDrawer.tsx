@@ -1,5 +1,5 @@
 import { AppDrawer, StatusPill } from "@/components/common"
-import { RejectRequisitionDialog } from "@/components/features/recruitment/reject-requisition-dialog"
+import { RejectRequisitionDialog } from "@/components/features/recruitment/RejectRequisitionDialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -17,7 +17,7 @@ import {
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
@@ -71,15 +71,15 @@ function formatDate(value?: string | null) {
   }).format(new Date(value))
 }
 
-interface RequisitionDrawerHeaderProps {
-  requisition: JobRequisition
+interface IRequisitionDrawerHeaderProps {
+  requisition: IJobRequisition
   canEdit?: boolean | null
   canSubmit?: boolean | null
   canApprove?: boolean | null
   canCreateJd?: boolean
   isSubmitPending?: boolean
   isApprovePending?: boolean
-  onEdit?: (requisition: JobRequisition) => void
+  onEdit?: (requisition: IJobRequisition) => void
   onSubmit: () => void
   onApprove: () => void
   onOpenReject: () => void
@@ -99,7 +99,7 @@ function RequisitionDrawerHeader({
   onApprove,
   onOpenReject,
   onClose,
-}: RequisitionDrawerHeaderProps) {
+}: IRequisitionDrawerHeaderProps) {
   return (
     <div className="px-8 pt-14 pb-6 bg-muted/20 border-b border-border">
       <div className="flex flex-col gap-3">
@@ -227,7 +227,7 @@ function RequisitionDrawerHeader({
   )
 }
 
-function RequisitionDrawerBody({ requisition }: { requisition: JobRequisition }) {
+function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }) {
   return (
     <div className="p-8 space-y-8">
       {/* Bento Grid Metrics */}
@@ -394,10 +394,10 @@ function RequisitionDrawerBody({ requisition }: { requisition: JobRequisition })
   )
 }
 
-export interface RequisitionDetailsDrawerProps {
+export interface IRequisitionDetailsDrawerProps {
   requisitionId: string | null
   onClose: () => void
-  onEdit?: (requisition: JobRequisition) => void
+  onEdit?: (requisition: IJobRequisition) => void
 }
 
 /**
@@ -408,7 +408,7 @@ export function RequisitionDetailsDrawer({
   requisitionId,
   onClose,
   onEdit,
-}: RequisitionDetailsDrawerProps) {
+}: IRequisitionDetailsDrawerProps) {
   const { data: requisition, isLoading, error } = useRequisition(requisitionId || "")
   const { hasPermission } = usePermission()
   const employeeId = usePersonalEmployeeId()

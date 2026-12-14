@@ -10,7 +10,7 @@ export const combineDateAndTime = (dateStr: string, timeStr: string) => {
   }
 }
 
-export interface ApplicationFormState {
+export interface IApplicationFormState {
   startDate: string
   endDate: string
   reason: string
@@ -39,7 +39,7 @@ export interface ApplicationFormState {
 }
 
 /** Creates a clean form model for a new application item. */
-export const getInitialFormState = (): ApplicationFormState => ({
+export const getInitialFormState = (): IApplicationFormState => ({
   startDate: "",
   endDate: "",
   reason: "",

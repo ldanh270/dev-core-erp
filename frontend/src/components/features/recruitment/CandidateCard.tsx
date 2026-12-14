@@ -8,16 +8,16 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import type { DragEventHandler } from "react"
 
 import { format } from "date-fns"
 import { Calendar } from "lucide-react"
 
-export interface CandidateCardProps {
-  application: KanbanApplication
-  stages: RecruitmentPipelineStage[]
+export interface ICandidateCardProps {
+  application: IKanbanApplication
+  stages: IRecruitmentPipelineStage[]
   canManageStages: boolean
   isMoving: boolean
   onMove: (stageId: string) => void
@@ -45,7 +45,7 @@ export function CandidateCard({
   draggable,
   onClick,
   ...events
-}: CandidateCardProps) {
+}: ICandidateCardProps) {
   const isInterviewStage =
     application.pipelineStage?.name?.toLowerCase().includes("phỏng vấn") ||
     application.pipelineStage?.name?.toLowerCase().includes("interview")

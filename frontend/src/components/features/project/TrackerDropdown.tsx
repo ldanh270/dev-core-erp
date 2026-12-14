@@ -2,11 +2,18 @@ import React from "react"
 
 import { CheckSquare, ChevronDown, Square } from "lucide-react"
 
-interface TrackerDropdownProps {
+/** Minimal tracker option rendered inside `TrackerDropdown`. */
+interface ITrackerOption {
+  id?: string
+  code: string
+  name: string
+}
+
+/** Props accepted by `TrackerDropdown`. */
+interface ITrackerDropdownProps {
   roleId: string
   allowed: string[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  trackers: any[]
+  trackers: ITrackerOption[]
   onToggle: (key: string) => void
   onSelectAll: () => void
   onClearAll: () => void
@@ -26,7 +33,7 @@ export function TrackerDropdown({
   openDropdown,
   setOpenDropdown,
   openUpward,
-}: TrackerDropdownProps) {
+}: ITrackerDropdownProps) {
   const isOpen = openDropdown.roleId === roleId && openDropdown.type === "tracker"
 
   const getLabel = () => {

@@ -6,35 +6,35 @@ import {
   PageHeader,
 } from "@/components/common"
 import type {
-  DataTablePageProps,
-  DataTablePaginationConfig,
-  DataTableTabItem,
+  IDataTablePageProps,
+  IDataTablePaginationConfig,
+  IDataTableTabItem,
 } from "@/components/common/data-table.types"
 import { Button } from "@/components/ui/button"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import type { ReactNode } from "react"
 
 import { InterviewsCardsGrid } from "./InterviewsCardsGrid"
 
-export interface InterviewsCardsViewProps {
+export interface IInterviewsCardsViewProps {
   title: string
   description?: string
-  primaryAction?: DataTablePageProps<InterviewRound>["primaryAction"]
+  primaryAction?: IDataTablePageProps<IInterviewRound>["primaryAction"]
   viewToggle: ReactNode
   tabs?: {
-    items: DataTableTabItem[]
+    items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
   }
   searchQuery: string
   onSearchChange: (query: string) => void
   searchPlaceholder?: string
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoading: boolean
   hasFilter: boolean
-  onViewDetails: (interview: InterviewRound) => void
-  pagination: DataTablePaginationConfig
+  onViewDetails: (interview: IInterviewRound) => void
+  pagination: IDataTablePaginationConfig
 }
 
 /**
@@ -55,7 +55,7 @@ export function InterviewsCardsView({
   hasFilter,
   onViewDetails,
   pagination,
-}: InterviewsCardsViewProps) {
+}: IInterviewsCardsViewProps) {
   const renderedAction =
     primaryAction && typeof primaryAction === "object" && "label" in primaryAction ? (
       <Button

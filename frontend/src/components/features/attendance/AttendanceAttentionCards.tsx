@@ -1,9 +1,9 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 
 import { AlertTriangle, TimerOff, UserCheck } from "lucide-react"
 
-export interface AttendanceAttentionCardsProps {
+export interface IAttendanceAttentionCardsProps {
   openCheckoutCount: number
   attentionRecordsCount: number
   correctedCount: number
@@ -17,7 +17,7 @@ export function AttendanceAttentionCards({
   openCheckoutCount,
   attentionRecordsCount,
   correctedCount,
-}: AttendanceAttentionCardsProps) {
+}: IAttendanceAttentionCardsProps) {
   return (
     <PageCard padding="lg" className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

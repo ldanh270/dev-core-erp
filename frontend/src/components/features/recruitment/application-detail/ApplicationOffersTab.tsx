@@ -1,12 +1,12 @@
 import { PageCard, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { Plus } from "lucide-react"
 
-interface ApplicationOffersTabProps {
-  offers?: RecruitmentOffer[]
+interface IApplicationOffersTabProps {
+  offers?: IRecruitmentOffer[]
   canManage: boolean
   onCreateOffer: () => void
 }
@@ -19,7 +19,7 @@ export function ApplicationOffersTab({
   offers,
   canManage,
   onCreateOffer,
-}: ApplicationOffersTabProps) {
+}: IApplicationOffersTabProps) {
   return (
     <PageCard className="border border-border/60 p-6">
       <div className="mb-4 flex items-center justify-between border-b border-border pb-2">

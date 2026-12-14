@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -25,7 +25,7 @@ function countAssignedDays(template: IWeeklyScheduleTemplate): number {
   )
 }
 
-interface WeeklySchedulesColumnsProps {
+interface IWeeklySchedulesColumnsProps {
   onEdit: (template: IWeeklyScheduleTemplate) => void
   onDelete: (id: string) => void
   onApply: (template: IWeeklyScheduleTemplate) => void
@@ -39,7 +39,7 @@ export function getWeeklySchedulesColumns({
   onEdit,
   onDelete,
   onApply,
-}: WeeklySchedulesColumnsProps): DataTableColumn<IWeeklyScheduleTemplate>[] {
+}: IWeeklySchedulesColumnsProps): IDataTableColumn<IWeeklyScheduleTemplate>[] {
   return [
     {
       id: "name",

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { createContext, useContext } from "react"
 
-export interface ConfirmOptions {
+export interface IConfirmOptions {
   title?: string
   description?: string
   confirmText?: string
@@ -10,7 +10,7 @@ export interface ConfirmOptions {
   icon?: ReactNode
 }
 
-export type ConfirmContextType = (options: ConfirmOptions) => Promise<boolean>
+export type ConfirmContextType = (options: IConfirmOptions) => Promise<boolean>
 
 export const ConfirmContext = createContext<ConfirmContextType | undefined>(undefined)
 

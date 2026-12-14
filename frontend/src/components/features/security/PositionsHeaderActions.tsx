@@ -5,14 +5,14 @@ import { Plus } from "lucide-react"
 /**
  * Props for PositionsHeaderActions component.
  */
-export interface PositionsHeaderActionsProps {
+export interface IPositionsHeaderActionsProps {
   onOpenCreate: () => void
 }
 
 /**
  * Presenter component rendering the creation trigger button in PositionsManagement header.
  */
-export function PositionsHeaderActions({ onOpenCreate }: PositionsHeaderActionsProps) {
+export function PositionsHeaderActions({ onOpenCreate }: IPositionsHeaderActionsProps) {
   return (
     <Button
       onClick={onOpenCreate}

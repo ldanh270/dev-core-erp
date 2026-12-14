@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import { Pin } from "lucide-react"
 
@@ -10,9 +10,9 @@ import { MentionMessageRenderer } from "./MentionMessageRenderer"
 /**
  * Properties for rendering message content payloads (text, attachments, tombstones, and inline edit mode).
  */
-interface ChatMessageContentProps {
+interface IChatMessageContentProps {
   /** The message entity to render. */
-  message: ChatMessageDto
+  message: IChatMessageDto
   /** Whether the message was authored by the authenticated employee. */
   isMe: boolean
   /** Whether the message is currently in inline editing mode. */
@@ -33,7 +33,7 @@ interface ChatMessageContentProps {
  * Renders the body content of a chat message bubble, including inline editor,
  * recalled tombstone notices, pinned indicators, media attachments, and interactive mentions.
  *
- * @param props - Properties conforming to {@link ChatMessageContentProps}.
+ * @param props - Properties conforming to {@link IChatMessageContentProps}.
  * @returns Rendered message bubble container.
  */
 export function ChatMessageContent({
@@ -45,7 +45,7 @@ export function ChatMessageContent({
   onCancelEdit,
   onSaveEdit,
   onPreviewImage,
-}: ChatMessageContentProps) {
+}: IChatMessageContentProps) {
   return (
     <div
       className={`rounded-2xl px-3.5 py-2 text-xs shadow-xs leading-relaxed ${

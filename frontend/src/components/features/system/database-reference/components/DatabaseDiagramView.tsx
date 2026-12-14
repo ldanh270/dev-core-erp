@@ -2,19 +2,19 @@ import { PageContainer, PageHeader } from "@/components/common"
 
 import type React from "react"
 
-import type { DbSchemaData, TableDef } from "../database-reference.types"
+import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { DatabaseErdTab } from "./DatabaseErdTab"
 
-interface DatabaseDiagramViewProps {
+interface IDatabaseDiagramViewProps {
   headerActions: React.ReactNode
   detailSheet: React.ReactNode
-  filteredTables: TableDef[]
-  allTables: TableDef[]
-  modules: DbSchemaData["modules"]
+  filteredTables: ITableDef[]
+  allTables: ITableDef[]
+  modules: IDbSchemaData["modules"]
   selectedModule: string
   onModuleChange: (mod: string) => void
   selectedTableName: string | null
-  onSelectTable: (table: TableDef) => void
+  onSelectTable: (table: ITableDef) => void
 }
 
 export function DatabaseDiagramView({
@@ -27,7 +27,7 @@ export function DatabaseDiagramView({
   onModuleChange,
   selectedTableName,
   onSelectTable,
-}: DatabaseDiagramViewProps) {
+}: IDatabaseDiagramViewProps) {
   return (
     <PageContainer
       variant="table"

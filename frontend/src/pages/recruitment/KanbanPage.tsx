@@ -2,16 +2,14 @@ import { BoardPageLayout } from "@/components/common"
 import { KanbanAddColumnButton } from "@/components/features/recruitment/KanbanAddColumnButton"
 import { KanbanBoardSkeleton } from "@/components/features/recruitment/KanbanBoardSkeleton"
 import { KanbanContent } from "@/components/features/recruitment/KanbanContent"
-import {
-  KanbanEmptySelectionState,
-  KanbanErrorState,
-} from "@/components/features/recruitment/KanbanStates"
+import { KanbanEmptySelectionState } from "@/components/features/recruitment/KanbanEmptySelectionState"
+import { KanbanErrorState } from "@/components/features/recruitment/KanbanErrorState"
 import { useKanbanManagement } from "@/hooks/recruitment/use-kanban-management"
 
 /**
  * Props for {@link KanbanPage} component.
  */
-export interface KanbanPageProps {
+export interface IKanbanPageProps {
   /** Optional job posting ID to load specific posting Kanban board. */
   postingId?: string
   /** Optional requisition ID to load requisition-level aggregate Kanban board. */
@@ -28,7 +26,7 @@ export default function KanbanPage({
   postingId: givenPostingId,
   requisitionId = "",
   embedded = false,
-}: KanbanPageProps) {
+}: IKanbanPageProps) {
   const { hasTarget, selectedApplicationId, setSelectedApplicationId, board, handleOpenAddColumn } =
     useKanbanManagement({ givenPostingId, requisitionId })
 

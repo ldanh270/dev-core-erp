@@ -1,5 +1,5 @@
 import { splitLargeLayers } from "./database-erd-ranking"
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
 /**
  * Orders tables so each parent/sub-hub is immediately followed by its dependent children.
@@ -12,7 +12,7 @@ import type { TableDef } from "./database-reference.types"
  */
 export function sortClusterByParentAffinity(
   names: string[],
-  tableByName: Map<string, TableDef>,
+  tableByName: Map<string, ITableDef>,
   parents: Map<string, string[]>,
   children: Map<string, string[]>,
 ): string[] {
@@ -38,8 +38,8 @@ export function sortClusterByParentAffinity(
  * @returns Column clusters matrix.
  */
 export function clusterDisconnectedModules(
-  connected: TableDef[],
-  tableByName: Map<string, TableDef>,
+  connected: ITableDef[],
+  tableByName: Map<string, ITableDef>,
   parents: Map<string, string[]>,
   children: Map<string, string[]>,
   maxNodesPerColumn: number,

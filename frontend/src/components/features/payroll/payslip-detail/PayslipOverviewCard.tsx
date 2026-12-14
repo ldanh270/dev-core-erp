@@ -10,7 +10,7 @@ import type { IPayslip } from "@/types/payroll.types"
 
 import { MessageSquare } from "lucide-react"
 
-interface PayslipOverviewCardProps {
+interface IPayslipOverviewCardProps {
   payslip: IPayslip
   onOpenFeedback: () => void
 }
@@ -18,7 +18,7 @@ interface PayslipOverviewCardProps {
 /**
  * Hero card summarizing net pay, gross salary, total deductions, and current payslip status.
  */
-export function PayslipOverviewCard({ payslip, onOpenFeedback }: PayslipOverviewCardProps) {
+export function PayslipOverviewCard({ payslip, onOpenFeedback }: IPayslipOverviewCardProps) {
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none p-6 flex flex-col gap-4">
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">

@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { useEffect, useState } from "react"
 
@@ -21,10 +21,10 @@ import { toast } from "sonner"
 /**
  * Props for RoleFormDialog component.
  */
-export interface RoleFormDialogProps {
+export interface IRoleFormDialogProps {
   open: boolean
   mode: "create" | "edit"
-  role?: Role | null
+  role?: IRole | null
   onOpenChange: (open: boolean) => void
   onSubmit: (data: { name: string; description: string; isDefault: boolean }) => Promise<void>
   isPending: boolean
@@ -40,7 +40,7 @@ export function RoleFormDialog({
   onOpenChange,
   onSubmit,
   isPending,
-}: RoleFormDialogProps) {
+}: IRoleFormDialogProps) {
   const [roleName, setRoleName] = useState("")
   const [roleDesc, setRoleDesc] = useState("")
   const [isDefault, setIsDefault] = useState(false)

@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react"
 
-import type { DataTableColumn } from "./data-table.types"
+import type { IDataTableColumn } from "./data-table.types"
 
-export interface StickyLayoutResult {
+export interface IStickyLayoutResult {
   /** Left offset (in px) for each sticky column = cumulative width of preceding sticky columns */
   offsets: Record<string, number>
   /** ID of the rightmost sticky column (to append separator border and drop shadow) */
@@ -38,7 +38,7 @@ export function parsePixelWidth(width?: string | number): number | undefined {
  * @param columns List of data table column configurations
  * @returns StickyLayoutResult containing offsets, lastStickyId, totalMinWidth, and stickyColIds
  */
-export function computeStickyLayout<T>(columns: DataTableColumn<T>[]): StickyLayoutResult {
+export function computeStickyLayout<T>(columns: IDataTableColumn<T>[]): IStickyLayoutResult {
   const offsets: Record<string, number> = {}
   const stickyColIds = new Set<string>()
   let lastStickyId: string | undefined
@@ -93,8 +93,8 @@ export type StickyCellStyle = CSSProperties & {
  * used inside DataTablePage or custom renderRows implementations.
  */
 export function getStickyCellProps<T>(
-  col: DataTableColumn<T>,
-  layout: StickyLayoutResult,
+  col: IDataTableColumn<T>,
+  layout: IStickyLayoutResult,
   options?: { isHeader?: boolean; isDesktop?: boolean },
 ): { className?: string; style?: StickyCellStyle } {
   const isSticky = layout.stickyColIds.has(col.id)

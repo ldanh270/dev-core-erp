@@ -2,7 +2,7 @@ import { useCandidates } from "@/hooks/recruitment/use-recruitment-queries"
 import { useDebounce } from "@/hooks/use-debounce"
 import { usePermission } from "@/hooks/use-permission"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Candidate } from "@/types/recruitment.types"
+import type { ICandidate } from "@/types/recruitment.types"
 
 import { useCallback, useState } from "react"
 
@@ -15,7 +15,7 @@ export function useCandidatesManagement() {
   const [pageSize, setPageSize] = useState(20)
   const [keyword, setKeyword] = useState("")
   const debouncedKeyword = useDebounce(keyword, 400)
-  const [selectedCandidate, setSelectedCandidate] = useState<Candidate | null>(null)
+  const [selectedCandidate, setSelectedCandidate] = useState<ICandidate | null>(null)
   const [viewCandidateOpen, setViewCandidateOpen] = useState(false)
   const { hasPermission } = usePermission()
 
@@ -28,7 +28,7 @@ export function useCandidatesManagement() {
   const candidates = data?.data ?? []
   const meta = data?.meta
 
-  const handleViewDetails = useCallback((candidate: Candidate) => {
+  const handleViewDetails = useCallback((candidate: ICandidate) => {
     const appId = (candidate as { applications?: Array<{ id: string }> }).applications?.[0]?.id
     if (appId) {
       routerNavigate(`/recruitment/applications/${appId}`)

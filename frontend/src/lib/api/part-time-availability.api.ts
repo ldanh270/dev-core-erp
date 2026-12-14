@@ -14,7 +14,7 @@ import type {
   IUpsertPartTimeAvailabilityPayload,
 } from "@/types/part-time-availability.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
 }
@@ -23,7 +23,7 @@ interface ApiResponse<T> {
 export const partTimeAvailabilityApi = {
   /** Employee reads their own submission for a given week. */
   getMine: async (weekStart: string): Promise<IPartTimeWeeklyAvailability | null> => {
-    const res = await apiClient.get<ApiResponse<IPartTimeWeeklyAvailability | null>>(
+    const res = await apiClient.get<IApiResponse<IPartTimeWeeklyAvailability | null>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.MINE,
       { params: { [PART_TIME_AVAILABILITY_QUERY_PARAMS.WEEK_START]: weekStart } },
     )
@@ -34,7 +34,7 @@ export const partTimeAvailabilityApi = {
     payload: IUpsertPartTimeAvailabilityPayload,
   ): Promise<IPartTimeWeeklyAvailability> => {
     // Always persists as submitted from employee UI — triggers admin assign queue.
-    const res = await apiClient.put<ApiResponse<IPartTimeWeeklyAvailability>>(
+    const res = await apiClient.put<IApiResponse<IPartTimeWeeklyAvailability>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.MINE,
       payload,
     )
@@ -43,7 +43,7 @@ export const partTimeAvailabilityApi = {
 
   /** Admin roster of all PT submissions for shift assignment. */
   listForWeek: async (weekStart: string): Promise<IPartTimeWeeklyAvailability[]> => {
-    const res = await apiClient.get<ApiResponse<IPartTimeWeeklyAvailability[]>>(
+    const res = await apiClient.get<IApiResponse<IPartTimeWeeklyAvailability[]>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.BASE,
       { params: { [PART_TIME_AVAILABILITY_QUERY_PARAMS.WEEK_START]: weekStart } },
     )
@@ -54,7 +54,7 @@ export const partTimeAvailabilityApi = {
     employeeId: string,
     weekStart: string,
   ): Promise<IPartTimeWeeklyAvailability | null> => {
-    const res = await apiClient.get<ApiResponse<IPartTimeWeeklyAvailability | null>>(
+    const res = await apiClient.get<IApiResponse<IPartTimeWeeklyAvailability | null>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.EMPLOYEE(employeeId),
       { params: { [PART_TIME_AVAILABILITY_QUERY_PARAMS.WEEK_START]: weekStart } },
     )
@@ -66,7 +66,7 @@ export const partTimeAvailabilityApi = {
     id: string,
     payload: IAssignPartTimeShiftsPayload,
   ): Promise<IAssignPartTimeShiftsResult> => {
-    const res = await apiClient.post<ApiResponse<IAssignPartTimeShiftsResult>>(
+    const res = await apiClient.post<IApiResponse<IAssignPartTimeShiftsResult>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.ASSIGN_SHIFTS(id),
       payload,
     )
@@ -78,7 +78,7 @@ export const partTimeAvailabilityApi = {
     weekStart: string,
     coverageRequirements?: IPartTimeCoverageRequirement[],
   ): Promise<ISuggestPartTimeShiftsResult> => {
-    const res = await apiClient.post<ApiResponse<ISuggestPartTimeShiftsResult>>(
+    const res = await apiClient.post<IApiResponse<ISuggestPartTimeShiftsResult>>(
       API_ENDPOINTS.PART_TIME_AVAILABILITIES.SUGGEST,
       { weekStart, coverageRequirements },
     )

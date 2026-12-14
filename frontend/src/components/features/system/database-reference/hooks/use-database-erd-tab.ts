@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 
-import type { TableDef } from "../database-reference.types"
+import type { ITableDef } from "../database-reference.types"
 import {
   MAX_SCALE,
   MIN_SCALE,
@@ -8,11 +8,11 @@ import {
   useDatabaseErdViewport,
 } from "./use-database-erd-viewport"
 
-export type { ViewportSize } from "./use-database-erd-viewport"
+export type { IViewportSize } from "./use-database-erd-viewport"
 
-export interface UseDatabaseErdTabParams {
-  tables: TableDef[]
-  allTables: TableDef[]
+export interface IUseDatabaseErdTabParams {
+  tables: ITableDef[]
+  allTables: ITableDef[]
   selectedModule: string
   selectedTableName: string | null
 }
@@ -28,7 +28,7 @@ export function useDatabaseErdTab({
   allTables,
   selectedModule,
   selectedTableName,
-}: UseDatabaseErdTabParams) {
+}: IUseDatabaseErdTabParams) {
   const [showCrossModuleRelations, setShowCrossModuleRelations] = useState(true)
   const [fullscreenTarget, setFullscreenTarget] = useState<HTMLElement | null>(null)
 
@@ -70,7 +70,7 @@ export function useDatabaseErdTab({
 
     const externalTables = Array.from(externalNames)
       .map((name) => tableByName.get(name))
-      .filter((table): table is TableDef => table !== undefined)
+      .filter((table): table is ITableDef => table !== undefined)
       .map((table) => ({
         ...table,
         outgoingRelations: table.outgoingRelations.filter((rel) =>

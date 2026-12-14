@@ -6,8 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { CalendarClock } from "lucide-react"
 
@@ -16,7 +16,7 @@ import { InterviewRoundFields } from "./InterviewRoundFields"
 /**
  * Props for {@link ScheduleInterviewDialog} component.
  */
-export interface ScheduleInterviewDialogProps {
+export interface IScheduleInterviewDialogProps {
   /** Controls open visibility of the modal dialog. */
   open: boolean
   /** Callback fired when dialog open state transitions. */
@@ -42,9 +42,9 @@ export interface ScheduleInterviewDialogProps {
   /** Callback to update selected interviewer employee ID. */
   setRoundInterviewerId: (v: string) => void
   /** Recruitment pipeline stages to populate stage options. */
-  dynamicStages: RecruitmentPipelineStage[]
+  dynamicStages: IRecruitmentPipelineStage[]
   /** Active employees list to populate interviewer options. */
-  employees: Employee[]
+  employees: IEmployee[]
   /** Submission handler to trigger creation mutation. */
   onSubmit: () => void
   /** Indicates whether the interview creation mutation is pending. */
@@ -71,7 +71,7 @@ export function ScheduleInterviewDialog({
   employees,
   onSubmit,
   isPending,
-}: ScheduleInterviewDialogProps) {
+}: IScheduleInterviewDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg rounded-3xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">

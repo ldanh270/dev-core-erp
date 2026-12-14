@@ -1,6 +1,6 @@
 import { DEFAULT_KANBAN_COLOR, KANBAN_PALETTE_COLORS } from "@/config/entities/project.config"
 import { applicationApi, jobPostingApi } from "@/lib/api/recruitment.api"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
@@ -26,7 +26,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
   const [columnColor, setColumnColor] = useState<string>(DEFAULT_KANBAN_COLOR)
   const [columnIsCompleted, setColumnIsCompleted] = useState(false)
   const [columnIsDefault, setColumnIsDefault] = useState(false)
-  const [selectedColumn, setSelectedColumn] = useState<RecruitmentPipelineStage | null>(null)
+  const [selectedColumn, setSelectedColumn] = useState<IRecruitmentPipelineStage | null>(null)
   const [fallbackColumnId, setFallbackColumnId] = useState("")
 
   const stagesKey = ["recruitment", "posting-stages", postingId] as const
@@ -46,7 +46,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
 
   const { data: statuses = [], isLoading: isLoadingStatuses } = stagesQuery
   const { data: applicationResult, isLoading: isLoadingTasks } = applicationsQuery
-  const tasks = (applicationResult?.data ?? []) as KanbanApplication[]
+  const tasks = (applicationResult?.data ?? []) as IKanbanApplication[]
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: stagesKey })
@@ -153,7 +153,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
     const [removed] = ordered.splice(sourceIndex, 1)
     ordered.splice(targetIndex, 0, removed)
     const updated = ordered.map((stage, position) => ({ ...stage, position }))
-    const previous = queryClient.getQueryData<RecruitmentPipelineStage[]>(stagesKey)
+    const previous = queryClient.getQueryData<IRecruitmentPipelineStage[]>(stagesKey)
     queryClient.setQueryData(stagesKey, updated)
     try {
       await jobPostingApi.reorderStages(

@@ -4,7 +4,7 @@ export type TaskTracker = (typeof TASK_TRACKERS)[number]
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
 export type TaskStatus = (typeof TASK_STATUSES)[number]
 
-export interface Task {
+export interface ITask {
   id: string
   projectId: string
   title: string
@@ -24,7 +24,7 @@ export interface Task {
   resultNotes?: string | null
   rejectionReason?: string | null
   parentTaskId?: string | null
-  spentTimes?: TaskSpentTime[]
+  spentTimes?: ITaskSpentTime[]
   createdAt: string
   updatedAt: string
   project?: {
@@ -45,7 +45,7 @@ export interface Task {
   }
 }
 
-export interface CreateTaskDto {
+export interface ICreateTaskDto {
   projectId: string
   title: string
   description?: string | null
@@ -61,7 +61,7 @@ export interface CreateTaskDto {
   parentTaskId?: string | null
 }
 
-export interface UpdateTaskDto {
+export interface IUpdateTaskDto {
   title?: string
   description?: string | null
   tracker?: TaskTracker
@@ -80,7 +80,7 @@ export interface UpdateTaskDto {
   parentTaskId?: string | null
 }
 
-export interface TaskListQuery {
+export interface ITaskListQuery {
   projectId?: string
   page?: number
   limit?: number
@@ -95,8 +95,8 @@ export interface TaskListQuery {
   sortOrder?: "asc" | "desc"
 }
 
-export interface PaginatedTasksDto {
-  data: Task[]
+export interface IPaginatedTasksDto {
+  data: ITask[]
   meta: {
     total: number
     page: number
@@ -104,7 +104,7 @@ export interface PaginatedTasksDto {
     totalPages: number
   }
 }
-export interface TaskSpentTime {
+export interface ITaskSpentTime {
   id: string
   employeeId: string
   hours: number

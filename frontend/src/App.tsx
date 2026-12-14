@@ -1,11 +1,11 @@
 import { ConfirmProvider } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
-import { SUBSYSTEMS, type SubsystemConfig } from "@/config/subsystem.config"
+import { type ISubsystemConfig, SUBSYSTEMS } from "@/config/subsystem.config"
 import { setNavigate } from "@/lib/router-navigator"
 import { openRoutes, privateRoutes, publicRoutes } from "@/routes"
 import { ProtectedRoute } from "@/routes/guards/ProtectedRoute"
 import { PublicRoute } from "@/routes/guards/PublicRoute"
-import { renderPrivateRoute } from "@/routes/guards/RouteRenderer"
+import { renderPrivateRoute } from "@/routes/guards/route-renderer"
 import { useAuthStore } from "@/store/auth-store"
 import { resolveSubsystemDestination } from "@/utils/navigation/resolve-subsystem-destination"
 
@@ -31,7 +31,7 @@ const RootRedirect = () => {
   )
 }
 
-const SubsystemRootRedirect = ({ subsystem }: { subsystem: SubsystemConfig }) => {
+const SubsystemRootRedirect = ({ subsystem }: { subsystem: ISubsystemConfig }) => {
   const user = useAuthStore((state) => state.user)
   const destination = resolveSubsystemDestination(
     subsystem.id,

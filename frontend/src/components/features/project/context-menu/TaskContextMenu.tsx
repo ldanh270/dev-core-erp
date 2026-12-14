@@ -1,4 +1,5 @@
-import type { Task } from "@/types/task.types"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Clock, ExternalLink, Plus } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -10,11 +11,11 @@ import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 import { DEFAULT_STATUSES } from "./task-context-menu.constants"
 import { useContextMenuPosition } from "./use-context-menu-position"
 
-export interface TaskContextMenuProps {
+export interface ITaskContextMenuProps {
   isOpen: boolean
   x: number
   y: number
-  task: Task | null
+  task: ITask | null
   projectMembers?: Array<{
     id: string
     employeeId: string
@@ -37,7 +38,7 @@ export function TaskContextMenu({
   onClose,
   onUpdateTask,
   onLogTime,
-}: TaskContextMenuProps) {
+}: ITaskContextMenuProps) {
   const { menuRef, pos } = useContextMenuPosition({
     isOpen,
     x,
@@ -59,7 +60,7 @@ export function TaskContextMenu({
         e.stopPropagation()
       }}
     >
-      {/* Submenu: Trạng thái */}
+      {/* Submenu: Status */}
       <TaskContextMenuSubmenu
         label="Trạng thái"
         icon={<ClipboardList size={13} className="shrink-0 text-muted-foreground" />}
@@ -125,8 +126,8 @@ export function TaskContextMenu({
       <Link
         to={`/project/${task.projectId}/task/new`}
         onClick={() => {
-          sessionStorage.setItem("activeProjectId", task.projectId)
-          sessionStorage.setItem("parentTaskId", task.id)
+          sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, task.projectId)
+          sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID, task.id)
           onClose()
         }}
         className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg transition-colors font-semibold text-foreground hover:no-underline"

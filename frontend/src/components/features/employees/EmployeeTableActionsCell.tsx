@@ -7,17 +7,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Edit, MoreHorizontal, RotateCcw, Trash2, Unlock } from "lucide-react"
 
-export interface EmployeeTableActionsCellProps {
-  employee: Employee
+export interface IEmployeeTableActionsCellProps {
+  employee: IEmployee
   isAdminOrManager: boolean
   onDelete: (id: string) => void
   onReinstate: (id: string) => void
   onUnlock: (id: string) => void
-  onEdit: (employee: Employee) => void
+  onEdit: (employee: IEmployee) => void
 }
 
 export function EmployeeTableActionsCell({
@@ -27,7 +27,7 @@ export function EmployeeTableActionsCell({
   onReinstate,
   onUnlock,
   onEdit,
-}: EmployeeTableActionsCellProps) {
+}: IEmployeeTableActionsCellProps) {
   const isLocked = employee.lockedUntil && new Date(employee.lockedUntil) > new Date()
 
   return (

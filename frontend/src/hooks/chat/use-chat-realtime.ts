@@ -2,10 +2,10 @@ import { API_BASE_URL } from "@/config/api.config"
 import { CHAT_CONFIG, CHAT_SOCKET_EVENT } from "@/config/entities/chat.config"
 import { useAuthStore } from "@/store/auth-store"
 import type {
-  ChatSocketClientToServerEvents,
-  ChatSocketServerToClientEvents,
+  IChatSocketClientToServerEvents,
+  IChatSocketServerToClientEvents,
 } from "@/types/chat-socket.types"
-import type { ChatStreamEvent } from "@/types/chat.types"
+import type { IChatStreamEvent } from "@/types/chat.types"
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
@@ -33,8 +33,8 @@ export function useChatRealtime(conversationId?: string) {
     null,
   )
   const socketRef = useRef<Socket<
-    ChatSocketServerToClientEvents,
-    ChatSocketClientToServerEvents
+    IChatSocketServerToClientEvents,
+    IChatSocketClientToServerEvents
   > | null>(null)
   const conversationIdRef = useRef(conversationId)
   const typingTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
@@ -44,23 +44,23 @@ export function useChatRealtime(conversationId?: string) {
   }, [conversationId])
 
   useEffect(() => {
-    if (!isAuthenticated || !accessToken) return
+    if (!isAuthenticated) return
 
     const activeTypingTimers = typingTimers.current
     const socketOrigin = API_BASE_URL.startsWith("http")
       ? API_BASE_URL.replace(/\/api\/?$/, "")
       : window.location.origin
-    const socket: Socket<ChatSocketServerToClientEvents, ChatSocketClientToServerEvents> = io(
+    const socket: Socket<IChatSocketServerToClientEvents, IChatSocketClientToServerEvents> = io(
       socketOrigin,
       {
         path: "/api/socket.io",
-        auth: { token: accessToken },
+        auth: accessToken ? { token: accessToken } : undefined,
         withCredentials: true,
       },
     )
     socketRef.current = socket
 
-    const handleMessage = (event: ChatStreamEvent, acknowledge?: () => void) => {
+    const handleMessage = (event: IChatStreamEvent, acknowledge?: () => void) => {
       applyMessageEvent(queryClient, event, user?.id)
       acknowledge?.()
       if (event.message.conversationId === conversationIdRef.current) {

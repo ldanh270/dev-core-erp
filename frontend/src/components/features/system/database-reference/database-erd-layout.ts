@@ -1,6 +1,12 @@
 import { createEdges } from "./database-erd-edges"
 import { ERD_NODE_WIDTH, MIN_NODE_HEIGHT, getNodeHeight } from "./database-erd-geometry"
-import type { BaseErdLayout, ErdEdge, ErdLayout, ErdNode, ErdPoint } from "./database-erd-geometry"
+import type {
+  IBaseErdLayout,
+  IErdEdge,
+  IErdLayout,
+  IErdNode,
+  IErdPoint,
+} from "./database-erd-geometry"
 import {
   assignRanks,
   centerHubLayers,
@@ -10,9 +16,9 @@ import {
   orderLayers,
   splitLargeLayers,
 } from "./database-erd-ranking"
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
-export type { ErdPoint, ErdNode, ErdEdge, ErdLayout, BaseErdLayout }
+export type { IErdPoint, IErdNode, IErdEdge, IErdLayout, IBaseErdLayout }
 export {
   ERD_NODE_WIDTH,
   MIN_NODE_HEIGHT,
@@ -45,7 +51,7 @@ function getDistributedRowIndex(localIdx: number, layerLen: number, maxRows: num
  * @param minWidth - Minimum target layout canvas width.
  * @returns Cached base layout geometry.
  */
-export function createBaseErdLayout(tables: TableDef[], minWidth = 0): BaseErdLayout {
+export function createBaseErdLayout(tables: ITableDef[], minWidth = 0): IBaseErdLayout {
   const visibleTables = tables
   const visibleNames = new Set(visibleTables.map((table) => table.name))
   const tableByName = new Map(visibleTables.map((table) => [table.name, table]))
@@ -97,7 +103,7 @@ export function createBaseErdLayout(tables: TableDef[], minWidth = 0): BaseErdLa
     cursorY += rowMaxHeight + nodeGapY
   }
 
-  const basePositions = new Map<string, ErdPoint>()
+  const basePositions = new Map<string, IErdPoint>()
   layers.forEach((layer, colIdx) => {
     const x = CANVAS_MARGIN + colIdx * (ERD_NODE_WIDTH + horizontalGap)
 
@@ -132,12 +138,12 @@ export function createBaseErdLayout(tables: TableDef[], minWidth = 0): BaseErdLa
  * @returns Complete ERD graph with nodes and orthogonal edges.
  */
 export function buildErdLayoutFromBase(
-  base: BaseErdLayout,
+  base: IBaseErdLayout,
   selectedTableName: string | null,
-  positionOverrides: ReadonlyMap<string, ErdPoint> = new Map(),
+  positionOverrides: ReadonlyMap<string, IErdPoint> = new Map(),
   onlyConnectedToTable?: string | null,
-  previousEdges?: ErdEdge[],
-): ErdLayout {
+  previousEdges?: IErdEdge[],
+): IErdLayout {
   const { visibleTables, tableByName, basePositions, heights, baseWidth, baseHeight } = base
   const positions = new Map(basePositions)
 
@@ -152,7 +158,7 @@ export function buildErdLayoutFromBase(
     height = Math.max(height, position.y + (heights.get(name) ?? MIN_NODE_HEIGHT) + CANVAS_MARGIN)
   }
 
-  const fallbackPos: ErdPoint = { x: CANVAS_MARGIN, y: CANVAS_MARGIN }
+  const fallbackPos: IErdPoint = { x: CANVAS_MARGIN, y: CANVAS_MARGIN }
   return {
     nodes: visibleTables.map((table) => ({
       table,
@@ -182,11 +188,11 @@ export function buildErdLayoutFromBase(
  * @returns Fully computed ERD layout.
  */
 export function createErdLayout(
-  tables: TableDef[],
+  tables: ITableDef[],
   selectedTableName: string | null,
   minWidth = 0,
-  positionOverrides: ReadonlyMap<string, ErdPoint> = new Map(),
-): ErdLayout {
+  positionOverrides: ReadonlyMap<string, IErdPoint> = new Map(),
+): IErdLayout {
   return buildErdLayoutFromBase(
     createBaseErdLayout(tables, minWidth),
     selectedTableName,

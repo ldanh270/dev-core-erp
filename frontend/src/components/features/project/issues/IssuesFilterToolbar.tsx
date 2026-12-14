@@ -9,13 +9,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TASK_PRIORITIES, TASK_TRACKERS } from "@/config/entities/project.config"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import { Search } from "lucide-react"
 
-import { ALL_FILTER_VALUE } from "./issue-columns.config"
+import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
 
-interface IssuesFilterToolbarProps {
+interface IIssuesFilterToolbarProps {
   issueSearch: string
   setIssueSearch: (val: string) => void
   trackerFilter: string
@@ -28,7 +28,7 @@ interface IssuesFilterToolbarProps {
   setAssigneeFilter: (val: string) => void
   statuses: { id: string; name: string; isCompleted: boolean }[]
   teamLeader?: { id: string; fullName: string; email: string } | null
-  members: ProjectMember[]
+  members: IProjectMember[]
 }
 
 /** Top filtering bar containing search input, quick filters, and query triggers. */
@@ -46,7 +46,7 @@ export function IssuesFilterToolbar({
   statuses,
   teamLeader,
   members,
-}: IssuesFilterToolbarProps) {
+}: IIssuesFilterToolbarProps) {
   return (
     <PageCard className="p-4 flex flex-wrap gap-4 items-center justify-between">
       <div className="relative w-full lg:w-64">

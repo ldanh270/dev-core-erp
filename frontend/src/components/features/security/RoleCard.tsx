@@ -1,14 +1,14 @@
 import { EntityCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { Edit2, Shield, ShieldAlert, ShieldCheck, Trash2, User, Users } from "lucide-react"
 
-export interface RoleCardProps {
-  role: Role
-  onOpenDetail: (role: Role) => void
-  onOpenEdit: (role: Role) => void
+export interface IRoleCardProps {
+  role: IRole
+  onOpenDetail: (role: IRole) => void
+  onOpenEdit: (role: IRole) => void
   onDeleteRole: (roleId: string) => void
 }
 
@@ -20,7 +20,7 @@ const ROLE_ICON_MAP: Record<string, typeof Shield> = {
   employee: User,
 }
 
-export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: RoleCardProps) {
+export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRoleCardProps) {
   const Icon = ROLE_ICON_MAP[role.name] || Shield
   const isSystem = role.isSystem
   const roleTitle = ROLE_LABELS[role.name] || role.name

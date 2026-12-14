@@ -21,9 +21,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { PROJECT_STATUSES, TASK_CREATION_POLICIES } from "@/config/entities/project.config"
 import { SELECT_NONE_VALUE, useEditProjectForm } from "@/hooks/project/use-edit-project-form"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
-import type { Employee } from "@/types/employee.types"
-import type { ProjectTracker } from "@/types/project-tracker.types"
-import type { Project } from "@/types/project.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProjectTracker } from "@/types/project-tracker.types"
+import type { IProject } from "@/types/project.types"
 
 import type { Dispatch, SetStateAction } from "react"
 
@@ -50,7 +50,7 @@ function EditProjectMetaSection({
   setEditProjectPolicy: (v: string) => void
   editProjectLeader: string
   setEditProjectLeader: (v: string) => void
-  allEmployees: Employee[]
+  allEmployees: IEmployee[]
 }) {
   return (
     <>
@@ -232,9 +232,9 @@ function EditProjectFields({
   editProjectEnd: string
   setEditProjectEnd: (v: string) => void
   editProjectDealTarget: string
-  allEmployees: Employee[]
+  allEmployees: IEmployee[]
   projectId: string
-  trackers: ProjectTracker[]
+  trackers: IProjectTracker[]
   editProjectTrackers: string[]
   setEditProjectTrackers: (v: string[]) => void
   tempTrackers: string[]
@@ -313,12 +313,12 @@ function EditProjectFields({
   )
 }
 
-export interface EditProjectModalProps {
+export interface IEditProjectModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  project: Project
-  allEmployees: Employee[]
+  project: IProject
+  allEmployees: IEmployee[]
 }
 
 /** Modal dialog for editing project configuration, team leader, and trackers. */
@@ -328,7 +328,7 @@ export function EditProjectModal({
   projectId,
   project,
   allEmployees,
-}: EditProjectModalProps) {
+}: IEditProjectModalProps) {
   const { data: trackers = [] } = useProjectTrackers(projectId)
 
   const {

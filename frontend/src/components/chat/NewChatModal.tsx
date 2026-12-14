@@ -15,7 +15,7 @@ import { NewChatTabs } from "./NewChatTabs"
 /**
  * Props for the NewChatModal component.
  */
-export interface NewChatModalProps {
+export interface INewChatModalProps {
   /** Controls open visibility state of the modal dialog. */
   isOpen: boolean
   /** Callback fired to close the modal. */
@@ -34,7 +34,7 @@ export const NewChatModal = React.memo(function NewChatModal({
   onClose,
   onCreateDirect,
   onCreateGroup,
-}: NewChatModalProps) {
+}: INewChatModalProps) {
   const {
     tab,
     setTab,

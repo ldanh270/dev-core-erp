@@ -1,4 +1,4 @@
-import type { DataTableTabItem } from "@/components/common"
+import type { IDataTableTabItem } from "@/components/common"
 
 import { useMemo } from "react"
 
@@ -14,7 +14,7 @@ import {
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
-import type { ModuleDef } from "../database-reference.types"
+import type { IModuleDef } from "../database-reference.types"
 
 // Friendly Vietnamese short names for modules to replace truncated single words.
 const MODULE_SHORT_NAMES: Record<string, string> = {
@@ -38,8 +38,8 @@ const MODULE_ICON_MAP: Record<string, LucideIcon> = {
   Sliders,
 }
 
-export interface UseDatabaseCategoryTabsParams {
-  modules: ModuleDef[]
+export interface IUseDatabaseCategoryTabsParams {
+  modules: IModuleDef[]
   totalTables: number
 }
 
@@ -49,8 +49,8 @@ export interface UseDatabaseCategoryTabsParams {
 export function useDatabaseCategoryTabs({
   modules,
   totalTables,
-}: UseDatabaseCategoryTabsParams): DataTableTabItem[] {
-  return useMemo<DataTableTabItem[]>(() => {
+}: IUseDatabaseCategoryTabsParams): IDataTableTabItem[] {
+  return useMemo<IDataTableTabItem[]>(() => {
     return [
       {
         id: "ALL",

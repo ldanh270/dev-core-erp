@@ -2,12 +2,12 @@
  * Export lifecycle states used by security log export flows.
  */
 export const EXPORT_STATUS = {
-  IDLE: "idle",
-  COUNTING: "counting",
-  FETCHING: "fetching",
-  BUILDING: "building",
-  SUCCESS: "success",
-  ERROR: "error",
+  IDLE: "IDLE",
+  COUNTING: "COUNTING",
+  FETCHING: "FETCHING",
+  BUILDING: "BUILDING",
+  SUCCESS: "SUCCESS",
+  ERROR: "ERROR",
 } as const
 
 /**
@@ -80,8 +80,8 @@ export const ACTIVITY_ACTION_LABELS: Record<string, string> = {
 export const SECURITY_ACTIVITY_CATEGORY = {
   SECURITY: "SECURITY",
   ROLE: "ROLE",
-  PERMISSION: "permission",
-  EMPLOYEE: "employee",
+  PERMISSION: "PERMISSION",
+  EMPLOYEE: "EMPLOYEE",
 } as const
 
 /**
@@ -127,10 +127,10 @@ export const SECURITY_CATEGORY_VARIANTS: Record<
   string,
   "success" | "danger" | "warning" | "neutral" | "info"
 > = {
-  SECURITY: "danger",
-  ROLE: "warning",
-  permission: "warning",
-  employee: "info",
+  [SECURITY_ACTIVITY_CATEGORY.SECURITY]: "danger",
+  [SECURITY_ACTIVITY_CATEGORY.ROLE]: "warning",
+  [SECURITY_ACTIVITY_CATEGORY.PERMISSION]: "warning",
+  [SECURITY_ACTIVITY_CATEGORY.EMPLOYEE]: "info",
 } as const
 
 /**

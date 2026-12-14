@@ -1,7 +1,8 @@
-import { AuthorizationUnavailable } from "@/components/auth/authorization-unavailable"
+import { AuthorizationUnavailable } from "@/components/auth/AuthorizationUnavailable"
 import { API_ENDPOINTS } from "@/config/api.config"
 import { AUTHORIZATION_STATUS } from "@/config/entities/auth.config"
 import { ROUTES } from "@/config/routes.config"
+import { HTTP_STATUS } from "@/config/system.config"
 import apiClient from "@/lib/api-client"
 import { useAuthStore } from "@/store/auth-store"
 
@@ -11,22 +12,22 @@ import { useEffect } from "react"
 import axios from "axios"
 import { Navigate } from "react-router-dom"
 
-interface ProtectedRouteProps {
+/** Props accepted by `ProtectedRoute`. */
+interface IProtectedRouteProps {
   children: ReactNode
   requiredPermissions?: string[]
   requiredRoles?: string[]
 }
 
 /**
- * ProtectedRoute component
- * Redirects to /login if user is not authenticated
- * Redirects to /personal (or schedule) if user does not have required roles/permissions
+ * Route guard that revalidates session authorization from `/auth/me` before rendering
+ * protected pages, enforcing optional RBAC permission and role requirements.
  */
 export const ProtectedRoute = ({
   children,
   requiredPermissions,
   requiredRoles,
-}: ProtectedRouteProps) => {
+}: IProtectedRouteProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const user = useAuthStore((state) => state.user)
   const setAuth = useAuthStore((state) => state.setAuth)
@@ -49,7 +50,7 @@ export const ProtectedRoute = ({
       .catch((error: unknown) => {
         const status = axios.isAxiosError(error) ? error.response?.status : null
         // Only confirmed rejection expires identity; outages remain retryable and fail closed.
-        if (status === 401 || status === 403) {
+        if (status === HTTP_STATUS.UNAUTHORIZED || status === HTTP_STATUS.FORBIDDEN) {
           clearAuth()
           return
         }

@@ -11,7 +11,7 @@ import { User, Users } from "lucide-react"
 /**
  * Properties for the new chat modal tab switch controls.
  */
-interface NewChatTabsProps {
+interface INewChatTabsProps {
   /** The currently active tab (direct or group). */
   tab: NewChatTab
   /** Callback fired when a tab is selected by the user. */
@@ -21,10 +21,10 @@ interface NewChatTabsProps {
 /**
  * Renders tab selector buttons for switching between direct 1-1 chat creation and group chat creation.
  *
- * @param props - Component properties conforming to {@link NewChatTabsProps}.
+ * @param props - Component properties conforming to {@link INewChatTabsProps}.
  * @returns Rendered tab switcher element.
  */
-export function NewChatTabs({ tab, onTabChange }: NewChatTabsProps) {
+export function NewChatTabs({ tab, onTabChange }: INewChatTabsProps) {
   return (
     <div className="flex border-b border-border bg-muted/40 p-1">
       <Button

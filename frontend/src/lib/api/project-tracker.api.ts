@@ -1,11 +1,11 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateProjectTrackerDto,
-  ProjectTracker,
-  UpdateProjectTrackerDto,
+  ICreateProjectTrackerDto,
+  IProjectTracker,
+  IUpdateProjectTrackerDto,
 } from "@/types/project-tracker.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -18,8 +18,8 @@ export const projectTrackerApi = {
   /**
    * Lists all trackers configured in a project.
    */
-  list: async (projectId: string): Promise<ProjectTracker[]> => {
-    const response = await apiClient.get<ApiResponse<ProjectTracker[]>>(
+  list: async (projectId: string): Promise<IProjectTracker[]> => {
+    const response = await apiClient.get<IApiResponse<IProjectTracker[]>>(
       `/projects/${projectId}/trackers`,
     )
     return response.data.data
@@ -28,8 +28,8 @@ export const projectTrackerApi = {
   /**
    * Creates a new custom project tracker.
    */
-  create: async (projectId: string, data: CreateProjectTrackerDto): Promise<ProjectTracker> => {
-    const response = await apiClient.post<ApiResponse<ProjectTracker>>(
+  create: async (projectId: string, data: ICreateProjectTrackerDto): Promise<IProjectTracker> => {
+    const response = await apiClient.post<IApiResponse<IProjectTracker>>(
       `/projects/${projectId}/trackers`,
       data,
     )
@@ -42,9 +42,9 @@ export const projectTrackerApi = {
   update: async (
     projectId: string,
     id: string,
-    data: UpdateProjectTrackerDto,
-  ): Promise<ProjectTracker> => {
-    const response = await apiClient.patch<ApiResponse<ProjectTracker>>(
+    data: IUpdateProjectTrackerDto,
+  ): Promise<IProjectTracker> => {
+    const response = await apiClient.patch<IApiResponse<IProjectTracker>>(
       `/projects/${projectId}/trackers/${id}`,
       data,
     )
@@ -55,6 +55,6 @@ export const projectTrackerApi = {
    * Deactivates/deletes a project tracker.
    */
   delete: async (projectId: string, id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/projects/${projectId}/trackers/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/projects/${projectId}/trackers/${id}`)
   },
 }

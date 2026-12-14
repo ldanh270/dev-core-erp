@@ -14,11 +14,11 @@ import {
   type ContractType,
 } from "@/config/entities/employee-contract.config"
 import { cn } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { ChevronDown, ChevronUp, Upload } from "lucide-react"
 
-interface ContractInfoSectionProps {
+interface IContractInfoSectionProps {
   isOpen: boolean
   onToggle: () => void
   contractNumber: string
@@ -37,7 +37,7 @@ interface ContractInfoSectionProps {
   onSignedDateChange: (val: string) => void
   attachmentName: string
   onAttachmentNameChange: (val: string) => void
-  employees: Employee[]
+  employees: IEmployee[]
   onBlur: (field: string) => void
   isContractNumberError: boolean
 }
@@ -64,7 +64,7 @@ export function ContractInfoSection({
   employees,
   onBlur,
   isContractNumberError,
-}: ContractInfoSectionProps) {
+}: IContractInfoSectionProps) {
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import type { ErdPoint } from "../database-erd-geometry"
+import type { IErdPoint } from "../database-erd-geometry"
 import { buildErdLayoutFromBase, createBaseErdLayout } from "../database-erd-layout"
-import type { TableDef } from "../database-reference.types"
+import type { ITableDef } from "../database-reference.types"
 import { useDatabaseErdDrag } from "./use-database-erd-drag"
 import { useDatabaseErdFullscreen } from "./use-database-erd-fullscreen"
 import { useDatabaseErdKeyboard } from "./use-database-erd-keyboard"
 import { useDatabaseErdWheel } from "./use-database-erd-wheel"
 
-export interface ViewportSize {
+export interface IViewportSize {
   width: number
   height: number
 }
@@ -27,18 +27,18 @@ const FIT_VIEWPORT_PADDING = 48
  * @returns Viewport coordinates, scale, layout graph, and interactive gesture handlers.
  */
 export function useDatabaseErdViewport(
-  tables: TableDef[],
+  tables: ITableDef[],
   selectedTableName: string | null,
   fullscreenTarget: HTMLElement | null,
 ) {
   const [scale, setScale] = useState(1)
-  const [pan, setPan] = useState<ErdPoint>({ x: 0, y: 0 })
-  const [viewport, setViewport] = useState<ViewportSize>(() => ({
+  const [pan, setPan] = useState<IErdPoint>({ x: 0, y: 0 })
+  const [viewport, setViewport] = useState<IViewportSize>(() => ({
     width: typeof window !== "undefined" ? Math.max(800, window.innerWidth - 280) : 1200,
     height: typeof window !== "undefined" ? Math.max(500, window.innerHeight - 240) : 600,
   }))
-  const [nodePositions, setNodePositions] = useState<Map<string, ErdPoint>>(() => new Map())
-  const [settledPositions, setSettledPositions] = useState<Map<string, ErdPoint>>(() => new Map())
+  const [nodePositions, setNodePositions] = useState<Map<string, IErdPoint>>(() => new Map())
+  const [settledPositions, setSettledPositions] = useState<Map<string, IErdPoint>>(() => new Map())
   const viewportRef = useRef<HTMLDivElement>(null)
   const fitOnFullscreenRef = useRef(false)
 
@@ -54,7 +54,7 @@ export function useDatabaseErdViewport(
 
   useEffect(() => {
     if (prevTableNamesRef.current && prevTableNamesRef.current !== currentTableNames) {
-      const empty = new Map<string, ErdPoint>()
+      const empty = new Map<string, IErdPoint>()
       setNodePositions(empty)
       setSettledPositions(empty)
     }
@@ -171,7 +171,7 @@ export function useDatabaseErdViewport(
   useDatabaseErdKeyboard(toggleFullscreen, isFullscreen)
 
   const resetNodePositions = useCallback(() => {
-    const empty = new Map<string, ErdPoint>()
+    const empty = new Map<string, IErdPoint>()
     setNodePositions(empty)
     setSettledPositions(empty)
   }, [])

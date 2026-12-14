@@ -1,17 +1,18 @@
 ﻿import { useConfirm } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePermission } from "@/hooks/use-permission"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
 import { useAuthStore } from "@/store/auth-store"
 import {
-  type ActivityItem,
+  type IActivityItem,
   PROJECT_TABS,
   type ProjectTab,
   buildActivitiesList,
 } from "@/types/project-detail.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 import {
   computeTaskCounts,
@@ -25,7 +26,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
-export { type ActivityItem, PROJECT_TABS, type ProjectTab }
+export { type IActivityItem, PROJECT_TABS, type ProjectTab }
 
 /**
  * Tier 1 Business Hook coordinating project workspace details, member permissions,
@@ -41,11 +42,11 @@ export function useProjectDetail() {
   const { hasAnyPermission } = usePermission()
   const confirm = useConfirm()
 
-  const projectId = id || sessionStorage.getItem("activeProjectId") || ""
+  const projectId = id || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID) || ""
 
   useEffect(() => {
     if (projectId) {
-      sessionStorage.setItem("activeProjectId", projectId)
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
     }
   }, [projectId])
 
@@ -55,7 +56,7 @@ export function useProjectDetail() {
   const [isOpenMemberModal, setIsOpenMemberModal] = useState(false)
   const [isOpenEditProjectModal, setIsOpenEditProjectModal] = useState(false)
   const [isAiDecomposeOpen, setIsAiDecomposeOpen] = useState(false)
-  const [editingMember, setEditingMember] = useState<ProjectMember | null>(null)
+  const [editingMember, setEditingMember] = useState<IProjectMember | null>(null)
 
   useEffect(() => {
     const searchStr = window.location.search
@@ -83,7 +84,7 @@ export function useProjectDetail() {
 
   useEffect(() => {
     if (isProjectError && projectId) {
-      sessionStorage.removeItem("activeProjectId")
+      sessionStorage.removeItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID)
     }
   }, [isProjectError, projectId])
 

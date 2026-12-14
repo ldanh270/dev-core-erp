@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
 import { useConversationMemberManager } from "@/hooks/chat/use-conversation-member-manager"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -11,9 +11,9 @@ import { Search, UserPlus } from "lucide-react"
 /**
  * Props for the ConversationMemberManager component.
  */
-export interface ConversationMemberManagerProps {
+export interface IConversationMemberManagerProps {
   /** Target conversation whose membership is being managed. */
-  conversation: ConversationSummaryDto
+  conversation: IConversationSummaryDto
 }
 
 /**
@@ -21,7 +21,7 @@ export interface ConversationMemberManagerProps {
  */
 export const ConversationMemberManager = React.memo(function ConversationMemberManager({
   conversation,
-}: ConversationMemberManagerProps) {
+}: IConversationMemberManagerProps) {
   const {
     memberQuery,
     setMemberQuery,

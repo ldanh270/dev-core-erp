@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,7 @@ import {
   INTERVIEW_TYPE_LABELS,
 } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format, parseISO } from "date-fns"
 import { vi } from "date-fns/locale"
@@ -23,8 +23,8 @@ const resultVariantMap: Record<string, "success" | "warning" | "danger" | "neutr
   [INTERVIEW_RESULT.NO_SHOW]: "danger",
 }
 
-export interface InterviewsColumnsOptions {
-  onViewDetails: (interview: InterviewRound) => void
+export interface IInterviewsColumnsOptions {
+  onViewDetails: (interview: IInterviewRound) => void
 }
 
 /**
@@ -32,7 +32,7 @@ export interface InterviewsColumnsOptions {
  */
 export function getInterviewsColumns({
   onViewDetails,
-}: InterviewsColumnsOptions): DataTableColumn<InterviewRound>[] {
+}: IInterviewsColumnsOptions): IDataTableColumn<IInterviewRound>[] {
   return [
     {
       id: "candidate",

@@ -3,7 +3,7 @@ import type { IApplication } from "@/lib/api/application.api"
 import { RejectDialog } from "./RejectDialog"
 import { SubmitApplicationModal } from "./SubmitApplicationModal"
 
-export interface ApplicationModalsProps {
+export interface IApplicationModalsProps {
   showSubmitModal: boolean
   onCloseSubmit: () => void
   onSuccessSubmit: () => void
@@ -30,7 +30,7 @@ export function ApplicationModals({
   onCloseSwapReject,
   onConfirmSwapReject,
   isSwapRejectProcessing,
-}: ApplicationModalsProps) {
+}: IApplicationModalsProps) {
   return (
     <>
       {showSubmitModal && (

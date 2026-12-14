@@ -2,12 +2,12 @@ import { DatePicker, PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProfileFormValues } from "@/hooks/profile/useProfileMaster"
+import type { ProfileFormValues } from "@/hooks/profile/use-profile-master"
 
 import { Edit2, Save, X } from "lucide-react"
 import type { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
 
-export interface ProfileEditSectionProps {
+export interface IProfileEditSectionProps {
   register: UseFormRegister<ProfileFormValues>
   errors: FieldErrors<ProfileFormValues>
   watch: UseFormWatch<ProfileFormValues>
@@ -28,7 +28,7 @@ export function ProfileEditSection({
   onSubmit,
   onCancel,
   isPending,
-}: ProfileEditSectionProps) {
+}: IProfileEditSectionProps) {
   return (
     <PageCard>
       <form onSubmit={onSubmit} className="space-y-6">

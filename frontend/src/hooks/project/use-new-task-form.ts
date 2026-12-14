@@ -1,11 +1,12 @@
-﻿import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
+﻿import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
 import { useAuthStore } from "@/store/auth-store"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 import type { TaskPriority, TaskTracker } from "@/types/task.types"
 import {
   computeAllowedTrackers,
@@ -23,16 +24,19 @@ import { toast } from "sonner"
  */
 export function useNewTaskForm() {
   const { id: projectId } = useParams<{ id: string }>()
-  const pId = projectId || sessionStorage.getItem("activeProjectId") || ""
+  const pId =
+    projectId || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID) || ""
   const [searchParams] = useSearchParams()
   const { hasAnyPermission } = usePermission()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const parentTaskId =
-    searchParams.get("parentTaskId") || sessionStorage.getItem("parentTaskId") || ""
+    searchParams.get("parentTaskId") ||
+    sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID) ||
+    ""
   useEffect(() => {
-    sessionStorage.removeItem("parentTaskId")
+    sessionStorage.removeItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID)
   }, [])
 
   const [taskTitle, setTaskTitle] = useState("")
@@ -95,7 +99,7 @@ export function useNewTaskForm() {
 
   useEffect(() => {
     if (statuses.length > 0 && !taskStatusId) {
-      const defaultStatus = statuses.find((s: ProjectTaskStatus) => s.isDefault) || statuses[0]
+      const defaultStatus = statuses.find((s: IProjectTaskStatus) => s.isDefault) || statuses[0]
       setTaskStatusId(defaultStatus.id)
     }
   }, [statuses, taskStatusId])

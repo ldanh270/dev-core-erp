@@ -19,8 +19,8 @@ import {
 } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TASK_PRIORITIES } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import React from "react"
 
@@ -34,7 +34,7 @@ function formatPriority(priority: string) {
   return priority
 }
 
-export interface TaskDetailEditDialogProps {
+export interface ITaskDetailEditDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   taskTitle: string
@@ -66,8 +66,8 @@ export interface TaskDetailEditDialogProps {
   editError: string | null
   trackersToDisplay: string[]
   formatTracker: (code: string) => string
-  statuses: ProjectTaskStatus[]
-  members: ProjectMember[]
+  statuses: IProjectTaskStatus[]
+  members: IProjectMember[]
   isUpdating: boolean
   onSubmit: (e: React.FormEvent) => void
   onOpenAiModal: () => void
@@ -111,7 +111,7 @@ export function TaskDetailEditDialog({
   isUpdating,
   onSubmit,
   onOpenAiModal,
-}: TaskDetailEditDialogProps) {
+}: ITaskDetailEditDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-background p-6 shadow-lg sm:max-w-[650px]">
@@ -213,7 +213,7 @@ export function TaskDetailEditDialog({
                   <SelectValue placeholder="Chọn trạng thái..." />
                 </SelectTrigger>
                 <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                  {statuses.map((st: ProjectTaskStatus) => (
+                  {statuses.map((st: IProjectTaskStatus) => (
                     <SelectItem key={st.id} value={st.id} className="rounded-lg">
                       <span className="flex items-center gap-2">
                         <span

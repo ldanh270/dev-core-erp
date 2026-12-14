@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
-import type { TaskEstimateAiSuggestion } from "@/lib/api/task-estimate-ai.api"
+import type { ITaskEstimateAiSuggestion } from "@/lib/api/task-estimate-ai.api"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -70,7 +70,7 @@ function TaskAssigneeAiCard({
   isFirst,
   onSelect,
 }: {
-  suggestion: TaskEstimateAiSuggestion
+  suggestion: ITaskEstimateAiSuggestion
   isFirst: boolean
   onSelect: () => void
 }) {
@@ -179,7 +179,7 @@ function TaskAssigneeAiCard({
   )
 }
 
-interface TaskAssigneeAiModalProps {
+interface ITaskAssigneeAiModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   taskId: string
@@ -192,9 +192,9 @@ export function TaskAssigneeAiModal({
   onOpenChange,
   taskId,
   onAssign,
-}: TaskAssigneeAiModalProps) {
+}: ITaskAssigneeAiModalProps) {
   const [loading, setLoading] = useState(false)
-  const [suggestions, setSuggestions] = useState<TaskEstimateAiSuggestion[]>([])
+  const [suggestions, setSuggestions] = useState<ITaskEstimateAiSuggestion[]>([])
 
   const fetchSuggestions = useCallback(async () => {
     if (!taskId) return

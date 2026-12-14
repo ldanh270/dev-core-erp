@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import type { IHoliday } from "@/types/attendance.types"
 
-interface DeleteHolidayDialogProps {
+interface IDeleteHolidayDialogProps {
   holiday: IHoliday | null
   onClose: () => void
   onConfirm: () => void
@@ -20,7 +20,7 @@ interface DeleteHolidayDialogProps {
  * Confirmation dialog presenter for deleting configured holiday events.
  * Encapsulates destructive action alert dialog with standardized pill button styling.
  */
-export function DeleteHolidayDialog({ holiday, onClose, onConfirm }: DeleteHolidayDialogProps) {
+export function DeleteHolidayDialog({ holiday, onClose, onConfirm }: IDeleteHolidayDialogProps) {
   return (
     <AlertDialog
       open={Boolean(holiday)}

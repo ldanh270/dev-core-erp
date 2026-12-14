@@ -33,7 +33,7 @@ function getAttendanceStatusLabel(status: string) {
   return ATTENDANCE_STATUS_LABEL_MAP.get(status) || status
 }
 
-interface PayslipDailyWorkTabProps {
+interface IPayslipDailyWorkTabProps {
   dailyWorkLogs: IPayslipDailyWorkLog[]
   canFeedback?: boolean
   onOpenFeedback: (date: string) => void
@@ -46,7 +46,7 @@ export function PayslipDailyWorkTab({
   dailyWorkLogs,
   canFeedback,
   onOpenFeedback,
-}: PayslipDailyWorkTabProps) {
+}: IPayslipDailyWorkTabProps) {
   return (
     <div className="max-h-[380px] overflow-auto">
       <Table>

@@ -1,5 +1,5 @@
 import { chatApi } from "@/lib/chat-api"
-import type { UpdateParticipantSettingsDto } from "@/types/chat.types"
+import type { IUpdateParticipantSettingsDto } from "@/types/chat.types"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -19,7 +19,7 @@ export function useUpdateChatSettings() {
       settings,
     }: {
       conversationId: string
-      settings: UpdateParticipantSettingsDto
+      settings: IUpdateParticipantSettingsDto
     }) => chatApi.updateSettings(conversationId, settings),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })

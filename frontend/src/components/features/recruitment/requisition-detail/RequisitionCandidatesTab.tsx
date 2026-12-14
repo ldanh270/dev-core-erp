@@ -1,14 +1,14 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Input } from "@/components/ui/input"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
-import type { JobPosting, KanbanApplication } from "@/types/recruitment.types"
+import type { IJobPosting, IKanbanApplication } from "@/types/recruitment.types"
 
 import { Search } from "lucide-react"
 
-interface RequisitionCandidatesTabProps {
-  applications: KanbanApplication[]
-  postings: JobPosting[]
+interface IRequisitionCandidatesTabProps {
+  applications: IKanbanApplication[]
+  postings: IJobPosting[]
   search: string
   onSearchChange: (value: string) => void
   onSelectCandidate: (id: string) => void
@@ -24,7 +24,7 @@ export function RequisitionCandidatesTab({
   search,
   onSearchChange,
   onSelectCandidate,
-}: RequisitionCandidatesTabProps) {
+}: IRequisitionCandidatesTabProps) {
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex items-center gap-3">

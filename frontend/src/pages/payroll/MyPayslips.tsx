@@ -8,8 +8,7 @@ import type { IPayslip } from "@/types/payroll.types"
 import { Inbox } from "lucide-react"
 
 /**
- * Displays the employee’s payslips and opens the one referenced by a notification.
- * @returns {import("react").ReactElement} The payroll screen.
+ * Displays the employee's payslips and opens the detail view referenced by a notification.
  */
 export default function MyPayslips() {
   const {

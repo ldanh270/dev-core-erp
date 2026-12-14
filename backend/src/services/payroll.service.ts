@@ -926,8 +926,8 @@ export class PayrollService implements IPayrollService {
     })
   }
 
-  private resolveReceiptStatus(status?: PayrollStatus | null): "not_received" | "received" {
-    return status === PAYROLL_STATUS.PAID ? "received" : "not_received"
+  private resolveReceiptStatus(status?: PayrollStatus | null): "NOT_RECEIVED" | "RECEIVED" {
+    return status === PAYROLL_STATUS.PAID ? "RECEIVED" : "NOT_RECEIVED"
   }
 
   private async buildCurrentPreviewPayslip(
@@ -967,7 +967,7 @@ export class PayrollService implements IPayrollService {
       periodMonth: month,
       periodYear: year,
       status: PAYROLL_STATUS.PENDING_APPROVAL,
-      receiptStatus: "not_received",
+      receiptStatus: "NOT_RECEIVED",
       isPreview: true,
       canFeedback: true,
       dailyWorkLogs: snapshot.dailyWorkLogs,

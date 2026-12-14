@@ -1,5 +1,5 @@
 import { interviewApi } from "@/lib/api/recruitment.api"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -14,7 +14,7 @@ export function useMyInterviews() {
   const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar")
   const [activeTab, setActiveTab] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedInterview, setSelectedInterview] = useState<InterviewRound | null>(null)
+  const [selectedInterview, setSelectedInterview] = useState<IInterviewRound | null>(null)
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() =>
     startOfWeek(new Date(), { weekStartsOn: 1 }),
   )
@@ -74,7 +74,7 @@ export function useMyInterviews() {
     setCurrentWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))
   }, [])
 
-  const handleSelectInterview = useCallback((interview: InterviewRound | null) => {
+  const handleSelectInterview = useCallback((interview: IInterviewRound | null) => {
     setSelectedInterview(interview)
   }, [])
 

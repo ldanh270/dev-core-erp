@@ -41,7 +41,7 @@ jest.mock("@/configs/entities/employee.config.ts", () => ({
 
 jest.mock("@/configs/entities/project.config.ts", () => ({
   SPENT_TIME_WORK_TIME_TYPE: {
-    WORKING_DAY: "working_day",
+    WORKING_DAY: "WORKING_DAY",
     OVERTIME: "OVERTIME",
   },
 }))
@@ -770,7 +770,7 @@ describe("PayrollService", () => {
           periodMonth: 10,
           periodYear: 2023,
           status: "APPROVED",
-          receiptStatus: "not_received",
+          receiptStatus: "NOT_RECEIVED",
           isPreview: false,
           canFeedback: true,
         }),

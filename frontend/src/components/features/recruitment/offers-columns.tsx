@@ -1,4 +1,4 @@
-import { type DataTableColumn, StatusPill, formatDisplayDate } from "@/components/common"
+import { type IDataTableColumn, StatusPill, formatDisplayDate } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
@@ -11,7 +11,7 @@ import {
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { cn } from "@/lib/utils"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 import { formatCurrency as formatCurrencyUtil } from "@/utils/formatters"
 
 import { Eye, Send } from "lucide-react"
@@ -38,16 +38,16 @@ const formatCurrency = (amount: number, currency: string = CURRENCY.VND) => {
   return `${amount.toLocaleString()} ${currency}`
 }
 
-const getCandidateName = (offer: RecruitmentOffer) => {
+const getCandidateName = (offer: IRecruitmentOffer) => {
   return offer.candidateName ?? offer.candidate?.fullName ?? "N/A"
 }
 
-const getCandidateEmail = (offer: RecruitmentOffer) => {
+const getCandidateEmail = (offer: IRecruitmentOffer) => {
   return offer.candidateEmail ?? offer.candidate?.email ?? ""
 }
 
-export interface GetOffersColumnsOptions {
-  onViewDetails: (offer: RecruitmentOffer) => void
+export interface IGetOffersColumnsOptions {
+  onViewDetails: (offer: IRecruitmentOffer) => void
   onSendOffer: (id: string) => void
   canManage: boolean
   isSending: boolean
@@ -58,7 +58,7 @@ export function getOffersColumns({
   onSendOffer,
   canManage,
   isSending,
-}: GetOffersColumnsOptions): DataTableColumn<RecruitmentOffer>[] {
+}: IGetOffersColumnsOptions): IDataTableColumn<IRecruitmentOffer>[] {
   return [
     {
       id: "candidate",

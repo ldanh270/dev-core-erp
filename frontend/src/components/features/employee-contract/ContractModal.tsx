@@ -25,7 +25,7 @@ import { ContractStandardFormFields } from "./ContractStandardFormFields"
 
 export type ContractModalMode = "create" | "edit" | "renew" | "terminate"
 
-interface UseContractModalFormProps {
+interface IUseContractModalFormProps {
   isOpen: boolean
   onClose: () => void
   employeeId: string
@@ -39,7 +39,7 @@ function useContractModalForm({
   employeeId,
   mode,
   contract,
-}: UseContractModalFormProps) {
+}: IUseContractModalFormProps) {
   const createMutation = useCreateContract()
   const updateMutation = useUpdateContract()
   const terminateMutation = useTerminateContract()
@@ -213,7 +213,7 @@ function useContractModalForm({
   }
 }
 
-export interface ContractModalProps {
+export interface IContractModalProps {
   isOpen: boolean
   onClose: () => void
   employeeId: string
@@ -221,7 +221,13 @@ export interface ContractModalProps {
   contract?: IContract | null
 }
 
-export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: ContractModalProps) {
+export function ContractModal({
+  isOpen,
+  onClose,
+  employeeId,
+  mode,
+  contract,
+}: IContractModalProps) {
   const {
     contractType,
     setContractType,

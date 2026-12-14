@@ -1,7 +1,7 @@
 import { LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
 import { APPLICATION_TYPES, REGIME_TYPE } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
-import { useSubmitApplication } from "@/hooks/application/useSubmitApplication"
+import { useSubmitApplication } from "@/hooks/application/use-submit-application"
 
 import { useState } from "react"
 
@@ -9,7 +9,7 @@ import { toast } from "sonner"
 
 const { VALIDATION } = APPLICATION_MESSAGES
 
-export interface SubmitApplicationFormState {
+export interface ISubmitApplicationFormState {
   startDate: string
   endDate: string
   reason: string
@@ -24,7 +24,7 @@ export interface SubmitApplicationFormState {
   location: string
 }
 
-interface UseSubmitApplicationFormProps {
+interface IUseSubmitApplicationFormProps {
   selectedType: string
   onSuccess: () => void
   onClose: () => void
@@ -34,10 +34,10 @@ export function useSubmitApplicationForm({
   selectedType,
   onSuccess,
   onClose,
-}: UseSubmitApplicationFormProps) {
+}: IUseSubmitApplicationFormProps) {
   const { isSubmitting, submitApplication } = useSubmitApplication()
 
-  const [form, setForm] = useState<SubmitApplicationFormState>({
+  const [form, setForm] = useState<ISubmitApplicationFormState>({
     startDate: "",
     endDate: "",
     reason: "",

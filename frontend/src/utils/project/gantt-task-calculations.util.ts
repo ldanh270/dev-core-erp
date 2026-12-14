@@ -6,7 +6,7 @@ import {
   GANTT_FILTER_OPERATOR,
   GANTT_FILTER_TYPE,
 } from "@/constants/gantt.constants"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { differenceInDays, startOfDay } from "date-fns"
 
@@ -53,15 +53,15 @@ export function getDefaultGanttValue(
  * Filters Gantt tasks against multiple dynamic query constraints (status, assignee, dates, trackers).
  */
 export function filterGanttTasks(
-  tasks: Task[],
+  tasks: ITask[],
   appliedFilterKeys: string[],
   appliedFilterStates: Record<
     string,
     { enabled: boolean; operator: string; value: string } | undefined
   >,
   currentUserId?: string,
-): Task[] {
-  return tasks.filter((task: Task) => {
+): ITask[] {
+  return tasks.filter((task: ITask) => {
     for (const key of appliedFilterKeys) {
       if (!Object.prototype.hasOwnProperty.call(appliedFilterStates, key)) continue
       const filter = Reflect.get(appliedFilterStates, key) as
@@ -234,26 +234,26 @@ export function filterGanttTasks(
 /**
  * Transforms flat task array into a hierarchy with tree depth properties for Gantt rendering.
  */
-export function buildGanttTaskTree(filteredTasks: Task[]): (Task & { depth: number })[] {
-  const rootTasks = filteredTasks.filter((t: Task) => !t.parentTaskId)
-  const childTasks = filteredTasks.filter((t: Task) => t.parentTaskId)
+export function buildGanttTaskTree(filteredTasks: ITask[]): (ITask & { depth: number })[] {
+  const rootTasks = filteredTasks.filter((t: ITask) => !t.parentTaskId)
+  const childTasks = filteredTasks.filter((t: ITask) => t.parentTaskId)
 
-  const result: (Task & { depth: number })[] = []
+  const result: (ITask & { depth: number })[] = []
 
-  const traverse = (parent: Task, depth: number) => {
+  const traverse = (parent: ITask, depth: number) => {
     result.push({ ...parent, depth })
-    const children = childTasks.filter((t: Task) => t.parentTaskId === parent.id)
-    children.forEach((child: Task) => {
+    const children = childTasks.filter((t: ITask) => t.parentTaskId === parent.id)
+    children.forEach((child: ITask) => {
       traverse(child, depth + 1)
     })
   }
 
-  rootTasks.forEach((root: Task) => {
+  rootTasks.forEach((root: ITask) => {
     traverse(root, 0)
   })
 
   const processedIds = new Set(result.map((r) => r.id))
-  filteredTasks.forEach((t: Task) => {
+  filteredTasks.forEach((t: ITask) => {
     if (!processedIds.has(t.id)) {
       result.push({ ...t, depth: 0 })
     }
@@ -266,8 +266,8 @@ export function buildGanttTaskTree(filteredTasks: Task[]): (Task & { depth: numb
  * Calculates start column and span across the timeline grid for a task and its subtasks.
  */
 export function getGanttTaskGridStyle(
-  task: Task,
-  tasks: Task[],
+  task: ITask,
+  tasks: ITask[],
   timelineStart: Date,
   timelineEnd: Date,
   timelineDaysLength: number,
@@ -275,7 +275,7 @@ export function getGanttTaskGridStyle(
   let earliestStart = task.startDate ? new Date(task.startDate) : null
   let latestEnd = task.dueDate ? new Date(task.dueDate) : null
 
-  const children = tasks.filter((t: Task) => t.parentTaskId === task.id)
+  const children = tasks.filter((t: ITask) => t.parentTaskId === task.id)
   for (const child of children) {
     if (child.startDate) {
       const cStart = new Date(child.startDate)

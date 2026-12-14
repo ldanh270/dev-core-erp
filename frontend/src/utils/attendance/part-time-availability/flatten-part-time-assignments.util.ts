@@ -1,4 +1,4 @@
-import type { WeekDay } from "@/utils/attendance/get-week-dates"
+import type { IWeekDay } from "@/utils/attendance/get-week-dates"
 
 import type {
   IPartTimeAssignmentDayForm,
@@ -10,7 +10,7 @@ import type {
  */
 export function flattenPartTimeAssignments(
   days: IPartTimeAssignmentDayForm[],
-  weekDates: WeekDay[],
+  weekDates: IWeekDay[],
 ): IPartTimeAssignmentForm[] {
   const dateByDay = new Map(weekDates.map((date) => [date.dayOfWeek, date.dateKey]))
 

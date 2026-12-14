@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -10,7 +10,7 @@ import {
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo } from "react"
 
@@ -18,12 +18,12 @@ import { User } from "lucide-react"
 
 import { EmployeeTableActionsCell } from "./EmployeeTableActionsCell"
 
-export interface UseEmployeeListColumnsProps {
+export interface IUseEmployeeListColumnsProps {
   isAdminOrManager: boolean
   onDelete: (id: string) => void
   onReinstate: (id: string) => void
   onUnlock: (id: string) => void
-  onEdit: (employee: Employee) => void
+  onEdit: (employee: IEmployee) => void
   onView: (id: string) => void
 }
 
@@ -37,7 +37,7 @@ export function useEmployeeListColumns({
   onUnlock,
   onEdit,
   onView,
-}: UseEmployeeListColumnsProps): DataTableColumn<Employee>[] {
+}: IUseEmployeeListColumnsProps): IDataTableColumn<IEmployee>[] {
   return useMemo(
     () => [
       {

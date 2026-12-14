@@ -1,10 +1,10 @@
 import { DataTablePage } from "@/components/common"
+import { ViewCandidateDialog } from "@/components/features/recruitment/ViewCandidateDialog"
 import { getCandidatesColumns } from "@/components/features/recruitment/candidates-columns"
-import { ViewCandidateDialog } from "@/components/features/recruitment/view-candidate-dialog"
 import { ROUTES } from "@/config/routes.config"
 import { useCandidatesManagement } from "@/hooks/recruitment/use-candidates-management"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Candidate } from "@/types/recruitment.types"
+import type { ICandidate } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -40,7 +40,7 @@ export default function CandidatesPage() {
 
   return (
     <>
-      <DataTablePage<Candidate>
+      <DataTablePage<ICandidate>
         title="Ứng viên"
         description="Quản lý danh sách ứng viên và hồ sơ"
         variant="viewport"

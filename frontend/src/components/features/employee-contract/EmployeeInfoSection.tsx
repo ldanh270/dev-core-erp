@@ -8,17 +8,17 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { ChevronDown, ChevronUp } from "lucide-react"
 
-interface EmployeeInfoSectionProps {
+interface IEmployeeInfoSectionProps {
   isOpen: boolean
   onToggle: () => void
-  employees: Employee[]
+  employees: IEmployee[]
   selectedEmployeeId: string
   onSelectEmployeeId: (id: string) => void
-  selectedEmployee?: Employee | null
+  selectedEmployee?: IEmployee | null
   onBlur: (field: string) => void
   isError: boolean
 }
@@ -32,7 +32,7 @@ export function EmployeeInfoSection({
   selectedEmployee,
   onBlur,
   isError,
-}: EmployeeInfoSectionProps) {
+}: IEmployeeInfoSectionProps) {
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button

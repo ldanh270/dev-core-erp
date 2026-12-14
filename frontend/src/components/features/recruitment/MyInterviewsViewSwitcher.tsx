@@ -5,7 +5,7 @@ import { Grid, List } from "lucide-react"
 /**
  * Props for {@link MyInterviewsViewSwitcher} component.
  */
-export interface MyInterviewsViewSwitcherProps {
+export interface IMyInterviewsViewSwitcherProps {
   /** Active view mode ("calendar" or "list"). */
   viewMode: "calendar" | "list"
   /** Callback triggered when view mode transitions. */
@@ -18,7 +18,7 @@ export interface MyInterviewsViewSwitcherProps {
 export function MyInterviewsViewSwitcher({
   viewMode,
   onViewModeChange,
-}: MyInterviewsViewSwitcherProps) {
+}: IMyInterviewsViewSwitcherProps) {
   return (
     <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card p-1 shadow-2xs">
       <Button

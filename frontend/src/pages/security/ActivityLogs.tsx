@@ -1,14 +1,12 @@
 import { DataTablePage } from "@/components/common"
 import { ActivityLogDetailDrawer } from "@/components/features/security/ActivityLogDetailDrawer"
-import {
-  ActivityLogsCategoryFilter,
-  ActivityLogsDateRangeToolbar,
-  ActivityLogsHeaderActions,
-} from "@/components/features/security/ActivityLogsFilters"
+import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
+import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
+import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
 import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useActivityLogsMaster } from "@/hooks/security/use-activity-logs-master"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 /**
  * Standardized ActivityLogs component powered by DataTablePage master component.
@@ -36,7 +34,7 @@ export default function ActivityLogs() {
   const columns = useActivityLogsColumns(setViewingLogId)
 
   return (
-    <DataTablePage<ActivityLogItem>
+    <DataTablePage<IActivityLogItem>
       title="Nhật ký hoạt động"
       description="Truy vết toàn bộ hoạt động bảo mật và thay đổi dữ liệu trong hệ thống."
       headerActions={

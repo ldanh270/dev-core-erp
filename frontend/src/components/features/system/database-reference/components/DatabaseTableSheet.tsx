@@ -4,15 +4,15 @@ import { Button } from "@/components/ui/button"
 
 import { Check, Copy, Network } from "lucide-react"
 
-import type { DbSchemaData, TableDef } from "../database-reference.types"
+import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { getModuleTheme } from "../database-reference.utils"
 import { useDatabaseTableSheet } from "../hooks/use-database-table-sheet"
 import { TableSheetColumns } from "./DatabaseTableSheetColumns"
 import { TableSheetIndexes } from "./DatabaseTableSheetIndexes"
 
-interface DatabaseTableSheetProps {
-  table: TableDef | null
-  schema: DbSchemaData
+interface IDatabaseTableSheetProps {
+  table: ITableDef | null
+  schema: IDbSchemaData
   onClose: () => void
   onSelectTable: (tableName: string) => void
   onViewErd: (moduleId: string) => void
@@ -32,7 +32,7 @@ export function DatabaseTableSheet({
   onViewErd,
   copied,
   onCopy,
-}: DatabaseTableSheetProps) {
+}: IDatabaseTableSheetProps) {
   const { module, enumDefinitions, indexes, metricCounts, handleCopyMetadata } =
     useDatabaseTableSheet({
       table,

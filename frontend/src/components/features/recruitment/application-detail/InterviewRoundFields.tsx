@@ -11,8 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import {
@@ -54,7 +54,7 @@ function InterviewStageSelectField({
 }: {
   title: string
   setTitle: (v: string) => void
-  dynamicStages: RecruitmentPipelineStage[]
+  dynamicStages: IRecruitmentPipelineStage[]
 }) {
   return (
     <div className="space-y-1.5">
@@ -261,7 +261,7 @@ function InterviewInterviewerSelectField({
 }: {
   interviewerId: string
   setInterviewerId: (v: string) => void
-  employees: Employee[]
+  employees: IEmployee[]
 }) {
   return (
     <div className="space-y-1.5">
@@ -294,7 +294,7 @@ function InterviewInterviewerSelectField({
   )
 }
 
-export interface InterviewRoundFieldsProps {
+export interface IInterviewRoundFieldsProps {
   title: string
   setTitle: (v: string) => void
   formatVal: string
@@ -305,8 +305,8 @@ export interface InterviewRoundFieldsProps {
   setScheduledAt: (v: string) => void
   interviewerId: string
   setInterviewerId: (v: string) => void
-  dynamicStages: RecruitmentPipelineStage[]
-  employees: Employee[]
+  dynamicStages: IRecruitmentPipelineStage[]
+  employees: IEmployee[]
 }
 
 /**
@@ -326,7 +326,7 @@ export function InterviewRoundFields({
   setInterviewerId,
   dynamicStages,
   employees,
-}: InterviewRoundFieldsProps) {
+}: IInterviewRoundFieldsProps) {
   return (
     <div className="space-y-4 py-3">
       <InterviewStageSelectField title={title} setTitle={setTitle} dynamicStages={dynamicStages} />

@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -16,7 +16,7 @@ import { useMemo } from "react"
 
 import { Pencil, Trash2 } from "lucide-react"
 
-interface UseSalaryVariablesColumnsProps {
+interface IUseSalaryVariablesColumnsProps {
   currentPage: number
   pageSize: number
   confirm: ReturnType<typeof useConfirm>
@@ -35,8 +35,8 @@ export function useSalaryVariablesColumns({
   onEdit,
   onDelete,
   isDeleting,
-}: UseSalaryVariablesColumnsProps) {
-  return useMemo<DataTableColumn<VariableRow>[]>(
+}: IUseSalaryVariablesColumnsProps) {
+  return useMemo<IDataTableColumn<VariableRow>[]>(
     () => [
       {
         id: "index",

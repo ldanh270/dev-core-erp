@@ -319,7 +319,7 @@ function SalaryComponentFormulaSection({
   )
 }
 
-interface SalaryComponentFormPageProps {
+interface ISalaryComponentFormPageProps {
   initialData?: ISalaryComponent | null
   isReadOnly?: boolean
   onSuccess: () => void
@@ -336,7 +336,7 @@ export function SalaryComponentFormPage({
   onSuccess,
   onCancel,
   onEdit,
-}: SalaryComponentFormPageProps) {
+}: ISalaryComponentFormPageProps) {
   const { form, isPending, formulaStatus, onSubmit, handleAutoGenerateCode, appendToFormula } =
     useSalaryComponentForm({ initialData, onSuccess })
 

@@ -5,7 +5,7 @@ import { ProfileOverviewSidebar } from "@/components/features/profile/ProfileOve
 import { ProfilePasswordSection } from "@/components/features/profile/ProfilePasswordSection"
 import { Button } from "@/components/ui/button"
 import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_LABELS } from "@/config/entities/employee.config"
-import { useProfileMaster } from "@/hooks/profile/useProfileMaster"
+import { useProfileMaster } from "@/hooks/profile/use-profile-master"
 
 import { useMemo } from "react"
 

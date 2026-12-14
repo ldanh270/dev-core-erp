@@ -1,14 +1,14 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
-import type { Task, TaskSpentTime } from "@/types/task.types"
+import type { ITask, ITaskSpentTime } from "@/types/task.types"
 
 import { Clock, User } from "lucide-react"
 import { Link } from "react-router-dom"
 
-interface GanttLeftTaskListProps {
-  treeTasks: (Task & { depth: number })[]
+interface IGanttLeftTaskListProps {
+  treeTasks: (ITask & { depth: number })[]
   showEstTime: boolean
   showAssignee: boolean
-  onSelectTaskForReview: (task: Task) => void
+  onSelectTaskForReview: (task: ITask) => void
 }
 
 /** Sticky left sidebar rendering the hierarchical task tree for the Gantt chart. */
@@ -17,7 +17,7 @@ export function GanttLeftTaskList({
   showEstTime,
   showAssignee,
   onSelectTaskForReview,
-}: GanttLeftTaskListProps) {
+}: IGanttLeftTaskListProps) {
   return (
     <div className="col-span-4 flex flex-col bg-muted/10">
       {/* Header */}
@@ -34,7 +34,7 @@ export function GanttLeftTaskList({
             Chưa có công việc nào khớp với bộ lọc
           </div>
         ) : (
-          treeTasks.map((task: Task & { depth: number }) => (
+          treeTasks.map((task: ITask & { depth: number }) => (
             <div
               key={task.id}
               className="h-16 flex items-center justify-between px-4 border-b border-border/40 hover:bg-muted/5 transition-colors"
@@ -76,7 +76,7 @@ export function GanttLeftTaskList({
                       <Clock className="size-3 text-muted-foreground" />
                       <span>
                         {task.spentTimes?.reduce(
-                          (s: number, st: TaskSpentTime) => s + st.hours,
+                          (s: number, st: ITaskSpentTime) => s + st.hours,
                           0,
                         ) || 0}
                         h / {task.estimatedTime}h

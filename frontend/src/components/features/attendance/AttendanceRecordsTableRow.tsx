@@ -1,11 +1,11 @@
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { TableCell, TableRow } from "@/components/ui/table"
 import {
   ATTENDANCE_STATUS_LABELS,
   ATTENDANCE_STATUS_VARIANTS,
 } from "@/config/entities/attendance.config"
 import {
-  type SelectedEmployeeSummary,
+  type ISelectedEmployeeSummary,
   toSelectedEmployee,
 } from "@/hooks/attendance/use-admin-attendance-dashboard"
 import { formatDate, formatTime } from "@/lib/utils"
@@ -23,10 +23,10 @@ const ATTENDANCE_STATUS_VARIANT_MAP = new Map<string, "success" | "warning" | "d
   ][],
 )
 
-interface AttendanceRecordsTableRowProps {
+interface IAttendanceRecordsTableRowProps {
   record: IAttendanceRecord
   isSelected: boolean
-  onSelectEmployee: (emp: SelectedEmployeeSummary) => void
+  onSelectEmployee: (emp: ISelectedEmployeeSummary) => void
 }
 
 /**
@@ -37,7 +37,7 @@ export function AttendanceRecordsTableRow({
   record,
   isSelected,
   onSelectEmployee,
-}: AttendanceRecordsTableRowProps) {
+}: IAttendanceRecordsTableRowProps) {
   const workHours = Math.floor(record.totalWorkMinutes / 60)
   const workMins = record.totalWorkMinutes % 60
 

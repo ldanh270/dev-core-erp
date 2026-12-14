@@ -9,7 +9,7 @@ import {
 
 import { Check, ChevronLeft, ChevronRight, RotateCcw, Save, ZoomIn, ZoomOut } from "lucide-react"
 
-interface GanttMonthZoomControlsProps {
+interface IGanttMonthZoomControlsProps {
   monthsInput: string
   setMonthsInput: (val: string) => void
   monthInput: number
@@ -42,7 +42,7 @@ export function GanttMonthZoomControls({
   handleZoomOut,
   shiftTimelineByMonth,
   getMonthOffsetLabel,
-}: GanttMonthZoomControlsProps) {
+}: IGanttMonthZoomControlsProps) {
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs pt-1 border-t border-border/5">
       <div className="flex flex-wrap items-center gap-2">

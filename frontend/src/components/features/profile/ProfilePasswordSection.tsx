@@ -2,11 +2,11 @@ import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { PasswordFormValues } from "@/hooks/profile/useProfileMaster"
+import type { PasswordFormValues } from "@/hooks/profile/use-profile-master"
 
 import type { FieldErrors, UseFormRegister } from "react-hook-form"
 
-export interface ProfilePasswordSectionProps {
+export interface IProfilePasswordSectionProps {
   register: UseFormRegister<PasswordFormValues>
   errors: FieldErrors<PasswordFormValues>
   onSubmit: (e: React.FormEvent) => void
@@ -27,7 +27,7 @@ export function ProfilePasswordSection({
   isPending,
   successMsg,
   errorMsg,
-}: ProfilePasswordSectionProps) {
+}: IProfilePasswordSectionProps) {
   return (
     <div className="max-w-xl mx-auto">
       <PageCard>

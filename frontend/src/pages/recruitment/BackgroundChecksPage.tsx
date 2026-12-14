@@ -1,9 +1,9 @@
 import { DataTablePage } from "@/components/common"
+import { ViewBackgroundCheckDialog } from "@/components/features/recruitment/ViewBackgroundCheckDialog"
 import { getBackgroundChecksColumns } from "@/components/features/recruitment/background-checks-columns"
-import { ViewBackgroundCheckDialog } from "@/components/features/recruitment/view-background-check-dialog"
 import { BGC_STATUS, BGC_STATUS_LABELS } from "@/config/entities/recruitment.config"
 import { useBackgroundChecksManagement } from "@/hooks/recruitment/use-background-checks-management"
-import type { BackgroundCheck } from "@/types/recruitment.types"
+import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -83,7 +83,7 @@ export default function BackgroundChecksPage() {
 
   return (
     <>
-      <DataTablePage<BackgroundCheck>
+      <DataTablePage<IBackgroundCheck>
         title="Kiểm tra Background"
         description="Kiểm tra được tạo tự động sau khi ứng viên chấp nhận offer. Tại đây chỉ theo dõi và xử lý kiểm tra."
         variant="viewport"

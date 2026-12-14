@@ -13,8 +13,8 @@ import {
 } from "@/config/rules/capacity-copilot.config"
 import { usePermission } from "@/hooks/use-permission"
 import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
-import type { CapacityForecastResult } from "@/types/capacity-copilot.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { ICapacityForecastResult } from "@/types/capacity-copilot.types"
+import type { IProjectMember } from "@/types/project.types"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -66,7 +66,7 @@ const getWeekMode = (weekStart: string): CapacityWeekMode => {
   return CAPACITY_WEEK_MODE.FORECAST
 }
 
-function ProjectCapacityMetricsGrid({ forecast }: { forecast: CapacityForecastResult }) {
+function ProjectCapacityMetricsGrid({ forecast }: { forecast: ICapacityForecastResult }) {
   const riskIcon =
     forecast.riskLevel === CAPACITY_RISK_LEVEL.LOW ? (
       <CheckCircle2 className="size-4 text-primary" />
@@ -126,9 +126,9 @@ function ProjectCapacityMetricsGrid({ forecast }: { forecast: CapacityForecastRe
   )
 }
 
-interface ProjectCapacityCopilotCardProps {
+interface IProjectCapacityCopilotCardProps {
   projectId: string
-  members: ProjectMember[]
+  members: IProjectMember[]
   dealTargetPercent: number | null
 }
 
@@ -139,7 +139,7 @@ export function ProjectCapacityCopilotCard({
   projectId,
   members,
   dealTargetPercent,
-}: ProjectCapacityCopilotCardProps) {
+}: IProjectCapacityCopilotCardProps) {
   const { hasPermission } = usePermission()
   const canForecastCapacity = hasPermission("project.update")
   const hasDealTargetPercent = dealTargetPercent != null

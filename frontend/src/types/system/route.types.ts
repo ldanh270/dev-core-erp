@@ -1,4 +1,4 @@
-export interface RouteManifestEntry {
+export interface IRouteManifestEntry {
   name: string
   description?: string
   method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "ALL"

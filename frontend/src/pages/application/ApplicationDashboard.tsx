@@ -1,5 +1,3 @@
-"use client"
-
 import { ApplicationDetail } from "@/components/features/application/ApplicationDetail"
 import { ApplicationList } from "@/components/features/application/ApplicationList"
 import { ApplicationModals } from "@/components/features/application/ApplicationModals"

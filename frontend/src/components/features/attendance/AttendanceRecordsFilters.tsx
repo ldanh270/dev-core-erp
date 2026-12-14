@@ -17,7 +17,7 @@ const ATTENDANCE_STATUS_LABEL_MAP = new Map<string, string>(
   Object.entries(ATTENDANCE_STATUS_LABELS),
 )
 
-interface AttendanceRecordsFiltersProps {
+interface IAttendanceRecordsFiltersProps {
   startDate: string
   endDate: string
   statusFilter: IAttendanceStatus | "all"
@@ -37,7 +37,7 @@ export function AttendanceRecordsFilters({
   onDateChange,
   onStatusFilterChange,
   onResetFilters,
-}: AttendanceRecordsFiltersProps) {
+}: IAttendanceRecordsFiltersProps) {
   return (
     <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between border-b border-border">
       <div>

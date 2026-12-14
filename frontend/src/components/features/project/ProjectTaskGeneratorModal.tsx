@@ -10,7 +10,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
-import type { GeneratedTaskSuggestion } from "@/lib/api/task-estimate-ai.api"
+import type { IGeneratedTaskSuggestion } from "@/lib/api/task-estimate-ai.api"
 import { taskApi } from "@/lib/api/task.api"
 import type { TaskPriority, TaskTracker } from "@/types/task.types"
 
@@ -20,7 +20,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { AlertTriangle, Brain, Loader2, Plus, Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
-interface EditableSuggestion extends GeneratedTaskSuggestion {
+interface IEditableSuggestion extends IGeneratedTaskSuggestion {
   checked: boolean
   index: number
 }
@@ -48,11 +48,11 @@ function ProjectTaskSuggestionCard({
   onToggleCheck,
   onFieldChange,
 }: {
-  suggestion: EditableSuggestion
+  suggestion: IEditableSuggestion
   onToggleCheck: (index: number) => void
   onFieldChange: (
     index: number,
-    field: keyof GeneratedTaskSuggestion,
+    field: keyof IGeneratedTaskSuggestion,
     value: string | number,
   ) => void
 }) {
@@ -115,7 +115,7 @@ function ProjectTaskSuggestionCard({
   )
 }
 
-interface ProjectTaskGeneratorModalProps {
+interface IProjectTaskGeneratorModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
@@ -126,10 +126,10 @@ export function ProjectTaskGeneratorModal({
   isOpen,
   onOpenChange,
   projectId,
-}: ProjectTaskGeneratorModalProps) {
+}: IProjectTaskGeneratorModalProps) {
   const [loading, setLoading] = useState(false)
   const [creating, setCreating] = useState(false)
-  const [suggestions, setSuggestions] = useState<EditableSuggestion[]>([])
+  const [suggestions, setSuggestions] = useState<IEditableSuggestion[]>([])
   const queryClient = useQueryClient()
 
   const fetchSuggestions = useCallback(async () => {
@@ -166,7 +166,7 @@ export function ProjectTaskGeneratorModal({
 
   const handleFieldChange = (
     index: number,
-    field: keyof GeneratedTaskSuggestion,
+    field: keyof IGeneratedTaskSuggestion,
     value: string | number,
   ) => {
     setSuggestions((prev) => prev.map((t) => (t.index === index ? { ...t, [field]: value } : t)))

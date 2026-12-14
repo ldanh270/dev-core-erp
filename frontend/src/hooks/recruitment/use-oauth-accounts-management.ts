@@ -5,7 +5,7 @@ import {
   useOAuthAccounts,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import apiClient from "@/lib/api-client"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
@@ -202,7 +202,7 @@ export function useOAuthAccountsManagement() {
     [activeTab, tabCounts],
   )
 
-  const paginatedAccounts: OAuthAccount[] = useMemo(() => {
+  const paginatedAccounts: IOAuthAccount[] = useMemo(() => {
     return filteredAccounts.slice((page - 1) * pageSize, page * pageSize)
   }, [filteredAccounts, page, pageSize])
 

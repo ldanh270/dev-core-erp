@@ -1,11 +1,16 @@
 import { API_ENDPOINTS } from "@/config/api.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
+import { useQueryParamState } from "@/hooks/use-query-param-state"
 import apiClient from "@/lib/api-client"
-import type { RouteManifestEntry } from "@/types/system/route.types"
+import type { IRouteManifestEntry } from "@/types/system/route.types"
+import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo } from "react"
 
+import { useQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+/** Filter and sorting token constants for the route permission matrix view. */
 export const PERMISSION_MATRIX_FILTER = {
   ALL_METHODS: "ALL",
   SORT: {
@@ -17,32 +22,63 @@ export const PERMISSION_MATRIX_FILTER = {
   },
 } as const
 
+const PERMISSION_MATRIX_QUERY_KEY = ["security", "route-manifest"] as const
+const PAGE_RESET_KEYS = [QUERY_PARAMS.PAGE] as const
+
+const parsePositiveInt = (raw: string): number | null => {
+  const parsed = Number.parseInt(raw, 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
+}
+
 /**
- * Custom hook managing route manifest retrieval, filtering by method/search, and pagination state.
+ * Fetches the backend route manifest via TanStack Query and manages URL-synced
+ * search, HTTP method filter, sorting, and pagination state.
+ *
+ * @returns Reactive manifest rows, security stats, loading state, and memoized filter/pagination handlers.
  */
 export function usePermissionMatrix() {
-  const [manifest, setManifest] = useState<RouteManifestEntry[]>([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState("")
-  const [methodFilter, setMethodFilter] = useState<string>(PERMISSION_MATRIX_FILTER.ALL_METHODS)
-  const [sortBy, setSortBy] = useState<string>(PERMISSION_MATRIX_FILTER.SORT.DEFAULT)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
+  const [search, setSearch] = useQueryParamState<string>(QUERY_PARAMS.SEARCH, {
+    defaultValue: "",
+    resetKeys: PAGE_RESET_KEYS,
+    replace: true,
+  })
+  const [methodFilter, setMethodFilter] = useQueryParamState<string>(QUERY_PARAMS.METHOD, {
+    defaultValue: PERMISSION_MATRIX_FILTER.ALL_METHODS,
+    resetKeys: PAGE_RESET_KEYS,
+  })
+  const [sortBy, setSortBy] = useQueryParamState<string>(QUERY_PARAMS.SORT, {
+    defaultValue: PERMISSION_MATRIX_FILTER.SORT.DEFAULT,
+    resetKeys: PAGE_RESET_KEYS,
+  })
+  const [currentPage, setCurrentPage] = useQueryParamState<number>(QUERY_PARAMS.PAGE, {
+    defaultValue: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
+    parse: parsePositiveInt,
+  })
+  const [pageSize, setPageSize] = useQueryParamState<number>(QUERY_PARAMS.PAGE_SIZE, {
+    defaultValue: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
+    parse: parsePositiveInt,
+    resetKeys: PAGE_RESET_KEYS,
+  })
+
+  const {
+    data: manifest = [],
+    isLoading: loading,
+    error,
+  } = useQuery({
+    queryKey: PERMISSION_MATRIX_QUERY_KEY,
+    queryFn: async () => {
+      const res = await apiClient.get<{ data: IRouteManifestEntry[] }>(
+        API_ENDPOINTS.DEBUG.ROUTE_MANIFEST,
+      )
+      return res.data.data
+    },
+  })
 
   useEffect(() => {
-    apiClient
-      .get(API_ENDPOINTS.DEBUG.ROUTE_MANIFEST)
-      .then((res) => {
-        setManifest(res.data.data)
-      })
-      .catch((err) => {
-        toast.error("Không thể tải cấu hình Route Manifest")
-        console.error(err)
-      })
-      .finally(() => {
-        setLoading(false)
-      })
-  }, [])
+    if (error) {
+      toast.error(extractErrorMessage(error) || "Không thể tải cấu hình Route Manifest")
+    }
+  }, [error])
 
   const stats = useMemo(() => {
     let protectedRoutes = 0
@@ -76,7 +112,7 @@ export function usePermissionMatrix() {
     } else if (sortBy === PERMISSION_MATRIX_FILTER.SORT.PATH_DESC) {
       result = [...result].sort((a, b) => b.path.localeCompare(a.path))
     } else if (sortBy.startsWith("SEC_")) {
-      const getSecLevel = (row: RouteManifestEntry) => {
+      const getSecLevel = (row: IRouteManifestEntry) => {
         if (row.permissions && row.permissions.length > 0) return 3
         if (row.authRequired) return 2
         return 1
@@ -97,34 +133,44 @@ export function usePermissionMatrix() {
 
   const totalPages = Math.max(1, Math.ceil(filteredManifest.length / pageSize))
 
-  const handleSearch = useCallback((val: string) => {
-    setSearch(val)
-    setCurrentPage(1)
-  }, [])
+  const handleSearch = useCallback(
+    (val: string) => {
+      setSearch(val, { replace: true })
+    },
+    [setSearch],
+  )
 
   const handleClearSearch = useCallback(() => {
-    setSearch("")
-    setCurrentPage(1)
-  }, [])
+    setSearch("", { replace: true })
+  }, [setSearch])
 
-  const handleSortChange = useCallback((val: string) => {
-    setSortBy(val)
-    setCurrentPage(1)
-  }, [])
+  const handleSortChange = useCallback(
+    (val: string) => {
+      setSortBy(val)
+    },
+    [setSortBy],
+  )
 
-  const handleMethodChange = useCallback((val: string) => {
-    setMethodFilter(val)
-    setCurrentPage(1)
-  }, [])
+  const handleMethodChange = useCallback(
+    (val: string) => {
+      setMethodFilter(val)
+    },
+    [setMethodFilter],
+  )
 
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page)
-  }, [])
+  const handlePageChange = useCallback(
+    (page: number) => {
+      setCurrentPage(page)
+    },
+    [setCurrentPage],
+  )
 
-  const handlePageSizeChange = useCallback((newSize: number) => {
-    setPageSize(newSize)
-    setCurrentPage(1)
-  }, [])
+  const handlePageSizeChange = useCallback(
+    (newSize: number) => {
+      setPageSize(newSize)
+    },
+    [setPageSize],
+  )
 
   return {
     loading,

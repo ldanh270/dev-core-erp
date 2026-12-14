@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
-interface DeletePayslipTemplateDialogProps {
+interface IDeletePayslipTemplateDialogProps {
   template: IPayslipTemplate | null
   onClose: () => void
   onConfirm: () => void
@@ -24,7 +24,7 @@ export function DeletePayslipTemplateDialog({
   onClose,
   onConfirm,
   isDeleting,
-}: DeletePayslipTemplateDialogProps) {
+}: IDeletePayslipTemplateDialogProps) {
   return (
     <Dialog open={Boolean(template)} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md rounded-xl border border-border">

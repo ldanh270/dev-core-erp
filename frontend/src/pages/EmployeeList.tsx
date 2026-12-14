@@ -6,7 +6,7 @@ import { EmployeeExportButton } from "@/components/features/employees/EmployeeEx
 import { useEmployeeListColumns } from "@/components/features/employees/employee-list-columns"
 import { ROUTES } from "@/config/routes.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployeeMaster } from "@/hooks/employees/useEmployeeMaster"
+import { useEmployeeMaster } from "@/hooks/employees/use-employee-master"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { useCallback } from "react"

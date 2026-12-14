@@ -5,8 +5,8 @@ import {
   INTERVIEW_FORMAT_LABELS,
   INTERVIEW_RESULT_LABELS,
 } from "@/config/entities/recruitment.config"
-import type { Employee } from "@/types/employee.types"
-import type { InterviewRound, Scorecard } from "@/types/recruitment.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IInterviewRound, IScorecard } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { Calendar, MapPin, Pencil, Plus, Star, Video } from "lucide-react"
@@ -17,7 +17,7 @@ const RESULT_LABELS_MAP = new Map(Object.entries(INTERVIEW_RESULT_LABELS))
 /**
  * Presentational scorecard list component showing star ratings and feedback.
  */
-function InterviewScorecardList({ scorecards }: { scorecards: Scorecard[] | undefined }) {
+function InterviewScorecardList({ scorecards }: { scorecards: IScorecard[] | undefined }) {
   if (!scorecards || scorecards.length === 0) {
     return (
       <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-2 text-xs italic text-muted-foreground">
@@ -31,7 +31,7 @@ function InterviewScorecardList({ scorecards }: { scorecards: Scorecard[] | unde
       <div className="flex items-center justify-between text-xs font-bold text-foreground">
         <span>Kết quả đánh giá từ người phỏng vấn ({scorecards.length})</span>
       </div>
-      {scorecards.map((sc: Scorecard) => (
+      {scorecards.map((sc: IScorecard) => (
         <div
           key={sc.id}
           className="space-y-2 rounded-xl border border-border/50 bg-secondary/15 p-3.5 text-xs"
@@ -86,10 +86,10 @@ function InterviewRoundCard({
   employees,
   onEditRound,
 }: {
-  round: InterviewRound
+  round: IInterviewRound
   canManage: boolean
-  employees: Employee[]
-  onEditRound: (round: InterviewRound) => void
+  employees: IEmployee[]
+  onEditRound: (round: IInterviewRound) => void
 }) {
   const assignedInterviewers =
     round.interviewers && round.interviewers.length > 0
@@ -201,13 +201,13 @@ function InterviewRoundCard({
   )
 }
 
-interface ApplicationInterviewsTabProps {
-  interviews: InterviewRound[]
+interface IApplicationInterviewsTabProps {
+  interviews: IInterviewRound[]
   isLoadingInterviews: boolean
   canManage: boolean
-  employees: Employee[]
+  employees: IEmployee[]
   onScheduleInterview: () => void
-  onEditRound: (round: InterviewRound) => void
+  onEditRound: (round: IInterviewRound) => void
 }
 
 /**
@@ -221,7 +221,7 @@ export function ApplicationInterviewsTab({
   employees,
   onScheduleInterview,
   onEditRound,
-}: ApplicationInterviewsTabProps) {
+}: IApplicationInterviewsTabProps) {
   return (
     <PageCard className="border border-border/60 p-6">
       <div className="mb-4 flex items-center justify-between border-b border-border pb-4">
@@ -263,7 +263,7 @@ export function ApplicationInterviewsTab({
         </div>
       ) : (
         <div className="space-y-4">
-          {interviews.map((round: InterviewRound) => (
+          {interviews.map((round: IInterviewRound) => (
             <InterviewRoundCard
               key={round.id}
               round={round}

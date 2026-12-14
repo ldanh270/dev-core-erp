@@ -1,18 +1,18 @@
 import { useCallback, useMemo } from "react"
 
-import type { DbSchemaData, TableDef } from "../database-reference.types"
+import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { formatTableSummary } from "../database-reference.utils"
 
-export interface UseDatabaseTableSheetParams {
-  table: TableDef | null
-  schema: DbSchemaData
+export interface IUseDatabaseTableSheetParams {
+  table: ITableDef | null
+  schema: IDbSchemaData
   onCopy: (text: string) => void
 }
 
 /**
  * Custom hook providing derived metadata, indexes, and summary metrics for table detail drawer.
  */
-export function useDatabaseTableSheet({ table, schema, onCopy }: UseDatabaseTableSheetParams) {
+export function useDatabaseTableSheet({ table, schema, onCopy }: IUseDatabaseTableSheetParams) {
   const module = useMemo(
     () => (table ? schema.modules.find((item) => item.id === table.module) : undefined),
     [table, schema.modules],

@@ -40,7 +40,7 @@ const COMPONENT_VALUE_TYPE_LABEL_MAP = new Map<string, string>(
   Object.entries(COMPONENT_VALUE_TYPE_LABELS),
 )
 
-interface SalaryComponentSelectModalProps {
+interface ISalaryComponentSelectModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onSelect: (components: ISalaryComponent[]) => void
@@ -143,7 +143,7 @@ export function SalaryComponentSelectModal({
   onOpenChange,
   onSelect,
   existingComponentIds = [],
-}: SalaryComponentSelectModalProps) {
+}: ISalaryComponentSelectModalProps) {
   const { data: salaryComponents, isLoading } = useSalaryComponents()
 
   const [searchTerm, setSearchTerm] = useState("")

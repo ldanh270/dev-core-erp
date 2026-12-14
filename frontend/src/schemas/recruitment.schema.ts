@@ -1,6 +1,6 @@
 import { EMPLOYEE_TYPES } from "@/config/entities/employee.config"
 import { REQUISITION_PRIORITIES, REQUISITION_PRIORITY } from "@/config/entities/recruitment.config"
-import type { RecruitmentFormField } from "@/types/recruitment.types"
+import type { IRecruitmentFormField } from "@/types/recruitment.types"
 
 import { z } from "zod"
 
@@ -52,7 +52,7 @@ export const defaultRequisitionValues: RequisitionFormValues = {
   approverId: "",
 }
 
-export const defaultCandidateSchema: RecruitmentFormField[] = [
+export const defaultCandidateSchema: IRecruitmentFormField[] = [
   { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
   { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
   { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },

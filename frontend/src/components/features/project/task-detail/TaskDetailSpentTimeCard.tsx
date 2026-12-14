@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SPENT_TIME_STATUS, getSpentTimeStatusLabel } from "@/config/entities/project.config"
 import { SPENT_TIME_UI, getSpentTimeStatusPillVariant } from "@/config/rules/spent-time.config"
-import type { SpentTime } from "@/types/spent-time.types"
+import type { ISpentTime } from "@/types/spent-time.types"
 
 import { Check, Clock, Edit, History, Trash2, X } from "lucide-react"
 
-interface TaskDetailSpentTimeCardProps {
-  spentTimes?: SpentTime[]
+interface ITaskDetailSpentTimeCardProps {
+  spentTimes?: ISpentTime[]
   isLoadingSpent: boolean
   totalSpentHours: number
   currentUserId?: string
@@ -17,7 +17,7 @@ interface TaskDetailSpentTimeCardProps {
   canApproveSpentTime: boolean
   onApprove: (id: string) => void
   onReject: (id: string, reason: string) => void
-  onEdit: (item: SpentTime) => void
+  onEdit: (item: ISpentTime) => void
   onDelete: (id: string) => void
 }
 
@@ -42,7 +42,7 @@ export function TaskDetailSpentTimeCard({
   onReject,
   onEdit,
   onDelete,
-}: TaskDetailSpentTimeCardProps) {
+}: ITaskDetailSpentTimeCardProps) {
   return (
     <PageCard className="p-6">
       <h3 className="mb-4 flex items-center justify-between border-b border-border pb-2 text-base font-bold text-foreground">

@@ -1,6 +1,6 @@
 import { PROJECT_STATUSES, TASK_CREATION_POLICIES } from "@/config/entities/project.config"
 import { projectApi } from "@/lib/api/project.api"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { startTransition, useEffect, useState } from "react"
@@ -10,11 +10,11 @@ import { toast } from "sonner"
 
 export const SELECT_NONE_VALUE = "none"
 
-interface UseEditProjectFormProps {
+interface IUseEditProjectFormProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  project: Project
+  project: IProject
   trackers: { code: string; name: string }[]
 }
 
@@ -27,7 +27,7 @@ export function useEditProjectForm({
   projectId,
   project,
   trackers,
-}: UseEditProjectFormProps) {
+}: IUseEditProjectFormProps) {
   const queryClient = useQueryClient()
 
   const [editProjectName, setEditProjectName] = useState("")

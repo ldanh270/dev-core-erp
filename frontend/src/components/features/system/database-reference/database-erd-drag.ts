@@ -4,4 +4,4 @@
  */
 
 export { useDatabaseErdDrag } from "./hooks/use-database-erd-drag"
-export type { UseDatabaseErdDragParams } from "./hooks/use-database-erd-drag"
+export type { IUseDatabaseErdDragParams } from "./hooks/use-database-erd-drag"

@@ -4,7 +4,7 @@ import { useMemo } from "react"
 
 import { useLocation } from "react-router-dom"
 
-export interface BreadcrumbItem {
+export interface IBreadcrumbItem {
   label: string
   path?: string
 }
@@ -13,7 +13,7 @@ export interface BreadcrumbItem {
  * useBreadcrumb — Derives breadcrumb from current URL + subsystem config.
  * Returns [subsystemName, ...navItemName] trail.
  */
-export function useBreadcrumb(): BreadcrumbItem[] {
+export function useBreadcrumb(): IBreadcrumbItem[] {
   const location = useLocation()
 
   return useMemo(() => {
@@ -47,7 +47,7 @@ export function useBreadcrumb(): BreadcrumbItem[] {
       })
     }
 
-    const crumbs: BreadcrumbItem[] = [
+    const crumbs: IBreadcrumbItem[] = [
       { label: subsystem.name, path: subsystem.sidebarItems[0]?.path },
     ]
 

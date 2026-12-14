@@ -1,7 +1,7 @@
 import type { PointerEvent, RefObject } from "react"
 
-import type { ErdLayout, ErdPoint } from "../database-erd-geometry"
-import type { ModuleDef, TableDef } from "../database-reference.types"
+import type { IErdLayout, IErdPoint } from "../database-erd-geometry"
+import type { IModuleDef, ITableDef } from "../database-reference.types"
 import { useDatabaseErdCanvas } from "../hooks/use-database-erd-canvas"
 import { DatabaseErdEdgesSvg } from "./DatabaseErdEdgesSvg"
 import { DatabaseErdNode } from "./DatabaseErdNode"
@@ -11,19 +11,19 @@ const ERD_GRID_SIZE = "22px 22px"
 /**
  * Props required to render the interactive ERD canvas, orthogonal SVG relationship lines, and node cards.
  */
-interface DatabaseErdCanvasProps {
-  graph: ErdLayout
-  modules: ModuleDef[]
+interface IDatabaseErdCanvasProps {
+  graph: IErdLayout
+  modules: IModuleDef[]
   selectedModule: string
   selectedTableName: string | null
   scale: number
-  pan: ErdPoint
+  pan: IErdPoint
   isPanning: boolean
   viewportRef: RefObject<HTMLDivElement | null>
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void
   onPointerMove: (event: PointerEvent<HTMLDivElement>) => void
   onPointerUp: (event: PointerEvent<HTMLDivElement>) => void
-  onSelectNode: (table: TableDef) => void
+  onSelectNode: (table: ITableDef) => void
 }
 
 /**
@@ -42,7 +42,7 @@ export function DatabaseErdCanvas({
   onPointerMove,
   onPointerUp,
   onSelectNode,
-}: DatabaseErdCanvasProps) {
+}: IDatabaseErdCanvasProps) {
   const { activeFocusTable, handleHoverTable } = useDatabaseErdCanvas({
     isPanning,
     selectedTableName,

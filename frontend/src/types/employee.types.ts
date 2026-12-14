@@ -9,7 +9,7 @@ export type EmployeeType = IEmployeeType
 export type WorkScheduleType = IWorkScheduleType // full_time | part_time — drives scheduling & payroll
 export type EmployeeRole = string
 
-export interface Employee {
+export interface IEmployee {
   id: string
   fullName: string
   username: string
@@ -19,8 +19,7 @@ export interface Employee {
   phone: string | null
   position: string | null
   positionId?: string | null
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  positionRel?: any
+  positionRel?: { id: string; name: string; code?: string } | null
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // separates contract category from PT schedule model
   status: EmployeeStatus
@@ -36,8 +35,8 @@ export interface Employee {
   lockedUntil?: string | null
 }
 
-export interface PaginatedEmployees {
-  data: Employee[]
+export interface IPaginatedEmployees {
+  data: IEmployee[]
   meta: {
     total: number
     page: number
@@ -55,7 +54,7 @@ export interface PaginatedEmployees {
   }
 }
 
-export interface EmployeeListQuery {
+export interface IEmployeeListQuery {
   page?: number
   limit?: number
   search?: string
@@ -68,7 +67,7 @@ export interface EmployeeListQuery {
   sortOrder?: "asc" | "desc"
 }
 
-export interface CreateEmployeeDto {
+export interface ICreateEmployeeDto {
   fullName: string
   email: string
   username: string
@@ -86,7 +85,7 @@ export interface CreateEmployeeDto {
   startDate?: string
 }
 
-export interface UpdateEmployeeDto {
+export interface IUpdateEmployeeDto {
   fullName?: string
   email?: string
   username?: string
@@ -104,6 +103,6 @@ export interface UpdateEmployeeDto {
   endDate?: string | null
 }
 
-export interface UpdateStatusDto {
+export interface IUpdateStatusDto {
   status: EmployeeStatus
 }

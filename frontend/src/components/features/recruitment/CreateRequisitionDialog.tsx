@@ -1,5 +1,5 @@
 import { DatePicker } from "@/components/common"
-import { RecruitmentFormFieldEditor } from "@/components/features/recruitment/recruitment-form-field-editor"
+import { RecruitmentFormFieldEditor } from "@/components/features/recruitment/RecruitmentFormFieldEditor"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -26,10 +26,10 @@ import {
   REQUISITION_PRIORITY_LABELS,
 } from "@/config/entities/recruitment.config"
 import { useRequisitionForm } from "@/hooks/recruitment/use-requisition-form"
-import type { RequisitionApprover } from "@/lib/api/recruitment.api"
+import type { IRequisitionApprover } from "@/lib/api/recruitment.api"
 import { cn } from "@/lib/utils"
 import type { RequisitionFormValues } from "@/schemas/recruitment.schema"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import type { ReactNode } from "react"
 
@@ -78,7 +78,7 @@ function RequisitionApproverField({
 }: {
   form: UseFormReturn<RequisitionFormValues>
   approverId?: string
-  approvers: RequisitionApprover[]
+  approvers: IRequisitionApprover[]
   isLoadingApprovers: boolean
 }) {
   const error = form.formState.errors.approverId?.message
@@ -133,7 +133,7 @@ function RequisitionFormFields({
   approverId?: string
   targetHireDate?: string
   targetCloseDate?: string
-  approvers: RequisitionApprover[]
+  approvers: IRequisitionApprover[]
   isLoadingApprovers: boolean
 }) {
   const errors = form.formState.errors
@@ -284,10 +284,10 @@ function RequisitionFormFields({
   )
 }
 
-export interface CreateRequisitionDialogProps {
+export interface ICreateRequisitionDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  requisition?: JobRequisition | null
+  requisition?: IJobRequisition | null
 }
 
 /**
@@ -298,7 +298,7 @@ export function CreateRequisitionDialog({
   open,
   onOpenChange,
   requisition,
-}: CreateRequisitionDialogProps) {
+}: ICreateRequisitionDialogProps) {
   const {
     form,
     employmentType,

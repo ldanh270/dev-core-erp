@@ -1,14 +1,14 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
-import type { RecruitmentApplication } from "@/types/recruitment.types"
+import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { Plus, Search } from "lucide-react"
 
-interface JobPostingApplicantsTabProps {
-  candidates: RecruitmentApplication[]
+interface IJobPostingApplicantsTabProps {
+  candidates: IRecruitmentApplication[]
   searchQuery: string
   onSearchChange: (value: string) => void
   onAddCandidate: () => void
@@ -23,7 +23,7 @@ export function JobPostingApplicantsTab({
   searchQuery,
   onSearchChange,
   onAddCandidate,
-}: JobPostingApplicantsTabProps) {
+}: IJobPostingApplicantsTabProps) {
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

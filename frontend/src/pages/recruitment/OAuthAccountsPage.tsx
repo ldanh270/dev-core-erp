@@ -3,7 +3,7 @@ import { ConnectOAuthModal } from "@/components/features/recruitment/ConnectOAut
 import { OAuthAccountsChannelFilter } from "@/components/features/recruitment/OAuthAccountsChannelFilter"
 import { getOAuthAccountsColumns } from "@/components/features/recruitment/oauth-accounts-columns"
 import { useOAuthAccountsManagement } from "@/hooks/recruitment/use-oauth-accounts-management"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 
 import { useMemo } from "react"
 
@@ -52,7 +52,7 @@ export default function OAuthAccountsPage() {
 
   return (
     <>
-      <DataTablePage<OAuthAccount>
+      <DataTablePage<IOAuthAccount>
         title="Tài khoản liên kết OAuth"
         description="Quản lý và cấp quyền các tài khoản mạng xã hội và Google để tự động hóa tuyển dụng"
         variant="viewport"

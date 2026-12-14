@@ -1,13 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { InterviewCard } from "./InterviewCard"
 
-export interface InterviewsCardsGridProps {
-  interviews: InterviewRound[]
+export interface IInterviewsCardsGridProps {
+  interviews: IInterviewRound[]
   isLoading: boolean
   hasFilter: boolean
-  onViewDetails: (interview: InterviewRound) => void
+  onViewDetails: (interview: IInterviewRound) => void
 }
 
 /**
@@ -18,7 +18,7 @@ export function InterviewsCardsGrid({
   isLoading,
   hasFilter,
   onViewDetails,
-}: InterviewsCardsGridProps) {
+}: IInterviewsCardsGridProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

@@ -1,20 +1,20 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { RecruitmentPostingActivity } from "@/types/recruitment.types"
+import type { IRecruitmentPostingActivity } from "@/types/recruitment.types"
 import { formatDateTime } from "@/utils/formatters"
 
 import { Archive } from "lucide-react"
 
-interface JobPostingActivityResponse {
+interface IJobPostingActivityResponse {
   id: string
   applicationId: string | null
   errorMessage: string | null
   responseData: Record<string, string> | null
 }
 
-interface JobPostingActivityTabProps {
-  activities: RecruitmentPostingActivity[]
-  invalidResponses: JobPostingActivityResponse[]
+interface IJobPostingActivityTabProps {
+  activities: IRecruitmentPostingActivity[]
+  invalidResponses: IJobPostingActivityResponse[]
   onArchive: () => void
   isArchiving: boolean
 }
@@ -54,7 +54,7 @@ export function JobPostingActivityTab({
   invalidResponses,
   onArchive,
   isArchiving,
-}: JobPostingActivityTabProps) {
+}: IJobPostingActivityTabProps) {
   return (
     <PageCard className="space-y-4">
       <div>

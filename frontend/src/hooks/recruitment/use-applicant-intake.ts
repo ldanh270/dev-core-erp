@@ -14,7 +14,7 @@ import {
   useRequisitions,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { ApplicantImportResult } from "@/types/recruitment.types"
+import type { IApplicantImportResult } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useRef, useState } from "react"
 
@@ -39,7 +39,7 @@ export function useApplicantIntake() {
   const [postingId, setPostingId] = useState("")
   const [source, setSource] = useState("")
   const [rawCsv, setRawCsv] = useState("fullName,email,phone,cvUrl,notes\n")
-  const [result, setResult] = useState<ApplicantImportResult>()
+  const [result, setResult] = useState<IApplicantImportResult>()
 
   const { data: requisitionsData, isLoading: isLoadingRequisitions } = useRequisitions({
     status: "APPROVED",

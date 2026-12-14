@@ -2,7 +2,7 @@ import { AuthSplitLayout } from "@/components/features/auth/AuthSplitLayout"
 import { ForgotPasswordDialog } from "@/components/features/auth/ForgotPasswordDialog"
 import { LoginForm } from "@/components/features/auth/LoginForm"
 import MockSpreadsheetCard from "@/components/features/auth/MockSpreadsheetCard"
-import { useLogin } from "@/hooks/auth/useLogin"
+import { useLogin } from "@/hooks/auth/use-login"
 
 /**
  * Login page component

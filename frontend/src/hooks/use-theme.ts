@@ -1,15 +1,18 @@
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { THEME, type Theme } from "@/config/theme.config.ts"
 
 import { useEffect, useState } from "react"
 
 /**
- * useTheme — Manages dark/light theme toggle.
- * Persists preference in localStorage and applies .dark class to <html>.
+ * Manages dark/light theme preference persisted in localStorage
+ * and synchronizes the `.dark` class on the document root element.
+ *
+ * @returns Current theme value, toggle handler, and `isDark` boolean flag.
  */
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => {
     if (typeof window === "undefined") return THEME.LIGHT
-    const stored = localStorage.getItem("theme") as Theme | null
+    const stored = localStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.THEME) as Theme | null
     if (stored === THEME.DARK || stored === THEME.LIGHT) return stored
     return window.matchMedia("(prefers-color-scheme: dark)").matches ? THEME.DARK : THEME.LIGHT
   })
@@ -21,7 +24,7 @@ export function useTheme() {
     } else {
       root.classList.remove(THEME.DARK)
     }
-    localStorage.setItem("theme", theme)
+    localStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.THEME, theme)
   }, [theme])
 
   const toggleTheme = () => {

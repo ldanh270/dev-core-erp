@@ -1,9 +1,7 @@
 import { DashboardLayout } from "@/components/common"
 import { SecurityDashboardActions } from "@/components/features/security/SecurityDashboardActions"
-import {
-  SecurityDashboardError,
-  SecurityDashboardLoading,
-} from "@/components/features/security/SecurityDashboardStates"
+import { SecurityDashboardError } from "@/components/features/security/SecurityDashboardError"
+import { SecurityDashboardLoading } from "@/components/features/security/SecurityDashboardLoading"
 import { SecurityEventsSection } from "@/components/features/security/SecurityEventsSection"
 import { SecurityStatsRow } from "@/components/features/security/SecurityStatsRow"
 import { useSecurityDashboard } from "@/hooks/security/use-security-dashboard"

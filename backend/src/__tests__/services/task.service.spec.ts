@@ -202,8 +202,8 @@ describe("TaskService Suite", () => {
         employeeId: task.assigneeId,
         title: TASK_NOTIFICATION_TITLE.ASSIGNED,
         message: task.title,
-        type: "task",
-        priority: "high",
+        type: "TASK",
+        priority: "HIGH",
         link: "/project/task/task-1",
       })
     })

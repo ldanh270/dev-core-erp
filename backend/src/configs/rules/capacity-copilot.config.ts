@@ -27,9 +27,9 @@ export const CAPACITY_COPILOT_RULES = {
 
 /** Confidence values returned by the Capacity Copilot API. */
 export const CAPACITY_CONFIDENCE_LEVEL = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
 } as const
 
 export type CapacityConfidenceLevel =

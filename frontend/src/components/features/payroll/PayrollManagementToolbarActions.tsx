@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 
 import { Download } from "lucide-react"
 
-interface PayrollManagementToolbarActionsProps {
+interface IPayrollManagementToolbarActionsProps {
   onExport: () => void
   canExport: boolean
 }
@@ -13,7 +13,7 @@ interface PayrollManagementToolbarActionsProps {
 export function PayrollManagementToolbarActions({
   onExport,
   canExport,
-}: PayrollManagementToolbarActionsProps) {
+}: IPayrollManagementToolbarActionsProps) {
   return (
     <Button
       variant="outline"

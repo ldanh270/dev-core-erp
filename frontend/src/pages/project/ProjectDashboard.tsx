@@ -4,6 +4,7 @@ import LogTimeModal from "@/components/features/project/LogTimeModal"
 import { ProjectGridCards } from "@/components/features/project/ProjectGridCards"
 import { TaskContextMenu } from "@/components/features/project/context-menu/TaskContextMenu"
 import { useTaskTableColumns } from "@/components/features/project/use-task-table-columns"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectDashboard } from "@/hooks/project/use-project-dashboard"
 
 /**
@@ -57,7 +58,7 @@ export default function ProjectDashboard() {
         currentUserId={user?.id}
         hasAnyPermission={hasAnyPermission}
         onSelectProject={(projectId) => {
-          sessionStorage.setItem("activeProjectId", projectId)
+          sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
           navigate(`/project/${projectId}/overview`)
         }}
       />

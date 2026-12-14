@@ -1,5 +1,5 @@
 import { CHAT_MESSAGE_TYPE } from "@/config/entities/chat.config"
-import type { ChatMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -8,9 +8,9 @@ import { Download, FileText } from "lucide-react"
 /**
  * Props for the ChatMessageAttachment component.
  */
-export interface ChatMessageAttachmentProps {
+export interface IChatMessageAttachmentProps {
   /** The chat message entity containing attachment details. */
-  message: ChatMessageDto
+  message: IChatMessageDto
   /** Indicates whether the message belongs to the current logged-in employee. */
   isMe: boolean
   /** Callback triggered when the user clicks an image attachment to view its full preview. */
@@ -24,7 +24,7 @@ export const ChatMessageAttachment = React.memo(function ChatMessageAttachment({
   message,
   isMe,
   onPreviewImage,
-}: ChatMessageAttachmentProps) {
+}: IChatMessageAttachmentProps) {
   if (!message.fileUrl) return null
 
   if (message.type === CHAT_MESSAGE_TYPE.IMAGE) {

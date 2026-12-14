@@ -2,9 +2,9 @@ import type { IAllowanceRow } from "@/components/features/employee-contract/Cont
 import { type ContractType } from "@/config/entities/employee-contract.config"
 import { ROUTES } from "@/config/routes.config"
 import { useCreateContract } from "@/hooks/employee-contract/use-contracts"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useCallback, useState } from "react"
 
@@ -18,7 +18,7 @@ import { toast } from "sonner"
  */
 export function useEmployeeContractForm() {
   const { data: employeesData } = useEmployees({ limit: 200 })
-  const employees: Employee[] = employeesData?.data || []
+  const employees: IEmployee[] = employeesData?.data || []
 
   const createContractMutation = useCreateContract()
 

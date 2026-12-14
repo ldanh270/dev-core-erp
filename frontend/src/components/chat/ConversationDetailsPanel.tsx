@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -12,9 +12,9 @@ import { ConversationMessageSearch } from "./ConversationMessageSearch"
 /**
  * Props for the ConversationDetailsPanel component.
  */
-export interface ConversationDetailsPanelProps {
+export interface IConversationDetailsPanelProps {
   /** Conversation whose metadata and membership are displayed. */
-  conversation: ConversationSummaryDto
+  conversation: IConversationSummaryDto
   /** Callback closing the details panel. */
   onClose: () => void
 }
@@ -25,7 +25,7 @@ export interface ConversationDetailsPanelProps {
 export const ConversationDetailsPanel = React.memo(function ConversationDetailsPanel({
   conversation,
   onClose,
-}: ConversationDetailsPanelProps) {
+}: IConversationDetailsPanelProps) {
   return (
     <aside className="absolute inset-y-0 right-0 z-20 flex w-full max-w-sm flex-col border-l border-border bg-card shadow-xl">
       <div className="flex items-center justify-between border-b border-border p-4">

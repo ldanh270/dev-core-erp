@@ -3,27 +3,27 @@ import { ApplicationNotesTab } from "@/components/features/recruitment/applicati
 import { ApplicationOffersTab } from "@/components/features/recruitment/application-detail/ApplicationOffersTab"
 import { ApplicationOverviewTab } from "@/components/features/recruitment/application-detail/ApplicationOverviewTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 import type {
-  ApplicationNote,
-  InterviewRound,
-  RecruitmentApplication,
+  IApplicationNote,
+  IInterviewRound,
+  IRecruitmentApplication,
 } from "@/types/recruitment.types"
 
-export interface ApplicationDetailTabsProps {
-  application: RecruitmentApplication
+export interface IApplicationDetailTabsProps {
+  application: IRecruitmentApplication
   activeTab: string
   setActiveTab: (tab: string) => void
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoadingInterviews: boolean
-  notes: ApplicationNote[]
+  notes: IApplicationNote[]
   isLoadingNotes: boolean
-  employees: Employee[]
+  employees: IEmployee[]
   canManage: boolean
   noteText: string
   setNoteText: (text: string) => void
   onScheduleInterview: () => void
-  onEditRound: (round: InterviewRound) => void
+  onEditRound: (round: IInterviewRound) => void
   onCreateOffer: () => void
   onAddNote: (text: string) => void
   isAddingNote: boolean
@@ -50,7 +50,7 @@ export function ApplicationDetailTabs({
   onCreateOffer,
   onAddNote,
   isAddingNote,
-}: ApplicationDetailTabsProps) {
+}: IApplicationDetailTabsProps) {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
       <TabsList className="inline-flex max-w-full overflow-x-auto rounded-full border border-border/40 bg-secondary p-1">

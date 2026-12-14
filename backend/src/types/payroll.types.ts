@@ -52,7 +52,7 @@ export type IMyPayslipSummary = Payslip & {
   dailyWorkLogs?: IPayslipDailyWorkLog[]
 }
 
-export type IPayslipReceiptStatus = "not_received" | "received"
+export type IPayslipReceiptStatus = "NOT_RECEIVED" | "RECEIVED"
 
 export interface IPayslipDailyWorkLog {
   date: string

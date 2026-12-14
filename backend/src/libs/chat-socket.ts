@@ -18,6 +18,25 @@ import { Server } from "socket.io"
 
 const employeeRoom = (employeeId: string) => `employee:${employeeId}`
 const conversationRoom = (conversationId: string) => `conversation:${conversationId}`
+const ACCESS_TOKEN_COOKIE = "access_token"
+
+/**
+ * Extracts a single named cookie value from an HTTP `Cookie` header without external dependencies.
+ *
+ * @param cookieHeader - Raw `Cookie` header sent on the Socket.IO upgrade request.
+ * @param cookieName - Exact cookie key to extract.
+ * @returns Decoded cookie value, or `null` when absent.
+ */
+function extractCookieValue(cookieHeader: string | undefined, cookieName: string): string | null {
+  if (!cookieHeader) return null
+  for (const part of cookieHeader.split(";")) {
+    const [rawName, ...rest] = part.trim().split("=")
+    if (rawName === cookieName && rest.length > 0) {
+      return decodeURIComponent(rest.join("="))
+    }
+  }
+  return null
+}
 
 /**
  * Attaches an authenticated Socket.IO gateway for chat events, presence, typing, and read receipts.
@@ -53,8 +72,11 @@ export function attachChatSocket(
   const onlineSocketIds = new Map<string, Set<string>>()
 
   io.use(async (socket, next) => {
-    const token = socket.handshake.auth.token
-    if (typeof token !== "string") {
+    const cookieToken = extractCookieValue(socket.handshake.headers.cookie, ACCESS_TOKEN_COOKIE)
+    const authToken =
+      typeof socket.handshake.auth.token === "string" ? socket.handshake.auth.token : null
+    const token = cookieToken ?? authToken
+    if (!token) {
       next(new Error("Unauthorized"))
       return
     }

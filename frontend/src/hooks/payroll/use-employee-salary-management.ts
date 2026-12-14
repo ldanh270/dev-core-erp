@@ -1,5 +1,5 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePayslipTemplates } from "@/hooks/payroll/use-employee-salary-config"
 
 import { useCallback, useState } from "react"
@@ -7,7 +7,7 @@ import { useCallback, useState } from "react"
 /**
  * Custom hook orchestrating employee salary query, search filters, modal states, and pagination.
  */
-export interface SelectedSalaryEmployee {
+export interface ISelectedSalaryEmployee {
   id: string
   fullName: string
   position?: string
@@ -20,7 +20,7 @@ export function useEmployeeSalaryManagement() {
   const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const [configDialogOpen, setConfigDialogOpen] = useState(false)
-  const [selectedEmployee, setSelectedEmployee] = useState<SelectedSalaryEmployee | null>(null)
+  const [selectedEmployee, setSelectedEmployee] = useState<ISelectedSalaryEmployee | null>(null)
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false)
 
   const { data: employeeData, isLoading: isEmployeesLoading } = useEmployees({
@@ -31,12 +31,12 @@ export function useEmployeeSalaryManagement() {
 
   const { data: templates } = usePayslipTemplates()
 
-  const handleOpenConfigDialog = useCallback((emp: SelectedSalaryEmployee) => {
+  const handleOpenConfigDialog = useCallback((emp: ISelectedSalaryEmployee) => {
     setSelectedEmployee(emp)
     setConfigDialogOpen(true)
   }, [])
 
-  const handleOpenHistoryDialog = useCallback((emp: SelectedSalaryEmployee) => {
+  const handleOpenHistoryDialog = useCallback((emp: ISelectedSalaryEmployee) => {
     setSelectedEmployee(emp)
     setHistoryDialogOpen(true)
   }, [])

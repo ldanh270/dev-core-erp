@@ -1,18 +1,18 @@
 import { CardsGrid } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { AlertTriangle, RefreshCw } from "lucide-react"
 
 import { RoleCard } from "./RoleCard"
 
-export interface RoleCardsGridProps {
-  roles: Role[]
+export interface IRoleCardsGridProps {
+  roles: IRole[]
   isLoading: boolean
   isError: boolean
   onRetry: () => void
-  onOpenDetail: (role: Role) => void
-  onOpenEdit: (role: Role) => void
+  onOpenDetail: (role: IRole) => void
+  onOpenEdit: (role: IRole) => void
   onDeleteRole: (roleId: string) => void
 }
 
@@ -27,7 +27,7 @@ export function RoleCardsGrid({
   onOpenDetail,
   onOpenEdit,
   onDeleteRole,
-}: RoleCardsGridProps) {
+}: IRoleCardsGridProps) {
   if (isLoading) {
     return (
       <div className="py-20 flex flex-col items-center justify-center">
@@ -53,7 +53,7 @@ export function RoleCardsGrid({
   }
 
   return (
-    <CardsGrid<Role>
+    <CardsGrid<IRole>
       items={roles}
       keyExtractor={(role) => role.id}
       minItemWidth={280}

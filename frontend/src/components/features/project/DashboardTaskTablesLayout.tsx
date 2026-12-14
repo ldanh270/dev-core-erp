@@ -1,13 +1,13 @@
-import { type DataTableColumn, SplitLayout } from "@/components/common"
-import type { Task } from "@/types/task.types"
+import { type IDataTableColumn, SplitLayout } from "@/components/common"
+import type { ITask } from "@/types/task.types"
 
 import React from "react"
 
 import { DashboardTaskTable } from "./DashboardTaskTable"
 
-export interface DashboardTaskTablesLayoutProps {
-  taskColumns: DataTableColumn<Task>[]
-  assignedTasks: Task[]
+export interface IDashboardTaskTablesLayoutProps {
+  taskColumns: IDataTableColumn<ITask>[]
+  assignedTasks: ITask[]
   assignedTotal: number
   assignedTotalPages: number
   assignedPage: number
@@ -15,7 +15,7 @@ export interface DashboardTaskTablesLayoutProps {
   isLoadingAssigned: boolean
   onAssignedPageChange: (page: number) => void
   onAssignedLimitChange: (limit: number) => void
-  reportedTasks: Task[]
+  reportedTasks: ITask[]
   reportedTotal: number
   reportedTotalPages: number
   reportedPage: number
@@ -23,14 +23,14 @@ export interface DashboardTaskTablesLayoutProps {
   isLoadingReported: boolean
   onReportedPageChange: (page: number) => void
   onReportedLimitChange: (limit: number) => void
-  onRowContextMenu: (e: React.MouseEvent, task: Task) => void
+  onRowContextMenu: (e: React.MouseEvent, task: ITask) => void
   activeContextMenuTaskId?: string | null
 }
 
 /**
  * Presenter component that layouts the assigned and reported task tables in a standardized SplitLayout.
  */
-export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps> = ({
+export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps> = ({
   taskColumns,
   assignedTasks,
   assignedTotal,

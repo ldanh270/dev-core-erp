@@ -1,16 +1,16 @@
 ﻿import LogTimeModal from "@/components/features/project/LogTimeModal"
 import { TaskAssigneeAiModal } from "@/components/features/project/TaskAssigneeAiModal"
 import { TaskDetailEditDialog } from "@/components/features/project/task-detail/TaskDetailEditDialog"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { ProjectMember } from "@/types/project.types"
-import type { SpentTime } from "@/types/spent-time.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectMember } from "@/types/project.types"
+import type { ISpentTime } from "@/types/spent-time.types"
+import type { ITask } from "@/types/task.types"
 
-interface TaskDetailModalsProps {
-  task: Task
+interface ITaskDetailModalsProps {
+  task: ITask
   isOpenLogTimeModal: boolean
   setIsOpenLogTimeModal: (open: boolean) => void
-  editingSpentTime?: SpentTime
+  editingSpentTime?: ISpentTime
   totalSpentHours: number
   isOpenAiModal: boolean
   setIsOpenAiModal: (open: boolean) => void
@@ -46,8 +46,8 @@ interface TaskDetailModalsProps {
   editError: string | null
   trackersToDisplay: string[]
   formatTracker: (code: string) => string
-  statuses: ProjectTaskStatus[]
-  members: ProjectMember[]
+  statuses: IProjectTaskStatus[]
+  members: IProjectMember[]
   isUpdating: boolean
   onSubmit: (e: React.FormEvent) => void
   onOpenAiModal: () => void
@@ -99,7 +99,7 @@ export function TaskDetailModals({
   isUpdating,
   onSubmit,
   onOpenAiModal,
-}: TaskDetailModalsProps) {
+}: ITaskDetailModalsProps) {
   return (
     <>
       <LogTimeModal

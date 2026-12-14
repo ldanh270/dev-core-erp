@@ -10,17 +10,17 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { getRoleLabel } from "@/config/entities/employee.config"
-import type { CreateEmployeeFormValues } from "@/hooks/employees/useEmployeeCreateModal"
-import { useEmployeeCreateModal } from "@/hooks/employees/useEmployeeCreateModal"
+import type { CreateEmployeeFormValues } from "@/hooks/employees/use-employee-create-modal"
+import { useEmployeeCreateModal } from "@/hooks/employees/use-employee-create-modal"
 import { usePositions } from "@/hooks/use-position-query"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { X } from "lucide-react"
 import type { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
 
 import { EmployeeJobFieldsSection } from "./EmployeeJobFieldsSection"
 
-export interface EmployeeCreateModalProps {
+export interface IEmployeeCreateModalProps {
   isOpen: boolean
   onClose: () => void
 }
@@ -29,7 +29,7 @@ export interface EmployeeCreateModalProps {
  * EmployeeCreateModal Component.
  * Wide, enterprise-grade modal containing a form to register a brand new employee record.
  */
-export function EmployeeCreateModal({ isOpen, onClose }: EmployeeCreateModalProps) {
+export function EmployeeCreateModal({ isOpen, onClose }: IEmployeeCreateModalProps) {
   const { register, handleSubmit, setValue, watch, errors, isPending, handleClose, roles } =
     useEmployeeCreateModal(onClose)
   const { data: positions = [] } = usePositions()
@@ -114,7 +114,7 @@ function CreateAccountSection({
   errors: FieldErrors<CreateEmployeeFormValues>
   watch: UseFormWatch<CreateEmployeeFormValues>
   setValue: UseFormSetValue<CreateEmployeeFormValues>
-  roles: Role[]
+  roles: IRole[]
 }) {
   return (
     <section className="grid grid-cols-12 gap-8">

@@ -8,7 +8,7 @@ import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
 
 import { Inbox, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 
-interface HolidayCardsGridProps {
+interface IHolidayCardsGridProps {
   holidays?: IHoliday[]
   isLoading: boolean
   isAdmin: boolean
@@ -30,7 +30,7 @@ export function HolidayCardsGrid({
   onEdit,
   onDelete,
   onOpenCreate,
-}: HolidayCardsGridProps) {
+}: IHolidayCardsGridProps) {
   if (isLoading) {
     return (
       <div className="flex justify-center py-12">

@@ -56,7 +56,7 @@ function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
   )
 }
 
-interface PayrollDetailSheetProps {
+interface IPayrollDetailSheetProps {
   payrollId: string | null
   onClose: () => void
 }
@@ -64,7 +64,7 @@ interface PayrollDetailSheetProps {
 /**
  * Detail sheet drawer presenting breakdown of allowances, deductions, and net salary for a payroll run.
  */
-export function PayrollDetailSheet({ payrollId, onClose }: PayrollDetailSheetProps) {
+export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetProps) {
   const { data: payroll, isLoading } = usePayrollDetails(payrollId || "")
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslipWithEmployee | null>(null)
 

@@ -1,6 +1,4 @@
-"use client"
-
-import { AppModal } from "@/components/common/app-modal"
+import { AppModal } from "@/components/common/AppModal"
 import { Button } from "@/components/ui/button"
 import type { IApplication } from "@/lib/api/application.api"
 
@@ -8,7 +6,7 @@ import { useState } from "react"
 
 import { toast } from "sonner"
 
-export interface RejectDialogProps {
+export interface IRejectDialogProps {
   app: IApplication
   onCancel: () => void
   onConfirm: (reason: string) => void
@@ -25,7 +23,7 @@ export function RejectDialog({
   title = "Lý do không duyệt",
   description = "Vui lòng nhập lý do để nhân viên nắm được thông tin.",
   optionalReason,
-}: RejectDialogProps) {
+}: IRejectDialogProps) {
   const [reason, setReason] = useState("")
 
   const handleSubmit = (e?: React.FormEvent) => {

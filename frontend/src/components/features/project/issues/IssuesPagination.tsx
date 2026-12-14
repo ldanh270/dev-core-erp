@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
-interface IssuesPaginationProps {
+interface IIssuesPaginationProps {
   currentPage: number
   setCurrentPage: React.Dispatch<React.SetStateAction<number>>
   pageSize: number
@@ -28,7 +28,7 @@ export function IssuesPagination({
   totalPages,
   startRange,
   endRange,
-}: IssuesPaginationProps) {
+}: IIssuesPaginationProps) {
   if (totalItems === 0) return null
 
   const getPageNumbers = () => {

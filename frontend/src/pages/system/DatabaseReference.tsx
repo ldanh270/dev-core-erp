@@ -3,9 +3,9 @@ import { DatabaseDiagramView } from "@/components/features/system/database-refer
 import { DatabaseReferenceHeaderActions } from "@/components/features/system/database-reference/components/DatabaseReferenceHeaderActions"
 import { DatabaseTableSheet } from "@/components/features/system/database-reference/components/DatabaseTableSheet"
 import type {
-  DbSchemaData,
-  DbSchemaSummary,
-  TableDef,
+  IDbSchemaData,
+  IDbSchemaSummary,
+  ITableDef,
 } from "@/components/features/system/database-reference/database-reference.types"
 import { useDatabaseCategoryTabs } from "@/components/features/system/database-reference/hooks/use-database-category-tabs"
 import { useDatabaseReference } from "@/components/features/system/database-reference/hooks/use-database-reference"
@@ -20,13 +20,13 @@ import { Database } from "lucide-react"
 /**
  * Extracted schema summary and individual table metadata JSON records generated from prisma schema.
  */
-const schemaSummary: DbSchemaSummary = schemaSummaryRaw
-const tableFiles = import.meta.glob<TableDef>("@/data/tables/*.json", {
+const schemaSummary: IDbSchemaSummary = schemaSummaryRaw
+const tableFiles = import.meta.glob<ITableDef>("@/data/tables/*.json", {
   eager: true,
   import: "default",
 })
 const allTables = Object.values(tableFiles)
-const dbSchema: DbSchemaData = {
+const dbSchema: IDbSchemaData = {
   metadata: schemaSummary.metadata,
   modules: schemaSummary.modules,
   tables: Object.fromEntries(allTables.map((table) => [table.name, table])),
@@ -113,7 +113,7 @@ export default function DatabaseReference() {
   }
 
   return (
-    <DataTablePage<TableDef>
+    <DataTablePage<ITableDef>
       title="Database Schema Reference"
       description="Tra cứu lược đồ cơ sở dữ liệu và sơ đồ quan hệ thực thể (ERD)."
       variant="viewport"

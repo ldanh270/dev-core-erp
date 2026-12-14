@@ -1,5 +1,5 @@
 import { requisitionApi } from "@/lib/api/recruitment.api"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
@@ -23,7 +23,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
   const [columnColor, setColumnColor] = useState<string>(POSTING_STAGE_COLORS[0])
   const [columnIsCompleted, setColumnIsCompleted] = useState(false)
   const [columnIsDefault, setColumnIsDefault] = useState(false)
-  const [selectedColumn, setSelectedColumn] = useState<RecruitmentPipelineStage | null>(null)
+  const [selectedColumn, setSelectedColumn] = useState<IRecruitmentPipelineStage | null>(null)
   const [fallbackColumnId, setFallbackColumnId] = useState("")
 
   const stagesKey = ["recruitment", "requisition-stages", requisitionId] as const
@@ -43,7 +43,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
 
   const { data: statuses = [], isLoading: isLoadingStatuses } = stagesQuery
   const { data: applicationResult, isLoading: isLoadingTasks } = applicationsQuery
-  const tasks = (applicationResult?.data ?? []) as KanbanApplication[]
+  const tasks = (applicationResult?.data ?? []) as IKanbanApplication[]
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: stagesKey })
@@ -146,7 +146,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
     const [removed] = ordered.splice(sourceIndex, 1)
     ordered.splice(targetIndex, 0, removed)
     const updated = ordered.map((stage, position) => ({ ...stage, position }))
-    const previous = queryClient.getQueryData<RecruitmentPipelineStage[]>(stagesKey)
+    const previous = queryClient.getQueryData<IRecruitmentPipelineStage[]>(stagesKey)
     queryClient.setQueryData(stagesKey, updated)
     try {
       await requisitionApi.reorderStages(

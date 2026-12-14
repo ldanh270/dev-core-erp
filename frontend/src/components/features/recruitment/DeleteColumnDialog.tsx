@@ -14,17 +14,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { AlertCircle, RefreshCw } from "lucide-react"
 
-interface DeleteColumnDialogProps {
+interface IDeleteColumnDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  selectedColumn: RecruitmentPipelineStage | null
+  selectedColumn: IRecruitmentPipelineStage | null
   fallbackColumnId: string
   setFallbackColumnId: (id: string) => void
-  statuses: RecruitmentPipelineStage[]
+  statuses: IRecruitmentPipelineStage[]
   onConfirm: () => void
   isPending: boolean
 }
@@ -42,7 +42,7 @@ export function DeleteColumnDialog({
   statuses,
   onConfirm,
   isPending,
-}: DeleteColumnDialogProps) {
+}: IDeleteColumnDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm rounded-2xl border-border bg-popover">

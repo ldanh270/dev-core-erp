@@ -16,9 +16,9 @@ export const CAPACITY_COPILOT_RULES = {
 
 /** Mirrors the confidence values returned by the backend forecast contract. */
 export const CAPACITY_CONFIDENCE_LEVEL = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
 } as const
 
 export type CapacityConfidenceLevel =
@@ -26,18 +26,18 @@ export type CapacityConfidenceLevel =
 
 /** Risk values returned by the backend forecast contract. */
 export const CAPACITY_RISK_LEVEL = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
 } as const
 
 export type CapacityRiskLevel = (typeof CAPACITY_RISK_LEVEL)[keyof typeof CAPACITY_RISK_LEVEL]
 
 /** UI modes distinguish historical backtesting from current/future forecasting. */
 export const CAPACITY_WEEK_MODE = {
-  HISTORY: "history",
-  CURRENT: "current",
-  FORECAST: "forecast",
+  HISTORY: "HISTORY",
+  CURRENT: "CURRENT",
+  FORECAST: "FORECAST",
 } as const
 
 export type CapacityWeekMode = (typeof CAPACITY_WEEK_MODE)[keyof typeof CAPACITY_WEEK_MODE]

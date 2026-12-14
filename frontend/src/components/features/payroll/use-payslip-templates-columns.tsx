@@ -1,4 +1,4 @@
-import { type DataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { type IDataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -15,7 +15,7 @@ import { useMemo } from "react"
 
 import { MoreHorizontal, Pencil, Trash2, Users } from "lucide-react"
 
-interface UsePayslipTemplatesColumnsProps {
+interface IUsePayslipTemplatesColumnsProps {
   page: number
   limit: number
   onOpenView: (template: IPayslipTemplate) => void
@@ -34,8 +34,8 @@ export function usePayslipTemplatesColumns({
   onOpenEdit,
   onAssign,
   onDelete,
-}: UsePayslipTemplatesColumnsProps) {
-  return useMemo<DataTableColumn<IPayslipTemplate>[]>(
+}: IUsePayslipTemplatesColumnsProps) {
+  return useMemo<IDataTableColumn<IPayslipTemplate>[]>(
     () => [
       {
         id: "index",

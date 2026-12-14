@@ -5,7 +5,7 @@ import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useUpdateRolePermissions } from "@/hooks/security/queries/use-security-query"
 import { cn } from "@/lib/utils"
-import type { Permission, Role } from "@/types/security.types"
+import type { IPermission, IRole } from "@/types/security.types"
 
 import { useMemo, useState } from "react"
 
@@ -15,11 +15,11 @@ import { toast } from "sonner"
 /**
  * Props for RolePermissionsDrawer component.
  */
-export interface RolePermissionsDrawerProps {
-  selectedRole: Role | null
+export interface IRolePermissionsDrawerProps {
+  selectedRole: IRole | null
   onClose: () => void
-  rolePermissions?: Permission[]
-  allPermissions?: Permission[]
+  rolePermissions?: IPermission[]
+  allPermissions?: IPermission[]
   isLoadingRolePerms?: boolean
 }
 
@@ -32,7 +32,7 @@ export function RolePermissionsDrawer({
   rolePermissions = [],
   allPermissions = [],
   isLoadingRolePerms = false,
-}: RolePermissionsDrawerProps) {
+}: IRolePermissionsDrawerProps) {
   return (
     <AppDrawer
       isOpen={Boolean(selectedRole)}
@@ -58,11 +58,11 @@ export function RolePermissionsDrawer({
   )
 }
 
-interface RolePermissionsDrawerContentProps {
-  selectedRole: Role
+interface IRolePermissionsDrawerContentProps {
+  selectedRole: IRole
   onClose: () => void
-  rolePermissions: Permission[]
-  allPermissions: Permission[]
+  rolePermissions: IPermission[]
+  allPermissions: IPermission[]
 }
 
 function RolePermissionsDrawerContent({
@@ -70,11 +70,11 @@ function RolePermissionsDrawerContent({
   onClose,
   rolePermissions,
   allPermissions,
-}: RolePermissionsDrawerContentProps) {
+}: IRolePermissionsDrawerContentProps) {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(() =>
     rolePermissions.map((rp) => rp.id),
   )
-  const [prevRolePermissions, setPrevRolePermissions] = useState<Permission[]>(rolePermissions)
+  const [prevRolePermissions, setPrevRolePermissions] = useState<IPermission[]>(rolePermissions)
 
   if (rolePermissions !== prevRolePermissions) {
     setPrevRolePermissions(rolePermissions)
@@ -111,7 +111,7 @@ function RolePermissionsDrawerContent({
   }
 
   const groupedPermissions = useMemo(() => {
-    const map = new Map<string, Permission[]>()
+    const map = new Map<string, IPermission[]>()
     allPermissions.forEach((p) => {
       const mod = p.module || "other"
       const list = map.get(mod) ?? []

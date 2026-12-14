@@ -2,7 +2,7 @@ import { usePermission } from "@/hooks/use-permission"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
 import { useAuthStore } from "@/store/auth-store"
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -10,11 +10,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 
-export interface ContextMenuState {
+export interface IContextMenuState {
   isOpen: boolean
   x: number
   y: number
-  task: Task | null
+  task: ITask | null
 }
 
 /**
@@ -27,7 +27,7 @@ export function useProjectDashboard() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
-  const [contextMenu, setContextMenu] = useState<ContextMenuState>({
+  const [contextMenu, setContextMenu] = useState<IContextMenuState>({
     isOpen: false,
     x: 0,
     y: 0,
@@ -118,7 +118,7 @@ export function useProjectDashboard() {
     [contextMenu.task, updateTaskMutation],
   )
 
-  const handleRowContextMenu = useCallback((e: React.MouseEvent, task: Task) => {
+  const handleRowContextMenu = useCallback((e: React.MouseEvent, task: ITask) => {
     e.preventDefault()
     let x = e.clientX
     let y = e.clientY
@@ -140,7 +140,7 @@ export function useProjectDashboard() {
     })
   }, [])
 
-  const handleOpenActionMenu = useCallback((task: Task, rect: DOMRect) => {
+  const handleOpenActionMenu = useCallback((task: ITask, rect: DOMRect) => {
     setContextMenu({
       isOpen: true,
       x: rect.left - 120,

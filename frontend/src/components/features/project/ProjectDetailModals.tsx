@@ -2,20 +2,20 @@
 import { EditMemberModal } from "@/components/features/project/EditMemberModal"
 import { EditProjectModal } from "@/components/features/project/EditProjectModal"
 import { ProjectTaskGeneratorModal } from "@/components/features/project/ProjectTaskGeneratorModal"
-import type { Employee } from "@/types/employee.types"
-import type { Project, ProjectMember } from "@/types/project.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProject, IProjectMember } from "@/types/project.types"
 
 import React from "react"
 
-export interface ProjectDetailModalsProps {
+export interface IProjectDetailModalsProps {
   projectId: string
-  project: Project
-  projectMembers: ProjectMember[]
-  allEmployees: Employee[]
+  project: IProject
+  projectMembers: IProjectMember[]
+  allEmployees: IEmployee[]
   isOpenMemberModal: boolean
   onOpenMemberModalChange: (open: boolean) => void
-  editingMember: ProjectMember | null
-  onEditingMemberChange: (member: ProjectMember | null) => void
+  editingMember: IProjectMember | null
+  onEditingMemberChange: (member: IProjectMember | null) => void
   isOpenEditProjectModal: boolean
   onOpenEditProjectModalChange: (open: boolean) => void
   isAiDecomposeOpen: boolean
@@ -25,7 +25,7 @@ export interface ProjectDetailModalsProps {
 /**
  * Presenter component that encapsulates all modals for the Project Detail page.
  */
-export const ProjectDetailModals: React.FC<ProjectDetailModalsProps> = ({
+export const ProjectDetailModals: React.FC<IProjectDetailModalsProps> = ({
   projectId,
   project,
   projectMembers,

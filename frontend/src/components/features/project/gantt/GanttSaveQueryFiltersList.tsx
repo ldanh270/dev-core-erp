@@ -17,7 +17,7 @@ import { X } from "lucide-react"
 
 import { GanttFilterValueSelector } from "./GanttFilterValueSelector"
 
-interface GanttSaveQueryFiltersListProps {
+interface IGanttSaveQueryFiltersListProps {
   newQueryFilterKeys: string[]
   setNewQueryFilterKeys: React.Dispatch<React.SetStateAction<string[]>>
   newQueryFilters: Record<string, { enabled: boolean; operator: string; value: string }>
@@ -38,7 +38,7 @@ export function GanttSaveQueryFiltersList({
   assignees,
   getDefaultOperator,
   getDefaultValue,
-}: GanttSaveQueryFiltersListProps) {
+}: IGanttSaveQueryFiltersListProps) {
   return (
     <div className="space-y-3 border-t border-border pt-3">
       <div className="flex items-center justify-between">

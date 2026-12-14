@@ -1,4 +1,4 @@
-import { type DataTableColumn, DataTablePage, StatusPill } from "@/components/common"
+import { DataTablePage, type IDataTableColumn, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -14,9 +14,9 @@ import {
 } from "@/config/entities/attendance.config"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import { useAllApplications } from "@/hooks/application/useAllApplications"
-import { useManageApplications } from "@/hooks/application/useManageApplications"
-import { useMyApplications } from "@/hooks/application/useMyApplications"
+import { useAllApplications } from "@/hooks/application/use-all-applications"
+import { useManageApplications } from "@/hooks/application/use-manage-applications"
+import { useMyApplications } from "@/hooks/application/use-my-applications"
 import type { IApplicationListItem } from "@/lib/api/application.api"
 import { cn } from "@/lib/utils"
 
@@ -38,7 +38,7 @@ const APPLICATION_TYPE_MAP = new Map<string, string>(Object.entries(APPLICATION_
 
 function useApplicationColumns(mode: "mine" | "manage" | "all") {
   return useMemo(() => {
-    const cols: DataTableColumn<IApplicationListItem>[] = [
+    const cols: IDataTableColumn<IApplicationListItem>[] = [
       {
         id: "id",
         header: "Mã đơn",
@@ -153,7 +153,7 @@ function useApplicationColumns(mode: "mine" | "manage" | "all") {
   }, [mode])
 }
 
-interface ApplicationFilterControlsProps {
+interface IApplicationFilterControlsProps {
   typeFilter: string
   onTypeFilterChange: (value: string) => void
   onReset: () => void
@@ -163,7 +163,7 @@ function ApplicationFilterControls({
   typeFilter,
   onTypeFilterChange,
   onReset,
-}: ApplicationFilterControlsProps) {
+}: IApplicationFilterControlsProps) {
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-[180px]">
@@ -198,7 +198,7 @@ function ApplicationFilterControls({
   )
 }
 
-export interface ApplicationListProps {
+export interface IApplicationListProps {
   mode: "mine" | "manage" | "all"
   title: string
   description?: string
@@ -229,7 +229,7 @@ export function ApplicationList({
   extraContent,
   onRowClick,
   hookState,
-}: ApplicationListProps) {
+}: IApplicationListProps) {
   const {
     applications,
     isLoading,

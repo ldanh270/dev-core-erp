@@ -4,7 +4,7 @@ import { PermissionMatrixToolbarActions } from "@/components/features/security/P
 import { usePermissionMatrixColumns } from "@/components/features/security/use-permission-matrix-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePermissionMatrix } from "@/hooks/security/use-permission-matrix"
-import type { RouteManifestEntry } from "@/types/system/route.types"
+import type { IRouteManifestEntry } from "@/types/system/route.types"
 
 /**
  * PermissionMatrix page component.
@@ -33,7 +33,7 @@ export default function PermissionMatrix() {
   const columns = usePermissionMatrixColumns()
 
   return (
-    <DataTablePage<RouteManifestEntry>
+    <DataTablePage<IRouteManifestEntry>
       title="Cấu trúc Phân quyền"
       description="Danh sách các API endpoints của hệ thống và quyền cần có để truy cập (Single Source of Truth)."
       subHeader={<PermissionMatrixStatsCards stats={stats} />}

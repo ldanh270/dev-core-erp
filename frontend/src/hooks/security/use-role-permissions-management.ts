@@ -4,7 +4,7 @@ import {
   useRolePermissions,
   useRoles,
 } from "@/hooks/security/queries/use-security-query"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { useState } from "react"
 
@@ -12,7 +12,7 @@ import { useState } from "react"
  * Custom hook orchestrating role permission queries, drawer visibility, and selected role state.
  */
 export function useRolePermissionsManagement() {
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+  const [selectedRole, setSelectedRole] = useState<IRole | null>(null)
 
   const {
     data: rolesData,
@@ -29,7 +29,7 @@ export function useRolePermissionsManagement() {
     selectedRole?.id || "",
   )
 
-  const handleOpenRoleDetail = (role: Role) => {
+  const handleOpenRoleDetail = (role: IRole) => {
     setSelectedRole(role)
   }
 

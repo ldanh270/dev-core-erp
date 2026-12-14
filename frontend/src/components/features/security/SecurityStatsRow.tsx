@@ -7,7 +7,7 @@ import { Lock, ShieldAlert, UserCheck } from "lucide-react"
 /**
  * Props for SecurityStatsRow component.
  */
-export interface SecurityStatsRowProps {
+export interface ISecurityStatsRowProps {
   timeRange: "today" | "7days" | "30days"
   lockedAccountsCount: number
   failedLoginsToday: number
@@ -22,7 +22,7 @@ export function SecurityStatsRow({
   lockedAccountsCount,
   failedLoginsToday,
   successfulLoginsToday,
-}: SecurityStatsRowProps) {
+}: ISecurityStatsRowProps) {
   const periodLabel =
     timeRange === "today" ? "Hôm nay" : timeRange === "7days" ? "7 ngày qua" : "30 ngày qua"
 

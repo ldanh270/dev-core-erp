@@ -1,5 +1,5 @@
 import { chatApi } from "@/lib/chat-api"
-import type { CreateDirectConversationDto } from "@/types/chat.types"
+import type { ICreateDirectConversationDto } from "@/types/chat.types"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -14,7 +14,7 @@ export function useCreateDirectChat() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (dto: CreateDirectConversationDto) => chatApi.createDirectConversation(dto),
+    mutationFn: (dto: ICreateDirectConversationDto) => chatApi.createDirectConversation(dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
     },

@@ -1,5 +1,5 @@
 import { AppDrawer, DatePicker } from "@/components/common"
-import { EmployeeWeeklyScheduleSection } from "@/components/features/employees/employee-weekly-schedule-section"
+import { EmployeeWeeklyScheduleSection } from "@/components/features/employees/EmployeeWeeklyScheduleSection"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -12,16 +12,16 @@ import {
 } from "@/components/ui/select"
 import { getRoleLabel } from "@/config/entities/employee.config"
 import type { EmployeeEditFormValues } from "@/hooks/employees/employee-edit-form.schema"
+import { useEmployeeEditModal } from "@/hooks/employees/use-employee-edit-modal"
 import { useEmployeeWeeklyScheduleSection } from "@/hooks/employees/use-employee-weekly-schedule-section"
-import { useEmployeeEditModal } from "@/hooks/employees/useEmployeeEditModal"
 import {
   useEmployeeRoles,
   useRoles,
   useUpdateEmployeeRoles,
 } from "@/hooks/security/queries/use-security-query"
 import { usePositions } from "@/hooks/use-position-query"
-import type { Employee } from "@/types/employee.types"
-import type { Role } from "@/types/security.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRole } from "@/types/security.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
 
 import { useState } from "react"
@@ -31,14 +31,14 @@ import { toast } from "sonner"
 
 import { EmployeeJobFieldsSection } from "./EmployeeJobFieldsSection"
 
-interface Props {
+interface IEmployeeEditDrawerProps {
   isOpen: boolean
   onClose: () => void
-  employee: Employee | null
+  employee: IEmployee | null
 }
 
 /** Slide-out drawer to edit employee profile, roles, and weekly schedule. */
-export function EmployeeEditDrawer({ isOpen, onClose, employee }: Props) {
+export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditDrawerProps) {
   const {
     register,
     handleSubmit,
@@ -164,7 +164,7 @@ function EditAccountSection({
   errors: FieldErrors<EmployeeEditFormValues>
   selectedRoleIds: string[]
   employeeRoles?: Array<{ id: string; name: string }>
-  allRoles?: { data: Role[] }
+  allRoles?: { data: IRole[] }
   onRoleSelectionChange: (roleIds: string[]) => void
 }) {
   return (

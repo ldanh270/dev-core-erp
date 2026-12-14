@@ -23,7 +23,7 @@ import { CAPACITY_COPILOT_RULES } from "@/config/rules/capacity-copilot.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useProjectCreateForm } from "@/hooks/project/use-project-create-form"
 
-export interface ProjectCreateModalProps {
+export interface IProjectCreateModalProps {
   isOpen: boolean
   onClose: () => void
   trackersList: { key: string; label: string }[]
@@ -247,7 +247,7 @@ export function ProjectCreateModal({
   onClose,
   trackersList,
   employees,
-}: ProjectCreateModalProps) {
+}: IProjectCreateModalProps) {
   const {
     newProjectName,
     setNewProjectName,

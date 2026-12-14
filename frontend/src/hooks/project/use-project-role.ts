@@ -1,5 +1,5 @@
 import { projectRoleApi } from "@/lib/api/project-role.api"
-import type { CreateProjectRoleDto, UpdateProjectRoleDto } from "@/types/project-role.types"
+import type { ICreateProjectRoleDto, IUpdateProjectRoleDto } from "@/types/project-role.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -24,7 +24,7 @@ export function useProjectRoles(projectId: string) {
 export function useCreateProjectRole(projectId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (data: CreateProjectRoleDto) => projectRoleApi.create(projectId, data),
+    mutationFn: (data: ICreateProjectRoleDto) => projectRoleApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectRoles", projectId] })
       toast.success("Đã thêm vai trò dự án mới")
@@ -42,7 +42,7 @@ export function useCreateProjectRole(projectId: string) {
 export function useUpdateProjectRole(projectId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateProjectRoleDto }) =>
+    mutationFn: ({ id, data }: { id: string; data: IUpdateProjectRoleDto }) =>
       projectRoleApi.update(projectId, id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectRoles", projectId] })

@@ -1,14 +1,14 @@
-import { type DataTableColumn, DataTablePage } from "@/components/common"
-import type { Task } from "@/types/task.types"
+import { DataTablePage, type IDataTableColumn } from "@/components/common"
+import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Inbox } from "lucide-react"
 
-export interface DashboardTaskTableProps {
+export interface IDashboardTaskTableProps {
   title: string
   description: string
   cardIconClassName?: string
-  columns: DataTableColumn<Task>[]
-  data: Task[]
+  columns: IDataTableColumn<ITask>[]
+  data: ITask[]
   isLoading: boolean
   totalItems: number
   totalPages: number
@@ -16,7 +16,7 @@ export interface DashboardTaskTableProps {
   itemsPerPage: number
   onPageChange: (page: number) => void
   onItemsPerPageChange: (limit: number) => void
-  onRowContextMenu: (e: React.MouseEvent, task: Task) => void
+  onRowContextMenu: (e: React.MouseEvent, task: ITask) => void
   activeContextMenuTaskId?: string | null
   emptyTitle: string
   emptyDescription: string
@@ -40,9 +40,9 @@ export function DashboardTaskTable({
   activeContextMenuTaskId,
   emptyTitle,
   emptyDescription,
-}: DashboardTaskTableProps) {
+}: IDashboardTaskTableProps) {
   return (
-    <DataTablePage<Task>
+    <DataTablePage<ITask>
       variant="card"
       className="h-full"
       cardIcon={ClipboardList}

@@ -5,7 +5,7 @@ import { Plus } from "lucide-react"
 /**
  * Props for {@link KanbanAddColumnButton} component.
  */
-export interface KanbanAddColumnButtonProps {
+export interface IKanbanAddColumnButtonProps {
   /** Callback to trigger column creation dialog modal. */
   onClick: () => void
 }
@@ -13,7 +13,7 @@ export interface KanbanAddColumnButtonProps {
 /**
  * Presenter button rendering the standardized action pill to add a new Kanban pipeline stage.
  */
-export function KanbanAddColumnButton({ onClick }: KanbanAddColumnButtonProps) {
+export function KanbanAddColumnButton({ onClick }: IKanbanAddColumnButtonProps) {
   return (
     <Button
       onClick={onClick}

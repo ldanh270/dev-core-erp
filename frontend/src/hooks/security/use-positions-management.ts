@@ -4,7 +4,7 @@ import {
   usePositions,
   useUpdatePosition,
 } from "@/hooks/use-position-query"
-import type { Position } from "@/lib/api/position.api"
+import type { IPosition } from "@/lib/api/position.api"
 
 import { useCallback, useState } from "react"
 
@@ -49,7 +49,7 @@ export function usePositionsManagement() {
     setIsOpen(true)
   }, [])
 
-  const handleOpenEdit = useCallback((pos: Position) => {
+  const handleOpenEdit = useCallback((pos: IPosition) => {
     setEditingId(pos.id)
     setName(pos.name)
     setCode(pos.code)

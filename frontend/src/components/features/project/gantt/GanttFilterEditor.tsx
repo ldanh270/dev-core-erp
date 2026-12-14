@@ -19,7 +19,7 @@ import { X } from "lucide-react"
 
 import { GanttFilterValueSelector } from "./GanttFilterValueSelector"
 
-interface GanttFilterEditorProps {
+interface IGanttFilterEditorProps {
   activeFilterKeys: string[]
   setActiveFilterKeys: React.Dispatch<React.SetStateAction<string[]>>
   filterStates: Record<string, { enabled: boolean; operator: string; value: string } | undefined>
@@ -42,7 +42,7 @@ export function GanttFilterEditor({
   assignees,
   getDefaultOperator,
   getDefaultValue,
-}: GanttFilterEditorProps) {
+}: IGanttFilterEditorProps) {
   return (
     <div className="bg-muted/10 p-4 rounded-xl border border-border/40 text-xs space-y-4">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">

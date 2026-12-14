@@ -8,17 +8,17 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
-import type { TableIndexDef } from "../database-reference.types"
+import type { ITableIndexDef } from "../database-reference.types"
 
-interface TableSheetIndexesProps {
-  indexes: TableIndexDef[]
+interface ITableSheetIndexesProps {
+  indexes: ITableIndexDef[]
 }
 
 /**
  * Displays database indexes & constraints (Primary, Unique, Standard)
  * formatted to match the reference schema data table.
  */
-export function TableSheetIndexes({ indexes }: TableSheetIndexesProps) {
+export function TableSheetIndexes({ indexes }: ITableSheetIndexesProps) {
   return (
     <section className="space-y-3">
       <div>

@@ -1,19 +1,19 @@
-import type { Task } from "@/types/task.types"
+import type { ITask } from "@/types/task.types"
 
 import { Eye, User } from "lucide-react"
 import { toast } from "sonner"
 
 import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 
-interface ProjectMember {
+interface IProjectMember {
   id: string
   employeeId: string
   employee?: { fullName: string; email: string }
 }
 
-interface TaskContextAssigneeSubmenuProps {
-  task: Task
-  projectMembers: ProjectMember[]
+interface ITaskContextAssigneeSubmenuProps {
+  task: ITask
+  projectMembers: IProjectMember[]
   flipLeft?: boolean
   flipUp?: boolean
   onUpdateTask: (data: Record<string, unknown>) => void
@@ -28,7 +28,7 @@ export function TaskContextAssigneeSubmenu({
   flipUp,
   onUpdateTask,
   onClose,
-}: TaskContextAssigneeSubmenuProps) {
+}: ITaskContextAssigneeSubmenuProps) {
   return (
     <>
       {/* Submenu: Assignee */}

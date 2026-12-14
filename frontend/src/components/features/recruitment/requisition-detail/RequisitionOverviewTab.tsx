@@ -1,5 +1,5 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Badge } from "@/components/ui/badge"
 import {
   Table,
@@ -11,20 +11,20 @@ import {
 } from "@/components/ui/table"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
 import type {
-  JobRequisition,
-  KanbanApplication,
-  RecruitmentPipelineStage,
+  IJobRequisition,
+  IKanbanApplication,
+  IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
 import { BarChart3, TrendingUp } from "lucide-react"
 
-interface StageWithCount extends RecruitmentPipelineStage {
+interface IStageWithCount extends IRecruitmentPipelineStage {
   count: number
 }
 
-interface DonutSegment {
+interface IDonutSegment {
   id: string
   color: string
   segmentPercent: number
@@ -35,12 +35,12 @@ interface DonutSegment {
  * Computes SVG circular offset segments for the pipeline distribution chart.
  */
 function calculateDonutSegments(
-  stageCounts: StageWithCount[],
+  stageCounts: IStageWithCount[],
   totalAppsCount: number,
   circumference: number,
-): DonutSegment[] {
+): IDonutSegment[] {
   let accumulated = 0
-  const segments: DonutSegment[] = []
+  const segments: IDonutSegment[] = []
   for (const stage of stageCounts) {
     const segmentPercent = (stage.count / totalAppsCount) * 100
     const accumulatedOffset = -(accumulated / 100) * circumference
@@ -115,7 +115,7 @@ function RequisitionPipelineDistributionCard({
   totalApplications,
   circumference,
 }: {
-  stageCounts: StageWithCount[]
+  stageCounts: IStageWithCount[]
   totalApplications: number
   circumference: number
 }) {
@@ -189,7 +189,7 @@ function RequisitionStageBreakdownCard({
   stageCounts,
   totalApplications,
 }: {
-  stageCounts: StageWithCount[]
+  stageCounts: IStageWithCount[]
   totalApplications: number
 }) {
   const totalApps = totalApplications || 1
@@ -271,7 +271,7 @@ function RequisitionStageBreakdownCard({
   )
 }
 
-function RequisitionMetaInfoCard({ requisition }: { requisition: JobRequisition }) {
+function RequisitionMetaInfoCard({ requisition }: { requisition: IJobRequisition }) {
   return (
     <PageCard className="border border-border/60 p-6">
       <h3 className="mb-4 border-b border-border pb-2 text-base font-bold text-foreground">
@@ -313,10 +313,10 @@ function RequisitionMetaInfoCard({ requisition }: { requisition: JobRequisition 
 
 const CIRCUMFERENCE = 2 * Math.PI * 50
 
-interface RequisitionOverviewTabProps {
-  requisition: JobRequisition
-  applications: KanbanApplication[]
-  stageCounts: StageWithCount[]
+interface IRequisitionOverviewTabProps {
+  requisition: IJobRequisition
+  applications: IKanbanApplication[]
+  stageCounts: IStageWithCount[]
 }
 
 /**
@@ -327,7 +327,7 @@ export function RequisitionOverviewTab({
   requisition,
   applications,
   stageCounts,
-}: RequisitionOverviewTabProps) {
+}: IRequisitionOverviewTabProps) {
   const headcount = requisition.headcount || 1
   const hiredCount = applications.filter(
     (app) => app.status === "HIRED" || app.pipelineStage?.isCompleted,

@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
 import { useMentionInput } from "@/hooks/chat/use-mention-input"
-import type { SendMessageDto } from "@/types/chat.types"
+import type { ISendMessageDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -14,9 +14,9 @@ import { MentionAutocompleteList } from "./MentionAutocompleteList"
 /**
  * Props for the MentionInput component.
  */
-export interface MentionInputProps {
+export interface IMentionInputProps {
   /** Callback fired when sending a message payload. */
-  onSendMessage: (data: SendMessageDto) => Promise<void>
+  onSendMessage: (data: ISendMessageDto) => Promise<void>
   /** Callback fired when the typing state changes. */
   onTypingChange: (isTyping: boolean) => void
   /** Whether composer input is disabled. */
@@ -30,7 +30,7 @@ export const MentionInput = React.memo(function MentionInput({
   onSendMessage,
   onTypingChange,
   disabled,
-}: MentionInputProps) {
+}: IMentionInputProps) {
   const {
     text,
     isUploading,

@@ -15,9 +15,9 @@ export const CAPACITY_VELOCITY = {
 } as const
 
 export const CAPACITY_RISK = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
 } as const
 
 export interface ICapacityMemberInput {

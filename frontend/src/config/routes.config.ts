@@ -103,4 +103,7 @@ export const ROUTES = {
     BASE: "/chat",
     CONVERSATION: "/chat/:id",
   },
+  SYSTEM: {
+    DATABASE: "/database",
+  },
 } as const

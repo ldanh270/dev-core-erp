@@ -1,14 +1,14 @@
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 /**
  * Pure utility partitioning applications into stage buckets,
  * with fallback handling to the designated default stage.
  */
 export function groupApplicationsByStage(
-  statuses: RecruitmentPipelineStage[],
-  tasks: KanbanApplication[],
-): Map<string, KanbanApplication[]> {
-  const applicationsByStageMap = new Map<string, KanbanApplication[]>()
+  statuses: IRecruitmentPipelineStage[],
+  tasks: IKanbanApplication[],
+): Map<string, IKanbanApplication[]> {
+  const applicationsByStageMap = new Map<string, IKanbanApplication[]>()
   statuses.forEach((stage) => {
     applicationsByStageMap.set(stage.id, [])
   })

@@ -1,4 +1,4 @@
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
 export { orderLayers } from "./database-erd-ordering"
 export { centerHubLayers } from "./database-erd-centering"
@@ -25,7 +25,7 @@ export function getMaxNodesPerColumn(totalTables: number): number {
  * @param visibleNames - Set of visible table names.
  * @returns Dependency maps for parents and children.
  */
-export function createDependencyMaps(tables: TableDef[], visibleNames: Set<string>) {
+export function createDependencyMaps(tables: ITableDef[], visibleNames: Set<string>) {
   const parents = new Map<string, string[]>()
   const children = new Map<string, string[]>()
   for (const table of tables) {
@@ -71,7 +71,7 @@ function pickCycleBreaker(
  * @returns Map of table names to computed rank indices.
  */
 export function assignRanks(
-  tables: TableDef[],
+  tables: ITableDef[],
   parents: Map<string, string[]>,
   children: Map<string, string[]>,
 ) {
@@ -106,13 +106,13 @@ export function assignRanks(
  * @returns Array of grouped table columns.
  */
 export function groupByRank(
-  tables: TableDef[],
+  tables: ITableDef[],
   ranks: Map<string, number>,
   parents?: Map<string, string[]>,
   children?: Map<string, string[]>,
 ) {
   const isolated: string[] = []
-  const connected: TableDef[] = []
+  const connected: ITableDef[] = []
 
   for (const table of tables) {
     const hasEdges =

@@ -1,9 +1,11 @@
 import { AUTHORIZATION_STATUS, type IAuthorizationStatus } from "@/config/entities/auth.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
-export interface User {
+/** Authenticated user session summary stored in client auth state. */
+export interface IUser {
   id: string
   email: string
   fullName: string
@@ -18,8 +20,12 @@ export interface User {
   } | null
 }
 
-interface AuthState {
-  user: User | null
+/** Backward-compatible alias for `IUser`. */
+export type User = IUser
+
+/** Zustand store state and actions for authentication and RBAC authorization lifecycle. */
+interface IAuthState {
+  user: IUser | null
   accessToken: string | null
   isAuthenticated: boolean
   authorizationStatus: IAuthorizationStatus
@@ -27,17 +33,17 @@ interface AuthState {
   failAuthorization: () => void
   retryAuthorization: () => void
   setAuth: (
-    user: Partial<User> & { id: string; email: string; fullName: string },
+    user: Partial<IUser> & { id: string; email: string; fullName: string },
     accessToken?: string,
   ) => void
   clearAuth: () => void
 }
 
 /**
- * Zustand store for authentication state
- * Persists data in localStorage
+ * Zustand store managing client authentication session and live authorization status.
+ * Persists identity metadata in localStorage while forcing fresh `/auth/me` verification on reload.
  */
-export const useAuthStore = create<AuthState>()(
+export const useAuthStore = create<IAuthState>()(
   persist(
     (set) => ({
       user: null,
@@ -56,7 +62,7 @@ export const useAuthStore = create<AuthState>()(
             ...user,
             roles,
             permissions,
-          } as User,
+          } as IUser,
           accessToken: accessToken ?? state.accessToken,
           isAuthenticated: true,
           authorizationStatus: AUTHORIZATION_STATUS.READY,
@@ -72,10 +78,10 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: "auth-storage",
-      partialize: ({ user, accessToken, isAuthenticated }) => ({
+      name: SYSTEM_CONFIG.STORAGE_KEYS.AUTH_STORAGE,
+      // Never persist bearer tokens in XSS-accessible localStorage; HTTP-only cookies own session auth.
+      partialize: ({ user, isAuthenticated }) => ({
         user,
-        accessToken,
         isAuthenticated,
       }),
     },

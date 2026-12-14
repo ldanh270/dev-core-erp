@@ -1,13 +1,13 @@
-import type { HoveredTaskState } from "@/types/gantt.types"
+import type { IHoveredTaskState } from "@/types/gantt.types"
 
 import { format } from "date-fns"
 
-interface GanttTaskHoverTooltipProps {
-  hoveredTask: HoveredTaskState | null
+interface IGanttTaskHoverTooltipProps {
+  hoveredTask: IHoveredTaskState | null
 }
 
 /** Hover tooltip displaying task progress, dates, and assignees over Gantt bars. */
-export function GanttTaskHoverTooltip({ hoveredTask }: GanttTaskHoverTooltipProps) {
+export function GanttTaskHoverTooltip({ hoveredTask }: IGanttTaskHoverTooltipProps) {
   if (!hoveredTask) return null
 
   const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200

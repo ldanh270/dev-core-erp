@@ -14,15 +14,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 
 import { AlertCircle, RefreshCw } from "lucide-react"
 
-interface KanbanDeleteColumnDialogProps {
+interface IKanbanDeleteColumnDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  selectedColumn: ProjectTaskStatus | null
-  statuses: ProjectTaskStatus[]
+  selectedColumn: IProjectTaskStatus | null
+  statuses: IProjectTaskStatus[]
   fallbackColumnId: string
   setFallbackColumnId: (id: string) => void
   onConfirmDelete: () => void
@@ -39,7 +39,7 @@ export function KanbanDeleteColumnDialog({
   setFallbackColumnId,
   onConfirmDelete,
   isDeleting,
-}: KanbanDeleteColumnDialogProps) {
+}: IKanbanDeleteColumnDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-popover max-w-sm">

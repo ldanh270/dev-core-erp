@@ -6,22 +6,22 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TASK_PRIORITIES, TASK_TRACKERS } from "@/config/entities/project.config"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import type { ReactNode } from "react"
 
-interface FilterOption {
+interface IFilterOption {
   value: string
   label: string
 }
 
-interface CustomQueryFilterRowProps {
+interface ICustomQueryFilterRowProps {
   label: string
   enabled: boolean
   onEnabledChange: (enabled: boolean) => void
   value: string
   onValueChange: (value: string) => void
-  options?: FilterOption[]
+  options?: IFilterOption[]
   children?: ReactNode
 }
 
@@ -33,7 +33,7 @@ function CustomQueryFilterRow({
   onValueChange,
   options,
   children,
-}: CustomQueryFilterRowProps) {
+}: ICustomQueryFilterRowProps) {
   return (
     <div className="flex items-center gap-4 py-1">
       <label className="flex items-center gap-2 text-xs font-semibold w-32 shrink-0">
@@ -64,7 +64,7 @@ function CustomQueryFilterRow({
   )
 }
 
-interface CustomQueryFilterSectionProps {
+interface ICustomQueryFilterSectionProps {
   newQueryFilters: {
     status: { enabled: boolean; value: string }
     tracker: { enabled: boolean; value: string }
@@ -83,7 +83,7 @@ interface CustomQueryFilterSectionProps {
   >
   statuses: { id: string; name: string; isCompleted: boolean }[]
   teamLeader?: { id: string; fullName: string; email: string } | null
-  members: ProjectMember[]
+  members: IProjectMember[]
 }
 
 /** Filter builder form section for adding constraints to custom queries. */
@@ -93,7 +93,7 @@ export function CustomQueryFilterSection({
   statuses,
   teamLeader,
   members,
-}: CustomQueryFilterSectionProps) {
+}: ICustomQueryFilterSectionProps) {
   const updateFilter = (
     key: "status" | "tracker" | "priority" | "assignee" | "createdBy",
     field: "enabled" | "value",

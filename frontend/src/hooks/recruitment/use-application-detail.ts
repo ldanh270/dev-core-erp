@@ -1,9 +1,9 @@
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
 import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePermission } from "@/hooks/use-permission"
 import { applicationApi, interviewApi, requisitionApi } from "@/lib/api/recruitment.api"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useMemo, useState } from "react"
@@ -39,7 +39,7 @@ export function useApplicationDetail() {
   const [roundInterviewerId, setRoundInterviewerId] = useState("")
 
   // Edit Interview Round state
-  const [editingRound, setEditingRound] = useState<InterviewRound | null>(null)
+  const [editingRound, setEditingRound] = useState<IInterviewRound | null>(null)
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editTitle, setEditTitle] = useState("")
   const [editFormat, setEditFormat] = useState<string>(INTERVIEW_FORMAT.VIDEO_CALL)
@@ -177,7 +177,7 @@ export function useApplicationDetail() {
     onError: (err) => toast.error(extractErrorMessage(err)),
   })
 
-  const handleOpenEditRound = useCallback((round: InterviewRound) => {
+  const handleOpenEditRound = useCallback((round: IInterviewRound) => {
     setEditingRound(round)
     setEditTitle(round.title)
     setEditFormat(round.format)

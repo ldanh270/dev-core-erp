@@ -9,7 +9,7 @@ import { FileText, Loader2 } from "lucide-react"
 /**
  * Props for ActivityLogDetailDrawer component.
  */
-interface ActivityLogDetailDrawerProps {
+interface IActivityLogDetailDrawerProps {
   logId: string | null
   onClose: () => void
   scope?: "all" | "me"
@@ -22,7 +22,7 @@ export function ActivityLogDetailDrawer({
   logId,
   onClose,
   scope = "all",
-}: ActivityLogDetailDrawerProps) {
+}: IActivityLogDetailDrawerProps) {
   const { data: log, isLoading } = useActivityLog(logId || "", scope)
 
   return (

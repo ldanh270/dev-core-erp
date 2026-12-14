@@ -1,14 +1,14 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateEmployeeDto,
-  Employee,
-  EmployeeListQuery,
-  PaginatedEmployees,
-  UpdateEmployeeDto,
-  UpdateStatusDto,
+  ICreateEmployeeDto,
+  IEmployee,
+  IEmployeeListQuery,
+  IPaginatedEmployees,
+  IUpdateEmployeeDto,
+  IUpdateStatusDto,
 } from "@/types/employee.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -24,8 +24,8 @@ export const employeeApi = {
    * @param query - Filter, search, and pagination parameters
    * @returns Paginated list of employees
    */
-  list: async (query?: EmployeeListQuery): Promise<PaginatedEmployees> => {
-    const response = await apiClient.get<ApiResponse<PaginatedEmployees>>("/employees", {
+  list: async (query?: IEmployeeListQuery): Promise<IPaginatedEmployees> => {
+    const response = await apiClient.get<IApiResponse<IPaginatedEmployees>>("/employees", {
       params: query,
     })
     return response.data.data
@@ -37,8 +37,8 @@ export const employeeApi = {
    * @param id - Employee ID
    * @returns Employee details
    */
-  getOne: async (id: string): Promise<Employee> => {
-    const response = await apiClient.get<ApiResponse<Employee>>(`/employees/${id}`)
+  getOne: async (id: string): Promise<IEmployee> => {
+    const response = await apiClient.get<IApiResponse<IEmployee>>(`/employees/${id}`)
     return response.data.data
   },
 
@@ -48,8 +48,8 @@ export const employeeApi = {
    * @param data - Employee creation data payload
    * @returns Created employee record
    */
-  create: async (data: CreateEmployeeDto): Promise<Employee> => {
-    const response = await apiClient.post<ApiResponse<Employee>>("/employees", data)
+  create: async (data: ICreateEmployeeDto): Promise<IEmployee> => {
+    const response = await apiClient.post<IApiResponse<IEmployee>>("/employees", data)
     return response.data.data
   },
 
@@ -60,8 +60,8 @@ export const employeeApi = {
    * @param data - Updated employee fields
    * @returns Updated employee record
    */
-  update: async (id: string, data: UpdateEmployeeDto): Promise<Employee> => {
-    const response = await apiClient.patch<ApiResponse<Employee>>(`/employees/${id}`, data)
+  update: async (id: string, data: IUpdateEmployeeDto): Promise<IEmployee> => {
+    const response = await apiClient.patch<IApiResponse<IEmployee>>(`/employees/${id}`, data)
     return response.data.data
   },
 
@@ -72,8 +72,8 @@ export const employeeApi = {
    * @param data - Status update payload
    * @returns Updated employee record
    */
-  updateStatus: async (id: string, data: UpdateStatusDto): Promise<Employee> => {
-    const response = await apiClient.patch<ApiResponse<Employee>>(`/employees/${id}/status`, data)
+  updateStatus: async (id: string, data: IUpdateStatusDto): Promise<IEmployee> => {
+    const response = await apiClient.patch<IApiResponse<IEmployee>>(`/employees/${id}/status`, data)
     return response.data.data
   },
 
@@ -83,7 +83,7 @@ export const employeeApi = {
    * @returns Array of approver employee summaries
    */
   getApprovers: async (): Promise<IApprover[]> => {
-    const response = await apiClient.get<ApiResponse<IApprover[]>>("/employees/approvers")
+    const response = await apiClient.get<IApiResponse<IApprover[]>>("/employees/approvers")
     return response.data.data
   },
 }

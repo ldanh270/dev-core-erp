@@ -1,10 +1,8 @@
 import { AuthSplitLayout } from "@/components/features/auth/AuthSplitLayout"
+import { InvalidTokenCard } from "@/components/features/auth/InvalidTokenCard"
 import { ResetPasswordForm } from "@/components/features/auth/ResetPasswordForm"
-import {
-  InvalidTokenCard,
-  ValidatingTokenLoader,
-} from "@/components/features/auth/ResetPasswordStates"
-import { useResetPassword } from "@/hooks/auth/useResetPassword"
+import { ValidatingTokenLoader } from "@/components/features/auth/ValidatingTokenLoader"
+import { useResetPassword } from "@/hooks/auth/use-reset-password"
 
 /**
  * ResetPassword page component

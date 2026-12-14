@@ -1,4 +1,4 @@
-﻿import type { Project } from "@/types/project.types"
+﻿import type { IProject } from "@/types/project.types"
 
 import { Clock } from "lucide-react"
 
@@ -9,21 +9,21 @@ import { GanttSidebarQueries } from "./gantt/GanttSidebarQueries"
 import { GanttTaskHoverTooltip } from "./gantt/GanttTaskHoverTooltip"
 import { GanttTimelineGrid } from "./gantt/GanttTimelineGrid"
 import { GanttToolbar } from "./gantt/GanttToolbar"
-import { useProjectGanttTabState } from "./gantt/useProjectGanttTabState"
+import { useProjectGanttTabState } from "./gantt/use-project-gantt-tab-state"
 
 /**
  * Properties for ProjectGanttTab component.
  */
-interface ProjectGanttTabProps {
+interface IProjectGanttTabProps {
   projectId: string
-  project: Project
+  project: IProject
 }
 
 /**
  * Gantt timeline tab component. Allows project managers and team members to visualize,
  * track, plan, and manage task schedules dynamically across a grid-based timeline.
  */
-export function ProjectGanttTab({ projectId, project }: ProjectGanttTabProps) {
+export function ProjectGanttTab({ projectId, project }: IProjectGanttTabProps) {
   const state = useProjectGanttTabState({ projectId, project })
 
   if (state.isLoading || state.isLoadingStatuses) {

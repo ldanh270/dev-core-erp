@@ -17,13 +17,13 @@ import {
   Underline as UnderlineIcon,
 } from "lucide-react"
 
-interface RichTextEditorProps {
+interface IRichTextEditorProps {
   value: string
   onChange: (value: string) => void
   placeholder?: string
 }
 
-export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditorProps) {
   "use no memo"
   const fileInputRef = useRef<HTMLInputElement>(null)
 

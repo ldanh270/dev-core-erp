@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/common"
-import { AttendanceMonthPicker } from "@/components/features/attendance/attendance-month-picker"
-import { AttendanceSummaryContent } from "@/components/features/attendance/attendance-summary-content"
+import { AttendanceMonthPicker } from "@/components/features/attendance/AttendanceMonthPicker"
+import { AttendanceSummaryContent } from "@/components/features/attendance/AttendanceSummaryContent"
 import { useAttendanceSummaryPeriod } from "@/hooks/attendance/use-attendance-summary-period"
 
 /**

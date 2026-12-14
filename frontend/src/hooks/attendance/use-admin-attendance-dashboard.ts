@@ -9,13 +9,13 @@ import { useCallback, useMemo, useState } from "react"
 
 import dayjs from "dayjs"
 
-export interface SelectedEmployeeSummary {
+export interface ISelectedEmployeeSummary {
   id: string
   fullName: string
   email?: string
 }
 
-export function toSelectedEmployee(record: IAttendanceRecord): SelectedEmployeeSummary {
+export function toSelectedEmployee(record: IAttendanceRecord): ISelectedEmployeeSummary {
   return {
     id: record.employeeId,
     fullName: record.employee?.fullName ?? record.employeeId,
@@ -31,7 +31,7 @@ export function useAdminAttendanceDashboard() {
   const [startDate, setStartDate] = useState(() => getCurrentMonthRange().startDate)
   const [endDate, setEndDate] = useState(() => getCurrentMonthRange().endDate)
   const [statusFilter, setStatusFilter] = useState<IAttendanceStatus | "all">("all")
-  const [selectedEmployee, setSelectedEmployee] = useState<SelectedEmployeeSummary | null>(null)
+  const [selectedEmployee, setSelectedEmployee] = useState<ISelectedEmployeeSummary | null>(null)
 
   const query = useMemo(
     () => ({

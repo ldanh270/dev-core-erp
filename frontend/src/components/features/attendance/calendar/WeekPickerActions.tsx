@@ -1,0 +1,48 @@
+import { DatePicker } from "@/components/common"
+import { Button } from "@/components/ui/button"
+import { getWeekStart } from "@/utils/attendance/get-week-start"
+
+interface IWeekPickerActionsProps {
+  weekStartIso: string
+  weekRangeLabel: string
+  onWeekStartChange: (weekStart: Date) => void
+  /** Optional bounds for part-time availability week picker (earliest submitted week). */
+  minWeekStartIso?: string
+  defaultWeekStart?: Date
+  defaultWeekLabel?: string
+}
+
+export function WeekPickerActions({
+  weekStartIso,
+  weekRangeLabel,
+  onWeekStartChange,
+  minWeekStartIso,
+  defaultWeekStart,
+  defaultWeekLabel = "Hôm nay",
+}: IWeekPickerActionsProps) {
+  return (
+    <div className="flex items-center gap-2">
+      <div className="w-52">
+        <DatePicker
+          value={weekStartIso}
+          minDate={minWeekStartIso}
+          size="default"
+          clearable={false}
+          placeholder={weekRangeLabel}
+          onChange={(val) => {
+            if (!val) return
+            onWeekStartChange(getWeekStart(new Date(val)))
+          }}
+        />
+      </div>
+      <Button
+        className="rounded-full px-4 h-10 font-semibold text-sm"
+        onClick={() => {
+          onWeekStartChange(defaultWeekStart ?? getWeekStart(new Date()))
+        }}
+      >
+        {defaultWeekLabel}
+      </Button>
+    </div>
+  )
+}

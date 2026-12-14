@@ -1,13 +1,14 @@
 import { EntityCard, StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { cn } from "@/lib/utils"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { Plus, User } from "lucide-react"
 import { Link } from "react-router-dom"
 
-export interface ProjectCardProps {
-  project: Project
+export interface IProjectCardProps {
+  project: IProject
   currentUserId?: string
   hasAnyPermission: (permissions: string[]) => boolean
   onSelectProject: (projectId: string) => void
@@ -39,7 +40,7 @@ export function ProjectCard({
   currentUserId,
   hasAnyPermission,
   onSelectProject,
-}: ProjectCardProps) {
+}: IProjectCardProps) {
   const isLeader = project.teamLeaderId === currentUserId
   const isAdminOrGM = hasAnyPermission(["project.update", "project.task.approve"])
   const canCreateInProj = isAdminOrGM || isLeader || project.taskCreationPolicy === "ALL_MEMBERS"
@@ -82,7 +83,7 @@ export function ProjectCard({
               to={`/project/${project.id}/task/new`}
               onClick={(e) => {
                 e.stopPropagation()
-                sessionStorage.setItem("activeProjectId", project.id)
+                sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, project.id)
               }}
               className="rounded-full bg-primary/10 hover:bg-primary/20 text-primary px-2.5 py-0.5 font-semibold text-xs flex items-center gap-1 transition-all duration-200 cursor-pointer"
             >

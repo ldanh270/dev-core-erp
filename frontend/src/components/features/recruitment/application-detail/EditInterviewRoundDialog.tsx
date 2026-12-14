@@ -6,14 +6,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentPipelineStage } from "@/types/recruitment.types"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { Pencil } from "lucide-react"
 
 import { InterviewRoundFields } from "./InterviewRoundFields"
 
-export interface EditInterviewRoundDialogProps {
+export interface IEditInterviewRoundDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   editTitle: string
@@ -26,8 +26,8 @@ export interface EditInterviewRoundDialogProps {
   setEditScheduledAt: (v: string) => void
   editInterviewerId: string
   setEditInterviewerId: (v: string) => void
-  dynamicStages: RecruitmentPipelineStage[]
-  employees: Employee[]
+  dynamicStages: IRecruitmentPipelineStage[]
+  employees: IEmployee[]
   onSubmit: () => void
   isPending: boolean
 }
@@ -52,7 +52,7 @@ export function EditInterviewRoundDialog({
   employees,
   onSubmit,
   isPending,
-}: EditInterviewRoundDialogProps) {
+}: IEditInterviewRoundDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg rounded-3xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">

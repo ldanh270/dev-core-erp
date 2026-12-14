@@ -1,25 +1,25 @@
 import { PageCard } from "@/components/common"
 import type {
-  JobPosting,
-  RecruitmentApplication,
-  RecruitmentPipelineStage,
+  IJobPosting,
+  IRecruitmentApplication,
+  IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
 
 import type { ReactNode } from "react"
 
 import { FileSpreadsheet, RefreshCw, Users } from "lucide-react"
 
-export interface JobPostingOverview {
-  posting: JobPosting
+export interface IJobPostingOverview {
+  posting: IJobPosting
   applicationTotal: number
   stageGroups: Array<{ pipelineStageId: string | null; _count: { _all: number } }>
 }
 
-interface JobPostingOverviewTabProps {
-  posting: JobPosting
-  overview?: JobPostingOverview
-  stages: RecruitmentPipelineStage[]
-  candidates: RecruitmentApplication[]
+interface IJobPostingOverviewTabProps {
+  posting: IJobPosting
+  overview?: IJobPostingOverview
+  stages: IRecruitmentPipelineStage[]
+  candidates: IRecruitmentApplication[]
 }
 
 /**
@@ -31,7 +31,7 @@ export function JobPostingOverviewTab({
   overview,
   stages,
   candidates,
-}: JobPostingOverviewTabProps) {
+}: IJobPostingOverviewTabProps) {
   const applicationTotal = overview?.applicationTotal ?? candidates.length
   const syncDateLabel = posting.lastSyncedAt
     ? new Date(posting.lastSyncedAt).toLocaleDateString("vi-VN")

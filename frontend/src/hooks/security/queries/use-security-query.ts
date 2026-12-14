@@ -3,9 +3,9 @@ import {
   SECURITY_QUERY_KEY,
   SECURITY_QUERY_SCOPE,
 } from "@/config/entities/security.config"
-import { employeeKeys } from "@/hooks/employees/queries/useEmployeeQuery"
+import { employeeKeys } from "@/hooks/employees/queries/use-employee-query"
 import { securityApi } from "@/lib/api/security.api"
-import type { ActivityLogQuery } from "@/types/security.types"
+import type { IActivityLogQuery } from "@/types/security.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -19,8 +19,8 @@ export const securityKeys = {
     [...securityKeys.all, SECURITY_QUERY_KEY.SUMMARY, timeRange] as const,
   lockedAccounts: () => [...securityKeys.all, SECURITY_QUERY_KEY.LOCKED_ACCOUNTS] as const,
   logs: () => [...securityKeys.all, SECURITY_QUERY_KEY.LOGS] as const,
-  logList: (query: ActivityLogQuery) => [...securityKeys.logs(), query] as const,
-  myLogList: (query: ActivityLogQuery) =>
+  logList: (query: IActivityLogQuery) => [...securityKeys.logs(), query] as const,
+  myLogList: (query: IActivityLogQuery) =>
     [...securityKeys.logs(), SECURITY_QUERY_SCOPE.ME, query] as const,
   logDetail: (scope: ISecurityQueryScope, id: string) =>
     [...securityKeys.logs(), scope, SECURITY_QUERY_KEY.DETAIL, id] as const,
@@ -82,7 +82,7 @@ export function useUnlockAccount() {
  * Keeps previous data visible while query params change between pages/filters.
  * @param query Query filters and pagination
  */
-export function useActivityLogs(query: ActivityLogQuery) {
+export function useActivityLogs(query: IActivityLogQuery) {
   return useQuery({
     queryKey: securityKeys.logList(query),
     queryFn: () => securityApi.listLogs(query),
@@ -94,7 +94,7 @@ export function useActivityLogs(query: ActivityLogQuery) {
  * Loads paginated activity logs scoped to the current authenticated user.
  * @param query Query filters and pagination
  */
-export function useMyActivityLogs(query: ActivityLogQuery) {
+export function useMyActivityLogs(query: IActivityLogQuery) {
   return useQuery({
     queryKey: securityKeys.myLogList(query),
     queryFn: () => securityApi.listMyLogs(query),

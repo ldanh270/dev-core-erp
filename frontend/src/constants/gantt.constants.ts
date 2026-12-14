@@ -51,23 +51,23 @@ export const GANTT_FILTER_KEY = {
 } as const
 
 export const QUICK_QUERY_TYPE = {
-  ASSIGNED_TO_ME: "assigned_to_me",
-  REPORTED_ISSUES: "reported_issues",
-  UPDATED_ISSUES: "updated_issues",
-  WATCHED_ISSUES: "watched_issues",
+  ASSIGNED_TO_ME: "ASSIGNED_TO_ME",
+  REPORTED_ISSUES: "REPORTED_ISSUES",
+  UPDATED_ISSUES: "UPDATED_ISSUES",
+  WATCHED_ISSUES: "WATCHED_ISSUES",
 } as const
 
 export const GANTT_FILTER_TYPE = {
-  STATUS: "status",
-  TRACKER: "tracker",
-  PRIORITY: "priority",
-  EMPLOYEE: "employee",
-  VERSION: "version",
-  TEXT: "text",
-  PROGRESS: "progress",
-  NUMBER: "number",
-  DATE: "date",
-  RELATION: "relation",
+  STATUS: "STATUS",
+  TRACKER: "TRACKER",
+  PRIORITY: "PRIORITY",
+  EMPLOYEE: "EMPLOYEE",
+  VERSION: "VERSION",
+  TEXT: "TEXT",
+  PROGRESS: "PROGRESS",
+  NUMBER: "NUMBER",
+  DATE: "DATE",
+  RELATION: "RELATION",
 } as const
 
 export const GANTT_FILTER_OPERATOR = {

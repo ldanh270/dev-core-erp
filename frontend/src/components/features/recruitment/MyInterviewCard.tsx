@@ -8,13 +8,13 @@ import {
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { routerNavigate } from "@/lib/router-navigator"
 import { cn } from "@/lib/utils"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { ArrowUpRight, Calendar as CalendarIcon, MapPin, Star, Video } from "lucide-react"
 
-export interface MyInterviewCardProps {
-  interview: InterviewRound
+export interface IMyInterviewCardProps {
+  interview: IInterviewRound
   onFeedback: () => void
 }
 
@@ -22,7 +22,7 @@ export interface MyInterviewCardProps {
  * Pure UI presenter rendering an interviewer's assigned round card
  * with candidate details, interview format badges, result pill, and feedback trigger.
  */
-export function MyInterviewCard({ interview, onFeedback }: MyInterviewCardProps) {
+export function MyInterviewCard({ interview, onFeedback }: IMyInterviewCardProps) {
   const candidate = interview.application?.candidate
 
   return (

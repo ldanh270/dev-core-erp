@@ -1,5 +1,3 @@
-"use client"
-
 import { PageCard, PageContainer, PageHeader } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,14 +15,18 @@ import type { ReactNode } from "react"
 
 import { Plus } from "lucide-react"
 
-interface LeavesSummaryTabProps {
+interface ILeavesSummaryTabProps {
   subHeader?: ReactNode
   onOpenCreate: () => void
   extraContent?: ReactNode
 }
 
 /** Renders the personal leave entitlement summary and quotas. */
-export function LeavesSummaryTab({ subHeader, onOpenCreate, extraContent }: LeavesSummaryTabProps) {
+export function LeavesSummaryTab({
+  subHeader,
+  onOpenCreate,
+  extraContent,
+}: ILeavesSummaryTabProps) {
   return (
     <PageContainer variant="table">
       <PageHeader

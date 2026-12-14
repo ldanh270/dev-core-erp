@@ -1,5 +1,5 @@
-import { EmptyState } from "@/components/common/empty-state"
-import type { ChatMessageDto } from "@/types/chat.types"
+import { EmptyState } from "@/components/common/EmptyState"
+import type { IChatMessageDto } from "@/types/chat.types"
 
 import React, { type RefObject } from "react"
 
@@ -10,9 +10,9 @@ import { ChatMessageItem } from "./ChatMessageItem"
 /**
  * Props for the ChatMessageList component.
  */
-export interface ChatMessageListProps {
+export interface IChatMessageListProps {
   /** List of chat messages rendered in chronological order. */
-  messages: ChatMessageDto[]
+  messages: IChatMessageDto[]
   /** ID of the current authenticated user used to differentiate sent vs received messages. */
   currentEmployeeId?: string
   /** Conversation type: direct or group. */
@@ -34,7 +34,7 @@ export interface ChatMessageListProps {
   /** Callback fired on scroll to detect top reach and fetch older pages. */
   onMessagesScroll: () => void
   /** Computes read/delivered/sent receipt status string for a message. */
-  getMessageReceipt: (message: ChatMessageDto) => string
+  getMessageReceipt: (message: IChatMessageDto) => string
   /** Callback updating the current inline edit buffer text. */
   onEditContentChange: (content: string) => void
   /** Callback canceling inline edit mode. */
@@ -42,7 +42,7 @@ export interface ChatMessageListProps {
   /** Callback persisting an edited message to the backend. */
   onSaveEdit: (messageId: string) => void
   /** Callback initiating edit mode for a target message. */
-  onStartEdit: (message: ChatMessageDto) => void
+  onStartEdit: (message: IChatMessageDto) => void
   /** Callback opening forward dialog for a message. */
   onForward: (messageId: string) => void
   /** Callback toggling pinned status for a message. */
@@ -77,7 +77,7 @@ export const ChatMessageList = React.memo(function ChatMessageList({
   onTogglePin,
   onRecall,
   onPreviewImage,
-}: ChatMessageListProps) {
+}: IChatMessageListProps) {
   return (
     <div
       ref={messagesContainerRef}

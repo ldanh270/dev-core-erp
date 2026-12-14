@@ -1,9 +1,9 @@
 import { CandidatePipelineCard } from "@/components/features/recruitment/dashboard/CandidatePipelineCard"
 import { UpcomingInterviewsCard } from "@/components/features/recruitment/dashboard/UpcomingInterviewsCard"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
-export interface RecruitmentChartsSectionProps {
-  upcomingInterviews?: InterviewRound[]
+export interface IRecruitmentChartsSectionProps {
+  upcomingInterviews?: IInterviewRound[]
   isLoadingInterviews: boolean
   appStats?: {
     byStatus?: {
@@ -24,7 +24,7 @@ export function RecruitmentChartsSection({
   isLoadingInterviews,
   appStats,
   totalApps,
-}: RecruitmentChartsSectionProps) {
+}: IRecruitmentChartsSectionProps) {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <UpcomingInterviewsCard interviews={upcomingInterviews} isLoading={isLoadingInterviews} />

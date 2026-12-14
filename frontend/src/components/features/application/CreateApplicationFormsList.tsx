@@ -1,23 +1,23 @@
+import { CreateApplicationRecruitmentSection } from "@/components/features/application/CreateApplicationRecruitmentSection"
 import { CreateApplicationTimeSection } from "@/components/features/application/CreateApplicationTimeSection"
-import { CreateApplicationRecruitmentSection } from "@/components/features/application/create-application-recruitment-section"
 import { Button } from "@/components/ui/button"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
-import type { ApplicationFormState } from "@/hooks/application/application-form.types"
-import type { Employee } from "@/types/employee.types"
+import type { IApplicationFormState } from "@/hooks/application/application-form.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Plus } from "lucide-react"
 
-interface CreateApplicationFormsListProps {
+interface ICreateApplicationFormsListProps {
   type: string
   typeLabel: string
-  forms: ApplicationFormState[]
-  employees: Employee[]
+  forms: IApplicationFormState[]
+  employees: IEmployee[]
   onAddForm: () => void
   onRemoveForm: (index: number) => void
-  onUpdateForm: <K extends keyof ApplicationFormState>(
+  onUpdateForm: <K extends keyof IApplicationFormState>(
     index: number,
     key: K,
-    value: ApplicationFormState[K],
+    value: IApplicationFormState[K],
   ) => void
 }
 
@@ -33,7 +33,7 @@ export function CreateApplicationFormsList({
   onAddForm,
   onRemoveForm,
   onUpdateForm,
-}: CreateApplicationFormsListProps) {
+}: ICreateApplicationFormsListProps) {
   if (type === APPLICATION_TYPES.RESIGNATION.LABEL) {
     return null
   }

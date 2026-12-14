@@ -1,9 +1,9 @@
 import KanbanPage from "@/pages/recruitment/KanbanPage"
 import type {
-  JobPosting,
-  JobRequisition,
-  KanbanApplication,
-  RecruitmentPipelineStage,
+  IJobPosting,
+  IJobRequisition,
+  IKanbanApplication,
+  IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
 
 import { RequisitionBackgroundChecksTab } from "../requisition-workspace/RequisitionBackgroundChecksTab"
@@ -14,11 +14,11 @@ import { RequisitionCandidatesTab } from "./RequisitionCandidatesTab"
 import { RequisitionOverviewTab } from "./RequisitionOverviewTab"
 import { RequisitionPostingsTab } from "./RequisitionPostingsTab"
 
-export interface StageWithCount extends RecruitmentPipelineStage {
+export interface IStageWithCount extends IRecruitmentPipelineStage {
   count: number
 }
 
-export interface RequisitionActivityItem {
+export interface IRequisitionActivityItem {
   id: string
   type: string
   metadata: Record<string, unknown> | null
@@ -26,27 +26,27 @@ export interface RequisitionActivityItem {
   actor: { fullName: string } | null
 }
 
-interface RequisitionDetailTabsContentProps {
+interface IRequisitionDetailTabsContentProps {
   activeTab: string
-  requisition: JobRequisition
-  applications: KanbanApplication[]
-  stageCounts: StageWithCount[]
-  postings: JobPosting[]
+  requisition: IJobRequisition
+  applications: IKanbanApplication[]
+  stageCounts: IStageWithCount[]
+  postings: IJobPosting[]
   onPublish: (postingId: string) => void
   isPublishing: boolean
   canManagePosting: boolean
   onSync: (postingId: string) => void
   isSyncing: boolean
   canManageIntake: boolean
-  onOpenPosting: (posting: JobPosting) => void
-  filteredCandidates: KanbanApplication[]
+  onOpenPosting: (posting: IJobPosting) => void
+  filteredCandidates: IKanbanApplication[]
   search: string
   onSearchChange: (value: string) => void
   onSelectCandidate: (appId: string) => void
   requisitionId: string
   canCreate: boolean
   onInvalidateWorkspace: () => void
-  activities: RequisitionActivityItem[]
+  activities: IRequisitionActivityItem[]
 }
 
 /**
@@ -74,7 +74,7 @@ export function RequisitionDetailTabsContent({
   canCreate,
   onInvalidateWorkspace,
   activities,
-}: RequisitionDetailTabsContentProps) {
+}: IRequisitionDetailTabsContentProps) {
   return (
     <>
       {activeTab === "overview" && (

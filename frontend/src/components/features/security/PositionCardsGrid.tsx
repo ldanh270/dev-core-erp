@@ -1,18 +1,18 @@
 import { PageCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import type { Position } from "@/lib/api/position.api"
+import type { IPosition } from "@/lib/api/position.api"
 
 import { Briefcase, Edit2, Trash2 } from "lucide-react"
 
 /**
  * Props for PositionCardsGrid component.
  */
-export interface PositionCardsGridProps {
-  positions: Position[]
+export interface IPositionCardsGridProps {
+  positions: IPosition[]
   isLoading: boolean
   trackerLabels: Record<string, string>
-  onOpenEdit: (pos: Position) => void
+  onOpenEdit: (pos: IPosition) => void
   onDelete: (id: string) => void
 }
 
@@ -30,7 +30,7 @@ export function PositionCardsGrid({
   trackerLabels,
   onOpenEdit,
   onDelete,
-}: PositionCardsGridProps) {
+}: IPositionCardsGridProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">

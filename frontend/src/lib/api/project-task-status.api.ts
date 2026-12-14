@@ -1,11 +1,11 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateProjectTaskStatusDto,
-  ProjectTaskStatus,
-  UpdateProjectTaskStatusDto,
+  ICreateProjectTaskStatusDto,
+  IProjectTaskStatus,
+  IUpdateProjectTaskStatusDto,
 } from "@/types/project-task-status.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -18,8 +18,8 @@ export const projectTaskStatusApi = {
   /**
    * Fetches the complete list of custom task status columns for a specific project.
    */
-  list: async (projectId: string): Promise<ProjectTaskStatus[]> => {
-    const response = await apiClient.get<ApiResponse<ProjectTaskStatus[]>>(
+  list: async (projectId: string): Promise<IProjectTaskStatus[]> => {
+    const response = await apiClient.get<IApiResponse<IProjectTaskStatus[]>>(
       `/projects/${projectId}/statuses`,
     )
     return response.data.data
@@ -28,8 +28,8 @@ export const projectTaskStatusApi = {
   /**
    * Fetches detailed information about a single custom status column.
    */
-  getOne: async (projectId: string, id: string): Promise<ProjectTaskStatus> => {
-    const response = await apiClient.get<ApiResponse<ProjectTaskStatus>>(
+  getOne: async (projectId: string, id: string): Promise<IProjectTaskStatus> => {
+    const response = await apiClient.get<IApiResponse<IProjectTaskStatus>>(
       `/projects/${projectId}/statuses/${id}`,
     )
     return response.data.data
@@ -40,9 +40,9 @@ export const projectTaskStatusApi = {
    */
   create: async (
     projectId: string,
-    data: CreateProjectTaskStatusDto,
-  ): Promise<ProjectTaskStatus> => {
-    const response = await apiClient.post<ApiResponse<ProjectTaskStatus>>(
+    data: ICreateProjectTaskStatusDto,
+  ): Promise<IProjectTaskStatus> => {
+    const response = await apiClient.post<IApiResponse<IProjectTaskStatus>>(
       `/projects/${projectId}/statuses`,
       data,
     )
@@ -55,9 +55,9 @@ export const projectTaskStatusApi = {
   update: async (
     projectId: string,
     id: string,
-    data: UpdateProjectTaskStatusDto,
-  ): Promise<ProjectTaskStatus> => {
-    const response = await apiClient.patch<ApiResponse<ProjectTaskStatus>>(
+    data: IUpdateProjectTaskStatusDto,
+  ): Promise<IProjectTaskStatus> => {
+    const response = await apiClient.patch<IApiResponse<IProjectTaskStatus>>(
       `/projects/${projectId}/statuses/${id}`,
       data,
     )
@@ -68,7 +68,7 @@ export const projectTaskStatusApi = {
    * Sends a request to delete a custom status column, optionally migrating tasks to a fallback status column.
    */
   delete: async (projectId: string, id: string, fallbackStatusId?: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/projects/${projectId}/statuses/${id}`, {
+    await apiClient.delete<IApiResponse<null>>(`/projects/${projectId}/statuses/${id}`, {
       params: { fallbackStatusId },
     })
   },

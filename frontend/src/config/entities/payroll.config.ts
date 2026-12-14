@@ -34,15 +34,15 @@ export const PAYROLL_STATUS_BADGE: Record<
 }
 
 export const PAYSLIP_RECEIPT_STATUS = {
-  NOT_RECEIVED: "not_received",
-  RECEIVED: "received",
+  NOT_RECEIVED: "NOT_RECEIVED",
+  RECEIVED: "RECEIVED",
 } as const
 export type PayslipReceiptStatus =
   (typeof PAYSLIP_RECEIPT_STATUS)[keyof typeof PAYSLIP_RECEIPT_STATUS]
 
 export const PAYSLIP_RECEIPT_STATUS_LABELS: Record<PayslipReceiptStatus, string> = {
-  not_received: "Chưa nhận",
-  received: "Đã nhận",
+  [PAYSLIP_RECEIPT_STATUS.NOT_RECEIVED]: "Chưa nhận",
+  [PAYSLIP_RECEIPT_STATUS.RECEIVED]: "Đã nhận",
 }
 
 export const SALARY_COMPONENT_TYPES = ["ADDITION", "DEDUCTION"] as const
@@ -71,19 +71,19 @@ export const COMPONENT_VALUE_TYPE_LABELS: Record<ComponentValueType, string> = {
 }
 
 export const FORMULA_VALIDATION_STATUS = {
-  IDLE: "idle",
-  VALIDATING: "validating",
-  VALID: "valid",
-  INVALID: "invalid",
+  IDLE: "IDLE",
+  VALIDATING: "VALIDATING",
+  VALID: "VALID",
+  INVALID: "INVALID",
 } as const
 export type FormulaValidationStatus =
   (typeof FORMULA_VALIDATION_STATUS)[keyof typeof FORMULA_VALIDATION_STATUS]
 
 export const FORM_VIEW_MODE = {
-  LIST: "list",
-  CREATE: "create",
-  EDIT: "edit",
-  VIEW: "view",
+  LIST: "LIST",
+  CREATE: "CREATE",
+  EDIT: "EDIT",
+  VIEW: "VIEW",
 } as const
 export type FormViewMode = (typeof FORM_VIEW_MODE)[keyof typeof FORM_VIEW_MODE]
 

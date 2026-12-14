@@ -1,4 +1,4 @@
-import type { ApplicantImportRow } from "@/types/recruitment.types"
+import type { IApplicantImportRow } from "@/types/recruitment.types"
 
 const APPLICANT_FIELDS = ["fullName", "email", "phone", "cvUrl", "notes"] as const
 type ApplicantField = (typeof APPLICANT_FIELDS)[number]
@@ -7,7 +7,7 @@ function isApplicantField(value: string | undefined): value is ApplicantField {
   return APPLICANT_FIELDS.some((field) => field === value)
 }
 
-const COLUMN_ALIASES: Record<string, keyof ApplicantImportRow> = {
+const COLUMN_ALIASES: Record<string, keyof IApplicantImportRow> = {
   fullname: "fullName",
   "họ tên": "fullName",
   "ho ten": "fullName",
@@ -60,7 +60,7 @@ function parseDelimitedRows(value: string): string[][] {
   return rows
 }
 
-export function parseApplicantCsv(value: string): ApplicantImportRow[] {
+export function parseApplicantCsv(value: string): IApplicantImportRow[] {
   const rows = parseDelimitedRows(value.replace(/^\uFEFF/, ""))
   if (rows.length < 2) return []
   const headers = rows[0].map(
@@ -69,9 +69,9 @@ export function parseApplicantCsv(value: string): ApplicantImportRow[] {
       header.trim().toLowerCase(),
   )
   return rows.slice(1).map((cells) => {
-    const row: Partial<ApplicantImportRow> = {}
+    const row: Partial<IApplicantImportRow> = {}
     cells.forEach((cell, index) => {
-      // eslint-disable-next-line security/detect-object-injection
+      // eslint-disable-next-line security/detect-object-injection -- index comes from Array.prototype.forEach bounds over parsed CSV cells
       const key = headers[index]
       if (isApplicantField(key)) {
         Object.defineProperty(row, key, {
@@ -83,11 +83,11 @@ export function parseApplicantCsv(value: string): ApplicantImportRow[] {
       }
     })
     return row
-  }) as ApplicantImportRow[]
+  }) as IApplicantImportRow[]
 }
 
 export function validateApplicantRows(
-  rows: ApplicantImportRow[],
+  rows: IApplicantImportRow[],
 ): Array<{ row: number; message: string }> {
   const errors: Array<{ row: number; message: string }> = []
   rows.forEach((row, index) => {

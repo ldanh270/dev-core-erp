@@ -1,4 +1,4 @@
-import { type DataTableColumn, StatusPill, TABLE_COL_WIDTH, TYPOGRAPHY } from "@/components/common"
+import { type IDataTableColumn, StatusPill, TABLE_COL_WIDTH, TYPOGRAPHY } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   ACTIVITY_ACTION_LABELS,
@@ -7,7 +7,7 @@ import {
 } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { useMemo } from "react"
 
@@ -59,7 +59,7 @@ function getActionIconColor(actionType: string) {
  * @param onViewDetail Callback invoked when clicking the view details action.
  */
 export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
-  return useMemo<DataTableColumn<ActivityLogItem>[]>(
+  return useMemo<IDataTableColumn<IActivityLogItem>[]>(
     () => [
       {
         id: "action",

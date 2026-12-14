@@ -1,6 +1,6 @@
 import { TimePicker } from "@/components/common"
-import { FormActionFooter } from "@/components/common/form-action-footer"
-import { GpsMapPicker } from "@/components/features/attendance/gps-map-picker"
+import { FormActionFooter } from "@/components/common/FormActionFooter"
+import { GpsMapPicker } from "@/components/features/attendance/GpsMapPicker"
 import {
   Dialog,
   DialogContent,
@@ -285,7 +285,7 @@ function ShiftGpsSection({
   )
 }
 
-export interface ShiftDialogProps {
+export interface IShiftDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialData?: IWorkingShift | null
@@ -295,7 +295,7 @@ export interface ShiftDialogProps {
  * Modal dialog presenter for creating and editing company working shift definitions.
  * Coordinates basic timing inputs, break schedules, and interactive GPS geofencing configuration.
  */
-export function ShiftDialog({ open, onOpenChange, initialData }: ShiftDialogProps) {
+export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogProps) {
   const { form, isPending, gpsLat, gpsLng, gpsRadiusMeters, handleMapLocationChange, onSubmit } =
     useShiftForm({ open, onOpenChange, initialData })
 

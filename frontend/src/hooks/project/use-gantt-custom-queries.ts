@@ -1,7 +1,7 @@
 ﻿import { CUSTOM_QUERY_TYPE } from "@/config/entities/project.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
 import { customQueryApi } from "@/lib/api/custom-query.api"
-import type { CustomQuery } from "@/lib/api/custom-query.api"
+import type { ICustomQuery } from "@/lib/api/custom-query.api"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useEffect, useState } from "react"
@@ -10,7 +10,7 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 
-interface UseGanttCustomQueriesProps {
+interface IUseGanttCustomQueriesProps {
   projectId: string
   setActiveFilterKeys: (keys: string[]) => void
   setFilterStates: (
@@ -37,7 +37,7 @@ export function useGanttCustomQueries({
   setShowEstTime,
   setShowAssignee,
   setShowProgress,
-}: UseGanttCustomQueriesProps) {
+}: IUseGanttCustomQueriesProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [appliedUrlQueryId, setAppliedUrlQueryId] = useState<string | null>(null)
 
@@ -126,7 +126,7 @@ export function useGanttCustomQueries({
     },
   })
 
-  const applySavedQuery = (savedQuery: CustomQuery) => {
+  const applySavedQuery = (savedQuery: ICustomQuery) => {
     try {
       const data = JSON.parse(savedQuery.queryData)
       if (data && Array.isArray(data.activeFilterKeys) && data.filterStates) {

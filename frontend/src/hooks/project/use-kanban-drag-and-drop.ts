@@ -1,7 +1,7 @@
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ITask } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
@@ -9,10 +9,10 @@ import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-interface UseKanbanDragAndDropProps {
+interface IUseKanbanDragAndDropProps {
   projectId: string
-  tasks: Task[]
-  statuses: ProjectTaskStatus[]
+  tasks: ITask[]
+  statuses: IProjectTaskStatus[]
   canManageStatuses: boolean
 }
 
@@ -25,7 +25,7 @@ export function useKanbanDragAndDrop({
   tasks,
   statuses,
   canManageStatuses,
-}: UseKanbanDragAndDropProps) {
+}: IUseKanbanDragAndDropProps) {
   const queryClient = useQueryClient()
   const KANBAN_QUERY_KEY = ["tasks", "kanban", projectId] as const
 
@@ -43,9 +43,9 @@ export function useKanbanDragAndDrop({
 
     onMutate: async ({ taskId, statusId }) => {
       await queryClient.cancelQueries({ queryKey: KANBAN_QUERY_KEY })
-      const previousData = queryClient.getQueryData<{ data: Task[] }>(KANBAN_QUERY_KEY)
+      const previousData = queryClient.getQueryData<{ data: ITask[] }>(KANBAN_QUERY_KEY)
 
-      queryClient.setQueryData<{ data: Task[] }>(KANBAN_QUERY_KEY, (old) => {
+      queryClient.setQueryData<{ data: ITask[] }>(KANBAN_QUERY_KEY, (old) => {
         if (!old) return old
         return {
           ...old,
@@ -72,7 +72,7 @@ export function useKanbanDragAndDrop({
     },
   })
 
-  const handleDragStart = (e: React.DragEvent, task: Task) => {
+  const handleDragStart = (e: React.DragEvent, task: ITask) => {
     e.dataTransfer.setData("text/plain", task.id)
     e.dataTransfer.effectAllowed = "move"
     setDraggingTaskId(task.id)
@@ -104,7 +104,7 @@ export function useKanbanDragAndDrop({
     return !sourceStatus.isDefault && !sourceStatus.isCompleted && targetStatus.isDefault
   }
 
-  const handleCardDrop = (e: React.DragEvent, targetTask: Task) => {
+  const handleCardDrop = (e: React.DragEvent, targetTask: ITask) => {
     if (draggingColumnId) return
     e.preventDefault()
     e.stopPropagation()
@@ -186,9 +186,9 @@ export function useKanbanDragAndDrop({
     const STATUSES_QUERY_KEY = ["projectStatuses", projectId] as const
 
     await queryClient.cancelQueries({ queryKey: STATUSES_QUERY_KEY })
-    const previousStatuses = queryClient.getQueryData<ProjectTaskStatus[]>(STATUSES_QUERY_KEY)
+    const previousStatuses = queryClient.getQueryData<IProjectTaskStatus[]>(STATUSES_QUERY_KEY)
 
-    queryClient.setQueryData<ProjectTaskStatus[]>(STATUSES_QUERY_KEY, updatedStatuses)
+    queryClient.setQueryData<IProjectTaskStatus[]>(STATUSES_QUERY_KEY, updatedStatuses)
 
     const promises = updatedStatuses
       .filter((status) => {

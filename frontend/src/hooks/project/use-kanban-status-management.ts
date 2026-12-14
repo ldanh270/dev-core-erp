@@ -1,9 +1,9 @@
 import { DEFAULT_KANBAN_COLOR } from "@/config/entities/project.config"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import type {
-  CreateProjectTaskStatusDto,
-  ProjectTaskStatus,
-  UpdateProjectTaskStatusDto,
+  ICreateProjectTaskStatusDto,
+  IProjectTaskStatus,
+  IUpdateProjectTaskStatusDto,
 } from "@/types/project-task-status.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -28,7 +28,7 @@ export function useKanbanStatusManagement(projectId: string) {
   const [columnIsCompleted, setColumnIsCompleted] = useState(false)
   const [columnIsDefault, setColumnIsDefault] = useState(false)
 
-  const [selectedColumn, setSelectedColumn] = useState<ProjectTaskStatus | null>(null)
+  const [selectedColumn, setSelectedColumn] = useState<IProjectTaskStatus | null>(null)
   const [fallbackColumnId, setFallbackColumnId] = useState<string>("")
 
   const resetForm = () => {
@@ -41,7 +41,7 @@ export function useKanbanStatusManagement(projectId: string) {
   }
 
   const createStatusMutation = useMutation({
-    mutationFn: (data: CreateProjectTaskStatusDto) => projectTaskStatusApi.create(projectId, data),
+    mutationFn: (data: ICreateProjectTaskStatusDto) => projectTaskStatusApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectStatuses", projectId] })
       toast.success("Đã tạo cột trạng thái mới")
@@ -54,7 +54,7 @@ export function useKanbanStatusManagement(projectId: string) {
   })
 
   const updateStatusMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateProjectTaskStatusDto }) =>
+    mutationFn: ({ id, data }: { id: string; data: IUpdateProjectTaskStatusDto }) =>
       projectTaskStatusApi.update(projectId, id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectStatuses", projectId] })

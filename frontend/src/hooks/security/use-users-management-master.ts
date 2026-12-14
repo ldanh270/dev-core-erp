@@ -1,9 +1,9 @@
 import { type IUsersManagementTab, USERS_MANAGEMENT_TABS } from "@/config/entities/security.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLockedAccounts, useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useDebounce } from "@/hooks/use-debounce"
-import type { EmployeeListQuery } from "@/types/employee.types"
+import type { IEmployeeListQuery } from "@/types/employee.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -19,7 +19,7 @@ export function useUsersManagementMaster() {
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 400)
 
-  const [query, setQuery] = useState<EmployeeListQuery>({
+  const [query, setQuery] = useState<IEmployeeListQuery>({
     page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
     limit: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
   })
