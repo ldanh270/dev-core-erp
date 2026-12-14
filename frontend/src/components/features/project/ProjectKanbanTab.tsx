@@ -1,4 +1,4 @@
-﻿import { BoardAddColumnCard, BoardView } from "@/components/common"
+﻿import { BoardAddColumnCard, BoardView, QueryState } from "@/components/common"
 import { ProjectKanbanColumn } from "@/components/features/project/kanban/ProjectKanbanColumn"
 import { ProjectKanbanDialogs } from "@/components/features/project/kanban/ProjectKanbanDialogs"
 import { groupTasksByStatus } from "@/components/features/project/kanban/project-kanban-utils"
@@ -92,12 +92,12 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
 
   const tasksByStatus = useMemo(() => groupTasksByStatus(statuses, tasks), [statuses, tasks])
 
-  if (isLoadingStatuses || isLoadingTasks) {
-    return <ProjectKanbanSkeleton />
-  }
-
   return (
-    <div className="h-full min-h-0 flex-1 flex flex-col">
+    <QueryState
+      isLoading={isLoadingStatuses || isLoadingTasks}
+      loadingFallback={<ProjectKanbanSkeleton />}
+    >
+      <div className="h-full min-h-0 flex-1 flex flex-col">
       <BoardView
         layout="fixed"
         className="h-full min-h-0 flex-1"
@@ -206,6 +206,7 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
         isUpdating={updateStatusMutation.isPending}
         isDeleting={deleteStatusMutation.isPending}
       />
-    </div>
+      </div>
+    </QueryState>
   )
 }

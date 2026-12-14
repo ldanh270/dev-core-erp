@@ -1,4 +1,5 @@
-﻿import type { IProject } from "@/types/project.types"
+﻿import { QueryState } from "@/components/common"
+import type { IProject } from "@/types/project.types"
 
 import { Clock } from "lucide-react"
 
@@ -26,17 +27,17 @@ interface IProjectGanttTabProps {
 export function ProjectGanttTab({ projectId, project }: IProjectGanttTabProps) {
   const state = useProjectGanttTabState({ projectId, project })
 
-  if (state.isLoading || state.isLoadingStatuses) {
-    return (
-      <div className="flex flex-col items-center justify-center p-12 space-y-4">
-        <Clock className="size-8 text-primary animate-spin" />
-        <p className="text-sm text-muted-foreground font-medium">Đang tải dữ liệu Gantt...</p>
-      </div>
-    )
-  }
-
   return (
-    <div className="flex flex-col lg:flex-row gap-6 items-start">
+    <QueryState
+      isLoading={state.isLoading || state.isLoadingStatuses}
+      loadingFallback={
+        <div className="flex flex-col items-center justify-center p-12 space-y-4">
+          <Clock className="size-8 text-primary animate-spin" />
+          <p className="text-sm text-muted-foreground font-medium">Đang tải dữ liệu Gantt...</p>
+        </div>
+      }
+    >
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 space-y-6">
         <GanttToolbar
@@ -162,6 +163,7 @@ export function ProjectGanttTab({ projectId, project }: IProjectGanttTabProps) {
 
       {/* Floating Mouse Cursor Tooltip for Gantt Task Bar */}
       <GanttTaskHoverTooltip hoveredTask={state.hoveredTask} />
-    </div>
+      </div>
+    </QueryState>
   )
 }

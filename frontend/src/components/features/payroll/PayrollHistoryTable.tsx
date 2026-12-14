@@ -1,4 +1,10 @@
-import { AppPagination, DataTableToolbar, EmptyState, StatusPill } from "@/components/common"
+import {
+  AppPagination,
+  DataTableToolbar,
+  EmptyState,
+  QueryState,
+  StatusPill,
+} from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -119,28 +125,25 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
     }
   }
 
-  if (isLoading) {
-    return (
-      <div className="w-full h-48 flex items-center justify-center border rounded-xl">
-        <p className="text-muted-foreground">Loading payroll history...</p>
-      </div>
-    )
-  }
-
-  if (payrolls.length === 0) {
-    return (
-      <div className="p-8">
-        <EmptyState
-          icon={Clock}
-          title="Chưa có bảng lương nào"
-          description="Chưa có chu kỳ tính lương nào được ghi nhận. Hãy bấm 'Generate Payroll' để bắt đầu."
-        />
-      </div>
-    )
-  }
-
   return (
-    <>
+    <QueryState
+      isLoading={isLoading}
+      isEmpty={payrolls.length === 0}
+      loadingFallback={
+        <div className="w-full h-48 flex items-center justify-center border rounded-xl">
+          <p className="text-muted-foreground">Loading payroll history...</p>
+        </div>
+      }
+      emptyFallback={
+        <div className="p-8">
+          <EmptyState
+            icon={Clock}
+            title="Chưa có bảng lương nào"
+            description="Chưa có chu kỳ tính lương nào được ghi nhận. Hãy bấm 'Generate Payroll' để bắt đầu."
+          />
+        </div>
+      }
+    >
       <DataTableToolbar
         searchQuery={searchTerm}
         onSearchChange={handleSearchChange}
@@ -219,7 +222,7 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
           setSelectedPayrollId(null)
         }}
       />
-    </>
+    </QueryState>
   )
 }
 

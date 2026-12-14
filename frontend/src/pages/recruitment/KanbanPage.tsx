@@ -1,4 +1,4 @@
-import { BoardPageLayout } from "@/components/common"
+import { BoardPageLayout, QueryState } from "@/components/common"
 import { KanbanAddColumnButton } from "@/components/features/recruitment/KanbanAddColumnButton"
 import { KanbanBoardSkeleton } from "@/components/features/recruitment/KanbanBoardSkeleton"
 import { KanbanContent } from "@/components/features/recruitment/KanbanContent"
@@ -20,7 +20,7 @@ export interface IKanbanPageProps {
 
 /**
  * Tier 2 Page Orchestrator for recruitment Kanban boards.
- * Pure declarative wiring shell connecting useKanbanManagement with Tier 3 presenters.
+ * Declaratively composes `QueryState` with `BoardPageLayout` and `KanbanContent`.
  */
 export default function KanbanPage({
   postingId: givenPostingId,
@@ -30,27 +30,26 @@ export default function KanbanPage({
   const { hasTarget, selectedApplicationId, setSelectedApplicationId, board, handleOpenAddColumn } =
     useKanbanManagement({ givenPostingId, requisitionId })
 
-  if (!hasTarget) {
-    return <KanbanEmptySelectionState />
-  }
-
-  if (board.isLoadingStatuses || board.isLoadingTasks) {
-    return <KanbanBoardSkeleton />
-  }
-
-  if (board.isError) {
-    return <KanbanErrorState onRetry={() => void board.refetch()} />
-  }
-
-  if (embedded) {
-    return (
+  const content = (
+    <QueryState
+      isLoading={board.isLoadingStatuses || board.isLoadingTasks}
+      isError={board.isError}
+      isEmpty={!hasTarget}
+      loadingFallback={<KanbanBoardSkeleton />}
+      errorFallback={<KanbanErrorState onRetry={() => void board.refetch()} />}
+      emptyFallback={<KanbanEmptySelectionState />}
+    >
       <KanbanContent
         board={board}
         selectedApplicationId={selectedApplicationId}
         setSelectedApplicationId={setSelectedApplicationId}
-        embedded
+        embedded={embedded}
       />
-    )
+    </QueryState>
+  )
+
+  if (embedded) {
+    return content
   }
 
   return (
@@ -61,11 +60,7 @@ export default function KanbanPage({
         board.canManageStages ? <KanbanAddColumnButton onClick={handleOpenAddColumn} /> : undefined
       }
     >
-      <KanbanContent
-        board={board}
-        selectedApplicationId={selectedApplicationId}
-        setSelectedApplicationId={setSelectedApplicationId}
-      />
+      {content}
     </BoardPageLayout>
   )
 }

@@ -1,3 +1,4 @@
+import { QueryState } from "@/components/common"
 import { WeeklyScheduleConfigSkeleton } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleConfigSkeleton"
 import { WeeklyScheduleConfigView } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleConfigView"
 import { ROUTES } from "@/config/routes.config"
@@ -7,16 +8,22 @@ import { routerNavigate } from "@/lib/router-navigator"
 
 /**
  * WeeklyScheduleConfig Page Orchestrator.
- * Pure composition shell connecting hooks with WeeklyScheduleConfigView presenter.
+ * Connects `useWeeklyScheduleSettings` with `QueryState` and `WeeklyScheduleConfigView`.
  */
 export default function WeeklyScheduleConfig() {
-  const { data: settings, isLoading } = useWeeklyScheduleSettings()
+  const { data: settings, isLoading, isError, refetch } = useWeeklyScheduleSettings()
 
-  if (isLoading || !settings) {
-    return <WeeklyScheduleConfigSkeleton />
-  }
-
-  return <WeeklyScheduleConfigContent settings={settings} />
+  return (
+    <QueryState
+      data={settings}
+      isLoading={isLoading}
+      isError={isError}
+      onRetry={() => void refetch()}
+      loadingFallback={<WeeklyScheduleConfigSkeleton />}
+    >
+      {(resolvedSettings) => <WeeklyScheduleConfigContent settings={resolvedSettings} />}
+    </QueryState>
+  )
 }
 
 function WeeklyScheduleConfigContent({
@@ -27,8 +34,6 @@ function WeeklyScheduleConfigContent({
   const { form, isPending, onSubmit } = useWeeklyScheduleConfigForm({
     initialData: settings,
   })
-
-  const isDirty = form.formState.isDirty
 
   const handleCancel = () => {
     form.reset({
@@ -43,7 +48,7 @@ function WeeklyScheduleConfigContent({
     <WeeklyScheduleConfigView
       form={form}
       isPending={isPending}
-      isDirty={isDirty}
+      isDirty={form.formState.isDirty}
       onSubmit={onSubmit}
       onCancel={handleCancel}
     />

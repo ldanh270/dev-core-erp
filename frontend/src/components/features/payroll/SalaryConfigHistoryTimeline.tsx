@@ -1,3 +1,4 @@
+import { EmptyState, QueryState } from "@/components/common"
 import type { IEmployeeSalaryConfig } from "@/types/payroll.types"
 import { formatCurrencyVND as formatCurrency, formatDateVN as formatDate } from "@/utils/formatters"
 
@@ -18,63 +19,66 @@ export function SalaryConfigHistoryTimeline({
   history,
   isLoading,
 }: ISalaryConfigHistoryTimelineProps) {
-  if (isLoading) {
-    return (
-      <div className="flex h-40 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
-    )
-  }
-
-  if (!history || history.length === 0) {
-    return (
-      <div className="flex h-40 items-center justify-center text-muted-foreground text-xs">
-        Chưa có lịch sử thay đổi cấu hình lương nào.
-      </div>
-    )
-  }
-
   return (
-    <div className="relative pl-6 border-l border-muted space-y-6 text-xs">
-      {history.map((item) => (
-        <div key={item.id} className="relative">
-          <div className="absolute -left-8.5 top-0.5 h-5 w-5 rounded-full border border-background bg-muted flex items-center justify-center">
-            <Calendar className="h-3 w-3 text-muted-foreground" />
-          </div>
-
-          <div className="bg-muted/30 hover:bg-muted/50 p-3 rounded-lg border border-border/50 transition-colors">
-            <div className="flex justify-between items-start mb-2">
-              <span className="font-bold text-foreground">
-                Áp dụng từ: {formatDate(item.effectiveFrom)}
-              </span>
-              {item.effectiveTo ? (
-                <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                  Đến: {formatDate(item.effectiveTo)}
-                </span>
-              ) : (
-                <span className="text-[10px] text-success bg-success/10 px-2 py-0.5 rounded-full">
-                  Đang hoạt động
-                </span>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground mb-2">
-              <div>
-                Lương cơ bản:{" "}
-                <span className="font-semibold text-foreground">
-                  {formatCurrency(Number(item.baseSalary))}
-                </span>
-              </div>
-            </div>
-
-            {item.note && (
-              <div className="mt-2 text-[11px] text-muted-foreground italic bg-background p-1.5 rounded border border-border/30">
-                Ghi chú: {item.note}
-              </div>
-            )}
-          </div>
+    <QueryState
+      data={history}
+      isLoading={isLoading}
+      loadingFallback={
+        <div className="flex h-40 items-center justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
-      ))}
-    </div>
+      }
+      emptyFallback={
+        <EmptyState
+          compact
+          icon={Calendar}
+          title="Chưa có lịch sử thay đổi cấu hình lương nào."
+        />
+      }
+    >
+      {(items) => (
+        <div className="relative pl-6 border-l border-muted space-y-6 text-xs">
+          {items.map((item) => (
+            <div key={item.id} className="relative">
+              <div className="absolute -left-8.5 top-0.5 h-5 w-5 rounded-full border border-background bg-muted flex items-center justify-center">
+                <Calendar className="h-3 w-3 text-muted-foreground" />
+              </div>
+
+              <div className="bg-muted/30 hover:bg-muted/50 p-3 rounded-lg border border-border/50 transition-colors">
+                <div className="flex justify-between items-start mb-2">
+                  <span className="font-bold text-foreground">
+                    Áp dụng từ: {formatDate(item.effectiveFrom)}
+                  </span>
+                  {item.effectiveTo ? (
+                    <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                      Đến: {formatDate(item.effectiveTo)}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-success bg-success/10 px-2 py-0.5 rounded-full">
+                      Đang hoạt động
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground mb-2">
+                  <div>
+                    Lương cơ bản:{" "}
+                    <span className="font-semibold text-foreground">
+                      {formatCurrency(Number(item.baseSalary))}
+                    </span>
+                  </div>
+                </div>
+
+                {item.note && (
+                  <div className="mt-2 text-[11px] text-muted-foreground italic bg-background p-1.5 rounded border border-border/30">
+                    Ghi chú: {item.note}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </QueryState>
   )
 }
