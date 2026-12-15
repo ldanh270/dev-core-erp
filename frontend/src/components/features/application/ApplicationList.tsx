@@ -1,4 +1,4 @@
-import { DataTablePage } from "@/components/common"
+import { DataTablePage, type IDataTableDetailDrawerConfig } from "@/components/common"
 import {
   type ApplicationListHookState,
   useApplicationList,
@@ -26,6 +26,7 @@ export interface IApplicationListProps {
   extraContent?: ReactNode
   onRowClick: (app: IApplicationListItem) => void
   activeRowKey?: string | null
+  detailDrawer?: IDataTableDetailDrawerConfig<IApplicationListItem>
   hookState: ApplicationListHookState
 }
 
@@ -44,6 +45,7 @@ export function ApplicationList({
   extraContent,
   onRowClick,
   activeRowKey,
+  detailDrawer,
   hookState,
 }: IApplicationListProps) {
   const {
@@ -109,6 +111,7 @@ export function ApplicationList({
       isLoading={showLoading}
       onRowClick={onRowClick}
       activeRowKey={activeRowKey}
+      detailDrawer={detailDrawer}
       emptyState={{
         title: "Không tìm thấy đơn phù hợp",
         description: "Không có đơn từ nào phù hợp với bộ lọc hoặc từ khóa tìm kiếm hiện tại.",

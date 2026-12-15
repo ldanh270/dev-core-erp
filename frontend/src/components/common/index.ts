@@ -19,6 +19,8 @@ export {
   type IDataTableColumn,
   type IDataTableTabItem,
   type IDataTablePaginationConfig,
+  type IDataTableRowAction,
+  type IDataTableDetailDrawerConfig,
   type IDataTablePageProps,
 } from "./DataTablePage"
 export { DataTableToolbar } from "./DataTableToolbar"

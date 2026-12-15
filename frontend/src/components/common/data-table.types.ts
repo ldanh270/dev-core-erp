@@ -53,10 +53,18 @@ export interface IDataTableRowAction<T> {
 }
 
 export interface IDataTableDetailDrawerConfig<T> {
-  title?: (item: T) => ReactNode
-  description?: (item: T) => ReactNode
-  render: (item: T, controls: { close: () => void }) => ReactNode
-  footer?: (item: T, controls: { close: () => void }) => ReactNode
+  /** Optional controlled open state (e.g. when also opened via deep-link or row action menu). */
+  isOpen?: boolean
+  /** Optional controlled selected item; when omitted, DataTablePage manages selection internally. */
+  selectedItem?: T | null
+  /** Called when the drawer is closed (required when using controlled `isOpen` / `selectedItem`). */
+  onClose?: () => void
+  title?: (item: T | null) => ReactNode
+  description?: (item: T | null) => ReactNode
+  render: (item: T | null, controls: { close: () => void }) => ReactNode
+  footer?: (item: T | null, controls: { close: () => void }) => ReactNode
+  /** Renders a standard "Đóng" outline button in the footer when `footer` is omitted. Defaults to true. */
+  showDefaultCloseFooter?: boolean
   widthClassName?: string
   contentClassName?: string
 }

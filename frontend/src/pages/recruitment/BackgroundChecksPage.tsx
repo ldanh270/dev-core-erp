@@ -1,5 +1,8 @@
 import { DataTablePage } from "@/components/common"
-import { ViewBackgroundCheckDialog } from "@/components/features/recruitment/ViewBackgroundCheckDialog"
+import {
+  BackgroundCheckDetailContent,
+  BackgroundCheckDetailTitle,
+} from "@/components/features/recruitment/ViewBackgroundCheckDialog"
 import { getBackgroundChecksColumns } from "@/components/features/recruitment/background-checks-columns"
 import { BGC_STATUS, BGC_STATUS_LABELS } from "@/config/entities/recruitment.config"
 import { useBackgroundChecksManagement } from "@/hooks/recruitment/use-background-checks-management"
@@ -82,43 +85,44 @@ export default function BackgroundChecksPage() {
   )
 
   return (
-    <>
-      <DataTablePage<IBackgroundCheck>
-        title="Kiểm tra Background"
-        description="Kiểm tra được tạo tự động sau khi ứng viên chấp nhận offer. Tại đây chỉ theo dõi và xử lý kiểm tra."
-        variant="viewport"
-        data={filteredChecks}
-        columns={columns}
-        isLoading={isLoading}
-        tabs={tabsConfig}
-        keyExtractor={(bgc) => bgc.id}
-        onRowClick={handleViewDetails}
-        activeRowKey={viewBgcOpen ? (selectedBgc?.id ?? null) : null}
-        search={{
-          value: keyword,
-          onSearch: handleSearch,
-          placeholder: "Tìm theo tên ứng viên, email...",
-        }}
-        emptyState={{
-          icon: ShieldAlert,
-          title: "Chưa có hồ sơ kiểm tra",
-          description: "Hiện tại không có hồ sơ kiểm tra background nào phù hợp với bộ lọc.",
-        }}
-        pagination={{
-          currentPage: page,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setPage,
-          onItemsPerPageChange: handlePageSizeChange,
-        }}
-      />
-
-      <ViewBackgroundCheckDialog
-        open={viewBgcOpen}
-        onOpenChange={setViewBgcOpen}
-        backgroundCheck={selectedBgc}
-      />
-    </>
+    <DataTablePage<IBackgroundCheck>
+      title="Kiểm tra Background"
+      description="Kiểm tra được tạo tự động sau khi ứng viên chấp nhận offer. Tại đây chỉ theo dõi và xử lý kiểm tra."
+      variant="viewport"
+      data={filteredChecks}
+      columns={columns}
+      isLoading={isLoading}
+      tabs={tabsConfig}
+      keyExtractor={(bgc) => bgc.id}
+      onRowClick={handleViewDetails}
+      detailDrawer={{
+        isOpen: viewBgcOpen,
+        selectedItem: selectedBgc,
+        onClose: () => {
+          setViewBgcOpen(false)
+        },
+        title: (bgc) => (bgc ? <BackgroundCheckDetailTitle backgroundCheck={bgc} /> : undefined),
+        render: (bgc) => (bgc ? <BackgroundCheckDetailContent backgroundCheck={bgc} /> : null),
+        widthClassName: "w-full sm:max-w-lg",
+      }}
+      search={{
+        value: keyword,
+        onSearch: handleSearch,
+        placeholder: "Tìm theo tên ứng viên, email...",
+      }}
+      emptyState={{
+        icon: ShieldAlert,
+        title: "Chưa có hồ sơ kiểm tra",
+        description: "Hiện tại không có hồ sơ kiểm tra background nào phù hợp với bộ lọc.",
+      }}
+      pagination={{
+        currentPage: page,
+        totalPages,
+        totalItems,
+        itemsPerPage: pageSize,
+        onPageChange: setPage,
+        onItemsPerPageChange: handlePageSizeChange,
+      }}
+    />
   )
 }

@@ -7,7 +7,7 @@ import { minutesToTime } from "@/lib/utils"
 
 import { Check, ExternalLink, FileCheck2, Paperclip, X } from "lucide-react"
 
-function ApplicationDetailFooterActions({
+export function ApplicationDetailFooterActions({
   application,
   mode,
   onClose,
@@ -439,7 +439,35 @@ export interface IApplicationDetailProps {
   onSwapReject?: (app: IApplication) => void
 }
 
-/** Displays the complete detail payload and actions for one application inside the shared right-side sheet. */
+/** Pure body content for an application detail drawer (reusable inside `DataTablePage.detailDrawer`). */
+export function ApplicationDetailContent({
+  application,
+  isLoading,
+}: {
+  application: IApplication | null
+  isLoading: boolean
+}) {
+  if (isLoading || !application) {
+    return (
+      <div className="space-y-4" aria-label="Đang tải chi tiết đơn">
+        <Skeleton className="h-48 w-full rounded-card" />
+        <Skeleton className="h-64 w-full rounded-card" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-section">
+      <ApplicationGeneralInfoCard application={application} />
+      <ApplicationTimeTableCard application={application} />
+      {application.type === "FORGOT_CARD" && (
+        <ApplicationForgotCardSection application={application} />
+      )}
+    </div>
+  )
+}
+
+/** Standalone right-side sheet wrapper for non-table views. */
 export function ApplicationDetail({
   isOpen = true,
   application,
@@ -451,8 +479,6 @@ export function ApplicationDetail({
   onSwapConfirm,
   onSwapReject,
 }: IApplicationDetailProps) {
-  const showSkeleton = isLoading || !application
-
   return (
     <AppDrawer
       isOpen={isOpen}
@@ -479,20 +505,7 @@ export function ApplicationDetail({
         />
       }
     >
-      {showSkeleton ? (
-        <div className="space-y-4" aria-label="Đang tải chi tiết đơn">
-          <Skeleton className="h-48 w-full rounded-card" />
-          <Skeleton className="h-64 w-full rounded-card" />
-        </div>
-      ) : (
-        <div className="space-y-section">
-          <ApplicationGeneralInfoCard application={application} />
-          <ApplicationTimeTableCard application={application} />
-          {application.type === "FORGOT_CARD" && (
-            <ApplicationForgotCardSection application={application} />
-          )}
-        </div>
-      )}
+      <ApplicationDetailContent application={application} isLoading={isLoading} />
     </AppDrawer>
   )
 }

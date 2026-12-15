@@ -1,4 +1,8 @@
-import { ApplicationDetail } from "@/components/features/application/ApplicationDetail"
+import {
+  ApplicationDetail,
+  ApplicationDetailContent,
+  ApplicationDetailFooterActions,
+} from "@/components/features/application/ApplicationDetail"
 import { ApplicationList } from "@/components/features/application/ApplicationList"
 import { ApplicationModals } from "@/components/features/application/ApplicationModals"
 import { ApplicationSubHeader } from "@/components/features/application/ApplicationSubHeader"
@@ -136,13 +140,41 @@ export default function ApplicationDashboard() {
         void handleRowClick(app)
       }}
       activeRowKey={view === "detail" ? (selectedApp?.id ?? null) : null}
+      detailDrawer={{
+        isOpen: view === "detail",
+        onClose: handleBackToList,
+        title: () =>
+          selectedApp
+            ? `Chi tiết đơn #${selectedApp.id.slice(0, 8).toUpperCase()}`
+            : "Chi tiết đơn",
+        description: () =>
+          selectedApp
+            ? `${selectedApp.employee?.fullName || "N/A"} · ${new Date(selectedApp.createdAt).toLocaleDateString("vi-VN")}`
+            : "Đang tải thông tin chi tiết đơn...",
+        widthClassName: "w-full sm:max-w-2xl",
+        render: () => (
+          <ApplicationDetailContent application={selectedApp} isLoading={isDetailLoading} />
+        ),
+        footer: () => (
+          <ApplicationDetailFooterActions
+            application={selectedApp}
+            mode={activeTab}
+            onClose={handleBackToList}
+            onApprove={async (app) => {
+              await manageApps.handleApprove(app.id)
+              handleBackToList()
+            }}
+            onReject={setRejectTarget}
+            onSwapConfirm={async (app) => {
+              await manageApps.handleSwapConfirm(app.id)
+              handleBackToList()
+            }}
+            onSwapReject={setSwapConfirmTarget}
+          />
+        ),
+      }}
       hookState={activeAppHook}
-      extraContent={
-        <>
-          {detailDrawer}
-          {modals}
-        </>
-      }
+      extraContent={modals}
     />
   )
 }

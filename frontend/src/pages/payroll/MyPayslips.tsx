@@ -1,5 +1,5 @@
 import { DataTablePage } from "@/components/common"
-import { PayslipDetailPage } from "@/components/features/payroll/PayslipDetailPage"
+import { PayslipDetailContent } from "@/components/features/payroll/PayslipDetailPage"
 import { useMyPayslipsColumns } from "@/components/features/payroll/use-my-payslips-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useMyPayslipsManagement } from "@/hooks/payroll/use-my-payslips-management"
@@ -44,7 +44,18 @@ export default function MyPayslips() {
       isLoading={isLoading}
       keyExtractor={(payslip) => payslip.id}
       onRowClick={handleSelectPayslip}
-      activeRowKey={view !== "list" ? (selectedPayslip?.id ?? null) : null}
+      detailDrawer={{
+        isOpen: view !== "list",
+        selectedItem: selectedPayslip,
+        onClose: handleCloseDetail,
+        title: () => "Chi tiết phiếu lương",
+        description: (payslip) =>
+          payslip && (payslip.periodMonth ?? payslip.payroll?.periodMonth)
+            ? `Kỳ lương ${payslip.periodMonth ?? payslip.payroll?.periodMonth}/${payslip.periodYear ?? payslip.payroll?.periodYear}`
+            : undefined,
+        render: (payslip) => <PayslipDetailContent payslip={payslip} />,
+        widthClassName: "w-full sm:max-w-3xl",
+      }}
       search={{
         value: searchTerm,
         debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
@@ -67,13 +78,6 @@ export default function MyPayslips() {
         onItemsPerPageChange: handleLimitChange,
         pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
       }}
-      extraContent={
-        <PayslipDetailPage
-          isOpen={view !== "list"}
-          payslip={selectedPayslip}
-          onClose={handleCloseDetail}
-        />
-      }
     />
   )
 }

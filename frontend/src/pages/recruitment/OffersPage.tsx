@@ -1,5 +1,8 @@
 import { DataTablePage } from "@/components/common"
-import { ViewOfferDialog } from "@/components/features/recruitment/ViewOfferDialog"
+import {
+  OfferDetailContent,
+  OfferDetailTitle,
+} from "@/components/features/recruitment/ViewOfferDialog"
 import { getOffersColumns } from "@/components/features/recruitment/offers-columns"
 import { ROUTES } from "@/config/routes.config"
 import { useOffersManagement } from "@/hooks/recruitment/use-offers-management"
@@ -52,52 +55,57 @@ export default function OffersPage() {
   )
 
   return (
-    <>
-      <DataTablePage<IRecruitmentOffer>
-        title="Quản lý Offer"
-        description="Tạo và quản lý offer cho ứng viên"
-        variant="viewport"
-        data={filteredOffers}
-        columns={columns}
-        isLoading={isLoading}
-        tabs={tabsConfig}
-        keyExtractor={(offer) => offer.id}
-        onRowClick={handleViewDetails}
-        activeRowKey={viewOfferOpen ? (selectedOffer?.id ?? null) : null}
-        search={{
-          value: keyword,
-          onSearch: handleSearch,
-          placeholder: "Tìm theo ứng viên, vị trí, phòng ban...",
-        }}
-        primaryAction={
-          canManage
-            ? {
-                label: "Tạo offer mới",
-                icon: Plus,
-                onClick: () => {
-                  routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
-                },
-              }
-            : undefined
-        }
-        emptyState={{
-          icon: FileCheck,
-          title: hasActiveFilters ? "Không tìm thấy offer phù hợp với bộ lọc" : "Chưa có offer nào",
-          description: hasActiveFilters
-            ? "Không có lời mời nhận việc nào khớp với bộ lọc hoặc từ khóa tìm kiếm."
-            : "Hiện tại chưa có lời mời nhận việc nào được tạo trong hệ thống.",
-        }}
-        pagination={{
-          currentPage: page,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setPage,
-          onItemsPerPageChange: handlePageSizeChange,
-        }}
-      />
-
-      <ViewOfferDialog open={viewOfferOpen} onOpenChange={setViewOfferOpen} offer={selectedOffer} />
-    </>
+    <DataTablePage<IRecruitmentOffer>
+      title="Quản lý Offer"
+      description="Tạo và quản lý offer cho ứng viên"
+      variant="viewport"
+      data={filteredOffers}
+      columns={columns}
+      isLoading={isLoading}
+      tabs={tabsConfig}
+      keyExtractor={(offer) => offer.id}
+      onRowClick={handleViewDetails}
+      detailDrawer={{
+        isOpen: viewOfferOpen,
+        selectedItem: selectedOffer,
+        onClose: () => {
+          setViewOfferOpen(false)
+        },
+        title: (offer) => (offer ? <OfferDetailTitle offer={offer} /> : undefined),
+        render: (offer) => (offer ? <OfferDetailContent offer={offer} /> : null),
+        widthClassName: "w-full sm:max-w-lg",
+      }}
+      search={{
+        value: keyword,
+        onSearch: handleSearch,
+        placeholder: "Tìm theo ứng viên, vị trí, phòng ban...",
+      }}
+      primaryAction={
+        canManage
+          ? {
+              label: "Tạo offer mới",
+              icon: Plus,
+              onClick: () => {
+                routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
+              },
+            }
+          : undefined
+      }
+      emptyState={{
+        icon: FileCheck,
+        title: hasActiveFilters ? "Không tìm thấy offer phù hợp với bộ lọc" : "Chưa có offer nào",
+        description: hasActiveFilters
+          ? "Không có lời mời nhận việc nào khớp với bộ lọc hoặc từ khóa tìm kiếm."
+          : "Hiện tại chưa có lời mời nhận việc nào được tạo trong hệ thống.",
+      }}
+      pagination={{
+        currentPage: page,
+        totalPages,
+        totalItems,
+        itemsPerPage: pageSize,
+        onPageChange: setPage,
+        onItemsPerPageChange: handlePageSizeChange,
+      }}
+    />
   )
 }

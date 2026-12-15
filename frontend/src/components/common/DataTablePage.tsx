@@ -147,9 +147,29 @@ export function DataTablePage<T>({
     key: string | number
   } | null>(null)
 
+  const isDrawerControlled =
+    detailDrawer?.isOpen !== undefined || detailDrawer?.selectedItem !== undefined
+
+  const isDetailDrawerOpen = detailDrawer
+    ? isDrawerControlled
+      ? Boolean(detailDrawer.isOpen ?? detailDrawer.selectedItem)
+      : Boolean(selectedDrawerRow)
+    : false
+
+  const activeDrawerItem: T | null = detailDrawer
+    ? isDrawerControlled
+      ? (detailDrawer.selectedItem ?? null)
+      : (selectedDrawerRow?.item ?? null)
+    : null
+
   const closeDetailDrawer = useCallback(() => {
+    if (isDrawerControlled) {
+      detailDrawer?.onClose?.()
+      return
+    }
     setSelectedDrawerRow(null)
-  }, [])
+    detailDrawer?.onClose?.()
+  }, [detailDrawer, isDrawerControlled])
 
   const resolvedColumns = useMemo<IDataTableColumn<T>[]>(() => {
     if (!rowActions) return columns
@@ -168,14 +188,18 @@ export function DataTablePage<T>({
 
   const effectiveOnRowClick = useMemo(() => {
     if (onRowClick) return onRowClick
-    if (!detailDrawer) return undefined
+    if (!detailDrawer || isDrawerControlled) return undefined
     return (item: T, index: number) => {
       const key = keyExtractor ? keyExtractor(item, index) : index
       setSelectedDrawerRow({ item, key })
     }
-  }, [onRowClick, detailDrawer, keyExtractor])
+  }, [onRowClick, detailDrawer, isDrawerControlled, keyExtractor])
 
-  const resolvedActiveRowKey = activeRowKey ?? selectedDrawerRow?.key ?? null
+  const resolvedActiveRowKey =
+    activeRowKey ??
+    (isDrawerControlled && activeDrawerItem && keyExtractor
+      ? keyExtractor(activeDrawerItem, 0)
+      : (selectedDrawerRow?.key ?? null))
 
   const hasActiveSearch = Boolean(search?.value && search.value.trim().length > 0)
 
@@ -298,30 +322,36 @@ export function DataTablePage<T>({
     </PageCard>
   )
 
+  const resolvedDrawerFooter = detailDrawer ? (
+    detailDrawer.footer ? (
+      isDetailDrawerOpen ? (
+        detailDrawer.footer(activeDrawerItem, { close: closeDetailDrawer })
+      ) : undefined
+    ) : detailDrawer.showDefaultCloseFooter !== false ? (
+      <Button type="button" variant="outline" onClick={closeDetailDrawer}>
+        Đóng
+      </Button>
+    ) : undefined
+  ) : undefined
+
   const drawerElement = detailDrawer ? (
     <AppDrawer
-      isOpen={Boolean(selectedDrawerRow)}
+      isOpen={isDetailDrawerOpen}
       onClose={closeDetailDrawer}
       title={
-        selectedDrawerRow && detailDrawer.title
-          ? detailDrawer.title(selectedDrawerRow.item)
-          : undefined
+        isDetailDrawerOpen && detailDrawer.title ? detailDrawer.title(activeDrawerItem) : undefined
       }
       description={
-        selectedDrawerRow && detailDrawer.description
-          ? detailDrawer.description(selectedDrawerRow.item)
+        isDetailDrawerOpen && detailDrawer.description
+          ? detailDrawer.description(activeDrawerItem)
           : undefined
       }
       widthClassName={detailDrawer.widthClassName}
-      contentClassName={detailDrawer.contentClassName}
-      footerActions={
-        selectedDrawerRow && detailDrawer.footer
-          ? detailDrawer.footer(selectedDrawerRow.item, { close: closeDetailDrawer })
-          : undefined
-      }
+      contentClassName={detailDrawer.contentClassName ?? "p-modal-body"}
+      footerActions={resolvedDrawerFooter}
     >
-      {selectedDrawerRow
-        ? detailDrawer.render(selectedDrawerRow.item, { close: closeDetailDrawer })
+      {isDetailDrawerOpen
+        ? detailDrawer.render(activeDrawerItem, { close: closeDetailDrawer })
         : null}
     </AppDrawer>
   ) : null

@@ -21,10 +21,7 @@ interface IPayslipDetailPageProps {
   onClose: () => void
 }
 
-/**
- * Right-side detail sheet rendering breakdown of an individual payslip with attendance and earnings.
- */
-export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipDetailPageProps) {
+export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) {
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackDate, setFeedbackDate] = useState("")
 
@@ -35,112 +32,121 @@ export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipD
 
   const dailyWorkLogs = payslip?.dailyWorkLogs ?? []
 
+  if (!payslip) {
+    return (
+      <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
+        <p>Không thể tải thông tin phiếu lương.</p>
+      </div>
+    )
+  }
+
   return (
     <>
-      <AppDrawer
-        isOpen={isOpen}
-        onClose={onClose}
-        title="Chi tiết phiếu lương"
-        description={
-          payslip && (payslip.periodMonth ?? payslip.payroll?.periodMonth)
-            ? `Kỳ lương ${payslip.periodMonth ?? payslip.payroll?.periodMonth}/${payslip.periodYear ?? payslip.payroll?.periodYear}`
-            : undefined
-        }
-        widthClassName="w-full sm:max-w-3xl"
-        contentClassName="p-modal-body"
-        footerActions={
-          <Button type="button" variant="outline" onClick={onClose}>
-            Đóng
-          </Button>
-        }
-      >
-        {!payslip ? (
-          <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
-            <p>Không thể tải thông tin phiếu lương.</p>
-          </div>
-        ) : (
-          <div className="space-y-section">
-            <PayslipOverviewCard
-              payslip={payslip}
-              onOpenFeedback={() => {
-                openFeedback()
-              }}
-            />
-
-            <PayslipAttendanceSummary
-              workingDays={payslip.workingDays}
-              absentDays={payslip.absentDays}
-              overtimeMinutes={payslip.overtimeMinutes}
-            />
-
-            <Tabs
-              defaultValue="daily-work"
-              className="bg-background border border-border rounded-card overflow-hidden shadow-none gap-0"
-            >
-              <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <TabsList className="w-full sm:w-auto justify-start">
-                  <TabsTrigger value="daily-work" className="gap-2">
-                    <Clock className="h-4 w-4" />
-                    Công theo ngày
-                  </TabsTrigger>
-                  <TabsTrigger value="additions" className="gap-2">
-                    <DollarSign className="h-4 w-4" />
-                    Thu nhập
-                    <span className="hidden md:inline text-success">
-                      +{formatCurrency(payslip.totalAdditions)}
-                    </span>
-                  </TabsTrigger>
-                  <TabsTrigger value="deductions" className="gap-2">
-                    <Activity className="h-4 w-4" />
-                    Khấu trừ
-                    <span className="hidden md:inline text-destructive">
-                      -{formatCurrency(payslip.totalDeductions)}
-                    </span>
-                  </TabsTrigger>
-                </TabsList>
-                {payslip.canFeedback ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="rounded-full shrink-0"
-                    onClick={() => {
-                      openFeedback()
-                    }}
-                  >
-                    <MessageSquare className="h-4 w-4 mr-2" />
-                    Báo sai lệch
-                  </Button>
-                ) : null}
-              </div>
-
-              <TabsContent value="daily-work" className="m-0">
-                <PayslipDailyWorkTab
-                  dailyWorkLogs={dailyWorkLogs}
-                  canFeedback={payslip.canFeedback}
-                  onOpenFeedback={openFeedback}
-                />
-              </TabsContent>
-
-              <TabsContent value="additions" className="m-0">
-                <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.ADDITION} />
-              </TabsContent>
-
-              <TabsContent value="deductions" className="m-0">
-                <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.DEDUCTION} />
-              </TabsContent>
-            </Tabs>
-          </div>
-        )}
-      </AppDrawer>
-
-      {payslip && (
-        <PayslipFeedbackDialog
-          open={feedbackOpen}
-          onOpenChange={setFeedbackOpen}
-          payslipId={payslip.id}
-          initialDate={feedbackDate}
+      <div className="space-y-section">
+        <PayslipOverviewCard
+          payslip={payslip}
+          onOpenFeedback={() => {
+            openFeedback()
+          }}
         />
-      )}
+
+        <PayslipAttendanceSummary
+          workingDays={payslip.workingDays}
+          absentDays={payslip.absentDays}
+          overtimeMinutes={payslip.overtimeMinutes}
+        />
+
+        <Tabs
+          defaultValue="daily-work"
+          className="bg-background border border-border rounded-card overflow-hidden shadow-none gap-0"
+        >
+          <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <TabsList className="w-full sm:w-auto justify-start">
+              <TabsTrigger value="daily-work" className="gap-2">
+                <Clock className="h-4 w-4" />
+                Công theo ngày
+              </TabsTrigger>
+              <TabsTrigger value="additions" className="gap-2">
+                <DollarSign className="h-4 w-4" />
+                Thu nhập
+                <span className="hidden md:inline text-success">
+                  +{formatCurrency(payslip.totalAdditions)}
+                </span>
+              </TabsTrigger>
+              <TabsTrigger value="deductions" className="gap-2">
+                <Activity className="h-4 w-4" />
+                Khấu trừ
+                <span className="hidden md:inline text-destructive">
+                  -{formatCurrency(payslip.totalDeductions)}
+                </span>
+              </TabsTrigger>
+            </TabsList>
+            {payslip.canFeedback ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full shrink-0"
+                onClick={() => {
+                  openFeedback()
+                }}
+              >
+                <MessageSquare className="h-4 w-4 mr-2" />
+                Báo sai lệch
+              </Button>
+            ) : null}
+          </div>
+
+          <TabsContent value="daily-work" className="m-0">
+            <PayslipDailyWorkTab
+              dailyWorkLogs={dailyWorkLogs}
+              canFeedback={payslip.canFeedback}
+              onOpenFeedback={openFeedback}
+            />
+          </TabsContent>
+
+          <TabsContent value="additions" className="m-0">
+            <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.ADDITION} />
+          </TabsContent>
+
+          <TabsContent value="deductions" className="m-0">
+            <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.DEDUCTION} />
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      <PayslipFeedbackDialog
+        open={feedbackOpen}
+        onOpenChange={setFeedbackOpen}
+        payslipId={payslip.id}
+        initialDate={feedbackDate}
+      />
     </>
+  )
+}
+
+/**
+ * Standalone right-side detail sheet wrapper for non-table views.
+ */
+export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipDetailPageProps) {
+  return (
+    <AppDrawer
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Chi tiết phiếu lương"
+      description={
+        payslip && (payslip.periodMonth ?? payslip.payroll?.periodMonth)
+          ? `Kỳ lương ${payslip.periodMonth ?? payslip.payroll?.periodMonth}/${payslip.periodYear ?? payslip.payroll?.periodYear}`
+          : undefined
+      }
+      widthClassName="w-full sm:max-w-3xl"
+      contentClassName="p-modal-body"
+      footerActions={
+        <Button type="button" variant="outline" onClick={onClose}>
+          Đóng
+        </Button>
+      }
+    >
+      <PayslipDetailContent payslip={payslip} />
+    </AppDrawer>
   )
 }

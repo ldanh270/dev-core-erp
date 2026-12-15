@@ -1,5 +1,5 @@
 import { DataTablePage } from "@/components/common"
-import { ActivityLogDetailDrawer } from "@/components/features/security/ActivityLogDetailDrawer"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
 import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
 import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
 import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
@@ -78,6 +78,16 @@ export default function ActivityLogs() {
         setViewingLogId(log.id)
       }}
       activeRowKey={viewingLogId}
+      detailDrawer={{
+        isOpen: Boolean(viewingLogId),
+        onClose: () => {
+          setViewingLogId(null)
+        },
+        title: () => "Chi tiết nhật ký hoạt động",
+        description: () => "Xem thông tin chi tiết và dữ liệu thay đổi của bản ghi đã chọn.",
+        render: () => <ActivityLogDetailContent logId={viewingLogId} />,
+        widthClassName: "w-full sm:max-w-lg",
+      }}
       isLoading={isLoading}
       emptyState={{
         title: "Không có bản ghi nhật ký",
@@ -102,14 +112,6 @@ export default function ActivityLogs() {
         },
         pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
       }}
-      extraContent={
-        <ActivityLogDetailDrawer
-          logId={viewingLogId}
-          onClose={() => {
-            setViewingLogId(null)
-          }}
-        />
-      }
     />
   )
 }
