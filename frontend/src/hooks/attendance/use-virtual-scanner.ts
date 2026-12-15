@@ -1,6 +1,7 @@
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { ATTENDANCE_KEY } from "@/hooks/attendance/use-attendance"
 import { attendanceApi, schedulesApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type { User } from "@/store/auth-store"
 import { addDays } from "@/utils/attendance/add-days"
@@ -23,7 +24,6 @@ import {
 import { useEffect, useMemo, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 export function useVirtualScanner(): {
   user: User | null

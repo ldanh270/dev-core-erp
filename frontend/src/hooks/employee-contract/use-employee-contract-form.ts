@@ -4,11 +4,10 @@ import { ROUTES } from "@/config/routes.config"
 import { useCreateContract } from "@/hooks/employee-contract/use-contracts"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { routerNavigate } from "@/lib/router-navigator"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 
 import { useCallback, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Manages form state, section toggles, and validation for full-page employee contract creation.

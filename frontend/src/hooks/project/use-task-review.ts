@@ -1,13 +1,13 @@
-﻿import { TASK_STATUS } from "@/config/entities/project.config"
+import { TASK_STATUS } from "@/config/entities/project.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { ITask, IUpdateTaskDto } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 interface IUseTaskReviewProps {
   task: ITask

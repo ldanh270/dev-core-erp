@@ -1,5 +1,6 @@
 import { DEFAULT_KANBAN_COLOR } from "@/config/entities/project.config"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
+import { toast } from "@/lib/toast"
 import type {
   ICreateProjectTaskStatusDto,
   IProjectTaskStatus,
@@ -10,7 +11,6 @@ import { extractErrorMessage } from "@/utils/error-helper"
 import { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Hook to manage modal states, form data, and mutations for project Kanban columns (add, edit, delete).

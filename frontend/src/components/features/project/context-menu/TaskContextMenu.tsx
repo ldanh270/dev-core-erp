@@ -1,9 +1,9 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
+import { toast } from "@/lib/toast"
 import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Clock, ExternalLink, Plus } from "lucide-react"
 import { Link } from "react-router-dom"
-import { toast } from "sonner"
 
 import { TaskContextAssigneeSubmenu } from "./TaskContextAssigneeSubmenu"
 import { TaskContextAttributesSubmenus } from "./TaskContextAttributesSubmenus"

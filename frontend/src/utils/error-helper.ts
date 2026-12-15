@@ -1,4 +1,5 @@
 import { API_ERROR_CODES, HTTP_STATUS } from "@/config/system.config"
+import { i18n } from "@/i18n"
 
 import axios from "axios"
 
@@ -29,13 +30,14 @@ interface IErrorResponseBody {
   }
 }
 
-const GENERIC_SERVER_ERROR_MESSAGE = "Đã xảy ra lỗi hệ thống. Vui lòng thử lại sau."
-const GENERIC_FALLBACK_ERROR_MESSAGE = "Đã xảy ra lỗi"
+const getGenericFallbackErrorMessage = (): string => i18n.t("errors:runtime.fallbackError")
+
+const getNetworkErrorMessage = (): string => i18n.t("errors:runtime.networkError")
 
 const formatServerErrorMessage = (requestId: string | null): string =>
   requestId
-    ? `${GENERIC_SERVER_ERROR_MESSAGE} (Mã lỗi: ${requestId})`
-    : GENERIC_SERVER_ERROR_MESSAGE
+    ? i18n.t("errors:runtime.serverErrorWithCode", { requestId })
+    : i18n.t("errors:runtime.serverError")
 
 const formatValidationMeta = (meta: unknown): string | null => {
   if (!Array.isArray(meta)) return null
@@ -102,7 +104,7 @@ export const normalizeApiError = (err: unknown): IApiError => {
     if (axiosLike.code === API_ERROR_CODES.NETWORK_ERROR && !axiosLike.response) {
       return {
         code: API_ERROR_CODES.NETWORK_ERROR,
-        message: "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại.",
+        message: getNetworkErrorMessage(),
         status: null,
         meta: null,
         requestId: null,
@@ -131,7 +133,7 @@ export const normalizeApiError = (err: unknown): IApiError => {
         code === API_ERROR_CODES.VALIDATION_ERROR ? formatValidationMeta(errorObj.meta) : null
       return {
         code,
-        message: validationMessage ?? errorObj.message ?? GENERIC_FALLBACK_ERROR_MESSAGE,
+        message: validationMessage ?? errorObj.message ?? getGenericFallbackErrorMessage(),
         status,
         meta: errorObj.meta ?? null,
         requestId,
@@ -160,9 +162,7 @@ export const normalizeApiError = (err: unknown): IApiError => {
       err.code === API_ERROR_CODES.NETWORK_ERROR || err.code === API_ERROR_CODES.REQUEST_TIMEOUT
     return {
       code: err.code ?? API_ERROR_CODES.UNKNOWN_ERROR,
-      message: isNetworkError
-        ? "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng và thử lại."
-        : GENERIC_FALLBACK_ERROR_MESSAGE,
+      message: isNetworkError ? getNetworkErrorMessage() : getGenericFallbackErrorMessage(),
       status: err.response?.status ?? null,
       meta: null,
       requestId: null,
@@ -175,7 +175,7 @@ export const normalizeApiError = (err: unknown): IApiError => {
   if (err instanceof Error) {
     return {
       code: API_ERROR_CODES.UNKNOWN_ERROR,
-      message: err.message || GENERIC_FALLBACK_ERROR_MESSAGE,
+      message: err.message || getGenericFallbackErrorMessage(),
       status: null,
       meta: null,
       requestId: null,
@@ -187,7 +187,7 @@ export const normalizeApiError = (err: unknown): IApiError => {
 
   return {
     code: API_ERROR_CODES.UNKNOWN_ERROR,
-    message: GENERIC_FALLBACK_ERROR_MESSAGE,
+    message: getGenericFallbackErrorMessage(),
     status: null,
     meta: null,
     requestId: null,

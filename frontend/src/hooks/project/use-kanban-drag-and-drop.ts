@@ -1,5 +1,6 @@
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 import type { ITask } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
@@ -7,7 +8,6 @@ import { extractErrorMessage } from "@/utils/error-helper"
 import { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 interface IUseKanbanDragAndDropProps {
   projectId: string

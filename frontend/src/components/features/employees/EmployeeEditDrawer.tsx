@@ -20,6 +20,7 @@ import {
   useUpdateEmployeeRoles,
 } from "@/hooks/security/queries/use-security-query"
 import { usePositions } from "@/hooks/use-position-query"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IRole } from "@/types/security.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
@@ -27,7 +28,6 @@ import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-sched
 import { useState } from "react"
 
 import type { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
-import { toast } from "sonner"
 
 import { EmployeeJobFieldsSection } from "./EmployeeJobFieldsSection"
 

@@ -1,4 +1,5 @@
 import { SUPPORTED_LOCALES, type SupportedLocale } from "./i18n.constants"
+import { translateToastMessage } from "./translate-toast"
 
 /**
  * Centralized VI → EN dictionary for shared table chrome, actions, tabs, status pills,
@@ -262,5 +263,5 @@ export function translateUiLabel(text: string, locale: SupportedLocale): string 
   if (locale === SUPPORTED_LOCALES.VI || !text) {
     return text
   }
-  return VI_TO_EN_UI_LABELS.get(text) ?? text
+  return VI_TO_EN_UI_LABELS.get(text) ?? translateToastMessage(text, locale)
 }

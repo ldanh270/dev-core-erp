@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 
 import { type ChangeEvent, type DragEvent, useRef } from "react"
 
 import { UploadCloud, X } from "lucide-react"
-import { toast } from "sonner"
 
 export interface ITaskAttachmentDropzoneProps {
   selectedFiles: File[]

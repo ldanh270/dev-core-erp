@@ -3,6 +3,7 @@ import {
   useWeeklyScheduleTemplates,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
 import { schedulesApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 
 import { useEffect, useMemo } from "react"
@@ -10,7 +11,6 @@ import { useEffect, useMemo } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery } from "@tanstack/react-query"
 import { useForm, useWatch } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 const scheduleSchema = z.object({

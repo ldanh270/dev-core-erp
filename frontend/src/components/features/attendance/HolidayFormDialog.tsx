@@ -30,6 +30,7 @@ import {
 import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePositions } from "@/hooks/use-position-query"
+import { toast } from "@/lib/toast"
 import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
 import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
@@ -37,7 +38,6 @@ import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
 import { type Dispatch, type FormEvent, type SetStateAction, useState } from "react"
 
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 
 export interface IHolidayFormState {
   name: string

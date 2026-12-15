@@ -8,6 +8,7 @@ import {
   WORK_WEEK_DISPLAY_DAY_ORDER,
 } from "@/config/entities/attendance.config"
 import { useAssignPartTimeShifts } from "@/hooks/attendance/use-part-time-availability"
+import { toast } from "@/lib/toast"
 import type {
   IPartTimeUnassignedGap,
   ISuggestPartTimeCoverage,
@@ -15,8 +16,6 @@ import type {
 } from "@/types/part-time-availability.types"
 
 import { useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 interface IPartTimeSuggestionMatrixProps {
   weekStartKey: string

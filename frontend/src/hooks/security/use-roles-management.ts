@@ -6,11 +6,10 @@ import {
   useRoles,
   useUpdateRole,
 } from "@/hooks/security/queries/use-security-query"
+import { toast } from "@/lib/toast"
 import type { IRole } from "@/types/security.types"
 
 import { useCallback, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Custom hook orchestrating role definitions, create/edit modals, member lists, and deletion mutations.

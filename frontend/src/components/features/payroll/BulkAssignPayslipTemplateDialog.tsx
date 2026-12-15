@@ -14,13 +14,13 @@ import { Label } from "@/components/ui/label"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useBulkAssignSalaryTemplate } from "@/hooks/payroll/use-employee-salary-config"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { useState } from "react"
 
 import { Loader2, Search, UserCheck } from "lucide-react"
-import { toast } from "sonner"
 
 /** Presenter subcomponent for searching and selecting employees to assign. */
 function BulkAssignEmployeePicker({

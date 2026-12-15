@@ -21,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 
 import type { FormEvent, ReactNode } from "react"
 import { useState } from "react"
@@ -39,7 +40,7 @@ import {
  * eliminating native `window.confirm()` and `window.prompt()` across the application.
  */
 export function ConfirmProvider({ children }: { children: ReactNode }) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const [isOpen, setIsOpen] = useState(false)
   const [options, setOptions] = useState<IConfirmOptions>({})
   const [resolveRef, setResolveRef] = useState<{ resolve: (value: boolean) => void } | null>(null)
@@ -125,10 +126,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   ))}
               </AlertDialogMedia>
               <AlertDialogTitle className="text-base font-semibold tracking-tight text-foreground sm:col-start-2">
-                {options.title || t("confirm.defaultTitle")}
+                {options.title
+                  ? translateUiLabel(options.title, locale)
+                  : t("confirm.defaultTitle")}
               </AlertDialogTitle>
               <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed sm:col-start-2">
-                {options.description || t("confirm.defaultDescription")}
+                {options.description
+                  ? translateUiLabel(options.description, locale)
+                  : t("confirm.defaultDescription")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="sm:justify-end gap-2 border-t border-border/30 pt-3">
@@ -138,7 +143,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 onClick={handleCancel}
                 className="h-8 px-4 text-xs font-medium rounded-full"
               >
-                {options.cancelText || t("actions.cancel")}
+                {options.cancelText
+                  ? translateUiLabel(options.cancelText, locale)
+                  : t("actions.cancel")}
               </AlertDialogCancel>
               <AlertDialogAction
                 variant={options.variant || "default"}
@@ -146,7 +153,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 onClick={handleConfirm}
                 className="h-8 px-4 text-xs font-medium rounded-full"
               >
-                {options.confirmText || t("actions.confirm")}
+                {options.confirmText
+                  ? translateUiLabel(options.confirmText, locale)
+                  : t("actions.confirm")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -162,11 +171,13 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             <form onSubmit={handlePromptSubmit} className="space-y-4">
               <DialogHeader>
                 <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
-                  {promptOptions.title || t("prompt.defaultTitle")}
+                  {promptOptions.title
+                    ? translateUiLabel(promptOptions.title, locale)
+                    : t("prompt.defaultTitle")}
                 </DialogTitle>
                 {promptOptions.description && (
                   <DialogDescription className="text-xs text-muted-foreground">
-                    {promptOptions.description}
+                    {translateUiLabel(promptOptions.description, locale)}
                   </DialogDescription>
                 )}
               </DialogHeader>
@@ -176,7 +187,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   autoFocus
                   value={promptValue}
                   onChange={(event) => setPromptValue(event.target.value)}
-                  placeholder={promptOptions.placeholder}
+                  placeholder={
+                    promptOptions.placeholder
+                      ? translateUiLabel(promptOptions.placeholder, locale)
+                      : undefined
+                  }
                   className="min-h-24 resize-none rounded-field text-sm"
                 />
               ) : (
@@ -184,7 +199,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   autoFocus
                   value={promptValue}
                   onChange={(event) => setPromptValue(event.target.value)}
-                  placeholder={promptOptions.placeholder}
+                  placeholder={
+                    promptOptions.placeholder
+                      ? translateUiLabel(promptOptions.placeholder, locale)
+                      : undefined
+                  }
                   className="h-10 rounded-full text-sm"
                 />
               )}
@@ -197,7 +216,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   onClick={handlePromptCancel}
                   className="h-8 px-4 text-xs font-medium rounded-full"
                 >
-                  {promptOptions.cancelText || t("actions.cancel")}
+                  {promptOptions.cancelText
+                    ? translateUiLabel(promptOptions.cancelText, locale)
+                    : t("actions.cancel")}
                 </Button>
                 <Button
                   type="submit"
@@ -206,7 +227,9 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   disabled={isPromptSubmitDisabled}
                   className="h-8 px-4 text-xs font-medium rounded-full"
                 >
-                  {promptOptions.confirmText || t("actions.confirm")}
+                  {promptOptions.confirmText
+                    ? translateUiLabel(promptOptions.confirmText, locale)
+                    : t("actions.confirm")}
                 </Button>
               </DialogFooter>
             </form>

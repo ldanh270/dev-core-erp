@@ -1,5 +1,6 @@
 import { CHAT_CONFIG, CHAT_STREAM_EVENT } from "@/config/entities/chat.config"
 import { chatApi } from "@/lib/chat-api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type {
   IConversationSummaryDto,
@@ -10,7 +11,6 @@ import type {
 import { useCallback } from "react"
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { getChatApiErrorMessage } from "./chat-api-error"
 import { applyMessageEvent } from "./chat-message-cache"

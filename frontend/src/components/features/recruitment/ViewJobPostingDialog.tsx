@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { toast } from "@/lib/toast"
 import type { IJobPosting, IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
 import { formatCurrency, formatDateTime } from "@/utils/formatters"
 
@@ -31,7 +32,6 @@ import {
   Users,
   Wallet,
 } from "lucide-react"
-import { toast } from "sonner"
 
 const DEFAULT_POSTING_FIELDS: IRecruitmentFormField[] = [
   { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },

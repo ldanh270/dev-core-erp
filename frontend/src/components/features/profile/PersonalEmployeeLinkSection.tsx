@@ -13,13 +13,13 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePermission } from "@/hooks/use-permission"
 import { useUpdatePersonalEmployeeLink } from "@/hooks/use-profile"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProfileDto } from "@/types/profile.types"
 
 import { useState } from "react"
 
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 
 interface IPersonalEmployeeLinkSectionProps {
   profile: IProfileDto

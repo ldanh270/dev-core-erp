@@ -5,13 +5,13 @@ import {
   WORK_SCHEDULE_TYPES,
 } from "@/config/entities/employee.config"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
+import { toast } from "@/lib/toast"
 import type { ICreateEmployeeDto } from "@/types/employee.types"
 
 import { useEffect } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 import { useCreateEmployee } from "./queries/use-employee-query"

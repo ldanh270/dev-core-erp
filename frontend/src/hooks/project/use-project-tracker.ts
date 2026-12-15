@@ -1,4 +1,5 @@
 import { projectTrackerApi } from "@/lib/api/project-tracker.api"
+import { toast } from "@/lib/toast"
 import type {
   ICreateProjectTrackerDto,
   IUpdateProjectTrackerDto,
@@ -6,7 +7,6 @@ import type {
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Hook to retrieve all trackers configured in a project.

@@ -2,13 +2,13 @@ import { API_ENDPOINTS } from "@/config/api.config"
 import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useQueryParamState } from "@/hooks/use-query-param-state"
 import apiClient from "@/lib/api-client"
+import { toast } from "@/lib/toast"
 import type { IRouteManifestEntry } from "@/types/system/route.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useEffect, useMemo } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Filter and sorting token constants for the route permission matrix view. */
 export const PERMISSION_MATRIX_FILTER = {

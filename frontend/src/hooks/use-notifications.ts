@@ -2,12 +2,11 @@ import { API_BASE_URL, API_ENDPOINTS } from "@/config/api.config"
 import { NOTIFICATION_TYPE } from "@/config/entities/notification.config"
 import apiClient from "@/lib/api-client"
 import { routerNavigate } from "@/lib/router-navigator"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type { INotificationItem, INotificationListResponse } from "@/types/notification.types"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Keeps the notification bell synchronized with the persisted inbox and live SSE events.

@@ -2,6 +2,7 @@ import { MAP_INITIAL_CENTER } from "@/config/map.config"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
 import { useCreateShift, useUpdateShift } from "@/hooks/attendance/use-shifts"
+import { toast } from "@/lib/toast"
 import { minutesToTime } from "@/lib/utils"
 import {
   type ShiftFormValues,
@@ -15,7 +16,6 @@ import { useCallback, useEffect } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
-import { toast } from "sonner"
 
 const {
   DEFAULT_BREAK_END_TIME,

@@ -1,10 +1,10 @@
 import { jobPostingApi } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Options passed to `useCreateCandidateDialog`. */
 export interface IUseCreateCandidateDialogOptions {

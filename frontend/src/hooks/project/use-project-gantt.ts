@@ -1,4 +1,4 @@
-﻿import { TASK_PRIORITY, TASK_TRACKER } from "@/config/entities/project.config"
+import { TASK_PRIORITY, TASK_TRACKER } from "@/config/entities/project.config"
 import {
   GANTT_FILTER_KEY,
   GANTT_FILTER_OPERATOR,
@@ -9,6 +9,7 @@ import { usePermission } from "@/hooks/use-permission"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type { IProject } from "@/types/project.types"
 import type { ITask, IUpdateTaskDto } from "@/types/task.types"
@@ -25,7 +26,6 @@ import { useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { addDays, format } from "date-fns"
-import { toast } from "sonner"
 
 import { useGanttCustomQueries } from "./use-gantt-custom-queries"
 import { useGanttTimelineRange } from "./use-gantt-timeline-range"

@@ -1,11 +1,11 @@
 import { type IGeneratedTaskSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { TaskPriority, TaskTracker } from "@/types/task.types"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Editable AI task suggestion item tracked by selection state and list index. */
 export interface IEditableTaskSuggestion extends IGeneratedTaskSuggestion {

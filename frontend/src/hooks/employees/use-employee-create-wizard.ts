@@ -6,6 +6,7 @@ import {
   hasRequiredEmployeeFields,
 } from "@/lib/employee-form-validation"
 import { routerNavigate } from "@/lib/router-navigator"
+import { toast } from "@/lib/toast"
 import type {
   IEducationItem,
   IEmployeeWizardFormData,
@@ -15,8 +16,6 @@ import type {
 } from "@/types/employee-wizard.types"
 
 import { useState } from "react"
-
-import { toast } from "sonner"
 
 import {
   createEducationItem,

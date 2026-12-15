@@ -3,6 +3,7 @@ import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePermission } from "@/hooks/use-permission"
 import { applicationApi, interviewApi, requisitionApi } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 import type { IInterviewRound } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -11,7 +12,6 @@ import { useCallback, useMemo, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
 import { useParams, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 const { ERRORS: RECRUIT_ERRORS, SUCCESS: RECRUIT_SUCCESS } = RECRUITMENT_MESSAGES
 

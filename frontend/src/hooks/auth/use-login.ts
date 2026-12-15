@@ -1,5 +1,6 @@
 import { ROUTES } from "@/config/routes.config"
 import { useAuth } from "@/hooks/use-auth.ts"
+import { toast } from "@/lib/toast"
 import { loginSchema } from "@/schemas/auth.schema.ts"
 import type { LoginSchemaType } from "@/schemas/auth.schema.ts"
 
@@ -8,7 +9,6 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 
 /**
  * Hook to handle login form state and authentication processes.

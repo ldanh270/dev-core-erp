@@ -1,11 +1,10 @@
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
 import { HTTP_STATUS } from "@/config/system.config"
 import { type ISubmitApplicationDTO, applicationApi } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 import { normalizeApiError } from "@/utils/error-helper"
 
 import { useState } from "react"
-
-import { toast } from "sonner"
 
 const { ERRORS, SUCCESS } = APPLICATION_MESSAGES
 

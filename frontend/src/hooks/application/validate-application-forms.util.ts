@@ -1,7 +1,6 @@
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
-
-import { toast } from "sonner"
+import { toast } from "@/lib/toast"
 
 import type { IApplicationFormState } from "./application-form.types"
 

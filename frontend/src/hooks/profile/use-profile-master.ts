@@ -4,12 +4,12 @@ import {
   useUpdateProfile,
   useUploadAvatar,
 } from "@/hooks/use-profile"
+import { toast } from "@/lib/toast"
 
 import { useRef, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 export const profileFormSchema = z.object({

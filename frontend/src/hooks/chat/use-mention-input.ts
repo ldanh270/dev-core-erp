@@ -6,6 +6,7 @@ import {
   MENTION_TOKEN_ENTITY,
 } from "@/config/entities/chat.config"
 import { chatApi } from "@/lib/chat-api"
+import { toast } from "@/lib/toast"
 import type {
   IMentionEmployeeItem,
   IMentionProjectItem,
@@ -14,8 +15,6 @@ import type {
 } from "@/types/chat.types"
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Trigger character representing a mention category: '@' (employee), '#' (project), or '!' (task).

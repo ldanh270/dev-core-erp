@@ -1,12 +1,12 @@
 import { PROJECT_STATUSES, TASK_CREATION_POLICIES } from "@/config/entities/project.config"
 import { projectApi } from "@/lib/api/project.api"
+import { toast } from "@/lib/toast"
 import type { IProject } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { startTransition, useEffect, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 export const SELECT_NONE_VALUE = "none"
 

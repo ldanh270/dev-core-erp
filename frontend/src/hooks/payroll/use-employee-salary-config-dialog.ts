@@ -6,13 +6,13 @@ import {
   useSalaryConfigHistory,
 } from "@/hooks/payroll/use-employee-salary-config"
 import { usePermission } from "@/hooks/use-permission"
+import { toast } from "@/lib/toast"
 import { type SalaryConfigFormValues, salaryConfigFormSchema } from "@/schemas/payroll.schema"
 
 import { useCallback, useEffect, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 
 /** Options for the employee salary configuration dialog hook. */
 export interface IUseEmployeeSalaryConfigDialogOptions {

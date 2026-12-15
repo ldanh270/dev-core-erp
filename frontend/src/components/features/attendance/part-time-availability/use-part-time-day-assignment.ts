@@ -2,6 +2,7 @@ import {
   PART_TIME_AVAILABILITY_ASSIGN_VALIDATION,
   PART_TIME_AVAILABILITY_RULES,
 } from "@/config/entities/part-time-availability.config"
+import { toast } from "@/lib/toast"
 import type { IPartTimeAvailabilityDay } from "@/types/part-time-availability.types"
 import type { IPartTimeAssignmentDayForm } from "@/utils/attendance/part-time-availability.util"
 import {
@@ -9,8 +10,6 @@ import {
   buildScheduledSlotsFromAvailabilityDay,
   validatePartTimeAssignmentSlot,
 } from "@/utils/attendance/part-time-availability.util"
-
-import { toast } from "sonner"
 
 interface IUsePartTimeDayAssignmentProps {
   dayLabel: string

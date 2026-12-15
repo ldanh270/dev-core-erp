@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "@/config/api.config"
 import { CHAT_CONFIG, CHAT_SOCKET_EVENT } from "@/config/entities/chat.config"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type {
   IChatSocketClientToServerEvents,
@@ -11,7 +12,6 @@ import { useCallback, useEffect, useRef, useState } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
 import { type Socket, io } from "socket.io-client"
-import { toast } from "sonner"
 
 import { applyMessageEvent } from "./chat-message-cache"
 

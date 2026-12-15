@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -51,7 +52,7 @@ export function AppDrawer({
   contentClassName,
   showCloseButton,
 }: IAppDrawerProps) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const hasHeader = Boolean(title)
   const shouldShowClose = showCloseButton ?? true
 
@@ -77,7 +78,7 @@ export function AppDrawer({
             <div className="space-y-1 pr-4">
               {typeof title === "string" ? (
                 <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
-                  {title}
+                  {translateUiLabel(title, locale)}
                 </SheetTitle>
               ) : (
                 <SheetTitle asChild>{title}</SheetTitle>
@@ -85,7 +86,7 @@ export function AppDrawer({
               {description &&
                 (typeof description === "string" ? (
                   <SheetDescription className="text-xs text-muted-foreground leading-relaxed">
-                    {description}
+                    {translateUiLabel(description, locale)}
                   </SheetDescription>
                 ) : (
                   <SheetDescription asChild>{description}</SheetDescription>

@@ -1,8 +1,7 @@
 import { type ITaskEstimateAiSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useState } from "react"
-
-import { toast } from "sonner"
 
 /** Options for the AI assignee recommendation modal state hook. */
 export interface IUseTaskAssigneeAiModalOptions {

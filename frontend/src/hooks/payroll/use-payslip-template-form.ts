@@ -3,6 +3,7 @@ import {
   useCreatePayslipTemplate,
   useUpdatePayslipTemplate,
 } from "@/hooks/payroll/use-payslip-templates"
+import { toast } from "@/lib/toast"
 import {
   type CreatePayslipTemplateFormData,
   createPayslipTemplateSchema,
@@ -13,7 +14,6 @@ import { useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
-import { toast } from "sonner"
 
 /**
  * Custom hook managing payslip template creation and formula component selection.

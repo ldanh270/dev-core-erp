@@ -1,10 +1,10 @@
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
 
 import { useCallback, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Strips empty HTML tags and returns trimmed content or null if blank.

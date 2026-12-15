@@ -6,11 +6,10 @@ import {
 } from "@/hooks/attendance/use-weekly-schedule-templates"
 import { useClientPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
+import { toast } from "@/lib/toast"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 const { WEEKLY_SCHEDULES: WEEKLY_SCHEDULE_MSGS } = ATTENDANCE_MESSAGES
 

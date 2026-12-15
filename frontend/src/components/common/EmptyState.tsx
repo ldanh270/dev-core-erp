@@ -1,4 +1,5 @@
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -51,12 +52,16 @@ export function EmptyState({
   className,
   compact = false,
 }: IEmptyStateProps) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   // Support backward compatibility with `message`
-  const displayTitle = title || message || t("states.emptyTitle")
-  const displayDesc = title
-    ? description
-    : description || (message ? undefined : t("states.emptyDescription"))
+  const rawTitle = title || message
+  const displayTitle = rawTitle ? translateUiLabel(rawTitle, locale) : t("states.emptyTitle")
+  const rawDesc = title ? description : description || (message ? undefined : undefined)
+  const displayDesc = rawDesc
+    ? translateUiLabel(rawDesc, locale)
+    : !title && !message
+      ? t("states.emptyDescription")
+      : undefined
 
   return (
     <div

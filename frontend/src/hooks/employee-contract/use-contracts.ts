@@ -10,6 +10,7 @@ import {
   terminateContract,
   updateContract,
 } from "@/lib/api/employee-contract.api"
+import { toast } from "@/lib/toast"
 import type {
   ICreateContractPayload,
   IRenewContractPayload,
@@ -18,7 +19,6 @@ import type {
 } from "@/types/employee-contract.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 const CONTRACT_MESSAGES = {
   CREATE: "Tạo hợp đồng thành công",

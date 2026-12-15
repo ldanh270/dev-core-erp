@@ -8,11 +8,11 @@ import {
   type IApplicationListItem,
   applicationApi,
 } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 
 import { startTransition, useCallback, useEffect, useState } from "react"
 
 import { useLocation, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 const { ERRORS } = APPLICATION_MESSAGES
 

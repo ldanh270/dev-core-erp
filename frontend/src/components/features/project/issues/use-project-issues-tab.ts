@@ -1,6 +1,7 @@
-﻿import { useTaskUrlFilters } from "@/hooks/project/use-task-url-filters"
+import { useTaskUrlFilters } from "@/hooks/project/use-task-url-filters"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { IProjectMember } from "@/types/project.types"
 import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
@@ -8,7 +9,6 @@ import { extractErrorMessage } from "@/utils/error-helper"
 import { useEffect, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
 import { useIssuesCustomQueries } from "./use-issues-custom-queries"

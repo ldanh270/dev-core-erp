@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -42,11 +43,14 @@ export function ErrorState({
   compact = false,
   className,
 }: IErrorStateProps) {
-  const { t } = useLocale()
-  const displayTitle = title ?? t("states.errorTitle")
-  const displayRetryLabel = retryLabel ?? t("actions.retry")
-  const displayDescription =
-    description ?? (error ? extractErrorMessage(error) : t("states.errorDescription"))
+  const { t, locale } = useLocale()
+  const displayTitle = title ? translateUiLabel(title, locale) : t("states.errorTitle")
+  const displayRetryLabel = retryLabel ? translateUiLabel(retryLabel, locale) : t("actions.retry")
+  const displayDescription = description
+    ? translateUiLabel(description, locale)
+    : error
+      ? translateUiLabel(extractErrorMessage(error), locale)
+      : t("states.errorDescription")
 
   return (
     <div

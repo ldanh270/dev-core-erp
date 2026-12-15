@@ -1,11 +1,11 @@
 import { interviewApi, scorecardApi } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 import type { IInterviewRound, IScorecard } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useEffect, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Hiring recommendation values submitted on an interview scorecard. */
 export type InterviewRecommendation = "hire" | "strong_hire" | "no_hire" | "strong_no_hire"

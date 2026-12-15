@@ -11,12 +11,12 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useServerPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
+import { toast } from "@/lib/toast"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 import { useEmployees, useUpdateEmployeeStatus } from "./queries/use-employee-query"
 

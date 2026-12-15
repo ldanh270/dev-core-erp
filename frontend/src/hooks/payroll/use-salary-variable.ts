@@ -1,10 +1,10 @@
 import { PAYROLL_QUERY_KEYS } from "@/config/entities/payroll.config"
 import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
 import apiClient from "@/lib/api-client"
+import { toast } from "@/lib/toast"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Query and mutation hooks for salary variable definitions and values.

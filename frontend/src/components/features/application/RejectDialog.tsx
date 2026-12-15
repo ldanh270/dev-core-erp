@@ -1,10 +1,9 @@
 import { AppModal } from "@/components/common/AppModal"
 import { Button } from "@/components/ui/button"
 import type { IApplication } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 
 import { useState } from "react"
-
-import { toast } from "sonner"
 
 export interface IRejectDialogProps {
   app: IApplication

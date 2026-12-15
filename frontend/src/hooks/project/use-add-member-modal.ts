@@ -2,6 +2,7 @@ import { PROJECT_MEMBER_WORK_MODE } from "@/config/entities/project.config"
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
 import { projectApi } from "@/lib/api/project.api"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProjectMember } from "@/types/project.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
@@ -10,7 +11,6 @@ import { extractErrorMessage } from "@/utils/error-helper"
 import { type FormEvent, useCallback, useEffect, useMemo, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 export const ADD_MEMBER_NONE_VALUE = "none"
 

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { i18n } from "@/i18n"
 
 import type { ErrorInfo, ReactNode } from "react"
 import { Component } from "react"
@@ -49,17 +50,16 @@ export class ErrorBoundary extends Component<IErrorBoundaryProps, IErrorBoundary
         <div className="flex min-h-screen flex-col items-center justify-center bg-muted/40 p-8 font-sans">
           <div className="w-full max-w-2xl space-y-4 rounded-xl border border-destructive/20 bg-background p-6 shadow-lg">
             <div className="flex items-center gap-3 border-b border-destructive/10 pb-3 text-destructive">
-              <span className="text-xl font-bold">Đã xảy ra sự cố hiển thị</span>
+              <span className="text-xl font-bold">{i18n.t("errors:boundary.title")}</span>
             </div>
 
-            <p className="text-sm text-muted-foreground">
-              Ứng dụng gặp lỗi không mong muốn. Vui lòng tải lại trang hoặc liên hệ quản trị viên
-              nếu sự cố tiếp diễn.
-            </p>
+            <p className="text-sm text-muted-foreground">{i18n.t("errors:boundary.description")}</p>
 
             {import.meta.env.DEV && this.state.error && (
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">Error Message (Dev Only):</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {i18n.t("errors:boundary.devErrorTitle")}
+                </p>
                 <pre className="max-h-28 overflow-auto rounded-lg border border-border bg-muted/50 p-3 font-mono text-xs text-destructive">
                   {this.state.error.toString()}
                 </pre>
@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<IErrorBoundaryProps, IErrorBoundary
             {import.meta.env.DEV && this.state.errorInfo && (
               <div className="space-y-1">
                 <p className="text-sm font-semibold text-foreground">
-                  Component Stack Trace (Dev Only):
+                  {i18n.t("errors:boundary.devStackTitle")}
                 </p>
                 <pre className="max-h-72 overflow-auto rounded-lg border border-border bg-muted/50 p-3 font-mono text-xs text-muted-foreground">
                   {this.state.errorInfo.componentStack}
@@ -85,7 +85,7 @@ export class ErrorBoundary extends Component<IErrorBoundaryProps, IErrorBoundary
                   window.location.reload()
                 }}
               >
-                Tải lại trang
+                {i18n.t("errors:boundary.reload")}
               </Button>
             </div>
           </div>

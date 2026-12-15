@@ -1,9 +1,8 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useClientPagination } from "@/hooks/use-pagination"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 import type { IDbSchemaData, ITableDef } from "../database-reference.types"
 import { filterTables } from "../database-reference.utils"

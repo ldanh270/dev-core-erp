@@ -13,6 +13,7 @@ import {
 } from "@/config/entities/part-time-availability.config"
 import { useAssignPartTimeShifts } from "@/hooks/attendance/use-part-time-availability"
 import { schedulesApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import type {
   IPartTimeWeeklyAvailability,
   ISuggestPartTimeAssignment,
@@ -30,7 +31,6 @@ import { useMemo, useState } from "react"
 
 import { useQuery } from "@tanstack/react-query"
 import { Loader2, Sparkles } from "lucide-react"
-import { toast } from "sonner"
 
 import { AdminPartTimeAssignDayColumn } from "./AdminPartTimeAssignDayColumn"
 

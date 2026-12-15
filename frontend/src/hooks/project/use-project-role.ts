@@ -1,9 +1,9 @@
 import { projectRoleApi } from "@/lib/api/project-role.api"
+import { toast } from "@/lib/toast"
 import type { ICreateProjectRoleDto, IUpdateProjectRoleDto } from "@/types/project-role.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Hook to retrieve all roles in a project.

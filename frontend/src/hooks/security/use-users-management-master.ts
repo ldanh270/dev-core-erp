@@ -3,11 +3,10 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLockedAccounts, useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useDebounce } from "@/hooks/use-debounce"
+import { toast } from "@/lib/toast"
 import type { IEmployeeListQuery } from "@/types/employee.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Master hook for the Users Management dashboard page.

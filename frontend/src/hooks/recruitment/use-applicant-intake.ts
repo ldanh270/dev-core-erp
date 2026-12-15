@@ -14,11 +14,10 @@ import {
   useRequisitions,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
+import { toast } from "@/lib/toast"
 import type { IApplicantImportResult } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 const { ERRORS: RECRUIT_ERRORS } = RECRUITMENT_MESSAGES
 

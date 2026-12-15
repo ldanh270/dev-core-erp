@@ -6,12 +6,12 @@ import {
 } from "@/config/entities/employee-contract.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useContracts, useUpdateContract } from "@/hooks/employee-contract/use-contracts"
+import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 export const CONTRACT_STATUS_TABS: { id: ContractStatus | "all"; label: string }[] = [
   { id: "all", label: "Tất cả" },

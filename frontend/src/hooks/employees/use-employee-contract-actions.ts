@@ -1,11 +1,10 @@
 import { useConfirm } from "@/components/common"
 import type { ContractModalMode } from "@/components/features/employee-contract/ContractModal"
 import { useUpdateContract } from "@/hooks/employee-contract/use-contracts"
+import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
 import { useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Encapsulates modal dialog controls and mutation actions for employee contracts.

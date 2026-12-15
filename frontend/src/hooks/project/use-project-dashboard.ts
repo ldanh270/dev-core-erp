@@ -1,6 +1,7 @@
 import { usePermission } from "@/hooks/use-permission"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type { ITask } from "@/types/task.types"
 
@@ -8,7 +9,6 @@ import { useCallback, useEffect, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 
 export interface IContextMenuState {
   isOpen: boolean

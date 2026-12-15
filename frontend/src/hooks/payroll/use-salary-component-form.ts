@@ -11,13 +11,13 @@ import {
   useCreateSalaryComponent,
   useUpdateSalaryComponent,
 } from "@/hooks/payroll/use-salary-components"
+import { toast } from "@/lib/toast"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useEffect, useMemo, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 const formSchema = z.object({

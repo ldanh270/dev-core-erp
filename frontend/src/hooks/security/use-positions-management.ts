@@ -6,10 +6,9 @@ import {
   useUpdatePosition,
 } from "@/hooks/use-position-query"
 import type { IPosition } from "@/lib/api/position.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Mapping of tracker keys to localized Vietnamese labels.

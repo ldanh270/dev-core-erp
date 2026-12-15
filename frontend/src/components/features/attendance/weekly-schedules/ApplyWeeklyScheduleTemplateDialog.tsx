@@ -14,13 +14,13 @@ import { Switch } from "@/components/ui/switch"
 import { WORK_SCHEDULE_TYPE } from "@/config/entities/employee.config"
 import { useApplyWeeklyScheduleTemplate } from "@/hooks/attendance/use-weekly-schedule-templates"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { toast } from "@/lib/toast"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo, useState } from "react"
 
 import { CalendarCheck, Search } from "lucide-react"
-import { toast } from "sonner"
 
 function todayInputValue(): string {
   return new Date().toISOString().slice(0, 10)

@@ -2,13 +2,13 @@ import { PROJECT_MEMBER_WORK_MODE } from "@/config/entities/project.config"
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
 import { projectApi } from "@/lib/api/project.api"
+import { toast } from "@/lib/toast"
 import type { IProjectMember } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { type FormEvent, useCallback, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Options for the project member edit form state hook. */
 export interface IUseEditMemberFormOptions {

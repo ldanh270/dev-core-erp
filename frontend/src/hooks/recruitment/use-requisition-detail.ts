@@ -4,6 +4,7 @@ import {
 } from "@/config/entities/recruitment.config"
 import { usePermission } from "@/hooks/use-permission"
 import { jobPostingApi, requisitionApi } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 import type { IJobPosting } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -11,7 +12,6 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 export const REQUISITION_DETAIL_TABS = [
   { id: "overview", label: "Tổng quan" },

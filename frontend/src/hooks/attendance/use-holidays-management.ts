@@ -7,13 +7,13 @@ import {
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { usePermission } from "@/hooks/use-permission"
 import { holidaysApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
 
 import { useCallback, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
-import { toast } from "sonner"
 
 const { HOLIDAYS: HOLIDAY_MSGS } = ATTENDANCE_MESSAGES
 

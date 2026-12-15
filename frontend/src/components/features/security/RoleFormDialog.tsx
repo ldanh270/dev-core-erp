@@ -11,12 +11,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import type { IRole } from "@/types/security.types"
 
 import { useEffect, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Props for RoleFormDialog component.

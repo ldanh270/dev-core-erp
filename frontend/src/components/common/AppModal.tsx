@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -53,7 +54,7 @@ export function AppModal({
   contentClassName,
   showCloseButton,
 }: IAppModalProps) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const hasHeader = Boolean(title)
   const shouldShowClose = showCloseButton ?? true
 
@@ -79,7 +80,7 @@ export function AppModal({
             <div className="space-y-1 pr-4">
               {typeof title === "string" ? (
                 <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
-                  {title}
+                  {translateUiLabel(title, locale)}
                 </DialogTitle>
               ) : (
                 <DialogTitle asChild>{title}</DialogTitle>
@@ -87,7 +88,7 @@ export function AppModal({
               {description &&
                 (typeof description === "string" ? (
                   <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
-                    {description}
+                    {translateUiLabel(description, locale)}
                   </DialogDescription>
                 ) : (
                   <DialogDescription asChild>{description}</DialogDescription>

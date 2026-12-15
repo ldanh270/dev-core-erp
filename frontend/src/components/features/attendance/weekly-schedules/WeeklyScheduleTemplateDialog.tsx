@@ -17,6 +17,7 @@ import {
   useCreateWeeklyScheduleTemplate,
   useUpdateWeeklyScheduleTemplate,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
+import { toast } from "@/lib/toast"
 import type {
   IWeeklyScheduleTemplate,
   IWeeklyScheduleTemplateWeek,
@@ -27,7 +28,6 @@ import { buildEmptyTemplateWeeks } from "@/utils/attendance/build-empty-template
 import { type FormEvent, useState } from "react"
 
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 
 function WeeklyScheduleTemplateForm({
   editing,

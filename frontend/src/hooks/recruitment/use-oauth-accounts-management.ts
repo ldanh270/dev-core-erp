@@ -6,11 +6,11 @@ import {
 } from "@/hooks/recruitment/use-recruitment-queries"
 import apiClient from "@/lib/api-client"
 import type { IOAuthAccount } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 export const TAB_DEFINITIONS = [
   { id: "all", label: "Tất cả" },

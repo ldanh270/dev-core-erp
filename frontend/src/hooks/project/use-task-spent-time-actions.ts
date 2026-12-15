@@ -1,13 +1,13 @@
 import { SPENT_TIME_STATUS } from "@/config/entities/project.config"
 import { SPENT_TIME_UI } from "@/config/rules/spent-time.config"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { ISpentTime } from "@/types/spent-time.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Tier 1 Business Hook coordinating spent-time entries, aggregated totals, and approval mutations for a task.

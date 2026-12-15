@@ -5,10 +5,9 @@ import {
   type IListApplicationsQuery,
   applicationApi,
 } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 const { ERRORS, SUCCESS } = APPLICATION_MESSAGES
 

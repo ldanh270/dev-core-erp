@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react"
+import { toast } from "@/lib/toast"
 
-import { toast } from "sonner"
+import { useCallback, useEffect, useState } from "react"
 
 /**
  * Custom hook managing browser element fullscreen state and toggle requests with Sonner error handling.

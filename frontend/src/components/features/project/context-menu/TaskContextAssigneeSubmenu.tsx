@@ -1,7 +1,7 @@
+import { toast } from "@/lib/toast"
 import type { ITask } from "@/types/task.types"
 
 import { Eye, User } from "lucide-react"
-import { toast } from "sonner"
 
 import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 

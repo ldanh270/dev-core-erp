@@ -1,8 +1,7 @@
 import { PROJECT_ROLE } from "@/config/entities/project.config"
+import { toast } from "@/lib/toast"
 import type { IProject, IProjectMember } from "@/types/project.types"
 import type { ITask } from "@/types/task.types"
-
-import { toast } from "sonner"
 
 /**
  * Parameters for calculating permitted task trackers based on user role and project policy.

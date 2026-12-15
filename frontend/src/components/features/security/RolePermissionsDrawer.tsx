@@ -4,13 +4,13 @@ import { Switch } from "@/components/ui/switch"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useUpdateRolePermissions } from "@/hooks/security/queries/use-security-query"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import type { IPermission, IRole } from "@/types/security.types"
 
 import { useMemo, useState } from "react"
 
 import { FolderLock, RefreshCw } from "lucide-react"
-import { toast } from "sonner"
 
 /**
  * Props for RolePermissionsDrawer component.

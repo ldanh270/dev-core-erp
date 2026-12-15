@@ -10,6 +10,7 @@ import {
   PART_TIME_AVAILABILITY_STATUS,
 } from "@/config/entities/part-time-availability.config"
 import { useUpsertMyPartTimeAvailability } from "@/hooks/attendance/use-part-time-availability"
+import { toast } from "@/lib/toast"
 import type {
   IPartTimeAvailabilityDayForm,
   IPartTimeWeeklyAvailability,
@@ -22,7 +23,6 @@ import {
 import { useMemo, useState } from "react"
 
 import { AlertCircle, ChevronLeft, ChevronRight, Info, Save, Send } from "lucide-react"
-import { toast } from "sonner"
 
 function EmployeeAvailabilityStatusAlerts({
   availability,

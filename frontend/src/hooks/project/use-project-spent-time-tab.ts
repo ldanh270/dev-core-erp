@@ -8,13 +8,13 @@ import {
 } from "@/config/rules/spent-time.config"
 import { usePermission } from "@/hooks/use-permission"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import type { ISpentTime } from "@/types/spent-time.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /** Options for the project spent-time approval queue hook. */
 export interface IUseProjectSpentTimeTabOptions {

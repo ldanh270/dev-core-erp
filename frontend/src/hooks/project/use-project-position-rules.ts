@@ -1,13 +1,13 @@
 import { useConfirm } from "@/components/common"
 import { PROJECT_ROLE } from "@/config/entities/project.config"
 import { projectApi } from "@/lib/api/project.api"
+import { toast } from "@/lib/toast"
 import type { IProjectRole } from "@/types/project-role.types"
 import type { IProject, IProjectMember } from "@/types/project.types"
 
 import { useEffect, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import {
   useCreateProjectRole,

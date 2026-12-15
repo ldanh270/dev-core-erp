@@ -3,11 +3,11 @@ import { AUTH_MESSAGES } from "@/config/messages/auth.message"
 import { ROUTES } from "@/config/routes.config"
 import { HTTP_STATUS, SYSTEM_CONFIG } from "@/config/system.config"
 import { routerNavigate } from "@/lib/router-navigator"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import { type IApiError, normalizeApiError } from "@/utils/error-helper"
 
 import axios from "axios"
-import { toast } from "sonner"
 
 /**
  * Shared Axios HTTP client configured with base URL, credential cookies,

@@ -2,10 +2,9 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useRegimeCategories } from "@/hooks/attendance/use-regime-categories"
 import type { IRegimeCategory } from "@/lib/api/regime-category.api"
+import { toast } from "@/lib/toast"
 
 import { useState } from "react"
-
-import { toast } from "sonner"
 
 interface IAddRegimeCategoryDialogProps {
   open: boolean
