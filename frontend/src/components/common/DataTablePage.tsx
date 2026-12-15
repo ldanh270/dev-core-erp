@@ -76,7 +76,7 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
               onTabChange(tab.id)
             }}
             className={cn(
-              "relative flex min-h-11 items-center gap-2 px-4 py-2.5 text-sm font-medium leading-5 transition-colors whitespace-nowrap cursor-pointer",
+              "relative flex h-row-tabs items-center gap-2 px-4 text-sm font-medium leading-5 transition-colors whitespace-nowrap cursor-pointer",
               isActive
                 ? "text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
@@ -254,7 +254,7 @@ export function DataTablePage<T>({
 
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (
-        <div className="relative z-30 flex flex-col gap-2.5 border-b border-border px-toolbar-x py-toolbar-y sm:flex-row sm:items-center justify-between bg-card shrink-0">
+        <div className="relative z-30 flex min-h-row-toolbar flex-col gap-2.5 border-b border-border px-toolbar-x py-2 sm:flex-row sm:items-center justify-between bg-card shrink-0">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {search && (
               <SearchInput

@@ -159,14 +159,14 @@ export function DataTableGrid<T>({
   searchValue = "",
 }: IDataTableGridProps<T>) {
   const isCompact = density === "compact"
-  // Row height tokens: 40px/60px (normal), 40px/48px (compact)
+  // Row height tokens: unified 44px header; 52px normal / 48px compact body rows
   const thClass = isCompact
-    ? "h-10 px-3 py-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider align-middle"
-    : "h-10 px-4 py-2.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider align-middle"
+    ? "h-row-table-head px-3 py-0 text-xs font-semibold text-muted-foreground uppercase tracking-wider align-middle"
+    : "h-row-table-head px-4 py-0 text-xs font-semibold text-muted-foreground uppercase tracking-wider align-middle"
 
   const tdClass = isCompact
-    ? "h-12 px-3 py-2 text-sm align-middle"
-    : "h-[60px] px-4 py-2.5 text-sm align-middle"
+    ? "h-row-table-body-compact px-3 py-2 text-sm align-middle"
+    : "h-row-table-body px-4 py-2 text-sm align-middle"
 
   // Progressive column visibility based on screen breakpoints
   const isMd = useMediaQuery("(min-width: 768px)")

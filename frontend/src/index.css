@@ -175,6 +175,14 @@
   --spacing-control: var(--app-control-h-md);
   --spacing-control-lg: var(--app-control-h-lg);
 
+  /* Semantic table & bar row heights (unified vertical rhythm across toolbar, tabs, header, rows, pagination) */
+  --spacing-row-toolbar: var(--app-row-h-toolbar);
+  --spacing-row-tabs: var(--app-row-h-tabs);
+  --spacing-row-table-head: var(--app-row-h-table-head);
+  --spacing-row-table-body: var(--app-row-h-table-body);
+  --spacing-row-table-body-compact: var(--app-row-h-table-body-compact);
+  --spacing-row-pagination: var(--app-row-h-pagination);
+
   --color-login-grad-start: var(--login-grad-start);
   --color-login-grad-mid: var(--login-grad-mid);
   --color-login-grad-end: var(--login-grad-end);
@@ -240,6 +248,13 @@
   --app-control-h-sm: 2rem;
   --app-control-h-md: 2.5rem;
   --app-control-h-lg: 3rem;
+
+  --app-row-h-toolbar: 3.5rem;
+  --app-row-h-tabs: 2.75rem;
+  --app-row-h-table-head: 2.75rem;
+  --app-row-h-table-body: 3.25rem;
+  --app-row-h-table-body-compact: 3rem;
+  --app-row-h-pagination: 3.5rem;
   --sidebar: #f1f5f9;
   --sidebar-foreground: #0f172a;
   --sidebar-primary: #2563eb;
