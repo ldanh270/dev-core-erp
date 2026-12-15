@@ -1,4 +1,8 @@
-import { APPLICATION_TYPES, LEAVE_TYPE } from "@/config/entities/attendance.config"
+import {
+  APPLICATION_STATUS,
+  APPLICATION_TYPES,
+  LEAVE_TYPE,
+} from "@/config/entities/attendance.config"
 
 import React from "react"
 
@@ -112,35 +116,35 @@ export const STATUS_META: Record<
     icon: React.FC<{ size?: number }>
   }
 > = {
-  pending: {
+  [APPLICATION_STATUS.PENDING]: {
     label: "Đang duyệt",
     color: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-200",
     icon: Hourglass,
   },
-  partner_pending: {
+  [APPLICATION_STATUS.PARTNER_PENDING]: {
     label: "Chờ xác nhận đổi ca",
     color: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-200",
     icon: Hourglass,
   },
-  approved: {
+  [APPLICATION_STATUS.APPROVED]: {
     label: "Đã duyệt",
     color: "text-emerald-700",
     bg: "bg-emerald-50",
     border: "border-emerald-200",
     icon: FileCheck2,
   },
-  rejected: {
+  [APPLICATION_STATUS.REJECTED]: {
     label: "Không duyệt",
     color: "text-red-700",
     bg: "bg-red-50",
     border: "border-red-200",
     icon: FileX2,
   },
-  cancelled: {
+  [APPLICATION_STATUS.CANCELLED]: {
     label: "Đã hủy",
     color: "text-slate-500",
     bg: "bg-slate-50",

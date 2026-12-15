@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import {
   INTERVIEW_FORMAT_LABELS,
   INTERVIEW_RESULT_LABELS,
+  INTERVIEW_RESULT_VARIANTS,
   INTERVIEW_TYPE_LABELS,
 } from "@/config/entities/recruitment.config"
 import type { IInterviewRound } from "@/types/recruitment.types"
@@ -15,13 +16,6 @@ interface IViewInterviewDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   interview: IInterviewRound | null
-}
-
-const resultVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  pass: "success",
-  fail: "danger",
-  pending: "warning",
-  no_show: "neutral",
 }
 
 /** Renders the standardized header title block for an interview detail drawer. */
@@ -38,9 +32,7 @@ export function InterviewDetailTitle({ interview }: { interview: IInterviewRound
         {interview.result ? (
           <StatusPill
             label={INTERVIEW_RESULT_LABELS[interview.result] || interview.result}
-            variant={
-              resultVariantMap[interview.result as keyof typeof resultVariantMap] ?? "neutral"
-            }
+            variant={INTERVIEW_RESULT_VARIANTS[interview.result] ?? "neutral"}
           />
         ) : (
           <StatusPill label="Chờ phỏng vấn" variant="warning" />

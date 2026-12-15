@@ -9,23 +9,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  BGC_GROUP_LABELS,
+  BGC_STATUS_LABELS,
+  BGC_STATUS_VARIANTS,
+} from "@/config/entities/recruitment.config"
 import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { CheckCircle2, ChevronRight, Eye, MoreHorizontal, Play, XCircle } from "lucide-react"
-
-const BGC_STATUS_LABELS: Record<string, string> = {
-  pending: "Chờ xử lý",
-  in_progress: "Đang kiểm tra",
-  passed: "Đạt",
-  failed: "Không đạt",
-  cancelled: "Đã hủy",
-}
-
-const BGC_GROUP_LABELS: Record<string, string> = {
-  standard: "Tiêu chuẩn",
-  executive: "Cấp cao",
-  technical: "Kỹ thuật",
-}
 
 export interface IUseBackgroundChecksColumnsOptions {
   onViewDetails: (bgc: IBackgroundCheck) => void
@@ -99,13 +90,12 @@ export function getBackgroundChecksColumns({
       id: "status",
       header: "Trạng thái",
       minWidth: "130px",
-      cell: (bgc) => {
-        let variant: "neutral" | "warning" | "success" | "danger" = "neutral"
-        if (bgc.status === "IN_PROGRESS") variant = "warning"
-        if (bgc.status === "PASSED") variant = "success"
-        if (bgc.status === "FAILED") variant = "danger"
-        return <StatusPill label={BGC_STATUS_LABELS[bgc.status] || bgc.status} variant={variant} />
-      },
+      cell: (bgc) => (
+        <StatusPill
+          label={BGC_STATUS_LABELS[bgc.status] || bgc.status}
+          variant={BGC_STATUS_VARIANTS[bgc.status] ?? "neutral"}
+        />
+      ),
     },
     {
       id: "createdAt",

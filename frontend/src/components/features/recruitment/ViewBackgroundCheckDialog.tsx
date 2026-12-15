@@ -2,7 +2,11 @@ import { AppDrawer } from "@/components/common/AppDrawer"
 import { StatusPill } from "@/components/common/StatusPill"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { BGC_GROUP_LABELS, BGC_STATUS_LABELS } from "@/config/entities/recruitment.config"
+import {
+  BGC_GROUP_LABELS,
+  BGC_STATUS_LABELS,
+  BGC_STATUS_VARIANTS,
+} from "@/config/entities/recruitment.config"
 import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { ShieldCheck, UserCheck } from "lucide-react"
@@ -11,14 +15,6 @@ interface IViewBackgroundCheckDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   backgroundCheck: IBackgroundCheck | null
-}
-
-const statusVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  pending: "warning",
-  in_progress: "info",
-  completed: "info",
-  passed: "success",
-  failed: "danger",
 }
 
 /** Renders the standardized header title block for a background-check detail drawer. */
@@ -35,9 +31,7 @@ export function BackgroundCheckDetailTitle({
         </Badge>
         <StatusPill
           label={BGC_STATUS_LABELS[backgroundCheck.status] || backgroundCheck.status}
-          variant={
-            statusVariantMap[backgroundCheck.status as keyof typeof statusVariantMap] ?? "neutral"
-          }
+          variant={BGC_STATUS_VARIANTS[backgroundCheck.status] ?? "neutral"}
         />
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">

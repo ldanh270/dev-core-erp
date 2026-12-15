@@ -8,6 +8,7 @@ import {
   REQUISITION_PRIORITY,
   REQUISITION_PRIORITY_LABELS,
   REQUISITION_STATUS_LABELS,
+  REQUISITION_STATUS_VARIANTS,
 } from "@/config/entities/recruitment.config"
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
 import {
@@ -48,14 +49,7 @@ const priorityVariantMap: Record<string, "destructive" | "secondary" | "outline"
   [REQUISITION_PRIORITY.LOW]: "outline",
 }
 
-const statusVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  draft: "neutral",
-  pending_approval: "warning",
-  approved: "success",
-  rejected: "danger",
-  closed: "neutral",
-  filled: "info",
-}
+const statusVariantMap = REQUISITION_STATUS_VARIANTS
 
 function formatCurrencyRange(salaryMin: number | null, salaryMax: number | null) {
   if (salaryMin && salaryMax) return `${formatCurrency(salaryMin)} – ${formatCurrency(salaryMax)}`

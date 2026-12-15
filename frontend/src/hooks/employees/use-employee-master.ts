@@ -2,6 +2,7 @@ import { useConfirm } from "@/components/common"
 import {
   EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME,
   EMPLOYEE_STATUS,
+  EMPLOYEE_TYPE,
   EMPLOYEE_TYPES,
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
@@ -65,10 +66,10 @@ export const useEmployeeMaster = () => {
 
   if (activeTab === "locked") {
     query.status = "locked" as unknown as typeof query.status
-  } else if (activeTab === "terminated") {
-    query.status = "terminated" as unknown as typeof query.status
+  } else if (activeTab === EMPLOYEE_STATUS.TERMINATED) {
+    query.status = EMPLOYEE_STATUS.TERMINATED
   } else if (activeTab === EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME) {
-    query.type = "part_time" as EmployeeType
+    query.type = EMPLOYEE_TYPE.PART_TIME
   } else if (activeTab !== "all") {
     query.type = activeTab as EmployeeType
   }

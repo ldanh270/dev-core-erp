@@ -1,4 +1,4 @@
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { POSTING_CHANNELS, POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
@@ -10,9 +10,9 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 
 export const JOB_POSTINGS_TABS = [
   { id: "all", label: "Tất cả" },
-  { id: "open", label: "Đang mở" },
-  { id: "closed", label: "Đã đóng" },
-  { id: "draft", label: "Nháp" },
+  { id: POSTING_STATUS.OPEN, label: "Đang mở" },
+  { id: POSTING_STATUS.CLOSED, label: "Đã đóng" },
+  { id: POSTING_STATUS.DRAFT, label: "Nháp" },
 ]
 
 export const getPostingChannelLabel = (value: string) =>
@@ -68,15 +68,15 @@ export function useJobPostingsManagement() {
   const tabCounts = useMemo(() => {
     return {
       all: postings.length,
-      open: postings.filter((p) => p.status === "OPEN").length,
-      closed: postings.filter((p) => p.status === "CLOSED").length,
-      draft: postings.filter((p) => p.status === "DRAFT").length,
+      [POSTING_STATUS.OPEN]: postings.filter((p) => p.status === POSTING_STATUS.OPEN).length,
+      [POSTING_STATUS.CLOSED]: postings.filter((p) => p.status === POSTING_STATUS.CLOSED).length,
+      [POSTING_STATUS.DRAFT]: postings.filter((p) => p.status === POSTING_STATUS.DRAFT).length,
     }
   }, [postings])
 
   const filteredPostings = useMemo(() => {
     return postings.filter((item) => {
-      const matchTab = activeTab === "all" || item.status === activeTab.toUpperCase()
+      const matchTab = activeTab === "all" || item.status === activeTab
       const matchSearch =
         !keyword ||
         item.requisition?.title?.toLowerCase().includes(keyword.toLowerCase()) ||

@@ -376,12 +376,33 @@ export const INTERVIEW_RESULT_LABELS: Record<string, string> = {
   [INTERVIEW_RESULT.NO_SHOW]: "Vắng mặt",
 }
 
+export const INTERVIEW_RESULT_VARIANTS: Record<
+  string,
+  "success" | "warning" | "danger" | "info" | "neutral"
+> = {
+  [INTERVIEW_RESULT.PASS]: "success",
+  [INTERVIEW_RESULT.FAIL]: "danger",
+  [INTERVIEW_RESULT.PENDING]: "warning",
+  [INTERVIEW_RESULT.NO_SHOW]: "neutral",
+}
+
 export const BGC_STATUS_LABELS: Record<string, string> = {
   [BGC_STATUS.PENDING]: "Chờ xử lý",
   [BGC_STATUS.IN_PROGRESS]: "Đang kiểm tra",
   [BGC_STATUS.COMPLETED]: "Hoàn thành",
   [BGC_STATUS.PASSED]: "Đạt",
   [BGC_STATUS.FAILED]: "Không đạt",
+}
+
+export const BGC_STATUS_VARIANTS: Record<
+  string,
+  "success" | "warning" | "danger" | "info" | "neutral"
+> = {
+  [BGC_STATUS.PENDING]: "warning",
+  [BGC_STATUS.IN_PROGRESS]: "info",
+  [BGC_STATUS.COMPLETED]: "info",
+  [BGC_STATUS.PASSED]: "success",
+  [BGC_STATUS.FAILED]: "danger",
 }
 
 export const OFFER_STATUS_LABELS: Record<string, string> = {
@@ -393,10 +414,31 @@ export const OFFER_STATUS_LABELS: Record<string, string> = {
   [RECRUITMENT_OFFER_STATUS.EXPIRED]: "Hết hạn",
 }
 
+export const OFFER_STATUS_VARIANTS: Record<
+  string,
+  "success" | "warning" | "danger" | "info" | "neutral"
+> = {
+  [RECRUITMENT_OFFER_STATUS.DRAFT]: "neutral",
+  [RECRUITMENT_OFFER_STATUS.SENT]: "info",
+  [RECRUITMENT_OFFER_STATUS.ACCEPTED]: "success",
+  [RECRUITMENT_OFFER_STATUS.DECLINED]: "danger",
+  [RECRUITMENT_OFFER_STATUS.RESCINDED]: "danger",
+  [RECRUITMENT_OFFER_STATUS.EXPIRED]: "warning",
+}
+
 export const OFFER_RESPONSE_LABELS: Record<string, string> = {
   [OFFER_RESPONSE.ACCEPT]: "Chấp nhận",
   [OFFER_RESPONSE.DECLINE]: "Từ chối",
   [OFFER_RESPONSE.NEGOTIATE]: "Đàm phán",
+}
+
+export const OFFER_RESPONSE_VARIANTS: Record<
+  string,
+  "success" | "warning" | "danger" | "info" | "neutral"
+> = {
+  [OFFER_RESPONSE.ACCEPT]: "success",
+  [OFFER_RESPONSE.DECLINE]: "danger",
+  [OFFER_RESPONSE.NEGOTIATE]: "warning",
 }
 
 export const APPLICANT_IMPORT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
@@ -412,11 +454,11 @@ export interface IKanbanColumn {
 }
 
 export const KANBAN_COLUMNS: IKanbanColumn[] = [
-  { id: "new", title: "Mới", color: "blue" },
-  { id: "reviewing", title: "Đang xem xét", color: "indigo" },
-  { id: "shortlisted", title: "Danh sách ngắn", color: "purple" },
-  { id: "interviewing", title: "Phỏng vấn", color: "amber" },
-  { id: "final_review", title: "Xem xét cuối", color: "orange" },
-  { id: "offer_sent", title: "Đã gửi Offer", color: "teal" },
-  { id: "offer_accepted", title: "Chấp nhận Offer", color: "green" },
+  { id: RECRUITMENT_APPLICATION_STATUS.NEW, title: "Mới", color: "blue" },
+  { id: RECRUITMENT_APPLICATION_STATUS.REVIEWING, title: "Đang xem xét", color: "indigo" },
+  { id: RECRUITMENT_APPLICATION_STATUS.SHORTLISTED, title: "Danh sách ngắn", color: "purple" },
+  { id: RECRUITMENT_APPLICATION_STATUS.INTERVIEWING, title: "Phỏng vấn", color: "amber" },
+  { id: RECRUITMENT_APPLICATION_STATUS.FINAL_REVIEW, title: "Xem xét cuối", color: "orange" },
+  { id: RECRUITMENT_APPLICATION_STATUS.OFFER_SENT, title: "Đã gửi Offer", color: "teal" },
+  { id: RECRUITMENT_APPLICATION_STATUS.OFFER_ACCEPTED, title: "Chấp nhận Offer", color: "green" },
 ]

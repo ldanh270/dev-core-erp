@@ -2,7 +2,12 @@ import { AppDrawer } from "@/components/common/AppDrawer"
 import { StatusPill } from "@/components/common/StatusPill"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { OFFER_RESPONSE_LABELS, OFFER_STATUS_LABELS } from "@/config/entities/recruitment.config"
+import {
+  OFFER_RESPONSE_LABELS,
+  OFFER_RESPONSE_VARIANTS,
+  OFFER_STATUS_LABELS,
+  OFFER_STATUS_VARIANTS,
+} from "@/config/entities/recruitment.config"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { Calendar, DollarSign, FileCheck, Mail, User } from "lucide-react"
@@ -11,21 +16,6 @@ interface IViewOfferDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   offer: IRecruitmentOffer | null
-}
-
-const statusVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  draft: "neutral",
-  sent: "info",
-  accepted: "success",
-  declined: "danger",
-  rescinded: "danger",
-  expired: "warning",
-}
-
-const responseVariantMap: Record<string, "success" | "warning" | "danger" | "info" | "neutral"> = {
-  accept: "success",
-  decline: "danger",
-  negotiate: "warning",
 }
 
 const formatCurrency = (val: number | undefined, currency = "VND") => {
@@ -43,7 +33,7 @@ export function OfferDetailTitle({ offer }: { offer: IRecruitmentOffer }) {
         </Badge>
         <StatusPill
           label={OFFER_STATUS_LABELS[offer.status] || offer.status}
-          variant={statusVariantMap[offer.status as keyof typeof statusVariantMap] ?? "neutral"}
+          variant={OFFER_STATUS_VARIANTS[offer.status] ?? "neutral"}
         />
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">
@@ -117,7 +107,7 @@ export function OfferDetailContent({ offer }: { offer: IRecruitmentOffer }) {
           <StatusPill
             label={OFFER_RESPONSE_LABELS[offer.response] || offer.response}
 
-            variant={responseVariantMap[offer.response] ?? "neutral"}
+            variant={OFFER_RESPONSE_VARIANTS[offer.response] ?? "neutral"}
           />
         ) : (
           <span className="text-xs text-muted-foreground font-medium">Chưa phản hồi</span>
