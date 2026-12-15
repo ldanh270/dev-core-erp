@@ -131,7 +131,7 @@ export function SearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         disabled={disabled}
-        className="rounded-full bg-background border-border/80 pl-10 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary shadow-none"
+        className="bg-background border-border/80 pl-10 pr-9 text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary shadow-none"
       />
 
       {/* Clear search button */}

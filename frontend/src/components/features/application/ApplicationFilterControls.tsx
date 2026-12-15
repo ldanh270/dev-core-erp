@@ -33,11 +33,11 @@ export function ApplicationFilterControls({
         <Select value={typeFilter} onValueChange={onTypeFilterChange}>
           <SelectTrigger
             aria-label="Lọc theo loại đơn"
-            className="bg-background border-border shadow-none rounded-full h-10 text-sm font-medium"
+            className="bg-background border-border shadow-none"
           >
             <SelectValue placeholder="Loại đơn" />
           </SelectTrigger>
-          <SelectContent className="rounded-xl">
+          <SelectContent>
             <SelectItem value="all">Tất cả loại đơn</SelectItem>
             {Object.values(APPLICATION_TYPES).map((type) => (
               <SelectItem key={type.LABEL} value={type.LABEL}>
@@ -48,12 +48,7 @@ export function ApplicationFilterControls({
         </Select>
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        onClick={onReset}
-        className="h-10 gap-1.5 rounded-full text-sm font-medium"
-      >
+      <Button type="button" variant="outline" onClick={onReset} className="gap-1.5">
         <RotateCcw className="size-4" />
         Đặt lại
       </Button>

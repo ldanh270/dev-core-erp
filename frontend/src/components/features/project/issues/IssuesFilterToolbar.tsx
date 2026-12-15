@@ -52,12 +52,13 @@ export function IssuesFilterToolbar({
       <div className="relative w-full lg:w-64">
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
+          size="sm"
           placeholder="Tìm công việc..."
           value={issueSearch}
           onChange={(e) => {
             setIssueSearch(e.target.value)
           }}
-          className="pl-11 h-9 text-xs border-border rounded-full"
+          className="pl-11 border-border"
         />
       </div>
 
@@ -68,7 +69,7 @@ export function IssuesFilterToolbar({
             Tracker:
           </Label>
           <Select value={trackerFilter} onValueChange={setTrackerFilter}>
-            <SelectTrigger className="w-24 h-9 border-border rounded-full text-xs bg-background">
+            <SelectTrigger size="sm" className="w-24 border-border bg-background">
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -88,7 +89,7 @@ export function IssuesFilterToolbar({
             Trạng thái:
           </Label>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-28 h-9 border-border rounded-full text-xs bg-background">
+            <SelectTrigger size="sm" className="w-28 border-border bg-background">
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -108,7 +109,7 @@ export function IssuesFilterToolbar({
             Độ ưu tiên:
           </Label>
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-28 h-9 border-border rounded-full text-xs bg-background">
+            <SelectTrigger size="sm" className="w-28 border-border bg-background">
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
@@ -128,7 +129,7 @@ export function IssuesFilterToolbar({
             Người thực hiện:
           </Label>
           <Select value={assigneeFilter} onValueChange={setAssigneeFilter}>
-            <SelectTrigger className="w-32 h-9 border-border rounded-full text-xs bg-background">
+            <SelectTrigger size="sm" className="w-32 border-border bg-background">
               <SelectValue placeholder="Tất cả" />
             </SelectTrigger>
             <SelectContent className="rounded-xl bg-popover">

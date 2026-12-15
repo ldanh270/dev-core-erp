@@ -5,30 +5,30 @@
 
 export const CONTROL_SIZES = {
   /**
-   * sm: Compact controls (Toolbar filter, pagination size selector, compact table buttons)
-   * Content-driven with 32px baseline floor: min-h-8 + py-1.5 px-3 + text-xs leading-4
+   * sm: Compact controls (Toolbar compact filter, pagination size selector, compact table buttons)
+   * Pixel-exact 32px height via `--spacing-control-sm` (`h-control-sm`).
    */
-  sm: "min-h-8 px-3 py-1.5 text-xs font-semibold leading-4 rounded-control",
+  sm: "h-control-sm px-3 py-0 text-xs font-medium leading-none rounded-control",
 
   /**
-   * default: Standard interactive controls (Search inputs, action buttons, modals)
-   * Content-driven with 40px baseline floor: min-h-10 + py-[0.5625rem] px-4 + text-sm leading-5
+   * default: Standard interactive controls (Search inputs, selects, date pickers, action buttons)
+   * Pixel-exact 40px height via `--spacing-control` (`h-control`).
    */
-  default: "min-h-10 px-4 py-[0.5625rem] text-sm font-semibold leading-5 rounded-control",
+  default: "h-control px-4 py-0 text-sm font-medium leading-none rounded-control",
 
   /**
    * lg: Prominent hero controls
-   * Content-driven with 48px baseline floor: min-h-12 + py-[0.6875rem] px-5 + text-base leading-6
+   * Pixel-exact 48px height via `--spacing-control-lg` (`h-control-lg`).
    */
-  lg: "min-h-12 px-5 py-[0.6875rem] text-base font-semibold leading-6 rounded-control",
+  lg: "h-control-lg px-5 py-0 text-base font-medium leading-none rounded-control",
 } as const
 
 export type ControlSize = keyof typeof CONTROL_SIZES
 
 export const CONTROL_HEIGHTS: Record<ControlSize, string> = {
-  sm: "min-h-8",
-  default: "min-h-10",
-  lg: "min-h-12",
+  sm: "h-control-sm",
+  default: "h-control",
+  lg: "h-control-lg",
 }
 
 /**

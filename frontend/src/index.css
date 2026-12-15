@@ -169,6 +169,12 @@
   --spacing-modal-y: var(--app-space-modal-y);
   --spacing-modal-body: var(--app-space-modal-body);
 
+  /* Semantic interactive control heights (pixel-exact alignment across Button, Input, Select, DatePicker) */
+  --spacing-control-xs: var(--app-control-h-xs);
+  --spacing-control-sm: var(--app-control-h-sm);
+  --spacing-control: var(--app-control-h-md);
+  --spacing-control-lg: var(--app-control-h-lg);
+
   --color-login-grad-start: var(--login-grad-start);
   --color-login-grad-mid: var(--login-grad-mid);
   --color-login-grad-end: var(--login-grad-end);
@@ -229,6 +235,11 @@
   --app-space-modal-x: 1.5rem;
   --app-space-modal-y: 1rem;
   --app-space-modal-body: 1.5rem;
+
+  --app-control-h-xs: 1.75rem;
+  --app-control-h-sm: 2rem;
+  --app-control-h-md: 2.5rem;
+  --app-control-h-lg: 3rem;
   --sidebar: #f1f5f9;
   --sidebar-foreground: #0f172a;
   --sidebar-primary: #2563eb;

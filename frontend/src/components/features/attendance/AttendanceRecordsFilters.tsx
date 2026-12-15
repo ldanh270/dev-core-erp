@@ -59,7 +59,7 @@ export function AttendanceRecordsFilters({
             onStatusFilterChange(val as IAttendanceStatus | "all")
           }}
         >
-          <SelectTrigger className="h-9 w-36 rounded-full text-xs">
+          <SelectTrigger size="sm" className="w-36">
             <SelectValue placeholder="Trạng thái" />
           </SelectTrigger>
           <SelectContent>
@@ -77,7 +77,7 @@ export function AttendanceRecordsFilters({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="h-9 text-xs text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
           >
             Đặt lại
           </Button>
