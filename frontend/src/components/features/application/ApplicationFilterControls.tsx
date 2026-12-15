@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 
 import { RotateCcw } from "lucide-react"
 
@@ -28,23 +29,23 @@ export function ApplicationFilterControls({
   onTypeFilterChange,
   onReset,
 }: IApplicationFilterControlsProps) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
 
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-[180px]">
         <Select value={typeFilter} onValueChange={onTypeFilterChange}>
           <SelectTrigger
-            aria-label="Lọc theo loại đơn"
+            aria-label={translateUiLabel("Loại đơn", locale)}
             className="bg-background border-border shadow-none"
           >
-            <SelectValue placeholder="Loại đơn" />
+            <SelectValue placeholder={translateUiLabel("Loại đơn", locale)} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tất cả loại đơn</SelectItem>
+            <SelectItem value="all">{translateUiLabel("Tất cả loại đơn", locale)}</SelectItem>
             {Object.values(APPLICATION_TYPES).map((type) => (
               <SelectItem key={type.LABEL} value={type.LABEL}>
-                {type.DESCRIPTION}
+                {translateUiLabel(type.DESCRIPTION, locale)}
               </SelectItem>
             ))}
           </SelectContent>

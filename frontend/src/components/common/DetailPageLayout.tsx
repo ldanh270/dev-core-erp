@@ -1,6 +1,8 @@
 import { BackButton } from "@/components/common/BackButton"
 import { PageContainer } from "@/components/common/PageContainer"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -71,6 +73,7 @@ export function DetailPageLayout({
   children,
   className,
 }: IDetailPageLayoutProps) {
+  const { locale } = useLocale()
   return (
     <PageContainer className={cn(className)}>
       {/* Header section with back navigation and primary actions */}
@@ -117,7 +120,7 @@ export function DetailPageLayout({
                       className="rounded-control px-4 py-1.5 text-xs md:text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                     >
                       {Icon && <Icon className="size-4 mr-2" />}
-                      <span>{tab.label}</span>
+                      <span>{translateUiLabel(tab.label, locale)}</span>
                       {tab.count !== undefined && (
                         <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] bg-muted text-muted-foreground">
                           {tab.count}

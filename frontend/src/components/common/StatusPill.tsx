@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 type StatusVariant = "success" | "warning" | "danger" | "info" | "neutral"
@@ -21,6 +23,7 @@ const variantMap = new Map<StatusVariant, string>([
  * Token-aligned: h-6, rounded-full, px-3, text-xs font-semibold.
  */
 export function StatusPill({ label, variant = "neutral", className }: IStatusPillProps) {
+  const { locale } = useLocale()
   return (
     <span
       className={cn(
@@ -29,7 +32,7 @@ export function StatusPill({ label, variant = "neutral", className }: IStatusPil
         className,
       )}
     >
-      {label}
+      {translateUiLabel(label, locale)}
     </span>
   )
 }

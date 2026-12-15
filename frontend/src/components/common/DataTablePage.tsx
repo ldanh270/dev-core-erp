@@ -5,6 +5,7 @@ import { PageContainer } from "@/components/common/PageContainer"
 import { SearchInput } from "@/components/common/SearchInput"
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import { type ReactNode, useCallback, useMemo, useState } from "react"
@@ -64,6 +65,7 @@ interface IDataTableTabsProps {
 }
 
 function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
+  const { locale } = useLocale()
   return (
     <nav className="flex items-center gap-1 border-b border-border bg-card px-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0 relative">
       {items.map((tab) => {
@@ -84,7 +86,7 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
             )}
           >
             {TabIcon && <TabIcon className="size-4 shrink-0" />}
-            <span>{tab.label}</span>
+            <span>{translateUiLabel(tab.label, locale)}</span>
             {tab.count !== undefined && (
               <span
                 className={cn(
@@ -143,7 +145,7 @@ export function DataTablePage<T>({
   pagination,
   extraContent,
 }: IDataTablePageProps<T>) {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const resolvedRowActionsHeader = rowActionsHeader ?? t("actions.actions")
   const [selectedDrawerRow, setSelectedDrawerRow] = useState<{
     item: T
@@ -224,7 +226,7 @@ export function DataTablePage<T>({
           className="rounded-full shadow-xs"
         >
           {Icon && <Icon className="size-4" />}
-          <span>{label}</span>
+          <span>{translateUiLabel(label, locale)}</span>
         </Button>
       )
     }
@@ -261,7 +263,9 @@ export function DataTablePage<T>({
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {search && (
               <SearchInput
-                placeholder={search.placeholder}
+                placeholder={
+                  search.placeholder ? translateUiLabel(search.placeholder, locale) : undefined
+                }
                 value={search.value}
                 debounceMs={search.debounceMs}
                 onSearch={search.onSearch}

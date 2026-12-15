@@ -2,6 +2,7 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/use-locale"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
 import { type ReactNode, useMemo } from "react"
@@ -161,6 +162,7 @@ export function DataTableGrid<T>({
   hasActiveSearch = false,
   searchValue = "",
 }: IDataTableGridProps<T>) {
+  const { locale } = useLocale()
   const isCompact = density === "compact"
   // Row height tokens: unified 44px header; 52px normal / 48px compact body rows
   const thClass = isCompact
@@ -229,7 +231,9 @@ export function DataTableGrid<T>({
                   )}
                   style={stickyProps.style}
                 >
-                  {col.header}
+                  {typeof col.header === "string"
+                    ? translateUiLabel(col.header, locale)
+                    : col.header}
                 </th>
               )
             })}
