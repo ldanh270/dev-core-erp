@@ -60,7 +60,7 @@ export function ErrorState({
       <div
         className={cn(
           "flex items-center justify-center bg-destructive/10 border border-destructive/20 text-destructive shadow-2xs",
-          compact ? "h-10 w-10 rounded-xl mb-2.5" : "h-14 w-14 rounded-2xl mb-4",
+          compact ? "h-10 w-10 rounded-item mb-2.5" : "h-14 w-14 rounded-card mb-4",
         )}
       >
         <Icon className={cn(compact ? "h-5 w-5" : "h-7 w-7")} />

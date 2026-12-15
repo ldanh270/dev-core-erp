@@ -51,8 +51,8 @@ export function QueryState<T = unknown>({
       <>
         {loadingFallback ?? (
           <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-24 w-full rounded-xl" />
-            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-24 w-full rounded-card" />
+            <Skeleton className="h-40 w-full rounded-card" />
           </div>
         )}
       </>

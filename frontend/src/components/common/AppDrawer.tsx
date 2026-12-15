@@ -71,7 +71,7 @@ export function AppDrawer({
         )}
       >
         {hasHeader ? (
-          <div className="px-6 py-4 border-b border-border flex items-start justify-between shrink-0 bg-card">
+          <div className="px-modal-x py-modal-y border-b border-border flex items-start justify-between shrink-0 bg-card">
             <div className="space-y-1 pr-4">
               {typeof title === "string" ? (
                 <SheetTitle className="text-lg font-bold tracking-tight text-foreground">
@@ -130,7 +130,7 @@ export function AppDrawer({
 
         {/* Footer actions */}
         {footerActions && (
-          <div className="px-6 py-3.5 border-t border-border bg-muted/20 flex items-center justify-end gap-3 shrink-0">
+          <div className="px-modal-x py-modal-y border-t border-border bg-muted/20 flex items-center justify-end gap-3 shrink-0">
             {footerActions}
           </div>
         )}

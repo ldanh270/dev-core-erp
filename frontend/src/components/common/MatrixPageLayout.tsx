@@ -36,7 +36,8 @@ export function MatrixPageLayout({
 }: IMatrixPageLayoutProps) {
   return (
     <PageContainer
-      className={cn("flex flex-col h-[calc(100vh-4rem)] overflow-hidden gap-4", className)}
+      variant="fluid"
+      className={cn("h-[calc(100vh-4rem)] overflow-hidden", className)}
     >
       {periodNavigation && (
         <div className="flex flex-wrap items-center justify-end gap-2 shrink-0">
@@ -46,7 +47,9 @@ export function MatrixPageLayout({
 
       {toolbar && <div className="shrink-0">{toolbar}</div>}
 
-      <div className="flex-1 overflow-auto rounded-xl border border-border bg-card">{children}</div>
+      <div className="flex-1 overflow-auto rounded-card border border-border bg-card">
+        {children}
+      </div>
 
       {legend && <div className="shrink-0 border-t border-border pt-3">{legend}</div>}
     </PageContainer>

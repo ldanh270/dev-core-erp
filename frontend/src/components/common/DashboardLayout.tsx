@@ -51,7 +51,7 @@ export function DashboardLayout({
   className,
 }: IDashboardLayoutProps) {
   return (
-    <PageContainer className={cn("space-y-6 pb-12", className)}>
+    <PageContainer className={cn("pb-12", className)}>
       {(filters || actions) && (
         <div className="flex items-center justify-end gap-3 flex-wrap">
           {filters}
@@ -68,7 +68,7 @@ export function DashboardLayout({
       >
         {statsSection && <div className="w-full">{statsSection}</div>}
         {chartsSection && <div className="w-full">{chartsSection}</div>}
-        {children && <div className="w-full space-y-6">{children}</div>}
+        {children && <div className="w-full space-y-section">{children}</div>}
       </QueryState>
     </PageContainer>
   )

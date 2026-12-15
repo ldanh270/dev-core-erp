@@ -49,16 +49,18 @@ export function EntityFormPage({
   return (
     <div className={cn("flex flex-col h-full min-h-screen bg-muted/30", className)}>
       {/* Sticky Header */}
-      <div className="sticky top-0 z-10 flex items-center gap-4 px-6 py-4 bg-background border-b border-border">
+      <div className="sticky top-0 z-10 flex items-center gap-4 px-page-x py-modal-y bg-background border-b border-border">
         <BackButton onBack={onBack} />
         <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
       </div>
 
       {/* Scrollable Content Area */}
-      <div className="flex-1 max-w-4xl w-full mx-auto px-4 md:px-6 py-6 space-y-6">{children}</div>
+      <div className="flex-1 max-w-4xl w-full mx-auto px-page-x py-page-y space-y-section">
+        {children}
+      </div>
 
       {/* Sticky Footer */}
-      <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 bg-background border-t border-border">
+      <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 px-page-x py-modal-y bg-background border-t border-border">
         {isReadOnly ? (
           <>
             <Button

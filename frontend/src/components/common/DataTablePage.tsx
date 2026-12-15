@@ -170,7 +170,7 @@ export function DataTablePage<T>({
     <PageCard
       padding="none"
       className={cn(
-        "flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs",
+        "flex-1 min-h-0 flex flex-col overflow-hidden rounded-card border border-border bg-card shadow-xs",
         className,
       )}
     >
@@ -187,7 +187,7 @@ export function DataTablePage<T>({
 
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (
-        <div className="relative z-30 flex flex-col gap-2.5 border-b border-border px-4 py-3 sm:flex-row sm:items-center justify-between bg-card shrink-0">
+        <div className="relative z-30 flex flex-col gap-2.5 border-b border-border px-toolbar-x py-toolbar-y sm:flex-row sm:items-center justify-between bg-card shrink-0">
           <div className="flex flex-1 flex-wrap items-center gap-3">
             {search && (
               <SearchInput

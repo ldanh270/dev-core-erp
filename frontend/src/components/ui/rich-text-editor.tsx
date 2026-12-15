@@ -111,7 +111,7 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
   }
 
   return (
-    <div className="rounded-lg border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">
+    <div className="rounded-field border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">
       <input
         type="file"
         accept="image/*"

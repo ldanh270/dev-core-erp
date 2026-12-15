@@ -67,13 +67,13 @@ export function AppModal({
       <DialogContent
         showCloseButton={false}
         className={cn(
-          "p-0 overflow-hidden gap-0 bg-background rounded-xl shadow-xl flex flex-col max-h-[90vh] duration-200 border border-border",
+          "p-0 overflow-hidden gap-0 bg-background rounded-modal shadow-xl flex flex-col max-h-[90vh] duration-200 border border-border",
           widthClassName,
           className,
         )}
       >
         {hasHeader ? (
-          <div className="px-6 py-4 border-b border-border flex items-start justify-between shrink-0 bg-card">
+          <div className="px-modal-x py-modal-y border-b border-border flex items-start justify-between shrink-0 bg-card">
             <div className="space-y-1 pr-4">
               {typeof title === "string" ? (
                 <DialogTitle className="text-lg font-bold tracking-tight text-foreground">
@@ -112,13 +112,19 @@ export function AppModal({
         )}
 
         {/* Content area */}
-        <div className={cn("flex-1 overflow-y-auto", hasHeader ? "p-6" : "", contentClassName)}>
+        <div
+          className={cn(
+            "flex-1 overflow-y-auto",
+            hasHeader ? "p-modal-body" : "",
+            contentClassName,
+          )}
+        >
           {children}
         </div>
 
         {/* Footer actions */}
         {footerActions && (
-          <div className="px-6 py-3.5 border-t border-border bg-muted/20 flex items-center justify-end gap-3 shrink-0">
+          <div className="px-modal-x py-modal-y border-t border-border bg-muted/20 flex items-center justify-end gap-3 shrink-0">
             {footerActions}
           </div>
         )}

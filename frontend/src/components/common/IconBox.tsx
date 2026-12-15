@@ -23,7 +23,7 @@ export function IconBox({ icon: Icon, colorClass, size = "sm", className }: IIco
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg",
+        "flex shrink-0 items-center justify-center rounded-item",
         box,
         colorClass,
         className,

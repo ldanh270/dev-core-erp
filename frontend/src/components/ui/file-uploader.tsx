@@ -86,7 +86,6 @@ export function FileUploader({
           onClick={() => fileInputRef.current?.click()}
           disabled={disabled}
           isLoading={isUploading}
-          className="rounded-md"
         >
           {!isUploading && <UploadCloud className="size-4 text-muted-foreground" />}
           Chọn tệp
@@ -97,7 +96,7 @@ export function FileUploader({
       {error && <p className="text-xs text-destructive">{error}</p>}
 
       {file && (
-        <div className="flex items-center justify-between rounded-md border border-border bg-muted/30 p-3">
+        <div className="flex items-center justify-between rounded-field border border-border bg-muted/30 p-3">
           <div className="flex items-center gap-3 overflow-hidden">
             <div className="flex size-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10">
               <FileIcon className="size-4 text-primary" />

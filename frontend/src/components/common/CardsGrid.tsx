@@ -37,7 +37,7 @@ export function CardsGrid<T>({
   loadingCount = 4,
   minItemWidth = 280,
   maxHeight,
-  gapClassName = "gap-6",
+  gapClassName = "gap-section",
   emptyState,
   className,
 }: ICardsGridProps<T>) {
@@ -50,7 +50,7 @@ export function CardsGrid<T>({
     return (
       <div className={cn("grid", gapClassName, className)} style={gridStyle}>
         {Array.from({ length: loadingCount }).map((_, idx) => (
-          <Skeleton key={`skeleton-${idx}`} className="h-44 w-full rounded-xl" />
+          <Skeleton key={`skeleton-${idx}`} className="h-44 w-full rounded-card" />
         ))}
       </div>
     )
@@ -58,7 +58,7 @@ export function CardsGrid<T>({
 
   if (items.length === 0 && emptyState) {
     return (
-      <div className="flex flex-col items-center justify-center py-10 text-center bg-card rounded-xl border border-border">
+      <div className="flex flex-col items-center justify-center py-10 text-center bg-card rounded-card border border-border">
         <EmptyState
           icon={emptyState.icon}
           title={emptyState.title}

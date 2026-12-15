@@ -69,7 +69,7 @@ export function EmptyState({
       <div
         className={cn(
           "flex items-center justify-center bg-muted/50 border border-border/60 text-muted-foreground shadow-2xs",
-          compact ? "h-10 w-10 rounded-xl mb-2.5" : "h-14 w-14 rounded-2xl mb-4",
+          compact ? "h-10 w-10 rounded-item mb-2.5" : "h-14 w-14 rounded-card mb-4",
         )}
       >
         <Icon className={cn("text-muted-foreground/80", compact ? "h-5 w-5" : "h-7 w-7")} />

@@ -91,7 +91,7 @@ export function AppPagination({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-between gap-4 px-4 py-3 border-t border-border text-xs text-muted-foreground shrink-0 bg-card",
+        "flex flex-col sm:flex-row items-center justify-between gap-4 px-toolbar-x py-toolbar-y border-t border-border text-xs text-muted-foreground shrink-0 bg-card",
         className,
       )}
     >

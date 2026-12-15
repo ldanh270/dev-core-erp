@@ -29,13 +29,13 @@ export function SettingsPageLayout({
   className,
 }: ISettingsPageLayoutProps) {
   return (
-    <PageContainer className={cn("space-y-6 pb-12", className)}>
-      <div className="flex flex-col lg:flex-row rounded-xl border border-border bg-card overflow-hidden shadow-sm">
-        <div className="w-full lg:w-96 shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-muted/20 p-6 md:p-8">
+    <PageContainer className={cn("pb-12", className)}>
+      <div className="flex flex-col lg:flex-row rounded-card border border-border bg-card overflow-hidden shadow-sm">
+        <div className="w-full lg:w-96 shrink-0 border-b lg:border-b-0 lg:border-r border-border bg-muted/20 p-card">
           {contextPanel}
         </div>
 
-        <div className="flex-1 p-6 md:p-8">{children}</div>
+        <div className="flex-1 p-card">{children}</div>
       </div>
     </PageContainer>
   )

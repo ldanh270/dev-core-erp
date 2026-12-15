@@ -98,13 +98,13 @@ export function EntityCard({
       )}
       onClick={onClick}
     >
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+      <div className="p-card flex-1 flex flex-col justify-between space-y-4">
         <div>
           {/* Header row: Icon & (Code / Status) */}
           {(icon || code || status) && (
             <div className="flex items-center justify-between mb-3 gap-2">
               {icon ? (
-                <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 flex items-center justify-center">
+                <div className="p-2.5 rounded-item bg-primary/10 text-primary shrink-0 flex items-center justify-center">
                   {icon}
                 </div>
               ) : (

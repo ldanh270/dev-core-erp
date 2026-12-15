@@ -19,7 +19,7 @@ export function SplitLayout({
   left,
   right,
   ratio = "equal",
-  gapClassName = "gap-6",
+  gapClassName = "gap-section",
   className,
 }: ISplitLayoutProps) {
   let gridColsClass = "grid-cols-1 lg:grid-cols-2"

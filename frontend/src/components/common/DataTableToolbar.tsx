@@ -19,7 +19,7 @@ export function DataTableToolbar({
   actions,
 }: IDataTableToolbarProps) {
   return (
-    <div className="p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border bg-muted/20">
+    <div className="px-toolbar-x py-toolbar-y flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border bg-muted/20">
       <div className="flex items-center gap-3 flex-1">
         {onSearchChange && (
           <div className="relative w-full max-w-sm">

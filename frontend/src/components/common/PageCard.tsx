@@ -4,13 +4,13 @@ import type { HTMLAttributes, ReactNode } from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
 
-const pageCardVariants = cva("rounded-xl bg-card", {
+const pageCardVariants = cva("rounded-card bg-card", {
   variants: {
     padding: {
       none: "p-0",
-      sm: "p-4",
-      md: "p-6",
-      lg: "p-8",
+      sm: "p-card-sm",
+      md: "p-card",
+      lg: "p-card-lg",
     },
     noBorder: {
       true: "",

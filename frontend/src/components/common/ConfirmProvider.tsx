@@ -107,14 +107,14 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
         >
           <AlertDialogContent
             size="default"
-            className="sm:max-w-md rounded-2xl border border-border/40 p-5 gap-5 shadow-2xl bg-background"
+            className="sm:max-w-md rounded-modal border border-border/40 p-modal-body gap-5 shadow-2xl bg-background"
           >
             <AlertDialogHeader className="sm:grid-cols-[auto_1fr] sm:gap-x-4 sm:place-items-start sm:text-left">
               <AlertDialogMedia
                 className={
                   isDestructive
-                    ? "bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
-                    : "bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 size-11 mb-0 sm:row-span-2 rounded-xl shrink-0"
+                    ? "bg-rose-50 text-rose-600 dark:bg-rose-950/30 dark:text-rose-400 size-11 mb-0 sm:row-span-2 rounded-card shrink-0"
+                    : "bg-blue-50 text-blue-600 dark:bg-blue-950/30 dark:text-blue-400 size-11 mb-0 sm:row-span-2 rounded-card shrink-0"
                 }
               >
                 {options.icon ||
@@ -158,7 +158,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
             if (!open) handlePromptCancel()
           }}
         >
-          <DialogContent className="sm:max-w-md rounded-2xl border border-border/40 p-5 gap-4 shadow-2xl bg-background">
+          <DialogContent className="sm:max-w-md rounded-modal border border-border/40 p-modal-body gap-4 shadow-2xl bg-background">
             <form onSubmit={handlePromptSubmit} className="space-y-4">
               <DialogHeader>
                 <DialogTitle className="text-base font-semibold tracking-tight text-foreground">
@@ -177,7 +177,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   value={promptValue}
                   onChange={(event) => setPromptValue(event.target.value)}
                   placeholder={promptOptions.placeholder}
-                  className="min-h-24 resize-none rounded-xl text-sm"
+                  className="min-h-24 resize-none rounded-field text-sm"
                 />
               ) : (
                 <Input

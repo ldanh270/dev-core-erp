@@ -24,7 +24,8 @@ export interface IBoardPageLayoutProps {
 export function BoardPageLayout({ filters, actions, children, className }: IBoardPageLayoutProps) {
   return (
     <PageContainer
-      className={cn("flex flex-col h-[calc(100vh-4rem)] overflow-hidden gap-4 pb-4", className)}
+      variant="fluid"
+      className={cn("h-[calc(100vh-4rem)] overflow-hidden", className)}
     >
       {(filters || actions) && (
         <div className="flex items-center justify-end gap-3 flex-wrap shrink-0">

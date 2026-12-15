@@ -72,7 +72,7 @@ export function DetailPageLayout({
   className,
 }: IDetailPageLayoutProps) {
   return (
-    <PageContainer className={cn("flex flex-col gap-6", className)}>
+    <PageContainer className={cn(className)}>
       {/* Header section with back navigation and primary actions */}
       <div className="flex flex-col gap-4 border-b border-border pb-6">
         {(backHref || onBack) && (
@@ -107,14 +107,14 @@ export function DetailPageLayout({
         {tabs && tabs.items.length > 0 && (
           <div className="pt-4">
             <Tabs value={tabs.activeTab} onValueChange={tabs.onTabChange}>
-              <TabsList className="bg-muted/60 p-1 rounded-full inline-flex border border-border">
+              <TabsList className="bg-muted/60 p-1 rounded-control inline-flex border border-border">
                 {tabs.items.map((tab) => {
                   const Icon = tab.icon
                   return (
                     <TabsTrigger
                       key={tab.id}
                       value={tab.id}
-                      className="rounded-full px-4 py-1.5 text-xs md:text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                      className="rounded-control px-4 py-1.5 text-xs md:text-sm font-medium transition-all data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
                     >
                       {Icon && <Icon className="size-4 mr-2" />}
                       <span>{tab.label}</span>
@@ -137,11 +137,11 @@ export function DetailPageLayout({
         {sidebar ? (
           <div
             className={cn(
-              "grid grid-cols-1 lg:grid-cols-12 gap-6",
+              "grid grid-cols-1 lg:grid-cols-12 gap-section",
               sidebarPosition === "right" && "lg:flex lg:flex-row-reverse",
             )}
           >
-            <div className="lg:col-span-4 xl:col-span-3 space-y-6">{sidebar}</div>
+            <div className="lg:col-span-4 xl:col-span-3 space-y-section">{sidebar}</div>
             <div className="lg:col-span-8 xl:col-span-9">{children}</div>
           </div>
         ) : (
