@@ -73,6 +73,11 @@ export default function ActivityLogs() {
       }
       columns={columns}
       data={data?.data || []}
+      keyExtractor={(log) => log.id}
+      onRowClick={(log) => {
+        setViewingLogId(log.id)
+      }}
+      activeRowKey={viewingLogId}
       isLoading={isLoading}
       emptyState={{
         title: "Không có bản ghi nhật ký",

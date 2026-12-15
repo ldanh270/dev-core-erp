@@ -47,6 +47,7 @@ export default function MyPayslips() {
       columns={columns}
       isLoading={isLoading}
       keyExtractor={(payslip) => payslip.id}
+      onRowClick={handleSelectPayslip}
       search={{
         value: searchTerm,
         debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,

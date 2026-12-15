@@ -57,6 +57,8 @@ export default function ShiftManagement() {
         columns={columns}
         data={shifts}
         keyExtractor={(shift) => shift.id}
+        onRowClick={handleEdit}
+        activeRowKey={sheetOpen ? (editing?.id ?? null) : null}
         isLoading={isLoading}
         emptyState={{
           icon: Clock,

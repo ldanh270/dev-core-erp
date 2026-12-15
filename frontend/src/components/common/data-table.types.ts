@@ -41,6 +41,26 @@ export interface IDataTablePaginationConfig {
   pageSizeOptions?: number[]
 }
 
+export interface IDataTableRowAction<T> {
+  id: string
+  label: string
+  icon?: LucideIcon
+  onClick: (item: T) => void
+  variant?: "default" | "destructive"
+  disabled?: boolean
+  hidden?: boolean
+  separatorBefore?: boolean
+}
+
+export interface IDataTableDetailDrawerConfig<T> {
+  title?: (item: T) => ReactNode
+  description?: (item: T) => ReactNode
+  render: (item: T, controls: { close: () => void }) => ReactNode
+  footer?: (item: T, controls: { close: () => void }) => ReactNode
+  widthClassName?: string
+  contentClassName?: string
+}
+
 export interface IDataTablePageProps<T> {
   title: string
   description?: string
@@ -88,6 +108,14 @@ export interface IDataTablePageProps<T> {
   onRowClick?: (item: T, index: number) => void
   onRowContextMenu?: (e: React.MouseEvent, item: T, index: number) => void
   rowClassName?: (item: T, index: number) => string | undefined
+  /** Optional declarative action menu rendered as the trailing "Thao tác" column. */
+  rowActions?: IDataTableRowAction<T>[] | ((item: T, index: number) => IDataTableRowAction<T>[])
+  /** Header label for the declarative `rowActions` column. Defaults to "Thao tác". */
+  rowActionsHeader?: string
+  /** Built-in detail drawer opened automatically when a row is clicked. */
+  detailDrawer?: IDataTableDetailDrawerConfig<T>
+  /** Highlights the currently selected row (e.g. when a controlled detail drawer is open). */
+  activeRowKey?: string | number | null
   isLoading?: boolean
   loadingRowsCount?: number
   emptyState?: {

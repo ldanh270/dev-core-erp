@@ -72,11 +72,11 @@ export const EMPLOYEE_STATUS_LABELS: Record<string, string> = {
   [EMPLOYEE_STATUS.TERMINATED]: "Đã nghỉ việc",
 } as const
 
-export const EMPLOYEE_TYPE_LABELS: Record<string, string> = {
-  FULL_TIME: "Chính thức",
-  PART_TIME: "Bán thời gian",
-  contractor: "Hợp đồng",
-  intern: "Thực tập",
+export const EMPLOYEE_TYPE_LABELS: Record<IEmployeeType, string> = {
+  [EMPLOYEE_TYPE.FULL_TIME]: "Chính thức",
+  [EMPLOYEE_TYPE.PART_TIME]: "Bán thời gian",
+  [EMPLOYEE_TYPE.CONTRACTOR]: "Hợp đồng",
+  [EMPLOYEE_TYPE.INTERN]: "Thực tập",
 } as const
 
 export const WORK_SCHEDULE_TYPE_LABELS: Record<IWorkScheduleType, string> = {
@@ -103,13 +103,13 @@ export function getWorkScheduleTypeLabel(type: IWorkScheduleType): string {
 export function getEmployeeTypeLabel(type: IEmployeeType): string {
   switch (type) {
     case EMPLOYEE_TYPE.FULL_TIME:
-      return EMPLOYEE_TYPE_LABELS.full_time
+      return EMPLOYEE_TYPE_LABELS[EMPLOYEE_TYPE.FULL_TIME]
     case EMPLOYEE_TYPE.PART_TIME:
-      return EMPLOYEE_TYPE_LABELS.part_time
+      return EMPLOYEE_TYPE_LABELS[EMPLOYEE_TYPE.PART_TIME]
     case EMPLOYEE_TYPE.CONTRACTOR:
-      return EMPLOYEE_TYPE_LABELS.contractor
+      return EMPLOYEE_TYPE_LABELS[EMPLOYEE_TYPE.CONTRACTOR]
     case EMPLOYEE_TYPE.INTERN:
-      return EMPLOYEE_TYPE_LABELS.intern
+      return EMPLOYEE_TYPE_LABELS[EMPLOYEE_TYPE.INTERN]
   }
 }
 

@@ -57,6 +57,8 @@ export default function WeeklySchedules() {
         columns={columns}
         data={templates}
         keyExtractor={(template) => template.id}
+        onRowClick={handleEdit}
+        activeRowKey={dialogOpen ? (editing?.id ?? null) : null}
         isLoading={isLoading}
         pagination={paginationConfig}
       />

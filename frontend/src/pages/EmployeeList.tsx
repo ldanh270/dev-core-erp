@@ -67,6 +67,11 @@ export default function EmployeeList() {
       }}
       columns={columns}
       data={data?.data || []}
+      keyExtractor={(employee) => employee.id}
+      onRowClick={(employee) => {
+        setViewingEmployeeId(employee.id)
+      }}
+      activeRowKey={viewingEmployeeId}
       isLoading={isLoading || isFetching}
       emptyState={{
         title: "Chưa có nhân sự nào",

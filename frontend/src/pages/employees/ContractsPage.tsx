@@ -85,6 +85,8 @@ export default function ContractsPage() {
         columns={columns}
         data={contracts}
         keyExtractor={(contract) => contract.id}
+        onRowClick={handleEdit}
+        activeRowKey={modalMode ? (selectedContract?.id ?? null) : null}
         isLoading={isLoading}
         emptyState={{
           title: "Chưa có hợp đồng nào",

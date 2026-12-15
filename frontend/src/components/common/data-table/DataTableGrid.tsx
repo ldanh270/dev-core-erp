@@ -102,6 +102,19 @@ function DataTableEmptyRow({
   )
 }
 
+const INTERACTIVE_ROW_SELECTOR =
+  'button, a, input, select, textarea, [role="button"], [role="menuitem"], [role="checkbox"], [role="switch"], [data-row-click-ignore]'
+
+/**
+ * Returns true when an event originated from an interactive control nested inside a table cell,
+ * preventing accidental row-click / detail-drawer triggers when clicking buttons, links, or menus.
+ */
+function isInteractiveRowTarget(target: EventTarget | null, rowElement: HTMLElement): boolean {
+  if (!(target instanceof Element)) return false
+  const interactive = target.closest(INTERACTIVE_ROW_SELECTOR)
+  return Boolean(interactive && interactive !== rowElement && rowElement.contains(interactive))
+}
+
 export interface IDataTableGridProps<T> {
   columns: IDataTableColumn<T>[]
   data: T[]
@@ -113,6 +126,7 @@ export interface IDataTableGridProps<T> {
   onRowClick?: (item: T, index: number) => void
   onRowContextMenu?: (e: React.MouseEvent, item: T, index: number) => void
   rowClassName?: (item: T, index: number) => string | undefined
+  activeRowKey?: string | number | null
   emptyState?: {
     icon?: LucideIcon
     title: string
@@ -139,6 +153,7 @@ export function DataTableGrid<T>({
   onRowClick,
   onRowContextMenu,
   rowClassName,
+  activeRowKey,
   emptyState,
   hasActiveSearch = false,
   searchValue = "",
@@ -239,78 +254,89 @@ export function DataTableGrid<T>({
           ) : renderRows ? (
             renderRows()
           ) : (
-            data.map((item, idx) => (
-              <tr
-                key={keyExtractor ? keyExtractor(item, idx) : idx}
-                className={cn(
-                  "group hover:bg-muted/25",
-                  onRowClick && "cursor-pointer",
-                  rowClassName ? rowClassName(item, idx) : undefined,
-                )}
-                onClick={
-                  onRowClick
-                    ? () => {
-                        onRowClick(item, idx)
-                      }
-                    : undefined
-                }
-                onContextMenu={
-                  onRowContextMenu
-                    ? (e) => {
-                        onRowContextMenu(e, item, idx)
-                      }
-                    : undefined
-                }
-                tabIndex={onRowClick ? 0 : undefined}
-                onKeyDown={
-                  onRowClick
-                    ? (e) => {
-                        if (e.key === "Enter" || e.key === " ") {
+            data.map((item, idx) => {
+              const rowKey = keyExtractor ? keyExtractor(item, idx) : idx
+              const isActiveRow =
+                activeRowKey !== undefined && activeRowKey !== null && rowKey === activeRowKey
+              return (
+                <tr
+                  key={rowKey}
+                  data-active={isActiveRow || undefined}
+                  className={cn(
+                    "group hover:bg-muted/25",
+                    onRowClick && "cursor-pointer",
+                    isActiveRow && "bg-primary/5",
+                    rowClassName ? rowClassName(item, idx) : undefined,
+                  )}
+                  onClick={
+                    onRowClick
+                      ? (e) => {
+                          if (isInteractiveRowTarget(e.target, e.currentTarget)) return
+                          const selectedText = window.getSelection()?.toString()
+                          if (selectedText && selectedText.trim().length > 0) return
+                          onRowClick(item, idx)
+                        }
+                      : undefined
+                  }
+                  onContextMenu={
+                    onRowContextMenu
+                      ? (e) => {
+                          onRowContextMenu(e, item, idx)
+                        }
+                      : undefined
+                  }
+                  tabIndex={onRowClick ? 0 : undefined}
+                  onKeyDown={
+                    onRowClick
+                      ? (e) => {
+                          if (e.key !== "Enter" && e.key !== " ") return
+                          if (isInteractiveRowTarget(e.target, e.currentTarget)) return
                           e.preventDefault()
                           onRowClick(item, idx)
                         }
-                      }
-                    : undefined
-                }
-              >
-                {visibleColumns.map((col) => {
-                  const stickyProps = getStickyCellProps(col, stickyLayout, { isDesktop: isLg })
-                  return (
-                    <td
-                      key={col.id}
-                      className={cn(
-                        tdClass,
-                        "border-b border-border bg-card group-hover:bg-muted",
-                        col.align === "center" && "text-center",
-                        col.align === "right" && "text-right",
-                        stickyProps.className,
-                        col.className,
-                      )}
-                      style={stickyProps.style}
-                    >
-                      {(() => {
-                        const content = col.cell
-                          ? col.cell(item, idx)
-                          : col.accessor
-                            ? col.accessor(item)
-                            : null
-                        if (col.truncate) {
-                          return (
-                            <div
-                              className="min-w-0 truncate"
-                              title={typeof content === "string" ? content : undefined}
-                            >
-                              {content}
-                            </div>
-                          )
-                        }
-                        return content
-                      })()}
-                    </td>
-                  )
-                })}
-              </tr>
-            ))
+                      : undefined
+                  }
+                >
+                  {visibleColumns.map((col) => {
+                    const stickyProps = getStickyCellProps(col, stickyLayout, { isDesktop: isLg })
+                    return (
+                      <td
+                        key={col.id}
+                        className={cn(
+                          tdClass,
+                          "border-b border-border bg-card group-hover:bg-muted",
+                          isActiveRow && "bg-primary/5 group-hover:bg-primary/10",
+                          col.align === "center" && "text-center",
+                          col.align === "right" && "text-right",
+                          stickyProps.className,
+                          col.className,
+                        )}
+                        style={stickyProps.style}
+                      >
+                        {(() => {
+                          const content = col.cell
+                            ? col.cell(item, idx)
+                            : col.accessor
+                              ? col.accessor(item)
+                              : null
+                          if (col.truncate) {
+                            return (
+                              <div
+                                className="min-w-0 truncate"
+                                title={typeof content === "string" ? content : undefined}
+                              >
+                                {content}
+                              </div>
+                            )
+                          }
+                          return content
+                        })()}
+                      </td>
+                    )
+                  })}
+                </tr>
+              )
+            })
           )}
         </tbody>
       </table>

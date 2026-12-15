@@ -83,6 +83,11 @@ export default function SalaryVariables() {
       columns={columns}
       data={variables}
       keyExtractor={(item) => item.id}
+      onRowClick={(item) => {
+        if (!item.isSystem) {
+          handleEdit(item)
+        }
+      }}
       isLoading={isLoading}
       emptyState={{
         icon: Inbox,

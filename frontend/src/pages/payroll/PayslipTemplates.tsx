@@ -77,6 +77,7 @@ export default function PayslipTemplates() {
         columns={columns}
         isLoading={isLoading}
         keyExtractor={(template) => template.id}
+        onRowClick={handleOpenView}
         search={{
           value: searchTerm,
           debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,

@@ -87,9 +87,7 @@ export default function DatabaseReference() {
       data={state.visibleTables}
       keyExtractor={(table) => table.name}
       onRowClick={actions.handleSelectTable}
-      rowClassName={(table) =>
-        state.selectedTable?.name === table.name ? "bg-primary/10 hover:bg-primary/15" : undefined
-      }
+      activeRowKey={state.selectedTable?.name ?? null}
       emptyState={{
         icon: Database,
         title: "Không tìm thấy bảng",

@@ -1,3 +1,4 @@
+import { AppDrawer } from "@/components/common/AppDrawer"
 import { AppPagination } from "@/components/common/AppPagination"
 import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
@@ -5,17 +6,20 @@ import { SearchInput } from "@/components/common/SearchInput"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
-import type { ReactNode } from "react"
+import { type ReactNode, useCallback, useMemo, useState } from "react"
 
 import type { LucideIcon } from "lucide-react"
 
-import type { IDataTablePageProps, IDataTableTabItem } from "./data-table.types"
+import type { IDataTableColumn, IDataTablePageProps, IDataTableTabItem } from "./data-table.types"
 import { DataTableGrid } from "./data-table/DataTableGrid"
+import { DataTableRowActions } from "./data-table/DataTableRowActions"
 
 export type {
   IDataTableColumn,
   IDataTableTabItem,
   IDataTablePaginationConfig,
+  IDataTableRowAction,
+  IDataTableDetailDrawerConfig,
   IDataTablePageProps,
 } from "./data-table.types"
 
@@ -128,12 +132,51 @@ export function DataTablePage<T>({
   onRowClick,
   onRowContextMenu,
   rowClassName,
+  rowActions,
+  rowActionsHeader = "Thao tác",
+  detailDrawer,
+  activeRowKey,
   isLoading = false,
   loadingRowsCount = 8,
   emptyState,
   pagination,
   extraContent,
 }: IDataTablePageProps<T>) {
+  const [selectedDrawerRow, setSelectedDrawerRow] = useState<{
+    item: T
+    key: string | number
+  } | null>(null)
+
+  const closeDetailDrawer = useCallback(() => {
+    setSelectedDrawerRow(null)
+  }, [])
+
+  const resolvedColumns = useMemo<IDataTableColumn<T>[]>(() => {
+    if (!rowActions) return columns
+    const actionsCol: IDataTableColumn<T> = {
+      id: "__row_actions__",
+      header: rowActionsHeader,
+      align: "right",
+      width: "72px",
+      cell: (item, index) => {
+        const items = typeof rowActions === "function" ? rowActions(item, index) : rowActions
+        return <DataTableRowActions item={item} actions={items} />
+      },
+    }
+    return [...columns, actionsCol]
+  }, [columns, rowActions, rowActionsHeader])
+
+  const effectiveOnRowClick = useMemo(() => {
+    if (onRowClick) return onRowClick
+    if (!detailDrawer) return undefined
+    return (item: T, index: number) => {
+      const key = keyExtractor ? keyExtractor(item, index) : index
+      setSelectedDrawerRow({ item, key })
+    }
+  }, [onRowClick, detailDrawer, keyExtractor])
+
+  const resolvedActiveRowKey = activeRowKey ?? selectedDrawerRow?.key ?? null
+
   const hasActiveSearch = Boolean(search?.value && search.value.trim().length > 0)
 
   const renderPrimaryAction = () => {
@@ -222,16 +265,17 @@ export function DataTablePage<T>({
 
       {/* Table grid viewport */}
       <DataTableGrid
-        columns={columns}
+        columns={resolvedColumns}
         data={data}
         isLoading={isLoading}
         loadingRowsCount={loadingRowsCount}
         density={density}
         keyExtractor={keyExtractor}
         renderRows={renderRows}
-        onRowClick={onRowClick}
+        onRowClick={effectiveOnRowClick}
         onRowContextMenu={onRowContextMenu}
         rowClassName={rowClassName}
+        activeRowKey={resolvedActiveRowKey}
         emptyState={emptyState}
         hasActiveSearch={hasActiveSearch}
         searchValue={search?.value}
@@ -254,8 +298,41 @@ export function DataTablePage<T>({
     </PageCard>
   )
 
+  const drawerElement = detailDrawer ? (
+    <AppDrawer
+      isOpen={Boolean(selectedDrawerRow)}
+      onClose={closeDetailDrawer}
+      title={
+        selectedDrawerRow && detailDrawer.title
+          ? detailDrawer.title(selectedDrawerRow.item)
+          : undefined
+      }
+      description={
+        selectedDrawerRow && detailDrawer.description
+          ? detailDrawer.description(selectedDrawerRow.item)
+          : undefined
+      }
+      widthClassName={detailDrawer.widthClassName}
+      contentClassName={detailDrawer.contentClassName}
+      footerActions={
+        selectedDrawerRow && detailDrawer.footer
+          ? detailDrawer.footer(selectedDrawerRow.item, { close: closeDetailDrawer })
+          : undefined
+      }
+    >
+      {selectedDrawerRow
+        ? detailDrawer.render(selectedDrawerRow.item, { close: closeDetailDrawer })
+        : null}
+    </AppDrawer>
+  ) : null
+
   if (variant === "card") {
-    return cardElement
+    return (
+      <>
+        {cardElement}
+        {drawerElement}
+      </>
+    )
   }
 
   return (
@@ -268,6 +345,8 @@ export function DataTablePage<T>({
       {cardElement}
 
       {extraContent}
+
+      {drawerElement}
     </PageContainer>
   )
 }

@@ -77,6 +77,7 @@ export default function SalaryComponents() {
         columns={columns}
         data={components}
         keyExtractor={(item) => item.id}
+        onRowClick={handleEdit}
         isLoading={isLoading}
         emptyState={{
           icon: Inbox,
