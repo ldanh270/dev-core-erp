@@ -22,6 +22,7 @@ export const ROUTES = {
     ALL: "/application/all",
     MANAGE: "/application/manage",
     MY_APPLICATIONS: "/application/my-applications",
+    LEAVES: "/application/leaves",
     CREATE: "/application/create/:type",
   },
   ATTENDANCE: {

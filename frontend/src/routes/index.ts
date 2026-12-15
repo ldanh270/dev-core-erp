@@ -173,6 +173,11 @@ export const privateRoutes: IRouteConfig[] = [
     component: lazy(() => import("@/pages/application/ApplicationDashboard.tsx")),
     layout: MainLayout,
   },
+  {
+    path: ROUTES.APPLICATION.LEAVES,
+    component: lazy(() => import("@/pages/application/ApplicationDashboard.tsx")),
+    layout: MainLayout,
+  },
 
   // Payroll
   {

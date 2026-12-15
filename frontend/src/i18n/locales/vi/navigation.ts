@@ -43,6 +43,7 @@ export const viNavigation = {
     hrmActivityLogs: "Nhật ký hoạt động",
     hrmSecurityDashboard: "Tổng quan bảo mật",
     appMyApplications: "Đơn từ của tôi",
+    appLeaves: "Tổng phép",
     appManage: "Bạn duyệt",
     appAll: "Đơn thư",
     attMySchedule: "Lịch làm việc của tôi",

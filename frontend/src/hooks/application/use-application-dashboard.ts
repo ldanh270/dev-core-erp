@@ -24,15 +24,13 @@ export interface IUseApplicationDashboardReturn {
   view: "list" | "detail"
   selectedApp: IApplication | null
   isDetailLoading: boolean
-  mineSubTab: "list" | "leaves"
-  setMineSubTab: (tab: "list" | "leaves") => void
   showSubmitModal: boolean
   setShowSubmitModal: (show: boolean) => void
   rejectTarget: IApplication | null
   setRejectTarget: (app: IApplication | null) => void
   swapConfirmTarget: IApplication | null
   setSwapConfirmTarget: (app: IApplication | null) => void
-  activeTab: "mine" | "manage" | "all"
+  activeTab: "mine" | "leaves" | "manage" | "all"
   activeAppHook: UseMyApplicationsReturn | UseManageApplicationsReturn | UseAllApplicationsReturn
   myApps: UseMyApplicationsReturn
   manageApps: UseManageApplicationsReturn
@@ -51,7 +49,6 @@ export function useApplicationDashboard(): IUseApplicationDashboardReturn {
   const [view, setView] = useState<"list" | "detail">("list")
   const [selectedApp, setSelectedApp] = useState<IApplication | null>(null)
   const [isDetailLoading, setIsDetailLoading] = useState(false)
-  const [mineSubTab, setMineSubTab] = useState<"list" | "leaves">("list")
   const [showSubmitModal, setShowSubmitModal] = useState(false)
   const [rejectTarget, setRejectTarget] = useState<IApplication | null>(null)
   const [swapConfirmTarget, setSwapConfirmTarget] = useState<IApplication | null>(null)
@@ -59,8 +56,9 @@ export function useApplicationDashboard(): IUseApplicationDashboardReturn {
   const [searchParams] = useSearchParams()
   const location = useLocation()
 
-  let activeTab: "mine" | "manage" | "all" = "mine"
-  if (location.pathname.startsWith(ROUTES.APPLICATION.MANAGE)) activeTab = "manage"
+  let activeTab: "mine" | "leaves" | "manage" | "all" = "mine"
+  if (location.pathname.startsWith(ROUTES.APPLICATION.LEAVES)) activeTab = "leaves"
+  else if (location.pathname.startsWith(ROUTES.APPLICATION.MANAGE)) activeTab = "manage"
   else if (location.pathname.startsWith(ROUTES.APPLICATION.ALL)) activeTab = "all"
 
   const activeType = searchParams.get("type") || "all"
@@ -134,8 +132,6 @@ export function useApplicationDashboard(): IUseApplicationDashboardReturn {
     view,
     selectedApp,
     isDetailLoading,
-    mineSubTab,
-    setMineSubTab,
     showSubmitModal,
     setShowSubmitModal,
     rejectTarget,

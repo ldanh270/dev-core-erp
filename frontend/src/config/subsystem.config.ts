@@ -125,6 +125,11 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         path: ROUTES.APPLICATION.MY_APPLICATIONS,
         icon: FileText,
       },
+      {
+        name: "Tổng phép",
+        path: ROUTES.APPLICATION.LEAVES,
+        icon: CalendarDays,
+      },
       { name: "Bạn duyệt", path: ROUTES.APPLICATION.MANAGE, icon: UserCheck },
       {
         name: "Đơn thư",

@@ -1,11 +1,9 @@
 import {
-  ApplicationDetail,
   ApplicationDetailContent,
   ApplicationDetailFooterActions,
 } from "@/components/features/application/ApplicationDetail"
 import { ApplicationList } from "@/components/features/application/ApplicationList"
 import { ApplicationModals } from "@/components/features/application/ApplicationModals"
-import { ApplicationSubHeader } from "@/components/features/application/ApplicationSubHeader"
 import { LeavesSummaryTab } from "@/components/features/application/LeavesSummaryTab"
 import { useApplicationDashboard } from "@/hooks/application/use-application-dashboard"
 
@@ -20,8 +18,6 @@ export default function ApplicationDashboard() {
     view,
     selectedApp,
     isDetailLoading,
-    mineSubTab,
-    setMineSubTab,
     showSubmitModal,
     setShowSubmitModal,
     rejectTarget,
@@ -38,14 +34,6 @@ export default function ApplicationDashboard() {
     handleRowClick,
     handleBackToList,
   } = useApplicationDashboard()
-
-  const subHeader = (
-    <ApplicationSubHeader
-      activeTab={activeTab}
-      mineSubTab={mineSubTab}
-      onSubTabChange={setMineSubTab}
-    />
-  )
 
   const modals = (
     <ApplicationModals
@@ -77,39 +65,13 @@ export default function ApplicationDashboard() {
     />
   )
 
-  const detailDrawer = (
-    <ApplicationDetail
-      isOpen={view === "detail"}
-      application={selectedApp}
-      isLoading={isDetailLoading}
-      mode={activeTab}
-      onBack={handleBackToList}
-      onApprove={async (app) => {
-        await manageApps.handleApprove(app.id)
-        handleBackToList()
-      }}
-      onReject={setRejectTarget}
-      onSwapConfirm={async (app) => {
-        await manageApps.handleSwapConfirm(app.id)
-        handleBackToList()
-      }}
-      onSwapReject={setSwapConfirmTarget}
-    />
-  )
-
-  if (activeTab === "mine" && mineSubTab === "leaves") {
+  if (activeTab === "leaves") {
     return (
       <LeavesSummaryTab
-        subHeader={subHeader}
         onOpenCreate={() => {
           setShowSubmitModal(true)
         }}
-        extraContent={
-          <>
-            {detailDrawer}
-            {modals}
-          </>
-        }
+        extraContent={modals}
       />
     )
   }
@@ -135,7 +97,6 @@ export default function ApplicationDashboard() {
           setShowSubmitModal(true)
         },
       }}
-      subHeader={subHeader}
       onRowClick={(app) => {
         void handleRowClick(app)
       }}

@@ -43,6 +43,7 @@ export const enNavigation: NavigationDictionary = {
     hrmActivityLogs: "Activity Logs",
     hrmSecurityDashboard: "Security Overview",
     appMyApplications: "My Applications",
+    appLeaves: "Leave Balance",
     appManage: "Approvals",
     appAll: "All Applications",
     attMySchedule: "My Schedule",

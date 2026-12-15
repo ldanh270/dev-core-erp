@@ -20,6 +20,7 @@ const NAV_PATH_KEY_MAP = new Map<string, string>([
   [ROUTES.HRM.ACTIVITY_LOGS, "navigation:items.hrmActivityLogs"],
   [ROUTES.HRM.DASHBOARD, "navigation:items.hrmSecurityDashboard"],
   [ROUTES.APPLICATION.MY_APPLICATIONS, "navigation:items.appMyApplications"],
+  [ROUTES.APPLICATION.LEAVES, "navigation:items.appLeaves"],
   [ROUTES.APPLICATION.MANAGE, "navigation:items.appManage"],
   [ROUTES.APPLICATION.ALL, "navigation:items.appAll"],
   [ROUTES.ATTENDANCE.MY_SCHEDULE, "navigation:items.attMySchedule"],
