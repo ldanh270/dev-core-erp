@@ -25,6 +25,7 @@ export interface IApplicationListProps {
   subHeader?: ReactNode
   extraContent?: ReactNode
   onRowClick: (app: IApplicationListItem) => void
+  activeRowKey?: string | null
   hookState: ApplicationListHookState
 }
 
@@ -42,6 +43,7 @@ export function ApplicationList({
   subHeader,
   extraContent,
   onRowClick,
+  activeRowKey,
   hookState,
 }: IApplicationListProps) {
   const {
@@ -103,8 +105,10 @@ export function ApplicationList({
       }
       columns={columns}
       data={applications}
+      keyExtractor={(app) => app.id}
       isLoading={showLoading}
       onRowClick={onRowClick}
+      activeRowKey={activeRowKey}
       emptyState={{
         title: "Không tìm thấy đơn phù hợp",
         description: "Không có đơn từ nào phù hợp với bộ lọc hoặc từ khóa tìm kiếm hiện tại.",

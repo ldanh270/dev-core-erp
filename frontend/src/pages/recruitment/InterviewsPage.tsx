@@ -92,6 +92,7 @@ export default function InterviewsPage() {
           filters={viewToggle}
           primaryAction={primaryAction}
           onRowClick={handleViewDetails}
+          activeRowKey={viewInterviewOpen ? (selectedInterview?.id ?? null) : null}
           emptyState={{
             title:
               keyword || tabsConfig.activeTab !== "all"

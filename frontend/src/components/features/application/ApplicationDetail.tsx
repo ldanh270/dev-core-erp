@@ -1,4 +1,4 @@
-import { BackButton, PageContainer, StatusPill } from "@/components/common"
+import { AppDrawer, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
@@ -7,79 +7,74 @@ import { minutesToTime } from "@/lib/utils"
 
 import { Check, ExternalLink, FileCheck2, Paperclip, X } from "lucide-react"
 
-function ApplicationDetailHeader({
+function ApplicationDetailFooterActions({
   application,
   mode,
-  onBack,
+  onClose,
   onApprove,
   onReject,
   onSwapConfirm,
   onSwapReject,
 }: {
-  application: IApplication
+  application: IApplication | null
   mode: "mine" | "manage" | "all"
-  onBack: () => void
+  onClose: () => void
   onApprove?: (app: IApplication) => void
   onReject?: (app: IApplication) => void
   onSwapConfirm?: (app: IApplication) => void
   onSwapReject?: (app: IApplication) => void
 }) {
-  const isPending = application.status === APPLICATION_STATUS.PENDING
-  const isPartnerPending = application.status === APPLICATION_STATUS.PARTNER_PENDING
+  const isPending = application?.status === APPLICATION_STATUS.PENDING
+  const isPartnerPending = application?.status === APPLICATION_STATUS.PARTNER_PENDING
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center">
-        <BackButton onBack={onBack} />
-      </div>
-
-      <div className="flex items-center gap-4">
-        {mode === "manage" && isPending && (
-          <div className="flex items-center gap-3 ml-4 border-l border-border pl-4">
-            <Button
-              variant="outline"
-              size="default"
-              onClick={() => onApprove?.(application)}
-              className="rounded-full shadow-xs gap-2 font-semibold"
-            >
-              <Check size={16} className="text-primary" />
-              Duyệt đơn
-            </Button>
-            <Button
-              variant="destructive"
-              size="default"
-              onClick={() => onReject?.(application)}
-              className="rounded-full shadow-xs gap-2 font-semibold"
-            >
-              <X size={16} />
-              Không duyệt
-            </Button>
-          </div>
-        )}
-        {mode === "manage" && isPartnerPending && (
-          <div className="flex items-center gap-3 ml-4 border-l border-border pl-4">
-            <Button
-              variant="outline"
-              size="default"
-              onClick={() => onSwapConfirm?.(application)}
-              className="rounded-full shadow-xs gap-2 font-semibold"
-            >
-              <Check size={16} className="text-primary" />
-              Đồng ý đổi ca
-            </Button>
-            <Button
-              variant="destructive"
-              size="default"
-              onClick={() => onSwapReject?.(application)}
-              className="rounded-full shadow-xs gap-2 font-semibold"
-            >
-              <X size={16} />
-              Không duyệt đổi ca
-            </Button>
-          </div>
-        )}
-      </div>
-    </div>
+    <>
+      <Button type="button" variant="outline" onClick={onClose}>
+        Đóng
+      </Button>
+      {application && mode === "manage" && isPending && (
+        <>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => onReject?.(application)}
+            className="gap-2 font-semibold"
+          >
+            <X size={16} />
+            Không duyệt
+          </Button>
+          <Button
+            type="button"
+            onClick={() => onApprove?.(application)}
+            className="gap-2 font-semibold"
+          >
+            <Check size={16} />
+            Duyệt đơn
+          </Button>
+        </>
+      )}
+      {application && mode === "manage" && isPartnerPending && (
+        <>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => onSwapReject?.(application)}
+            className="gap-2 font-semibold"
+          >
+            <X size={16} />
+            Không duyệt đổi ca
+          </Button>
+          <Button
+            type="button"
+            onClick={() => onSwapConfirm?.(application)}
+            className="gap-2 font-semibold"
+          >
+            <Check size={16} />
+            Đồng ý đổi ca
+          </Button>
+        </>
+      )}
+    </>
   )
 }
 
@@ -433,6 +428,7 @@ function ApplicationForgotCardSection({ application }: { application: IApplicati
 }
 
 export interface IApplicationDetailProps {
+  isOpen?: boolean
   application: IApplication | null
   isLoading: boolean
   mode: "mine" | "manage" | "all"
@@ -443,8 +439,9 @@ export interface IApplicationDetailProps {
   onSwapReject?: (app: IApplication) => void
 }
 
-/** Displays the complete detail payload and actions for one application. */
+/** Displays the complete detail payload and actions for one application inside the shared right-side sheet. */
 export function ApplicationDetail({
+  isOpen = true,
   application,
   isLoading,
   mode,
@@ -457,38 +454,45 @@ export function ApplicationDetail({
   const showSkeleton = isLoading || !application
 
   return (
-    <PageContainer
-      variant="default"
-      className={showSkeleton ? "space-y-4" : "space-y-6"}
-      aria-label={showSkeleton ? "Đang tải chi tiết đơn" : undefined}
+    <AppDrawer
+      isOpen={isOpen}
+      onClose={onBack}
+      title={
+        application ? `Chi tiết đơn #${application.id.slice(0, 8).toUpperCase()}` : "Chi tiết đơn"
+      }
+      description={
+        application
+          ? `${application.employee?.fullName || "N/A"} · ${new Date(application.createdAt).toLocaleDateString("vi-VN")}`
+          : "Đang tải thông tin chi tiết đơn..."
+      }
+      widthClassName="w-full sm:max-w-2xl"
+      contentClassName="p-modal-body"
+      footerActions={
+        <ApplicationDetailFooterActions
+          application={application}
+          mode={mode}
+          onClose={onBack}
+          onApprove={onApprove}
+          onReject={onReject}
+          onSwapConfirm={onSwapConfirm}
+          onSwapReject={onSwapReject}
+        />
+      }
     >
       {showSkeleton ? (
-        <>
-          <Skeleton className="h-10 w-10 rounded-full" />
-          <Skeleton className="h-52 w-full rounded-xl" />
-          <Skeleton className="h-72 w-full rounded-xl" />
-        </>
+        <div className="space-y-4" aria-label="Đang tải chi tiết đơn">
+          <Skeleton className="h-48 w-full rounded-card" />
+          <Skeleton className="h-64 w-full rounded-card" />
+        </div>
       ) : (
-        <>
-          <ApplicationDetailHeader
-            application={application}
-            mode={mode}
-            onBack={onBack}
-            onApprove={onApprove}
-            onReject={onReject}
-            onSwapConfirm={onSwapConfirm}
-            onSwapReject={onSwapReject}
-          />
-
-          <div className="flex-1 space-y-6">
-            <ApplicationGeneralInfoCard application={application} />
-            <ApplicationTimeTableCard application={application} />
-            {application.type === "FORGOT_CARD" && (
-              <ApplicationForgotCardSection application={application} />
-            )}
-          </div>
-        </>
+        <div className="space-y-section">
+          <ApplicationGeneralInfoCard application={application} />
+          <ApplicationTimeTableCard application={application} />
+          {application.type === "FORGOT_CARD" && (
+            <ApplicationForgotCardSection application={application} />
+          )}
+        </div>
       )}
-    </PageContainer>
+    </AppDrawer>
   )
 }

@@ -73,29 +73,25 @@ export default function ApplicationDashboard() {
     />
   )
 
-  if (view === "detail") {
-    return (
-      <>
-        <ApplicationDetail
-          application={selectedApp}
-          isLoading={isDetailLoading}
-          mode={activeTab}
-          onBack={handleBackToList}
-          onApprove={async (app) => {
-            await manageApps.handleApprove(app.id)
-            handleBackToList()
-          }}
-          onReject={setRejectTarget}
-          onSwapConfirm={async (app) => {
-            await manageApps.handleSwapConfirm(app.id)
-            handleBackToList()
-          }}
-          onSwapReject={setSwapConfirmTarget}
-        />
-        {modals}
-      </>
-    )
-  }
+  const detailDrawer = (
+    <ApplicationDetail
+      isOpen={view === "detail"}
+      application={selectedApp}
+      isLoading={isDetailLoading}
+      mode={activeTab}
+      onBack={handleBackToList}
+      onApprove={async (app) => {
+        await manageApps.handleApprove(app.id)
+        handleBackToList()
+      }}
+      onReject={setRejectTarget}
+      onSwapConfirm={async (app) => {
+        await manageApps.handleSwapConfirm(app.id)
+        handleBackToList()
+      }}
+      onSwapReject={setSwapConfirmTarget}
+    />
+  )
 
   if (activeTab === "mine" && mineSubTab === "leaves") {
     return (
@@ -104,7 +100,12 @@ export default function ApplicationDashboard() {
         onOpenCreate={() => {
           setShowSubmitModal(true)
         }}
-        extraContent={modals}
+        extraContent={
+          <>
+            {detailDrawer}
+            {modals}
+          </>
+        }
       />
     )
   }
@@ -134,8 +135,14 @@ export default function ApplicationDashboard() {
       onRowClick={(app) => {
         void handleRowClick(app)
       }}
+      activeRowKey={view === "detail" ? (selectedApp?.id ?? null) : null}
       hookState={activeAppHook}
-      extraContent={modals}
+      extraContent={
+        <>
+          {detailDrawer}
+          {modals}
+        </>
+      }
     />
   )
 }

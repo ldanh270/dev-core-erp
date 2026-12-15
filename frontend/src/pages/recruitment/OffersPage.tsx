@@ -63,6 +63,7 @@ export default function OffersPage() {
         tabs={tabsConfig}
         keyExtractor={(offer) => offer.id}
         onRowClick={handleViewDetails}
+        activeRowKey={viewOfferOpen ? (selectedOffer?.id ?? null) : null}
         search={{
           value: keyword,
           onSearch: handleSearch,

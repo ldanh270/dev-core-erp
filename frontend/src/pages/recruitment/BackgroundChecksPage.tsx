@@ -92,6 +92,8 @@ export default function BackgroundChecksPage() {
         isLoading={isLoading}
         tabs={tabsConfig}
         keyExtractor={(bgc) => bgc.id}
+        onRowClick={handleViewDetails}
+        activeRowKey={viewBgcOpen ? (selectedBgc?.id ?? null) : null}
         search={{
           value: keyword,
           onSearch: handleSearch,

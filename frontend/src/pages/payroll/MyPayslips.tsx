@@ -34,10 +34,6 @@ export default function MyPayslips() {
     onSelectPayslip: handleSelectPayslip,
   })
 
-  if (view !== "list") {
-    return <PayslipDetailPage payslip={selectedPayslip} onClose={handleCloseDetail} />
-  }
-
   return (
     <DataTablePage<IPayslip>
       title="Lương của tôi"
@@ -48,6 +44,7 @@ export default function MyPayslips() {
       isLoading={isLoading}
       keyExtractor={(payslip) => payslip.id}
       onRowClick={handleSelectPayslip}
+      activeRowKey={view !== "list" ? (selectedPayslip?.id ?? null) : null}
       search={{
         value: searchTerm,
         debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
@@ -70,6 +67,13 @@ export default function MyPayslips() {
         onItemsPerPageChange: handleLimitChange,
         pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
       }}
+      extraContent={
+        <PayslipDetailPage
+          isOpen={view !== "list"}
+          payslip={selectedPayslip}
+          onClose={handleCloseDetail}
+        />
+      }
     />
   )
 }
