@@ -1,5 +1,6 @@
 import { BackButton } from "@/components/common/BackButton"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -40,12 +41,15 @@ export function EntityFormPage({
   onBack,
   onEdit,
   onSubmit,
-  submitLabel = "Lưu",
-  cancelLabel = "Huỷ bỏ",
+  submitLabel,
+  cancelLabel,
   secondaryAction,
   extraActions,
   className,
 }: IEntityFormPageProps) {
+  const { t } = useLocale()
+  const resolvedSubmitLabel = submitLabel ?? t("actions.save")
+  const resolvedCancelLabel = cancelLabel ?? t("actions.cancel")
   return (
     <div className={cn("flex flex-col h-full min-h-screen bg-muted/30", className)}>
       {/* Sticky Header */}
@@ -70,7 +74,7 @@ export function EntityFormPage({
               className="rounded-full border-border hover:bg-accent shadow-none px-8"
               onClick={onBack}
             >
-              Đóng
+              {t("actions.close")}
             </Button>
             {onEdit && (
               <Button
@@ -82,7 +86,7 @@ export function EntityFormPage({
                   onEdit()
                 }}
               >
-                Chỉnh sửa
+                {t("actions.edit")}
               </Button>
             )}
           </>
@@ -95,7 +99,7 @@ export function EntityFormPage({
               className="rounded-full font-semibold border-border hover:bg-muted text-foreground shadow-xs px-8"
               onClick={onBack}
             >
-              {cancelLabel}
+              {resolvedCancelLabel}
             </Button>
             {secondaryAction && (
               <Button
@@ -118,7 +122,7 @@ export function EntityFormPage({
               className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-8 font-semibold shadow-xs"
               disabled={isPending || !isDirty}
             >
-              {isPending ? "Đang xử lý..." : submitLabel}
+              {isPending ? t("actions.processing") : resolvedSubmitLabel}
             </Button>
           </>
         )}

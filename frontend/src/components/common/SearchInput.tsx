@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState } from "react"
@@ -28,15 +29,18 @@ export interface ISearchInputProps {
 export function SearchInput({
   value: controlledValue,
   defaultValue = "",
-  placeholder = "Tìm kiếm...",
+  placeholder,
   debounceMs = 400,
   onSearch,
   onClear,
   className,
   disabled = false,
   autoFocus = false,
-  ariaLabel = "Tìm kiếm",
+  ariaLabel,
 }: ISearchInputProps) {
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder ?? t("search.placeholder")
+  const resolvedAriaLabel = ariaLabel ?? t("search.ariaLabel")
   const isControlled = controlledValue !== undefined
   const [searchTerm, setSearchTerm] = useState(isControlled ? controlledValue : defaultValue)
   const isFirstRender = useRef(true)
@@ -115,7 +119,7 @@ export function SearchInput({
         size="icon"
         onClick={handleTriggerSearch}
         disabled={disabled}
-        aria-label="Kích hoạt tìm kiếm"
+        aria-label={t("search.triggerAriaLabel")}
         className="absolute left-1 p-1.5 aspect-square rounded-full text-muted-foreground hover:text-foreground"
       >
         <Search className="size-4" />
@@ -128,8 +132,8 @@ export function SearchInput({
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         autoFocus={autoFocus}
-        placeholder={placeholder}
-        aria-label={ariaLabel}
+        placeholder={resolvedPlaceholder}
+        aria-label={resolvedAriaLabel}
         disabled={disabled}
         className="bg-background border-border/80 pl-10 pr-9 text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary shadow-none"
       />
@@ -142,7 +146,7 @@ export function SearchInput({
           size="icon"
           onClick={handleClear}
           disabled={disabled}
-          aria-label="Xóa nội dung tìm kiếm"
+          aria-label={t("search.clearAriaLabel")}
           className="absolute right-1 p-1.5 aspect-square rounded-full text-muted-foreground hover:text-foreground"
         >
           <X className="size-4" />

@@ -6,6 +6,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Fragment } from "react"
 
@@ -23,6 +24,7 @@ interface IDataTableRowActionsProps<T> {
  * Stops click propagation so row-level click handlers (e.g. detail drawer) are never triggered.
  */
 export function DataTableRowActions<T>({ item, actions }: IDataTableRowActionsProps<T>) {
+  const { t } = useLocale()
   const visibleActions = actions.filter((action) => !action.hidden)
   if (visibleActions.length === 0) {
     return null
@@ -43,7 +45,7 @@ export function DataTableRowActions<T>({ item, actions }: IDataTableRowActionsPr
             variant="ghost"
             size="icon-sm"
             className="text-muted-foreground hover:text-foreground"
-            aria-label="Thao tác"
+            aria-label={t("actions.actions")}
           >
             <MoreHorizontal className="size-4" />
           </Button>

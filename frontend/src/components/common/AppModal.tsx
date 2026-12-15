@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -52,6 +53,7 @@ export function AppModal({
   contentClassName,
   showCloseButton,
 }: IAppModalProps) {
+  const { t } = useLocale()
   const hasHeader = Boolean(title)
   const shouldShowClose = showCloseButton ?? true
 
@@ -98,7 +100,7 @@ export function AppModal({
                 size="icon"
                 onClick={onClose}
                 className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
-                aria-label="Đóng"
+                aria-label={t("actions.close")}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -106,8 +108,10 @@ export function AppModal({
           </div>
         ) : (
           <>
-            <DialogTitle className="sr-only">Hộp thoại</DialogTitle>
-            <DialogDescription className="sr-only">Cửa sổ tương tác</DialogDescription>
+            <DialogTitle className="sr-only">{t("dialog.defaultTitle")}</DialogTitle>
+            <DialogDescription className="sr-only">
+              {t("dialog.defaultDescription")}
+            </DialogDescription>
           </>
         )}
 

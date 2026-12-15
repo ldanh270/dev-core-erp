@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type ControlSize, getControlSizeClass } from "@/config/ui-density.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import * as React from "react"
@@ -31,13 +32,15 @@ export function DateRangePicker({
   startDate,
   endDate,
   onChange,
-  placeholder = "Chọn khoảng ngày...",
+  placeholder,
   disabled = false,
   className,
   triggerClassName,
   size = "default",
   clearable = true,
 }: IDateRangePickerProps) {
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder ?? t("datePicker.selectRange")
   const [open, setOpen] = React.useState(false)
   const [tempStart, setTempStart] = React.useState<string | null>(startDate || null)
   const [tempEnd, setTempEnd] = React.useState<string | null>(endDate || null)
@@ -52,13 +55,13 @@ export function DateRangePicker({
       return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`
     }
     if (startDate) {
-      return `Từ ${formatDisplayDate(startDate)}`
+      return t("datePicker.fromDate", { date: formatDisplayDate(startDate) })
     }
     if (endDate) {
-      return `Đến ${formatDisplayDate(endDate)}`
+      return t("datePicker.toDate", { date: formatDisplayDate(endDate) })
     }
-    return placeholder
-  }, [startDate, endDate, placeholder])
+    return resolvedPlaceholder
+  }, [startDate, endDate, resolvedPlaceholder, t])
 
   const handleApply = () => {
     onChange?.({ startDate: tempStart, endDate: tempEnd })

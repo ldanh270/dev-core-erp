@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { DialogFooter } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Loader2 } from "lucide-react"
 
@@ -14,6 +15,8 @@ interface IFormActionFooterProps {
  * and reduce code duplication as suggested by Codacy.
  */
 export function FormActionFooter({ onCancel, submitLabel, isPending }: IFormActionFooterProps) {
+  const { t } = useLocale()
+
   return (
     <DialogFooter className="mt-4">
       <Button
@@ -24,7 +27,7 @@ export function FormActionFooter({ onCancel, submitLabel, isPending }: IFormActi
           onCancel()
         }}
       >
-        Hủy bỏ
+        {t("actions.cancel")}
       </Button>
       <Button
         type="submit"

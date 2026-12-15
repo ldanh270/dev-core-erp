@@ -7,6 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 
 import { RotateCcw } from "lucide-react"
 
@@ -27,6 +28,8 @@ export function ApplicationFilterControls({
   onTypeFilterChange,
   onReset,
 }: IApplicationFilterControlsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-3">
       <div className="min-w-[180px]">
@@ -50,7 +53,7 @@ export function ApplicationFilterControls({
 
       <Button type="button" variant="outline" onClick={onReset} className="gap-1.5">
         <RotateCcw className="size-4" />
-        Đặt lại
+        {t("actions.reset")}
       </Button>
     </div>
   )

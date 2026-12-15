@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type ControlSize, getControlSizeClass } from "@/config/ui-density.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import * as React from "react"
@@ -32,7 +33,7 @@ export function DatePicker({
   id,
   value,
   onChange,
-  placeholder = "Chọn ngày...",
+  placeholder,
   disabled = false,
   className,
   triggerClassName,
@@ -41,6 +42,8 @@ export function DatePicker({
   minDate,
   maxDate,
 }: IDatePickerProps) {
+  const { t } = useLocale()
+  const resolvedPlaceholder = placeholder ?? t("datePicker.selectDate")
   const [open, setOpen] = React.useState(false)
 
   const selectedDate = React.useMemo(() => parseDate(value), [value])
@@ -128,7 +131,7 @@ export function DatePicker({
           >
             <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate">
-              {value ? formatDisplayDate(value) : placeholder}
+              {value ? formatDisplayDate(value) : resolvedPlaceholder}
             </span>
             {clearable && value && !disabled && (
               <span
@@ -136,7 +139,7 @@ export function DatePicker({
                 tabIndex={0}
                 onClick={handleClear}
                 className="ml-1 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                title="Xóa ngày"
+                title={t("actions.clear")}
               >
                 <X className="h-3.5 w-3.5" />
               </span>

@@ -2,6 +2,7 @@ import { PageCard } from "@/components/common/PageCard"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -83,10 +84,12 @@ export function EntityCard({
   meta,
   actions,
   onDetail,
-  detailLabel = "Xem chi tiết",
+  detailLabel,
   onClick,
   className,
 }: IEntityCardProps) {
+  const { t } = useLocale()
+  const resolvedDetailLabel = detailLabel ?? t("actions.viewDetail")
   const activeBadges = badges.filter((b): b is string | IEntityCardBadge => Boolean(b))
 
   return (
@@ -183,7 +186,7 @@ export function EntityCard({
                     onDetail()
                   }}
                 >
-                  {detailLabel}
+                  {resolvedDetailLabel}
                   <ArrowRight size={13} />
                 </Button>
               )}

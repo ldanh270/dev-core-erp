@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -50,6 +51,7 @@ export function AppDrawer({
   contentClassName,
   showCloseButton,
 }: IAppDrawerProps) {
+  const { t } = useLocale()
   const hasHeader = Boolean(title)
   const shouldShowClose = showCloseButton ?? true
 
@@ -96,7 +98,7 @@ export function AppDrawer({
                 size="icon"
                 onClick={onClose}
                 className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
-                aria-label="Đóng"
+                aria-label={t("actions.close")}
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -104,8 +106,8 @@ export function AppDrawer({
           </div>
         ) : (
           <>
-            <SheetTitle className="sr-only">Bảng chi tiết</SheetTitle>
-            <SheetDescription className="sr-only">Bảng xem chi tiết nội dung</SheetDescription>
+            <SheetTitle className="sr-only">{t("dialog.drawerTitle")}</SheetTitle>
+            <SheetDescription className="sr-only">{t("dialog.drawerDescription")}</SheetDescription>
             {shouldShowClose && (
               <div className="absolute top-4 left-4 z-50">
                 <Button
@@ -114,7 +116,7 @@ export function AppDrawer({
                   size="icon"
                   onClick={onClose}
                   className="w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm border border-border shadow-sm hover:bg-muted"
-                  aria-label="Đóng"
+                  aria-label={t("actions.close")}
                 >
                   <X size={16} className="text-muted-foreground" />
                 </Button>

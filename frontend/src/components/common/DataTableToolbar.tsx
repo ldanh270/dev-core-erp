@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Search } from "lucide-react"
 
@@ -15,9 +16,12 @@ interface IDataTableToolbarProps {
 export function DataTableToolbar({
   searchQuery,
   onSearchChange,
-  searchPlaceholder = "Tìm kiếm...",
+  searchPlaceholder,
   actions,
 }: IDataTableToolbarProps) {
+  const { t } = useLocale()
+  const resolvedPlaceholder = searchPlaceholder ?? t("search.placeholder")
+
   return (
     <div className="min-h-row-toolbar px-toolbar-x py-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-border bg-muted/20">
       <div className="flex items-center gap-3 flex-1">
@@ -26,7 +30,7 @@ export function DataTableToolbar({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               size="sm"
-              placeholder={searchPlaceholder}
+              placeholder={resolvedPlaceholder}
               value={searchQuery}
               onChange={(e) => {
                 onSearchChange(e.target.value)

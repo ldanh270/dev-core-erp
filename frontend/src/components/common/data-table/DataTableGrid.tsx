@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/common/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLocale } from "@/hooks/use-locale"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
@@ -78,6 +79,8 @@ function DataTableEmptyRow({
   searchValue,
   emptyState,
 }: IDataTableEmptyRowProps) {
+  const { t } = useLocale()
+
   return (
     <tr className="h-full">
       <td colSpan={colSpan} className="h-full p-4">
@@ -85,14 +88,14 @@ function DataTableEmptyRow({
           {hasActiveSearch ? (
             <EmptyState
               icon={emptyState?.icon || Inbox}
-              title="Không tìm thấy kết quả phù hợp"
-              description={`Không có bản ghi nào khớp với từ khóa "${searchValue}".`}
+              title={t("table.noSearchResultsTitle")}
+              description={t("table.noSearchResultsDescription", { keyword: searchValue ?? "" })}
             />
           ) : (
             <EmptyState
               icon={emptyState?.icon || Inbox}
-              title={emptyState?.title || "Không có dữ liệu"}
-              description={emptyState?.description || "Chưa có bản ghi nào được ghi nhận."}
+              title={emptyState?.title || t("table.emptyTitle")}
+              description={emptyState?.description || t("table.emptyDescription")}
               action={emptyState?.action}
             />
           )}

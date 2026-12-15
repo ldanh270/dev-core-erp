@@ -4,6 +4,7 @@ import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
 import { SearchInput } from "@/components/common/SearchInput"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { type ReactNode, useCallback, useMemo, useState } from "react"
@@ -133,7 +134,7 @@ export function DataTablePage<T>({
   onRowContextMenu,
   rowClassName,
   rowActions,
-  rowActionsHeader = "Thao tác",
+  rowActionsHeader,
   detailDrawer,
   activeRowKey,
   isLoading = false,
@@ -142,6 +143,8 @@ export function DataTablePage<T>({
   pagination,
   extraContent,
 }: IDataTablePageProps<T>) {
+  const { t } = useLocale()
+  const resolvedRowActionsHeader = rowActionsHeader ?? t("actions.actions")
   const [selectedDrawerRow, setSelectedDrawerRow] = useState<{
     item: T
     key: string | number
@@ -175,7 +178,7 @@ export function DataTablePage<T>({
     if (!rowActions) return columns
     const actionsCol: IDataTableColumn<T> = {
       id: "__row_actions__",
-      header: rowActionsHeader,
+      header: resolvedRowActionsHeader,
       align: "right",
       width: "72px",
       cell: (item, index) => {
@@ -184,7 +187,7 @@ export function DataTablePage<T>({
       },
     }
     return [...columns, actionsCol]
-  }, [columns, rowActions, rowActionsHeader])
+  }, [columns, rowActions, resolvedRowActionsHeader])
 
   const effectiveOnRowClick = useMemo(() => {
     if (onRowClick) return onRowClick
@@ -329,7 +332,7 @@ export function DataTablePage<T>({
       ) : undefined
     ) : detailDrawer.showDefaultCloseFooter !== false ? (
       <Button type="button" variant="outline" onClick={closeDetailDrawer}>
-        Đóng
+        {t("actions.close")}
       </Button>
     ) : undefined
   ) : undefined

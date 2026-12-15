@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 export interface IAppPaginationProps {
@@ -38,6 +39,7 @@ export function AppPagination({
   pageSizeOptions = [10, 20, 50, 100],
   className,
 }: IAppPaginationProps) {
+  const { t } = useLocale()
   const effectiveTotalPages = Math.max(1, totalPages || 1)
   const safeCurrentPage = Math.min(Math.max(1, currentPage || 1), effectiveTotalPages)
   const safeTotalItems = totalItems ?? 0
@@ -99,7 +101,9 @@ export function AppPagination({
       <div className="flex flex-col sm:flex-row items-center gap-3 text-muted-foreground">
         {onItemsPerPageChange && (
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Hiển thị</span>
+            <span className="text-xs font-medium text-muted-foreground">
+              {t("pagination.show")}
+            </span>
             <Select
               value={itemsPerPage.toString()}
               onValueChange={(val) => {
@@ -125,7 +129,7 @@ export function AppPagination({
 
         {totalItems !== undefined && (
           <div className="text-center sm:text-left text-xs font-medium text-muted-foreground">
-            {safeTotalItems === 0 ? "0" : `${startItemIndex}-${endItemIndex}`} trên{" "}
+            {safeTotalItems === 0 ? "0" : `${startItemIndex}-${endItemIndex}`} {t("pagination.of")}{" "}
             <span className="font-semibold text-foreground">{safeTotalItems}</span>
           </div>
         )}
@@ -138,8 +142,8 @@ export function AppPagination({
             <PaginationItem>
               <PaginationPrevious
                 href="#"
-                text="Trước"
-                aria-label="Đi đến trang trước"
+                text={t("pagination.previous")}
+                aria-label={t("pagination.previousAriaLabel")}
                 onClick={(e) => {
                   e.preventDefault()
                   if (!isPrevDisabled) onPageChange(safeCurrentPage - 1)
@@ -149,7 +153,7 @@ export function AppPagination({
                   isPrevDisabled && "opacity-50 pointer-events-none cursor-not-allowed",
                 )}
                 aria-disabled={isPrevDisabled}
-                title="Trang trước"
+                title={t("pagination.previousTitle")}
               />
             </PaginationItem>
 
@@ -190,8 +194,8 @@ export function AppPagination({
             <PaginationItem>
               <PaginationNext
                 href="#"
-                text="Sau"
-                aria-label="Đi đến trang sau"
+                text={t("pagination.next")}
+                aria-label={t("pagination.nextAriaLabel")}
                 onClick={(e) => {
                   e.preventDefault()
                   if (!isNextDisabled) onPageChange(safeCurrentPage + 1)
@@ -201,7 +205,7 @@ export function AppPagination({
                   isNextDisabled && "opacity-50 pointer-events-none cursor-not-allowed",
                 )}
                 aria-disabled={isNextDisabled}
-                title="Trang sau"
+                title={t("pagination.nextTitle")}
               />
             </PaginationItem>
           </PaginationContent>

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import { cn } from "@/lib/utils"
 
@@ -32,11 +33,13 @@ export function BackButton({
   backHref,
   fallbackHref,
   onBack,
-  label = "Quay lại",
+  label,
   variant = "icon",
   className,
   title,
 }: IBackButtonProps) {
+  const { t } = useLocale()
+  const resolvedLabel = label ?? t("actions.back")
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault()
     if (onBack) {
@@ -59,7 +62,7 @@ export function BackButton({
     }
   }
 
-  const tooltip = title || label
+  const tooltip = title || resolvedLabel
 
   if (variant === "pill") {
     return (
@@ -72,11 +75,11 @@ export function BackButton({
           "rounded-full border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0 gap-1.5",
           className,
         )}
-        aria-label={label}
+        aria-label={resolvedLabel}
         title={tooltip}
       >
         <ArrowLeft className="size-4" />
-        <span>{label}</span>
+        <span>{resolvedLabel}</span>
       </Button>
     )
   }
@@ -91,7 +94,7 @@ export function BackButton({
         "rounded-full border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0",
         className,
       )}
-      aria-label={label}
+      aria-label={resolvedLabel}
       title={tooltip}
     >
       <ArrowLeft className="size-4" />
