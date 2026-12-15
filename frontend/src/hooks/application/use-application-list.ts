@@ -1,4 +1,5 @@
-import type { useAllApplications } from "@/hooks/application/use-all-applications"
+import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
+import type { StatusFilter, useAllApplications } from "@/hooks/application/use-all-applications"
 import type { useManageApplications } from "@/hooks/application/use-manage-applications"
 import type { useMyApplications } from "@/hooks/application/use-my-applications"
 
@@ -58,9 +59,9 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   const statusTabs = useMemo(
     () => [
       { id: "all", label: "Tất cả", count: stats.total },
-      { id: "pending", label: "Chờ duyệt", count: stats.pending },
-      { id: "approved", label: "Đã duyệt", count: stats.approved },
-      { id: "rejected", label: "Không duyệt", count: stats.rejected },
+      { id: APPLICATION_STATUS.PENDING, label: "Chờ duyệt", count: stats.pending },
+      { id: APPLICATION_STATUS.APPROVED, label: "Đã duyệt", count: stats.approved },
+      { id: APPLICATION_STATUS.REJECTED, label: "Không duyệt", count: stats.rejected },
     ],
     [stats],
   )
@@ -84,7 +85,7 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   const handleTabChange = useCallback(
     (id: string) => {
       beginTransition()
-      setStatusFilter(id as "all" | "PENDING" | "APPROVED" | "REJECTED" | "CANCELLED")
+      setStatusFilter(id as StatusFilter)
       setPage(1)
     },
     [beginTransition, setPage, setStatusFilter],
