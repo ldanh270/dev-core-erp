@@ -43,7 +43,7 @@ describe("i18n VI/EN translation engine", () => {
     expect(PART_TIME_AVAILABILITY_ASSIGN_VALIDATION.OUTSIDE_FREE_RANGE).toBe(
       "Assigned shift falls outside the employee's available slots",
     )
-    expect(getLocalizedSubsystemName({ id: "hrm", name: "Nhân sự" })).toBe("HR Management")
+    expect(getLocalizedSubsystemName({ id: "hrm", name: "Nhân sự" })).toBe("Employee")
     expect(getLocalizedNavItemName({ path: ROUTES.HRM.EMPLOYEES, name: "Hồ sơ nhân sự" })).toBe(
       "Employee Directory",
     )

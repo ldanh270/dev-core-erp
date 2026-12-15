@@ -4,7 +4,7 @@ import type { NavigationDictionary } from "../vi/navigation"
 export const enNavigation: NavigationDictionary = {
   subsystems: {
     hrm: {
-      name: "HR Management",
+      name: "Employee",
       description: "Manage employee profiles, contracts, insurance, and records...",
     },
     application: {

@@ -1,4 +1,6 @@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useLocale } from "@/hooks/use-locale"
+import { translateUiLabel } from "@/i18n/translate-ui-label"
 
 interface IApplicationSubHeaderProps {
   activeTab: string
@@ -14,6 +16,7 @@ export function ApplicationSubHeader({
   mineSubTab,
   onSubTabChange,
 }: IApplicationSubHeaderProps) {
+  const { locale } = useLocale()
   if (activeTab !== "mine") return null
 
   return (
@@ -29,13 +32,13 @@ export function ApplicationSubHeader({
             value="list"
             className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary px-1 py-2 font-medium text-sm transition-colors shadow-none"
           >
-            Danh sách đơn
+            {translateUiLabel("Danh sách đơn", locale)}
           </TabsTrigger>
           <TabsTrigger
             value="leaves"
             className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary px-1 py-2 font-medium text-sm transition-colors shadow-none"
           >
-            Tổng phép
+            {translateUiLabel("Tổng phép", locale)}
           </TabsTrigger>
         </TabsList>
       </Tabs>

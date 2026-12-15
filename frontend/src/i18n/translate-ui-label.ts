@@ -26,11 +26,16 @@ const VI_TO_EN_UI_LABELS = new Map<string, string>([
   ["Làm mới", "Refresh"],
   ["Đặt lại", "Reset"],
   ["Duyệt đơn", "Approve"],
-  ["Không duyệt", "Reject"],
+  ["Không duyệt", "Rejected"],
   ["Đồng ý đổi ca", "Confirm Swap"],
   ["Không duyệt đổi ca", "Reject Swap"],
 
   // Tabs & filters
+  ["Danh sách đơn", "Request List"],
+  ["Tổng phép", "Leave Balance"],
+  ["Số phép", "Total Leave"],
+  ["Đã dùng", "Used"],
+  ["Còn lại", "Remaining"],
   ["Tất cả", "All"],
   ["Tất cả loại đơn", "All Request Types"],
   ["Loại đơn", "Request Type"],
