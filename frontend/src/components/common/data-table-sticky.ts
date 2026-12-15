@@ -1,15 +1,23 @@
 import type { CSSProperties } from "react"
 
-import type { IDataTableColumn } from "./data-table.types"
+import type { DataTableStickyColumnsProp, IDataTableColumn } from "./data-table.types"
+
+/** Fallback pixel width used for a pinned column when no explicit pixel width is declared. */
+const DEFAULT_STICKY_COL_WIDTH_PX = 160
+
+/** Fallback pixel width used for unpinned columns when computing total horizontal scroll width. */
+const DEFAULT_SCROLL_COL_WIDTH_PX = 140
 
 export interface IStickyLayoutResult {
-  /** Left offset (in px) for each sticky column = cumulative width of preceding sticky columns */
+  /** Left offset (in px) for each sticky column = cumulative width of preceding sticky columns. */
   offsets: Record<string, number>
-  /** ID of the rightmost sticky column (to append separator border and drop shadow) */
+  /** Resolved pixel width (in px) for each sticky column. */
+  widths: Record<string, number>
+  /** ID of the rightmost sticky column (to append separator border and drop shadow). */
   lastStickyId: string | undefined
-  /** Total width (in px) of all columns combined; undefined if any column lacks a valid pixel width */
+  /** Total minimum width (in px) of all columns combined to guarantee horizontal scrolling. */
   totalMinWidth: number | undefined
-  /** Set of column IDs that have valid sticky positioning enabled */
+  /** Set of column IDs that have sticky positioning enabled. */
   stickyColIds: Set<string>
 }
 
@@ -32,54 +40,86 @@ export function parsePixelWidth(width?: string | number): number | undefined {
 }
 
 /**
- * Computes sticky column layout, offsets, and minimum table width for DataTablePage.
- * Pure deterministic function with zero external side effects, easily testable.
+ * Normalizes the `stickyColumns` prop into leading count, explicit column ID set, and breakpoint.
  *
- * @param columns List of data table column configurations
- * @returns StickyLayoutResult containing offsets, lastStickyId, totalMinWidth, and stickyColIds
+ * @param stickyColumns - Shorthand count or full sticky configuration object.
+ * @returns Normalized sticky column selection parameters.
  */
-export function computeStickyLayout<T>(columns: IDataTableColumn<T>[]): IStickyLayoutResult {
-  const offsets: Record<string, number> = {}
-  const stickyColIds = new Set<string>()
-  let lastStickyId: string | undefined
-  let accumulatedStickyWidth = 0
-  let accumulatedTotalWidth = 0
-  let allColumnsHavePx = true
-
-  for (const col of columns) {
-    const pxWidth = parsePixelWidth(col.width) ?? parsePixelWidth(col.minWidth)
-
-    if (pxWidth === undefined) {
-      allColumnsHavePx = false
-      if (col.sticky || col.stickyLeft) {
-        if (import.meta.env?.DEV) {
-          console.warn(
-            `[DataTableSticky] Column "${col.id}" is marked sticky but lacks a valid pixel width ("${col.width}"). Sticky behavior will be skipped for this column.`,
-          )
-        }
-      }
-    } else {
-      accumulatedTotalWidth += pxWidth
-    }
-
-    const isMarkedSticky = Boolean(col.sticky || col.stickyLeft)
-    if (isMarkedSticky && pxWidth !== undefined) {
-      // Prioritize explicit stickyLeftOffset if provided (backward compatibility)
-      const manualOffset = parsePixelWidth(col.stickyLeftOffset)
-      const currentOffset = manualOffset !== undefined ? manualOffset : accumulatedStickyWidth
-
-      offsets[col.id] = currentOffset
-      stickyColIds.add(col.id)
-      lastStickyId = col.id
-      accumulatedStickyWidth = currentOffset + pxWidth
+export function normalizeStickyConfig(stickyColumns?: DataTableStickyColumnsProp): {
+  count: number
+  columnIds: ReadonlySet<string>
+  minBreakpoint: "always" | "md" | "lg"
+} {
+  if (typeof stickyColumns === "number") {
+    return {
+      count: Math.max(0, Math.floor(stickyColumns)),
+      columnIds: new Set<string>(),
+      minBreakpoint: "md",
     }
   }
 
   return {
+    count: Math.max(0, Math.floor(stickyColumns?.count ?? 0)),
+    columnIds: new Set(stickyColumns?.columnIds ?? []),
+    minBreakpoint: stickyColumns?.minBreakpoint ?? "md",
+  }
+}
+
+/**
+ * Computes sticky column layout, left pixel offsets, and minimum table width for `DataTableGrid`.
+ * Pure deterministic function supporting both per-column `sticky` flags and table-level `stickyColumns`.
+ *
+ * @param columns - Visible data table column definitions in display order.
+ * @param stickyColumns - Optional table-level sticky column configuration or leading count.
+ * @returns Computed offsets, widths, rightmost sticky column ID, and horizontal scroll min-width.
+ */
+export function computeStickyLayout<T>(
+  columns: IDataTableColumn<T>[],
+  stickyColumns?: DataTableStickyColumnsProp,
+): IStickyLayoutResult {
+  const { count, columnIds } = normalizeStickyConfig(stickyColumns)
+  const offsets: Record<string, number> = {}
+  const widths: Record<string, number> = {}
+  const stickyColIds = new Set<string>()
+
+  let lastStickyId: string | undefined
+  let accumulatedStickyWidth = 0
+  let accumulatedTotalWidth = 0
+  let hasAnyExplicitWidth = false
+
+  columns.forEach((col, index) => {
+    const explicitPx = parsePixelWidth(col.width) ?? parsePixelWidth(col.minWidth)
+    if (explicitPx !== undefined) {
+      hasAnyExplicitWidth = true
+    }
+
+    const isMarkedSticky =
+      Boolean(col.sticky || col.stickyLeft) || index < count || columnIds.has(col.id)
+
+    const effectivePx =
+      explicitPx ?? (isMarkedSticky ? DEFAULT_STICKY_COL_WIDTH_PX : DEFAULT_SCROLL_COL_WIDTH_PX)
+    accumulatedTotalWidth += effectivePx
+
+    if (isMarkedSticky) {
+      const manualOffset = parsePixelWidth(col.stickyLeftOffset)
+      const currentOffset = manualOffset !== undefined ? manualOffset : accumulatedStickyWidth
+
+      offsets[col.id] = currentOffset
+      widths[col.id] = effectivePx
+      stickyColIds.add(col.id)
+      lastStickyId = col.id
+      accumulatedStickyWidth = currentOffset + effectivePx
+    }
+  })
+
+  const shouldEnforceMinWidth =
+    accumulatedTotalWidth > 0 && (hasAnyExplicitWidth || stickyColIds.size > 0)
+
+  return {
     offsets,
+    widths,
     lastStickyId,
-    totalMinWidth:
-      allColumnsHavePx && accumulatedTotalWidth > 0 ? accumulatedTotalWidth : undefined,
+    totalMinWidth: shouldEnforceMinWidth ? accumulatedTotalWidth : undefined,
     stickyColIds,
   }
 }
@@ -88,21 +128,36 @@ export type StickyCellStyle = CSSProperties & {
   [key: `--${string}`]: string | number | undefined
 }
 
+/** Options controlling sticky cell styling and scroll-aware elevation. */
+export interface IStickyCellOptions {
+  isHeader?: boolean
+  isStickyEnabled?: boolean
+  isScrolledX?: boolean
+}
+
 /**
- * Helper generating utility classes and inline styles for sticky cells (th/td)
- * used inside DataTablePage or custom renderRows implementations.
+ * Generates utility classes and inline styles for sticky header/body cells (`th`/`td`)
+ * used inside `DataTableGrid` or custom `renderRows` implementations.
+ *
+ * @param col - Target column definition.
+ * @param layout - Computed sticky layout from `computeStickyLayout`.
+ * @param options - Cell role (`isHeader`), responsive toggle, and horizontal scroll state.
+ * @returns Merged `className` and `style` props for the cell element.
  */
 export function getStickyCellProps<T>(
   col: IDataTableColumn<T>,
   layout: IStickyLayoutResult,
-  options?: { isHeader?: boolean; isDesktop?: boolean },
+  options?: IStickyCellOptions,
 ): { className?: string; style?: StickyCellStyle } {
   const isSticky = layout.stickyColIds.has(col.id)
   const isHeader = options?.isHeader ?? false
-  const isDesktop = options?.isDesktop ?? true
-  const effectiveWidth = col.width || col.minWidth
+  const isStickyEnabled = options?.isStickyEnabled ?? true
+  const isScrolledX = options?.isScrolledX ?? false
+  const resolvedStickyWidth = layout.widths[col.id]
+  const effectiveWidth =
+    col.width || col.minWidth || (resolvedStickyWidth ? `${resolvedStickyWidth}px` : undefined)
 
-  if (!isSticky || !isDesktop) {
+  if (!isSticky || !isStickyEnabled) {
     if (isHeader) {
       return {
         className: "sticky top-0 z-20 bg-card",
@@ -123,23 +178,23 @@ export function getStickyCellProps<T>(
   const isLast = col.id === layout.lastStickyId
   const offsetPx = layout.offsets[col.id] ?? 0
 
-  // Direct GPU hardware-accelerated pinning:
-  // - Direct numeric pixel `left: ${offsetPx}px` instead of CSS variable to allow
-  //   the compositor thread to handle horizontal scroll without frame-lag / stuttering.
-  // - `translate3d(0, 0, 0)` to promote sticky cells to an isolated composite layer.
   const baseClass = isHeader
     ? "sticky top-0 z-30 bg-card [will-change:transform]"
     : "sticky z-10 bg-card group-hover:bg-muted [will-change:transform]"
 
-  const shadowClass = isLast
-    ? "border-r border-border shadow-[4px_0_6px_-4px_hsl(var(--foreground)/0.12)]"
+  // Crisp vertical divider on the rightmost pinned column, plus scroll-aware elevation shadow
+  // using valid CSS color-mix (works with hex theme tokens in both light and dark modes).
+  const dividerClass = isLast
+    ? isScrolledX
+      ? "border-r border-border shadow-[6px_0_12px_-4px_color-mix(in_srgb,var(--foreground)_12%,transparent)]"
+      : "border-r border-border"
     : ""
 
   return {
-    className: `${baseClass} ${shadowClass}`.trim(),
+    className: `${baseClass} ${dividerClass}`.trim(),
     style: {
       width: effectiveWidth,
-      minWidth: col.minWidth || col.width,
+      minWidth: col.minWidth || effectiveWidth,
       maxWidth: effectiveWidth,
       left: `${offsetPx}px`,
       transform: "translate3d(0, 0, 0)",

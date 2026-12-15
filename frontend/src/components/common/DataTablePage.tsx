@@ -18,6 +18,8 @@ import { DataTableRowActions } from "./data-table/DataTableRowActions"
 
 export type {
   IDataTableColumn,
+  IDataTableStickyConfig,
+  DataTableStickyColumnsProp,
   IDataTableTabItem,
   IDataTablePaginationConfig,
   IDataTableRowAction,
@@ -129,6 +131,7 @@ export function DataTablePage<T>({
   filters,
   toolbarActions,
   columns,
+  stickyColumns,
   data,
   keyExtractor,
   renderRows,
@@ -242,7 +245,7 @@ export function DataTablePage<T>({
     <PageCard
       padding="none"
       className={cn(
-        "flex-1 min-h-0 flex flex-col overflow-hidden rounded-card border border-border bg-card shadow-xs",
+        "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-border bg-card shadow-xs",
         className,
       )}
     >
@@ -297,6 +300,7 @@ export function DataTablePage<T>({
       {/* Table grid viewport */}
       <DataTableGrid
         columns={resolvedColumns}
+        stickyColumns={stickyColumns}
         data={data}
         isLoading={isLoading}
         loadingRowsCount={loadingRowsCount}

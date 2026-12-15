@@ -245,6 +245,13 @@ const VI_TO_EN_UI_LABELS = new Map<string, string>([
   ["Phương thức", "Method"],
   ["Đường dẫn API", "API Path"],
   ["STT", "No."],
+
+  // Empty states
+  ["Không tìm thấy đơn phù hợp", "No matching requests"],
+  [
+    "Không có đơn từ nào phù hợp với bộ lọc hoặc từ khóa tìm kiếm hiện tại.",
+    "No requests match the current filters or search keyword.",
+  ],
 ])
 
 /**

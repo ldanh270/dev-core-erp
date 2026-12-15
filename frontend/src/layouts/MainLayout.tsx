@@ -31,7 +31,7 @@ export default function MainLayout({ children }: IMainLayoutProps) {
   }, [location.pathname, setActiveSubsystem])
 
   return (
-    <div className="flex h-screen w-full bg-background overflow-hidden">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <Sidebar className="hidden md:flex shrink-0" />
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <Header />

@@ -69,6 +69,21 @@ export interface IDataTableDetailDrawerConfig<T> {
   contentClassName?: string
 }
 
+/**
+ * Configuration for pinning leading or named columns on the left while horizontally scrolling.
+ * Pass a number shorthand (e.g. `2`) to pin the first N visible columns, or an options object.
+ */
+export interface IDataTableStickyConfig {
+  /** Pins the first `count` visible columns from the left. */
+  count?: number
+  /** Pins specific columns by `id` in addition to any column-level `sticky: true`. */
+  columnIds?: readonly string[]
+  /** Minimum breakpoint at which column pinning activates. Defaults to `"md"` (>= 768px). */
+  minBreakpoint?: "always" | "md" | "lg"
+}
+
+export type DataTableStickyColumnsProp = number | IDataTableStickyConfig
+
 export interface IDataTablePageProps<T> {
   title: string
   description?: string
@@ -110,6 +125,8 @@ export interface IDataTablePageProps<T> {
   filters?: ReactNode
   toolbarActions?: ReactNode
   columns: IDataTableColumn<T>[]
+  /** Pins important leading/named columns on the left while scrolling wide tables horizontally. */
+  stickyColumns?: DataTableStickyColumnsProp
   data: T[]
   keyExtractor?: (item: T, index: number) => string | number
   renderRows?: () => ReactNode

@@ -6,11 +6,15 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { useSidebarNavigation } from "@/hooks/use-sidebar-navigation"
 import { cn } from "@/lib/utils"
 
+import type { ReactNode } from "react"
+
 /** Props accepted by `Sidebar`. */
 export interface ISidebarProps {
   className?: string
   isMobile?: boolean
   onNavClick?: () => void
+  /** Optional trailing control rendered inside the sidebar header (e.g. mobile drawer close button). */
+  headerTrailing?: ReactNode
 }
 
 /**
@@ -20,7 +24,12 @@ export interface ISidebarProps {
  *
  * @param props - Responsive layout overrides and link-click callback (`ISidebarProps`).
  */
-export default function Sidebar({ className, isMobile = false, onNavClick }: ISidebarProps = {}) {
+export default function Sidebar({
+  className,
+  isMobile = false,
+  onNavClick,
+  headerTrailing,
+}: ISidebarProps = {}) {
   const { groups, effectiveCollapsed, toggleGroup } = useSidebarNavigation({ isMobile })
 
   return (
@@ -36,8 +45,9 @@ export default function Sidebar({ className, isMobile = false, onNavClick }: ISi
       )}
     >
       {/* Sidebar Header */}
-      <div className="flex h-16 shrink-0 items-center border-b border-border px-3">
+      <div className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
         <SidebarBrandHeader collapsed={effectiveCollapsed} />
+        {headerTrailing && <div className="shrink-0">{headerTrailing}</div>}
       </div>
 
       {/* Sidebar Navigation */}
@@ -59,8 +69,8 @@ export default function Sidebar({ className, isMobile = false, onNavClick }: ISi
       </ScrollArea>
 
       {/* Sidebar Footer */}
-      <div className="shrink-0 border-t border-border p-4">
-        <UserMenu collapsed={effectiveCollapsed} />
+      <div className="shrink-0 border-t border-border p-3">
+        <UserMenu collapsed={effectiveCollapsed} isMobile={isMobile} />
       </div>
     </aside>
   )

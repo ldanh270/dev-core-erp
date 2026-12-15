@@ -93,12 +93,12 @@ export function AppPagination({
   return (
     <div
       className={cn(
-        "flex min-h-row-pagination flex-col sm:flex-row items-center justify-between gap-4 px-toolbar-x py-2 border-t border-border text-xs text-muted-foreground shrink-0 bg-card",
+        "flex min-h-row-pagination shrink-0 flex-col items-center justify-between gap-2.5 border-t border-border bg-card px-toolbar-x py-2.5 text-xs text-muted-foreground sm:flex-row sm:gap-4 sm:py-2",
         className,
       )}
     >
       {/* Page size selector & total items counter */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-muted-foreground sm:justify-start">
         {onItemsPerPageChange && (
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">
@@ -136,9 +136,9 @@ export function AppPagination({
       </div>
 
       {/* Page navigation controls - always visible for structural consistency */}
-      <div className="flex items-center">
-        <Pagination className="justify-end">
-          <PaginationContent className="gap-1">
+      <div className="flex max-w-full items-center">
+        <Pagination className="justify-center sm:justify-end">
+          <PaginationContent className="flex-wrap justify-center gap-1">
             <PaginationItem>
               <PaginationPrevious
                 href="#"

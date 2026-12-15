@@ -2,6 +2,7 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/use-locale"
 import { useMediaQuery } from "@/hooks/use-media-query"
+import { useTableHorizontalScroll } from "@/hooks/use-table-horizontal-scroll"
 import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
@@ -13,14 +14,15 @@ import {
   type IStickyLayoutResult,
   computeStickyLayout,
   getStickyCellProps,
+  normalizeStickyConfig,
 } from "../data-table-sticky"
-import type { IDataTableColumn } from "../data-table.types"
+import type { DataTableStickyColumnsProp, IDataTableColumn } from "../data-table.types"
 
 interface IDataTableLoadingRowProps<T> {
   count: number
   columns: IDataTableColumn<T>[]
   stickyLayout: IStickyLayoutResult
-  isLg: boolean
+  isStickyEnabled: boolean
   tdClass: string
 }
 
@@ -32,7 +34,7 @@ function DataTableLoadingRow<T>({
   count,
   columns,
   stickyLayout,
-  isLg,
+  isStickyEnabled,
   tdClass,
 }: IDataTableLoadingRowProps<T>) {
   return (
@@ -40,7 +42,9 @@ function DataTableLoadingRow<T>({
       {Array.from({ length: count }).map((_, rIdx) => (
         <tr key={`loading-row-${rIdx}`}>
           {columns.map((col) => {
-            const stickyProps = getStickyCellProps(col, stickyLayout, { isDesktop: isLg })
+            const stickyProps = getStickyCellProps(col, stickyLayout, {
+              isStickyEnabled,
+            })
             return (
               <td
                 key={`loading-col-${col.id}`}
@@ -57,8 +61,7 @@ function DataTableLoadingRow<T>({
   )
 }
 
-interface IDataTableEmptyRowProps {
-  colSpan: number
+interface IDataTableEmptyStateProps {
   hasActiveSearch?: boolean
   searchValue?: string
   emptyState?: {
@@ -70,39 +73,41 @@ interface IDataTableEmptyRowProps {
 }
 
 /**
- * Context-aware empty state row:
- * - Search active: prompts user that keyword returned zero matches.
- * - Idle / No data: prompts default empty state with optional create action.
+ * Renders the empty state pinned to the visible scrollport width so wide tables with
+ * horizontal overflow never push or clip the empty state off-center.
+ *
+ * @param props - Active search context and optional custom empty state copy (`IDataTableEmptyStateProps`).
  */
-function DataTableEmptyRow({
-  colSpan,
+function DataTableEmptyState({
   hasActiveSearch,
   searchValue,
   emptyState,
-}: IDataTableEmptyRowProps) {
-  const { t } = useLocale()
+}: IDataTableEmptyStateProps) {
+  const { t, locale } = useLocale()
+  const resolvedTitle = emptyState?.title
+    ? translateUiLabel(emptyState.title, locale)
+    : t("table.emptyTitle")
+  const resolvedDescription = emptyState?.description
+    ? translateUiLabel(emptyState.description, locale)
+    : t("table.emptyDescription")
 
   return (
-    <tr className="h-full">
-      <td colSpan={colSpan} className="h-full p-4">
-        <div className="flex h-full min-h-[360px] items-center justify-center">
-          {hasActiveSearch ? (
-            <EmptyState
-              icon={emptyState?.icon || Inbox}
-              title={t("table.noSearchResultsTitle")}
-              description={t("table.noSearchResultsDescription", { keyword: searchValue ?? "" })}
-            />
-          ) : (
-            <EmptyState
-              icon={emptyState?.icon || Inbox}
-              title={emptyState?.title || t("table.emptyTitle")}
-              description={emptyState?.description || t("table.emptyDescription")}
-              action={emptyState?.action}
-            />
-          )}
-        </div>
-      </td>
-    </tr>
+    <div className="sticky left-0 flex min-h-[280px] w-full flex-1 items-center justify-center p-6">
+      {hasActiveSearch ? (
+        <EmptyState
+          icon={emptyState?.icon || Inbox}
+          title={t("table.noSearchResultsTitle")}
+          description={t("table.noSearchResultsDescription", { keyword: searchValue ?? "" })}
+        />
+      ) : (
+        <EmptyState
+          icon={emptyState?.icon || Inbox}
+          title={resolvedTitle}
+          description={resolvedDescription}
+          action={emptyState?.action}
+        />
+      )}
+    </div>
   )
 }
 
@@ -121,6 +126,7 @@ function isInteractiveRowTarget(target: EventTarget | null, rowElement: HTMLElem
 
 export interface IDataTableGridProps<T> {
   columns: IDataTableColumn<T>[]
+  stickyColumns?: DataTableStickyColumnsProp
   data: T[]
   isLoading?: boolean
   loadingRowsCount?: number
@@ -148,6 +154,7 @@ export interface IDataTableGridProps<T> {
  */
 export function DataTableGrid<T>({
   columns,
+  stickyColumns,
   data,
   isLoading = false,
   loadingRowsCount = 8,
@@ -187,166 +194,198 @@ export function DataTableGrid<T>({
     })
   }, [columns, isMd, isLg, isXl])
 
-  // Pure mathematical sticky coordinate map (left/right offsets) on visible set only
-  const stickyLayout = useMemo(() => computeStickyLayout(visibleColumns), [visibleColumns])
+  // Pure mathematical sticky coordinate map (left offsets and min-width) on visible set only
+  const stickyLayout = useMemo(
+    () => computeStickyLayout(visibleColumns, stickyColumns),
+    [visibleColumns, stickyColumns],
+  )
+  const { minBreakpoint } = useMemo(() => normalizeStickyConfig(stickyColumns), [stickyColumns])
+  const isStickyEnabled = minBreakpoint === "always" ? true : minBreakpoint === "lg" ? isLg : isMd
+
+  const { scrollContainerRef, isScrolledX, canScrollRight } = useTableHorizontalScroll(
+    stickyLayout.totalMinWidth ?? visibleColumns.length,
+  )
+
+  const isEmpty = !isLoading && data.length === 0
 
   return (
-    <div className="relative flex-1 min-h-0 overflow-auto">
-      <table
-        className={cn(
-          "w-full border-separate border-spacing-0 text-left",
-          stickyLayout.totalMinWidth && "table-fixed",
-          !isLoading && data.length === 0 && "min-h-full",
-        )}
-        style={
-          stickyLayout.totalMinWidth ? { minWidth: `${stickyLayout.totalMinWidth}px` } : undefined
-        }
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+      <div
+        ref={scrollContainerRef}
+        className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-auto"
       >
-        {/* colgroup enforces pixel column widths when sticky layout is active */}
-        {stickyLayout.totalMinWidth && (
-          <colgroup>
-            {visibleColumns.map((col) => (
-              <col key={`col-${col.id}`} style={col.width ? { width: col.width } : undefined} />
-            ))}
-          </colgroup>
-        )}
-
-        <thead className="sticky top-0 z-20 bg-card shadow-xs">
-          <tr>
-            {visibleColumns.map((col) => {
-              const stickyProps = getStickyCellProps(col, stickyLayout, {
-                isHeader: true,
-                isDesktop: isLg,
-              })
-              return (
-                <th
-                  key={col.id}
-                  className={cn(
-                    thClass,
-                    "border-b border-border bg-card whitespace-nowrap select-none",
-                    col.align === "center" && "text-center",
-                    col.align === "right" && "text-right",
-                    stickyProps.className,
-                    col.headerClassName,
-                  )}
-                  style={stickyProps.style}
-                >
-                  {typeof col.header === "string"
-                    ? translateUiLabel(col.header, locale)
-                    : col.header}
-                </th>
-              )
-            })}
-          </tr>
-        </thead>
-
-        <tbody
-          className={cn("divide-y divide-border", !isLoading && data.length === 0 && "h-full")}
-        >
-          {isLoading ? (
-            <DataTableLoadingRow
-              count={loadingRowsCount}
-              columns={visibleColumns}
-              stickyLayout={stickyLayout}
-              isLg={isLg}
-              tdClass={tdClass}
-            />
-          ) : data.length === 0 ? (
-            <DataTableEmptyRow
-              colSpan={visibleColumns.length}
-              hasActiveSearch={hasActiveSearch}
-              searchValue={searchValue}
-              emptyState={emptyState}
-            />
-          ) : renderRows ? (
-            renderRows()
-          ) : (
-            data.map((item, idx) => {
-              const rowKey = keyExtractor ? keyExtractor(item, idx) : idx
-              const isActiveRow =
-                activeRowKey !== undefined && activeRowKey !== null && rowKey === activeRowKey
-              return (
-                <tr
-                  key={rowKey}
-                  data-active={isActiveRow || undefined}
-                  className={cn(
-                    "group hover:bg-muted/25",
-                    onRowClick && "cursor-pointer",
-                    isActiveRow && "bg-primary/5",
-                    rowClassName ? rowClassName(item, idx) : undefined,
-                  )}
-                  onClick={
-                    onRowClick
-                      ? (e) => {
-                          if (isInteractiveRowTarget(e.target, e.currentTarget)) return
-                          const selectedText = window.getSelection()?.toString()
-                          if (selectedText && selectedText.trim().length > 0) return
-                          onRowClick(item, idx)
-                        }
-                      : undefined
-                  }
-                  onContextMenu={
-                    onRowContextMenu
-                      ? (e) => {
-                          onRowContextMenu(e, item, idx)
-                        }
-                      : undefined
-                  }
-                  tabIndex={onRowClick ? 0 : undefined}
-                  onKeyDown={
-                    onRowClick
-                      ? (e) => {
-                          if (e.key !== "Enter" && e.key !== " ") return
-                          if (isInteractiveRowTarget(e.target, e.currentTarget)) return
-                          e.preventDefault()
-                          onRowClick(item, idx)
-                        }
-                      : undefined
-                  }
-                >
-                  {visibleColumns.map((col) => {
-                    const stickyProps = getStickyCellProps(col, stickyLayout, { isDesktop: isLg })
-                    return (
-                      <td
-                        key={col.id}
-                        className={cn(
-                          tdClass,
-                          "border-b border-border bg-card group-hover:bg-muted",
-                          isActiveRow && "bg-primary/5 group-hover:bg-primary/10",
-                          col.align === "center" && "text-center",
-                          col.align === "right" && "text-right",
-                          stickyProps.className,
-                          col.className,
-                        )}
-                        style={stickyProps.style}
-                      >
-                        {(() => {
-                          const content = col.cell
-                            ? col.cell(item, idx)
-                            : col.accessor
-                              ? col.accessor(item)
-                              : null
-                          if (col.truncate) {
-                            return (
-                              <div
-                                className="min-w-0 truncate"
-                                title={typeof content === "string" ? content : undefined}
-                              >
-                                {content}
-                              </div>
-                            )
-                          }
-                          return content
-                        })()}
-                      </td>
-                    )
-                  })}
-                </tr>
-              )
-            })
+        <table
+          className={cn(
+            "w-full shrink-0 border-separate border-spacing-0 text-left",
+            stickyLayout.totalMinWidth && "table-fixed",
           )}
-        </tbody>
-      </table>
+          style={
+            stickyLayout.totalMinWidth ? { minWidth: `${stickyLayout.totalMinWidth}px` } : undefined
+          }
+        >
+          {/* colgroup enforces pixel column widths when sticky layout is active */}
+          {stickyLayout.totalMinWidth && (
+            <colgroup>
+              {visibleColumns.map((col) => {
+                const colWidth =
+                  col.width ||
+                  (stickyLayout.widths[col.id] ? `${stickyLayout.widths[col.id]}px` : undefined)
+                return (
+                  <col key={`col-${col.id}`} style={colWidth ? { width: colWidth } : undefined} />
+                )
+              })}
+            </colgroup>
+          )}
+
+          <thead className="sticky top-0 z-20 bg-card shadow-xs">
+            <tr>
+              {visibleColumns.map((col) => {
+                const stickyProps = getStickyCellProps(col, stickyLayout, {
+                  isHeader: true,
+                  isStickyEnabled,
+                  isScrolledX,
+                })
+                return (
+                  <th
+                    key={col.id}
+                    className={cn(
+                      thClass,
+                      "border-b border-border bg-card whitespace-nowrap select-none",
+                      col.align === "center" && "text-center",
+                      col.align === "right" && "text-right",
+                      stickyProps.className,
+                      col.headerClassName,
+                    )}
+                    style={stickyProps.style}
+                  >
+                    {typeof col.header === "string"
+                      ? translateUiLabel(col.header, locale)
+                      : col.header}
+                  </th>
+                )
+              })}
+            </tr>
+          </thead>
+
+          {!isEmpty && (
+            <tbody className="divide-y divide-border">
+              {isLoading ? (
+                <DataTableLoadingRow
+                  count={loadingRowsCount}
+                  columns={visibleColumns}
+                  stickyLayout={stickyLayout}
+                  isStickyEnabled={isStickyEnabled}
+                  tdClass={tdClass}
+                />
+              ) : renderRows ? (
+                renderRows()
+              ) : (
+                data.map((item, idx) => {
+                  const rowKey = keyExtractor ? keyExtractor(item, idx) : idx
+                  const isActiveRow =
+                    activeRowKey !== undefined && activeRowKey !== null && rowKey === activeRowKey
+                  return (
+                    <tr
+                      key={rowKey}
+                      data-active={isActiveRow || undefined}
+                      className={cn(
+                        "group hover:bg-muted/25",
+                        onRowClick && "cursor-pointer",
+                        isActiveRow && "bg-primary/5",
+                        rowClassName ? rowClassName(item, idx) : undefined,
+                      )}
+                      onClick={
+                        onRowClick
+                          ? (e) => {
+                              if (isInteractiveRowTarget(e.target, e.currentTarget)) return
+                              const selectedText = window.getSelection()?.toString()
+                              if (selectedText && selectedText.trim().length > 0) return
+                              onRowClick(item, idx)
+                            }
+                          : undefined
+                      }
+                      onContextMenu={
+                        onRowContextMenu
+                          ? (e) => {
+                              onRowContextMenu(e, item, idx)
+                            }
+                          : undefined
+                      }
+                      tabIndex={onRowClick ? 0 : undefined}
+                      onKeyDown={
+                        onRowClick
+                          ? (e) => {
+                              if (e.key !== "Enter" && e.key !== " ") return
+                              if (isInteractiveRowTarget(e.target, e.currentTarget)) return
+                              e.preventDefault()
+                              onRowClick(item, idx)
+                            }
+                          : undefined
+                      }
+                    >
+                      {visibleColumns.map((col) => {
+                        const stickyProps = getStickyCellProps(col, stickyLayout, {
+                          isStickyEnabled,
+                          isScrolledX,
+                        })
+                        return (
+                          <td
+                            key={col.id}
+                            className={cn(
+                              tdClass,
+                              "border-b border-border bg-card group-hover:bg-muted",
+                              isActiveRow && "bg-primary/5 group-hover:bg-primary/10",
+                              col.align === "center" && "text-center",
+                              col.align === "right" && "text-right",
+                              stickyProps.className,
+                              col.className,
+                            )}
+                            style={stickyProps.style}
+                          >
+                            {(() => {
+                              const content = col.cell
+                                ? col.cell(item, idx)
+                                : col.accessor
+                                  ? col.accessor(item)
+                                  : null
+                              if (col.truncate) {
+                                return (
+                                  <div
+                                    className="min-w-0 truncate"
+                                    title={typeof content === "string" ? content : undefined}
+                                  >
+                                    {content}
+                                  </div>
+                                )
+                              }
+                              return content
+                            })()}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })
+              )}
+            </tbody>
+          )}
+        </table>
+        {isEmpty && (
+          <DataTableEmptyState
+            hasActiveSearch={hasActiveSearch}
+            searchValue={searchValue}
+            emptyState={emptyState}
+          />
+        )}
+      </div>
+
+      {/* Subtle right-edge fade indicating more columns are available via horizontal scroll */}
+      {canScrollRight && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 right-0 bottom-0 z-30 w-6 bg-gradient-to-l from-card/90 to-transparent"
+        />
+      )}
     </div>
   )
 }

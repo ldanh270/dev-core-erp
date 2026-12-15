@@ -17,6 +17,8 @@ export { SearchInput, type ISearchInputProps } from "./SearchInput"
 export {
   DataTablePage,
   type IDataTableColumn,
+  type IDataTableStickyConfig,
+  type DataTableStickyColumnsProp,
   type IDataTableTabItem,
   type IDataTablePaginationConfig,
   type IDataTableRowAction,

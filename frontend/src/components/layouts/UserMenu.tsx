@@ -20,9 +20,10 @@ import { Link, useNavigate } from "react-router-dom"
  */
 interface IUserMenuProps {
   collapsed?: boolean
+  isMobile?: boolean
 }
 
-export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
+export default function UserMenu({ collapsed, isMobile = false }: IUserMenuProps = {}) {
   const navigate = useNavigate()
   const { t } = useLocale()
   const { logout, isLoggingOut } = useAuth()
@@ -50,23 +51,30 @@ export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className={`flex items-center rounded-lg text-sm transition-all duration-300 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
-            isCollapsed ? "w-full justify-center p-0" : "w-full justify-between p-2 gap-3"
+          type="button"
+          className={`flex min-w-0 items-center rounded-lg text-sm transition-all duration-300 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
+            isCollapsed ? "w-full justify-center p-0" : "w-full justify-between gap-2.5 p-2"
           }`}
           title={isCollapsed ? user?.fullName : undefined}
         >
           <div
-            className={`flex items-center overflow-hidden ${isCollapsed ? "justify-center" : "gap-3"}`}
+            className={`flex min-w-0 flex-1 items-center overflow-hidden ${isCollapsed ? "justify-center" : "gap-2.5"}`}
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
               {userInitial}
             </div>
             {!isCollapsed && (
-              <div className="flex flex-col items-start overflow-hidden leading-none">
-                <span className="truncate text-sm font-medium text-foreground">
+              <div className="flex min-w-0 flex-1 flex-col items-start overflow-hidden text-left leading-tight">
+                <span
+                  className="w-full truncate text-sm font-medium text-foreground"
+                  title={user?.fullName || undefined}
+                >
                   {user?.fullName || "Lê Đức Anh"}
                 </span>
-                <span className="mt-1 truncate text-xs text-muted-foreground">
+                <span
+                  className="mt-0.5 w-full truncate text-xs text-muted-foreground"
+                  title={user?.email || undefined}
+                >
                   {user?.email || "user@example.com"}
                 </span>
               </div>
@@ -77,10 +85,10 @@ export default function UserMenu({ collapsed }: IUserMenuProps = {}) {
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        align={isCollapsed ? "center" : "end"}
-        alignOffset={isCollapsed ? 0 : 4}
-        side="right"
-        sideOffset={isCollapsed ? 12 : 8}
+        align={isMobile ? "start" : isCollapsed ? "center" : "end"}
+        alignOffset={isMobile || isCollapsed ? 0 : 4}
+        side={isMobile ? "top" : "right"}
+        sideOffset={isMobile ? 8 : isCollapsed ? 12 : 8}
         className="w-56 rounded-xl"
       >
         <DropdownMenuLabel className="px-3 py-2 font-normal">
