@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import type { IAddChatParticipantsDto, IConversationSummaryDto } from "@/types/chat.types"
@@ -25,10 +26,10 @@ export function useAddChatParticipants() {
           conversation.id === updatedConversation.id ? updatedConversation : conversation,
         ),
       )
-      toast.success("Đã thêm thành viên vào nhóm")
+      toast.success(i18n.t("chat:toasts.addParticipantsSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể thêm thành viên"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.addParticipantsError")))
     },
   })
 }

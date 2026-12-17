@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import type { ICreateGroupConversationDto } from "@/types/chat.types"
@@ -17,10 +18,10 @@ export function useCreateGroupChat() {
     mutationFn: (dto: ICreateGroupConversationDto) => chatApi.createGroupConversation(dto),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
-      toast.success("Tạo nhóm chat thành công")
+      toast.success(i18n.t("chat:toasts.createGroupSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể tạo nhóm chat"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.createGroupError")))
     },
   })
 }

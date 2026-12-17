@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import type { IUpdateParticipantSettingsDto } from "@/types/chat.types"
@@ -25,7 +26,7 @@ export function useUpdateChatSettings() {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể cập nhật cài đặt"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.updateSettingsError")))
     },
   })
 }

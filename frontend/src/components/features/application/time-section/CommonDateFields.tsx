@@ -1,6 +1,7 @@
 import { DatePicker } from "@/components/common"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useLocale } from "@/hooks/use-locale"
 
 /** Props accepted by `CommonDateFields`. */
 export interface ICommonDateFieldsProps {
@@ -12,16 +13,6 @@ export interface ICommonDateFieldsProps {
   isEndDateBeforeStart: boolean
 }
 
-const START_DATE_LABELS = new Map<string, string>([
-  [APPLICATION_TYPES.OVERTIME.LABEL, "Ngày tăng ca"],
-  [APPLICATION_TYPES.SHIFT_SWAP.LABEL, "Ngày ca của bạn"],
-  [APPLICATION_TYPES.LATE_EARLY.LABEL, "Ngày làm việc"],
-  [APPLICATION_TYPES.FORGOT_CARD.LABEL, "Ngày làm việc"],
-  [APPLICATION_TYPES.WORK_FROM_HOME.LABEL, "Ngày làm việc từ xa"],
-  [APPLICATION_TYPES.RESIGNATION.LABEL, "Ngày thôi việc"],
-  [APPLICATION_TYPES.REGIME.LABEL, "Ngày bắt đầu áp dụng"],
-])
-
 const SINGLE_DAY_TYPES: readonly string[] = [
   APPLICATION_TYPES.OVERTIME.LABEL,
   APPLICATION_TYPES.SHIFT_SWAP.LABEL,
@@ -30,6 +21,26 @@ const SINGLE_DAY_TYPES: readonly string[] = [
   APPLICATION_TYPES.RESIGNATION.LABEL,
   APPLICATION_TYPES.FORGOT_CARD.LABEL,
 ]
+
+function getStartDateLabel(type: string, t: ReturnType<typeof useLocale>["t"]): string {
+  switch (type) {
+    case APPLICATION_TYPES.OVERTIME.LABEL:
+      return t("application:createPage.timeSection.dateFields.overtimeDate")
+    case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
+      return t("application:createPage.timeSection.dateFields.yourShiftDate")
+    case APPLICATION_TYPES.LATE_EARLY.LABEL:
+    case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      return t("application:createPage.timeSection.dateFields.workDate")
+    case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
+      return t("application:createPage.timeSection.dateFields.remoteWorkDate")
+    case APPLICATION_TYPES.RESIGNATION.LABEL:
+      return t("application:createPage.timeSection.dateFields.resignationDate")
+    case APPLICATION_TYPES.REGIME.LABEL:
+      return t("application:createPage.timeSection.dateFields.regimeStartDate")
+    default:
+      return t("application:createPage.timeSection.dateFields.startDate")
+  }
+}
 
 /** Shared start/end date picker fields rendered for non-leave application types. */
 export function CommonDateFields({
@@ -40,7 +51,8 @@ export function CommonDateFields({
   showDateFutureError,
   isEndDateBeforeStart,
 }: ICommonDateFieldsProps) {
-  const startLabel = START_DATE_LABELS.get(type) ?? "Ngày bắt đầu"
+  const { t } = useLocale()
+  const startLabel = getStartDateLabel(type, t)
   const hideEndDate = SINGLE_DAY_TYPES.includes(type)
 
   return (
@@ -52,21 +64,27 @@ export function CommonDateFields({
           onChange={(val) => {
             set("startDate", val || "")
           }}
-          placeholder="Chọn ngày..."
+          placeholder={t("application:createPage.timeSection.dateFields.selectDatePlaceholder")}
           size="sm"
         />
         {showDatePastError && (
-          <span className="text-xs text-destructive">Thời gian không được ở quá khứ</span>
+          <span className="text-xs text-destructive">
+            {t("application:createPage.timeSection.dateFields.pastDateError")}
+          </span>
         )}
         {showDateFutureError && (
-          <span className="text-xs text-destructive">Thời gian không được ở tương lai</span>
+          <span className="text-xs text-destructive">
+            {t("application:createPage.timeSection.dateFields.futureDateError")}
+          </span>
         )}
       </div>
 
       {!hideEndDate && (
         <div className="space-y-1.5">
           <label className="text-xs font-medium text-foreground">
-            {type === APPLICATION_TYPES.REGIME.LABEL ? "Ngày kết thúc chế độ" : "Ngày kết thúc"}
+            {type === APPLICATION_TYPES.REGIME.LABEL
+              ? t("application:createPage.timeSection.dateFields.regimeEndDate")
+              : t("application:createPage.timeSection.dateFields.endDate")}
           </label>
           <DatePicker
             value={form.endDate || null}
@@ -74,12 +92,14 @@ export function CommonDateFields({
             onChange={(val) => {
               set("endDate", val || "")
             }}
-            placeholder="Chọn ngày kết thúc..."
+            placeholder={t(
+              "application:createPage.timeSection.dateFields.selectEndDatePlaceholder",
+            )}
             size="sm"
           />
           {isEndDateBeforeStart && (
             <span className="text-xs text-destructive">
-              Ngày kết thúc không được nhỏ hơn ngày bắt đầu
+              {t("application:createPage.timeSection.dateFields.endBeforeStartError")}
             </span>
           )}
         </div>

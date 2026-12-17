@@ -1,4 +1,5 @@
 import { CHAT_CONFIG, CHAT_STREAM_EVENT } from "@/config/entities/chat.config"
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
@@ -52,7 +53,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.CREATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể gửi tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.sendMessageError")))
     },
   })
 
@@ -63,7 +64,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.UPDATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể chỉnh sửa tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.editMessageError")))
     },
   })
 
@@ -73,7 +74,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.RECALLED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể thu hồi tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.recallMessageError")))
     },
   })
 
@@ -84,7 +85,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.UPDATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể cập nhật trạng thái ghim"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.pinMessageError")))
     },
   })
 
@@ -95,10 +96,10 @@ export function useChatMessages(conversationId?: string) {
       messages.forEach((message) => {
         applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.CREATED, message }, user?.id)
       })
-      toast.success("Đã chuyển tiếp tin nhắn")
+      toast.success(i18n.t("chat:toasts.forwardMessageSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể chuyển tiếp tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.forwardMessageError")))
     },
   })
 

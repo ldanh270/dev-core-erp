@@ -3,12 +3,14 @@ import { InvalidTokenCard } from "@/components/features/auth/InvalidTokenCard"
 import { ResetPasswordForm } from "@/components/features/auth/ResetPasswordForm"
 import { ValidatingTokenLoader } from "@/components/features/auth/ValidatingTokenLoader"
 import { useResetPassword } from "@/hooks/auth/use-reset-password"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * ResetPassword page component
  * Pure declarative orchestrator coordinating token verification state and forms.
  */
 export default function ResetPassword() {
+  const { t } = useLocale()
   const {
     isValidating,
     tokenValid,
@@ -29,8 +31,8 @@ export default function ResetPassword() {
     <InvalidTokenCard onBackToLogin={backToLogin} />
   ) : (
     <AuthSplitLayout
-      title="Đặt lại mật khẩu"
-      description="Thiết lập mật khẩu mới cho tài khoản của bạn để tiếp tục truy cập hệ thống."
+      title={t("auth:resetPassword.pageTitle")}
+      description={t("auth:resetPassword.pageDescription")}
     >
       <ResetPasswordForm
         register={register}

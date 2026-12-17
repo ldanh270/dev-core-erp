@@ -1,5 +1,6 @@
 import { DataTablePage, type IDataTableColumn } from "@/components/common"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { type ReactNode, useMemo } from "react"
@@ -37,11 +38,13 @@ export function LeavesSummaryTab({
   onOpenCreate,
   extraContent,
 }: ILeavesSummaryTabProps) {
+  const { t } = useLocale()
+
   const columns = useMemo<IDataTableColumn<ILeaveSummaryRow>[]>(
     () => [
       {
         id: "totalLeaves",
-        header: "Số phép",
+        header: t("application:dashboard.leavesSummary.totalLeaves"),
         align: "center",
         cell: (row) => (
           <span className={cn("text-lg font-bold", TYPOGRAPHY.CELL_CODE)}>{row.totalLeaves}</span>
@@ -49,7 +52,7 @@ export function LeavesSummaryTab({
       },
       {
         id: "usedLeaves",
-        header: "Đã dùng",
+        header: t("application:dashboard.leavesSummary.usedLeaves"),
         align: "center",
         cell: (row) => (
           <span className={cn("text-lg font-bold", TYPOGRAPHY.CELL_CODE)}>{row.usedLeaves}</span>
@@ -57,7 +60,7 @@ export function LeavesSummaryTab({
       },
       {
         id: "remainingLeaves",
-        header: "Còn lại",
+        header: t("application:dashboard.leavesSummary.remainingLeaves"),
         align: "center",
         cell: (row) => (
           <span className={cn("text-lg font-bold text-primary", TYPOGRAPHY.CELL_CODE)}>
@@ -66,16 +69,16 @@ export function LeavesSummaryTab({
         ),
       },
     ],
-    [],
+    [t],
   )
 
   return (
     <DataTablePage<ILeaveSummaryRow>
-      title="Đơn của tôi"
-      description="Tra cứu, theo dõi và quản lý đơn từ cá nhân."
+      title={t("application:dashboard.mineTitle")}
+      description={t("application:dashboard.mineDescription")}
       variant="viewport"
       primaryAction={{
-        label: "Tạo đơn",
+        label: t("application:dashboard.createAction"),
         icon: Plus,
         onClick: onOpenCreate,
       }}

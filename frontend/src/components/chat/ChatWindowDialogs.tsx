@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
@@ -49,15 +50,15 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
   onSubmitForward,
   onClosePreview,
 }: IChatWindowDialogsProps) {
+  const { t } = useLocale()
+
   return (
     <>
       <Dialog open={isForwardDialogOpen} onOpenChange={onForwardDialogChange}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Chuyển tiếp tin nhắn</DialogTitle>
-            <DialogDescription>
-              Chọn một hoặc nhiều cuộc trò chuyện nhận tin nhắn.
-            </DialogDescription>
+            <DialogTitle>{t("chat:dialogs.forwardTitle")}</DialogTitle>
+            <DialogDescription>{t("chat:dialogs.forwardDescription")}</DialogDescription>
           </DialogHeader>
           <div className="max-h-72 space-y-1 overflow-y-auto">
             {conversations.map((conversation) => (
@@ -88,7 +89,7 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
               className="gap-2"
             >
               <Check className="h-4 w-4" />
-              Chuyển tiếp
+              {t("chat:dialogs.forwardSubmit")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -102,14 +103,14 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
           <div className="relative max-w-4xl max-h-[90vh]">
             <img
               src={previewImage}
-              alt="Xem trước ảnh"
+              alt={t("chat:dialogs.imagePreviewAlt")}
               className="max-h-[90vh] max-w-full rounded-lg object-contain"
             />
             <Button
               type="button"
               variant={CHAT_BUTTON_VARIANT.SECONDARY}
               size={CHAT_BUTTON_SIZE.ICON_SM}
-              aria-label="Đóng ảnh xem trước"
+              aria-label={t("chat:dialogs.closeImagePreviewAriaLabel")}
               onClick={onClosePreview}
               className="absolute -top-3 -right-3 shadow-md"
             >

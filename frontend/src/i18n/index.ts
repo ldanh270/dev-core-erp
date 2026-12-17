@@ -9,11 +9,17 @@ import {
   SUPPORTED_LOCALE_VALUES,
   type SupportedLocale,
 } from "./i18n.constants"
+import { enApplication } from "./locales/en/application"
 import { enAttendance } from "./locales/en/attendance"
+import { enAuth } from "./locales/en/auth"
+import { enChat } from "./locales/en/chat"
 import { enCommon } from "./locales/en/common"
 import { enErrors } from "./locales/en/errors"
 import { enNavigation } from "./locales/en/navigation"
+import { viApplication } from "./locales/vi/application"
 import { viAttendance } from "./locales/vi/attendance"
+import { viAuth } from "./locales/vi/auth"
+import { viChat } from "./locales/vi/chat"
 import { viCommon } from "./locales/vi/common"
 import { viErrors } from "./locales/vi/errors"
 import { viNavigation } from "./locales/vi/navigation"
@@ -24,12 +30,18 @@ export const i18nResources = {
     [I18N_NAMESPACES.COMMON]: viCommon,
     [I18N_NAMESPACES.NAVIGATION]: viNavigation,
     [I18N_NAMESPACES.ATTENDANCE]: viAttendance,
+    [I18N_NAMESPACES.APPLICATION]: viApplication,
+    [I18N_NAMESPACES.AUTH]: viAuth,
+    [I18N_NAMESPACES.CHAT]: viChat,
     [I18N_NAMESPACES.ERRORS]: viErrors,
   },
   [SUPPORTED_LOCALES.EN]: {
     [I18N_NAMESPACES.COMMON]: enCommon,
     [I18N_NAMESPACES.NAVIGATION]: enNavigation,
     [I18N_NAMESPACES.ATTENDANCE]: enAttendance,
+    [I18N_NAMESPACES.APPLICATION]: enApplication,
+    [I18N_NAMESPACES.AUTH]: enAuth,
+    [I18N_NAMESPACES.CHAT]: enChat,
     [I18N_NAMESPACES.ERRORS]: enErrors,
   },
 } as const
@@ -66,6 +78,9 @@ void i18next.use(initReactI18next).init({
     I18N_NAMESPACES.COMMON,
     I18N_NAMESPACES.NAVIGATION,
     I18N_NAMESPACES.ATTENDANCE,
+    I18N_NAMESPACES.APPLICATION,
+    I18N_NAMESPACES.AUTH,
+    I18N_NAMESPACES.CHAT,
     I18N_NAMESPACES.ERRORS,
   ],
   interpolation: {

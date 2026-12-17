@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useLocale } from "@/hooks/use-locale"
 
 /** Props accepted by `LeaveApplicationFields`. */
 export interface ILeaveApplicationFieldsProps {
@@ -25,20 +26,24 @@ export function LeaveApplicationFields({
   isStartDatePast,
   isEndDateBeforeStart,
 }: ILeaveApplicationFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="mb-4">
-        <h4 className="mb-3 text-sm font-bold text-foreground">Thời gian</h4>
+        <h4 className="mb-3 text-sm font-bold text-foreground">
+          {t("application:createPage.timeSection.leaveFields.heading")}
+        </h4>
         <div className="overflow-hidden rounded-md border border-border bg-background">
           <div className="grid grid-cols-[200px_350px_1fr] border-b border-border bg-muted/30">
             <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
-              Kiểu nghỉ
+              {t("application:createPage.timeSection.leaveFields.leaveTypeCol")}
             </div>
             <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
-              Thời gian
+              {t("application:createPage.timeSection.leaveFields.timeRangeCol")}
             </div>
             <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
-              Lý do
+              {t("application:createPage.timeSection.leaveFields.reasonCol")}
             </div>
           </div>
           <div className="grid grid-cols-[200px_350px_1fr]">
@@ -50,7 +55,11 @@ export function LeaveApplicationFields({
                 }}
               >
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
-                  <SelectValue placeholder="Chọn kiểu nghỉ" />
+                  <SelectValue
+                    placeholder={t(
+                      "application:createPage.timeSection.leaveFields.leaveTypePlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {LEAVE_TYPE_OPTIONS.map((o) => (
@@ -68,7 +77,9 @@ export function LeaveApplicationFields({
                   onChange={(val) => {
                     set("startDate", val || "")
                   }}
-                  placeholder="Từ ngày"
+                  placeholder={t(
+                    "application:createPage.timeSection.leaveFields.fromDatePlaceholder",
+                  )}
                   size="sm"
                   triggerClassName="w-36"
                 />
@@ -79,22 +90,28 @@ export function LeaveApplicationFields({
                   onChange={(val) => {
                     set("endDate", val || "")
                   }}
-                  placeholder="Đến ngày"
+                  placeholder={t(
+                    "application:createPage.timeSection.leaveFields.toDatePlaceholder",
+                  )}
                   size="sm"
                   triggerClassName="w-36"
                 />
               </div>
               {isStartDatePast && (
-                <span className="text-xs text-destructive">Thời gian không được ở quá khứ</span>
+                <span className="text-xs text-destructive">
+                  {t("application:createPage.timeSection.dateFields.pastDateError")}
+                </span>
               )}
               {isEndDateBeforeStart && (
-                <span className="text-xs text-destructive">Ngày kết thúc không được nhỏ hơn</span>
+                <span className="text-xs text-destructive">
+                  {t("application:createPage.timeSection.leaveFields.endBeforeStartShortError")}
+                </span>
               )}
             </div>
             <div className="flex items-center p-3">
               <input
                 type="text"
-                placeholder="Nhập lý do"
+                placeholder={t("application:createPage.timeSection.leaveFields.reasonPlaceholder")}
                 value={form.reason}
                 onChange={(e) => {
                   set("reason", e.target.value)
@@ -108,9 +125,9 @@ export function LeaveApplicationFields({
 
       <div className="mt-4">
         <label className="mb-2 flex items-center gap-1 text-xs font-medium text-foreground">
-          Chứng từ đính kèm
+          {t("application:createPage.timeSection.leaveFields.evidenceLabel")}
           <span className="font-normal text-muted-foreground">
-            (Hỗ trợ định dạng: JPEG, PNG, WEBP, GIF, PDF. Tối đa 10MB)
+            {t("application:createPage.timeSection.leaveFields.evidenceFormatHint")}
           </span>
         </label>
         <ApplicationFileUploader
@@ -120,14 +137,14 @@ export function LeaveApplicationFields({
         />
         {form.documentUrl && (
           <div className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">
-            Đã tải lên tệp:{" "}
+            {t("application:createPage.timeSection.leaveFields.uploadedPrefix")}{" "}
             <a
               href={form.documentUrl}
               target="_blank"
               rel="noreferrer"
               className="underline transition-colors hover:text-primary/80"
             >
-              Xem tài liệu
+              {t("application:createPage.timeSection.leaveFields.viewDocument")}
             </a>
           </div>
         )}

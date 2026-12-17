@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useLocale } from "@/hooks/use-locale"
 import { minutesToTime } from "@/lib/utils"
 import type { IEmployeeShiftSummary } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
@@ -32,21 +33,27 @@ export function ShiftSwapApplicationFields({
   partnerShifts,
   employees,
 }: IShiftSwapApplicationFieldsProps) {
+  const { t } = useLocale()
+
   return type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL ? null : (
     <>
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-foreground">Ngày ca của đồng nghiệp</label>
+        <label className="text-xs font-medium text-foreground">
+          {t("application:createPage.timeSection.shiftSwap.partnerDateLabel")}
+        </label>
         <DatePicker
           value={form.swapWithDate || null}
           onChange={(val) => {
             set("swapWithDate", val || "")
           }}
-          placeholder="Chọn ngày ca đổi..."
+          placeholder={t("application:createPage.timeSection.shiftSwap.partnerDatePlaceholder")}
           size="sm"
         />
       </div>
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-foreground">Ca của đồng nghiệp</label>
+        <label className="text-xs font-medium text-foreground">
+          {t("application:createPage.timeSection.shiftSwap.partnerShiftLabel")}
+        </label>
         <Select
           value={form.swapWithShiftId || EMPTY_SHIFT_VALUE}
           onValueChange={(value) => {
@@ -54,10 +61,16 @@ export function ShiftSwapApplicationFields({
           }}
         >
           <SelectTrigger className="h-9 rounded-full bg-background px-3">
-            <SelectValue placeholder="Chọn ca làm việc" />
+            <SelectValue
+              placeholder={t(
+                "application:createPage.timeSection.shiftSwap.partnerShiftPlaceholder",
+              )}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={EMPTY_SHIFT_VALUE}>Chọn ca làm việc</SelectItem>
+            <SelectItem value={EMPTY_SHIFT_VALUE}>
+              {t("application:createPage.timeSection.shiftSwap.partnerShiftPlaceholder")}
+            </SelectItem>
             {partnerShifts.length > 0 ? (
               partnerShifts.map((s) => (
                 <SelectItem key={s.id} value={s.id}>
@@ -67,18 +80,20 @@ export function ShiftSwapApplicationFields({
               ))
             ) : form.swapWithDate && form.swapWithEmployeeId ? (
               <SelectItem disabled value="no_partner_shift">
-                Không có ca trong ngày này
+                {t("application:createPage.timeSection.shiftSwap.noPartnerShift")}
               </SelectItem>
             ) : (
               <SelectItem disabled value="partner_shift_requires_context">
-                Chọn ngày và nhân sự trước
+                {t("application:createPage.timeSection.shiftSwap.partnerShiftRequiresContext")}
               </SelectItem>
             )}
           </SelectContent>
         </Select>
       </div>
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-foreground">Nhân sự đổi ca</label>
+        <label className="text-xs font-medium text-foreground">
+          {t("application:createPage.timeSection.shiftSwap.partnerEmployeeLabel")}
+        </label>
         <Select
           value={form.swapWithEmployeeId || EMPTY_EMPLOYEE_VALUE}
           onValueChange={(value) => {
@@ -86,10 +101,16 @@ export function ShiftSwapApplicationFields({
           }}
         >
           <SelectTrigger className="h-9 rounded-full bg-background px-3">
-            <SelectValue placeholder="Chọn nhân sự" />
+            <SelectValue
+              placeholder={t(
+                "application:createPage.timeSection.shiftSwap.partnerEmployeePlaceholder",
+              )}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={EMPTY_EMPLOYEE_VALUE}>Chọn nhân sự</SelectItem>
+            <SelectItem value={EMPTY_EMPLOYEE_VALUE}>
+              {t("application:createPage.timeSection.shiftSwap.partnerEmployeePlaceholder")}
+            </SelectItem>
             {employees.map((emp) => (
               <SelectItem key={emp.id} value={emp.id}>
                 {emp.fullName} ({emp.username})

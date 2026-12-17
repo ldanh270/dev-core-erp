@@ -1,5 +1,6 @@
 import { CHAT_CONFIG, CHAT_MESSAGE_TYPE } from "@/config/entities/chat.config"
 import { CHAT_QUERY_KEYS } from "@/hooks/chat/chat-query-keys"
+import { useLocale } from "@/hooks/use-locale"
 import { chatApi } from "@/lib/chat-api"
 import type { IChatMessageDto } from "@/types/chat.types"
 
@@ -22,6 +23,7 @@ export interface IConversationMessageSearchResult extends IChatMessageDto {
  * @returns State and list of matched messages
  */
 export function useConversationMessageSearch(conversationId: string) {
+  const { t } = useLocale()
   const [messageQuery, setMessageQuery] = useState("")
   const [debouncedMessageQuery, setDebouncedMessageQuery] = useState("")
 
@@ -41,14 +43,19 @@ export function useConversationMessageSearch(conversationId: string) {
     enabled: debouncedMessageQuery.length >= CHAT_CONFIG.MIN_SEARCH_QUERY_LENGTH,
   })
 
-  const messages = useMemo<IConversationMessageSearchResult[]>(
-    () =>
+  const messages = useMemo<IConversationMessageSearchResult[]>(() => {
+    const previewLabels: IMessagePreviewLabels = {
+      sentImage: t("chat:preview.sentImage"),
+      sentFile: t("chat:preview.sentFile"),
+    }
+
+    return (
       messageSearchQuery.data?.map((message) => ({
         ...message,
-        preview: getMessagePreview(message),
-      })) ?? [],
-    [messageSearchQuery.data],
-  )
+        preview: getMessagePreview(message, previewLabels),
+      })) ?? []
+    )
+  }, [messageSearchQuery.data, t])
 
   return {
     messageQuery,
@@ -60,18 +67,24 @@ export function useConversationMessageSearch(conversationId: string) {
   }
 }
 
+interface IMessagePreviewLabels {
+  sentImage: string
+  sentFile: string
+}
+
 /**
  * Builds a readable search-result preview from text or attachment metadata.
  * Strips mention markdown syntax (@[name](emp:id)) for plain display.
  *
  * @param message Raw message data
+ * @param labels Localized fallback labels for media attachments
  * @returns Plain-text preview string
  */
-function getMessagePreview(message: IChatMessageDto): string {
+function getMessagePreview(message: IChatMessageDto, labels: IMessagePreviewLabels): string {
   if (message.content) {
     return message.content.replace(/[@#!]\[(.+?)\]\((?:emp|proj|task):[^)]+\)/g, "$1")
   }
-  if (message.type === CHAT_MESSAGE_TYPE.IMAGE) return "Đã gửi một hình ảnh"
-  if (message.type === CHAT_MESSAGE_TYPE.FILE) return message.fileName || "Đã gửi một tệp đính kèm"
+  if (message.type === CHAT_MESSAGE_TYPE.IMAGE) return labels.sentImage
+  if (message.type === CHAT_MESSAGE_TYPE.FILE) return message.fileName || labels.sentFile
   return ""
 }

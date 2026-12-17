@@ -1,5 +1,6 @@
 import { MENTION_PREFIX, MENTION_TOKEN_ENTITY } from "@/config/entities/chat.config"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IChatMessageMention } from "@/types/chat.types"
 
@@ -28,6 +29,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
   content,
   isOutgoing = false,
 }: IMentionMessageRendererProps) {
+  const { t } = useLocale()
   const elements: React.ReactNode[] = []
 
   if (content) {
@@ -57,7 +59,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
                 ? "bg-primary-foreground/15 text-primary-foreground border border-primary-foreground/30"
                 : "bg-primary/10 text-primary border border-primary/20"
             }`}
-            title={`Nhân viên: ${label}`}
+            title={t("chat:mentionRenderer.employeeTitle", { name: label })}
           >
             <User className="w-3 h-3 text-current shrink-0" />
             <span>@{label}</span>
@@ -78,7 +80,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
                 ? "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25 border border-primary-foreground/30"
                 : "bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20"
             }`}
-            title={`Mở dự án: ${label}`}
+            title={t("chat:mentionRenderer.projectTitle", { name: label })}
           >
             <Briefcase
               className={`w-3 h-3 shrink-0 ${isOutgoing ? "text-current" : "text-blue-500"}`}
@@ -101,7 +103,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
                 ? "bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25 border border-primary-foreground/30"
                 : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20"
             }`}
-            title={`Mở công việc: ${label}`}
+            title={t("chat:mentionRenderer.taskTitle", { name: label })}
           >
             <CheckSquare
               className={`w-3 h-3 shrink-0 ${isOutgoing ? "text-current" : "text-emerald-500"}`}

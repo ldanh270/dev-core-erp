@@ -16,13 +16,40 @@ import {
   type ISubmitApplicationFormState,
   useSubmitApplicationForm,
 } from "@/hooks/application/use-submit-application-form"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { useState } from "react"
 
 import { ArrowLeft, Send, X } from "lucide-react"
 
+function resolveAppTypeMeta(type: string) {
+  switch (type) {
+    case APPLICATION_TYPES.OVERTIME.LABEL:
+      return APP_TYPE_META.OVERTIME
+    case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
+      return APP_TYPE_META.WORK_FROM_HOME
+    case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
+      return APP_TYPE_META.SHIFT_SWAP
+    case APPLICATION_TYPES.LATE_EARLY.LABEL:
+      return APP_TYPE_META.LATE_EARLY
+    case APPLICATION_TYPES.RESIGNATION.LABEL:
+      return APP_TYPE_META.RESIGNATION
+    case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      return APP_TYPE_META.FORGOT_CARD
+    case APPLICATION_TYPES.REGIME.LABEL:
+      return APP_TYPE_META.REGIME
+    case APPLICATION_TYPES.RECRUITMENT.LABEL:
+      return APP_TYPE_META.RECRUITMENT
+    case APPLICATION_TYPES.LEAVE.LABEL:
+    default:
+      return APP_TYPE_META.LEAVE
+  }
+}
+
 function ApplicationTypePicker({ onClose }: { onClose: () => void }) {
+  useLocale()
+
   return (
     <div className="p-6 grid grid-cols-2 gap-4">
       {Object.entries(APP_TYPE_META).map(([type, m]) => {
@@ -74,6 +101,7 @@ function SubmitApplicationDateFields({
   onStartDateChange: (val: string) => void
   onEndDateChange: (val: string) => void
 }) {
+  const { t } = useLocale()
   const Icon = meta.icon
   const hideEndDate = (
     [
@@ -95,30 +123,32 @@ function SubmitApplicationDateFields({
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-semibold text-muted-foreground">
             {selectedType === APPLICATION_TYPES.LATE_EARLY.LABEL
-              ? "Ngày làm việc *"
+              ? t("application:submitModal.workDateRequired")
               : selectedType === APPLICATION_TYPES.RESIGNATION.LABEL
-                ? "Ngày thôi việc *"
-                : "Ngày bắt đầu *"}
+                ? t("application:submitModal.resignationDateRequired")
+                : t("application:submitModal.startDateRequired")}
           </label>
           <DatePicker
             value={startDate || null}
             onChange={(val) => {
               onStartDateChange(val || "")
             }}
-            placeholder="Chọn ngày..."
+            placeholder={t("application:submitModal.selectDatePlaceholder")}
             size="sm"
           />
         </div>
         {!hideEndDate && (
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Ngày kết thúc</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.endDateLabel")}
+            </label>
             <DatePicker
               value={endDate || null}
               minDate={startDate}
               onChange={(val) => {
                 onEndDateChange(val || "")
               }}
-              placeholder="Chọn ngày kết thúc..."
+              placeholder={t("application:submitModal.endDatePlaceholder")}
               size="sm"
             />
           </div>
@@ -140,12 +170,16 @@ function SubmitApplicationTypeSpecificFields({
     v: ISubmitApplicationFormState[K],
   ) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       {selectedType === APPLICATION_TYPES.LEAVE.LABEL && (
         <>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Loại nghỉ phép *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.leaveTypeRequired")}
+            </label>
             <Select
               value={form.leaveType}
               onValueChange={(val) => {
@@ -153,7 +187,7 @@ function SubmitApplicationTypeSpecificFields({
               }}
             >
               <SelectTrigger className="h-10 rounded-full bg-background">
-                <SelectValue placeholder="Chọn loại nghỉ phép..." />
+                <SelectValue placeholder={t("application:submitModal.leaveTypePlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 {LEAVE_TYPE_OPTIONS.map((o) => (
@@ -165,7 +199,9 @@ function SubmitApplicationTypeSpecificFields({
             </Select>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Chế độ lương *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.salaryRegimeRequired")}
+            </label>
             <div className="grid grid-cols-2 gap-2">
               {([REGIME_TYPE.PAID, REGIME_TYPE.UNPAID] as const).map((rt) => (
                 <Button
@@ -177,7 +213,9 @@ function SubmitApplicationTypeSpecificFields({
                   }}
                   className="rounded-full h-10 text-xs font-semibold"
                 >
-                  {rt === REGIME_TYPE.PAID ? "Có lương" : "Không lương"}
+                  {rt === REGIME_TYPE.PAID
+                    ? t("application:submitModal.paid")
+                    : t("application:submitModal.unpaid")}
                 </Button>
               ))}
             </div>
@@ -187,10 +225,12 @@ function SubmitApplicationTypeSpecificFields({
 
       {selectedType === APPLICATION_TYPES.OVERTIME.LABEL && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-muted-foreground">ID Ca làm việc *</label>
+          <label className="text-xs font-semibold text-muted-foreground">
+            {t("application:submitModal.shiftIdRequired")}
+          </label>
           <Input
             required
-            placeholder="Nhập CUID ca làm việc..."
+            placeholder={t("application:submitModal.shiftIdPlaceholder")}
             value={form.employeeShiftId}
             onChange={(e) => {
               setFormField("employeeShiftId", e.target.value)
@@ -203,10 +243,12 @@ function SubmitApplicationTypeSpecificFields({
       {selectedType === APPLICATION_TYPES.LATE_EARLY.LABEL && (
         <>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">ID Ca làm việc *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.shiftIdRequired")}
+            </label>
             <Input
               required
-              placeholder="Nhập CUID ca làm việc..."
+              placeholder={t("application:submitModal.shiftIdPlaceholder")}
               value={form.employeeShiftId}
               onChange={(e) => {
                 setFormField("employeeShiftId", e.target.value)
@@ -215,7 +257,9 @@ function SubmitApplicationTypeSpecificFields({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Loại *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.lateEarlyTypeRequired")}
+            </label>
             <div className="grid grid-cols-2 gap-2">
               {([true, false] as const).map((v) => (
                 <Button
@@ -227,13 +271,17 @@ function SubmitApplicationTypeSpecificFields({
                   }}
                   className="rounded-full h-10 text-xs font-semibold"
                 >
-                  {v ? "Đi muộn" : "Về sớm"}
+                  {v
+                    ? t("application:submitModal.lateArrival")
+                    : t("application:submitModal.earlyLeave")}
                 </Button>
               ))}
             </div>
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">Số phút (1–480) *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.durationMinutesRequired")}
+            </label>
             <Input
               type="number"
               required
@@ -252,10 +300,12 @@ function SubmitApplicationTypeSpecificFields({
       {selectedType === APPLICATION_TYPES.SHIFT_SWAP.LABEL && (
         <>
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">ID Ca của bạn *</label>
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("application:submitModal.yourShiftIdRequired")}
+            </label>
             <Input
               required
-              placeholder="Nhập CUID ca làm việc..."
+              placeholder={t("application:submitModal.shiftIdPlaceholder")}
               value={form.employeeShiftId}
               onChange={(e) => {
                 setFormField("employeeShiftId", e.target.value)
@@ -265,10 +315,10 @@ function SubmitApplicationTypeSpecificFields({
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-muted-foreground">
-              ID Nhân viên muốn đổi (tùy chọn)
+              {t("application:submitModal.peerEmployeeIdOptional")}
             </label>
             <Input
-              placeholder="CUID nhân viên..."
+              placeholder={t("application:submitModal.peerEmployeeIdPlaceholder")}
               value={form.swapWithEmployeeId}
               onChange={(e) => {
                 setFormField("swapWithEmployeeId", e.target.value)
@@ -278,10 +328,10 @@ function SubmitApplicationTypeSpecificFields({
           </div>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-muted-foreground">
-              ID Ca muốn đổi sang (tùy chọn)
+              {t("application:submitModal.peerShiftIdOptional")}
             </label>
             <Input
-              placeholder="CUID ca làm việc..."
+              placeholder={t("application:submitModal.peerShiftIdPlaceholder")}
               value={form.swapWithShiftId}
               onChange={(e) => {
                 setFormField("swapWithShiftId", e.target.value)
@@ -294,9 +344,11 @@ function SubmitApplicationTypeSpecificFields({
 
       {selectedType === APPLICATION_TYPES.WORK_FROM_HOME.LABEL && (
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-semibold text-muted-foreground">Địa điểm làm việc</label>
+          <label className="text-xs font-semibold text-muted-foreground">
+            {t("application:submitModal.workLocationLabel")}
+          </label>
           <Input
-            placeholder="VD: Tại nhà, Quán cà phê..."
+            placeholder={t("application:submitModal.workLocationPlaceholder")}
             value={form.location}
             onChange={(e) => {
               setFormField("location", e.target.value)
@@ -320,17 +372,21 @@ function SubmitApplicationReasonFields({
   onReasonChange: (val: string) => void
   onNoteChange: (val: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-semibold text-muted-foreground">
-          Lý do{" "}
-          <span className="text-muted-foreground/70 font-normal">(tối thiểu 5 ký tự nếu điền)</span>
+          {t("application:submitModal.reasonLabel")}{" "}
+          <span className="text-muted-foreground/70 font-normal">
+            {t("application:submitModal.reasonHint")}
+          </span>
         </label>
         <Textarea
           rows={3}
           minLength={5}
-          placeholder="Nhập lý do gửi đơn..."
+          placeholder={t("application:submitModal.reasonPlaceholder")}
           value={reason}
           onChange={(e) => {
             onReasonChange(e.target.value)
@@ -340,9 +396,11 @@ function SubmitApplicationReasonFields({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-semibold text-muted-foreground">Ghi chú thêm</label>
+        <label className="text-xs font-semibold text-muted-foreground">
+          {t("application:submitModal.noteLabel")}
+        </label>
         <Input
-          placeholder="Thông tin bổ sung (nếu có)..."
+          placeholder={t("application:submitModal.notePlaceholder")}
           value={note}
           onChange={(e) => {
             onNoteChange(e.target.value)
@@ -361,6 +419,7 @@ export interface ISubmitModalProps {
 }
 
 export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISubmitModalProps) {
+  const { t } = useLocale()
   const [step, setStep] = useState<"type" | "details">(initialType ? "details" : "type")
   const selectedType = initialType || ""
 
@@ -370,9 +429,7 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
     onClose,
   })
 
-  const meta =
-    Object.entries(APP_TYPE_META).find(([k]) => k === selectedType)?.[1] ||
-    APP_TYPE_META[APPLICATION_TYPES.LEAVE.LABEL]
+  const meta = resolveAppTypeMeta(selectedType)
 
   return (
     <div
@@ -402,12 +459,14 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
             )}
             <div>
               <h2 className="text-base font-bold text-foreground">
-                {step === "type" ? "Tạo mới đơn từ" : `Tạo đơn ${meta.label}`}
+                {step === "type"
+                  ? t("application:submitModal.typeStepTitle")
+                  : t("application:submitModal.detailsStepTitle", { label: meta.label })}
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {step === "type"
-                  ? "Chọn loại đơn bạn muốn gửi"
-                  : "Điền thông tin chi tiết và xác nhận"}
+                  ? t("application:submitModal.typeStepSubtitle")
+                  : t("application:submitModal.detailsStepSubtitle")}
               </p>
             </div>
           </div>
@@ -468,7 +527,7 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
               }}
               className="flex-1 rounded-full h-10 font-semibold"
             >
-              Quay lại
+              {t("common:actions.back")}
             </Button>
             <Button
               type="submit"
@@ -479,12 +538,12 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
               {isSubmitting ? (
                 <>
                   <div className="h-4 w-4 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
-                  Đang gửi...
+                  {t("application:submitModal.submitting")}
                 </>
               ) : (
                 <>
                   <Send size={15} />
-                  Gửi đơn
+                  {t("application:submitModal.submitAction")}
                 </>
               )}
             </Button>

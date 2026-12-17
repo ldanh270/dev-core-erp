@@ -1,6 +1,7 @@
 import type { IChatWindowProps } from "@/components/chat/chat-window.types"
 import { useConfirm } from "@/components/common"
-import { CHAT_BUTTON_VARIANT, CHAT_RECEIPT_STATUS } from "@/config/entities/chat.config"
+import { CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IChatMessageDto } from "@/types/chat.types"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -53,6 +54,7 @@ export function useChatWindow(options: UseChatWindowOptions) {
     currentEmployeeId,
   } = options
 
+  const { t } = useLocale()
   const confirm = useConfirm()
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const messagesContainerRef = useRef<HTMLDivElement>(null)
@@ -133,12 +135,12 @@ export function useChatWindow(options: UseChatWindowOptions) {
       })
 
       return hasBeenRead
-        ? CHAT_RECEIPT_STATUS.READ
+        ? t("chat:receiptStatus.read")
         : deliveredMessageIds.includes(message.id)
-          ? CHAT_RECEIPT_STATUS.DELIVERED
-          : CHAT_RECEIPT_STATUS.SENT
+          ? t("chat:receiptStatus.delivered")
+          : t("chat:receiptStatus.sent")
     },
-    [deliveredMessageIds, otherParticipants, readAtByEmployeeId],
+    [deliveredMessageIds, otherParticipants, readAtByEmployeeId, t],
   )
 
   /**
@@ -193,15 +195,15 @@ export function useChatWindow(options: UseChatWindowOptions) {
   const recallMessage = useCallback(
     async (messageId: string) => {
       const confirmed = await confirm({
-        title: "Thu hồi tin nhắn?",
-        description: "Tin nhắn sẽ được thay bằng thông báo đã thu hồi với mọi thành viên.",
-        confirmText: "Thu hồi",
-        cancelText: "Hủy",
+        title: t("chat:confirm.recallTitle"),
+        description: t("chat:confirm.recallDescription"),
+        confirmText: t("chat:confirm.recallConfirm"),
+        cancelText: t("chat:confirm.cancel"),
         variant: CHAT_BUTTON_VARIANT.DESTRUCTIVE,
       })
       if (confirmed) onRecallMessage(messageId)
     },
-    [confirm, onRecallMessage],
+    [confirm, onRecallMessage, t],
   )
 
   /**

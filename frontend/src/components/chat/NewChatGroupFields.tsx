@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IMentionEmployeeItem } from "@/types/chat.types"
 
 import React from "react"
@@ -30,6 +31,8 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
   onGroupTitleChange,
   onRemoveMember,
 }: INewChatGroupFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-2 border-b border-border p-3">
       <Input
@@ -39,7 +42,7 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
         onChange={(event) => {
           onGroupTitleChange(event.target.value)
         }}
-        placeholder="Đặt tên nhóm chat..."
+        placeholder={t("chat:newChat.groupNamePlaceholder")}
         className="rounded-full border-border bg-muted/60 text-xs"
       />
       {selectedMembers.length > 0 && (
@@ -57,7 +60,7 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
                 onClick={() => {
                   onRemoveMember(member)
                 }}
-                aria-label={`Bỏ ${member.fullName}`}
+                aria-label={t("chat:newChat.removeMemberAriaLabel", { name: member.fullName })}
               >
                 <X className="h-3 w-3" />
               </Button>

@@ -1,4 +1,5 @@
 import { CHAT_MESSAGE_TYPE } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IChatMessageDto } from "@/types/chat.types"
 
 import React from "react"
@@ -25,11 +26,13 @@ export const ChatMessageAttachment = React.memo(function ChatMessageAttachment({
   isMe,
   onPreviewImage,
 }: IChatMessageAttachmentProps) {
+  const { t } = useLocale()
+
   return !message.fileUrl ? null : message.type === CHAT_MESSAGE_TYPE.IMAGE ? (
     <div className="mb-1.5 overflow-hidden rounded-lg">
       <img
         src={message.fileUrl}
-        alt={message.fileName || "Ảnh đính kèm"}
+        alt={message.fileName || t("chat:attachment.imageFallbackAlt")}
         onClick={onPreviewImage}
         className="max-h-60 max-w-full cursor-pointer rounded-lg object-cover transition-opacity hover:opacity-95"
       />
@@ -47,7 +50,7 @@ export const ChatMessageAttachment = React.memo(function ChatMessageAttachment({
     >
       <FileText className="h-4 w-4 shrink-0" />
       <span className="max-w-[180px] truncate font-medium">
-        {message.fileName || "Tệp đính kèm"}
+        {message.fileName || t("chat:attachment.fileFallbackName")}
       </span>
       <Download className="h-3.5 w-3.5 shrink-0 opacity-70" />
     </a>

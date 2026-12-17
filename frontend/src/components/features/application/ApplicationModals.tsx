@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import type { IApplication } from "@/lib/api/application.api"
 
 import { RejectDialog } from "./RejectDialog"
@@ -31,6 +32,8 @@ export function ApplicationModals({
   onConfirmSwapReject,
   isSwapRejectProcessing,
 }: IApplicationModalsProps) {
+  const { t } = useLocale()
+
   return (
     <>
       {showSubmitModal && (
@@ -50,8 +53,8 @@ export function ApplicationModals({
           onCancel={onCloseSwapReject}
           onConfirm={onConfirmSwapReject}
           isLoading={isSwapRejectProcessing}
-          title="Không duyệt đổi ca"
-          description="Bạn có chắc chắn muốn không duyệt đổi ca này không?"
+          title={t("application:dialogs.reject.swapRejectTitle")}
+          description={t("application:dialogs.reject.swapRejectDescription")}
           optionalReason={true}
         />
       )}

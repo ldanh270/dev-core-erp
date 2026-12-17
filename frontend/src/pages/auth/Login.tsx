@@ -3,12 +3,14 @@ import { ForgotPasswordDialog } from "@/components/features/auth/ForgotPasswordD
 import { LoginForm } from "@/components/features/auth/LoginForm"
 import MockSpreadsheetCard from "@/components/features/auth/MockSpreadsheetCard"
 import { useLogin } from "@/hooks/auth/use-login"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Login page component
  * Pure declarative orchestrator coordinating authentication state and presenters.
  */
 export default function Login() {
+  const { t } = useLocale()
   const {
     loginForm: {
       register,
@@ -28,8 +30,8 @@ export default function Login() {
 
   return (
     <AuthSplitLayout
-      title="Designed for Individuals"
-      description="See the analytics and grow your data remotely, from anywhere!"
+      title={t("auth:login.heroTitle")}
+      description={t("auth:login.heroDescription")}
       showSliderDots
       bottomSlot={<MockSpreadsheetCard />}
     >

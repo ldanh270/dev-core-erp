@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Trash2 } from "lucide-react"
 
@@ -10,17 +11,27 @@ export interface ITimeSectionHeaderProps {
   onRemove?: () => void
 }
 
-const SECTION_TITLE_MAP = new Map<string, string>([
-  [APPLICATION_TYPES.LEAVE.LABEL, "Nghỉ phép"],
-  [APPLICATION_TYPES.OVERTIME.LABEL, "Tăng ca"],
-  [APPLICATION_TYPES.LATE_EARLY.LABEL, "Đi muộn / Về sớm"],
-  [APPLICATION_TYPES.SHIFT_SWAP.LABEL, "Đổi ca"],
-  [APPLICATION_TYPES.WORK_FROM_HOME.LABEL, "Làm việc từ xa"],
-])
+function getSectionTitle(type: string, t: ReturnType<typeof useLocale>["t"]): string {
+  switch (type) {
+    case APPLICATION_TYPES.LEAVE.LABEL:
+      return t("application:sectionTitles.leave")
+    case APPLICATION_TYPES.OVERTIME.LABEL:
+      return t("application:sectionTitles.overtime")
+    case APPLICATION_TYPES.LATE_EARLY.LABEL:
+      return t("application:sectionTitles.lateEarly")
+    case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
+      return t("application:sectionTitles.shiftSwap")
+    case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
+      return t("application:sectionTitles.workFromHome")
+    default:
+      return t("application:sectionTitles.default")
+  }
+}
 
 /** Header bar for an individual application time-section card with optional remove trigger. */
 export function TimeSectionHeader({ type, formIndex, onRemove }: ITimeSectionHeaderProps) {
-  const title = SECTION_TITLE_MAP.get(type) ?? "Thời gian"
+  const { t } = useLocale()
+  const title = getSectionTitle(type, t)
 
   return (
     <div className="flex items-center gap-3 rounded-t-xl border-b border-border bg-muted/50 px-5 py-4">
@@ -38,7 +49,7 @@ export function TimeSectionHeader({ type, formIndex, onRemove }: ITimeSectionHea
           onClick={onRemove}
           className="gap-1.5 rounded-md text-destructive hover:bg-destructive/10 hover:text-destructive"
         >
-          <Trash2 size={15} /> Xóa
+          <Trash2 size={15} /> {t("common:actions.delete")}
         </Button>
       )}
     </div>

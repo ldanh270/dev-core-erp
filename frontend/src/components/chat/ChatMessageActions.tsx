@@ -6,6 +6,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IChatMessageDto } from "@/types/chat.types"
 
 import { Forward, MoreVertical, Pencil, Pin, PinOff, Trash2 } from "lucide-react"
@@ -46,6 +47,8 @@ export function ChatMessageActions({
   onTogglePin,
   onRecall,
 }: IChatMessageActionsProps) {
+  const { t } = useLocale()
+
   return message.isRecalled || isEditing ? null : (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -53,7 +56,7 @@ export function ChatMessageActions({
           type="button"
           variant={CHAT_BUTTON_VARIANT.GHOST}
           size={CHAT_BUTTON_SIZE.ICON_XS}
-          aria-label="Thao tác tin nhắn"
+          aria-label={t("chat:messageActions.ariaLabel")}
           className="mt-1 text-muted-foreground opacity-100 transition-opacity hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
         >
           <MoreVertical className="h-4 w-4" />
@@ -63,21 +66,21 @@ export function ChatMessageActions({
         {isMe && (
           <DropdownMenuItem onSelect={onStartEdit}>
             <Pencil />
-            Chỉnh sửa
+            {t("chat:messageActions.edit")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem onSelect={onForward}>
           <Forward />
-          Chuyển tiếp
+          {t("chat:messageActions.forward")}
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={onTogglePin}>
           {message.isPinned ? <PinOff /> : <Pin />}
-          {message.isPinned ? "Bỏ ghim" : "Ghim"}
+          {message.isPinned ? t("chat:messageActions.unpin") : t("chat:messageActions.pin")}
         </DropdownMenuItem>
         {isMe && (
           <DropdownMenuItem variant={CHAT_BUTTON_VARIANT.DESTRUCTIVE} onSelect={onRecall}>
             <Trash2 />
-            Thu hồi
+            {t("chat:messageActions.recall")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

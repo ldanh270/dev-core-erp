@@ -2,12 +2,14 @@ import { EntityFormPage } from "@/components/common"
 import { CreateApplicationFormsList } from "@/components/features/application/CreateApplicationFormsList"
 import { CreateApplicationInfoSection } from "@/components/features/application/CreateApplicationInfoSection"
 import { useCreateApplicationPage } from "@/hooks/application/use-create-application-page"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Standardized CreateApplicationPage workflow.
  * Pure dumb UI; route params, type labels, and form actions live in `useCreateApplicationPage`.
  */
 export default function CreateApplicationPage() {
+  const { t } = useLocale()
   const {
     type,
     typeLabel,
@@ -26,12 +28,18 @@ export default function CreateApplicationPage() {
     handleSubmitForm,
   } = useCreateApplicationPage()
 
+  const submitLabel = isSubmitting
+    ? t("application:createPage.submitting")
+    : forms.length === 1
+      ? t("application:createPage.submitSingle")
+      : t("application:createPage.submitMultiple", { count: forms.length })
+
   return (
     <EntityFormPage
-      title={`Tạo mới ${typeLabel.toLowerCase()}`}
+      title={t("application:createPage.title", { typeLabel: typeLabel.toLowerCase() })}
       onBack={handleBack}
       onSubmit={handleSubmitForm}
-      submitLabel={isSubmitting ? "Đang gửi..." : `Gửi ${forms.length} đơn`}
+      submitLabel={submitLabel}
       isPending={isSubmitting}
     >
       <CreateApplicationInfoSection

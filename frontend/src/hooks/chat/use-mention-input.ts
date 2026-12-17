@@ -5,6 +5,7 @@ import {
   MENTION_PREFIX,
   MENTION_TOKEN_ENTITY,
 } from "@/config/entities/chat.config"
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import type {
@@ -274,7 +275,7 @@ export function useMentionInput({
   const handleSendFromInput = useCallback(() => {
     void send().catch((error: unknown) => {
       console.error("Failed to send chat message:", error)
-      toast.error("Không thể gửi tin nhắn")
+      toast.error(i18n.t("chat:toasts.sendMessageError"))
     })
   }, [send])
 
@@ -375,7 +376,7 @@ export function useMentionInput({
     if (!file) return
 
     if (file.size > CHAT_CONFIG.MAX_ATTACHMENT_SIZE_BYTES) {
-      toast.error("Tệp đính kèm vượt quá giới hạn cho phép")
+      toast.error(i18n.t("chat:toasts.attachmentTooLarge"))
       if (fileInputRef.current) fileInputRef.current.value = ""
       return
     }
@@ -385,7 +386,7 @@ export function useMentionInput({
       setAttachedFile(await chatApi.uploadAttachment(file))
     } catch (error) {
       console.error("Attachment upload failed:", error)
-      toast.error("Không thể tải tệp đính kèm")
+      toast.error(i18n.t("chat:toasts.attachmentUploadError"))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""

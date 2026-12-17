@@ -1,10 +1,19 @@
+import { i18n } from "@/i18n"
+
 /** Centralized copy for session expiry and temporary authorization outages. */
 export const AUTH_MESSAGES = {
   AUTHORIZATION_UNAVAILABLE: {
-    TITLE: "Không thể xác minh quyền truy cập",
-    DESCRIPTION:
-      "Máy chủ xác thực đang tạm thời không phản hồi. Phiên đăng nhập của bạn vẫn được giữ.",
-    RETRY: "Thử lại",
+    get TITLE(): string {
+      return i18n.t("auth:messages.authorizationUnavailable.title")
+    },
+    get DESCRIPTION(): string {
+      return i18n.t("auth:messages.authorizationUnavailable.description")
+    },
+    get RETRY(): string {
+      return i18n.t("auth:messages.authorizationUnavailable.retry")
+    },
   },
-  SESSION_EXPIRED: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
-} as const
+  get SESSION_EXPIRED(): string {
+    return i18n.t("auth:messages.sessionExpired")
+  },
+}

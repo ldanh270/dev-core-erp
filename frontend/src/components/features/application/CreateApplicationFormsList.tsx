@@ -3,6 +3,7 @@ import { CreateApplicationTimeSection } from "@/components/features/application/
 import { Button } from "@/components/ui/button"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/application-form.types"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 
 import { Plus } from "lucide-react"
@@ -34,6 +35,8 @@ export function CreateApplicationFormsList({
   onRemoveForm,
   onUpdateForm,
 }: ICreateApplicationFormsListProps) {
+  const { t } = useLocale()
+
   return type === APPLICATION_TYPES.RESIGNATION.LABEL ? null : (
     <div className="space-y-6">
       {forms.map((form, index) =>
@@ -81,7 +84,8 @@ export function CreateApplicationFormsList({
           onClick={onAddForm}
           className="rounded-full border-dashed border-primary px-6 text-xs font-semibold text-primary hover:bg-primary/5 shadow-none gap-2 cursor-pointer"
         >
-          <Plus className="size-4" /> Thêm {typeLabel.toLowerCase()}
+          <Plus className="size-4" />{" "}
+          {t("application:createPage.addForm", { typeLabel: typeLabel.toLowerCase() })}
         </Button>
       </div>
     </div>

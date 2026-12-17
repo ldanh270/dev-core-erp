@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import type { PasswordFormValues } from "@/hooks/profile/use-profile-master"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { FieldErrors, UseFormRegister } from "react-hook-form"
 
@@ -28,14 +29,18 @@ export function ProfilePasswordSection({
   successMsg,
   errorMsg,
 }: IProfilePasswordSectionProps) {
+  const { t } = useLocale()
+
   return (
     <div className="max-w-xl mx-auto">
       <PageCard>
         <form onSubmit={onSubmit} className="space-y-5">
           <div className="border-b border-border/40 pb-3 mb-1">
-            <h3 className="text-sm font-bold text-foreground">Đổi mật khẩu tài khoản</h3>
+            <h3 className="text-sm font-bold text-foreground">
+              {t("auth:profile.password.title")}
+            </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Vui lòng điền mật khẩu hiện tại và thiết lập mật khẩu mới.
+              {t("auth:profile.password.description")}
             </p>
           </div>
 
@@ -53,7 +58,8 @@ export function ProfilePasswordSection({
 
           <div className="space-y-1.5">
             <Label htmlFor="oldPassword">
-              Mật khẩu hiện tại <span className="text-destructive">*</span>
+              {t("auth:profile.password.oldPasswordLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="oldPassword"
@@ -69,7 +75,8 @@ export function ProfilePasswordSection({
 
           <div className="space-y-1.5">
             <Label htmlFor="newPassword">
-              Mật khẩu mới <span className="text-destructive">*</span>
+              {t("auth:profile.password.newPasswordLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="newPassword"
@@ -85,7 +92,8 @@ export function ProfilePasswordSection({
 
           <div className="space-y-1.5">
             <Label htmlFor="confirmPassword">
-              Nhập lại mật khẩu mới <span className="text-destructive">*</span>
+              {t("auth:profile.password.confirmPasswordLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="confirmPassword"
@@ -109,10 +117,10 @@ export function ProfilePasswordSection({
               disabled={isPending}
               className="rounded-full cursor-pointer"
             >
-              Xóa nhập liệu
+              {t("auth:profile.password.clearInputs")}
             </Button>
             <Button type="submit" disabled={isPending} className="rounded-full cursor-pointer">
-              {isPending ? "Đang xử lý..." : "Cập nhật mật khẩu"}
+              {isPending ? t("common:actions.processing") : t("auth:profile.password.submit")}
             </Button>
           </div>
         </form>

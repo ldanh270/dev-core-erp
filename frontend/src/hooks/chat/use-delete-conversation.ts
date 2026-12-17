@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 
@@ -16,10 +17,10 @@ export function useDeleteConversation() {
     mutationFn: (conversationId: string) => chatApi.deleteConversation(conversationId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
-      toast.success("Đã xoá cuộc trò chuyện")
+      toast.success(i18n.t("chat:toasts.deleteConversationSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể xoá cuộc trò chuyện"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.deleteConversationError")))
     },
   })
 }

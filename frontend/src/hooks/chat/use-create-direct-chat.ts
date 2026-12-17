@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
 import { toast } from "@/lib/toast"
 import type { ICreateDirectConversationDto } from "@/types/chat.types"
@@ -19,7 +20,7 @@ export function useCreateDirectChat() {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể tạo cuộc trò chuyện"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.createDirectError")))
     },
   })
 }

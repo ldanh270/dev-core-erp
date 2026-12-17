@@ -1,5 +1,6 @@
 import { PageCard, SectionHeader } from "@/components/common"
 import { PersonalEmployeeLinkSection } from "@/components/features/profile/PersonalEmployeeLinkSection"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProfileDto } from "@/types/profile.types"
 
 import type { ChangeEvent, RefObject } from "react"
@@ -26,6 +27,9 @@ export function ProfileOverviewSidebar({
   uploadAvatarPending,
   uploadAvatarError,
 }: IProfileOverviewSidebarProps) {
+  const { t } = useLocale()
+  const changeAvatarLabel = t("auth:profile.sidebar.changeAvatar")
+
   return (
     <div className="space-y-6">
       {/* Avatar Card */}
@@ -50,8 +54,8 @@ export function ProfileOverviewSidebar({
               onClick={() => fileInputRef.current?.click()}
               disabled={uploadAvatarPending}
               className="absolute bottom-0 right-0 p-2.5 bg-primary text-primary-foreground rounded-full shadow-md border border-background hover:bg-primary/95 transition-all cursor-pointer disabled:opacity-50"
-              aria-label="Thay đổi ảnh đại diện"
-              title="Thay đổi ảnh đại diện"
+              aria-label={changeAvatarLabel}
+              title={changeAvatarLabel}
             >
               <Camera size={16} />
             </button>
@@ -67,12 +71,12 @@ export function ProfileOverviewSidebar({
 
         <h2 className="text-lg font-bold text-foreground mt-4">{profile.fullName}</h2>
         <p className="text-xs text-muted-foreground font-medium mt-0.5">
-          {profile.position || "Chưa cập nhật chức vụ"}
+          {profile.position || t("auth:profile.sidebar.noPosition")}
         </p>
 
         {uploadAvatarPending && (
           <p className="text-xs text-primary font-medium mt-3 animate-pulse">
-            Đang tải ảnh đại diện lên...
+            {t("auth:profile.sidebar.uploadingAvatar")}
           </p>
         )}
 
@@ -85,14 +89,18 @@ export function ProfileOverviewSidebar({
 
       {/* Account Settings Card */}
       <PageCard>
-        <SectionHeader title="Tài khoản hệ thống" />
+        <SectionHeader title={t("auth:profile.sidebar.systemAccountTitle")} />
         <div className="space-y-3.5">
           <div className="flex justify-between items-center py-1.5 border-b border-border/20">
-            <span className="text-xs text-muted-foreground font-medium">Tên đăng nhập</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              {t("auth:profile.sidebar.username")}
+            </span>
             <span className="text-sm font-semibold text-foreground">{profile.username}</span>
           </div>
           <div className="flex justify-between items-center py-1.5">
-            <span className="text-xs text-muted-foreground font-medium">Mã nhân viên</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              {t("auth:profile.sidebar.employeeCode")}
+            </span>
             <span className="text-sm font-semibold text-primary font-mono bg-primary/5 px-2 py-0.5 rounded-lg">
               {profile.id.substring(profile.id.length - 6).toUpperCase()}
             </span>

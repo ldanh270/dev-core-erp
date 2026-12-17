@@ -2,6 +2,7 @@ import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
 import type { StatusFilter, useAllApplications } from "@/hooks/application/use-all-applications"
 import type { useManageApplications } from "@/hooks/application/use-manage-applications"
 import type { useMyApplications } from "@/hooks/application/use-my-applications"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
@@ -21,6 +22,7 @@ const TRANSITION_DELAY_MS = 150
  * @returns Normalized list state, status tabs, and filter/pagination callbacks.
  */
 export function useApplicationList(hookState: ApplicationListHookState) {
+  const { t } = useLocale()
   const {
     applications,
     isLoading,
@@ -58,12 +60,24 @@ export function useApplicationList(hookState: ApplicationListHookState) {
 
   const statusTabs = useMemo(
     () => [
-      { id: "all", label: "Tất cả", count: stats.total },
-      { id: APPLICATION_STATUS.PENDING, label: "Chờ duyệt", count: stats.pending },
-      { id: APPLICATION_STATUS.APPROVED, label: "Đã duyệt", count: stats.approved },
-      { id: APPLICATION_STATUS.REJECTED, label: "Không duyệt", count: stats.rejected },
+      { id: "all", label: t("application:status.all"), count: stats.total },
+      {
+        id: APPLICATION_STATUS.PENDING,
+        label: t("application:status.pendingTab"),
+        count: stats.pending,
+      },
+      {
+        id: APPLICATION_STATUS.APPROVED,
+        label: t("application:status.approved"),
+        count: stats.approved,
+      },
+      {
+        id: APPLICATION_STATUS.REJECTED,
+        label: t("application:status.rejected"),
+        count: stats.rejected,
+      },
     ],
-    [stats],
+    [stats, t],
   )
 
   const handleResetFilters = useCallback(() => {

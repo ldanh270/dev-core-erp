@@ -1,18 +1,15 @@
 import { IconBox, PageCard, SectionHeader, StatusPill } from "@/components/common"
 import {
   EMPLOYEE_STATUS,
-  EMPLOYEE_STATUS_LABELS,
-  EMPLOYEE_TYPE_LABELS,
-  ROLE_LABELS,
-  getWorkScheduleTypeLabel,
+  EMPLOYEE_TYPE,
+  ROLE,
+  WORK_SCHEDULE_TYPE,
 } from "@/config/entities/employee.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IProfileDto } from "@/types/profile.types"
 
 import { Briefcase, Calendar, Mail, MapPin, Phone, ShieldCheck, User } from "lucide-react"
-
-const ROLE_LABEL_MAP = new Map(Object.entries(ROLE_LABELS))
-const EMPLOYEE_TYPE_LABEL_MAP = new Map(Object.entries(EMPLOYEE_TYPE_LABELS))
-const EMPLOYEE_STATUS_LABEL_MAP = new Map(Object.entries(EMPLOYEE_STATUS_LABELS))
 
 export interface IProfileOverviewSectionProps {
   profile: IProfileDto
@@ -22,10 +19,72 @@ export interface IProfileOverviewSectionProps {
  * Renders the read-only overview profile cards: personal info, contact info, and job configuration.
  */
 export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const notUpdated = t("auth:profile.overview.notUpdated")
+
+  const resolveRoleLabel = (role: string): string => {
+    switch (role) {
+      case ROLE.ADMIN:
+        return t("auth:profile.enums.roles.admin")
+      case ROLE.GENERAL_MANAGER:
+        return t("auth:profile.enums.roles.generalManager")
+      case ROLE.HR_MANAGER:
+        return t("auth:profile.enums.roles.hrManager")
+      case ROLE.TEAM_LEADER:
+        return t("auth:profile.enums.roles.teamLeader")
+      case ROLE.EMPLOYEE:
+        return t("auth:profile.enums.roles.employee")
+      default:
+        return role
+    }
+  }
+
+  const resolveEmployeeTypeLabel = (employeeType: string): string => {
+    switch (employeeType) {
+      case EMPLOYEE_TYPE.FULL_TIME:
+        return t("auth:profile.enums.employeeType.fullTime")
+      case EMPLOYEE_TYPE.PART_TIME:
+        return t("auth:profile.enums.employeeType.partTime")
+      case EMPLOYEE_TYPE.CONTRACTOR:
+        return t("auth:profile.enums.employeeType.contractor")
+      case EMPLOYEE_TYPE.INTERN:
+        return t("auth:profile.enums.employeeType.intern")
+      default:
+        return employeeType
+    }
+  }
+
+  const resolveWorkScheduleTypeLabel = (workScheduleType: string): string => {
+    switch (workScheduleType) {
+      case WORK_SCHEDULE_TYPE.FULL_TIME:
+        return t("auth:profile.enums.workScheduleType.fullTime")
+      case WORK_SCHEDULE_TYPE.PART_TIME:
+        return t("auth:profile.enums.workScheduleType.partTime")
+      default:
+        return workScheduleType
+    }
+  }
+
+  const resolveStatusLabel = (status: string): string => {
+    switch (status) {
+      case EMPLOYEE_STATUS.ACTIVE:
+        return t("auth:profile.enums.status.active")
+      case EMPLOYEE_STATUS.INACTIVE:
+        return t("auth:profile.enums.status.inactive")
+      case EMPLOYEE_STATUS.ON_LEAVE:
+        return t("auth:profile.enums.status.onLeave")
+      case EMPLOYEE_STATUS.TERMINATED:
+        return t("auth:profile.enums.status.terminated")
+      default:
+        return status
+    }
+  }
+
   const roleLabels =
     profile.roles && profile.roles.length > 0
-      ? profile.roles.map((role) => ROLE_LABEL_MAP.get(role) || role).join(", ")
-      : "Chưa cập nhật"
+      ? profile.roles.map(resolveRoleLabel).join(", ")
+      : notUpdated
 
   const statusVariant =
     profile.status === EMPLOYEE_STATUS.ACTIVE
@@ -38,13 +97,13 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
     <div className="space-y-6">
       {/* Personal & Identity Card */}
       <PageCard>
-        <SectionHeader title="Thông tin cá nhân" />
+        <SectionHeader title={t("auth:profile.overview.personalInfoTitle")} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox icon={User} colorClass="bg-primary/10 text-primary" size="sm" />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Họ và tên
+                {t("auth:profile.fields.fullName")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">{profile.fullName}</p>
             </div>
@@ -58,12 +117,12 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Ngày sinh
+                {t("auth:profile.fields.dateOfBirth")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
                 {profile.dateOfBirth
-                  ? new Date(profile.dateOfBirth).toLocaleDateString("vi-VN")
-                  : "Chưa cập nhật"}
+                  ? new Date(profile.dateOfBirth).toLocaleDateString(dateLocale)
+                  : notUpdated}
               </p>
             </div>
           </div>
@@ -76,10 +135,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                CMND / CCCD
+                {t("auth:profile.fields.nationalId")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {profile.nationalId || "Chưa cập nhật"}
+                {profile.nationalId || notUpdated}
               </p>
             </div>
           </div>
@@ -92,10 +151,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Địa chỉ thường trú
+                {t("auth:profile.fields.address")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {profile.address || "Chưa cập nhật"}
+                {profile.address || notUpdated}
               </p>
             </div>
           </div>
@@ -104,7 +163,7 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
 
       {/* Contact Information Card */}
       <PageCard>
-        <SectionHeader title="Thông tin liên hệ" />
+        <SectionHeader title={t("auth:profile.overview.contactInfoTitle")} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox
@@ -114,7 +173,7 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Email liên hệ
+                {t("auth:profile.fields.contactEmail")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">{profile.email}</p>
             </div>
@@ -128,10 +187,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Số điện thoại
+                {t("auth:profile.fields.phone")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {profile.phone || "Chưa cập nhật"}
+                {profile.phone || notUpdated}
               </p>
             </div>
           </div>
@@ -140,7 +199,7 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
 
       {/* Job & Contract Configuration Card */}
       <PageCard>
-        <SectionHeader title="Thông tin công việc" />
+        <SectionHeader title={t("auth:profile.overview.jobInfoTitle")} />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox
@@ -150,10 +209,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Chức vụ
+                {t("auth:profile.fields.position")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {profile.position || "Chưa cập nhật"}
+                {profile.position || notUpdated}
               </p>
             </div>
           </div>
@@ -166,7 +225,7 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Vai trò hệ thống
+                {t("auth:profile.fields.systemRoles")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5 capitalize">
                 {roleLabels}
@@ -182,10 +241,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Loại nhân sự
+                {t("auth:profile.fields.employeeType")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {EMPLOYEE_TYPE_LABEL_MAP.get(profile.employeeType) || profile.employeeType}
+                {resolveEmployeeTypeLabel(profile.employeeType)}
               </p>
             </div>
           </div>
@@ -198,10 +257,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Hình thức làm việc
+                {t("auth:profile.fields.workScheduleType")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
-                {getWorkScheduleTypeLabel(profile.workScheduleType)}
+                {resolveWorkScheduleTypeLabel(profile.workScheduleType)}
               </p>
             </div>
           </div>
@@ -214,12 +273,12 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Ngày bắt đầu
+                {t("auth:profile.fields.startDate")}
               </p>
               <p className="text-sm font-semibold text-foreground mt-0.5">
                 {profile.startDate
-                  ? new Date(profile.startDate).toLocaleDateString("vi-VN")
-                  : "Chưa cập nhật"}
+                  ? new Date(profile.startDate).toLocaleDateString(dateLocale)
+                  : notUpdated}
               </p>
             </div>
           </div>
@@ -232,13 +291,10 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
             />
             <div>
               <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                Trạng thái làm việc
+                {t("auth:profile.fields.employmentStatus")}
               </p>
               <div className="mt-1">
-                <StatusPill
-                  variant={statusVariant}
-                  label={EMPLOYEE_STATUS_LABEL_MAP.get(profile.status) || profile.status}
-                />
+                <StatusPill variant={statusVariant} label={resolveStatusLabel(profile.status)} />
               </div>
             </div>
           </div>

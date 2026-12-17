@@ -4,6 +4,7 @@ import {
   CHAT_BUTTON_VARIANT,
   MENTION_PREFIX,
 } from "@/config/entities/chat.config"
+import { useLocale } from "@/hooks/use-locale"
 import type {
   IMentionEmployeeItem,
   IMentionProjectItem,
@@ -54,23 +55,28 @@ export function MentionAutocompleteList({
   onSelectProject,
   onSelectTask,
 }: IMentionAutocompleteListProps) {
+  const { t } = useLocale()
+
   return (
     <div className="absolute bottom-full left-4 z-50 mb-2 max-h-64 w-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg">
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground">
         <span className="flex items-center gap-1.5">
           {activeTrigger === MENTION_PREFIX.EMPLOYEE && (
             <>
-              <User className="h-3.5 w-3.5 text-primary" /> Nhắc đến Nhân viên (@)
+              <User className="h-3.5 w-3.5 text-primary" />{" "}
+              {t("chat:mentionAutocomplete.employeeHeader")}
             </>
           )}
           {activeTrigger === MENTION_PREFIX.PROJECT && (
             <>
-              <Briefcase className="h-3.5 w-3.5 text-blue-500" /> Gắn thẻ Dự án (#)
+              <Briefcase className="h-3.5 w-3.5 text-blue-500" />{" "}
+              {t("chat:mentionAutocomplete.projectHeader")}
             </>
           )}
           {activeTrigger === MENTION_PREFIX.TASK && (
             <>
-              <CheckSquare className="h-3.5 w-3.5 text-emerald-500" /> Gắn thẻ Công việc (!)
+              <CheckSquare className="h-3.5 w-3.5 text-emerald-500" />{" "}
+              {t("chat:mentionAutocomplete.taskHeader")}
             </>
           )}
         </span>
@@ -81,7 +87,7 @@ export function MentionAutocompleteList({
         {activeTrigger === MENTION_PREFIX.EMPLOYEE &&
           (employees.length === 0 && !isLoading ? (
             <p className="px-3 py-2 text-center text-xs text-muted-foreground">
-              Không tìm thấy nhân viên
+              {t("chat:mentionAutocomplete.noEmployees")}
             </p>
           ) : (
             employees.map((employee, index) => (
@@ -113,7 +119,7 @@ export function MentionAutocompleteList({
         {activeTrigger === MENTION_PREFIX.PROJECT &&
           (projects.length === 0 && !isLoading ? (
             <p className="px-3 py-2 text-center text-xs text-muted-foreground">
-              Không tìm thấy dự án
+              {t("chat:mentionAutocomplete.noProjects")}
             </p>
           ) : (
             projects.map((project, index) => (
@@ -145,7 +151,7 @@ export function MentionAutocompleteList({
         {activeTrigger === MENTION_PREFIX.TASK &&
           (tasks.length === 0 && !isLoading ? (
             <p className="px-3 py-2 text-center text-xs text-muted-foreground">
-              Không tìm thấy công việc
+              {t("chat:mentionAutocomplete.noTasks")}
             </p>
           ) : (
             tasks.map((task, index) => (

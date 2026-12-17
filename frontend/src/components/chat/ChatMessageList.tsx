@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/common/EmptyState"
+import { useLocale } from "@/hooks/use-locale"
 import type { IChatMessageDto } from "@/types/chat.types"
 
 import React, { type RefObject } from "react"
@@ -78,6 +79,8 @@ export const ChatMessageList = React.memo(function ChatMessageList({
   onRecall,
   onPreviewImage,
 }: IChatMessageListProps) {
+  const { t } = useLocale()
+
   return (
     <div
       ref={messagesContainerRef}
@@ -86,16 +89,18 @@ export const ChatMessageList = React.memo(function ChatMessageList({
     >
       {isLoadingPreviousPage && (
         <div className="text-center py-2 text-xs text-muted-foreground">
-          Đang tải tin nhắn cũ hơn...
+          {t("chat:messageList.loadingPrevious")}
         </div>
       )}
       {isLoading ? (
-        <div className="text-center py-6 text-xs text-muted-foreground">Đang tải tin nhắn...</div>
+        <div className="text-center py-6 text-xs text-muted-foreground">
+          {t("chat:messageList.loading")}
+        </div>
       ) : messages.length === 0 ? (
         <EmptyState
           icon={MessageSquare}
-          title="Chưa có tin nhắn nào trong cuộc trò chuyện này."
-          description="Hãy gửi lời chào hoặc gõ @ để nhắc đến ai đó!"
+          title={t("chat:messageList.emptyTitle")}
+          description={t("chat:messageList.emptyDescription")}
           compact
           className="py-12"
         />
@@ -122,7 +127,9 @@ export const ChatMessageList = React.memo(function ChatMessageList({
       )}
       {typingNames.length > 0 && (
         <div className="text-xs text-muted-foreground" aria-live="polite">
-          {typingNames.join(", ")} đang nhập...
+          {typingNames.length > 1
+            ? t("chat:messageList.typingMany", { names: typingNames.join(", ") })
+            : t("chat:messageList.typingOne", { names: typingNames.join(", ") })}
         </div>
       )}
       <div ref={messagesEndRef} />

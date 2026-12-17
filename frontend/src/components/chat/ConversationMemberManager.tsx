@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
 import { useConversationMemberManager } from "@/hooks/chat/use-conversation-member-manager"
+import { useLocale } from "@/hooks/use-locale"
 import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
@@ -22,6 +23,7 @@ export interface IConversationMemberManagerProps {
 export const ConversationMemberManager = React.memo(function ConversationMemberManager({
   conversation,
 }: IConversationMemberManagerProps) {
+  const { t } = useLocale()
   const {
     memberQuery,
     setMemberQuery,
@@ -45,7 +47,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
     <div className="min-h-0 flex-1 overflow-y-auto p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-foreground">
-          Thành viên ({conversation.participants.length})
+          {t("chat:memberManager.heading", { count: conversation.participants.length })}
         </h4>
         {isGroupConversation && !isAddingMembers && (
           <Button
@@ -58,7 +60,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
             className="gap-1 px-2 py-1 text-primary hover:bg-primary/10"
           >
             <UserPlus className="h-3.5 w-3.5" />
-            Thêm người
+            {t("chat:memberManager.addPeople")}
           </Button>
         )}
       </div>
@@ -73,20 +75,22 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
               onChange={(event) => {
                 setEmployeeQuery(event.target.value)
               }}
-              placeholder="Tìm người để thêm..."
+              placeholder={t("chat:memberManager.searchToAddPlaceholder")}
               className="rounded-full border-border bg-muted/50 py-2 pl-9 pr-3 text-xs"
             />
           </div>
           {employeeQuery.trim().length < CHAT_CONFIG.MIN_SEARCH_QUERY_LENGTH ? (
             <p className="p-2 text-xs text-muted-foreground">
-              Nhập ít nhất 2 ký tự để tìm nhân viên.
+              {t("chat:memberManager.minCharsHint", {
+                count: CHAT_CONFIG.MIN_SEARCH_QUERY_LENGTH,
+              })}
             </p>
           ) : isSearchingEmployees ? (
-            <p className="p-2 text-xs text-muted-foreground">Đang tìm nhân viên...</p>
-          ) : employeeSearchError ? (
-            <p className="p-2 text-xs text-destructive">
-              Không thể tìm nhân viên. Vui lòng thử lại.
+            <p className="p-2 text-xs text-muted-foreground">
+              {t("chat:memberManager.searchingEmployees")}
             </p>
+          ) : employeeSearchError ? (
+            <p className="p-2 text-xs text-destructive">{t("chat:memberManager.searchError")}</p>
           ) : availableEmployees.length ? (
             <div className="max-h-36 overflow-y-auto">
               {availableEmployees.map((employee) => {
@@ -120,7 +124,9 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
               })}
             </div>
           ) : (
-            <p className="p-2 text-xs text-muted-foreground">Không tìm thấy nhân viên phù hợp.</p>
+            <p className="p-2 text-xs text-muted-foreground">
+              {t("chat:memberManager.noMatchingEmployees")}
+            </p>
           )}
           <div className="flex justify-end gap-2">
             <Button
@@ -133,7 +139,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
               }}
               className="text-muted-foreground"
             >
-              Hủy
+              {t("chat:memberManager.cancel")}
             </Button>
             <Button
               type="button"
@@ -142,8 +148,10 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
               disabled={!selectedEmployeeIds.length || isAddingSelectedEmployees}
             >
               {isAddingSelectedEmployees
-                ? "Đang thêm..."
-                : `Thêm${selectedEmployeeIds.length ? ` (${selectedEmployeeIds.length})` : ""}`}
+                ? t("chat:memberManager.adding")
+                : selectedEmployeeIds.length
+                  ? t("chat:memberManager.addWithCount", { count: selectedEmployeeIds.length })
+                  : t("chat:memberManager.add")}
             </Button>
           </div>
         </div>
@@ -156,7 +164,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
           onChange={(event) => {
             setMemberQuery(event.target.value)
           }}
-          placeholder="Tìm thành viên..."
+          placeholder={t("chat:memberManager.searchMembersPlaceholder")}
           className="rounded-full border-border bg-muted/50 py-1.5 pl-8 pr-3 text-xs"
         />
       </div>
@@ -182,7 +190,9 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
           </div>
         ))}
         {!filteredParticipants.length && (
-          <p className="p-2 text-xs text-muted-foreground">Không tìm thấy thành viên phù hợp.</p>
+          <p className="p-2 text-xs text-muted-foreground">
+            {t("chat:memberManager.noMatchingMembers")}
+          </p>
         )}
       </div>
     </div>

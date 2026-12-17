@@ -10,6 +10,7 @@ import {
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
 import { useRegimeCategories } from "@/hooks/attendance/use-regime-categories"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useState } from "react"
 
@@ -24,13 +25,16 @@ export interface IRegimeApplicationFieldsProps {
 
 /** Regime category selector with read-only allowance bounds and inline category creation modal. */
 export function RegimeApplicationFields({ type, form, set }: IRegimeApplicationFieldsProps) {
+  const { t } = useLocale()
   const [isAddRegimeOpen, setIsAddRegimeOpen] = useState(false)
   const { categories } = useRegimeCategories()
 
   return type !== APPLICATION_TYPES.REGIME.LABEL ? null : (
     <>
       <div className="col-span-2 space-y-1.5">
-        <label className="text-xs font-medium text-foreground">Loại chế độ</label>
+        <label className="text-xs font-medium text-foreground">
+          {t("application:createPage.timeSection.regimeFields.categoryLabel")}
+        </label>
         <div className="flex gap-2">
           <Select
             value={form.regimeCategoryId || EMPTY_REGIME_CATEGORY_VALUE}
@@ -45,10 +49,16 @@ export function RegimeApplicationFields({ type, form, set }: IRegimeApplicationF
             }}
           >
             <SelectTrigger className="h-9 rounded-full bg-background px-3">
-              <SelectValue placeholder="Chọn loại chế độ" />
+              <SelectValue
+                placeholder={t(
+                  "application:createPage.timeSection.regimeFields.categoryPlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={EMPTY_REGIME_CATEGORY_VALUE}>Chọn loại chế độ</SelectItem>
+              <SelectItem value={EMPTY_REGIME_CATEGORY_VALUE}>
+                {t("application:createPage.timeSection.regimeFields.categoryPlaceholder")}
+              </SelectItem>
               {categories.map((category) => (
                 <SelectItem key={category.id} value={category.id}>
                   {category.name}
@@ -65,13 +75,13 @@ export function RegimeApplicationFields({ type, form, set }: IRegimeApplicationF
             }}
             className="h-9 whitespace-nowrap rounded-md"
           >
-            + Thêm mới
+            {t("application:createPage.timeSection.regimeFields.addNew")}
           </Button>
         </div>
       </div>
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-muted-foreground">
-          Thời gian về muộn (phút)
+          {t("application:createPage.timeSection.regimeFields.lateMinutesLabel")}
         </label>
         <input
           type="number"
@@ -81,7 +91,9 @@ export function RegimeApplicationFields({ type, form, set }: IRegimeApplicationF
         />
       </div>
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-muted-foreground">Thời gian về sớm (phút)</label>
+        <label className="text-xs font-medium text-muted-foreground">
+          {t("application:createPage.timeSection.regimeFields.earlyMinutesLabel")}
+        </label>
         <input
           type="number"
           disabled

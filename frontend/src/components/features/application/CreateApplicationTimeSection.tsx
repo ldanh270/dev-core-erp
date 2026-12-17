@@ -9,6 +9,7 @@ import { TimeSectionHeader } from "@/components/features/application/time-sectio
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { useApplicationShifts } from "@/hooks/application/use-application-shifts"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 
 /** Props accepted by `CreateApplicationTimeSection`. */
@@ -35,6 +36,7 @@ export function CreateApplicationTimeSection({
   formIndex,
   onRemove,
 }: ICreateApplicationTimeSectionProps) {
+  const { t } = useLocale()
   const { shifts, partnerShifts } = useApplicationShifts({
     type,
     startDate: form.startDate,
@@ -96,10 +98,12 @@ export function CreateApplicationTimeSection({
             />
 
             <div className="col-span-2 space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Lý do/Ghi chú</label>
+              <label className="text-xs font-medium text-foreground">
+                {t("application:createPage.timeSection.reasonNoteLabel")}
+              </label>
               <textarea
                 rows={2}
-                placeholder="Nhập lý do hoặc ghi chú chi tiết"
+                placeholder={t("application:createPage.timeSection.reasonNotePlaceholder")}
                 value={form.reason}
                 onChange={(e) => {
                   set("reason", e.target.value)

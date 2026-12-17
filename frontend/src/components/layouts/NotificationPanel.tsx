@@ -1,7 +1,9 @@
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { useLocale } from "@/hooks/use-locale"
 import { useNotifications } from "@/hooks/use-notifications"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { INotificationItem } from "@/types/notification.types"
 
@@ -9,20 +11,31 @@ import { useState } from "react"
 
 import { Bell, Check, Trash2 } from "lucide-react"
 
-function formatNotificationTime(dateStr: string): string {
+interface INotificationTimeFormatter {
+  justNow: string
+  formatMinutes: (count: number) => string
+  formatHours: (count: number) => string
+  formatDays: (count: number) => string
+}
+
+function formatNotificationTime(
+  dateStr: string,
+  formatter: INotificationTimeFormatter,
+  locale: SupportedLocale,
+): string {
   const date = new Date(dateStr)
   const now = new Date()
   const diffSec = Math.floor((now.getTime() - date.getTime()) / 1000)
 
-  if (diffSec < 60) return "Vừa xong"
+  if (diffSec < 60) return formatter.justNow
   const diffMin = Math.floor(diffSec / 60)
-  if (diffMin < 60) return `${diffMin} phút trước`
+  if (diffMin < 60) return formatter.formatMinutes(diffMin)
   const diffHours = Math.floor(diffMin / 60)
-  if (diffHours < 24) return `${diffHours} giờ trước`
+  if (diffHours < 24) return formatter.formatHours(diffHours)
   const diffDays = Math.floor(diffHours / 24)
-  if (diffDays < 7) return `${diffDays} ngày trước`
+  if (diffDays < 7) return formatter.formatDays(diffDays)
 
-  return date.toLocaleDateString("vi-VN")
+  return date.toLocaleDateString(locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN")
 }
 
 /**
@@ -30,11 +43,27 @@ function formatNotificationTime(dateStr: string): string {
  * Connects directly to backend SSE stream and REST endpoints.
  */
 export default function NotificationPanel() {
+  const { t, locale } = useLocale()
   const { notifications, unreadCount, isLoading, markAsRead, markAllAsRead, deleteNotification } =
     useNotifications()
 
   const [open, setOpen] = useState(false)
   const displayCount = unreadCount > 9 ? "9+" : unreadCount
+  const timeFormatter: INotificationTimeFormatter = {
+    justNow: t("chat:notifications.time.justNow"),
+    formatMinutes: (count) =>
+      count === 1
+        ? t("chat:notifications.time.minuteAgo", { count })
+        : t("chat:notifications.time.minutesAgo", { count }),
+    formatHours: (count) =>
+      count === 1
+        ? t("chat:notifications.time.hourAgo", { count })
+        : t("chat:notifications.time.hoursAgo", { count }),
+    formatDays: (count) =>
+      count === 1
+        ? t("chat:notifications.time.dayAgo", { count })
+        : t("chat:notifications.time.daysAgo", { count }),
+  }
 
   const handleNotificationClick = (item: INotificationItem) => {
     if (!item.read) {
@@ -66,7 +95,7 @@ export default function NotificationPanel() {
                 variant="ghost"
                 size="icon-sm"
                 className="relative text-muted-foreground"
-                aria-label="Thông báo"
+                aria-label={t("chat:notifications.title")}
               >
                 <Bell size={18} strokeWidth={1.5} />
                 {unreadCount > 0 && (
@@ -79,17 +108,19 @@ export default function NotificationPanel() {
               </Button>
             </PopoverTrigger>
           </TooltipTrigger>
-          <TooltipContent>Thông báo</TooltipContent>
+          <TooltipContent>{t("chat:notifications.title")}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
 
       <PopoverContent align="end" className="w-84 rounded-xl p-0 shadow-lg">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <div className="flex items-center gap-2">
-            <h4 className="font-semibold text-foreground text-sm">Thông báo</h4>
+            <h4 className="font-semibold text-foreground text-sm">
+              {t("chat:notifications.title")}
+            </h4>
             {unreadCount > 0 && (
               <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
-                {unreadCount} mới
+                {t("chat:notifications.unreadBadge", { count: unreadCount })}
               </span>
             )}
           </div>
@@ -98,7 +129,7 @@ export default function NotificationPanel() {
               onClick={() => void markAllAsRead()}
               className="text-xs font-medium text-primary hover:underline cursor-pointer"
             >
-              Đánh dấu tất cả đã đọc
+              {t("chat:notifications.markAllAsRead")}
             </button>
           )}
         </div>
@@ -106,7 +137,7 @@ export default function NotificationPanel() {
         <div className="max-h-80 overflow-y-auto">
           {isLoading && notifications.length === 0 ? (
             <div className="flex items-center justify-center py-8 text-xs text-muted-foreground">
-              Đang tải thông báo...
+              {t("chat:notifications.loading")}
             </div>
           ) : notifications.length > 0 ? (
             <div className="flex flex-col">
@@ -135,7 +166,7 @@ export default function NotificationPanel() {
                           handleDelete(e, n.id)
                         }}
                         className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-destructive transition-opacity"
-                        title="Xóa thông báo"
+                        title={t("chat:notifications.deleteTitle")}
                       >
                         <Trash2 size={13} />
                       </button>
@@ -145,7 +176,7 @@ export default function NotificationPanel() {
                             handleMarkSingleRead(e, n.id)
                           }}
                           className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-primary transition-opacity"
-                          title="Đánh dấu đã đọc"
+                          title={t("chat:notifications.markAsReadTitle")}
                         >
                           <Check size={13} />
                         </button>
@@ -154,14 +185,14 @@ export default function NotificationPanel() {
                   </div>
                   <span className="text-xs text-muted-foreground line-clamp-2">{n.message}</span>
                   <span className="text-[10px] text-muted-foreground/80 mt-1">
-                    {formatNotificationTime(n.createdAt)}
+                    {formatNotificationTime(n.createdAt, timeFormatter, locale)}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
             <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
-              Không có thông báo nào.
+              {t("chat:notifications.empty")}
             </div>
           )}
         </div>

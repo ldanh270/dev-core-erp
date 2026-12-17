@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /**
  * Configuration and domain constants for the independent Chat subsystem.
  * Strictly adheres to Enum Naming Law: UPPER_SNAKE keys, lower_snake_case values matching backend & Prisma.
@@ -111,10 +113,16 @@ export type IChatButtonSize = (typeof CHAT_BUTTON_SIZE)[keyof typeof CHAT_BUTTON
 
 /** User-facing receipt status labels for message delivery and read indicators. */
 export const CHAT_RECEIPT_STATUS = {
-  READ: "Đã xem",
-  DELIVERED: "Đã nhận",
-  SENT: "Đã gửi",
-} as const
+  get READ(): string {
+    return i18n.t("chat:receiptStatus.read")
+  },
+  get DELIVERED(): string {
+    return i18n.t("chat:receiptStatus.delivered")
+  },
+  get SENT(): string {
+    return i18n.t("chat:receiptStatus.sent")
+  },
+}
 
 export type IChatReceiptStatus = (typeof CHAT_RECEIPT_STATUS)[keyof typeof CHAT_RECEIPT_STATUS]
 

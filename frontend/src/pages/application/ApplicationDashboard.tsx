@@ -6,6 +6,8 @@ import { ApplicationList } from "@/components/features/application/ApplicationLi
 import { ApplicationModals } from "@/components/features/application/ApplicationModals"
 import { LeavesSummaryTab } from "@/components/features/application/LeavesSummaryTab"
 import { useApplicationDashboard } from "@/hooks/application/use-application-dashboard"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 
 import { Plus } from "lucide-react"
 
@@ -14,6 +16,9 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by useApplicationDashboard presenter hook.
  */
 export default function ApplicationDashboard() {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   const {
     view,
     selectedApp,
@@ -77,17 +82,21 @@ export default function ApplicationDashboard() {
       key={activeTab}
       mode={activeTab}
       title={
-        activeTab === "manage" ? "Bạn duyệt" : activeTab === "mine" ? "Đơn của tôi" : "Đơn thư"
+        activeTab === "manage"
+          ? t("application:dashboard.manageTitle")
+          : activeTab === "mine"
+            ? t("application:dashboard.mineTitle")
+            : t("application:dashboard.allTitle")
       }
       description={
         activeTab === "manage"
-          ? "Theo dõi và xử lý các đơn đang chờ bạn duyệt."
+          ? t("application:dashboard.manageDescription")
           : activeTab === "mine"
-            ? "Tra cứu, theo dõi và quản lý đơn từ cá nhân."
-            : "Tra cứu, theo dõi và quản lý toàn bộ đơn từ của công ty."
+            ? t("application:dashboard.mineDescription")
+            : t("application:dashboard.allDescription")
       }
       primaryAction={{
-        label: "Tạo đơn",
+        label: t("application:dashboard.createAction"),
         icon: Plus,
         onClick: () => {
           setShowSubmitModal(true)
@@ -102,12 +111,14 @@ export default function ApplicationDashboard() {
         onClose: handleBackToList,
         title: () =>
           selectedApp
-            ? `Chi tiết đơn #${selectedApp.id.slice(0, 8).toUpperCase()}`
-            : "Chi tiết đơn",
+            ? t("application:detail.titleWithCode", {
+                code: selectedApp.id.slice(0, 8).toUpperCase(),
+              })
+            : t("application:detail.titleFallback"),
         description: () =>
           selectedApp
-            ? `${selectedApp.employee?.fullName || "N/A"} · ${new Date(selectedApp.createdAt).toLocaleDateString("vi-VN")}`
-            : "Đang tải thông tin chi tiết đơn...",
+            ? `${selectedApp.employee?.fullName || t("application:list.notAvailable")} · ${new Date(selectedApp.createdAt).toLocaleDateString(dateLocale)}`
+            : t("application:detail.loadingDescription"),
         widthClassName: "w-full sm:max-w-2xl",
         render: () => (
           <ApplicationDetailContent application={selectedApp} isLoading={isDetailLoading} />

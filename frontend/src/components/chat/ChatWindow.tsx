@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { Button } from "@/components/ui/button"
 import { CHAT_BUTTON_VARIANT, CONVERSATION_TYPE } from "@/config/entities/chat.config"
 import { useChatWindow } from "@/hooks/chat/use-chat-window"
+import { useLocale } from "@/hooks/use-locale"
 import { useAuthStore } from "@/store/auth-store"
 
 import React, { useCallback } from "react"
@@ -37,6 +38,7 @@ export const ChatWindow: React.FC<IChatWindowProps> = ({
   isLoadingPreviousPage,
   isLoading,
 }) => {
+  const { t } = useLocale()
   const { user } = useAuthStore()
   const {
     messagesEndRef,
@@ -90,8 +92,8 @@ export const ChatWindow: React.FC<IChatWindowProps> = ({
       {!conversation && (
         <EmptyState
           icon={MessageSquare}
-          title="Chào mừng đến với phân hệ Tin nhắn"
-          description="Trò chuyện trực tiếp 1-1 hoặc theo nhóm. Gõ @ để nhắc nhân viên, # để gắn thẻ dự án, ! để gắn thẻ công việc."
+          title={t("chat:window.welcomeTitle")}
+          description={t("chat:window.welcomeDescription")}
           className="flex-1 bg-muted/10 h-full"
         />
       )}
@@ -104,7 +106,7 @@ export const ChatWindow: React.FC<IChatWindowProps> = ({
                 variant={CHAT_BUTTON_VARIANT.GHOST}
                 onClick={toggleDetails}
                 aria-expanded={isDetailsOpen}
-                aria-label="Mở thông tin cuộc trò chuyện"
+                aria-label={t("chat:window.openDetailsAriaLabel")}
                 className="h-auto min-w-0 justify-start gap-3 p-0 text-left hover:bg-transparent hover:scale-100 active:scale-100"
               >
                 {conversation.type === CONVERSATION_TYPE.GROUP ? (
@@ -131,10 +133,18 @@ export const ChatWindow: React.FC<IChatWindowProps> = ({
                   </h3>
                   <span className="text-[11px] text-muted-foreground truncate">
                     {conversation.type === CONVERSATION_TYPE.GROUP
-                      ? `${conversation.participants.length} thành viên · ${onlineCount} đang hoạt động`
+                      ? conversation.participants.length === 1
+                        ? t("chat:window.groupStatusOne", {
+                            count: conversation.participants.length,
+                            onlineCount,
+                          })
+                        : t("chat:window.groupStatus", {
+                            count: conversation.participants.length,
+                            onlineCount,
+                          })
                       : onlineCount > 0
-                        ? "Đang hoạt động"
-                        : "Ngoại tuyến"}
+                        ? t("chat:window.online")
+                        : t("chat:window.offline")}
                   </span>
                 </div>
               </Button>

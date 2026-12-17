@@ -5,6 +5,7 @@ import {
   CHAT_MESSAGE_TYPE,
 } from "@/config/entities/chat.config"
 import type { IAttachedFile } from "@/hooks/chat/use-mention-input"
+import { useLocale } from "@/hooks/use-locale"
 
 import React from "react"
 
@@ -27,6 +28,8 @@ export const MentionAttachmentChip = React.memo(function MentionAttachmentChip({
   attachedFile,
   onRemove,
 }: IMentionAttachmentChipProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-xs">
       {attachedFile.type === CHAT_MESSAGE_TYPE.IMAGE ? (
@@ -39,7 +42,7 @@ export const MentionAttachmentChip = React.memo(function MentionAttachmentChip({
         type="button"
         variant={CHAT_BUTTON_VARIANT.GHOST}
         size={CHAT_BUTTON_SIZE.ICON_XS}
-        aria-label="Xóa tệp đính kèm"
+        aria-label={t("chat:mentionInput.removeAttachmentAriaLabel")}
         onClick={onRemove}
       >
         <X className="h-3 w-3" />

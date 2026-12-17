@@ -1,51 +1,74 @@
+import { useLocale } from "@/hooks/use-locale"
 import {
   useChangePassword,
   useProfile,
   useUpdateProfile,
   useUploadAvatar,
 } from "@/hooks/use-profile"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { toast } from "@/lib/toast"
 
-import { useRef, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-export const profileFormSchema = z.object({
-  fullName: z.string().min(2, "Họ và tên tối thiểu 2 ký tự").max(100),
-  phone: z
-    .string()
-    .regex(/^[0-9+\-\s()]{7,20}$/, "Số điện thoại không hợp lệ")
-    .optional()
-    .or(z.literal("")),
-  dateOfBirth: z.string().optional().or(z.literal("")),
-  nationalId: z.string().min(9, "CCCD/CMND tối thiểu 9 ký tự").max(20).optional().or(z.literal("")),
-  address: z.string().max(500).optional().or(z.literal("")),
-})
+function createProfileFormSchema(lng?: SupportedLocale) {
+  const options = lng ? { lng } : {}
+  return z.object({
+    fullName: z.string().min(2, i18n.t("auth:profile.validation.fullNameMin", options)).max(100),
+    phone: z
+      .string()
+      .regex(/^[0-9+\-\s()]{7,20}$/, i18n.t("auth:profile.validation.phoneInvalid", options))
+      .optional()
+      .or(z.literal("")),
+    dateOfBirth: z.string().optional().or(z.literal("")),
+    nationalId: z
+      .string()
+      .min(9, i18n.t("auth:profile.validation.nationalIdMin", options))
+      .max(20)
+      .optional()
+      .or(z.literal("")),
+    address: z.string().max(500).optional().or(z.literal("")),
+  })
+}
+
+export const profileFormSchema = createProfileFormSchema()
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>
 
-export const passwordFormSchema = z
-  .object({
-    oldPassword: z.string().min(1, "Mật khẩu hiện tại là bắt buộc"),
-    newPassword: z
-      .string()
-      .min(8, "Mật khẩu mới phải có tối thiểu 8 ký tự")
-      .regex(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-        "Mật khẩu phải gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 chữ số và 1 ký tự đặc biệt",
-      ),
-    confirmPassword: z.string().min(1, "Vui lòng nhập lại mật khẩu mới"),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Mật khẩu xác nhận không trùng khớp",
-    path: ["confirmPassword"],
-  })
+function createPasswordFormSchema(lng?: SupportedLocale) {
+  const options = lng ? { lng } : {}
+  return z
+    .object({
+      oldPassword: z
+        .string()
+        .min(1, i18n.t("auth:profile.validation.oldPasswordRequired", options)),
+      newPassword: z
+        .string()
+        .min(8, i18n.t("auth:profile.validation.newPasswordMin", options))
+        .regex(
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+          i18n.t("auth:profile.validation.newPasswordComplexity", options),
+        ),
+      confirmPassword: z
+        .string()
+        .min(1, i18n.t("auth:profile.validation.confirmPasswordRequired", options)),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      message: i18n.t("auth:profile.validation.confirmPasswordMismatch", options),
+      path: ["confirmPassword"],
+    })
+}
+
+export const passwordFormSchema = createPasswordFormSchema()
 
 export type PasswordFormValues = z.infer<typeof passwordFormSchema>
 
 export const useProfileMaster = () => {
+  const { t, locale } = useLocale()
   const { data: profile, isLoading, isError } = useProfile()
   const updateProfile = useUpdateProfile()
   const uploadAvatar = useUploadAvatar()
@@ -58,12 +81,15 @@ export const useProfileMaster = () => {
   const [passwordSuccessMsg, setPasswordSuccessMsg] = useState<string | null>(null)
   const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null)
 
+  const activeProfileSchema = useMemo(() => createProfileFormSchema(locale), [locale])
+  const activePasswordSchema = useMemo(() => createPasswordFormSchema(locale), [locale])
+
   const profileForm = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(activeProfileSchema),
   })
 
   const passwordForm = useForm<PasswordFormValues>({
-    resolver: zodResolver(passwordFormSchema),
+    resolver: zodResolver(activePasswordSchema),
   })
 
   const handleEditClick = () => {
@@ -96,11 +122,12 @@ export const useProfileMaster = () => {
     updateProfile.mutate(updateData, {
       onSuccess: () => {
         setIsEditing(false)
-        toast.success("Cập nhật thông tin hồ sơ thành công!")
+        toast.success(t("auth:profile.toasts.profileUpdateSuccess"))
       },
       onError: (err) => {
         const errorObj = err as { response?: { data?: { message?: string } } }
-        const errorMsg = errorObj.response?.data?.message || "Không thể cập nhật thông tin hồ sơ"
+        const errorMsg =
+          errorObj.response?.data?.message || t("auth:profile.toasts.profileUpdateFailed")
         toast.error(errorMsg)
       },
     })
@@ -116,14 +143,15 @@ export const useProfileMaster = () => {
       },
       {
         onSuccess: () => {
-          setPasswordSuccessMsg("Thay đổi mật khẩu thành công!")
-          toast.success("Thay đổi mật khẩu thành công!")
+          const successText = t("auth:profile.toasts.passwordChangeSuccess")
+          setPasswordSuccessMsg(successText)
+          toast.success(successText)
           passwordForm.reset()
         },
         onError: (err) => {
           const errorObj = err as { response?: { data?: { message?: string } } }
           const errorMsg =
-            errorObj.response?.data?.message || "Đổi mật khẩu thất bại. Vui lòng kiểm tra lại."
+            errorObj.response?.data?.message || t("auth:profile.toasts.passwordChangeFailed")
           setPasswordErrorMsg(errorMsg)
           toast.error(errorMsg)
         },
@@ -138,11 +166,12 @@ export const useProfileMaster = () => {
     uploadAvatar.mutate(file, {
       onSuccess: () => {
         if (fileInputRef.current) fileInputRef.current.value = ""
-        toast.success("Cập nhật ảnh đại diện thành công!")
+        toast.success(t("auth:profile.toasts.avatarUploadSuccess"))
       },
       onError: (err) => {
         const errorObj = err as { response?: { data?: { message?: string } } }
-        const errorMsg = errorObj.response?.data?.message || "Không thể upload ảnh đại diện"
+        const errorMsg =
+          errorObj.response?.data?.message || t("auth:profile.toasts.avatarUploadFailed")
         toast.error(errorMsg)
       },
     })

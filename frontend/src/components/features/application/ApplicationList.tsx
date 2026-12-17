@@ -3,6 +3,7 @@ import {
   type ApplicationListHookState,
   useApplicationList,
 } from "@/hooks/application/use-application-list"
+import { useLocale } from "@/hooks/use-locale"
 import type { IApplicationListItem } from "@/lib/api/application.api"
 
 import type { ReactNode } from "react"
@@ -48,6 +49,7 @@ export function ApplicationList({
   detailDrawer,
   hookState,
 }: IApplicationListProps) {
+  const { t } = useLocale()
   const {
     applications,
     showLoading,
@@ -89,7 +91,7 @@ export function ApplicationList({
       search={
         mode !== "manage"
           ? {
-              placeholder: "Tìm theo tên, người duyệt hoặc mã…",
+              placeholder: t("application:list.searchPlaceholder"),
               value: keyword,
               onSearch: handleSearch,
               onClear: handleClearSearch,
@@ -113,8 +115,8 @@ export function ApplicationList({
       activeRowKey={activeRowKey}
       detailDrawer={detailDrawer}
       emptyState={{
-        title: "Không tìm thấy đơn phù hợp",
-        description: "Không có đơn từ nào phù hợp với bộ lọc hoặc từ khóa tìm kiếm hiện tại.",
+        title: t("application:list.emptyTitle"),
+        description: t("application:list.emptyDescription"),
       }}
       pagination={{
         currentPage: page,

@@ -1,5 +1,6 @@
 import { ROUTES } from "@/config/routes.config"
 import { useAuth } from "@/hooks/use-auth"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import { resetPasswordSchema } from "@/schemas/auth.schema"
 import type { ResetPasswordSchemaType } from "@/schemas/auth.schema"
@@ -14,6 +15,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
  * Custom hook managing reset password token validation, form submission, and navigation.
  */
 export function useResetPassword() {
+  const { t } = useLocale()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const token = searchParams.get("token")
@@ -51,11 +53,11 @@ export function useResetPassword() {
   const onSubmit = async (data: ResetPasswordSchemaType) => {
     try {
       await resetPassword(data)
-      toast.success("Mật khẩu đã được đặt lại thành công. Vui lòng đăng nhập.")
+      toast.success(t("auth:resetPassword.toasts.resetSuccess"))
       navigate(ROUTES.AUTH.LOGIN)
     } catch (error) {
       const err = error as { response?: { data?: { message?: string } } }
-      toast.error(err.response?.data?.message || "Không thể đặt lại mật khẩu")
+      toast.error(err.response?.data?.message || t("auth:resetPassword.toasts.resetFailed"))
     }
   }
 

@@ -1,5 +1,6 @@
 import { API_BASE_URL, API_ENDPOINTS } from "@/config/api.config"
 import { NOTIFICATION_TYPE } from "@/config/entities/notification.config"
+import { i18n } from "@/i18n"
 import apiClient from "@/lib/api-client"
 import { routerNavigate } from "@/lib/router-navigator"
 import { toast } from "@/lib/toast"
@@ -160,7 +161,7 @@ export function useNotifications() {
               duration: 6000,
               action: link
                 ? {
-                    label: "Xem",
+                    label: i18n.t("chat:notifications.viewAction"),
                     onClick: () => routerNavigate(link),
                   }
                 : undefined,

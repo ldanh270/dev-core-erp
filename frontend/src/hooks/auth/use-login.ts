@@ -1,5 +1,6 @@
 import { ROUTES } from "@/config/routes.config"
 import { useAuth } from "@/hooks/use-auth.ts"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import { loginSchema } from "@/schemas/auth.schema.ts"
 import type { LoginSchemaType } from "@/schemas/auth.schema.ts"
@@ -15,6 +16,7 @@ import { useNavigate } from "react-router-dom"
  * Integrates with react-hook-form and zod for validation.
  */
 export const useLogin = () => {
+  const { t } = useLocale()
   const navigate = useNavigate()
   const { login, isLoggingIn, forgotPassword, isSendingForgotPassword } = useAuth()
 
@@ -39,7 +41,7 @@ export const useLogin = () => {
       toast.error(
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
-          "Login failed. Please try again.",
+          t("auth:login.toasts.loginFailed"),
       )
     }
   }
@@ -47,13 +49,13 @@ export const useLogin = () => {
   const handleForgotPassword = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!forgotEmail.trim()) {
-      toast.error("Vui lòng nhập email")
+      toast.error(t("auth:forgotPassword.toasts.emailRequired"))
       return
     }
 
     try {
       await forgotPassword({ email: forgotEmail })
-      toast.success("Liên kết đặt lại mật khẩu đã được gửi đến email của bạn.")
+      toast.success(t("auth:forgotPassword.toasts.requestSent"))
       setShowForgotModal(false)
       setForgotEmail("")
     } catch (error) {
@@ -63,7 +65,7 @@ export const useLogin = () => {
       toast.error(
         err.response?.data?.error?.message ||
           err.response?.data?.message ||
-          "Có lỗi xảy ra khi gửi yêu cầu",
+          t("auth:forgotPassword.toasts.requestFailed"),
       )
     }
   }
