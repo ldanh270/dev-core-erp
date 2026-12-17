@@ -1,5 +1,6 @@
 import { DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { getWeekStart } from "@/utils/attendance/get-week-start"
 
 interface IWeekPickerActionsProps {
@@ -18,8 +19,10 @@ export function WeekPickerActions({
   onWeekStartChange,
   minWeekStartIso,
   defaultWeekStart,
-  defaultWeekLabel = "Hôm nay",
+  defaultWeekLabel,
 }: IWeekPickerActionsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-2">
       <div className="w-52">
@@ -41,7 +44,7 @@ export function WeekPickerActions({
           onWeekStartChange(defaultWeekStart ?? getWeekStart(new Date()))
         }}
       >
-        {defaultWeekLabel}
+        {defaultWeekLabel ?? t("common:datePicker.today")}
       </Button>
     </div>
   )

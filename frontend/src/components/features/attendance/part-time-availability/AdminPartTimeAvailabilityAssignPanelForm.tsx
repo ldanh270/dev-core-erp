@@ -3,15 +3,13 @@
  * It validates assigned slots against submitted free-time before producing the save payload.
  */
 import { Button } from "@/components/ui/button"
-import {
-  DAY_OF_WEEK_LABELS,
-  WORK_WEEK_DISPLAY_DAY_ORDER,
-} from "@/config/entities/attendance.config"
+import { WORK_WEEK_DISPLAY_DAY_ORDER } from "@/config/entities/attendance.config"
 import {
   PART_TIME_AVAILABILITY_ASSIGN_LABELS,
   PART_TIME_AVAILABILITY_ASSIGN_VALIDATION,
 } from "@/config/entities/part-time-availability.config"
 import { useAssignPartTimeShifts } from "@/hooks/attendance/use-part-time-availability"
+import { useLocale } from "@/hooks/use-locale"
 import { schedulesApi } from "@/lib/api/attendance.api"
 import { toast } from "@/lib/toast"
 import type {
@@ -34,6 +32,8 @@ import { Loader2, Sparkles } from "lucide-react"
 
 import { AdminPartTimeAssignDayColumn } from "./AdminPartTimeAssignDayColumn"
 
+const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
+
 export interface IAdminPartTimeAvailabilityAssignPanelFormProps {
   availability: IPartTimeWeeklyAvailability
   weekStartKey: string
@@ -54,6 +54,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
   dayMap,
   suggestionAssignments,
 }: IAdminPartTimeAvailabilityAssignPanelFormProps) {
+  const { t } = useLocale()
   const assignMutation = useAssignPartTimeShifts(weekStartKey)
   const { data: plannedWeek } = useQuery({
     queryKey: ["employee-planned-week", availability.employeeId, weekStartKey],
@@ -88,9 +89,17 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
     })
   }
 
+  const dayLabels = useMemo(
+    () =>
+      new Map<number, string>(
+        WEEKDAY_KEYS.map((key, index) => [index, t(`calendar.weekdaysShort.${key}`)]),
+      ),
+    [t],
+  )
+
   const validationIssues = useMemo(
-    () => collectPartTimeAssignmentIssues(assignments, dayMap, DAY_OF_WEEK_LABELS),
-    [assignments, dayMap],
+    () => collectPartTimeAssignmentIssues(assignments, dayMap, dayLabels),
+    [assignments, dayMap, dayLabels],
   )
 
   const isAllBusyWeek = useMemo(
@@ -128,12 +137,19 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
       if (result.assigned === 0) {
         toast.success(PART_TIME_AVAILABILITY_ASSIGN_LABELS.CLEAR_WEEK_SUCCESS)
       } else {
-        toast.success(`Đã xếp ${result.assigned} ca, bỏ qua ${result.skipped} ngày`)
+        toast.success(
+          t("attendance:partTime.assignPanel.assignSuccess", {
+            assigned: result.assigned,
+            skipped: result.skipped,
+          }),
+        )
       }
       setEditedAssignments(null)
       onAssigned?.()
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể xếp ca")
+      toast.error(
+        error instanceof Error ? error.message : t("attendance:partTime.assignPanel.assignError"),
+      )
     }
   }
 
@@ -146,7 +162,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
               {PART_TIME_AVAILABILITY_ASSIGN_LABELS.ALL_BUSY_WEEK}
             </p>
             <p className="text-xs text-muted-foreground">
-              Nhân viên đã đánh dấu bận cả tuần — không có ngày nào để xếp ca.
+              {t("attendance:partTime.assignPanel.allBusyWeekDescription")}
             </p>
           </div>
         ) : (
@@ -161,7 +177,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
                 return (
                   <AdminPartTimeAssignDayColumn
                     key={dayOfWeek}
-                    dayLabel={DAY_OF_WEEK_LABELS.get(dayOfWeek) ?? ""}
+                    dayLabel={dayLabels.get(dayOfWeek) ?? ""}
                     shortDate={weekDay?.shortDate}
                     availabilityDay={dayMap.get(dayOfWeek)}
                     assignment={assignment}
@@ -181,7 +197,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-6 py-4">
         <p className="text-xs text-muted-foreground">
-          Chọn Làm/Không làm từng ngày. Giờ xếp ca phải nằm trong khung rảnh nhân viên đã gửi.
+          {t("attendance:partTime.assignPanel.footerHint")}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {hasSuggestion ? (
@@ -207,7 +223,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
             }}
           >
             {assignMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Xếp ca tuần này
+            {t("attendance:partTime.assignPanel.submitButton")}
           </Button>
         </div>
       </div>

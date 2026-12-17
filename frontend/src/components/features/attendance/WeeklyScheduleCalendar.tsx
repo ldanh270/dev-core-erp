@@ -6,6 +6,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ATTENDANCE_QUERY_KEYS } from "@/config/entities/attendance.config"
 import { CALENDAR_WEEK_DAY_COUNT, type CalendarTab } from "@/config/rules/calendar.config"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
+import { useLocale } from "@/hooks/use-locale"
 import { useProfile } from "@/hooks/use-profile"
 import { holidaysApi, schedulesApi, shiftsApi } from "@/lib/api/attendance.api"
 import { cn } from "@/lib/utils"
@@ -40,9 +41,11 @@ export function WeeklyScheduleCalendar({
   className,
   showAllShifts = false,
   showTabs = false,
-  title = "Lịch làm việc",
+  title,
   view = "planned",
 }: IWeeklyScheduleCalendarProps) {
+  const { t } = useLocale()
+  const resolvedTitle = title ?? t("attendance:scannerCalendar.calendar.defaultTitle")
   const [selectedTab, setSelectedTab] = useState<CalendarTab>(view)
   const activeTab = showTabs ? selectedTab : view
   const [weekStart, setWeekStart] = useState(() => getWeekStart(new Date()))
@@ -124,7 +127,7 @@ export function WeeklyScheduleCalendar({
   return (
     <PageCard className={cn("space-y-4", className)}>
       <SectionHeader
-        title={title}
+        title={resolvedTitle}
         action={
           <WeekPickerActions
             weekStartIso={weekStartIso}
@@ -142,8 +145,12 @@ export function WeeklyScheduleCalendar({
           }}
         >
           <TabsList className="bg-secondary/50">
-            <TabsTrigger value="planned">Ca kế hoạch</TabsTrigger>
-            <TabsTrigger value="actual">Thời gian thực</TabsTrigger>
+            <TabsTrigger value="planned">
+              {t("attendance:scannerCalendar.calendar.tabs.planned")}
+            </TabsTrigger>
+            <TabsTrigger value="actual">
+              {t("attendance:scannerCalendar.calendar.tabs.actual")}
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       ) : null}

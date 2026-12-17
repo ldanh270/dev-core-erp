@@ -4,6 +4,7 @@ import { HolidayCardsGrid } from "@/components/features/attendance/HolidayCardsG
 import { HolidayFormDialog } from "@/components/features/attendance/HolidayFormDialog"
 import { HolidaysYearToolbar } from "@/components/features/attendance/HolidaysYearToolbar"
 import { useHolidaysManagement } from "@/hooks/attendance/use-holidays-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IHolidayPayload } from "@/types/attendance.types"
 
 /**
@@ -12,6 +13,7 @@ import type { IHolidayPayload } from "@/types/attendance.types"
  * Decoupled presentation shell powered by useHolidaysManagement presenter hook.
  */
 export default function Holidays() {
+  const { t } = useLocale()
   const {
     year,
     holidays,
@@ -35,8 +37,8 @@ export default function Holidays() {
   return (
     <PageContainer variant="default" className="space-y-6">
       <PageHeader
-        title="Ngày lễ"
-        description="Quản lý ngày nghỉ lễ áp dụng cho lịch làm việc nhân viên."
+        title={t("attendance:holidaysShifts.holidays.page.title")}
+        description={t("attendance:holidaysShifts.holidays.page.description")}
       />
 
       <PageCard className="space-y-4">

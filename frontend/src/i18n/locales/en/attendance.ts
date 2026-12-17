@@ -1,6 +1,10 @@
 import type { AttendanceDictionary } from "../vi/attendance"
+import { enAttendanceHolidaysShifts } from "./attendance/holidays-shifts"
+import { enAttendancePartTime } from "./attendance/part-time"
+import { enAttendanceRecordsSummary } from "./attendance/records-summary"
+import { enAttendanceScannerCalendar } from "./attendance/scanner-calendar"
 
-/** English attendance & part-time availability validation messages matching `viAttendance` keys. */
+/** English attendance domain copy matching `viAttendance` keys strictly. */
 export const enAttendance: AttendanceDictionary = {
   partTimeAvailability: {
     assignValidation: {
@@ -18,4 +22,8 @@ export const enAttendance: AttendanceDictionary = {
       checkForm: "Please review your availability schedule before submitting",
     },
   },
+  scannerCalendar: enAttendanceScannerCalendar,
+  recordsSummary: enAttendanceRecordsSummary,
+  holidaysShifts: enAttendanceHolidaysShifts,
+  partTime: enAttendancePartTime,
 }

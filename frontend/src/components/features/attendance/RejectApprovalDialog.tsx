@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import { Textarea } from "@/components/ui/textarea"
 import { useProcessApproval } from "@/hooks/attendance/use-shift-change-requests"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useState } from "react"
 
@@ -25,6 +26,7 @@ export default function RejectApprovalDialog({
   onOpenChange,
   approvalId,
 }: IRejectApprovalDialogProps) {
+  const { t } = useLocale()
   const [reason, setReason] = useState("")
   const mutation = useProcessApproval()
 
@@ -45,8 +47,10 @@ export default function RejectApprovalDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Từ chối yêu cầu</DialogTitle>
-          <DialogDescription>Nhập lý do từ chối để thông báo đến nhân viên.</DialogDescription>
+          <DialogTitle>{t("attendance:recordsSummary.rejectDialog.title")}</DialogTitle>
+          <DialogDescription>
+            {t("attendance:recordsSummary.rejectDialog.description")}
+          </DialogDescription>
         </DialogHeader>
 
         <Textarea
@@ -54,7 +58,7 @@ export default function RejectApprovalDialog({
           onChange={(e) => {
             setReason(e.target.value)
           }}
-          placeholder="Lý do từ chối..."
+          placeholder={t("attendance:recordsSummary.rejectDialog.reasonPlaceholder")}
           className="resize-none h-24 mt-2"
         />
 
@@ -65,7 +69,7 @@ export default function RejectApprovalDialog({
               onOpenChange(false)
             }}
           >
-            Hủy
+            {t("attendance:recordsSummary.rejectDialog.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -73,7 +77,7 @@ export default function RejectApprovalDialog({
             disabled={!reason.trim() || mutation.isPending}
           >
             {mutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Từ chối
+            {t("attendance:recordsSummary.rejectDialog.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

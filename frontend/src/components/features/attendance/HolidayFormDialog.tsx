@@ -21,7 +21,7 @@ import {
 import {
   ATTENDANCE_EMPLOYEE_PICKER_LIMIT,
   HOLIDAY_SCOPE,
-  HOLIDAY_SCOPE_LABELS,
+  HOLIDAY_SCOPE_VALUES,
   HOLIDAY_TYPE,
   HOLIDAY_TYPES,
   type IHolidayScope,
@@ -29,11 +29,11 @@ import {
 } from "@/config/entities/attendance.config"
 import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
 import { usePositions } from "@/hooks/use-position-query"
 import { toast } from "@/lib/toast"
 import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
-import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
 
 import { type Dispatch, type FormEvent, type SetStateAction, useState } from "react"
 
@@ -92,10 +92,23 @@ function HolidayScopeFields({
   employeeSearch: string
   setEmployeeSearch: (v: string) => void
 }) {
+  const { t } = useLocale()
+
+  const getScopeLabel = (scope: IHolidayScope): string => {
+    switch (scope) {
+      case HOLIDAY_SCOPE.ALL:
+        return t("attendance:holidaysShifts.holidays.scope.all")
+      case HOLIDAY_SCOPE.POSITION:
+        return t("attendance:holidaysShifts.holidays.scope.position")
+      case HOLIDAY_SCOPE.EMPLOYEES:
+        return t("attendance:holidaysShifts.holidays.scope.employees")
+    }
+  }
+
   return (
     <>
       <div className="space-y-2">
-        <Label>Phạm vi áp dụng</Label>
+        <Label>{t("attendance:holidaysShifts.holidays.formDialog.scopeLabel")}</Label>
         <Select
           value={form.scope}
           onValueChange={(value) => {
@@ -106,9 +119,9 @@ function HolidayScopeFields({
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(HOLIDAY_SCOPE_LABELS).map(([value, label]) => (
-              <SelectItem key={value} value={value}>
-                {label}
+            {HOLIDAY_SCOPE_VALUES.map((scope) => (
+              <SelectItem key={scope} value={scope}>
+                {getScopeLabel(scope)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -117,7 +130,7 @@ function HolidayScopeFields({
 
       {form.scope === HOLIDAY_SCOPE.POSITION && (
         <div className="space-y-2">
-          <Label>Chức danh</Label>
+          <Label>{t("attendance:holidaysShifts.holidays.formDialog.positionLabel")}</Label>
           <Select
             value={form.positionId || undefined}
             onValueChange={(value) => {
@@ -125,7 +138,9 @@ function HolidayScopeFields({
             }}
           >
             <SelectTrigger className="h-12 w-full rounded-full bg-transparent px-6">
-              <SelectValue placeholder="Chọn chức danh" />
+              <SelectValue
+                placeholder={t("attendance:holidaysShifts.holidays.formDialog.positionPlaceholder")}
+              />
             </SelectTrigger>
             <SelectContent>
               {positions.map((pos) => (
@@ -178,6 +193,7 @@ export function HolidayFormDialog({
   onSubmitCreate,
   onSubmitUpdate,
 }: IHolidayFormDialogProps) {
+  const { t } = useLocale()
   const [form, setForm] = useState<IHolidayFormState>(() => createInitialForm(editingHoliday))
   const [employeeSearch, setEmployeeSearch] = useState("")
 
@@ -189,22 +205,31 @@ export function HolidayFormDialog({
   const employees = employeeData?.data ?? []
   const isEdit = Boolean(editingHoliday)
 
+  const getHolidayTypeText = (type: IHolidayType): string => {
+    switch (type) {
+      case HOLIDAY_TYPE.NATIONAL:
+        return t("attendance:holidaysShifts.holidays.type.national")
+      case HOLIDAY_TYPE.COMPANY:
+        return t("attendance:holidaysShifts.holidays.type.company")
+    }
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!form.name.trim() || !form.startDate || !form.endDate) {
-      toast.error("Vui lòng nhập đủ tên và khoảng ngày")
+      toast.error(t("attendance:holidaysShifts.holidays.formDialog.validation.missingNameOrDates"))
       return
     }
     if (form.endDate < form.startDate) {
-      toast.error("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu")
+      toast.error(t("attendance:holidaysShifts.holidays.formDialog.validation.endBeforeStart"))
       return
     }
     if (form.scope === HOLIDAY_SCOPE.POSITION && !form.positionId) {
-      toast.error("Chọn chức danh")
+      toast.error(t("attendance:holidaysShifts.holidays.formDialog.validation.missingPosition"))
       return
     }
     if (form.scope === HOLIDAY_SCOPE.EMPLOYEES && form.employeeIds.length === 0) {
-      toast.error("Chọn ít nhất 1 nhân viên")
+      toast.error(t("attendance:holidaysShifts.holidays.formDialog.validation.missingEmployees"))
       return
     }
 
@@ -232,28 +257,36 @@ export function HolidayFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto rounded-xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Sửa ngày lễ" : "Thêm ngày lễ"}</DialogTitle>
+          <DialogTitle>
+            {isEdit
+              ? t("attendance:holidaysShifts.holidays.formDialog.editTitle")
+              : t("attendance:holidaysShifts.holidays.formDialog.createTitle")}
+          </DialogTitle>
           <DialogDescription>
-            Có thể tạo khoảng ngày và giới hạn theo chức danh hoặc nhóm nhân viên.
+            {t("attendance:holidaysShifts.holidays.formDialog.description")}
           </DialogDescription>
         </DialogHeader>
 
         <form className="space-y-4" onSubmit={handleSubmit}>
           <div className="space-y-2">
-            <Label htmlFor="holiday-name">Tên ngày lễ</Label>
+            <Label htmlFor="holiday-name">
+              {t("attendance:holidaysShifts.holidays.formDialog.nameLabel")}
+            </Label>
             <Input
               id="holiday-name"
               value={form.name}
               onChange={(e) => {
                 setForm((c) => ({ ...c, name: e.target.value }))
               }}
-              placeholder="Ví dụ: Nghỉ team building"
+              placeholder={t("attendance:holidaysShifts.holidays.formDialog.namePlaceholder")}
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <Label htmlFor="holiday-start">Từ ngày</Label>
+              <Label htmlFor="holiday-start">
+                {t("attendance:holidaysShifts.holidays.formDialog.startDateLabel")}
+              </Label>
               <DatePicker
                 id="holiday-start"
                 value={form.startDate || null}
@@ -261,11 +294,15 @@ export function HolidayFormDialog({
                 onChange={(val) => {
                   setForm((c) => ({ ...c, startDate: val || "" }))
                 }}
-                placeholder="Chọn từ ngày..."
+                placeholder={t(
+                  "attendance:holidaysShifts.holidays.formDialog.startDatePlaceholder",
+                )}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="holiday-end">Đến ngày</Label>
+              <Label htmlFor="holiday-end">
+                {t("attendance:holidaysShifts.holidays.formDialog.endDateLabel")}
+              </Label>
               <DatePicker
                 id="holiday-end"
                 value={form.endDate || null}
@@ -274,13 +311,13 @@ export function HolidayFormDialog({
                 onChange={(val) => {
                   setForm((c) => ({ ...c, endDate: val || "" }))
                 }}
-                placeholder="Chọn đến ngày..."
+                placeholder={t("attendance:holidaysShifts.holidays.formDialog.endDatePlaceholder")}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Loại ngày nghỉ</Label>
+            <Label>{t("attendance:holidaysShifts.holidays.formDialog.typeLabel")}</Label>
             <Select
               value={form.type}
               onValueChange={(value) => {
@@ -288,12 +325,14 @@ export function HolidayFormDialog({
               }}
             >
               <SelectTrigger className="h-12 w-full rounded-full bg-transparent px-6">
-                <SelectValue placeholder="Chọn loại" />
+                <SelectValue
+                  placeholder={t("attendance:holidaysShifts.holidays.formDialog.typePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
                 {HOLIDAY_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {getHolidayTypeLabel(type)}
+                    {getHolidayTypeText(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -319,11 +358,11 @@ export function HolidayFormDialog({
                 onOpenChange(false)
               }}
             >
-              Hủy
+              {t("actions.cancel")}
             </Button>
             <Button type="submit" disabled={isSaving}>
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Lưu
+              {t("actions.save")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IPartTimeAvailabilityDay } from "@/types/part-time-availability.types"
 import { validatePartTimeAssignmentSlot } from "@/utils/attendance/part-time-availability.util"
@@ -29,6 +30,7 @@ export function PartTimeAssignmentSlotItem({
   onRemoveSlot,
   onSwitchToOff,
 }: IPartTimeAssignmentSlotItemProps) {
+  const { t } = useLocale()
   const error = validatePartTimeAssignmentSlot(slot.startTime, slot.endTime, availabilityDay)
 
   return (
@@ -42,7 +44,7 @@ export function PartTimeAssignmentSlotItem({
     >
       <div className="flex items-center justify-between">
         <span className="text-[9px] font-semibold text-muted-foreground/80 uppercase tracking-wider">
-          Khung {index + 1}
+          {t("attendance:partTime.slot.label", { index: index + 1 })}
         </span>
         {index === 0 ? (
           <Button
@@ -52,7 +54,7 @@ export function PartTimeAssignmentSlotItem({
             className="h-5 w-5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             disabled={disabled}
             onClick={onSwitchToOff}
-            aria-label="Không làm ngày này"
+            aria-label={t("attendance:partTime.slot.offDayAriaLabel")}
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -66,7 +68,7 @@ export function PartTimeAssignmentSlotItem({
             onClick={() => {
               onRemoveSlot(index)
             }}
-            aria-label="Xóa khung giờ"
+            aria-label={t("attendance:partTime.slot.removeAriaLabel")}
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -75,7 +77,9 @@ export function PartTimeAssignmentSlotItem({
 
       <div className="space-y-1.5">
         <label className="flex items-center gap-1.5">
-          <span className="w-6 text-[10px] font-medium text-muted-foreground">Từ:</span>
+          <span className="min-w-7 shrink-0 text-[10px] font-medium text-muted-foreground">
+            {t("attendance:partTime.slot.from")}
+          </span>
           <input
             type="time"
             value={slot.startTime ?? ""}
@@ -90,7 +94,9 @@ export function PartTimeAssignmentSlotItem({
           />
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="w-6 text-[10px] font-medium text-muted-foreground">Đến:</span>
+          <span className="min-w-7 shrink-0 text-[10px] font-medium text-muted-foreground">
+            {t("attendance:partTime.slot.to")}
+          </span>
           <input
             type="time"
             value={slot.endTime ?? ""}
@@ -110,7 +116,7 @@ export function PartTimeAssignmentSlotItem({
         <p className="text-[9px] font-medium text-destructive leading-tight">{error}</p>
       ) : (
         <p className="text-[9px] text-muted-foreground/60 leading-tight">
-          Chỉnh giờ trong khung rảnh
+          {t("attendance:partTime.slot.adjustWithinFreeRange")}
         </p>
       )}
     </div>

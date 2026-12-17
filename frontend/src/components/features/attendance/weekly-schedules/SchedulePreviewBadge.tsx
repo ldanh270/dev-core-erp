@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge"
-import { getDayOfWeekFullLabel } from "@/config/entities/attendance.config"
 import type { WeeklyScheduleSettingsFormValues } from "@/hooks/attendance/use-weekly-schedule-config-form"
+import { useLocale } from "@/hooks/use-locale"
 
 import { type Control, useWatch } from "react-hook-form"
 
@@ -11,19 +11,46 @@ export interface ISchedulePreviewBadgeProps {
 
 /** Preview badge reflecting the live trigger schedule human-readable label. */
 export function SchedulePreviewBadge({ control }: ISchedulePreviewBadgeProps) {
+  const { t } = useLocale()
   const triggerDayOfWeek = useWatch({ control, name: "triggerDayOfWeek" })
   const triggerHour = useWatch({ control, name: "triggerHour" })
   const triggerMinute = useWatch({ control, name: "triggerMinute" })
 
-  const dayLabel = triggerDayOfWeek !== undefined ? getDayOfWeekFullLabel(triggerDayOfWeek) : "..."
+  const getDayOfWeekFullText = (dayOfWeek: number): string => {
+    switch (dayOfWeek) {
+      case 0:
+        return t("calendar.weekdaysFull.sun")
+      case 1:
+        return t("calendar.weekdaysFull.mon")
+      case 2:
+        return t("calendar.weekdaysFull.tue")
+      case 3:
+        return t("calendar.weekdaysFull.wed")
+      case 4:
+        return t("calendar.weekdaysFull.thu")
+      case 5:
+        return t("calendar.weekdaysFull.fri")
+      case 6:
+        return t("calendar.weekdaysFull.sat")
+      default:
+        return t("calendar.unknownWeekday")
+    }
+  }
+
+  const dayLabel = triggerDayOfWeek !== undefined ? getDayOfWeekFullText(triggerDayOfWeek) : "..."
+  const hour = triggerHour?.toString().padStart(2, "0") || "00"
+  const minute = triggerMinute?.toString().padStart(2, "0") || "00"
 
   return (
     <Badge
       variant="secondary"
       className="rounded-full border-primary/10 bg-primary/5 px-3.5 py-1 text-xs font-normal text-primary"
     >
-      Kích hoạt {dayLabel} hàng tuần lúc {triggerHour?.toString().padStart(2, "0") || "00"}:
-      {triggerMinute?.toString().padStart(2, "0") || "00"}
+      {t("attendance:holidaysShifts.weeklySchedules.config.previewBadge", {
+        day: dayLabel,
+        hour,
+        minute,
+      })}
     </Badge>
   )
 }

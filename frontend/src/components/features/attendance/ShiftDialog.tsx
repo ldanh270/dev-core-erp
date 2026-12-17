@@ -21,6 +21,7 @@ import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
 import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
 import { useShiftForm } from "@/hooks/attendance/use-shift-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { ShiftFormValues } from "@/schemas/attendance.schema"
 import type { IWorkingShift } from "@/types/attendance.types"
 
@@ -31,11 +32,13 @@ const { MAX_GRACE_PERIOD_MINUTES, MIN_GRACE_PERIOD_MINUTES } = WORKING_SHIFT_FOR
 const { MIN_GEOFENCE_RADIUS_METERS } = ATTENDANCE_GPS_RULES
 
 function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
         <Info size={16} />
-        <span>Basic Information</span>
+        <span>{t("attendance:holidaysShifts.shifts.dialog.basicInfoTitle")}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -44,7 +47,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
           name="breakStartTime"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Bắt đầu nghỉ</FormLabel>
+              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.breakStartLabel")}</FormLabel>
               <FormControl>
                 <TimePicker
                   value={field.value}
@@ -62,7 +65,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
           name="breakEndTime"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Kết thúc nghỉ</FormLabel>
+              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.breakEndLabel")}</FormLabel>
               <FormControl>
                 <TimePicker
                   value={field.value}
@@ -83,11 +86,12 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
         render={({ field }) => (
           <FormItem>
             <FormLabel>
-              Shift Name <span className="text-destructive">*</span>
+              {t("attendance:holidaysShifts.shifts.dialog.nameLabel")}{" "}
+              <span className="text-destructive">*</span>
             </FormLabel>
             <FormControl>
               <Input
-                placeholder="e.g., Morning Shift, Office Hours..."
+                placeholder={t("attendance:holidaysShifts.shifts.dialog.namePlaceholder")}
                 className="h-11 rounded-full"
                 {...field}
               />
@@ -105,7 +109,8 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
             <FormItem>
               <FormLabel className="flex items-center gap-2">
                 <Clock size={14} className="text-muted-foreground" />
-                Start Time <span className="text-destructive">*</span>
+                {t("attendance:holidaysShifts.shifts.dialog.startTimeLabel")}{" "}
+                <span className="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <TimePicker
@@ -127,7 +132,8 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
             <FormItem>
               <FormLabel className="flex items-center gap-2">
                 <Clock size={14} className="text-muted-foreground" />
-                End Time <span className="text-destructive">*</span>
+                {t("attendance:holidaysShifts.shifts.dialog.endTimeLabel")}{" "}
+                <span className="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <TimePicker
@@ -149,7 +155,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
           name="gracePeriodMinutes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Grace Period (minutes)</FormLabel>
+              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.gracePeriodLabel")}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -172,7 +178,9 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
               <FormControl>
                 <Switch checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>
-              <FormLabel className="!mt-0 cursor-pointer">Activate Shift</FormLabel>
+              <FormLabel className="!mt-0 cursor-pointer">
+                {t("attendance:holidaysShifts.shifts.dialog.activateLabel")}
+              </FormLabel>
             </FormItem>
           )}
         />
@@ -194,11 +202,13 @@ function ShiftGpsSection({
   gpsRadiusMeters?: number
   onMapLocationChange: (location: { lat: number; lng: number }) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
         <MapPin size={16} />
-        <span>GPS Configuration (Optional)</span>
+        <span>{t("attendance:holidaysShifts.shifts.dialog.gpsSectionTitle")}</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -207,7 +217,7 @@ function ShiftGpsSection({
           name="gpsLat"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Latitude</FormLabel>
+              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.latitudeLabel")}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -231,7 +241,7 @@ function ShiftGpsSection({
           name="gpsLng"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Longitude</FormLabel>
+              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.longitudeLabel")}</FormLabel>
               <FormControl>
                 <Input
                   type="number"
@@ -263,12 +273,12 @@ function ShiftGpsSection({
         name="gpsRadiusMeters"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>Allowed Radius (meters)</FormLabel>
+            <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.radiusLabel")}</FormLabel>
             <FormControl>
               <Input
                 type="number"
                 min={MIN_GEOFENCE_RADIUS_METERS}
-                placeholder="e.g., 100, 200..."
+                placeholder={t("attendance:holidaysShifts.shifts.dialog.radiusPlaceholder")}
                 className="h-11"
                 {...field}
                 value={field.value ?? ""}
@@ -296,6 +306,7 @@ export interface IShiftDialogProps {
  * Coordinates basic timing inputs, break schedules, and interactive GPS geofencing configuration.
  */
 export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogProps) {
+  const { t } = useLocale()
   const { form, isPending, gpsLat, gpsLng, gpsRadiusMeters, handleMapLocationChange, onSubmit } =
     useShiftForm({ open, onOpenChange, initialData })
 
@@ -304,12 +315,14 @@ export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogPro
       <DialogContent className="max-h-[calc(100vh-2rem)] max-w-2xl overflow-y-auto bg-popover rounded-4xl">
         <DialogHeader>
           <DialogTitle className="text-xl">
-            {initialData ? "Update Working Shift" : "Create New Shift"}
+            {initialData
+              ? t("attendance:holidaysShifts.shifts.dialog.editTitle")
+              : t("attendance:holidaysShifts.shifts.dialog.createTitle")}
           </DialogTitle>
           <DialogDescription>
             {initialData
-              ? "Edit shift details and apply system changes."
-              : "Define a new working shift with timing and GPS rules."}
+              ? t("attendance:holidaysShifts.shifts.dialog.editDescription")
+              : t("attendance:holidaysShifts.shifts.dialog.createDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -328,7 +341,11 @@ export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogPro
               onCancel={() => {
                 onOpenChange(false)
               }}
-              submitLabel={initialData ? "Save Changes" : "Create Shift"}
+              submitLabel={
+                initialData
+                  ? t("attendance:holidaysShifts.shifts.dialog.saveChanges")
+                  : t("attendance:holidaysShifts.shifts.dialog.createSubmit")
+              }
               isPending={isPending}
             />
           </form>

@@ -2,6 +2,7 @@
 import { DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 
 import { CalendarDays, ChevronLeft, ChevronRight, Search } from "lucide-react"
@@ -28,6 +29,8 @@ export function WorkScheduleToolbar({
   onMoveWeek,
   onSelectedDateChange,
 }: IWorkScheduleToolbarProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -48,9 +51,9 @@ export function WorkScheduleToolbar({
         <div className="relative w-72 max-w-full">
           <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            aria-label="Tìm kiếm nhân viên trong lịch làm việc"
+            aria-label={t("attendance:scannerCalendar.toolbar.searchAriaLabel")}
             className="pl-10"
-            placeholder="Tìm tên, email hoặc mã nhân viên"
+            placeholder={t("attendance:scannerCalendar.toolbar.searchPlaceholder")}
             value={employeeSearch}
             onChange={(event) => {
               onEmployeeSearchChange(event.target.value)
@@ -60,7 +63,7 @@ export function WorkScheduleToolbar({
       </div>
       <div className="flex items-center gap-2">
         <Button
-          aria-label="Tuần trước"
+          aria-label={t("attendance:scannerCalendar.toolbar.previousWeek")}
           variant="outline"
           size="icon"
           className="h-10 w-10 rounded-full"
@@ -71,7 +74,7 @@ export function WorkScheduleToolbar({
           <ChevronLeft className="h-4 w-4" />
         </Button>
         <Button
-          aria-label="Tuần sau"
+          aria-label={t("attendance:scannerCalendar.toolbar.nextWeek")}
           variant="outline"
           size="icon"
           className="h-10 w-10 rounded-full"

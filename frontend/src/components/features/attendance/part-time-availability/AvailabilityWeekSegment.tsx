@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IPartTimeAvailabilityDayForm } from "@/types/part-time-availability.types"
 import type { IWeekDay } from "@/utils/attendance/get-week-dates"
@@ -20,6 +21,7 @@ export function AvailabilityWeekSegment({
   disabled,
   onDayChange,
 }: IAvailabilityWeekSegmentProps) {
+  const { t } = useLocale()
   const columnCount = segmentDays.length
 
   return (
@@ -43,7 +45,7 @@ export function AvailabilityWeekSegment({
               </div>
               {weekDay.dateKey === todayKey ? (
                 <span className="mt-1 inline-block rounded-full bg-primary px-2 py-0.5 text-[9px] font-semibold text-primary-foreground">
-                  Hôm nay
+                  {t("datePicker.today")}
                 </span>
               ) : null}
             </div>

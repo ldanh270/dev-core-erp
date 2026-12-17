@@ -6,7 +6,6 @@ import type { IAttendanceRecord, IWorkingShift } from "@/types/attendance.types"
 import { minutesToDayTime } from "@/utils/attendance/minutes-to-day-time"
 
 const LOCATION_CACHE_TTL_MS = 30 * 60 * 1000
-const FPT_UNIVERSITY_DA_NANG_LOCATION = "Trường Đại học FPT Đà Nẵng"
 const LOCATION_MATCH_PRECISION = 0.0001
 export const GEOLOCATION_TIMEOUT_MS = 10_000
 
@@ -88,7 +87,7 @@ function buildScannerGpsLabel(
   const locationName =
     Math.abs(resolvedLat - MAP_INITIAL_CENTER.lat) <= LOCATION_MATCH_PRECISION &&
     Math.abs(resolvedLng - MAP_INITIAL_CENTER.lng) <= LOCATION_MATCH_PRECISION
-      ? FPT_UNIVERSITY_DA_NANG_LOCATION
+      ? ATTENDANCE_MESSAGES.SCANNER.DEFAULT_CAMPUS_LOCATION
       : ATTENDANCE_MESSAGES.SCANNER.GPS_COORDINATE_LABEL(resolvedLat, resolvedLng)
 
   return ATTENDANCE_MESSAGES.SCANNER.GPS_RADIUS_LABEL(resolvedRadius, locationName)

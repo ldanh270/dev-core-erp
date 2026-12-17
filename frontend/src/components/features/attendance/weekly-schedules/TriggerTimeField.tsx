@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import type { WeeklyScheduleSettingsFormValues } from "@/hooks/attendance/use-weekly-schedule-config-form"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { Control } from "react-hook-form"
 
@@ -24,15 +25,16 @@ export interface ITriggerTimeFieldProps {
 
 /** Time selection fields for exact automated schedule generation hour and minute. */
 export function TriggerTimeField({ control }: ITriggerTimeFieldProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="space-y-1">
         <FormLabel className="block text-sm font-medium text-foreground">
-          Thời gian chính xác
+          {t("attendance:holidaysShifts.weeklySchedules.config.triggerTime.label")}
         </FormLabel>
         <FormDescription className="max-w-sm text-xs leading-relaxed">
-          Nên chọn thời điểm ngoài giờ hành chính (ví dụ 07:00 sáng Thứ Hai) để sinh lịch trước ca
-          làm việc.
+          {t("attendance:holidaysShifts.weeklySchedules.config.triggerTime.description")}
         </FormDescription>
       </div>
 
@@ -50,13 +52,18 @@ export function TriggerTimeField({ control }: ITriggerTimeFieldProps) {
               >
                 <FormControl>
                   <SelectTrigger className="h-10 w-28 rounded-full border-border shadow-xs">
-                    <SelectValue placeholder="Giờ" />
+                    <SelectValue placeholder={t("timePicker.hour")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent position="popper" className="max-h-64 rounded-xl">
                   {Array.from({ length: 24 }).map((_, i) => (
                     <SelectItem key={i} value={i.toString()} className="rounded-lg">
-                      {i.toString().padStart(2, "0")} Giờ
+                      {t(
+                        "attendance:holidaysShifts.weeklySchedules.config.triggerTime.hourOption",
+                        {
+                          hour: i.toString().padStart(2, "0"),
+                        },
+                      )}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -79,13 +86,18 @@ export function TriggerTimeField({ control }: ITriggerTimeFieldProps) {
               >
                 <FormControl>
                   <SelectTrigger className="h-10 w-28 rounded-full border-border shadow-xs">
-                    <SelectValue placeholder="Phút" />
+                    <SelectValue placeholder={t("timePicker.minute")} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent position="popper" className="max-h-64 rounded-xl">
                   {Array.from({ length: 60 }).map((_, i) => (
                     <SelectItem key={i} value={i.toString()} className="rounded-lg">
-                      {i.toString().padStart(2, "0")} Phút
+                      {t(
+                        "attendance:holidaysShifts.weeklySchedules.config.triggerTime.minuteOption",
+                        {
+                          minute: i.toString().padStart(2, "0"),
+                        },
+                      )}
                     </SelectItem>
                   ))}
                 </SelectContent>

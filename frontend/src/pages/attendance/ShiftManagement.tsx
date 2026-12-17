@@ -2,6 +2,7 @@ import { DataTablePage } from "@/components/common"
 import { ShiftDialog } from "@/components/features/attendance/ShiftDialog"
 import { getShiftColumns } from "@/components/features/attendance/shift-columns"
 import { useShiftManagement } from "@/hooks/attendance/use-shift-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IWorkingShift } from "@/types/attendance.types"
 
 import { useMemo } from "react"
@@ -13,6 +14,7 @@ import { Clock, Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useShiftManagement, and getShiftColumns.
  */
 export default function ShiftManagement() {
+  const { t, locale } = useLocale()
   const {
     shifts,
     isLoading,
@@ -35,23 +37,24 @@ export default function ShiftManagement() {
         pageSize,
         onEdit: handleEdit,
         onDelete: handleDelete,
+        locale,
       }),
-    [currentPage, pageSize, handleEdit, handleDelete],
+    [currentPage, pageSize, handleEdit, handleDelete, locale],
   )
 
   return (
     <>
       <DataTablePage<IWorkingShift>
-        title="Quản lý ca làm việc"
-        description="Định nghĩa các khung giờ làm việc chuẩn cho toàn công ty"
+        title={t("attendance:holidaysShifts.shifts.page.title")}
+        description={t("attendance:holidaysShifts.shifts.page.description")}
         density="compact"
         primaryAction={{
-          label: "Thêm ca làm việc",
+          label: t("attendance:holidaysShifts.shifts.page.addShift"),
           icon: Plus,
           onClick: handleCreate,
         }}
         search={{
-          placeholder: "Tìm theo tên ca...",
+          placeholder: t("attendance:holidaysShifts.shifts.page.searchPlaceholder"),
           onSearch: handleSearch,
         }}
         columns={columns}
@@ -62,8 +65,8 @@ export default function ShiftManagement() {
         isLoading={isLoading}
         emptyState={{
           icon: Clock,
-          title: "Chưa có ca làm việc nào",
-          description: "Tạo ca làm việc để áp dụng vào lịch phân ca cho nhân viên.",
+          title: t("attendance:holidaysShifts.shifts.page.emptyTitle"),
+          description: t("attendance:holidaysShifts.shifts.page.emptyDescription"),
         }}
         pagination={paginationConfig}
       />

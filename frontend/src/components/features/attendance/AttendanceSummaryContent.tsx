@@ -4,6 +4,7 @@ import { AttendanceSummaryStatCard } from "@/components/features/attendance/Atte
 import { ATTENDANCE_QUERY_KEYS } from "@/config/entities/attendance.config"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
 import { useEmployee } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
 import { useProfile } from "@/hooks/use-profile"
 import { holidaysApi, schedulesApi } from "@/lib/api/attendance.api"
 import { useAuthStore } from "@/store/auth-store"
@@ -39,6 +40,7 @@ export function AttendanceSummaryContent({
   year: propYear,
   month: propMonth,
 }: IAttendanceSummaryContentProps) {
+  const { t } = useLocale()
   const now = new Date()
   const [internalYear, setInternalYear] = useState(now.getFullYear())
   const [internalMonth, setInternalMonth] = useState(now.getMonth())
@@ -138,51 +140,55 @@ export function AttendanceSummaryContent({
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <AttendanceSummaryStatCard
-            title="Tổng giờ làm"
+            title={t("attendance:recordsSummary.summaryContent.totalWorkHoursTitle")}
             value={formatHours(totalWorkMinutes)}
-            description="Tổng thời gian đã ghi nhận"
+            description={t("attendance:recordsSummary.summaryContent.totalWorkHoursDescription")}
             icon={Clock}
           />
           <AttendanceSummaryStatCard
-            title="Số ca được phân"
+            title={t("attendance:recordsSummary.summaryContent.scheduledShiftsTitle")}
             value={scheduledShiftCount}
-            description="Không tính ngày nghỉ lễ"
+            description={t("attendance:recordsSummary.summaryContent.scheduledShiftsDescription")}
             icon={BriefcaseBusiness}
           />
           <AttendanceSummaryStatCard
-            title="Số ca đã làm"
+            title={t("attendance:recordsSummary.summaryContent.workedShiftsTitle")}
             value={workedShiftCount}
-            description={`${completionRate}% so với ca được phân`}
+            description={t("attendance:recordsSummary.summaryContent.workedShiftsDescription", {
+              rate: completionRate,
+            })}
             icon={CalendarCheck}
           />
           <AttendanceSummaryStatCard
-            title="Trung bình mỗi ca"
+            title={t("attendance:recordsSummary.summaryContent.averagePerShiftTitle")}
             value={formatHours(averageWorkMinutes)}
-            description="Tính trên ca có check-in/out"
+            description={t("attendance:recordsSummary.summaryContent.averagePerShiftDescription")}
             icon={TimerReset}
           />
           <AttendanceSummaryStatCard
-            title="Đúng giờ"
+            title={t("attendance:recordsSummary.summaryContent.onTimeTitle")}
             value={onTimeCount}
-            description="Số lần chấm công đúng giờ"
+            description={t("attendance:recordsSummary.summaryContent.onTimeDescription")}
             icon={CalendarCheck}
           />
           <AttendanceSummaryStatCard
-            title="Đi muộn"
+            title={t("attendance:recordsSummary.summaryContent.lateTitle")}
             value={lateCount}
-            description="Số lần bị ghi nhận đi muộn"
+            description={t("attendance:recordsSummary.summaryContent.lateDescription")}
             icon={AlarmClock}
           />
           <AttendanceSummaryStatCard
-            title="Vắng mặt"
+            title={t("attendance:recordsSummary.summaryContent.absentTitle")}
             value={absentCount}
-            description="Số ngày không có mặt"
+            description={t("attendance:recordsSummary.summaryContent.absentDescription")}
             icon={CalendarX2}
           />
           <AttendanceSummaryStatCard
-            title="OT / Về sớm"
+            title={t("attendance:recordsSummary.summaryContent.overtimeEarlyLeaveTitle")}
             value={`${overtimeCount} / ${earlyLeaveCount}`}
-            description="Lượt tăng ca và về sớm"
+            description={t(
+              "attendance:recordsSummary.summaryContent.overtimeEarlyLeaveDescription",
+            )}
             icon={TimerReset}
           />
         </div>

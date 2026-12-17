@@ -3,11 +3,9 @@
  * Selecting a suggestion only fills the form; an Admin save is still required to persist it.
  */
 import { Button } from "@/components/ui/button"
-import {
-  DAY_OF_WEEK_LABELS,
-  WORK_WEEK_DISPLAY_DAY_ORDER,
-} from "@/config/entities/attendance.config"
+import { WORK_WEEK_DISPLAY_DAY_ORDER } from "@/config/entities/attendance.config"
 import { useAssignPartTimeShifts } from "@/hooks/attendance/use-part-time-availability"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type {
   IPartTimeUnassignedGap,
@@ -16,6 +14,8 @@ import type {
 } from "@/types/part-time-availability.types"
 
 import { useMemo, useState } from "react"
+
+const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
 
 interface IPartTimeSuggestionMatrixProps {
   weekStartKey: string
@@ -31,9 +31,17 @@ export function PartTimeSuggestionMatrix({
   coverage,
   gaps,
 }: IPartTimeSuggestionMatrixProps) {
+  const { t } = useLocale()
   const assignMutation = useAssignPartTimeShifts(weekStartKey)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
     () => new Set(suggestions.map((suggestion) => suggestion.availabilityId)),
+  )
+  const dayLabels = useMemo(
+    () =>
+      new Map<number, string>(
+        WEEKDAY_KEYS.map((key, index) => [index, t(`calendar.weekdaysShort.${key}`)]),
+      ),
+    [t],
   )
   const assignmentsByEmployeeDay = useMemo(() => {
     const result = new Map<string, string>()
@@ -79,9 +87,15 @@ export function PartTimeSuggestionMatrix({
           }),
         ),
       )
-      toast.success(`Đã xác nhận ca cho ${selected.length} nhân viên`)
+      toast.success(
+        t("attendance:partTime.suggestionMatrix.confirmSuccess", { count: selected.length }),
+      )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể xác nhận gợi ý")
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : t("attendance:partTime.suggestionMatrix.confirmError"),
+      )
     }
   }
 
@@ -92,9 +106,11 @@ export function PartTimeSuggestionMatrix({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Ma trận gợi ý cả đội</h3>
+          <h3 className="text-sm font-semibold text-foreground">
+            {t("attendance:partTime.suggestionMatrix.title")}
+          </h3>
           <p className="text-xs text-muted-foreground">
-            Bỏ chọn nhân viên không muốn áp dụng; mở card bên dưới để sửa chi tiết.
+            {t("attendance:partTime.suggestionMatrix.description")}
           </p>
         </div>
         <Button
@@ -106,7 +122,7 @@ export function PartTimeSuggestionMatrix({
           }}
           data-testid="confirm-selected-suggestions"
         >
-          Xác nhận {selectedIds.size} nhân viên
+          {t("attendance:partTime.suggestionMatrix.confirmButton", { count: selectedIds.size })}
         </Button>
       </div>
 
@@ -114,11 +130,15 @@ export function PartTimeSuggestionMatrix({
         <table className="min-w-full text-xs">
           <thead className="bg-muted/60 text-muted-foreground">
             <tr>
-              <th className="px-3 py-2 text-left">Chọn</th>
-              <th className="px-3 py-2 text-left">Nhân viên</th>
+              <th className="px-3 py-2 text-left">
+                {t("attendance:partTime.suggestionMatrix.selectColumn")}
+              </th>
+              <th className="px-3 py-2 text-left">
+                {t("attendance:partTime.suggestionMatrix.employeeColumn")}
+              </th>
               {WORK_WEEK_DISPLAY_DAY_ORDER.map((day) => (
                 <th key={day} className="px-3 py-2 text-left">
-                  {DAY_OF_WEEK_LABELS.get(day)}
+                  {dayLabels.get(day)}
                 </th>
               ))}
             </tr>
@@ -134,7 +154,9 @@ export function PartTimeSuggestionMatrix({
                     onChange={() => {
                       toggle(suggestion.availabilityId)
                     }}
-                    aria-label={`Chọn ${suggestion.employeeName}`}
+                    aria-label={t("attendance:partTime.suggestionMatrix.selectEmployeeAriaLabel", {
+                      name: suggestion.employeeName,
+                    })}
                   />
                 </td>
                 <td className="whitespace-nowrap px-3 py-2 font-medium text-foreground">
@@ -158,7 +180,7 @@ export function PartTimeSuggestionMatrix({
             key={`${item.shiftId}:${item.dayOfWeek}`}
             className="rounded-full bg-secondary px-3 py-1 text-secondary-foreground"
           >
-            {DAY_OF_WEEK_LABELS.get(item.dayOfWeek)} {item.shiftName}: {item.assignedCount}/
+            {dayLabels.get(item.dayOfWeek)} {item.shiftName}: {item.assignedCount}/
             {item.requiredCount}
           </span>
         ))}
@@ -167,7 +189,11 @@ export function PartTimeSuggestionMatrix({
             key={`${gap.shiftId}:${gap.dayOfWeek}`}
             className="rounded-full bg-destructive/10 px-3 py-1 text-destructive"
           >
-            Thiếu {gap.missingCount} · {DAY_OF_WEEK_LABELS.get(gap.dayOfWeek)} {gap.shiftName}
+            {t("attendance:partTime.suggestionMatrix.gapBadge", {
+              count: gap.missingCount,
+              day: dayLabels.get(gap.dayOfWeek) ?? "",
+              shift: gap.shiftName,
+            })}
           </span>
         ))}
       </div>

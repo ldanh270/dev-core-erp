@@ -7,6 +7,7 @@ import {
   OSM_TILE_LAYER_URL,
   SELECTED_GPS_ZOOM,
 } from "@/config/map.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { useEffect, useRef, useState } from "react"
@@ -39,6 +40,7 @@ function getMapCenter(lat?: number, lng?: number) {
 }
 
 export function GpsMapPicker({ lat, lng, radiusMeters, onChange, className }: IGpsMapPickerProps) {
+  const { t } = useLocale()
   const mapElementRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.Marker | null>(null)
@@ -140,7 +142,7 @@ export function GpsMapPicker({ lat, lng, radiusMeters, onChange, className }: IG
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
           <MapPin className="h-3.5 w-3.5 text-primary" />
-          Click vào bản đồ để chọn vị trí GPS cho ca làm.
+          {t("attendance:holidaysShifts.shifts.gpsPicker.hint")}
         </p>
         <button
           type="button"
@@ -149,7 +151,9 @@ export function GpsMapPicker({ lat, lng, radiusMeters, onChange, className }: IG
           disabled={isLocating || !canUseGeolocation}
         >
           <LocateFixed className="h-3.5 w-3.5 text-primary" />
-          {isLocating ? "Đang định vị..." : "Vị trí hiện tại"}
+          {isLocating
+            ? t("attendance:holidaysShifts.shifts.gpsPicker.locating")
+            : t("attendance:holidaysShifts.shifts.gpsPicker.currentLocation")}
         </button>
       </div>
       <div className="gps-map-picker overflow-hidden rounded-xl border border-border bg-muted/30">

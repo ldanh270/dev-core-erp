@@ -10,6 +10,7 @@ import {
   getPartTimeAvailabilityStatusVariant,
 } from "@/config/entities/part-time-availability.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type {
   IPartTimeWeeklyAvailability,
@@ -44,6 +45,7 @@ export function AdminPartTimeAvailabilityCard({
   weekStartKey,
   suggestion,
 }: IAdminPartTimeAvailabilityCardProps) {
+  const { t } = useLocale()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const weekDates = useMemo(() => getWeekDates(weekStart), [weekStart])
   const dayMap = useMemo(
@@ -87,7 +89,7 @@ export function AdminPartTimeAvailabilityCard({
                   <p className={cn("mt-0.5", TYPOGRAPHY.CELL_SECONDARY)}>
                     {availability.hasAssignedShifts
                       ? (getAssignedDaySummary(availability.assignedDaySummaries, dayOfWeek) ??
-                        "Không làm")
+                        PART_TIME_AVAILABILITY_ASSIGN_LABELS.OFF_DAY)
                       : formatAvailabilityDaySummary(dayMap.get(dayOfWeek))}
                   </p>
                 </div>
@@ -107,7 +109,9 @@ export function AdminPartTimeAvailabilityCard({
             </p>
           ) : null}
           {availability.hasAssignedShifts ? (
-            <p className="text-xs font-semibold text-primary">Đã xếp ca</p>
+            <p className="text-xs font-semibold text-primary">
+              {t("attendance:partTime.card.assignedBadge")}
+            </p>
           ) : null}
           <button
             type="button"
@@ -115,7 +119,7 @@ export function AdminPartTimeAvailabilityCard({
             onClick={() => {
               setDrawerOpen(true)
             }}
-            aria-label={`Xếp ca cho ${employeeName}`}
+            aria-label={t("attendance:partTime.card.assignAriaLabel", { name: employeeName })}
           >
             <ChevronRight className="size-4" />
           </button>

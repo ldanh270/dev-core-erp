@@ -17,6 +17,7 @@ import {
   useCreateWeeklyScheduleTemplate,
   useUpdateWeeklyScheduleTemplate,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type {
   IWeeklyScheduleTemplate,
@@ -38,6 +39,7 @@ function WeeklyScheduleTemplateForm({
   activeShifts: IWorkingShift[]
   onOpenChange: (open: boolean) => void
 }) {
+  const { t } = useLocale()
   const createMutation = useCreateWeeklyScheduleTemplate()
   const updateMutation = useUpdateWeeklyScheduleTemplate()
   const [name, setName] = useState(() => editing?.name ?? "")
@@ -89,7 +91,9 @@ function WeeklyScheduleTemplateForm({
         { id: editing.id, ...payload },
         {
           onSuccess: () => {
-            toast.success("Đã cập nhật template")
+            toast.success(
+              t("attendance:holidaysShifts.weeklySchedules.templateDialog.updateSuccess"),
+            )
             onOpenChange(false)
           },
         },
@@ -99,7 +103,7 @@ function WeeklyScheduleTemplateForm({
 
     createMutation.mutate(payload, {
       onSuccess: () => {
-        toast.success("Đã tạo template lịch hàng tuần")
+        toast.success(t("attendance:holidaysShifts.weeklySchedules.templateDialog.createSuccess"))
         onOpenChange(false)
       },
     })
@@ -111,19 +115,25 @@ function WeeklyScheduleTemplateForm({
     <form onSubmit={handleSubmit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="template-name">Tên template *</Label>
+          <Label htmlFor="template-name">
+            {t("attendance:holidaysShifts.weeklySchedules.templateDialog.nameLabel")}
+          </Label>
           <Input
             id="template-name"
             value={name}
             onChange={(event) => {
               setName(event.target.value)
             }}
-            placeholder="VD: Hành chính xoay 3 ca"
+            placeholder={t(
+              "attendance:holidaysShifts.weeklySchedules.templateDialog.namePlaceholder",
+            )}
             required
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="cycle-weeks">Số tuần trong chu kỳ *</Label>
+          <Label htmlFor="cycle-weeks">
+            {t("attendance:holidaysShifts.weeklySchedules.templateDialog.cycleWeeksLabel")}
+          </Label>
           <Input
             id="cycle-weeks"
             type="number"
@@ -138,27 +148,37 @@ function WeeklyScheduleTemplateForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="template-description">Mô tả</Label>
+        <Label htmlFor="template-description">
+          {t("attendance:holidaysShifts.weeklySchedules.templateDialog.descriptionLabel")}
+        </Label>
         <Textarea
           id="template-description"
           value={description}
           onChange={(event) => {
             setDescription(event.target.value)
           }}
-          placeholder="Ghi chú về cách xoay ca..."
+          placeholder={t(
+            "attendance:holidaysShifts.weeklySchedules.templateDialog.descriptionPlaceholder",
+          )}
           rows={2}
         />
       </div>
 
       <div className="flex items-center gap-3">
         <Switch id="template-active" checked={isActive} onCheckedChange={setIsActive} />
-        <Label htmlFor="template-active">Đang sử dụng</Label>
+        <Label htmlFor="template-active">
+          {t("attendance:holidaysShifts.weeklySchedules.templateDialog.activeLabel")}
+        </Label>
       </div>
 
       <div className="space-y-4">
         {weeks.map((week) => (
           <div key={week.weekIndex} className="rounded-xl border border-border p-4 space-y-3">
-            <p className="text-sm font-semibold">Tuần {week.weekIndex + 1}</p>
+            <p className="text-sm font-semibold">
+              {t("attendance:holidaysShifts.weeklySchedules.templateDialog.weekLabel", {
+                week: week.weekIndex + 1,
+              })}
+            </p>
             <TemplateWeekGrid
               week={week}
               shifts={activeShifts}
@@ -178,10 +198,16 @@ function WeeklyScheduleTemplateForm({
             onOpenChange(false)
           }}
         >
-          Huỷ
+          {t("actions.cancel")}
         </Button>
         <Button type="submit" disabled={isPending || !name.trim()}>
-          {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? "Lưu" : "Tạo"}
+          {isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : editing ? (
+            t("actions.save")
+          ) : (
+            t("attendance:holidaysShifts.weeklySchedules.templateDialog.createButton")
+          )}
         </Button>
       </DialogFooter>
     </form>
@@ -199,6 +225,7 @@ export function WeeklyScheduleTemplateDialog({
   onOpenChange,
   editing,
 }: IWeeklyScheduleTemplateDialogProps) {
+  const { t } = useLocale()
   const { data: shifts = [] } = useShifts()
   const activeShifts = shifts.filter((shift) => shift.isActive)
   const formKey = editing?.id ?? "new"
@@ -207,9 +234,13 @@ export function WeeklyScheduleTemplateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{editing ? "Sửa template" : "Tạo template lịch hàng tuần"}</DialogTitle>
+          <DialogTitle>
+            {editing
+              ? t("attendance:holidaysShifts.weeklySchedules.templateDialog.editTitle")
+              : t("attendance:holidaysShifts.weeklySchedules.templateDialog.createTitle")}
+          </DialogTitle>
           <DialogDescription>
-            Thiết lập pattern ca xoay tuần tái sử dụng từ danh sách ca làm việc.
+            {t("attendance:holidaysShifts.weeklySchedules.templateDialog.description")}
           </DialogDescription>
         </DialogHeader>
 

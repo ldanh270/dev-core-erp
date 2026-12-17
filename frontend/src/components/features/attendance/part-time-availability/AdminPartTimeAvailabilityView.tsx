@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { PART_TIME_AVAILABILITY_ASSIGNABLE_STATUSES } from "@/config/entities/part-time-availability.config"
 import { usePartTimeAvailabilityList } from "@/hooks/attendance/use-part-time-availability"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 import { getWeekDates } from "@/utils/attendance/get-week-dates"
 import { getWeekRangeLabel } from "@/utils/attendance/get-week-range-label"
@@ -23,6 +24,7 @@ const DAYS_PER_WEEK = 7
 
 /** Admin page — week navigation, assignable-availability count, manual assignment card list. */
 export function AdminPartTimeAvailabilityView() {
+  const { t } = useLocale()
   // Shift assignment starts from the upcoming week, not historical weeks.
   const earliestWeekStart = useMemo(() => getEarliestRequestableWeekStart(), [])
   const earliestWeekStartKey = formatDateParam(earliestWeekStart)
@@ -58,7 +60,9 @@ export function AdminPartTimeAvailabilityView() {
     >
       {/* Top action toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4 shrink-0">
-        <h3 className="text-sm font-bold text-foreground">Xếp ca theo lịch rảnh</h3>
+        <h3 className="text-sm font-bold text-foreground">
+          {t("attendance:partTime.adminView.toolbarTitle")}
+        </h3>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
@@ -69,7 +73,7 @@ export function AdminPartTimeAvailabilityView() {
             onClick={() => {
               shiftWeek(-1)
             }}
-            aria-label="Tuần trước"
+            aria-label={t("attendance:partTime.weekNav.previousWeek")}
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -78,7 +82,7 @@ export function AdminPartTimeAvailabilityView() {
             weekRangeLabel={weekRangeLabel}
             minWeekStartIso={earliestWeekStartKey}
             defaultWeekStart={earliestWeekStart}
-            defaultWeekLabel="Tuần kế tiếp"
+            defaultWeekLabel={t("attendance:partTime.weekNav.nextUpcomingWeek")}
             onWeekStartChange={handleWeekStartChange}
           />
           <Button
@@ -89,7 +93,7 @@ export function AdminPartTimeAvailabilityView() {
             onClick={() => {
               shiftWeek(1)
             }}
-            aria-label="Tuần sau"
+            aria-label={t("attendance:partTime.weekNav.nextWeek")}
           >
             <ChevronRight className="size-4" />
           </Button>
@@ -102,8 +106,10 @@ export function AdminPartTimeAvailabilityView() {
           <Users className="size-4 text-primary shrink-0" />
           <span className="font-medium text-foreground">
             {isLoading
-              ? "Đang tải..."
-              : `${assignableItems.length} nhân viên đã gửi lịch rảnh tuần này`}
+              ? t("states.loading")
+              : t("attendance:partTime.adminView.submittedCount", {
+                  count: assignableItems.length,
+                })}
           </span>
         </div>
       </div>
@@ -118,8 +124,8 @@ export function AdminPartTimeAvailabilityView() {
       ) : assignableItems.length === 0 ? (
         <div className="flex flex-1 items-center justify-center p-8">
           <EmptyState
-            title="Chưa có lịch rảnh trong tuần này"
-            description="Chưa có nhân viên bán thời gian nào gửi lịch rảnh cho tuần đã chọn."
+            title={t("attendance:partTime.adminView.emptyTitle")}
+            description={t("attendance:partTime.adminView.emptyDescription")}
           />
         </div>
       ) : (

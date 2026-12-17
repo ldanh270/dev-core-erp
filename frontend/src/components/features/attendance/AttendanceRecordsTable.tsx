@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/table"
 import type { IAttendanceStatus } from "@/config/entities/attendance.config"
 import type { ISelectedEmployeeSummary } from "@/hooks/attendance/use-admin-attendance-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 import type { IAttendanceRecord } from "@/types/attendance.types"
 
 import { Loader2 } from "lucide-react"
@@ -50,6 +51,8 @@ export function AttendanceRecordsTable({
   selectedEmployee,
   onSelectEmployee,
 }: IAttendanceRecordsTableProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="none">
       <AttendanceRecordsFilters
@@ -65,14 +68,30 @@ export function AttendanceRecordsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="px-4 py-3">Nhân sự</TableHead>
-              <TableHead className="px-4 py-3">Ngày</TableHead>
-              <TableHead className="px-4 py-3">Check-in</TableHead>
-              <TableHead className="px-4 py-3">Check-out</TableHead>
-              <TableHead className="px-4 py-3">Tổng giờ</TableHead>
-              <TableHead className="px-4 py-3">Trạng thái</TableHead>
-              <TableHead className="px-4 py-3 hidden lg:table-cell">Vi phạm / OT</TableHead>
-              <TableHead className="px-4 py-3">Hiệu chỉnh</TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.employee")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.date")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.checkIn")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.checkOut")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.totalHours")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.status")}
+              </TableHead>
+              <TableHead className="px-4 py-3 hidden lg:table-cell">
+                {t("attendance:recordsSummary.recordsTable.columns.violationOt")}
+              </TableHead>
+              <TableHead className="px-4 py-3">
+                {t("attendance:recordsSummary.recordsTable.columns.correction")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -81,20 +100,20 @@ export function AttendanceRecordsTable({
                 <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   <div className="flex items-center justify-center gap-2">
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                    Đang tải dữ liệu...
+                    {t("attendance:recordsSummary.recordsTable.loading")}
                   </div>
                 </TableCell>
               </TableRow>
             ) : isError ? (
               <TableRow>
                 <TableCell colSpan={8} className="py-8 text-center text-destructive">
-                  Không thể tải bản ghi chấm công. Vui lòng thử lại.
+                  {t("attendance:recordsSummary.recordsTable.loadError")}
                 </TableCell>
               </TableRow>
             ) : !records?.length ? (
               <TableRow>
                 <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
-                  Không tìm thấy bản ghi chấm công nào phù hợp.
+                  {t("attendance:recordsSummary.recordsTable.empty")}
                 </TableCell>
               </TableRow>
             ) : (

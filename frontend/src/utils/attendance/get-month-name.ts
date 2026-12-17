@@ -1,6 +1,7 @@
-import { MONTH_LABELS, UNKNOWN_MONTH_LABEL } from "@/config/entities/attendance.config"
+import { MONTH_LABELS } from "@/config/entities/attendance.config"
+import { i18n } from "@/i18n"
 
-/** Resolves a zero-based month index to its display name. */
+/** Resolves a zero-based month index to its localized display name. */
 export function getMonthName(month: number): string {
-  return MONTH_LABELS.get(month) ?? UNKNOWN_MONTH_LABEL
+  return MONTH_LABELS.get(month) ?? i18n.t("common:calendar.unknownMonth")
 }

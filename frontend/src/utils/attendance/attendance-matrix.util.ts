@@ -1,6 +1,7 @@
 /** Date and display-format helpers consumed by attendance matrix components. */
 import { CHECK_IN_VARIANCE_STATUS } from "@/config/entities/attendance.config"
 import { ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
+import { i18n } from "@/i18n"
 import type { IAttendanceMatrixShift } from "@/types/attendance.types"
 
 import dayjs from "dayjs"
@@ -25,13 +26,20 @@ export function formatClock(value?: string): string {
 /** Formats scheduled-vs-actual check-in variance for a status pill. */
 export function formatVariance(shift: IAttendanceMatrixShift): string {
   const value = shift.checkInVarianceMinutes
-  if (value === undefined) return "Chưa check-in"
-  if (shift.status === CHECK_IN_VARIANCE_STATUS.ON_TIME) return "Đúng giờ"
+  if (value === undefined) return i18n.t("attendance:recordsSummary.matrixUtil.notCheckedIn")
+  if (shift.status === CHECK_IN_VARIANCE_STATUS.ON_TIME) {
+    return i18n.t("attendance:recordsSummary.matrixUtil.onTime")
+  }
   const absolute = Math.abs(value)
   const hours = Math.floor(absolute / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR)
   const minutes = absolute % ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR
-  const duration = [hours ? `${hours} giờ` : "", minutes ? `${minutes} phút` : ""]
+  const duration = [
+    hours ? i18n.t("attendance:recordsSummary.matrixUtil.hours", { count: hours }) : "",
+    minutes ? i18n.t("attendance:recordsSummary.matrixUtil.minutes", { count: minutes }) : "",
+  ]
     .filter(Boolean)
     .join(" ")
-  return `${shift.status === CHECK_IN_VARIANCE_STATUS.EARLY ? "Sớm" : "Muộn"} ${duration}`
+  return shift.status === CHECK_IN_VARIANCE_STATUS.EARLY
+    ? i18n.t("attendance:recordsSummary.matrixUtil.earlyDuration", { duration })
+    : i18n.t("attendance:recordsSummary.matrixUtil.lateDuration", { duration })
 }

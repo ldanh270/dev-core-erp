@@ -1,10 +1,15 @@
 import { EmptyState, QueryState, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import {
+  HOLIDAY_SCOPE,
+  HOLIDAY_TYPE,
+  type IHolidayScope,
+  type IHolidayType,
+} from "@/config/entities/attendance.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import { getHolidayScopeLabel } from "@/hooks/attendance/use-holidays-management"
+import { useLocale } from "@/hooks/use-locale"
 import { cn, formatDate } from "@/lib/utils"
 import type { IHoliday } from "@/types/attendance.types"
-import { getHolidayTypeLabel } from "@/utils/attendance/get-holiday-type-label"
 
 import { Inbox, Loader2, Pencil, Plus, Trash2 } from "lucide-react"
 
@@ -31,6 +36,43 @@ export function HolidayCardsGrid({
   onDelete,
   onOpenCreate,
 }: IHolidayCardsGridProps) {
+  const { t } = useLocale()
+
+  const getHolidayTypeText = (type: IHolidayType): string => {
+    switch (type) {
+      case HOLIDAY_TYPE.NATIONAL:
+        return t("attendance:holidaysShifts.holidays.type.national")
+      case HOLIDAY_TYPE.COMPANY:
+        return t("attendance:holidaysShifts.holidays.type.company")
+      default:
+        return t("attendance:holidaysShifts.holidays.type.unknown")
+    }
+  }
+
+  const getHolidayScopeText = (holiday: IHoliday): string => {
+    const scope = (holiday.scope as IHolidayScope) || HOLIDAY_SCOPE.ALL
+    switch (scope) {
+      case HOLIDAY_SCOPE.POSITION:
+        return holiday.position?.name
+          ? t("attendance:holidaysShifts.holidays.scope.positionNamed", {
+              name: holiday.position.name,
+            })
+          : t("attendance:holidaysShifts.holidays.scope.position")
+      case HOLIDAY_SCOPE.EMPLOYEES: {
+        const count = holiday.assignees?.length ?? 0
+        return t(
+          count === 1
+            ? "attendance:holidaysShifts.holidays.scope.employeesCountOne"
+            : "attendance:holidaysShifts.holidays.scope.employeesCountOther",
+          { count },
+        )
+      }
+      case HOLIDAY_SCOPE.ALL:
+      default:
+        return t("attendance:holidaysShifts.holidays.scope.all")
+    }
+  }
+
   return (
     <QueryState
       data={holidays}
@@ -43,11 +85,11 @@ export function HolidayCardsGrid({
       emptyFallback={
         <EmptyState
           icon={Inbox}
-          title={`Không có ngày lễ trong năm ${year}`}
+          title={t("attendance:holidaysShifts.holidays.cards.emptyTitle", { year })}
           description={
             isAdmin
-              ? "Bạn có thể thêm các ngày lễ quốc gia hoặc ngày nghỉ đặc thù của công ty."
-              : "Chưa có ngày lễ nào được ghi nhận cho năm này."
+              ? t("attendance:holidaysShifts.holidays.cards.emptyDescriptionAdmin")
+              : t("attendance:holidaysShifts.holidays.cards.emptyDescriptionEmployee")
           }
           action={
             isAdmin ? (
@@ -56,7 +98,7 @@ export function HolidayCardsGrid({
                 onClick={onOpenCreate}
               >
                 <Plus className="size-4" />
-                Thêm ngày lễ đầu tiên
+                {t("attendance:holidaysShifts.holidays.cards.addFirstHoliday")}
               </Button>
             ) : null
           }
@@ -66,7 +108,7 @@ export function HolidayCardsGrid({
       {(items) => (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((holiday) => {
-            const scopeLabel = getHolidayScopeLabel(holiday)
+            const scopeLabel = getHolidayScopeText(holiday)
             return (
               <div
                 key={holiday.id}
@@ -80,7 +122,7 @@ export function HolidayCardsGrid({
                       </span>
                       <div className="flex items-center gap-2">
                         <StatusPill
-                          label={getHolidayTypeLabel(holiday.type)}
+                          label={getHolidayTypeText(holiday.type)}
                           variant={holiday.type === "NATIONAL" ? "info" : "neutral"}
                         />
                         <StatusPill label={scopeLabel} variant="neutral" />
@@ -93,7 +135,9 @@ export function HolidayCardsGrid({
                           size="icon"
                           className="size-7 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
                           onClick={() => onEdit(holiday)}
-                          aria-label={`Sửa ${holiday.name}`}
+                          aria-label={t("attendance:holidaysShifts.holidays.cards.editAria", {
+                            name: holiday.name,
+                          })}
                         >
                           <Pencil className="size-3.5" />
                         </Button>
@@ -102,7 +146,9 @@ export function HolidayCardsGrid({
                           size="icon"
                           className="size-7 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
                           onClick={() => onDelete(holiday)}
-                          aria-label={`Xóa ${holiday.name}`}
+                          aria-label={t("attendance:holidaysShifts.holidays.cards.deleteAria", {
+                            name: holiday.name,
+                          })}
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -113,7 +159,11 @@ export function HolidayCardsGrid({
 
                 <div className="pt-2 border-t border-border/40 flex items-center justify-between text-xs text-muted-foreground">
                   <span className="font-medium text-foreground">{formatDate(holiday.date)}</span>
-                  <span>Tạo: {formatDate(holiday.createdAt)}</span>
+                  <span>
+                    {t("attendance:holidaysShifts.holidays.cards.createdAt", {
+                      date: formatDate(holiday.createdAt),
+                    })}
+                  </span>
                 </div>
               </div>
             )

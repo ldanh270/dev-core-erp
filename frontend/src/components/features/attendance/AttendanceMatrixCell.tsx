@@ -1,6 +1,7 @@
 /** Day-cell renderer for scheduled and actual attendance details. */
 import { StatusPill } from "@/components/common/StatusPill"
 import { CHECK_IN_VARIANCE_STATUS } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IAttendanceMatrixShift } from "@/types/attendance.types"
 import { formatClock, formatVariance } from "@/utils/attendance/attendance-matrix.util"
 
@@ -19,6 +20,7 @@ export function AttendanceMatrixCell({
   shifts: IAttendanceMatrixShift[]
   collapseMultiple?: boolean
 }) {
+  const { t } = useLocale()
   const visibleShifts = collapseMultiple ? shifts.slice(0, 1) : shifts
   const hiddenShiftCount = shifts.length - visibleShifts.length
 
@@ -31,10 +33,15 @@ export function AttendanceMatrixCell({
           key={shift.id}
           className="min-w-32 space-y-1 rounded-lg border border-border bg-muted/20 p-2"
         >
-          <p className="truncate text-xs font-medium">{shift.shiftName ?? "Ca làm"}</p>
+          <p className="truncate text-xs font-medium">
+            {shift.shiftName ?? t("attendance:recordsSummary.matrixCell.defaultShiftName")}
+          </p>
           <p
             className="font-mono text-xs text-foreground"
-            title={`Check-in ${formatClock(shift.checkInAt)}, checkout ${formatClock(shift.checkOutAt)}`}
+            title={t("attendance:recordsSummary.matrixCell.clockTooltip", {
+              checkIn: formatClock(shift.checkInAt),
+              checkOut: formatClock(shift.checkOutAt),
+            })}
           >
             {formatClock(shift.checkInAt)} · {formatClock(shift.checkOutAt)}
           </p>
@@ -47,9 +54,13 @@ export function AttendanceMatrixCell({
       {hiddenShiftCount > 0 && (
         <span
           className="inline-flex rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-          title={`${hiddenShiftCount} ca khác trong ngày`}
+          title={t("attendance:recordsSummary.matrixCell.moreShiftsTooltip", {
+            count: hiddenShiftCount,
+          })}
         >
-          +{hiddenShiftCount} ca khác
+          {t("attendance:recordsSummary.matrixCell.moreShiftsLabel", {
+            count: hiddenShiftCount,
+          })}
         </span>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { CALENDAR_WEEK_DAY_COUNT } from "@/config/rules/calendar.config"
+import { useLocale } from "@/hooks/use-locale"
 import { addDays } from "@/utils/attendance/add-days"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 
@@ -23,6 +24,8 @@ export function CompanyWorkSchedulesToolbar({
   selectedDate,
   onSelectDate,
 }: ICompanyWorkSchedulesToolbarProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-2 shrink-0">
       <div className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/30 px-3.5 text-sm font-semibold text-foreground shadow-xs">
@@ -40,7 +43,7 @@ export function CompanyWorkSchedulesToolbar({
         />
       </div>
       <Button
-        aria-label="Tuần trước"
+        aria-label={t("attendance:scannerCalendar.toolbar.previousWeek")}
         variant="outline"
         size="icon"
         className="rounded-full size-10 shrink-0"
@@ -49,7 +52,7 @@ export function CompanyWorkSchedulesToolbar({
         <ChevronLeft className="size-4" />
       </Button>
       <Button
-        aria-label="Tuần sau"
+        aria-label={t("attendance:scannerCalendar.toolbar.nextWeek")}
         variant="outline"
         size="icon"
         className="rounded-full size-10 shrink-0"

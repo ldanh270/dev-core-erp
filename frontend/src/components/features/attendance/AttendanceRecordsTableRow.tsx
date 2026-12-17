@@ -1,21 +1,17 @@
+import { getAttendanceStatusLabel } from "@/components/attendance/attendance-ui.meta"
 import { StatusPill } from "@/components/common/StatusPill"
 import { TableCell, TableRow } from "@/components/ui/table"
-import {
-  ATTENDANCE_STATUS_LABELS,
-  ATTENDANCE_STATUS_VARIANTS,
-} from "@/config/entities/attendance.config"
+import { ATTENDANCE_STATUS_VARIANTS } from "@/config/entities/attendance.config"
 import {
   type ISelectedEmployeeSummary,
   toSelectedEmployee,
 } from "@/hooks/attendance/use-admin-attendance-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDate, formatTime } from "@/lib/utils"
 import type { IAttendanceRecord } from "@/types/attendance.types"
 
 import { FileCheck2 } from "lucide-react"
 
-const ATTENDANCE_STATUS_LABEL_MAP = new Map<string, string>(
-  Object.entries(ATTENDANCE_STATUS_LABELS),
-)
 const ATTENDANCE_STATUS_VARIANT_MAP = new Map<string, "success" | "warning" | "danger" | "neutral">(
   Object.entries(ATTENDANCE_STATUS_VARIANTS) as [
     string,
@@ -38,6 +34,7 @@ export function AttendanceRecordsTableRow({
   isSelected,
   onSelectEmployee,
 }: IAttendanceRecordsTableRowProps) {
+  const { t } = useLocale()
   const workHours = Math.floor(record.totalWorkMinutes / 60)
   const workMins = record.totalWorkMinutes % 60
 
@@ -66,19 +63,31 @@ export function AttendanceRecordsTableRow({
       </TableCell>
       <TableCell className="px-4 py-4">
         <StatusPill
-          label={ATTENDANCE_STATUS_LABEL_MAP.get(record.status) ?? record.status}
+          label={getAttendanceStatusLabel(record.status)}
           variant={ATTENDANCE_STATUS_VARIANT_MAP.get(record.status) ?? "neutral"}
         />
       </TableCell>
       <TableCell className="px-4 py-4 text-xs text-muted-foreground hidden lg:table-cell whitespace-nowrap">
         {record.lateMinutes > 0 && (
-          <span className="text-warning">+{record.lateMinutes}m muộn </span>
+          <span className="text-warning mr-1">
+            {t("attendance:recordsSummary.recordsTableRow.lateMinutes", {
+              minutes: record.lateMinutes,
+            })}
+          </span>
         )}
         {record.earlyLeaveMinutes > 0 && (
-          <span className="text-warning">-{record.earlyLeaveMinutes}m sớm </span>
+          <span className="text-warning mr-1">
+            {t("attendance:recordsSummary.recordsTableRow.earlyLeaveMinutes", {
+              minutes: record.earlyLeaveMinutes,
+            })}
+          </span>
         )}
         {record.overtimeMinutes > 0 && (
-          <span className="text-info-foreground">+{record.overtimeMinutes}m OT</span>
+          <span className="text-info-foreground">
+            {t("attendance:recordsSummary.recordsTableRow.overtimeMinutes", {
+              minutes: record.overtimeMinutes,
+            })}
+          </span>
         )}
         {!record.lateMinutes && !record.earlyLeaveMinutes && !record.overtimeMinutes && "—"}
       </TableCell>
@@ -86,7 +95,7 @@ export function AttendanceRecordsTableRow({
         {record.correctedByApplication ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
             <FileCheck2 size={11} />
-            Đã sửa qua đơn
+            {t("attendance:recordsSummary.recordsTableRow.correctedByApplication")}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">—</span>

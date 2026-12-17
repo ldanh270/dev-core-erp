@@ -1,6 +1,10 @@
+import { viAttendanceHolidaysShifts } from "./attendance/holidays-shifts"
+import { viAttendancePartTime } from "./attendance/part-time"
+import { viAttendanceRecordsSummary } from "./attendance/records-summary"
+import { viAttendanceScannerCalendar } from "./attendance/scanner-calendar"
 import type { DeepStringRecord } from "./common"
 
-/** Vietnamese attendance & part-time availability validation messages. */
+/** Vietnamese attendance domain copy, scanner/calendar UI, and validation messages. */
 export const viAttendance = {
   partTimeAvailability: {
     assignValidation: {
@@ -18,6 +22,10 @@ export const viAttendance = {
       checkForm: "Kiểm tra lại lịch rảnh trước khi gửi",
     },
   },
+  scannerCalendar: viAttendanceScannerCalendar,
+  recordsSummary: viAttendanceRecordsSummary,
+  holidaysShifts: viAttendanceHolidaysShifts,
+  partTime: viAttendancePartTime,
 } as const
 
 export type AttendanceDictionary = DeepStringRecord<typeof viAttendance>

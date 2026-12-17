@@ -1,6 +1,8 @@
 import type { IDataTableColumn } from "@/components/common"
+import { getDayOfWeekFullLabel } from "@/config/entities/attendance.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { minutesToTime } from "@/lib/utils"
 import type { IHoliday, IPlannedWeekDay } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
@@ -27,10 +29,13 @@ export function useCompanyWorkSchedulesColumns({
   schedulesMap,
   holidaysByDate,
 }: IUseCompanyWorkSchedulesColumnsOptions): IDataTableColumn<IEmployee>[] {
+  const { t, locale } = useLocale()
+
   return useMemo(() => {
+    void locale
     const employeeColumn: IDataTableColumn<IEmployee> = {
       id: "employee",
-      header: "Nhân viên",
+      header: t("attendance:scannerCalendar.companySchedules.employeeColumn"),
       width: getTableColWidthPx("EMPLOYEE"),
       minWidth: "220px",
       sticky: true,
@@ -50,7 +55,9 @@ export function useCompanyWorkSchedulesColumns({
       id: weekDay.dateKey,
       header: (
         <div className="flex flex-col items-center justify-center text-center">
-          <span className={TYPOGRAPHY.TABLE_HEADER}>{weekDay.label}</span>
+          <span className={TYPOGRAPHY.TABLE_HEADER}>
+            {getDayOfWeekFullLabel(weekDay.dayOfWeek)}
+          </span>
           <span className="text-[11px] font-semibold text-primary">{weekDay.shortDate}</span>
         </div>
       ),
@@ -70,7 +77,9 @@ export function useCompanyWorkSchedulesColumns({
               <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 truncate max-w-full">
                 {employeeHoliday.name}
               </span>
-              <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80">Nghỉ lễ</span>
+              <span className="text-[10px] text-amber-600/80 dark:text-amber-400/80">
+                {t("attendance:scannerCalendar.companySchedules.holidayBadge")}
+              </span>
             </div>
           )
         }
@@ -103,5 +112,5 @@ export function useCompanyWorkSchedulesColumns({
     }))
 
     return [employeeColumn, ...dayColumns]
-  }, [weekDates, schedulesMap, holidaysByDate])
+  }, [weekDates, schedulesMap, holidaysByDate, t, locale])
 }

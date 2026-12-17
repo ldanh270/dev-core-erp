@@ -6,8 +6,8 @@ import {
   ATTENDANCE_MATRIX_VIEW_VALUES,
   type IAttendanceMatrixView,
 } from "@/config/entities/attendance.config"
-import { ATTENDANCE_MATRIX_UI } from "@/config/rules/attendance.config"
 import { useAttendanceMatrix } from "@/hooks/attendance/use-attendance"
+import { useLocale } from "@/hooks/use-locale"
 import type { IAttendanceMatrixEmployee } from "@/types/attendance.types"
 import { getMatrixDates } from "@/utils/attendance/attendance-matrix.util"
 
@@ -16,8 +16,30 @@ import { useMemo, useState } from "react"
 import dayjs from "dayjs"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
+function getShortWeekdayKey(dayIndex: number) {
+  switch (dayIndex) {
+    case 0:
+      return "calendar.weekdaysShort.sun" as const
+    case 1:
+      return "calendar.weekdaysShort.mon" as const
+    case 2:
+      return "calendar.weekdaysShort.tue" as const
+    case 3:
+      return "calendar.weekdaysShort.wed" as const
+    case 4:
+      return "calendar.weekdaysShort.thu" as const
+    case 5:
+      return "calendar.weekdaysShort.fri" as const
+    case 6:
+      return "calendar.weekdaysShort.sat" as const
+    default:
+      return "calendar.unknownWeekday" as const
+  }
+}
+
 /** Admin workforce attendance matrix powered by enterprise master primitive DataTablePage. */
 export function AttendanceMatrix() {
+  const { t } = useLocale()
   const [view, setView] = useState<IAttendanceMatrixView>(ATTENDANCE_MATRIX_VIEW.WEEK)
   const [anchor, setAnchor] = useState(() => dayjs().format("YYYY-MM-DD"))
   const [search, setSearch] = useState("")
@@ -31,9 +53,11 @@ export function AttendanceMatrix() {
 
   const periodLabel = data
     ? view === ATTENDANCE_MATRIX_VIEW.MONTH
-      ? `Tháng ${dayjs(data.rangeStart).format("MM/YYYY")}`
+      ? t("attendance:recordsSummary.matrix.monthPeriod", {
+          period: dayjs(data.rangeStart).format("MM/YYYY"),
+        })
       : `${dayjs(data.rangeStart).format("DD/MM/YYYY")} – ${dayjs(data.rangeEnd).format("DD/MM/YYYY")}`
-    : "Đang tải"
+    : t("attendance:recordsSummary.matrix.loading")
 
   const movePeriod = (direction: number) => {
     const unit =
@@ -52,7 +76,7 @@ export function AttendanceMatrix() {
     const fixedCols: IDataTableColumn<IAttendanceMatrixEmployee>[] = [
       {
         id: "employeeCode",
-        header: "Mã nhân sự",
+        header: t("attendance:recordsSummary.matrix.columns.employeeCode"),
         width: "112px",
         sticky: true,
         cell: (emp) => (
@@ -63,7 +87,7 @@ export function AttendanceMatrix() {
       },
       {
         id: "fullName",
-        header: "Họ và tên",
+        header: t("attendance:recordsSummary.matrix.columns.fullName"),
         width: "192px",
         sticky: true,
         cell: (emp) => (
@@ -79,7 +103,7 @@ export function AttendanceMatrix() {
       },
       {
         id: "position",
-        header: "Vị trí",
+        header: t("attendance:recordsSummary.matrix.columns.position"),
         width: "160px",
         sticky: true,
         cell: (emp) => (
@@ -95,7 +119,7 @@ export function AttendanceMatrix() {
       header: (
         <div className="text-center">
           <span className="block text-xs font-semibold uppercase text-muted-foreground">
-            {ATTENDANCE_MATRIX_UI.WEEKDAY_LABELS[dayjs(date).day()]}
+            {t(getShortWeekdayKey(dayjs(date).day()))}
           </span>
           <span className="font-semibold text-foreground">
             {dayjs(date).format(view === ATTENDANCE_MATRIX_VIEW.MONTH ? "DD" : "DD/MM")}
@@ -114,15 +138,15 @@ export function AttendanceMatrix() {
     }))
 
     return [...fixedCols, ...dateCols]
-  }, [dates, view])
+  }, [dates, view, t])
 
   return (
     <DataTablePage<IAttendanceMatrixEmployee>
-      title="Bảng chấm công"
-      description="Check-in, checkout và độ lệch theo ca."
+      title={t("attendance:recordsSummary.matrix.title")}
+      description={t("attendance:recordsSummary.matrix.description")}
       variant="viewport"
       search={{
-        placeholder: "Tìm họ tên hoặc email...",
+        placeholder: t("attendance:recordsSummary.matrix.searchPlaceholder"),
         value: search,
         onSearch: setSearch,
         onClear: () => {
@@ -141,7 +165,9 @@ export function AttendanceMatrix() {
                 setView(item)
               }}
             >
-              {item === ATTENDANCE_MATRIX_VIEW.WEEK ? "Theo tuần" : "Theo tháng"}
+              {item === ATTENDANCE_MATRIX_VIEW.WEEK
+                ? t("attendance:recordsSummary.matrix.viewWeek")
+                : t("attendance:recordsSummary.matrix.viewMonth")}
             </Button>
           ))}
         </div>
@@ -152,7 +178,7 @@ export function AttendanceMatrix() {
             variant="outline"
             size="icon"
             className="rounded-full size-10 shrink-0"
-            aria-label="Kỳ trước"
+            aria-label={t("attendance:recordsSummary.matrix.prevPeriodAriaLabel")}
             onClick={() => {
               movePeriod(-1)
             }}
@@ -176,7 +202,7 @@ export function AttendanceMatrix() {
             variant="outline"
             size="icon"
             className="rounded-full size-10 shrink-0"
-            aria-label="Kỳ sau"
+            aria-label={t("attendance:recordsSummary.matrix.nextPeriodAriaLabel")}
             onClick={() => {
               movePeriod(1)
             }}
@@ -190,10 +216,12 @@ export function AttendanceMatrix() {
       keyExtractor={(emp) => emp.employeeId}
       isLoading={isLoading}
       emptyState={{
-        title: search ? "Không tìm thấy nhân viên" : "Không có dữ liệu",
+        title: search
+          ? t("attendance:recordsSummary.matrix.emptySearchTitle")
+          : t("attendance:recordsSummary.matrix.emptyTitle"),
         description: search
-          ? `Không có nhân viên nào khớp với từ khóa "${search}".`
-          : "Chưa có bản ghi chấm công nào trong kỳ này.",
+          ? t("attendance:recordsSummary.matrix.emptySearchDescription", { search })
+          : t("attendance:recordsSummary.matrix.emptyDescription"),
       }}
     />
   )

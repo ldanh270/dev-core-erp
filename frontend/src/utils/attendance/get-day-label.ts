@@ -1,6 +1,7 @@
-import { DAY_OF_WEEK_LABELS, UNKNOWN_DAY_OF_WEEK_LABEL } from "@/config/entities/attendance.config"
+import { DAY_OF_WEEK_LABELS } from "@/config/entities/attendance.config"
+import { i18n } from "@/i18n"
 
-/** Resolves a day-of-week index to its short label from attendance config. */
+/** Resolves a day-of-week index to its localized short label. */
 export function getDayLabel(dayOfWeek: number): string {
-  return DAY_OF_WEEK_LABELS.get(dayOfWeek) ?? UNKNOWN_DAY_OF_WEEK_LABEL
+  return DAY_OF_WEEK_LABELS.get(dayOfWeek) ?? i18n.t("common:calendar.unknownWeekday")
 }

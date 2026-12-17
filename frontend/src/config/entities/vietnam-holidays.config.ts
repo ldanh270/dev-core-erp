@@ -1,25 +1,63 @@
 import type { IHolidayType } from "@/config/entities/attendance.config"
+import { i18n } from "@/i18n"
 
-const VIETNAM_FIXED_HOLIDAYS = [
-  { monthDay: "01-01", name: "Tết Dương lịch" },
-  { monthDay: "04-30", name: "Ngày Giải phóng miền Nam" },
-  { monthDay: "05-01", name: "Ngày Quốc tế Lao động" },
-  { monthDay: "09-02", name: "Ngày Quốc khánh" },
+type VietnamHolidayKey =
+  | "newYear"
+  | "reunificationDay"
+  | "laborDay"
+  | "nationalDay"
+  | "lunarNewYearHoliday"
+  | "lunarNewYearDay1"
+  | "lunarNewYearDay2"
+  | "lunarNewYearDay3"
+  | "hungKingsDay"
+
+const VIETNAM_FIXED_HOLIDAYS: readonly { monthDay: string; key: VietnamHolidayKey }[] = [
+  { monthDay: "01-01", key: "newYear" },
+  { monthDay: "04-30", key: "reunificationDay" },
+  { monthDay: "05-01", key: "laborDay" },
+  { monthDay: "09-02", key: "nationalDay" },
 ] as const
 
-const VIETNAM_LUNAR_HOLIDAYS_BY_YEAR = new Map<number, readonly { date: string; name: string }[]>([
+const VIETNAM_LUNAR_HOLIDAYS_BY_YEAR = new Map<
+  number,
+  readonly { date: string; key: VietnamHolidayKey }[]
+>([
   [
     2026,
     [
-      { date: "2026-02-16", name: "Nghỉ Tết Nguyên đán" },
-      { date: "2026-02-17", name: "Mùng 1 Tết Nguyên đán" },
-      { date: "2026-02-18", name: "Mùng 2 Tết Nguyên đán" },
-      { date: "2026-02-19", name: "Mùng 3 Tết Nguyên đán" },
-      { date: "2026-02-20", name: "Nghỉ Tết Nguyên đán" },
-      { date: "2026-04-26", name: "Giỗ Tổ Hùng Vương" },
+      { date: "2026-02-16", key: "lunarNewYearHoliday" },
+      { date: "2026-02-17", key: "lunarNewYearDay1" },
+      { date: "2026-02-18", key: "lunarNewYearDay2" },
+      { date: "2026-02-19", key: "lunarNewYearDay3" },
+      { date: "2026-02-20", key: "lunarNewYearHoliday" },
+      { date: "2026-04-26", key: "hungKingsDay" },
     ],
   ],
 ])
+
+function getVietnamHolidayName(key: VietnamHolidayKey): string {
+  switch (key) {
+    case "newYear":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.newYear")
+    case "reunificationDay":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.reunificationDay")
+    case "laborDay":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.laborDay")
+    case "nationalDay":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.nationalDay")
+    case "lunarNewYearHoliday":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.lunarNewYearHoliday")
+    case "lunarNewYearDay1":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.lunarNewYearDay1")
+    case "lunarNewYearDay2":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.lunarNewYearDay2")
+    case "lunarNewYearDay3":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.lunarNewYearDay3")
+    case "hungKingsDay":
+      return i18n.t("attendance:holidaysShifts.holidays.vietnam.hungKingsDay")
+  }
+}
 
 export interface IVietnamHoliday {
   date: string
@@ -29,18 +67,20 @@ export interface IVietnamHoliday {
 }
 
 export function getVietnamHolidays(year: number): IVietnamHoliday[] {
+  const defaultDescription = i18n.t("attendance:holidaysShifts.holidays.vietnam.defaultDescription")
+
   const fixedHolidays = VIETNAM_FIXED_HOLIDAYS.map((holiday) => ({
     date: `${year}-${holiday.monthDay}`,
-    name: holiday.name,
+    name: getVietnamHolidayName(holiday.key),
     type: "NATIONAL" as const,
-    description: "Nhân viên được nghỉ lễ",
+    description: defaultDescription,
   }))
 
   const lunarHolidays = (VIETNAM_LUNAR_HOLIDAYS_BY_YEAR.get(year) ?? []).map((holiday) => ({
     date: holiday.date,
-    name: holiday.name,
+    name: getVietnamHolidayName(holiday.key),
     type: "NATIONAL" as const,
-    description: "Nhân viên được nghỉ lễ",
+    description: defaultDescription,
   }))
 
   return [...fixedHolidays, ...lunarHolidays].toSorted((a, b) => a.date.localeCompare(b.date))

@@ -3,6 +3,7 @@ import {
   PART_TIME_AVAILABILITY_FORM_VALIDATION,
   PART_TIME_AVAILABILITY_RULES,
 } from "@/config/entities/part-time-availability.config"
+import { i18n } from "@/i18n"
 import { timeToMinutes } from "@/lib/utils"
 import type { IPartTimeAvailabilityDayForm } from "@/types/part-time-availability.types"
 
@@ -14,7 +15,9 @@ export function collectEmployeeAvailabilityIssues(
   dayLabels: Map<number, string>,
 ): string[] {
   return days.flatMap((day) => {
-    const dayLabel = dayLabels.get(day.dayOfWeek) ?? `Ngày ${day.dayOfWeek}`
+    const dayLabel =
+      dayLabels.get(day.dayOfWeek) ??
+      i18n.t("attendance:partTime.fallback.dayNumber", { day: day.dayOfWeek })
     const issues: string[] = []
 
     if (day.isBusyAllDay && day.slots.length > 0) {

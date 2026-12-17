@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { minutesToTime } from "@/lib/utils"
 import type { IHoliday, IPlannedWeek } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
@@ -17,6 +18,7 @@ export function EmployeeScheduleCells({
   weekDates,
   holidaysByDate,
 }: IEmployeeScheduleCellsProps) {
+  const { t } = useLocale()
   const plannedDaysByDate = new Map(plannedWeek?.days.map((day) => [day.date, day]) ?? [])
 
   return (
@@ -38,7 +40,7 @@ export function EmployeeScheduleCells({
           <div key={day.dateKey} className="flex min-h-36 min-w-0 items-center px-2 py-4">
             {holiday ? (
               <div className="flex h-16 w-full min-w-0 items-center truncate rounded-lg bg-success/10 p-2 text-xs font-semibold text-success">
-                Nhân viên được nghỉ lễ
+                {t("attendance:scannerCalendar.calendar.holidayLabel")}
               </div>
             ) : shifts.length > 0 ? (
               <div className="grid w-full min-w-0 gap-2">

@@ -14,6 +14,7 @@ import { Switch } from "@/components/ui/switch"
 import { WORK_SCHEDULE_TYPE } from "@/config/entities/employee.config"
 import { useApplyWeeklyScheduleTemplate } from "@/hooks/attendance/use-weekly-schedule-templates"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 import type { IEmployee } from "@/types/employee.types"
@@ -45,6 +46,8 @@ function WeeklyScheduleEmployeePicker({
   onToggleVisible: () => void
   onToggleOne: (id: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="grid gap-3">
       <div className="relative">
@@ -54,7 +57,7 @@ function WeeklyScheduleEmployeePicker({
           onChange={(event) => {
             onSearchChange(event.target.value)
           }}
-          placeholder="Tìm nhân viên toàn thời gian"
+          placeholder={t("attendance:holidaysShifts.weeklySchedules.applyDialog.searchPlaceholder")}
           className="rounded-full pl-9"
         />
       </div>
@@ -65,9 +68,15 @@ function WeeklyScheduleEmployeePicker({
           onClick={onToggleVisible}
           className="rounded-full text-primary hover:underline"
         >
-          {allVisibleSelected ? "Bỏ chọn danh sách" : "Chọn danh sách"}
+          {allVisibleSelected
+            ? t("attendance:holidaysShifts.weeklySchedules.applyDialog.deselectVisible")
+            : t("attendance:holidaysShifts.weeklySchedules.applyDialog.selectVisible")}
         </button>
-        <span className="text-muted-foreground">Đã chọn {selectedIds.length}</span>
+        <span className="text-muted-foreground">
+          {t("attendance:holidaysShifts.weeklySchedules.applyDialog.selectedCount", {
+            count: selectedIds.length,
+          })}
+        </span>
       </div>
 
       <div className="h-64 overflow-auto rounded-xl border border-border">
@@ -88,14 +97,16 @@ function WeeklyScheduleEmployeePicker({
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{employee.fullName}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {employee.position ?? "Chưa có vị trí"} · {employee.email}
+                  {employee.position ??
+                    t("attendance:holidaysShifts.weeklySchedules.applyDialog.noPosition")}{" "}
+                  · {employee.email}
                 </span>
               </span>
             </label>
           ))}
           {!isLoading && employees.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Không có nhân viên toàn thời gian phù hợp.
+              {t("attendance:holidaysShifts.weeklySchedules.applyDialog.emptyEmployees")}
             </div>
           ) : null}
         </div>
@@ -115,6 +126,7 @@ export function ApplyWeeklyScheduleTemplateDialog({
   onOpenChange,
   template,
 }: IApplyWeeklyScheduleTemplateDialogProps) {
+  const { t } = useLocale()
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [search, setSearch] = useState("")
   const [validFrom, setValidFrom] = useState(todayInputValue)
@@ -160,6 +172,7 @@ export function ApplyWeeklyScheduleTemplateDialog({
 
   const handleSubmit = () => {
     if (!template) return
+    const selectedCount = selectedIds.length
     applyMutation.mutate(
       {
         templateId: template.id,
@@ -170,7 +183,14 @@ export function ApplyWeeklyScheduleTemplateDialog({
       },
       {
         onSuccess: () => {
-          toast.success(`Đã áp dụng template cho ${selectedIds.length} nhân viên`)
+          toast.success(
+            t(
+              selectedCount === 1
+                ? "attendance:holidaysShifts.weeklySchedules.applyDialog.applySuccessOne"
+                : "attendance:holidaysShifts.weeklySchedules.applyDialog.applySuccessOther",
+              { count: selectedCount },
+            ),
+          )
           onOpenChange(false)
           setSelectedIds([])
         },
@@ -184,28 +204,38 @@ export function ApplyWeeklyScheduleTemplateDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
             <CalendarCheck className="h-4 w-4 text-primary" />
-            Áp dụng template
+            {t("attendance:holidaysShifts.weeklySchedules.applyDialog.title")}
           </DialogTitle>
           <DialogDescription>
-            {template?.name ?? "Template"} sẽ được gán cho các nhân viên toàn thời gian đã chọn.
+            {t("attendance:holidaysShifts.weeklySchedules.applyDialog.description", {
+              name:
+                template?.name ??
+                t("attendance:holidaysShifts.weeklySchedules.applyDialog.defaultTemplateName"),
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label htmlFor="template-valid-from">Ngày bắt đầu</Label>
+              <Label htmlFor="template-valid-from">
+                {t("attendance:holidaysShifts.weeklySchedules.applyDialog.validFromLabel")}
+              </Label>
               <DatePicker
                 id="template-valid-from"
                 value={validFrom || null}
                 onChange={(val) => {
                   setValidFrom(val || "")
                 }}
-                placeholder="Chọn ngày bắt đầu..."
+                placeholder={t(
+                  "attendance:holidaysShifts.weeklySchedules.applyDialog.validFromPlaceholder",
+                )}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="template-valid-to">Ngày kết thúc</Label>
+              <Label htmlFor="template-valid-to">
+                {t("attendance:holidaysShifts.weeklySchedules.applyDialog.validToLabel")}
+              </Label>
               <DatePicker
                 id="template-valid-to"
                 value={validTo || null}
@@ -213,16 +243,22 @@ export function ApplyWeeklyScheduleTemplateDialog({
                 onChange={(val) => {
                   setValidTo(val || "")
                 }}
-                placeholder="Chọn ngày kết thúc..."
+                placeholder={t(
+                  "attendance:holidaysShifts.weeklySchedules.applyDialog.validToPlaceholder",
+                )}
               />
             </div>
           </div>
 
           <div className="flex items-center justify-between rounded-xl border border-border p-4">
             <div>
-              <Label>Sinh ca ngay</Label>
+              <Label>
+                {t("attendance:holidaysShifts.weeklySchedules.applyDialog.generateShiftsLabel")}
+              </Label>
               <p className="text-xs text-muted-foreground">
-                Tạo Employee Shifts theo template trong khoảng ngày đã chọn.
+                {t(
+                  "attendance:holidaysShifts.weeklySchedules.applyDialog.generateShiftsDescription",
+                )}
               </p>
             </div>
             <Switch checked={generateShifts} onCheckedChange={setGenerateShifts} />
@@ -248,7 +284,7 @@ export function ApplyWeeklyScheduleTemplateDialog({
               onOpenChange(false)
             }}
           >
-            Hủy
+            {t("actions.cancel")}
           </Button>
           <Button
             className="rounded-full"
@@ -257,7 +293,9 @@ export function ApplyWeeklyScheduleTemplateDialog({
               !template || !validFrom || selectedIds.length === 0 || applyMutation.isPending
             }
           >
-            {applyMutation.isPending ? "Đang áp dụng..." : "Áp dụng"}
+            {applyMutation.isPending
+              ? t("attendance:holidaysShifts.weeklySchedules.applyDialog.applying")
+              : t("actions.apply")}
           </Button>
         </DialogFooter>
       </DialogContent>

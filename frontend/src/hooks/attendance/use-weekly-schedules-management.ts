@@ -1,9 +1,9 @@
 import { useConfirm } from "@/components/common"
-import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import {
   useDeleteWeeklyScheduleTemplate,
   useWeeklyScheduleTemplates,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
+import { useLocale } from "@/hooks/use-locale"
 import { useClientPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
 import { toast } from "@/lib/toast"
@@ -11,13 +11,12 @@ import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-const { WEEKLY_SCHEDULES: WEEKLY_SCHEDULE_MSGS } = ATTENDANCE_MESSAGES
-
 /**
  * Encapsulates WeeklySchedules state, search filters, pagination, and template mutations.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useWeeklySchedulesManagement() {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const { hasPermission } = usePermission()
   const canReadSchedules = hasPermission("attendance.weekly_schedule.read")
@@ -43,19 +42,19 @@ export function useWeeklySchedulesManagement() {
   const handleDelete = useCallback(
     async (id: string) => {
       const confirmed = await confirm({
-        title: "Xóa mẫu lịch tuần",
-        description: WEEKLY_SCHEDULE_MSGS.DELETE_CONFIRM,
-        confirmText: "Xóa",
+        title: t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.title"),
+        description: t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.description"),
+        confirmText: t("actions.delete"),
         variant: "destructive",
       })
       if (!confirmed) return
       deleteMutation.mutate(id, {
         onSuccess: () => {
-          toast.success(WEEKLY_SCHEDULE_MSGS.DELETE_SUCCESS)
+          toast.success(t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.success"))
         },
       })
     },
-    [confirm, deleteMutation],
+    [confirm, deleteMutation, t],
   )
 
   const filteredTemplates = useMemo(() => {

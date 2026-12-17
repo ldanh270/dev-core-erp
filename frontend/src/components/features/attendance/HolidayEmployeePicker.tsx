@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IEmployee } from "@/types/employee.types"
 
@@ -23,6 +24,8 @@ export function HolidayEmployeePicker({
   onSearchChange,
   onToggle,
 }: IHolidayEmployeePickerProps) {
+  const { t } = useLocale()
+
   const filtered = employees.filter((emp) => {
     if (!search.trim()) return true
     const q = search.toLowerCase()
@@ -31,12 +34,16 @@ export function HolidayEmployeePicker({
 
   return (
     <div className="space-y-2">
-      <Label>Nhóm nhân viên ({selectedIds.length} đã chọn)</Label>
+      <Label>
+        {t("attendance:holidaysShifts.holidays.employeePicker.label", {
+          count: selectedIds.length,
+        })}
+      </Label>
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
         <Input
           className="pl-9 rounded-full"
-          placeholder="Tìm nhân viên..."
+          placeholder={t("attendance:holidaysShifts.holidays.employeePicker.searchPlaceholder")}
           value={search}
           onChange={(e) => {
             onSearchChange(e.target.value)
@@ -67,7 +74,7 @@ export function HolidayEmployeePicker({
         })}
         {filtered.length === 0 && (
           <p className="px-3 py-4 text-center text-sm text-muted-foreground">
-            Không tìm thấy nhân viên
+            {t("attendance:holidaysShifts.holidays.employeePicker.empty")}
           </p>
         )}
       </div>

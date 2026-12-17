@@ -3,6 +3,7 @@ import {
   PART_TIME_AVAILABILITY_ASSIGN_LABELS,
   PART_TIME_AVAILABILITY_RULES,
 } from "@/config/entities/part-time-availability.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IPartTimeAvailabilityDay } from "@/types/part-time-availability.types"
 import type { IPartTimeAssignmentDayForm } from "@/utils/attendance/part-time-availability.util"
@@ -32,6 +33,7 @@ export function AdminPartTimeAssignDayColumn({
   disabled,
   onChange,
 }: IAdminPartTimeAssignDayColumnProps) {
+  const { t } = useLocale()
   const {
     isBusyDay,
     canAddSlot,
@@ -118,13 +120,15 @@ export function AdminPartTimeAssignDayColumn({
                 disabled={disabled}
                 onClick={addSlot}
               >
-                <Plus className="h-3 w-3" /> Thêm khung giờ
+                <Plus className="h-3 w-3" /> {t("attendance:partTime.slot.addSlot")}
               </Button>
             ) : null}
 
             <div className="text-center text-[9px] text-muted-foreground/60">
-              Đã thêm: {assignment.slots.length}/{PART_TIME_AVAILABILITY_RULES.MAX_SLOTS_PER_DAY}{" "}
-              khung giờ
+              {t("attendance:partTime.slot.addedCount", {
+                count: assignment.slots.length,
+                max: PART_TIME_AVAILABILITY_RULES.MAX_SLOTS_PER_DAY,
+              })}
             </div>
           </div>
         </div>

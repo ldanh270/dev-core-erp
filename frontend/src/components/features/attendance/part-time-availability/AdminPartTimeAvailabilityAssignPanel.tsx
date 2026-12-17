@@ -2,6 +2,7 @@
  * Assignment orchestrator that switches between loading, validation, suggestion, and edit states.
  * Suggestions remain advisory until an admin explicitly saves the assignment form.
  */
+import { useLocale } from "@/hooks/use-locale"
 import type {
   IPartTimeWeeklyAvailability,
   ISuggestPartTimeEmployeeSuggestion,
@@ -29,6 +30,7 @@ export function AdminPartTimeAvailabilityAssignPanel({
   onAssigned,
   suggestion,
 }: IAdminPartTimeAvailabilityAssignPanelProps) {
+  const { t } = useLocale()
   const weekDates = getWeekDates(weekStart)
   const canAssign = isPartTimeAvailabilityAssignable(availability.status)
 
@@ -50,13 +52,16 @@ export function AdminPartTimeAvailabilityAssignPanel({
           <p className="text-sm text-muted-foreground">{availability.employee?.email}</p>
           {suggestion ? (
             <p className="text-xs text-muted-foreground">
-              Điểm tin cậy: {suggestion.score}
+              {t("attendance:partTime.assign.scoreLabel")}: {suggestion.score}
               {suggestion.reasons[0] ? ` — ${suggestion.reasons[0]}` : ""}
             </p>
           ) : null}
           {availability.note ? (
             <div className="mt-2.5 rounded-lg border border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning">
-              <span className="font-semibold">Ghi chú:</span> {availability.note}
+              <span className="font-semibold">
+                {t("attendance:partTime.assignPanel.noteLabel")}
+              </span>{" "}
+              {availability.note}
             </div>
           ) : null}
         </div>

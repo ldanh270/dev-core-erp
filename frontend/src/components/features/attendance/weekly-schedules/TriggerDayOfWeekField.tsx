@@ -13,8 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { DAY_OF_WEEK_FULL_LABELS, DAY_OF_WEEK_VALUES } from "@/config/entities/attendance.config"
+import { DAY_OF_WEEK_VALUES } from "@/config/entities/attendance.config"
 import type { WeeklyScheduleSettingsFormValues } from "@/hooks/attendance/use-weekly-schedule-config-form"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { Control } from "react-hook-form"
 
@@ -25,6 +26,29 @@ export interface ITriggerDayOfWeekFieldProps {
 
 /** Select field for day-of-week automated generation trigger. */
 export function TriggerDayOfWeekField({ control }: ITriggerDayOfWeekFieldProps) {
+  const { t } = useLocale()
+
+  const getDayOfWeekFullText = (dayOfWeek: number): string => {
+    switch (dayOfWeek) {
+      case 0:
+        return t("calendar.weekdaysFull.sun")
+      case 1:
+        return t("calendar.weekdaysFull.mon")
+      case 2:
+        return t("calendar.weekdaysFull.tue")
+      case 3:
+        return t("calendar.weekdaysFull.wed")
+      case 4:
+        return t("calendar.weekdaysFull.thu")
+      case 5:
+        return t("calendar.weekdaysFull.fri")
+      case 6:
+        return t("calendar.weekdaysFull.sat")
+      default:
+        return t("calendar.unknownWeekday")
+    }
+  }
+
   return (
     <FormField
       control={control}
@@ -32,9 +56,11 @@ export function TriggerDayOfWeekField({ control }: ITriggerDayOfWeekFieldProps) 
       render={({ field }) => (
         <FormItem className="space-y-4">
           <div className="space-y-1">
-            <FormLabel className="text-sm font-medium text-foreground">Ngày kích hoạt</FormLabel>
+            <FormLabel className="text-sm font-medium text-foreground">
+              {t("attendance:holidaysShifts.weeklySchedules.config.triggerDay.label")}
+            </FormLabel>
             <FormDescription className="max-w-md text-xs leading-relaxed">
-              Thứ trong tuần hệ thống tự sinh ca. Đúng giờ đã chọn sẽ tự động tạo lịch cả tuần.
+              {t("attendance:holidaysShifts.weeklySchedules.config.triggerDay.description")}
             </FormDescription>
           </div>
           <Select
@@ -45,13 +71,17 @@ export function TriggerDayOfWeekField({ control }: ITriggerDayOfWeekFieldProps) 
           >
             <FormControl>
               <SelectTrigger className="h-10 w-full max-w-xs rounded-full border-border shadow-xs">
-                <SelectValue placeholder="Chọn thứ trong tuần" />
+                <SelectValue
+                  placeholder={t(
+                    "attendance:holidaysShifts.weeklySchedules.config.triggerDay.placeholder",
+                  )}
+                />
               </SelectTrigger>
             </FormControl>
             <SelectContent position="popper" className="max-h-64 rounded-xl">
               {DAY_OF_WEEK_VALUES.map((day) => (
                 <SelectItem key={day} value={day.toString()} className="rounded-lg">
-                  {DAY_OF_WEEK_FULL_LABELS.get(day)}
+                  {getDayOfWeekFullText(day)}
                 </SelectItem>
               ))}
             </SelectContent>

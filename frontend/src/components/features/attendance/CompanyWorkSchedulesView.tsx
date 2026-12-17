@@ -1,5 +1,6 @@
 import { DataTablePage } from "@/components/common"
 import { useCompanyWorkSchedules } from "@/hooks/attendance/use-company-work-schedules"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 
 import { CompanyWorkSchedulesToolbar } from "./CompanyWorkSchedulesToolbar"
@@ -10,6 +11,7 @@ import { useCompanyWorkSchedulesColumns } from "./company-work-schedules.columns
  * UI only; schedule/holiday fetching and state live in `useCompanyWorkSchedules`.
  */
 export function CompanyWorkSchedulesView() {
+  const { t } = useLocale()
   const {
     selectedDate,
     setSelectedDate,
@@ -36,11 +38,11 @@ export function CompanyWorkSchedulesView() {
 
   return (
     <DataTablePage<IEmployee>
-      title="Lịch làm việc"
-      description="Xem lịch làm việc theo tuần của toàn bộ nhân viên."
+      title={t("attendance:scannerCalendar.companySchedules.title")}
+      description={t("attendance:scannerCalendar.companySchedules.description")}
       variant="viewport"
       search={{
-        placeholder: "Tìm tên, email hoặc mã nhân viên...",
+        placeholder: t("attendance:scannerCalendar.companySchedules.searchPlaceholder"),
         value: employeeSearch,
         onSearch: handleSearch,
         onClear: () => handleSearch(""),
@@ -57,10 +59,14 @@ export function CompanyWorkSchedulesView() {
       keyExtractor={(employee) => employee.id}
       isLoading={isOverallLoading}
       emptyState={{
-        title: employeeSearch ? "Không tìm thấy nhân viên" : "Không có dữ liệu",
+        title: employeeSearch
+          ? t("attendance:scannerCalendar.companySchedules.emptySearchTitle")
+          : t("common:table.emptyTitle"),
         description: employeeSearch
-          ? `Không có nhân viên nào khớp với từ khóa "${employeeSearch}".`
-          : "Chưa có nhân viên nào trong danh sách lịch làm việc.",
+          ? t("attendance:scannerCalendar.companySchedules.emptySearchDescription", {
+              keyword: employeeSearch,
+            })
+          : t("attendance:scannerCalendar.companySchedules.emptyDescription"),
       }}
       pagination={{
         currentPage,

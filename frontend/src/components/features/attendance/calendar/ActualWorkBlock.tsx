@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { cn, minutesToTime } from "@/lib/utils"
 import type { IAttendanceRecord, IScheduleDay } from "@/types/attendance.types"
 import { getCalendarRangeStyle } from "@/utils/attendance/get-calendar-range-style"
@@ -15,6 +16,7 @@ export function ActualWorkBlock({
   scheduleDay,
   labelPlacement = "default",
 }: IActualWorkBlockProps) {
+  const { t } = useLocale()
   const actualStart = getMinutesFromDateTime(record.checkInAt)
   const actualEnd = getMinutesFromDateTime(record.checkOutAt)
   const actualStyle =
@@ -37,7 +39,9 @@ export function ActualWorkBlock({
       style={actualStyle}
     >
       <p className="truncate text-xs font-bold leading-tight">
-        {isMatched ? "Đúng ca" : "Thời gian thực"}
+        {isMatched
+          ? t("attendance:scannerCalendar.calendar.actualBlock.onShift")
+          : t("attendance:scannerCalendar.calendar.actualBlock.actualTime")}
       </p>
       <p className="mt-0.5 text-xs font-semibold opacity-80">
         {minutesToTime(actualStart)}–{minutesToTime(actualEnd)}

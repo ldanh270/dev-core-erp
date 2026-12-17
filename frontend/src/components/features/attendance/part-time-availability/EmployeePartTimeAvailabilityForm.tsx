@@ -3,13 +3,13 @@ import { WeekPickerActions } from "@/components/features/attendance/calendar/Wee
 import { AvailabilityWeekGrid } from "@/components/features/attendance/part-time-availability/AvailabilityWeekGrid"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { DAY_OF_WEEK_LABELS } from "@/config/entities/attendance.config"
 import {
   PART_TIME_AVAILABILITY_ACTION_LABELS,
   PART_TIME_AVAILABILITY_FORM_VALIDATION,
   PART_TIME_AVAILABILITY_STATUS,
 } from "@/config/entities/part-time-availability.config"
 import { useUpsertMyPartTimeAvailability } from "@/hooks/attendance/use-part-time-availability"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type {
   IPartTimeAvailabilityDayForm,
@@ -24,20 +24,26 @@ import { useMemo, useState } from "react"
 
 import { AlertCircle, ChevronLeft, ChevronRight, Info, Save, Send } from "lucide-react"
 
+const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
+
 function EmployeeAvailabilityStatusAlerts({
   availability,
 }: {
   availability: IPartTimeWeeklyAvailability | null | undefined
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       {availability?.status === PART_TIME_AVAILABILITY_STATUS.SUBMITTED ? (
         <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-muted/30 px-4 py-3">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
           <div>
-            <p className="text-sm font-medium text-foreground">Lịch rảnh đã gửi</p>
+            <p className="text-sm font-medium text-foreground">
+              {t("attendance:partTime.employeeForm.submittedTitle")}
+            </p>
             <p className="text-xs text-muted-foreground">
-              Bạn có thể chỉnh sửa và cập nhật nhiều lần trước khi quản lý xếp ca.
+              {t("attendance:partTime.employeeForm.submittedDescription")}
             </p>
           </div>
         </div>
@@ -47,7 +53,9 @@ function EmployeeAvailabilityStatusAlerts({
         <div className="flex items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <div>
-            <p className="text-sm font-medium text-destructive">Lịch rảnh bị từ chối</p>
+            <p className="text-sm font-medium text-destructive">
+              {t("attendance:partTime.employeeForm.rejectedTitle")}
+            </p>
             <p className="text-xs text-destructive/90">{availability.rejectReason}</p>
           </div>
         </div>
@@ -63,6 +71,7 @@ function useEmployeePartTimeAvailabilityForm({
   availability: IPartTimeWeeklyAvailability | null | undefined
   weekStartKey: string
 }) {
+  const { t } = useLocale()
   const upsertMutation = useUpsertMyPartTimeAvailability(weekStartKey)
   const [days, setDays] = useState<IPartTimeAvailabilityDayForm[]>(() =>
     mapAvailabilityToForm(availability),
@@ -75,9 +84,17 @@ function useEmployeePartTimeAvailabilityForm({
     : PART_TIME_AVAILABILITY_ACTION_LABELS.SUBMIT
   const SubmitIcon = isUpdate ? Save : Send
 
+  const dayLabels = useMemo(
+    () =>
+      new Map<number, string>(
+        WEEKDAY_KEYS.map((key, index) => [index, t(`calendar.weekdaysShort.${key}`)]),
+      ),
+    [t],
+  )
+
   const validationIssues = useMemo(
-    () => collectEmployeeAvailabilityIssues(days, DAY_OF_WEEK_LABELS),
-    [days],
+    () => collectEmployeeAvailabilityIssues(days, dayLabels),
+    [days, dayLabels],
   )
 
   const handleDayChange = (dayOfWeek: number, day: IPartTimeAvailabilityDayForm) => {
@@ -103,7 +120,9 @@ function useEmployeePartTimeAvailabilityForm({
           : PART_TIME_AVAILABILITY_ACTION_LABELS.SUBMIT_SUCCESS,
       )
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể lưu lịch rảnh")
+      toast.error(
+        error instanceof Error ? error.message : t("attendance:partTime.employeeForm.saveError"),
+      )
     }
   }
 
@@ -144,14 +163,15 @@ export function EmployeePartTimeAvailabilityForm({
   onWeekStartChange,
   onShiftWeek,
 }: IEmployeePartTimeAvailabilityFormProps) {
+  const { t } = useLocale()
   const { days, note, setNote, submitLabel, SubmitIcon, handleDayChange, handleSubmit, isPending } =
     useEmployeePartTimeAvailabilityForm({ availability, weekStartKey })
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Lịch rảnh tuần"
-        description="Khai báo khung giờ rảnh hoặc bận để quản lý xếp ca linh hoạt."
+        title={t("attendance:partTime.employeeForm.title")}
+        description={t("attendance:partTime.employeeForm.description")}
         actions={
           <Button
             type="button"
@@ -172,7 +192,7 @@ export function EmployeePartTimeAvailabilityForm({
 
       <PageCard padding="lg" className="space-y-5">
         <SectionHeader
-          title="Thời khóa biểu tuần"
+          title={t("attendance:partTime.employeeForm.scheduleTitle")}
           action={
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -184,7 +204,7 @@ export function EmployeePartTimeAvailabilityForm({
                 onClick={() => {
                   onShiftWeek(-1)
                 }}
-                aria-label="Tuần trước"
+                aria-label={t("attendance:partTime.weekNav.previousWeek")}
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -193,7 +213,7 @@ export function EmployeePartTimeAvailabilityForm({
                 weekRangeLabel={weekRangeLabel}
                 minWeekStartIso={earliestWeekStartKey}
                 defaultWeekStart={earliestWeekStart}
-                defaultWeekLabel="Tuần kế tiếp"
+                defaultWeekLabel={t("attendance:partTime.weekNav.nextUpcomingWeek")}
                 onWeekStartChange={onWeekStartChange}
               />
               <Button
@@ -204,7 +224,7 @@ export function EmployeePartTimeAvailabilityForm({
                 onClick={() => {
                   onShiftWeek(1)
                 }}
-                aria-label="Tuần sau"
+                aria-label={t("attendance:partTime.weekNav.nextWeek")}
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -224,7 +244,7 @@ export function EmployeePartTimeAvailabilityForm({
             htmlFor="employee-part-time-note"
             className="text-xs font-semibold text-foreground uppercase tracking-wider block"
           >
-            Ghi chú gửi quản lý
+            {t("attendance:partTime.employeeForm.noteLabel")}
           </label>
           <Textarea
             id="employee-part-time-note"
@@ -232,7 +252,7 @@ export function EmployeePartTimeAvailabilityForm({
             onChange={(e) => {
               setNote(e.target.value)
             }}
-            placeholder="Ví dụ: Thứ 4 có thể đến muộn 15 phút do bận lịch thi..."
+            placeholder={t("attendance:partTime.employeeForm.notePlaceholder")}
             className="min-h-24 resize-none rounded-xl bg-background border-border"
           />
         </div>

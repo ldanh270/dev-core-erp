@@ -13,6 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { cn } from "@/lib/utils"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
@@ -29,6 +31,7 @@ interface IWeeklySchedulesColumnsProps {
   onEdit: (template: IWeeklyScheduleTemplate) => void
   onDelete: (id: string) => void
   onApply: (template: IWeeklyScheduleTemplate) => void
+  locale?: SupportedLocale
 }
 
 /**
@@ -39,11 +42,14 @@ export function getWeeklySchedulesColumns({
   onEdit,
   onDelete,
   onApply,
+  locale,
 }: IWeeklySchedulesColumnsProps): IDataTableColumn<IWeeklyScheduleTemplate>[] {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+
   return [
     {
       id: "name",
-      header: "Tên",
+      header: i18n.t("attendance:holidaysShifts.weeklySchedules.columns.name", lngOptions),
       width: getTableColWidthPx("TITLE"),
       minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
       sticky: true,
@@ -71,33 +77,51 @@ export function getWeeklySchedulesColumns({
     },
     {
       id: "cycleWeeks",
-      header: "Chu kỳ",
-      width: getTableColWidthPx("STATUS"),
-      minWidth: `${TABLE_COL_WIDTH.TIME}px`,
-      cell: (template) => (
-        <span className={TYPOGRAPHY.CELL_PRIMARY}>{template.cycleWeeks} tuần</span>
-      ),
-    },
-    {
-      id: "assignedDays",
-      header: "Ca đã gán",
+      header: i18n.t("attendance:holidaysShifts.weeklySchedules.columns.cycleWeeks", lngOptions),
       width: getTableColWidthPx("STATUS"),
       minWidth: `${TABLE_COL_WIDTH.TIME}px`,
       cell: (template) => (
         <span className={TYPOGRAPHY.CELL_PRIMARY}>
-          {countAssignedDays(template)} / {template.cycleWeeks * 7} ca
+          {i18n.t(
+            template.cycleWeeks === 1
+              ? "attendance:holidaysShifts.weeklySchedules.columns.cycleWeeksOne"
+              : "attendance:holidaysShifts.weeklySchedules.columns.cycleWeeksOther",
+            { ...lngOptions, count: template.cycleWeeks },
+          )}
+        </span>
+      ),
+    },
+    {
+      id: "assignedDays",
+      header: i18n.t("attendance:holidaysShifts.weeklySchedules.columns.assignedDays", lngOptions),
+      width: getTableColWidthPx("STATUS"),
+      minWidth: `${TABLE_COL_WIDTH.TIME}px`,
+      cell: (template) => (
+        <span className={TYPOGRAPHY.CELL_PRIMARY}>
+          {i18n.t("attendance:holidaysShifts.weeklySchedules.columns.assignedShifts", {
+            ...lngOptions,
+            assigned: countAssignedDays(template),
+            total: template.cycleWeeks * 7,
+          })}
         </span>
       ),
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("attendance:holidaysShifts.weeklySchedules.columns.status", lngOptions),
       width: getTableColWidthPx("STATUS"),
       minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
       align: "center",
       cell: (template) => (
         <StatusPill
-          label={template.isActive ? "Đang dùng" : "Ngừng dùng"}
+          label={
+            template.isActive
+              ? i18n.t("attendance:holidaysShifts.weeklySchedules.columns.statusActive", lngOptions)
+              : i18n.t(
+                  "attendance:holidaysShifts.weeklySchedules.columns.statusInactive",
+                  lngOptions,
+                )
+          }
           variant={template.isActive ? "success" : "neutral"}
         />
       ),
@@ -116,7 +140,7 @@ export function getWeeklySchedulesColumns({
               variant="ghost"
               size="icon"
               className="size-8 rounded-full hover:bg-muted/60 transition-colors cursor-pointer"
-              aria-label="Thao tác"
+              aria-label={i18n.t("actions.actions", lngOptions)}
             >
               <MoreHorizontal className="size-4 text-muted-foreground" />
             </Button>
@@ -128,7 +152,7 @@ export function getWeeklySchedulesColumns({
               }}
               className="cursor-pointer text-xs font-medium"
             >
-              Áp dụng
+              {i18n.t("actions.apply", lngOptions)}
             </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => {
@@ -136,7 +160,7 @@ export function getWeeklySchedulesColumns({
               }}
               className="cursor-pointer text-xs font-medium"
             >
-              Chỉnh sửa
+              {i18n.t("actions.edit", lngOptions)}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -145,7 +169,7 @@ export function getWeeklySchedulesColumns({
               }}
               className="cursor-pointer text-xs font-medium text-destructive focus:text-destructive focus:bg-destructive/10"
             >
-              Xoá
+              {i18n.t("actions.delete", lngOptions)}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

@@ -1,6 +1,7 @@
 import { EmptyState } from "@/components/common"
 import { CalendarDayColumn } from "@/components/features/attendance/calendar/CalendarDayColumn"
 import { CALENDAR_HOURS, type CalendarTab } from "@/config/rules/calendar.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type {
   IAttendanceRecord,
@@ -33,6 +34,7 @@ function CalendarGridSegment({
   holidaysByDate,
   activeShifts,
 }: ICalendarGridSegmentProps) {
+  const { t } = useLocale()
   const dayColumnCount = weekDays.length
   const gridTemplate = `7rem repeat(${dayColumnCount}, minmax(6.5rem, 1fr))`
 
@@ -43,7 +45,9 @@ function CalendarGridSegment({
           className="grid border-b border-border/60 bg-secondary/40 text-center text-xs font-bold text-muted-foreground"
           style={{ gridTemplateColumns: gridTemplate }}
         >
-          <div className="px-3 py-2 text-left">Giờ</div>
+          <div className="px-3 py-2 text-left">
+            {t("attendance:scannerCalendar.calendar.hourHeader")}
+          </div>
           {weekDays.map((day) => (
             <div
               key={day.shortDate}
@@ -114,6 +118,7 @@ export function CalendarGrid({
   holidaysByDate,
   activeShifts,
 }: ICalendarGridProps) {
+  const { t } = useLocale()
   const segmentProps = {
     todayDayOfWeek,
     activeTab,
@@ -138,8 +143,8 @@ export function CalendarGrid({
           className="py-4"
           message={
             activeTab === "planned"
-              ? "Bạn chưa được phân ca làm việc trong tuần này"
-              : "Chưa có dữ liệu thời gian thực trong tuần này"
+              ? t("attendance:scannerCalendar.calendar.emptyPlanned")
+              : t("attendance:scannerCalendar.calendar.emptyActual")
           }
         />
       ) : null}

@@ -1,18 +1,17 @@
 import { useConfirm } from "@/components/common"
-import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { useDeleteShift, useShifts } from "@/hooks/attendance/use-shifts"
+import { useLocale } from "@/hooks/use-locale"
 import { useClientPagination } from "@/hooks/use-pagination"
 import type { IWorkingShift } from "@/types/attendance.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-const { SHIFT_MANAGEMENT } = ATTENDANCE_MESSAGES
 
 /**
  * Encapsulates ShiftManagement state, search filtering, pagination, and modal toggles.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useShiftManagement() {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const { data: shifts = [], isLoading } = useShifts()
   const deleteMutation = useDeleteShift()
@@ -34,15 +33,15 @@ export function useShiftManagement() {
   const handleDelete = useCallback(
     async (id: string) => {
       const confirmed = await confirm({
-        title: "Xóa ca làm việc",
-        description: SHIFT_MANAGEMENT.DELETE_CONFIRM,
-        confirmText: "Xóa",
+        title: t("attendance:holidaysShifts.shifts.deleteConfirm.title"),
+        description: t("attendance:holidaysShifts.shifts.deleteConfirm.description"),
+        confirmText: t("actions.delete"),
         variant: "destructive",
       })
       if (!confirmed) return
       deleteMutation.mutate(id)
     },
-    [confirm, deleteMutation],
+    [confirm, deleteMutation, t],
   )
 
   const filteredShifts = useMemo(() => {

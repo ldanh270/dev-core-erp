@@ -1,13 +1,13 @@
-import {
-  DAY_OF_WEEK_FULL_LABELS,
-  WORK_WEEK_DISPLAY_DAY_ORDER,
-} from "@/config/entities/attendance.config"
+import { WORK_WEEK_DISPLAY_DAY_ORDER } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPartTimeAvailabilityDayForm } from "@/types/part-time-availability.types"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 import { getWeekDates } from "@/utils/attendance/get-week-dates"
 import type { IWeekDay } from "@/utils/attendance/get-week-dates"
 
 import { AvailabilityWeekSegment } from "./AvailabilityWeekSegment"
+
+const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
 
 interface IAvailabilityWeekGridProps {
   weekStart: Date
@@ -23,10 +23,11 @@ export function AvailabilityWeekGrid({
   disabled,
   onDayChange,
 }: IAvailabilityWeekGridProps) {
-  const weekDates = getWeekDates(
-    weekStart,
-    (dayOfWeek) => DAY_OF_WEEK_FULL_LABELS.get(dayOfWeek) ?? "",
-  )
+  const { t } = useLocale()
+  const weekDates = getWeekDates(weekStart, (dayOfWeek) => {
+    const dayKey = WEEKDAY_KEYS.at(dayOfWeek)
+    return dayKey ? t(`calendar.weekdaysFull.${dayKey}`) : ""
+  })
   const todayKey = formatDateParam(new Date())
 
   const orderedWeekDays = WORK_WEEK_DISPLAY_DAY_ORDER.map((dayOfWeek) =>

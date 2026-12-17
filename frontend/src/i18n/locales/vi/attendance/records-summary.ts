@@ -1,0 +1,207 @@
+import type { DeepStringRecord } from "../common"
+
+/** Vietnamese UI copy for Attendance records, matrix, dashboard, and monthly summaries. */
+export const viAttendanceRecordsSummary = {
+  meta: {
+    appTypes: {
+      leave: {
+        label: "Nghỉ phép",
+        hint: "Xin nghỉ phép năm, thai sản, ốm...",
+      },
+      overtime: {
+        label: "Tăng ca",
+        hint: "Đăng ký tăng ca ngoài ca",
+      },
+      workFromHome: {
+        label: "Làm việc từ xa",
+        hint: "Làm việc từ xa / tại nhà",
+      },
+      shiftSwap: {
+        label: "Đổi ca",
+        hint: "Đề xuất đổi ca với đồng nghiệp",
+      },
+      lateEarly: {
+        label: "Đi muộn/Về sớm",
+        hint: "Thông báo đi muộn hoặc về sớm",
+      },
+      resignation: {
+        label: "Thôi việc",
+        hint: "Thông báo xin nghỉ việc",
+      },
+      forgotCard: {
+        label: "Quên chấm công",
+        hint: "Giải trình quên checkin/checkout",
+      },
+      regime: {
+        label: "Đơn chế độ",
+        hint: "Đăng ký hưởng chế độ",
+      },
+      recruitment: {
+        label: "Tuyển dụng",
+        hint: "Đề xuất tuyển dụng nhân sự",
+      },
+    },
+    appStatuses: {
+      pending: "Đang duyệt",
+      partnerPending: "Chờ xác nhận đổi ca",
+      approved: "Đã duyệt",
+      rejected: "Không duyệt",
+      cancelled: "Đã hủy",
+    },
+    leaveTypes: {
+      annualLeave: "Nghỉ phép năm",
+      sickLeave: "Nghỉ ốm",
+      maternityLeave: "Thai sản",
+      bereavementLeave: "Nghỉ tang",
+      marriageLeave: "Nghỉ cưới",
+      unpaidLeave: "Nghỉ không lương",
+      other: "Khác",
+    },
+    regimeTypes: {
+      paid: "Có hưởng lương",
+      unpaid: "Không lương",
+    },
+  },
+  attendanceStatus: {
+    onTime: "Đúng giờ",
+    late: "Đi muộn",
+    earlyLeave: "Về sớm",
+    absent: "Vắng mặt",
+    overtime: "Tăng ca",
+  },
+  dashboardPage: {
+    title: "Tổng quan chấm công",
+    description: "Dữ liệu chấm công toàn bộ nhân sự và cá nhân bạn.",
+  },
+  summaryPage: {
+    title: "Tổng hợp chấm công",
+    description: "Tóm tắt tình hình đi làm, giờ công và kỷ luật chấm công trong tháng.",
+  },
+  exportAction: {
+    exportCsv: "Xuất CSV",
+  },
+  dashboardStats: {
+    totalEmployees: "Tổng nhân sự",
+    inFilterRange: "Trong khoảng lọc",
+    present: "Đã có mặt",
+    checkedInToday: "Đã check in hôm nay",
+    late: "Đi muộn",
+    absent: "Vắng mặt",
+    today: "Hôm nay",
+  },
+  attentionCards: {
+    title: "Cần xử lý",
+    subtitle: "Các bản ghi có dấu hiệu bất thường trong khoảng lọc hiện tại.",
+    openCheckoutPill: "{{count}} chưa checkout hôm nay",
+    attentionRecordsPill: "{{count}} bản ghi cần xem",
+    openCheckoutTitle: "Chưa checkout",
+    openCheckoutDescription: "Nhân sự đã check in nhưng chưa hoàn tất check out.",
+    abnormalTitle: "Bất thường",
+    abnormalDescription: "Bao gồm đi muộn, về sớm, OT hoặc chưa đóng ca.",
+    correctedTitle: "Đã sửa qua đơn",
+    correctedDescription: "Bản ghi được đồng bộ hợp lệ từ đơn từ giải trình.",
+  },
+  matrix: {
+    title: "Bảng chấm công",
+    description: "Check-in, checkout và độ lệch theo ca.",
+    searchPlaceholder: "Tìm họ tên hoặc email...",
+    monthPeriod: "Tháng {{period}}",
+    loading: "Đang tải",
+    viewWeek: "Theo tuần",
+    viewMonth: "Theo tháng",
+    prevPeriodAriaLabel: "Kỳ trước",
+    nextPeriodAriaLabel: "Kỳ sau",
+    columns: {
+      employeeCode: "Mã nhân sự",
+      fullName: "Họ và tên",
+      position: "Vị trí",
+    },
+    emptySearchTitle: "Không tìm thấy nhân viên",
+    emptyTitle: "Không có dữ liệu",
+    emptySearchDescription: 'Không có nhân viên nào khớp với từ khóa "{{search}}".',
+    emptyDescription: "Chưa có bản ghi chấm công nào trong kỳ này.",
+  },
+  matrixCell: {
+    defaultShiftName: "Ca làm",
+    clockTooltip: "Check-in {{checkIn}}, checkout {{checkOut}}",
+    moreShiftsTooltip: "{{count}} ca khác trong ngày",
+    moreShiftsLabel: "+{{count}} ca khác",
+  },
+  matrixUtil: {
+    notCheckedIn: "Chưa check-in",
+    onTime: "Đúng giờ",
+    hours: "{{count}} giờ",
+    minutes: "{{count}} phút",
+    earlyDuration: "Sớm {{duration}}",
+    lateDuration: "Muộn {{duration}}",
+  },
+  monthPicker: {
+    prevMonthAriaLabel: "Tháng trước",
+    nextMonthAriaLabel: "Tháng sau",
+  },
+  recordsFilters: {
+    title: "Chi tiết bản ghi",
+    subtitle: "Bấm vào từng nhân sự để xem lịch sử.",
+    statusPlaceholder: "Trạng thái",
+    allStatuses: "Tất cả",
+    reset: "Đặt lại",
+  },
+  recordsTable: {
+    columns: {
+      employee: "Nhân sự",
+      date: "Ngày",
+      checkIn: "Check-in",
+      checkOut: "Check-out",
+      totalHours: "Tổng giờ",
+      status: "Trạng thái",
+      violationOt: "Vi phạm / OT",
+      correction: "Hiệu chỉnh",
+    },
+    loading: "Đang tải dữ liệu...",
+    loadError: "Không thể tải bản ghi chấm công. Vui lòng thử lại.",
+    empty: "Không tìm thấy bản ghi chấm công nào phù hợp.",
+  },
+  recordsTableRow: {
+    lateMinutes: "+{{minutes}}m muộn",
+    earlyLeaveMinutes: "-{{minutes}}m sớm",
+    overtimeMinutes: "+{{minutes}}m OT",
+    correctedByApplication: "Đã sửa qua đơn",
+  },
+  summaryContent: {
+    totalWorkHoursTitle: "Tổng giờ làm",
+    totalWorkHoursDescription: "Tổng thời gian đã ghi nhận",
+    scheduledShiftsTitle: "Số ca được phân",
+    scheduledShiftsDescription: "Không tính ngày nghỉ lễ",
+    workedShiftsTitle: "Số ca đã làm",
+    workedShiftsDescription: "{{rate}}% so với ca được phân",
+    averagePerShiftTitle: "Trung bình mỗi ca",
+    averagePerShiftDescription: "Tính trên ca có check-in/out",
+    onTimeTitle: "Đúng giờ",
+    onTimeDescription: "Số lần chấm công đúng giờ",
+    lateTitle: "Đi muộn",
+    lateDescription: "Số lần bị ghi nhận đi muộn",
+    absentTitle: "Vắng mặt",
+    absentDescription: "Số ngày không có mặt",
+    overtimeEarlyLeaveTitle: "OT / Về sớm",
+    overtimeEarlyLeaveDescription: "Lượt tăng ca và về sớm",
+  },
+  employeeSummarySheet: {
+    title: "Tổng hợp chấm công",
+    description: "Tóm tắt tình hình đi làm, giờ công và kỷ luật chấm công trong tháng.",
+  },
+  monthlySummaryCard: {
+    title: "Tóm tắt tháng",
+    totalHours: "Tổng giờ",
+    late: "Đi muộn",
+    absent: "Vắng mặt",
+  },
+  rejectDialog: {
+    title: "Từ chối yêu cầu",
+    description: "Nhập lý do từ chối để thông báo đến nhân viên.",
+    reasonPlaceholder: "Lý do từ chối...",
+    cancel: "Hủy",
+    confirm: "Từ chối",
+  },
+} as const
+
+export type AttendanceRecordsSummaryDictionary = DeepStringRecord<typeof viAttendanceRecordsSummary>

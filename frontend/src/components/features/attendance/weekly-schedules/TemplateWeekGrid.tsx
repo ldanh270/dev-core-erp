@@ -6,10 +6,10 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
-  DAY_OF_WEEK_LABELS,
   WEEKLY_SCHEDULE_OFF_SHIFT_VALUE,
   WORK_WEEK_DISPLAY_DAY_ORDER,
 } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IWeeklyScheduleTemplateWeek, IWorkingShift } from "@/types/attendance.types"
 
 interface ITemplateWeekGridProps {
@@ -19,6 +19,31 @@ interface ITemplateWeekGridProps {
 }
 
 export function TemplateWeekGrid({ week, shifts, onDayChange }: ITemplateWeekGridProps) {
+  const { t } = useLocale()
+  const offLabel = t("attendance:holidaysShifts.weeklySchedules.weekGrid.off")
+  const selectShiftLabel = t("attendance:holidaysShifts.weeklySchedules.weekGrid.selectShift")
+
+  const getDayOfWeekShortText = (dayOfWeek: number): string => {
+    switch (dayOfWeek) {
+      case 0:
+        return t("calendar.weekdaysShort.sun")
+      case 1:
+        return t("calendar.weekdaysShort.mon")
+      case 2:
+        return t("calendar.weekdaysShort.tue")
+      case 3:
+        return t("calendar.weekdaysShort.wed")
+      case 4:
+        return t("calendar.weekdaysShort.thu")
+      case 5:
+        return t("calendar.weekdaysShort.fri")
+      case 6:
+        return t("calendar.weekdaysShort.sat")
+      default:
+        return t("calendar.unknownWeekday")
+    }
+  }
+
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
       {WORK_WEEK_DISPLAY_DAY_ORDER.map((dayOfWeek) => {
@@ -26,12 +51,14 @@ export function TemplateWeekGrid({ week, shifts, onDayChange }: ITemplateWeekGri
         const value = day?.shiftId ?? WEEKLY_SCHEDULE_OFF_SHIFT_VALUE
         const selectedShift = shifts.find((shift) => shift.id === day?.shiftId)
         const displayLabel =
-          value === WEEKLY_SCHEDULE_OFF_SHIFT_VALUE ? "Nghỉ" : (selectedShift?.name ?? "Chọn ca")
+          value === WEEKLY_SCHEDULE_OFF_SHIFT_VALUE
+            ? offLabel
+            : (selectedShift?.name ?? selectShiftLabel)
 
         return (
           <div key={dayOfWeek} className="min-w-0 space-y-1.5">
             <p className="text-xs font-medium text-muted-foreground">
-              {DAY_OF_WEEK_LABELS.get(dayOfWeek)}
+              {getDayOfWeekShortText(dayOfWeek)}
             </p>
             <Select
               value={value}
@@ -43,12 +70,12 @@ export function TemplateWeekGrid({ week, shifts, onDayChange }: ITemplateWeekGri
                 className="h-9 w-full min-w-0 rounded-full px-2.5 text-xs"
                 title={displayLabel}
               >
-                <SelectValue placeholder="Chọn ca">
+                <SelectValue placeholder={selectShiftLabel}>
                   <span className="block truncate">{displayLabel}</span>
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={WEEKLY_SCHEDULE_OFF_SHIFT_VALUE}>Nghỉ</SelectItem>
+                <SelectItem value={WEEKLY_SCHEDULE_OFF_SHIFT_VALUE}>{offLabel}</SelectItem>
                 {shifts.map((shift) => (
                   <SelectItem key={shift.id} value={shift.id}>
                     {shift.name}

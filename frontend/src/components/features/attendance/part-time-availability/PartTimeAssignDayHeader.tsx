@@ -1,4 +1,5 @@
 import { PART_TIME_AVAILABILITY_ASSIGN_LABELS } from "@/config/entities/part-time-availability.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IPartTimeAvailabilityDay } from "@/types/part-time-availability.types"
 import { formatAvailabilityDaySummary } from "@/utils/attendance/part-time-availability.util"
@@ -26,6 +27,11 @@ export function PartTimeAssignDayHeader({
   onWorkDayClick,
   onOffDayClick,
 }: IPartTimeAssignDayHeaderProps) {
+  const { t } = useLocale()
+  const availableLabel = t("attendance:partTime.assignHeader.availablePrefix", {
+    summary: formatAvailabilityDaySummary(availabilityDay),
+  })
+
   return (
     <>
       <div className="space-y-1.5 pb-2 border-b border-border/50">
@@ -40,14 +46,14 @@ export function PartTimeAssignDayHeader({
         <div className="min-w-0">
           {isBusyDay ? (
             <span className="inline-flex items-center rounded-full bg-destructive/10 px-2 py-0.5 text-[9px] font-medium text-destructive">
-              Bận cả ngày
+              {t("attendance:partTime.daySummary.busyAllDay")}
             </span>
           ) : (
             <span
               className="inline-flex items-center rounded-full bg-success/10 px-2 py-0.5 text-[9px] font-medium text-success max-w-full truncate"
-              title={`Rảnh: ${formatAvailabilityDaySummary(availabilityDay)}`}
+              title={availableLabel}
             >
-              Rảnh: {formatAvailabilityDaySummary(availabilityDay)}
+              {availableLabel}
             </span>
           )}
         </div>
@@ -83,7 +89,9 @@ export function PartTimeAssignDayHeader({
       {isBusyDay && (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground/20 bg-muted/20 py-8 text-center">
           <CalendarOff className="h-5 w-5 text-muted-foreground/60" />
-          <p className="text-[10px] font-medium text-muted-foreground/80">Bận cả ngày</p>
+          <p className="text-[10px] font-medium text-muted-foreground/80">
+            {t("attendance:partTime.daySummary.busyAllDay")}
+          </p>
         </div>
       )}
     </>

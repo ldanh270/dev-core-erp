@@ -1,13 +1,18 @@
 import { PageCard } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 
 export function ScheduleRemindersCard() {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="md">
-      <h3 className="font-semibold text-sm mb-3">Nhắc nhở</h3>
+      <h3 className="font-semibold text-sm mb-3">
+        {t("attendance:scannerCalendar.reminders.title")}
+      </h3>
       <ul className="text-sm space-y-2 text-muted-foreground list-disc pl-4">
-        <li>Chỉ có thể Check In khi đang ở trong khu vực văn phòng.</li>
-        <li>Check In trễ quá thời gian ân hạn sẽ bị ghi nhận là Đi Muộn.</li>
-        <li>Nhớ Check Out khi về để tính tổng giờ làm.</li>
+        <li>{t("attendance:scannerCalendar.reminders.officeAreaOnly")}</li>
+        <li>{t("attendance:scannerCalendar.reminders.lateGracePeriod")}</li>
+        <li>{t("attendance:scannerCalendar.reminders.rememberCheckOut")}</li>
       </ul>
     </PageCard>
   )

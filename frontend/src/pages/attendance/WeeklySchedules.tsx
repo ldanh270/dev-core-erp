@@ -3,6 +3,7 @@ import { getWeeklySchedulesColumns } from "@/components/features/attendance/week
 import { ApplyWeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/ApplyWeeklyScheduleTemplateDialog"
 import { WeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleTemplateDialog"
 import { useWeeklySchedulesManagement } from "@/hooks/attendance/use-weekly-schedules-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
 import { useMemo } from "react"
@@ -14,6 +15,7 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useWeeklySchedulesManagement, and getWeeklySchedulesColumns.
  */
 export default function WeeklySchedules() {
+  const { t, locale } = useLocale()
   const {
     templates,
     isLoading,
@@ -35,23 +37,24 @@ export default function WeeklySchedules() {
         onEdit: handleEdit,
         onDelete: handleDelete,
         onApply: setApplying,
+        locale,
       }),
-    [handleEdit, handleDelete, setApplying],
+    [handleEdit, handleDelete, setApplying, locale],
   )
 
   return (
     <>
       <DataTablePage<IWeeklyScheduleTemplate>
-        title="Template Lịch Tuần"
-        description="Định nghĩa khung lịch làm việc lặp lại theo tuần cho nhân sự"
+        title={t("attendance:holidaysShifts.weeklySchedules.page.title")}
+        description={t("attendance:holidaysShifts.weeklySchedules.page.description")}
         density="compact"
         primaryAction={{
-          label: "Tạo template",
+          label: t("attendance:holidaysShifts.weeklySchedules.page.createTemplate"),
           icon: Plus,
           onClick: handleCreate,
         }}
         search={{
-          placeholder: "Tìm template...",
+          placeholder: t("attendance:holidaysShifts.weeklySchedules.page.searchPlaceholder"),
           onSearch: handleSearch,
         }}
         columns={columns}

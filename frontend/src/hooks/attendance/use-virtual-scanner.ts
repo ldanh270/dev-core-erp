@@ -1,5 +1,6 @@
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { ATTENDANCE_KEY } from "@/hooks/attendance/use-attendance"
+import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi, schedulesApi } from "@/lib/api/attendance.api"
 import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
@@ -40,6 +41,7 @@ export function useVirtualScanner(): {
   handleScan: () => Promise<void>
 } {
   const { user } = useAuthStore()
+  const { locale } = useLocale()
   const queryClient = useQueryClient()
   const [currentTime, setCurrentTime] = useState(new Date())
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(() =>
@@ -67,6 +69,8 @@ export function useVirtualScanner(): {
     enabled: Boolean(user),
   })
   const todayShift = useMemo(() => {
+    // Recompute localized shift window and geofence labels whenever locale changes.
+    void locale
     // Prefer admin-generated planned week because PT assigned shifts live there first.
     // Weekly schedule is only a fallback for regular full-time template shifts.
     const plannedDay = mapPlannedWeekToScheduleDays(plannedWeek).get(currentTime.getDay())
@@ -76,7 +80,7 @@ export function useVirtualScanner(): {
 
     const scheduleDay = resolveScheduleDay(schedule, currentTime)
     return buildTodayShiftInfo(scheduleDay?.shift)
-  }, [currentTime, plannedWeek, schedule])
+  }, [currentTime, locale, plannedWeek, schedule])
   const nextAction = resolveNextScanAction(records)
   const nextActionLabel =
     nextAction === "check_in"

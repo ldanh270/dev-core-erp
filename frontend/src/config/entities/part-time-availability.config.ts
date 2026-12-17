@@ -26,10 +26,18 @@ export const PART_TIME_AVAILABILITY_RULES = {
 } as const
 
 export const PART_TIME_AVAILABILITY_STATUS_LABELS: Record<IPartTimeAvailabilityStatus, string> = {
-  DRAFT: "Nháp",
-  SUBMITTED: "Đã gửi",
-  APPROVED: "Đã duyệt",
-  REJECTED: "Từ chối",
+  get DRAFT(): string {
+    return i18n.t("attendance:partTime.status.draft")
+  },
+  get SUBMITTED(): string {
+    return i18n.t("attendance:partTime.status.submitted")
+  },
+  get APPROVED(): string {
+    return i18n.t("attendance:partTime.status.approved")
+  },
+  get REJECTED(): string {
+    return i18n.t("attendance:partTime.status.rejected")
+  },
 }
 
 export const PART_TIME_AVAILABILITY_STATUS_VARIANTS: Record<
@@ -71,26 +79,58 @@ export function getPartTimeAvailabilityStatusVariant(
 }
 
 export const PART_TIME_AVAILABILITY_ACTION_LABELS = {
-  SUBMIT: "Gửi lịch rảnh",
-  UPDATE: "Cập nhật lịch rảnh",
-  SUBMIT_SUCCESS: "Đã gửi lịch rảnh tuần này",
-  UPDATE_SUCCESS: "Đã cập nhật lịch rảnh",
-} as const
+  get SUBMIT(): string {
+    return i18n.t("attendance:partTime.actions.submit")
+  },
+  get UPDATE(): string {
+    return i18n.t("attendance:partTime.actions.update")
+  },
+  get SUBMIT_SUCCESS(): string {
+    return i18n.t("attendance:partTime.actions.submitSuccess")
+  },
+  get UPDATE_SUCCESS(): string {
+    return i18n.t("attendance:partTime.actions.updateSuccess")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_ASSIGN_LABELS = {
-  WORK_DAY: "Làm",
-  OFF_DAY: "Không làm",
-  OFF_DAY_HINT: "Không xếp ca ngày này",
-  FREE_RANGE_HINT: "Giờ làm phải nằm trong khung rảnh",
-  ALL_BUSY_WEEK: "Nhân viên bận cả tuần — không thể xếp ca",
-  CLEAR_WEEK_SUCCESS: "Đã xóa ca tuần này",
-  SUGGEST: "Gợi ý xếp ca",
-  SUGGEST_SUCCESS: "Đã tạo gợi ý xếp ca tuần này",
-  SUGGEST_EMPTY: "Không có lịch rảnh để gợi ý",
-  APPLY_SUGGESTION: "Áp dụng gợi ý",
-  APPLY_SUGGESTION_SUCCESS: "Đã áp dụng gợi ý — kiểm tra rồi xác nhận xếp ca",
-  SCORE_LABEL: "Điểm tin cậy",
-} as const
+  get WORK_DAY(): string {
+    return i18n.t("attendance:partTime.assign.workDay")
+  },
+  get OFF_DAY(): string {
+    return i18n.t("attendance:partTime.assign.offDay")
+  },
+  get OFF_DAY_HINT(): string {
+    return i18n.t("attendance:partTime.assign.offDayHint")
+  },
+  get FREE_RANGE_HINT(): string {
+    return i18n.t("attendance:partTime.assign.freeRangeHint")
+  },
+  get ALL_BUSY_WEEK(): string {
+    return i18n.t("attendance:partTime.assign.allBusyWeek")
+  },
+  get CLEAR_WEEK_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.clearWeekSuccess")
+  },
+  get SUGGEST(): string {
+    return i18n.t("attendance:partTime.assign.suggest")
+  },
+  get SUGGEST_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.suggestSuccess")
+  },
+  get SUGGEST_EMPTY(): string {
+    return i18n.t("attendance:partTime.assign.suggestEmpty")
+  },
+  get APPLY_SUGGESTION(): string {
+    return i18n.t("attendance:partTime.assign.applySuggestion")
+  },
+  get APPLY_SUGGESTION_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.applySuggestionSuccess")
+  },
+  get SCORE_LABEL(): string {
+    return i18n.t("attendance:partTime.assign.scoreLabel")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_ASSIGN_VALIDATION = {
   get INCOMPLETE(): string {

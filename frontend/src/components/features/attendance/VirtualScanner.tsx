@@ -2,6 +2,8 @@ import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { useVirtualScanner } from "@/hooks/attendance/use-virtual-scanner"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 
 import { AlertCircle, CheckCircle2, Clock, Fingerprint, Loader2, MapPin } from "lucide-react"
 
@@ -28,6 +30,7 @@ function ShiftInfoRow({ label, value, strong = false }: IShiftInfoRowProps) {
 }
 
 export function VirtualScanner() {
+  const { locale } = useLocale()
   const {
     user,
     currentTime,
@@ -42,6 +45,8 @@ export function VirtualScanner() {
     handleScan,
   } = useVirtualScanner()
 
+  const timeLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return (
     <PageCard className="flex flex-col items-center w-full max-w-sm mx-auto shadow-xs">
       <div className="bg-primary/10 p-4 rounded-full mb-4">
@@ -53,7 +58,7 @@ export function VirtualScanner() {
 
       <div className="flex items-center gap-2 mt-6 text-3xl font-mono tracking-tighter">
         <Clock className="w-6 h-6 text-muted-foreground" />
-        {currentTime.toLocaleTimeString("vi-VN", {
+        {currentTime.toLocaleTimeString(timeLocale, {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",

@@ -1,13 +1,16 @@
 import { SettingsPageLayout } from "@/components/common"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 
 /** Skeleton loading presenter for weekly schedule config settings. */
 export function WeeklyScheduleConfigSkeleton() {
+  const { t } = useLocale()
+
   return (
     <SettingsPageLayout
-      title="Cấu hình lịch tuần"
-      description="Thiết lập thời điểm hệ thống tự động sinh ca làm việc cho tuần hiện tại."
+      title={t("attendance:holidaysShifts.weeklySchedules.config.title")}
+      description={t("attendance:holidaysShifts.weeklySchedules.config.description")}
       backHref={ROUTES.ATTENDANCE.WEEKLY_SCHEDULES}
       contextPanel={
         <div className="space-y-4">

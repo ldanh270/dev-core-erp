@@ -10,6 +10,7 @@ import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance
 import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import { useAdminAttendanceDashboard } from "@/hooks/attendance/use-admin-attendance-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { getCurrentMonthRange } from "@/utils/attendance/get-current-month-range"
 
@@ -35,6 +36,7 @@ export default function AttendanceDashboard() {
  * Pure orchestrator shell connecting useAdminAttendanceDashboard hook with T3 presenters.
  */
 function AdminAttendanceDashboard() {
+  const { t } = useLocale()
   const {
     startDate,
     setStartDate,
@@ -60,8 +62,8 @@ function AdminAttendanceDashboard() {
   return (
     <>
       <DashboardLayout
-        title="Tổng quan chấm công"
-        description="Dữ liệu chấm công toàn bộ nhân sự và cá nhân bạn."
+        title={t("attendance:recordsSummary.dashboardPage.title")}
+        description={t("attendance:recordsSummary.dashboardPage.description")}
         actions={<AttendanceExportAction onExport={handleExport} />}
         statsSection={
           <AttendanceDashboardStats

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { PART_TIME_AVAILABILITY_RULES } from "@/config/entities/part-time-availability.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IPartTimeAvailabilityDayForm } from "@/types/part-time-availability.types"
 
@@ -16,6 +17,8 @@ function AvailabilityModeToggle({
   disabled,
   onChange,
 }: IAvailabilityModeToggleProps) {
+  const { t } = useLocale()
+
   return (
     <div className="mb-2.5 grid grid-cols-2 gap-0.5 rounded-full bg-muted p-0.5">
       <button
@@ -29,7 +32,7 @@ function AvailabilityModeToggle({
           !isBusyAllDay ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
         )}
       >
-        Rảnh
+        {t("attendance:partTime.dayColumn.available")}
       </button>
       <button
         type="button"
@@ -42,7 +45,7 @@ function AvailabilityModeToggle({
           isBusyAllDay ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
         )}
       >
-        Bận
+        {t("attendance:partTime.dayColumn.busy")}
       </button>
     </div>
   )
@@ -67,11 +70,13 @@ function AvailabilitySlotRow({
   onUpdate,
   onRemove,
 }: IAvailabilitySlotRowProps) {
+  const { t } = useLocale()
+
   return (
     <div className="relative rounded-lg border border-border/70 p-2.5 space-y-2 bg-muted/5 transition-all hover:border-primary/40">
       <div className="flex items-center justify-between">
         <span className="text-[9px] font-semibold text-muted-foreground/80 uppercase tracking-wider">
-          Khung {index + 1}
+          {t("attendance:partTime.slot.label", { index: index + 1 })}
         </span>
         {canRemove && (
           <Button
@@ -81,7 +86,7 @@ function AvailabilitySlotRow({
             className="h-5 w-5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             disabled={disabled}
             onClick={onRemove}
-            aria-label="Xóa khung giờ"
+            aria-label={t("attendance:partTime.slot.removeAriaLabel")}
           >
             <Minus className="h-3 w-3" />
           </Button>
@@ -90,7 +95,9 @@ function AvailabilitySlotRow({
 
       <div className="space-y-1.5">
         <label className="flex items-center gap-1.5">
-          <span className="w-6 text-[10px] font-medium text-muted-foreground">Từ:</span>
+          <span className="min-w-7 shrink-0 text-[10px] font-medium text-muted-foreground">
+            {t("attendance:partTime.slot.from")}
+          </span>
           <input
             type="time"
             value={startTime}
@@ -102,7 +109,9 @@ function AvailabilitySlotRow({
           />
         </label>
         <label className="flex items-center gap-1.5">
-          <span className="w-6 text-[10px] font-medium text-muted-foreground">Đến:</span>
+          <span className="min-w-7 shrink-0 text-[10px] font-medium text-muted-foreground">
+            {t("attendance:partTime.slot.to")}
+          </span>
           <input
             type="time"
             value={endTime}
@@ -138,6 +147,7 @@ export function AvailabilityDayColumn({
   disabled,
   onChange,
 }: IAvailabilityDayColumnProps) {
+  const { t } = useLocale()
   const updateSlot = (index: number, patch: Partial<{ startTime: string; endTime: string }>) => {
     const slots = day.slots.map((slot, slotIndex) =>
       slotIndex === index ? { ...slot, ...patch } : slot,
@@ -224,19 +234,24 @@ export function AvailabilityDayColumn({
                 disabled={disabled}
                 onClick={addSlot}
               >
-                <Plus className="h-3 w-3" /> Thêm khung giờ
+                <Plus className="h-3 w-3" /> {t("attendance:partTime.slot.addSlot")}
               </Button>
             ) : null}
 
             <div className="text-center text-[9px] text-muted-foreground/60">
-              Đã thêm: {day.slots.length}/{PART_TIME_AVAILABILITY_RULES.MAX_SLOTS_PER_DAY} khung giờ
+              {t("attendance:partTime.slot.addedCount", {
+                count: day.slots.length,
+                max: PART_TIME_AVAILABILITY_RULES.MAX_SLOTS_PER_DAY,
+              })}
             </div>
           </div>
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground/20 bg-muted/20 py-8 text-center">
           <CalendarOff className="h-5 w-5 text-muted-foreground/60" />
-          <p className="text-[10px] font-medium text-muted-foreground/80">Bận cả ngày</p>
+          <p className="text-[10px] font-medium text-muted-foreground/80">
+            {t("attendance:partTime.daySummary.busyAllDay")}
+          </p>
         </div>
       )}
     </>
@@ -264,7 +279,7 @@ export function AvailabilityDayColumn({
           </div>
           {isToday ? (
             <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground">
-              Hôm nay
+              {t("datePicker.today")}
             </span>
           ) : null}
         </div>
