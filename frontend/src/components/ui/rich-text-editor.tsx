@@ -106,11 +106,7 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
     editor?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
   }, [editor, prompt])
 
-  if (!editor) {
-    return null
-  }
-
-  return (
+  return !editor ? null : (
     <div className="rounded-field border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">
       <input
         type="file"

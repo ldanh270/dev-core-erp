@@ -35,9 +35,7 @@ export function ProjectCapacityBoard() {
     handleRefetch,
   } = useProjectCapacityBoard()
 
-  if (!canForecast) return null
-
-  return (
+  return !canForecast ? null : (
     <PageCard className="p-6 flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between shrink-0">
         <div className="flex items-start gap-3">

@@ -16,9 +16,7 @@ export function ForgotCardApplicationFields({
   form,
   set,
 }: IForgotCardApplicationFieldsProps) {
-  if (type !== APPLICATION_TYPES.FORGOT_CARD.LABEL) return null
-
-  return (
+  return type !== APPLICATION_TYPES.FORGOT_CARD.LABEL ? null : (
     <>
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-foreground">Giờ vào</label>

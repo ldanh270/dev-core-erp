@@ -47,22 +47,19 @@ const getStrongestRoleName = (forecast: ICapacityForecastResult): string => {
  */
 export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProps) {
   const { forecast, projectName, errorMessage } = item
+  const isShortage = forecast ? forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD : false
+  const highlightRole = forecast
+    ? isShortage
+      ? getWeakestRoleName(forecast)
+      : getStrongestRoleName(forecast)
+    : ""
 
-  if (!forecast) {
-    return (
-      <div className="rounded-xl border border-border bg-card p-4 text-sm">
-        <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold text-foreground")}>
-          {projectName}
-        </div>
-        <p className="mt-1 text-xs text-muted-foreground">{errorMessage}</p>
-      </div>
-    )
-  }
-
-  const isShortage = forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD
-  const highlightRole = isShortage ? getWeakestRoleName(forecast) : getStrongestRoleName(forecast)
-
-  return (
+  return !forecast ? (
+    <div className="rounded-xl border border-border bg-card p-4 text-sm">
+      <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold text-foreground")}>{projectName}</div>
+      <p className="mt-1 text-xs text-muted-foreground">{errorMessage}</p>
+    </div>
+  ) : (
     <div className="rounded-xl border border-border bg-card p-4 shadow-2xs hover:border-border/90 transition-colors">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

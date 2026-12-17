@@ -40,12 +40,8 @@ const SubsystemRootRedirect = ({ subsystem }: { subsystem: ISubsystemConfig }) =
     user?.roles,
   )
 
-  if (destination !== subsystem.routePrefix) {
-    return <Navigate to={destination} replace />
-  }
-
   const firstPath = subsystem.sidebarItems[0]?.path ?? ROUTES.PERSONAL.SCHEDULE
-  return <Navigate to={firstPath} replace />
+  return <Navigate to={destination !== subsystem.routePrefix ? destination : firstPath} replace />
 }
 
 const LEGACY_REDIRECTS = [

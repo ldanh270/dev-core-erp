@@ -36,11 +36,9 @@ export function EmployeePartTimeAvailabilityView() {
     handleWeekStartChange(next)
   }
 
-  if (isLoading) {
-    return <Skeleton className="h-40 w-full rounded-xl" />
-  }
-
-  return (
+  return isLoading ? (
+    <Skeleton className="h-40 w-full rounded-xl" />
+  ) : (
     <EmployeePartTimeAvailabilityForm
       key={`${weekStartKey}-${availability?.id ?? "new"}`}
       availability={availability}

@@ -115,9 +115,7 @@ export function ViewBackgroundCheckDialog({
   onOpenChange,
   backgroundCheck,
 }: IViewBackgroundCheckDialogProps) {
-  if (!backgroundCheck) return null
-
-  return (
+  return !backgroundCheck ? null : (
     <AppDrawer
       isOpen={open}
       onClose={() => {

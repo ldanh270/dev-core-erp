@@ -9,9 +9,9 @@ import { usePayrollSettings } from "@/hooks/payroll/use-payroll-settings"
 export default function PayrollCycle() {
   const { data: settings, isLoading: isSettingsLoading } = usePayrollSettings()
 
-  if (isSettingsLoading || !settings) {
-    return <PayrollCycleSkeleton />
-  }
-
-  return <PayrollCycleForm settings={settings} />
+  return isSettingsLoading || !settings ? (
+    <PayrollCycleSkeleton />
+  ) : (
+    <PayrollCycleForm settings={settings} />
+  )
 }

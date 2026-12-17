@@ -30,9 +30,7 @@ export interface IShiftSelectionFieldProps {
 
 /** Employee shift selector displayed for shift-bound application types. */
 export function ShiftSelectionField({ type, form, set, shifts }: IShiftSelectionFieldProps) {
-  if (!SHIFT_APPLICABLE_TYPES.includes(type)) return null
-
-  return (
+  return !SHIFT_APPLICABLE_TYPES.includes(type) ? null : (
     <div className="space-y-1.5">
       <label className="text-xs font-medium text-foreground">
         {type === APPLICATION_TYPES.SHIFT_SWAP.LABEL ? "Ca của bạn" : "Ca làm việc"}

@@ -6,9 +6,7 @@ export interface IEmptyRowProps {
 
 /** Placeholder row rendered inside requisition workspace tables when datasets are empty. */
 export function EmptyRow({ visible, message }: IEmptyRowProps) {
-  if (!visible) return null
-
-  return (
+  return !visible ? null : (
     <tr>
       <td colSpan={4} className="p-10 text-center text-muted-foreground">
         {message}

@@ -33,14 +33,12 @@ export function EditMemberModal({
   member,
   allEmployees,
 }: IEditMemberModalProps) {
-  if (!member) return null
-
-  const employee = allEmployees.find((entry) => entry.id === member.employeeId)
+  const employee = member ? allEmployees.find((entry) => entry.id === member.employeeId) : undefined
   const isPartTime = employee ? isPartTimeWorkSchedule(employee) : false
-  const formKey = `${member.employeeId}-${member.roleId ?? ""}-${isOpen}`
+  const formKey = member ? `${member.employeeId}-${member.roleId ?? ""}-${isOpen}` : ""
   const handleClose = () => onOpenChange(false)
 
-  return (
+  return !member ? null : (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>

@@ -13,11 +13,9 @@ interface IColumnIncomingCellProps {
  * Renders incoming foreign key references from other models (<-) for a specific column.
  */
 export function ColumnIncomingCell({ incomingRelations, onSelectTable }: IColumnIncomingCellProps) {
-  if (incomingRelations.length === 0) {
-    return <span className="text-muted-foreground">—</span>
-  }
-
-  return (
+  return incomingRelations.length === 0 ? (
+    <span className="text-muted-foreground">—</span>
+  ) : (
     <div className="flex max-h-36 flex-col items-start gap-1.5 overflow-y-auto pr-1">
       {incomingRelations.map((rel, idx) => (
         <div key={idx} className="flex flex-col items-start gap-0.5">

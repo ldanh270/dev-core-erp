@@ -7,16 +7,12 @@ export interface IPermissionsListBadgeProps {
 
 /** Renders route permission codes as compact pills, or an "All Permissions" badge when unrestricted. */
 export function PermissionsListBadge({ permissions }: IPermissionsListBadgeProps) {
-  if (!permissions || permissions.length === 0) {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
-        <CheckCircle2 size={11} />
-        Tất cả quyền
-      </span>
-    )
-  }
-
-  return (
+  return !permissions || permissions.length === 0 ? (
+    <span className="inline-flex items-center gap-1 rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-[11px] font-semibold text-success">
+      <CheckCircle2 size={11} />
+      Tất cả quyền
+    </span>
+  ) : (
     <div className="flex flex-wrap gap-1">
       {permissions.map((p) => (
         <span

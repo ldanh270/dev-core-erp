@@ -27,11 +27,7 @@ interface IDataTableRowActionsProps<T> {
 export function DataTableRowActions<T>({ item, actions }: IDataTableRowActionsProps<T>) {
   const { t, locale } = useLocale()
   const visibleActions = actions.filter((action) => !action.hidden)
-  if (visibleActions.length === 0) {
-    return null
-  }
-
-  return (
+  return visibleActions.length === 0 ? null : (
     <div
       data-row-click-ignore
       className="flex items-center justify-end"

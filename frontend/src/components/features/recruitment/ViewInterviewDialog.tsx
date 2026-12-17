@@ -136,9 +136,7 @@ export function InterviewDetailContent({ interview }: { interview: IInterviewRou
 
 /** Standalone drawer wrapper for non-table views (e.g. card grid). */
 export function ViewInterviewDialog({ open, onOpenChange, interview }: IViewInterviewDialogProps) {
-  if (!interview) return null
-
-  return (
+  return !interview ? null : (
     <AppDrawer
       isOpen={open}
       onClose={() => {

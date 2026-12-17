@@ -91,9 +91,7 @@ export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditD
 
   const isPending = isEmployeePending || weeklySchedule.isPending || updateEmployeeRoles.isPending
 
-  if (!employee) return null
-
-  return (
+  return !employee ? null : (
     <AppDrawer isOpen={isOpen} onClose={onClose}>
       <div className="flex flex-col h-full">
         <div className="px-10 pt-14 pb-8 bg-muted/20 border-b border-border">

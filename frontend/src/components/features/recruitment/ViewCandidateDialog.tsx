@@ -20,9 +20,7 @@ interface IViewCandidateDialogProps {
 }
 
 export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCandidateDialogProps) {
-  if (!candidate) return null
-
-  return (
+  return !candidate ? null : (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl rounded-xl border-border bg-background">
         <DialogHeader>

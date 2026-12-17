@@ -36,28 +36,25 @@ export default function SidebarCollapsedNavGroup({
       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
   )
 
-  if (group.items.length === 1) {
-    const singleItem = group.items[0]
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Link
-            to={singleItem.path}
-            onClick={onNavClick}
-            aria-label={group.label}
-            className={triggerClassName}
-          >
-            <Icon size={18} strokeWidth={group.isActive ? 2 : 1.75} className="shrink-0" />
-          </Link>
-        </TooltipTrigger>
-        <TooltipContent side="right" sideOffset={8}>
-          {group.label}
-        </TooltipContent>
-      </Tooltip>
-    )
-  }
+  const singleItem = group.items.length === 1 ? group.items[0] : null
 
-  return (
+  return singleItem ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          to={singleItem.path}
+          onClick={onNavClick}
+          aria-label={group.label}
+          className={triggerClassName}
+        >
+          <Icon size={18} strokeWidth={group.isActive ? 2 : 1.75} className="shrink-0" />
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="right" sideOffset={8}>
+        {group.label}
+      </TooltipContent>
+    </Tooltip>
+  ) : (
     <DropdownMenu>
       <Tooltip>
         <TooltipTrigger asChild>

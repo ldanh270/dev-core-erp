@@ -22,36 +22,30 @@ export interface ISidebarNavGroupProps {
 export default function SidebarNavGroup({ group, onToggle, onNavClick }: ISidebarNavGroupProps) {
   const Icon = group.icon
   const isHighlighted = group.isActive || group.isOpen
+  const singleItem = group.items.length === 1 ? group.items[0] : null
 
-  if (group.items.length === 1) {
-    const singleItem = group.items[0]
-    return (
-      <Link
-        to={singleItem.path}
-        onClick={onNavClick}
+  return singleItem ? (
+    <Link
+      to={singleItem.path}
+      onClick={onNavClick}
+      className={cn(
+        "group/nav flex h-10 w-full items-center gap-3 rounded-item px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100",
+        group.isActive
+          ? "bg-muted font-semibold text-foreground"
+          : "font-medium text-foreground/85 hover:bg-muted/60 hover:text-foreground",
+      )}
+    >
+      <Icon
+        size={18}
+        strokeWidth={group.isActive ? 2 : 1.75}
         className={cn(
-          "group/nav flex h-10 w-full items-center gap-3 rounded-item px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100",
-          group.isActive
-            ? "bg-muted font-semibold text-foreground"
-            : "font-medium text-foreground/85 hover:bg-muted/60 hover:text-foreground",
+          "shrink-0 transition-colors duration-150",
+          group.isActive ? "text-primary" : "text-muted-foreground group-hover/nav:text-foreground",
         )}
-      >
-        <Icon
-          size={18}
-          strokeWidth={group.isActive ? 2 : 1.75}
-          className={cn(
-            "shrink-0 transition-colors duration-150",
-            group.isActive
-              ? "text-primary"
-              : "text-muted-foreground group-hover/nav:text-foreground",
-          )}
-        />
-        <span className="min-w-0 flex-1 truncate">{group.label}</span>
-      </Link>
-    )
-  }
-
-  return (
+      />
+      <span className="min-w-0 flex-1 truncate">{group.label}</span>
+    </Link>
+  ) : (
     <Collapsible open={group.isOpen} onOpenChange={onToggle}>
       <CollapsibleTrigger asChild>
         <button

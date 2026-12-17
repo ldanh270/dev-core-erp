@@ -27,9 +27,7 @@ export function RegimeApplicationFields({ type, form, set }: IRegimeApplicationF
   const [isAddRegimeOpen, setIsAddRegimeOpen] = useState(false)
   const { categories } = useRegimeCategories()
 
-  if (type !== APPLICATION_TYPES.REGIME.LABEL) return null
-
-  return (
+  return type !== APPLICATION_TYPES.REGIME.LABEL ? null : (
     <>
       <div className="col-span-2 space-y-1.5">
         <label className="text-xs font-medium text-foreground">Loại chế độ</label>

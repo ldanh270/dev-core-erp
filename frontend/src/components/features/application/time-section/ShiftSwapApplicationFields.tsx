@@ -32,9 +32,7 @@ export function ShiftSwapApplicationFields({
   partnerShifts,
   employees,
 }: IShiftSwapApplicationFieldsProps) {
-  if (type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL) return null
-
-  return (
+  return type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL ? null : (
     <>
       <div className="space-y-1.5">
         <label className="text-xs font-medium text-foreground">Ngày ca của đồng nghiệp</label>

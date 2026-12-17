@@ -78,23 +78,17 @@ export default function TaskDetail() {
     deleteSpentTimeMutation,
   } = useTaskDetail()
 
-  if (isLoadingTask) {
-    return <TaskDetailSkeleton />
-  }
-
-  if (!task) {
-    return (
-      <DetailNotFound
-        title="Không tìm thấy công việc"
-        description="Công việc không tồn tại hoặc đã bị xóa."
-        onBack={() => navigate(-1)}
-      />
-    )
-  }
-
   const canDeleteTask = isAdminOrGM || isLeader || isCreator
 
-  return (
+  return isLoadingTask ? (
+    <TaskDetailSkeleton />
+  ) : !task ? (
+    <DetailNotFound
+      title="Không tìm thấy công việc"
+      description="Công việc không tồn tại hoặc đã bị xóa."
+      onBack={() => navigate(-1)}
+    />
+  ) : (
     <PageContainer variant="default" className="space-y-6">
       <TaskDetailHeader
         task={task}

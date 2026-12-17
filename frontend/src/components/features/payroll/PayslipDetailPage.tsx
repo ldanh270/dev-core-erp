@@ -32,15 +32,11 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
 
   const dailyWorkLogs = payslip?.dailyWorkLogs ?? []
 
-  if (!payslip) {
-    return (
-      <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
-        <p>Không thể tải thông tin phiếu lương.</p>
-      </div>
-    )
-  }
-
-  return (
+  return !payslip ? (
+    <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
+      <p>Không thể tải thông tin phiếu lương.</p>
+    </div>
+  ) : (
     <>
       <div className="space-y-section">
         <PayslipOverviewCard

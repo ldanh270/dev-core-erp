@@ -17,9 +17,7 @@ export function ApplicationSubHeader({
   onSubTabChange,
 }: IApplicationSubHeaderProps) {
   const { locale } = useLocale()
-  if (activeTab !== "mine") return null
-
-  return (
+  return activeTab !== "mine" ? null : (
     <div className="border-b border-border px-1 shrink-0">
       <Tabs
         value={mineSubTab}

@@ -18,15 +18,11 @@ const RESULT_LABELS_MAP = new Map(Object.entries(INTERVIEW_RESULT_LABELS))
  * Presentational scorecard list component showing star ratings and feedback.
  */
 function InterviewScorecardList({ scorecards }: { scorecards: IScorecard[] | undefined }) {
-  if (!scorecards || scorecards.length === 0) {
-    return (
-      <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-2 text-xs italic text-muted-foreground">
-        <span>Chưa có phiếu đánh giá cho vòng này</span>
-      </div>
-    )
-  }
-
-  return (
+  return !scorecards || scorecards.length === 0 ? (
+    <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-2 text-xs italic text-muted-foreground">
+      <span>Chưa có phiếu đánh giá cho vòng này</span>
+    </div>
+  ) : (
     <div className="mt-3 space-y-2 border-t border-border/40 pt-3">
       <div className="flex items-center justify-between text-xs font-bold text-foreground">
         <span>Kết quả đánh giá từ người phỏng vấn ({scorecards.length})</span>

@@ -65,18 +65,14 @@ export default function ApplicationDashboard() {
     />
   )
 
-  if (activeTab === "leaves") {
-    return (
-      <LeavesSummaryTab
-        onOpenCreate={() => {
-          setShowSubmitModal(true)
-        }}
-        extraContent={modals}
-      />
-    )
-  }
-
-  return (
+  return activeTab === "leaves" ? (
+    <LeavesSummaryTab
+      onOpenCreate={() => {
+        setShowSubmitModal(true)
+      }}
+      extraContent={modals}
+    />
+  ) : (
     <ApplicationList
       key={activeTab}
       mode={activeTab}

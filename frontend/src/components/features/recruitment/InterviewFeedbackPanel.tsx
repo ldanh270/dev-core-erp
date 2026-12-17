@@ -44,9 +44,7 @@ export function InterviewFeedbackPanel({
     handleSubmit,
   } = useInterviewFeedbackForm({ interview, open, onOpenChange })
 
-  if (!interview) return null
-
-  return (
+  return !interview ? null : (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col p-0 sm:max-w-xl">
         <InterviewCandidateHeader interview={interview} />

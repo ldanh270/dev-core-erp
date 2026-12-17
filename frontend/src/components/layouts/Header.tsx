@@ -22,9 +22,7 @@ export default function Header() {
   const { toggleSidebar } = useSidebarStore()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  if (!isAuthenticated) return null
-
-  return (
+  return !isAuthenticated ? null : (
     <header className="sticky top-0 z-40 flex h-16 w-full items-center border-b border-border bg-background px-page-x text-foreground shadow-none">
       <div className="flex w-full min-w-0 items-center justify-between gap-2">
         {/* Left: Mobile Trigger + Desktop Toggle + Breadcrumb */}

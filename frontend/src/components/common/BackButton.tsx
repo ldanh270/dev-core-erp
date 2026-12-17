@@ -63,41 +63,24 @@ export function BackButton({
   }
 
   const tooltip = title || resolvedLabel
-
-  if (variant === "pill") {
-    return (
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={handleClick}
-        className={cn(
-          "rounded-full border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0 gap-1.5",
-          className,
-        )}
-        aria-label={resolvedLabel}
-        title={tooltip}
-      >
-        <ArrowLeft className="size-4" />
-        <span>{resolvedLabel}</span>
-      </Button>
-    )
-  }
+  const isPill = variant === "pill"
 
   return (
     <Button
       type="button"
       variant="ghost"
-      size="icon"
+      size={isPill ? "sm" : "icon"}
       onClick={handleClick}
       className={cn(
         "rounded-full border border-border/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0",
+        isPill && "gap-1.5",
         className,
       )}
       aria-label={resolvedLabel}
       title={tooltip}
     >
       <ArrowLeft className="size-4" />
+      {isPill && <span>{resolvedLabel}</span>}
     </Button>
   )
 }

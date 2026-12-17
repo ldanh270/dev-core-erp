@@ -51,21 +51,15 @@ export default function RequisitionDetailPage() {
     invalidateWorkspace,
   } = useRequisitionDetail()
 
-  if (isLoading) {
-    return <RecruitmentWorkspaceSkeleton />
-  }
-
-  if (error || !workspace || !requisition) {
-    return (
-      <DetailNotFound
-        title="Không tải được yêu cầu tuyển dụng"
-        description={error ? extractErrorMessage(error) : "Dữ liệu workspace trống hoặc đã bị xóa."}
-        onBack={() => navigate(-1)}
-      />
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <RecruitmentWorkspaceSkeleton />
+  ) : error || !workspace || !requisition ? (
+    <DetailNotFound
+      title="Không tải được yêu cầu tuyển dụng"
+      description={error ? extractErrorMessage(error) : "Dữ liệu workspace trống hoặc đã bị xóa."}
+      onBack={() => navigate(-1)}
+    />
+  ) : (
     <>
       <DetailPageLayout
         title={requisition.title}

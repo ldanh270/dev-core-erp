@@ -49,17 +49,13 @@ export default function SalaryComponents() {
     onDelete: setComponentToDelete,
   })
 
-  if (view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT) {
-    return (
-      <SalaryComponentFormPage
-        initialData={selectedComponent}
-        onSuccess={handleCloseForm}
-        onCancel={handleCloseForm}
-      />
-    )
-  }
-
-  return (
+  return view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT ? (
+    <SalaryComponentFormPage
+      initialData={selectedComponent}
+      onSuccess={handleCloseForm}
+      onCancel={handleCloseForm}
+    />
+  ) : (
     <>
       <DataTablePage<ISalaryComponent>
         title="Thành phần lương"

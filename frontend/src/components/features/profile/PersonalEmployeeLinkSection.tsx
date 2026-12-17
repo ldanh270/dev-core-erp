@@ -111,14 +111,10 @@ export function PersonalEmployeeLinkSection({ profile }: IPersonalEmployeeLinkSe
     limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT,
   })
 
-  if (!canManageLink) {
-    return null
-  }
-
   const employees = employeeData?.data ?? []
   const linkKey = profile.personalEmployee?.id ?? PERSONAL_EMPLOYEE_LINK_SELF
 
-  return (
+  return !canManageLink ? null : (
     <PageCard className="space-y-4">
       <SectionHeader title="Hồ sơ chấm công liên kết" />
       <p className="text-sm text-muted-foreground">

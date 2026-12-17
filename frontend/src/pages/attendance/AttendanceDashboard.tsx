@@ -21,12 +21,13 @@ import { Navigate } from "react-router-dom"
  */
 export default function AttendanceDashboard() {
   const { hasPermission, hasRole } = usePermission()
+  const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
 
-  if (!hasPermission("attendance.read") || !hasRole(ROLE.ADMIN)) {
-    return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
-  }
-
-  return <AdminAttendanceDashboard />
+  return !isAuthorized ? (
+    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+  ) : (
+    <AdminAttendanceDashboard />
+  )
 }
 
 /**

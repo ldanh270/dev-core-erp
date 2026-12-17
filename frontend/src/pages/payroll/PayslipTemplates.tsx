@@ -51,23 +51,19 @@ export default function PayslipTemplates() {
     onDelete: setTemplateToDelete,
   })
 
-  if (view !== FORM_VIEW_MODE.LIST) {
-    return (
-      <CreatePayslipTemplateForm
-        initialData={selectedTemplate}
-        isReadOnly={view === FORM_VIEW_MODE.VIEW}
-        onSuccess={handleCloseForm}
-        onCancel={handleCloseForm}
-        onEdit={() => {
-          if (selectedTemplate) {
-            setView(FORM_VIEW_MODE.EDIT)
-          }
-        }}
-      />
-    )
-  }
-
-  return (
+  return view !== FORM_VIEW_MODE.LIST ? (
+    <CreatePayslipTemplateForm
+      initialData={selectedTemplate}
+      isReadOnly={view === FORM_VIEW_MODE.VIEW}
+      onSuccess={handleCloseForm}
+      onCancel={handleCloseForm}
+      onEdit={() => {
+        if (selectedTemplate) {
+          setView(FORM_VIEW_MODE.EDIT)
+        }
+      }}
+    />
+  ) : (
     <>
       <DataTablePage<IPayslipTemplate>
         title="Mẫu phiếu lương"

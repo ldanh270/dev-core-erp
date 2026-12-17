@@ -8,13 +8,11 @@ interface IGanttTaskHoverTooltipProps {
 
 /** Hover tooltip displaying task progress, dates, and assignees over Gantt bars. */
 export function GanttTaskHoverTooltip({ hoveredTask }: IGanttTaskHoverTooltipProps) {
-  if (!hoveredTask) return null
-
   const viewportWidth = typeof window !== "undefined" ? window.innerWidth : 1200
-  const leftPos = Math.min(Math.max(hoveredTask.x, 160), viewportWidth - 160)
-  const isTopClose = hoveredTask.y < 140
+  const leftPos = hoveredTask ? Math.min(Math.max(hoveredTask.x, 160), viewportWidth - 160) : 0
+  const isTopClose = hoveredTask ? hoveredTask.y < 140 : false
 
-  return (
+  return !hoveredTask ? null : (
     <div
       className="fixed pointer-events-none z-50 rounded-xl bg-foreground text-background p-3 shadow-2xl max-w-75 text-xs space-y-1 select-none border border-border/20 backdrop-blur-sm"
       style={{

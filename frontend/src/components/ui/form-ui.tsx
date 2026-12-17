@@ -132,11 +132,7 @@ const FormMessage = React.forwardRef<
   const { error, formMessageId } = useFormField()
   const body = error ? String(error?.message) : children
 
-  if (!body) {
-    return null
-  }
-
-  return (
+  return !body ? null : (
     <p
       ref={ref}
       id={formMessageId}

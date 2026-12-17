@@ -50,23 +50,19 @@ export default function DatabaseReference() {
     />
   )
 
-  if (state.activeTab === "diagram") {
-    return (
-      <DatabaseDiagramView
-        headerActions={headerActions}
-        detailSheet={detailSheet}
-        filteredTables={state.filteredTables}
-        allTables={allTables}
-        modules={dbSchema.modules}
-        selectedModule={state.selectedModule}
-        onModuleChange={actions.handleModuleChange}
-        selectedTableName={state.selectedTable?.name ?? null}
-        onSelectTable={actions.handleSelectTable}
-      />
-    )
-  }
-
-  return (
+  return state.activeTab === "diagram" ? (
+    <DatabaseDiagramView
+      headerActions={headerActions}
+      detailSheet={detailSheet}
+      filteredTables={state.filteredTables}
+      allTables={allTables}
+      modules={dbSchema.modules}
+      selectedModule={state.selectedModule}
+      onModuleChange={actions.handleModuleChange}
+      selectedTableName={state.selectedTable?.name ?? null}
+      onSelectTable={actions.handleSelectTable}
+    />
+  ) : (
     <DataTablePage<ITableDef>
       title="Database Schema Reference"
       description="Tra cứu lược đồ cơ sở dữ liệu và sơ đồ quan hệ thực thể (ERD)."

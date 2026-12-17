@@ -160,9 +160,5 @@ export function KanbanContent({
     </>
   )
 
-  if (embedded) {
-    return <div className="space-y-6">{content}</div>
-  }
-
-  return content
+  return embedded ? <div className="space-y-6">{content}</div> : content
 }

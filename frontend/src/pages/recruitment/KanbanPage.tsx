@@ -48,11 +48,9 @@ export default function KanbanPage({
     </QueryState>
   )
 
-  if (embedded) {
-    return content
-  }
-
-  return (
+  return embedded ? (
+    content
+  ) : (
     <BoardPageLayout
       title="Kanban Board"
       description="Kéo thả để cập nhật tiến độ ứng viên theo từng giai đoạn tuyển dụng"

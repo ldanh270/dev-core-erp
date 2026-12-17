@@ -49,22 +49,18 @@ export default function Profile() {
     [activeTab, handleTabChange],
   )
 
-  if (isLoading || !profile) {
-    return (
-      <div className="flex h-96 w-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    )
-  }
-
   const statusVariant =
-    profile.status === EMPLOYEE_STATUS.ACTIVE
+    profile?.status === EMPLOYEE_STATUS.ACTIVE
       ? "success"
-      : profile.status === EMPLOYEE_STATUS.ON_LEAVE
+      : profile?.status === EMPLOYEE_STATUS.ON_LEAVE
         ? "warning"
         : "neutral"
 
-  return (
+  return isLoading || !profile ? (
+    <div className="flex h-96 w-full items-center justify-center">
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  ) : (
     <DetailPageLayout
       title={profile.fullName}
       subtitle={profile.email}

@@ -367,16 +367,12 @@ export function DataTablePage<T>({
     </AppDrawer>
   ) : null
 
-  if (variant === "card") {
-    return (
-      <>
-        {cardElement}
-        {drawerElement}
-      </>
-    )
-  }
-
-  return (
+  return variant === "card" ? (
+    <>
+      {cardElement}
+      {drawerElement}
+    </>
+  ) : (
     <PageContainer
       variant={variant === "viewport" ? "table" : "default"}
       className={containerClassName}

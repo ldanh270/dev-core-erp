@@ -25,11 +25,7 @@ export interface IPageHeaderProps extends HTMLAttributes<HTMLDivElement> {
  * Omits redundant title/description and standalone back buttons; collapses to `null` when empty.
  */
 export function PageHeader({ actions, className, ...props }: IPageHeaderProps) {
-  if (!actions) {
-    return null
-  }
-
-  return (
+  return !actions ? null : (
     <div
       className={cn("flex flex-wrap items-center justify-end gap-3 shrink-0", className)}
       {...props}

@@ -83,58 +83,46 @@ function TaskEmployeeSubmitSection({
   isPending: boolean
   handleSubmitWork: (e: FormEvent) => void
 }) {
-  if (task.status !== "DONE" && task.status !== "IN_REVIEW") {
-    return (
-      <form onSubmit={handleSubmitWork} className="space-y-4">
-        <div className="space-y-1.5">
-          <Label
-            htmlFor="resultNotes"
-            className="text-xs font-semibold text-muted-foreground flex items-center gap-1"
-          >
-            <CornerDownRight className="size-3.5 text-muted-foreground" />
-            Mô tả / Ghi chú kết quả
-          </Label>
-          <RichTextEditor
-            value={resultNotes}
-            onChange={setResultNotes}
-            placeholder="Ghi chú ngắn về kết quả công việc của bạn, đính kèm link, ảnh chụp..."
-          />
-        </div>
-
-        <Button
-          type="submit"
-          className="w-full rounded-full text-xs font-bold"
-          disabled={isPending}
+  return task.status !== "DONE" && task.status !== "IN_REVIEW" ? (
+    <form onSubmit={handleSubmitWork} className="space-y-4">
+      <div className="space-y-1.5">
+        <Label
+          htmlFor="resultNotes"
+          className="text-xs font-semibold text-muted-foreground flex items-center gap-1"
         >
-          {isPending ? "Đang gửi báo cáo..." : "Gửi yêu cầu đánh giá (Submit for Review)"}
-        </Button>
-      </form>
-    )
-  }
-
-  if (task.status === "IN_REVIEW") {
-    return (
-      <div className="space-y-4 rounded-xl border border-border/40 p-4 bg-muted/5">
-        <div className="flex items-center gap-2 text-xs font-bold text-purple-600 animate-pulse">
-          <Clock className="size-4" />
-          <span>Đang chờ Team Leader đánh giá và phê duyệt</span>
-        </div>
-        <div className="space-y-2 text-xs pt-1 border-t border-border/40">
-          {task.resultNotes && (
-            <div className="space-y-1">
-              <span className="font-bold text-muted-foreground">Mô tả đã gửi: </span>
-              <SafeHtml
-                content={task.resultNotes}
-                className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground bg-muted/20 p-2.5 rounded-lg border border-border/40 mt-1"
-              />
-            </div>
-          )}
-        </div>
+          <CornerDownRight className="size-3.5 text-muted-foreground" />
+          Mô tả / Ghi chú kết quả
+        </Label>
+        <RichTextEditor
+          value={resultNotes}
+          onChange={setResultNotes}
+          placeholder="Ghi chú ngắn về kết quả công việc của bạn, đính kèm link, ảnh chụp..."
+        />
       </div>
-    )
-  }
 
-  return null
+      <Button type="submit" className="w-full rounded-full text-xs font-bold" disabled={isPending}>
+        {isPending ? "Đang gửi báo cáo..." : "Gửi yêu cầu đánh giá (Submit for Review)"}
+      </Button>
+    </form>
+  ) : task.status === "IN_REVIEW" ? (
+    <div className="space-y-4 rounded-xl border border-border/40 p-4 bg-muted/5">
+      <div className="flex items-center gap-2 text-xs font-bold text-purple-600 animate-pulse">
+        <Clock className="size-4" />
+        <span>Đang chờ Team Leader đánh giá và phê duyệt</span>
+      </div>
+      <div className="space-y-2 text-xs pt-1 border-t border-border/40">
+        {task.resultNotes && (
+          <div className="space-y-1">
+            <span className="font-bold text-muted-foreground">Mô tả đã gửi: </span>
+            <SafeHtml
+              content={task.resultNotes}
+              className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground bg-muted/20 p-2.5 rounded-lg border border-border/40 mt-1"
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  ) : null
 }
 
 function TaskLeaderReviewSection({
@@ -156,108 +144,100 @@ function TaskLeaderReviewSection({
   handleApprove: () => void
   handleReject: (e: FormEvent) => void
 }) {
-  if (task.status === "IN_REVIEW") {
-    return (
-      <div className="space-y-4">
-        <div className="rounded-xl border border-border/40 p-4 bg-muted/5 space-y-2 text-xs">
-          <span className="font-bold text-muted-foreground uppercase text-[10px] tracking-wider block">
-            Kết quả do nhân viên gửi:
-          </span>
-          {task.resultNotes && (
-            <div className="bg-muted/10 p-2.5 rounded-lg border border-border/40 space-y-1">
-              <span className="font-bold text-[10px] uppercase text-muted-foreground">Mô tả: </span>
-              <SafeHtml
-                content={task.resultNotes}
-                className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground"
-              />
-            </div>
-          )}
-        </div>
-
-        {/* Action Choices */}
-        {!isRejecting ? (
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIsRejecting(true)
-              }}
-              className="rounded-full text-xs font-bold border-rose-500/40 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
-              disabled={isPending}
-            >
-              <XCircle className="size-4 mr-1.5 shrink-0" /> Yêu cầu sửa đổi
-            </Button>
-            <Button
-              onClick={handleApprove}
-              className="rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
-              disabled={isPending}
-            >
-              <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Phê duyệt hoàn thành
-            </Button>
+  return task.status === "IN_REVIEW" ? (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-border/40 p-4 bg-muted/5 space-y-2 text-xs">
+        <span className="font-bold text-muted-foreground uppercase text-[10px] tracking-wider block">
+          Kết quả do nhân viên gửi:
+        </span>
+        {task.resultNotes && (
+          <div className="bg-muted/10 p-2.5 rounded-lg border border-border/40 space-y-1">
+            <span className="font-bold text-[10px] uppercase text-muted-foreground">Mô tả: </span>
+            <SafeHtml
+              content={task.resultNotes}
+              className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground"
+            />
           </div>
-        ) : (
-          <form onSubmit={handleReject} className="space-y-3.5 border-t border-border/40 pt-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="rejectionReason" className="text-xs font-bold text-rose-600">
-                Lý do yêu cầu sửa đổi công việc
-              </Label>
-              <Textarea
-                id="rejectionReason"
-                placeholder="Giải thích chi tiết các điểm cần chỉnh sửa cho nhân sự..."
-                value={rejectionReason}
-                onChange={(e) => {
-                  setRejectionReason(e.target.value)
-                }}
-                className="rounded-xl text-xs resize-none h-20"
-              />
-            </div>
-            <div className="flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setIsRejecting(false)
-                }}
-                className="rounded-full text-xs font-semibold"
-              >
-                Hủy bỏ
-              </Button>
-              <Button
-                type="submit"
-                variant="destructive"
-                size="sm"
-                className="rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700"
-                disabled={isPending}
-              >
-                Xác nhận yêu cầu sửa đổi
-              </Button>
-            </div>
-          </form>
         )}
       </div>
-    )
-  }
 
-  if (task.status !== "DONE") {
-    return (
-      <div className="space-y-3 pt-2">
-        <p className="text-xs text-muted-foreground font-medium">
-          Công việc chưa gửi kết quả đánh giá. Là Team Leader, bạn có thể phê duyệt hoàn thành trực
-          tiếp:
-        </p>
-        <Button
-          onClick={handleApprove}
-          className="w-full rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
-          disabled={isPending}
-        >
-          <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Duyệt hoàn thành trực tiếp (Done)
-        </Button>
-      </div>
-    )
-  }
-
-  return null
+      {/* Action Choices */}
+      {!isRejecting ? (
+        <div className="grid grid-cols-2 gap-3 pt-2">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setIsRejecting(true)
+            }}
+            className="rounded-full text-xs font-bold border-rose-500/40 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
+            disabled={isPending}
+          >
+            <XCircle className="size-4 mr-1.5 shrink-0" /> Yêu cầu sửa đổi
+          </Button>
+          <Button
+            onClick={handleApprove}
+            className="rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
+            disabled={isPending}
+          >
+            <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Phê duyệt hoàn thành
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleReject} className="space-y-3.5 border-t border-border/40 pt-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="rejectionReason" className="text-xs font-bold text-rose-600">
+              Lý do yêu cầu sửa đổi công việc
+            </Label>
+            <Textarea
+              id="rejectionReason"
+              placeholder="Giải thích chi tiết các điểm cần chỉnh sửa cho nhân sự..."
+              value={rejectionReason}
+              onChange={(e) => {
+                setRejectionReason(e.target.value)
+              }}
+              className="rounded-xl text-xs resize-none h-20"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setIsRejecting(false)
+              }}
+              className="rounded-full text-xs font-semibold"
+            >
+              Hủy bỏ
+            </Button>
+            <Button
+              type="submit"
+              variant="destructive"
+              size="sm"
+              className="rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700"
+              disabled={isPending}
+            >
+              Xác nhận yêu cầu sửa đổi
+            </Button>
+          </div>
+        </form>
+      )}
+    </div>
+  ) : task.status !== "DONE" ? (
+    <div className="space-y-3 pt-2">
+      <p className="text-xs text-muted-foreground font-medium">
+        Công việc chưa gửi kết quả đánh giá. Là Team Leader, bạn có thể phê duyệt hoàn thành trực
+        tiếp:
+      </p>
+      <Button
+        onClick={handleApprove}
+        className="w-full rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
+        disabled={isPending}
+      >
+        <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Duyệt hoàn thành trực tiếp (Done)
+      </Button>
+    </div>
+  ) : null
 }
 
 interface ITaskReviewModalProps {

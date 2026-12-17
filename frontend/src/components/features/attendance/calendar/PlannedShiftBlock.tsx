@@ -16,9 +16,7 @@ export function PlannedShiftBlock({
   const shift = scheduleDay.shift
   const shiftStyle = shift ? getCalendarRangeStyle(shift.startTime, shift.endTime) : undefined
 
-  if (!shift || !shiftStyle) return null
-
-  return (
+  return !shift || !shiftStyle ? null : (
     <div
       className={cn(
         "absolute inset-x-1 z-10 flex flex-col rounded-lg border-l-4 border-success bg-success/10 px-2.5 py-2 shadow-xs",

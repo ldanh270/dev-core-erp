@@ -46,30 +46,22 @@ export function CardsGrid<T>({
     ...(maxHeight ? { maxHeight } : {}),
   }
 
-  if (isLoading) {
-    return (
-      <div className={cn("grid", gapClassName, className)} style={gridStyle}>
-        {Array.from({ length: loadingCount }).map((_, idx) => (
-          <Skeleton key={`skeleton-${idx}`} className="h-44 w-full rounded-card" />
-        ))}
-      </div>
-    )
-  }
-
-  if (items.length === 0 && emptyState) {
-    return (
-      <div className="flex flex-col items-center justify-center py-10 text-center bg-card rounded-card border border-border">
-        <EmptyState
-          icon={emptyState.icon}
-          title={emptyState.title}
-          description={emptyState.description}
-          action={emptyState.action}
-        />
-      </div>
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <div className={cn("grid", gapClassName, className)} style={gridStyle}>
+      {Array.from({ length: loadingCount }).map((_, idx) => (
+        <Skeleton key={`skeleton-${idx}`} className="h-44 w-full rounded-card" />
+      ))}
+    </div>
+  ) : items.length === 0 && emptyState ? (
+    <div className="flex flex-col items-center justify-center py-10 text-center bg-card rounded-card border border-border">
+      <EmptyState
+        icon={emptyState.icon}
+        title={emptyState.title}
+        description={emptyState.description}
+        action={emptyState.action}
+      />
+    </div>
+  ) : (
     <div
       className={cn("grid", gapClassName, maxHeight && "overflow-y-auto pr-1", className)}
       style={gridStyle}

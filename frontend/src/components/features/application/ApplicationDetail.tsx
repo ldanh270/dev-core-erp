@@ -373,9 +373,8 @@ function formatTimestamp(value?: string | null): string {
 
 function ApplicationForgotCardSection({ application }: { application: IApplication }) {
   const fc = application.forgotCardDetail
-  if (!fc) return null
 
-  return (
+  return !fc ? null : (
     <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden">
       <div className="flex items-center gap-2 border-b border-border bg-primary/5 px-6 py-4">
         <FileCheck2 size={15} className="text-primary" />
@@ -447,16 +446,12 @@ export function ApplicationDetailContent({
   application: IApplication | null
   isLoading: boolean
 }) {
-  if (isLoading || !application) {
-    return (
-      <div className="space-y-4" aria-label="Đang tải chi tiết đơn">
-        <Skeleton className="h-48 w-full rounded-card" />
-        <Skeleton className="h-64 w-full rounded-card" />
-      </div>
-    )
-  }
-
-  return (
+  return isLoading || !application ? (
+    <div className="space-y-4" aria-label="Đang tải chi tiết đơn">
+      <Skeleton className="h-48 w-full rounded-card" />
+      <Skeleton className="h-64 w-full rounded-card" />
+    </div>
+  ) : (
     <div className="space-y-section">
       <ApplicationGeneralInfoCard application={application} />
       <ApplicationTimeTableCard application={application} />

@@ -17,16 +17,14 @@ export function ActualWorkBlock({
 }: IActualWorkBlockProps) {
   const actualStart = getMinutesFromDateTime(record.checkInAt)
   const actualEnd = getMinutesFromDateTime(record.checkOutAt)
-
-  if (actualStart === undefined || actualEnd === undefined) return null
-
+  const actualStyle =
+    actualStart !== undefined && actualEnd !== undefined
+      ? getCalendarRangeStyle(actualStart, actualEnd)
+      : undefined
   const isMatched = record.realShift?.isMatched ?? isActualShiftMatched(record, scheduleDay)
-  const actualStyle = getCalendarRangeStyle(actualStart, actualEnd)
   const overlaysPlanned = labelPlacement === "bottom"
 
-  if (!actualStyle) return null
-
-  return (
+  return actualStart === undefined || actualEnd === undefined || !actualStyle ? null : (
     <div
       className={cn(
         "absolute z-20 flex flex-col rounded-lg border-l-4 px-2.5 py-2 shadow-sm",

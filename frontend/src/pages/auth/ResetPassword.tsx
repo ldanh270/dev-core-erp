@@ -23,15 +23,11 @@ export default function ResetPassword() {
     backToLogin,
   } = useResetPassword()
 
-  if (isValidating) {
-    return <ValidatingTokenLoader />
-  }
-
-  if (!tokenValid) {
-    return <InvalidTokenCard onBackToLogin={backToLogin} />
-  }
-
-  return (
+  return isValidating ? (
+    <ValidatingTokenLoader />
+  ) : !tokenValid ? (
+    <InvalidTokenCard onBackToLogin={backToLogin} />
+  ) : (
     <AuthSplitLayout
       title="Đặt lại mật khẩu"
       description="Thiết lập mật khẩu mới cho tài khoản của bạn để tiếp tục truy cập hệ thống."

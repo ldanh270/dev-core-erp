@@ -28,9 +28,7 @@ export function AdminPartTimeAvailabilityAssignDrawer({
   onClose,
   suggestion,
 }: IAdminPartTimeAvailabilityAssignDrawerProps) {
-  if (!availability) return null
-
-  return (
+  return !availability ? null : (
     <AppDrawer isOpen={isOpen} onClose={onClose} widthClassName="w-full sm:max-w-[72vw]">
       <AdminPartTimeAvailabilityAssignPanel
         availability={availability}

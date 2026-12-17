@@ -52,9 +52,7 @@ export const NewChatModal = React.memo(function NewChatModal({
     canCreateGroup,
   } = useNewChatModal({ isOpen, onClose, onCreateDirect, onCreateGroup })
 
-  if (!isOpen) return null
-
-  return (
+  return !isOpen ? null : (
     <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
       <DialogContent showCloseButton className="max-h-[85vh] max-w-md gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border p-4">

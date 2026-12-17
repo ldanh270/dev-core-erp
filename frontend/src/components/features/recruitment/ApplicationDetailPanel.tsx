@@ -368,9 +368,7 @@ export function ApplicationDetailPanel({
   const [isOfferDialogOpen, setIsOfferDialogOpen] = useState(false)
   const queryClient = useQueryClient()
 
-  if (!application && !isLoading) return null
-
-  return (
+  return !application && !isLoading ? null : (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="flex w-full flex-col p-0 sm:max-w-xl md:max-w-2xl">
         {!application ? (

@@ -32,18 +32,13 @@ export const NewChatMemberList = React.memo(function NewChatMemberList({
   isGroup,
   onEmployeeClick,
 }: INewChatMemberListProps) {
-  if (isLoading) {
-    return <div className="p-4 text-center text-xs text-muted-foreground">Đang tìm...</div>
-  }
-  if (employees.length === 0) {
-    return (
-      <div className="p-4 text-center text-xs text-muted-foreground">
-        Không tìm thấy nhân viên phù hợp
-      </div>
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <div className="p-4 text-center text-xs text-muted-foreground">Đang tìm...</div>
+  ) : employees.length === 0 ? (
+    <div className="p-4 text-center text-xs text-muted-foreground">
+      Không tìm thấy nhân viên phù hợp
+    </div>
+  ) : (
     <>
       {employees.map((employee) => {
         const isSelected = selectedMembers.some((member) => member.id === employee.id)

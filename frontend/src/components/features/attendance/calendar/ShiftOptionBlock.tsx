@@ -10,9 +10,7 @@ interface IShiftOptionBlockProps {
 export function ShiftOptionBlock({ shift, isAssigned }: IShiftOptionBlockProps) {
   const shiftStyle = getCalendarRangeStyle(shift.startTime, shift.endTime)
 
-  if (!shiftStyle) return null
-
-  return (
+  return !shiftStyle ? null : (
     <div
       className={cn(
         "absolute inset-x-1 z-10 rounded-lg border-l-4 px-2.5 py-2 shadow-sm transition-all",

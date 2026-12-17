@@ -73,39 +73,31 @@ export function ContractList({
     return new Date(date).toLocaleDateString("vi-VN")
   }
 
-  if (isLoading) {
-    return (
-      <div className="flex items-center justify-center h-32">
-        <p className="text-muted-foreground text-sm">Đang tải hợp đồng...</p>
+  return isLoading ? (
+    <div className="flex items-center justify-center h-32">
+      <p className="text-muted-foreground text-sm">Đang tải hợp đồng...</p>
+    </div>
+  ) : !contracts || contracts.length === 0 ? (
+    <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-xl bg-card gap-3 text-center">
+      <FileText className="w-9 h-9 text-muted-foreground" />
+      <div className="space-y-1">
+        <p className="text-sm font-medium text-foreground">Chưa có hợp đồng lao động nào</p>
+        <p className="text-xs text-muted-foreground">
+          Nhân sự này chưa được thiết lập hợp đồng lao động trong hệ thống.
+        </p>
       </div>
-    )
-  }
-
-  if (!contracts || contracts.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-xl bg-card gap-3 text-center">
-        <FileText className="w-9 h-9 text-muted-foreground" />
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-foreground">Chưa có hợp đồng lao động nào</p>
-          <p className="text-xs text-muted-foreground">
-            Nhân sự này chưa được thiết lập hợp đồng lao động trong hệ thống.
-          </p>
-        </div>
-        {onCreateContract && (
-          <Button
-            onClick={onCreateContract}
-            variant="outline"
-            size="sm"
-            className="rounded-full mt-2"
-          >
-            Tạo hợp đồng ngay
-          </Button>
-        )}
-      </div>
-    )
-  }
-
-  return (
+      {onCreateContract && (
+        <Button
+          onClick={onCreateContract}
+          variant="outline"
+          size="sm"
+          className="rounded-full mt-2"
+        >
+          Tạo hợp đồng ngay
+        </Button>
+      )}
+    </div>
+  ) : (
     <div className="border rounded-xl bg-card overflow-hidden">
       <Table>
         <TableHeader className="bg-muted/50">

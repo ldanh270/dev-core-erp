@@ -46,9 +46,7 @@ export function ChatMessageActions({
   onTogglePin,
   onRecall,
 }: IChatMessageActionsProps) {
-  if (message.isRecalled || isEditing) return null
-
-  return (
+  return message.isRecalled || isEditing ? null : (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button

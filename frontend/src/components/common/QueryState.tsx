@@ -46,46 +46,39 @@ export function QueryState<T = unknown>({
   emptyFallback,
   children,
 }: IQueryStateProps<T>) {
-  if (isLoading) {
-    return (
-      <>
-        {loadingFallback ?? (
-          <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-24 w-full rounded-card" />
-            <Skeleton className="h-40 w-full rounded-card" />
-          </div>
-        )}
-      </>
-    )
-  }
+  const resolvedData =
+    !isLoading && !isError && typeof children === "function" && data !== undefined && data !== null
+      ? (data as NonNullable<T>)
+      : null
 
-  if (isError) {
-    return <>{errorFallback ?? <ErrorState error={error} onRetry={onRetry} />}</>
-  }
+  const shouldShowEmpty =
+    resolvedData !== null &&
+    (typeof isEmpty === "function"
+      ? isEmpty(resolvedData)
+      : isEmpty !== undefined
+        ? isEmpty
+        : Array.isArray(resolvedData) && resolvedData.length === 0)
 
-  if (typeof children === "function") {
-    if (data === undefined || data === null) {
-      return <>{emptyFallback ?? errorFallback ?? <EmptyState />}</>
-    }
-
-    const resolvedData = data as NonNullable<T>
-    const shouldShowEmpty =
-      typeof isEmpty === "function"
-        ? isEmpty(resolvedData)
-        : isEmpty !== undefined
-          ? isEmpty
-          : Array.isArray(resolvedData) && resolvedData.length === 0
-
-    if (shouldShowEmpty) {
-      return <>{emptyFallback ?? <EmptyState />}</>
-    }
-
-    return <>{children(resolvedData)}</>
-  }
-
-  if (isEmpty === true) {
-    return <>{emptyFallback ?? <EmptyState />}</>
-  }
-
-  return <>{children}</>
+  return (
+    <>
+      {isLoading
+        ? (loadingFallback ?? (
+            <div className="space-y-3" aria-busy="true">
+              <Skeleton className="h-24 w-full rounded-card" />
+              <Skeleton className="h-40 w-full rounded-card" />
+            </div>
+          ))
+        : isError
+          ? (errorFallback ?? <ErrorState error={error} onRetry={onRetry} />)
+          : typeof children === "function"
+            ? resolvedData === null
+              ? (emptyFallback ?? errorFallback ?? <EmptyState />)
+              : shouldShowEmpty
+                ? (emptyFallback ?? <EmptyState />)
+                : children(resolvedData)
+            : isEmpty === true
+              ? (emptyFallback ?? <EmptyState />)
+              : children}
+    </>
+  )
 }

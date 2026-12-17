@@ -15,11 +15,9 @@ export function EmployeeSalaryInfoCell({ employeeId, templates }: IEmployeeSalar
   const { data: config, isLoading } = useActiveSalaryConfig(employeeId)
   const templateName = templates?.find((t) => t.id === config?.templateId)?.name || "Chưa thiết lập"
 
-  if (isLoading) {
-    return <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "text-xs")}>Đang tải...</span>
-  }
-
-  return (
+  return isLoading ? (
+    <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "text-xs")}>Đang tải...</span>
+  ) : (
     <div className="flex items-center gap-3">
       <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-semibold text-foreground")}>
         {config ? (

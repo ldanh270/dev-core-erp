@@ -38,11 +38,7 @@ export function ProjectCapacityCopilotCard({
     handleWeekChange,
   } = useProjectCapacityCopilot({ projectId, members, dealTargetPercent })
 
-  if (!canForecastCapacity) {
-    return null
-  }
-
-  return (
+  return !canForecastCapacity ? null : (
     <PageCard className="p-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">

@@ -58,35 +58,22 @@ export const ProtectedRoute = ({
       })
   }, [authorizationStatus, beginAuthorization, clearAuth, failAuthorization, setAuth])
 
-  if (authorizationStatus === AUTHORIZATION_STATUS.ERROR) {
-    return <AuthorizationUnavailable onRetry={retryAuthorization} />
-  }
+  const hasPermission =
+    !requiredPermissions || !user || requiredPermissions.every((p) => user.permissions?.includes(p))
+  const hasRole =
+    !requiredRoles || !user || requiredRoles.some((role) => user.roles?.includes(role))
 
-  if (authorizationStatus !== AUTHORIZATION_STATUS.READY) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    )
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to={ROUTES.AUTH.LOGIN} replace />
-  }
-
-  if (requiredPermissions && user) {
-    const hasPermission = requiredPermissions.every((p) => user.permissions?.includes(p))
-    if (!hasPermission) {
-      return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
-    }
-  }
-
-  if (requiredRoles && user) {
-    const hasRole = requiredRoles.some((role) => user.roles?.includes(role))
-    if (!hasRole) {
-      return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
-    }
-  }
-
-  return <>{children}</>
+  return authorizationStatus === AUTHORIZATION_STATUS.ERROR ? (
+    <AuthorizationUnavailable onRetry={retryAuthorization} />
+  ) : authorizationStatus !== AUTHORIZATION_STATUS.READY ? (
+    <div className="flex h-screen w-full items-center justify-center bg-background">
+      <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  ) : !isAuthenticated ? (
+    <Navigate to={ROUTES.AUTH.LOGIN} replace />
+  ) : !hasPermission || !hasRole ? (
+    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+  ) : (
+    <>{children}</>
+  )
 }

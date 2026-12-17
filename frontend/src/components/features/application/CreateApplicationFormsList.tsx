@@ -34,11 +34,7 @@ export function CreateApplicationFormsList({
   onRemoveForm,
   onUpdateForm,
 }: ICreateApplicationFormsListProps) {
-  if (type === APPLICATION_TYPES.RESIGNATION.LABEL) {
-    return null
-  }
-
-  return (
+  return type === APPLICATION_TYPES.RESIGNATION.LABEL ? null : (
     <div className="space-y-6">
       {forms.map((form, index) =>
         type === APPLICATION_TYPES.RECRUITMENT.LABEL ? (

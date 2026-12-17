@@ -29,8 +29,6 @@ export function IssuesPagination({
   startRange,
   endRange,
 }: IIssuesPaginationProps) {
-  if (totalItems === 0) return null
-
   const getPageNumbers = () => {
     const pages: (number | string)[] = []
     if (totalPages <= 5) {
@@ -47,7 +45,7 @@ export function IssuesPagination({
     return pages
   }
 
-  return (
+  return totalItems === 0 ? null : (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t border-border">
       <span className="text-xs text-muted-foreground font-semibold">
         Hiện tổng: {startRange}-{endRange}/{totalItems}
@@ -66,37 +64,32 @@ export function IssuesPagination({
           >
             «
           </Button>
-          {getPageNumbers().map((p, idx) => {
-            if (p === "...") {
-              return (
-                <span
-                  key={`ellipsis-${idx}`}
-                  className="text-xs text-muted-foreground font-semibold px-2"
-                >
-                  ...
-                </span>
-              )
-            }
-            const pageNum = p as number
-            const isCurrent = pageNum === currentPage
-            return (
+          {getPageNumbers().map((p, idx) =>
+            p === "..." ? (
+              <span
+                key={`ellipsis-${idx}`}
+                className="text-xs text-muted-foreground font-semibold px-2"
+              >
+                ...
+              </span>
+            ) : (
               <Button
-                key={`page-${pageNum}`}
-                variant={isCurrent ? "default" : "ghost"}
+                key={`page-${p as number}`}
+                variant={p === currentPage ? "default" : "ghost"}
                 size="icon"
                 onClick={() => {
-                  setCurrentPage(pageNum)
+                  setCurrentPage(p as number)
                 }}
                 className={`rounded-full size-7 p-0 text-xs font-bold ${
-                  isCurrent
+                  p === currentPage
                     ? "bg-primary text-primary-foreground hover:bg-primary/95"
                     : "hover:bg-background"
                 }`}
               >
-                {pageNum}
+                {p}
               </Button>
-            )
-          })}
+            ),
+          )}
           <Button
             variant="ghost"
             size="icon"

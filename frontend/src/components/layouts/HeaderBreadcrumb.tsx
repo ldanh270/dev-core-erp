@@ -10,12 +10,9 @@ import { Link } from "react-router-dom"
 export default function HeaderBreadcrumb() {
   const crumbs = useBreadcrumb()
   const activeSubsystemConfig = useSubsystemStore((s) => s.getActiveSubsystemConfig())
+  const Icon = activeSubsystemConfig?.icon
 
-  if (!crumbs.length || !activeSubsystemConfig) return null
-
-  const Icon = activeSubsystemConfig.icon
-
-  return (
+  return !crumbs.length || !activeSubsystemConfig || !Icon ? null : (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm md:gap-2">
       <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
         <Icon size={14} />

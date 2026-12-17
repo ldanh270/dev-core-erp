@@ -242,30 +242,21 @@ export function AvailabilityDayColumn({
     </>
   )
 
-  if (embedded) {
-    return (
-      <div
-        className={cn(
-          "flex min-h-[11rem] flex-col p-2.5",
-          day.isBusyAllDay && "bg-muted/10",
-          disabled && "opacity-60",
-        )}
-      >
-        {content}
-      </div>
-    )
-  }
-
   return (
     <div
       className={cn(
-        "flex w-full flex-col rounded-xl border bg-card p-3.5",
-        day.isBusyAllDay ? "border-dashed border-border bg-muted/15" : "border-border",
-        isToday && "border-primary/40 ring-1 ring-primary/15",
+        "flex flex-col",
+        embedded
+          ? cn("min-h-[11rem] p-2.5", day.isBusyAllDay && "bg-muted/10")
+          : cn(
+              "w-full rounded-xl border bg-card p-3.5",
+              day.isBusyAllDay ? "border-dashed border-border bg-muted/15" : "border-border",
+              isToday && "border-primary/40 ring-1 ring-primary/15",
+            ),
         disabled && "opacity-60",
       )}
     >
-      {label ? (
+      {!embedded && label ? (
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-foreground">{label}</p>

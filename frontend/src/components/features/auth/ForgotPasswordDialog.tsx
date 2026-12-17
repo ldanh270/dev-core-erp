@@ -26,9 +26,7 @@ export function ForgotPasswordDialog({
   onSubmit,
   isSubmitting,
 }: IForgotPasswordDialogProps) {
-  if (!isOpen) return null
-
-  return (
+  return !isOpen ? null : (
     <div className="fixed inset-0 bg-background/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <form
         onSubmit={onSubmit}

@@ -18,10 +18,8 @@ interface IViewOfferDialogProps {
   offer: IRecruitmentOffer | null
 }
 
-const formatCurrency = (val: number | undefined, currency = "VND") => {
-  if (!val) return "—"
-  return `${val.toLocaleString()} ${currency}`
-}
+const formatCurrency = (val: number | undefined, currency = "VND") =>
+  !val ? "—" : `${val.toLocaleString()} ${currency}`
 
 /** Renders the standardized header title block for an offer detail drawer. */
 export function OfferDetailTitle({ offer }: { offer: IRecruitmentOffer }) {
@@ -141,9 +139,7 @@ export function OfferDetailContent({ offer }: { offer: IRecruitmentOffer }) {
 
 /** Standalone drawer wrapper for non-table views. */
 export function ViewOfferDialog({ open, onOpenChange, offer }: IViewOfferDialogProps) {
-  if (!offer) return null
-
-  return (
+  return !offer ? null : (
     <AppDrawer
       isOpen={open}
       onClose={() => {

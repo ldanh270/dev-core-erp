@@ -14,11 +14,9 @@ import { Navigate } from "react-router-dom"
 export default function MyPartTimeAvailability() {
   const { data: profile, isLoading } = useProfile()
 
-  if (!isLoading && (!profile || !isPartTimeWorkSchedule(profile))) {
-    return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
-  }
-
-  return (
+  return !isLoading && (!profile || !isPartTimeWorkSchedule(profile)) ? (
+    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+  ) : (
     <PageContainer variant="default">
       {isLoading ? (
         <Skeleton className="h-40 w-full rounded-xl" />

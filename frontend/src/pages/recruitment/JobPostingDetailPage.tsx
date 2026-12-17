@@ -81,18 +81,15 @@ export default function JobPostingDetailPage() {
     handleArchive,
   } = useJobPostingDetail()
 
-  if (isLoading) return <RecruitmentWorkspaceSkeleton />
-  if (isError || !posting) {
-    return (
-      <DetailNotFound
-        title="Không tải được bài đăng tuyển dụng"
-        description="Bài đăng không tồn tại hoặc đã bị xóa."
-        onBack={() => navigate(ROUTES.RECRUITMENT.REQUISITIONS)}
-      />
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <RecruitmentWorkspaceSkeleton />
+  ) : isError || !posting ? (
+    <DetailNotFound
+      title="Không tải được bài đăng tuyển dụng"
+      description="Bài đăng không tồn tại hoặc đã bị xóa."
+      onBack={() => navigate(ROUTES.RECRUITMENT.REQUISITIONS)}
+    />
+  ) : (
     <PageContainer className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-2">

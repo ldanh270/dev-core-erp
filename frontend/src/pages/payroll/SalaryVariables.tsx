@@ -47,17 +47,13 @@ export default function SalaryVariables() {
     isDeleting: deleteMutation.isPending,
   })
 
-  if (view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT) {
-    return (
-      <SalaryVariableFormPage
-        initialData={selectedVariable}
-        onSuccess={handleCloseForm}
-        onCancel={handleCloseForm}
-      />
-    )
-  }
-
-  return (
+  return view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT ? (
+    <SalaryVariableFormPage
+      initialData={selectedVariable}
+      onSuccess={handleCloseForm}
+      onCancel={handleCloseForm}
+    />
+  ) : (
     <DataTablePage<VariableRow>
       title="Biến số tính lương"
       description="Quản lý các biến số hệ thống và biến số tùy chỉnh dùng trong công thức phiếu lương"

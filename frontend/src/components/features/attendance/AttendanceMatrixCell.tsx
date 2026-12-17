@@ -19,14 +19,12 @@ export function AttendanceMatrixCell({
   shifts: IAttendanceMatrixShift[]
   collapseMultiple?: boolean
 }) {
-  if (shifts.length === 0) {
-    return <span className="text-muted-foreground">—</span>
-  }
-
   const visibleShifts = collapseMultiple ? shifts.slice(0, 1) : shifts
   const hiddenShiftCount = shifts.length - visibleShifts.length
 
-  return (
+  return shifts.length === 0 ? (
+    <span className="text-muted-foreground">—</span>
+  ) : (
     <div className="space-y-2">
       {visibleShifts.map((shift) => (
         <div

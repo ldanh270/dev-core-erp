@@ -43,20 +43,15 @@ const DEFAULT_POSTING_FIELDS: IRecruitmentFormField[] = [
 const channelLabel = (value: string) =>
   POSTING_CHANNELS.find((item) => item.value === value)?.label ?? value
 
-const formatEmploymentType = (type?: string) => {
-  switch (type) {
-    case "full_time":
-      return "Toàn thời gian"
-    case "part_time":
-      return "Bán thời gian"
-    case "contractor":
-      return "Hợp đồng"
-    case "intern":
-      return "Thực tập"
-    default:
-      return type ?? "—"
-  }
-}
+const EMPLOYMENT_TYPE_LABELS = new Map<string, string>([
+  ["full_time", "Toàn thời gian"],
+  ["part_time", "Bán thời gian"],
+  ["contractor", "Hợp đồng"],
+  ["intern", "Thực tập"],
+])
+
+const formatEmploymentType = (type?: string) =>
+  type ? (EMPLOYMENT_TYPE_LABELS.get(type) ?? type) : "—"
 
 function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
   const isGoogleForm = posting.channel === "GOOGLE_FORM"
@@ -197,19 +192,15 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
     }, 2000)
   }
 
-  if (!postingUrl) {
-    return (
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
-        <p className="font-semibold">Chưa phát hành đường dẫn công khai</p>
-        <p className="mt-0.5 text-amber-700/80 dark:text-amber-400/80">
-          Nhấn nút <strong>Public</strong> ở trang danh sách bài đăng để tự động tạo Google Form và
-          phát hành link cho ứng viên.
-        </p>
-      </div>
-    )
-  }
-
-  return (
+  return !postingUrl ? (
+    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
+      <p className="font-semibold">Chưa phát hành đường dẫn công khai</p>
+      <p className="mt-0.5 text-amber-700/80 dark:text-amber-400/80">
+        Nhấn nút <strong>Public</strong> ở trang danh sách bài đăng để tự động tạo Google Form và
+        phát hành link cho ứng viên.
+      </p>
+    </div>
+  ) : (
     <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2">
         <Link2 className="h-4 w-4 text-primary shrink-0" />
@@ -334,11 +325,9 @@ export interface IViewJobPostingDialogProps {
 }
 
 export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPostingDialogProps) {
-  if (!posting) return null
+  const fields = posting?.fields ?? DEFAULT_POSTING_FIELDS
 
-  const fields = posting.fields ?? DEFAULT_POSTING_FIELDS
-
-  return (
+  return !posting ? null : (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl rounded-2xl border-border bg-background p-6">
         <JobPostingHeaderSection posting={posting} />

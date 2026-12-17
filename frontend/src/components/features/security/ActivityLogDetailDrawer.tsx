@@ -15,6 +15,22 @@ interface IActivityLogDetailDrawerProps {
   scope?: "all" | "me"
 }
 
+function formatActivityDetails(details: unknown): string {
+  let formatted = "Không có dữ liệu mở rộng."
+  if (details) {
+    if (typeof details === "string") {
+      try {
+        formatted = JSON.stringify(JSON.parse(details), null, 2)
+      } catch {
+        formatted = details
+      }
+    } else {
+      formatted = JSON.stringify(details, null, 2)
+    }
+  }
+  return formatted
+}
+
 /** Pure detail body for an activity log (reusable inside `DataTablePage.detailDrawer`). */
 export function ActivityLogDetailContent({
   logId,
@@ -25,24 +41,14 @@ export function ActivityLogDetailContent({
 }) {
   const { data: log, isLoading } = useActivityLog(logId || "", scope)
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
-        <p className="text-sm text-muted-foreground">Đang tải chi tiết...</p>
-      </div>
-    )
-  }
-
-  if (!log) {
-    return (
-      <div className="py-20 text-center text-muted-foreground">
-        Không tìm thấy thông tin nhật ký.
-      </div>
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <div className="flex flex-col items-center justify-center py-20 gap-4">
+      <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+      <p className="text-sm text-muted-foreground">Đang tải chi tiết...</p>
+    </div>
+  ) : !log ? (
+    <div className="py-20 text-center text-muted-foreground">Không tìm thấy thông tin nhật ký.</div>
+  ) : (
     <div className="space-y-6">
       {/* Header Info */}
       <div className="flex items-start gap-4 p-4 rounded-card bg-muted/30 border border-border/50">
@@ -71,19 +77,7 @@ export function ActivityLogDetailContent({
       <div className="space-y-3 pt-4 border-t border-border">
         <h4 className="text-sm font-bold text-foreground px-1">Thông tin chi tiết</h4>
         <div className="rounded-card bg-slate-950 p-4 font-mono text-xs overflow-x-auto border border-slate-800">
-          <pre className="text-emerald-400">
-            {(() => {
-              if (!log.details) return "Không có dữ liệu mở rộng."
-              if (typeof log.details === "string") {
-                try {
-                  return JSON.stringify(JSON.parse(log.details), null, 2)
-                } catch {
-                  return log.details
-                }
-              }
-              return JSON.stringify(log.details, null, 2)
-            })()}
-          </pre>
+          <pre className="text-emerald-400">{formatActivityDetails(log.details)}</pre>
         </div>
       </div>
     </div>

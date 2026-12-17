@@ -64,21 +64,15 @@ export default function ApplicationDetailPage() {
     updateInterviewRoundMutation,
   } = useApplicationDetail()
 
-  if (isLoading) {
-    return <ApplicationDetailSkeleton />
-  }
-
-  if (!application) {
-    return (
-      <DetailNotFound
-        title="Không tìm thấy ứng viên"
-        description="Hồ sơ ứng tuyển không tồn tại hoặc đã bị xóa."
-        onBack={() => navigate(-1)}
-      />
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <ApplicationDetailSkeleton />
+  ) : !application ? (
+    <DetailNotFound
+      title="Không tìm thấy ứng viên"
+      description="Hồ sơ ứng tuyển không tồn tại hoặc đã bị xóa."
+      onBack={() => navigate(-1)}
+    />
+  ) : (
     <PageContainer className="space-y-6">
       <ApplicationDetailHeader
         application={application}

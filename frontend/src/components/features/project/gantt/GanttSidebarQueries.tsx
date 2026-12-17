@@ -26,21 +26,17 @@ export function GanttSidebarQueries({
 }: IGanttSidebarQueriesProps) {
   const confirm = useConfirm()
 
-  if (!isSidebarExpanded) {
-    return (
-      <button
-        onClick={() => {
-          setIsSidebarExpanded(true)
-        }}
-        className="p-2.5 border border-border/40 bg-background rounded-full shadow-sm hover:bg-muted transition-colors shrink-0 font-bold text-xs flex items-center justify-center hover:scale-102 cursor-pointer"
-        title="Mở rộng truy vấn riêng"
-      >
-        «
-      </button>
-    )
-  }
-
-  return (
+  return !isSidebarExpanded ? (
+    <button
+      onClick={() => {
+        setIsSidebarExpanded(true)
+      }}
+      className="p-2.5 border border-border/40 bg-background rounded-full shadow-sm hover:bg-muted transition-colors shrink-0 font-bold text-xs flex items-center justify-center hover:scale-102 cursor-pointer"
+      title="Mở rộng truy vấn riêng"
+    >
+      «
+    </button>
+  ) : (
     <div className="w-56 shrink-0 bg-background p-4 rounded-xl border border-border/40 shadow-sm space-y-4 relative transition-all duration-200">
       <button
         onClick={() => {

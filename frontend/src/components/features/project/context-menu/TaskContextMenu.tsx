@@ -47,11 +47,9 @@ export function TaskContextMenu({
     onClose,
   })
 
-  if (!isOpen || !task) return null
-
   const displayStatuses = statuses.length > 0 ? statuses : DEFAULT_STATUSES
 
-  return (
+  return !isOpen || !task ? null : (
     <div
       ref={menuRef}
       style={{ top: `${pos.top}px`, left: `${pos.left}px` }}

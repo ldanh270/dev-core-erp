@@ -28,8 +28,6 @@ export function EmployeeWeeklyScheduleSection({
   section,
   hidden,
 }: IEmployeeWeeklyScheduleSectionProps) {
-  if (hidden) return null
-
   const { form, activeTemplates, selectedTemplate, activeSchedule, isScheduleLoading } = section
 
   const {
@@ -37,7 +35,7 @@ export function EmployeeWeeklyScheduleSection({
     formState: { errors },
   } = form
 
-  return (
+  return hidden ? null : (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
         Lịch làm việc hàng tuần
