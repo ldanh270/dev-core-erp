@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { useEmployeeWeeklyScheduleSection } from "@/hooks/employees/use-employee-weekly-schedule-section"
+import { useLocale } from "@/hooks/use-locale"
 
 import { CalendarRange } from "lucide-react"
 import { Controller } from "react-hook-form"
@@ -28,6 +29,7 @@ export function EmployeeWeeklyScheduleSection({
   section,
   hidden,
 }: IEmployeeWeeklyScheduleSectionProps) {
+  const { t } = useLocale()
   const { form, activeTemplates, selectedTemplate, activeSchedule, isScheduleLoading } = section
 
   const {
@@ -38,14 +40,13 @@ export function EmployeeWeeklyScheduleSection({
   return hidden ? null : (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-        Lịch làm việc hàng tuần
+        {t("employees:directoryWizard.weeklySchedule.title")}
       </h3>
       <div className="border border-border rounded-xl p-4 bg-card space-y-4">
         <div className="flex items-start gap-3 rounded-lg bg-muted/30 p-3">
           <CalendarRange className="h-4 w-4 text-primary mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Chọn template ca xoay tuần cho nhân viên. Ca làm việc sẽ được sinh tự động theo cấu hình
-            lịch tuần hệ thống.
+            {t("employees:directoryWizard.weeklySchedule.hint")}
           </p>
         </div>
 
@@ -57,19 +58,27 @@ export function EmployeeWeeklyScheduleSection({
           <>
             {activeSchedule?.templateId && selectedTemplate ? (
               <p className="text-xs text-muted-foreground">
-                Đang áp dụng:{" "}
+                {t("employees:directoryWizard.weeklySchedule.currentlyApplied")}{" "}
                 <span className="font-medium text-foreground">{selectedTemplate.name}</span>
-                {activeSchedule.cycleWeeks ? ` · ${activeSchedule.cycleWeeks} tuần/chu kỳ` : ""}
+                {activeSchedule.cycleWeeks
+                  ? activeSchedule.cycleWeeks === 1
+                    ? t("employees:directoryWizard.weeklySchedule.cycleWeeksPerCycleOne", {
+                        count: activeSchedule.cycleWeeks,
+                      })
+                    : t("employees:directoryWizard.weeklySchedule.cycleWeeksPerCycleOther", {
+                        count: activeSchedule.cycleWeeks,
+                      })
+                  : ""}
               </p>
             ) : activeSchedule && !activeSchedule.templateId ? (
               <p className="text-xs text-muted-foreground">
-                Nhân viên có lịch thủ công, chưa gắn template.
+                {t("employees:directoryWizard.weeklySchedule.manualScheduleNotice")}
               </p>
             ) : null}
 
             <div className="space-y-1.5">
               <Label htmlFor="weekly-template" className="text-[12px] text-muted-foreground">
-                Template lịch tuần
+                {t("employees:directoryWizard.weeklySchedule.templateLabel")}
               </Label>
               <Controller
                 control={control}
@@ -80,17 +89,29 @@ export function EmployeeWeeklyScheduleSection({
                       id="weekly-template"
                       className={`rounded-full bg-background ${errors.templateId ? "border-destructive" : ""}`}
                     >
-                      <SelectValue placeholder="Chọn template" />
+                      <SelectValue
+                        placeholder={t(
+                          "employees:directoryWizard.weeklySchedule.templatePlaceholder",
+                        )}
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {activeTemplates.length === 0 ? (
                         <SelectItem value="__none__" disabled>
-                          Chưa có template đang hoạt động
+                          {t("employees:directoryWizard.weeklySchedule.noActiveTemplates")}
                         </SelectItem>
                       ) : (
                         activeTemplates.map((template) => (
                           <SelectItem key={template.id} value={template.id}>
-                            {template.name} ({template.cycleWeeks} tuần)
+                            {template.cycleWeeks === 1
+                              ? t("employees:directoryWizard.weeklySchedule.templateOptionOne", {
+                                  name: template.name,
+                                  count: template.cycleWeeks,
+                                })
+                              : t("employees:directoryWizard.weeklySchedule.templateOptionOther", {
+                                  name: template.name,
+                                  count: template.cycleWeeks,
+                                })}
                           </SelectItem>
                         ))
                       )}
@@ -105,7 +126,13 @@ export function EmployeeWeeklyScheduleSection({
 
             {selectedTemplate ? (
               <p className="text-xs text-muted-foreground">
-                Chu kỳ {selectedTemplate.cycleWeeks} tuần — ca được sinh tự động theo lịch hệ thống.
+                {selectedTemplate.cycleWeeks === 1
+                  ? t("employees:directoryWizard.weeklySchedule.cycleSummaryOne", {
+                      count: selectedTemplate.cycleWeeks,
+                    })
+                  : t("employees:directoryWizard.weeklySchedule.cycleSummaryOther", {
+                      count: selectedTemplate.cycleWeeks,
+                    })}
               </p>
             ) : null}
           </>

@@ -2,6 +2,8 @@ import {
   useApplyWeeklyScheduleTemplate,
   useWeeklyScheduleTemplates,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import { schedulesApi } from "@/lib/api/attendance.api"
 import { toast } from "@/lib/toast"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
@@ -14,12 +16,15 @@ import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 
 const scheduleSchema = z.object({
-  templateId: z.string().min(1, "Vui lòng chọn template lịch tuần"),
+  templateId: z.string().min(1, {
+    error: () => i18n.t("employees:directoryWizard.validation.weeklyTemplateRequired"),
+  }),
 })
 
 export type EmployeeWeeklyScheduleFormValues = z.infer<typeof scheduleSchema>
 
 export function useEmployeeWeeklyScheduleSection(employeeId: string | undefined, isOpen: boolean) {
+  const { t } = useLocale()
   const { data: templates = [] } = useWeeklyScheduleTemplates()
   const activeTemplates = useMemo(
     () => templates.filter((template) => template.isActive),
@@ -66,7 +71,9 @@ export function useEmployeeWeeklyScheduleSection(employeeId: string | undefined,
 
     const parsed = scheduleSchema.safeParse(values)
     if (!parsed.success) {
-      const firstIssue = parsed.error.issues[0]?.message ?? "Thông tin lịch tuần không hợp lệ"
+      const firstIssue =
+        parsed.error.issues[0]?.message ??
+        t("employees:directoryWizard.validation.weeklyScheduleInvalid")
       toast.error(firstIssue)
       throw new Error(firstIssue)
     }

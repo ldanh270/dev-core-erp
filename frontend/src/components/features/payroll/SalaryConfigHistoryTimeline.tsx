@@ -1,4 +1,5 @@
 import { EmptyState, QueryState } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployeeSalaryConfig } from "@/types/payroll.types"
 import { formatCurrencyVND as formatCurrency, formatDateVN as formatDate } from "@/utils/formatters"
 
@@ -19,6 +20,8 @@ export function SalaryConfigHistoryTimeline({
   history,
   isLoading,
 }: ISalaryConfigHistoryTimelineProps) {
+  const { t } = useLocale()
+
   return (
     <QueryState
       data={history}
@@ -29,7 +32,11 @@ export function SalaryConfigHistoryTimeline({
         </div>
       }
       emptyFallback={
-        <EmptyState compact icon={Calendar} title="Chưa có lịch sử thay đổi cấu hình lương nào." />
+        <EmptyState
+          compact
+          icon={Calendar}
+          title={t("payroll:salaryTemplates.employeeSalary.historyTimeline.emptyTitle")}
+        />
       }
     >
       {(items) => (
@@ -43,22 +50,26 @@ export function SalaryConfigHistoryTimeline({
               <div className="bg-muted/30 hover:bg-muted/50 p-3 rounded-lg border border-border/50 transition-colors">
                 <div className="flex justify-between items-start mb-2">
                   <span className="font-bold text-foreground">
-                    Áp dụng từ: {formatDate(item.effectiveFrom)}
+                    {t("payroll:salaryTemplates.employeeSalary.historyTimeline.effectiveFrom", {
+                      date: formatDate(item.effectiveFrom),
+                    })}
                   </span>
                   {item.effectiveTo ? (
                     <span className="text-[10px] text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                      Đến: {formatDate(item.effectiveTo)}
+                      {t("payroll:salaryTemplates.employeeSalary.historyTimeline.effectiveTo", {
+                        date: formatDate(item.effectiveTo),
+                      })}
                     </span>
                   ) : (
                     <span className="text-[10px] text-success bg-success/10 px-2 py-0.5 rounded-full">
-                      Đang hoạt động
+                      {t("payroll:salaryTemplates.employeeSalary.historyTimeline.active")}
                     </span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-muted-foreground mb-2">
                   <div>
-                    Lương cơ bản:{" "}
+                    {t("payroll:salaryTemplates.employeeSalary.historyTimeline.baseSalaryLabel")}{" "}
                     <span className="font-semibold text-foreground">
                       {formatCurrency(Number(item.baseSalary))}
                     </span>
@@ -67,7 +78,9 @@ export function SalaryConfigHistoryTimeline({
 
                 {item.note && (
                   <div className="mt-2 text-[11px] text-muted-foreground italic bg-background p-1.5 rounded border border-border/30">
-                    Ghi chú: {item.note}
+                    {t("payroll:salaryTemplates.employeeSalary.historyTimeline.note", {
+                      note: item.note,
+                    })}
                   </div>
                 )}
               </div>

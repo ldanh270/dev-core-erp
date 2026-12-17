@@ -12,6 +12,7 @@ import {
 import { getRoleLabel } from "@/config/entities/employee.config"
 import type { CreateEmployeeFormValues } from "@/hooks/employees/use-employee-create-modal"
 import { useEmployeeCreateModal } from "@/hooks/employees/use-employee-create-modal"
+import { useLocale } from "@/hooks/use-locale"
 import { usePositions } from "@/hooks/use-position-query"
 import type { IRole } from "@/types/security.types"
 
@@ -30,6 +31,7 @@ export interface IEmployeeCreateModalProps {
  * Wide, enterprise-grade modal containing a form to register a brand new employee record.
  */
 export function EmployeeCreateModal({ isOpen, onClose }: IEmployeeCreateModalProps) {
+  const { t } = useLocale()
   const { register, handleSubmit, setValue, watch, errors, isPending, handleClose, roles } =
     useEmployeeCreateModal(onClose)
   const { data: positions = [] } = usePositions()
@@ -40,9 +42,11 @@ export function EmployeeCreateModal({ isOpen, onClose }: IEmployeeCreateModalPro
         {/* Header toolbar banner */}
         <div className="px-10 pt-10 pb-6 bg-muted/10 border-b border-border flex justify-between items-start shrink-0">
           <div>
-            <h2 className="text-2xl font-bold tracking-tight text-foreground">Thêm nhân sự mới</h2>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground">
+              {t("employees:directoryWizard.createModal.title")}
+            </h2>
             <p className="text-[13px] text-muted-foreground mt-1.5">
-              Điền đầy đủ các thông tin cần thiết để đăng ký hồ sơ nhân viên mới
+              {t("employees:directoryWizard.createModal.description")}
             </p>
           </div>
           <button
@@ -87,7 +91,7 @@ export function EmployeeCreateModal({ isOpen, onClose }: IEmployeeCreateModalPro
         {/* Actions footer toolbar */}
         <div className="px-10 py-6 bg-muted/10 border-t border-border flex items-center justify-end gap-3 shrink-0">
           <Button variant="outline" onClick={handleClose} type="button" className="min-w-24">
-            Hủy
+            {t("employees:directoryWizard.createModal.cancel")}
           </Button>
           <Button
             type="submit"
@@ -95,7 +99,9 @@ export function EmployeeCreateModal({ isOpen, onClose }: IEmployeeCreateModalPro
             disabled={isPending}
             className="min-w-32"
           >
-            {isPending ? "Đang lưu..." : "Lưu nhân sự"}
+            {isPending
+              ? t("employees:directoryWizard.createModal.saving")
+              : t("employees:directoryWizard.createModal.save")}
           </Button>
         </div>
       </div>
@@ -116,20 +122,22 @@ function CreateAccountSection({
   setValue: UseFormSetValue<CreateEmployeeFormValues>
   roles: IRole[]
 }) {
+  const { t } = useLocale()
+
   return (
     <section className="grid grid-cols-12 gap-8">
       <div className="col-span-4 space-y-1">
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-          Tài khoản & Phân quyền
+          {t("employees:directoryWizard.createModal.accountSection.title")}
         </h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Thông tin đăng nhập và quyền truy cập vào hệ thống.
+          {t("employees:directoryWizard.createModal.accountSection.description")}
         </p>
       </div>
       <div className="col-span-8 grid grid-cols-2 gap-5">
         <div className="space-y-1.5">
           <Label htmlFor="username" className="text-[12px] text-muted-foreground font-medium">
-            Tên đăng nhập *
+            {t("employees:directoryWizard.createModal.accountSection.usernameLabel")}
           </Label>
           <Input
             id="username"
@@ -141,7 +149,7 @@ function CreateAccountSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="email" className="text-[12px] text-muted-foreground font-medium">
-            Email *
+            {t("employees:directoryWizard.createModal.accountSection.emailLabel")}
           </Label>
           <Input
             id="email"
@@ -154,7 +162,7 @@ function CreateAccountSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="password" className="text-[12px] text-muted-foreground font-medium">
-            Mật khẩu *
+            {t("employees:directoryWizard.createModal.accountSection.passwordLabel")}
           </Label>
           <Input
             id="password"
@@ -167,7 +175,7 @@ function CreateAccountSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="role" className="text-[12px] text-muted-foreground font-medium">
-            Phân quyền
+            {t("employees:directoryWizard.createModal.accountSection.roleLabel")}
           </Label>
           <Select
             value={watch("role") || (roles[0]?.name ?? "")}
@@ -176,7 +184,11 @@ function CreateAccountSection({
             }}
           >
             <SelectTrigger id="role" className="h-10 bg-background">
-              <SelectValue placeholder="Chọn vai trò..." />
+              <SelectValue
+                placeholder={t(
+                  "employees:directoryWizard.createModal.accountSection.rolePlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
               {roles.map((role) => (
@@ -203,20 +215,22 @@ function CreateBasicInfoSection({
   watch: UseFormWatch<CreateEmployeeFormValues>
   setValue: UseFormSetValue<CreateEmployeeFormValues>
 }) {
+  const { t } = useLocale()
+
   return (
     <section className="grid grid-cols-12 gap-8">
       <div className="col-span-4 space-y-1">
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-          Thông tin cơ bản
+          {t("employees:directoryWizard.createModal.basicInfoSection.title")}
         </h3>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Định danh và phương thức liên lạc cá nhân.
+          {t("employees:directoryWizard.createModal.basicInfoSection.description")}
         </p>
       </div>
       <div className="col-span-8 grid grid-cols-2 gap-5">
         <div className="col-span-2 space-y-1.5">
           <Label htmlFor="fullName" className="text-[12px] text-muted-foreground font-medium">
-            Họ và tên *
+            {t("employees:directoryWizard.createModal.basicInfoSection.fullNameLabel")}
           </Label>
           <Input
             id="fullName"
@@ -228,7 +242,7 @@ function CreateBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="phone" className="text-[12px] text-muted-foreground font-medium">
-            Số điện thoại
+            {t("employees:directoryWizard.createModal.basicInfoSection.phoneLabel")}
           </Label>
           <Input
             id="phone"
@@ -240,7 +254,7 @@ function CreateBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="nationalId" className="text-[12px] text-muted-foreground font-medium">
-            CCCD / CMND
+            {t("employees:directoryWizard.createModal.basicInfoSection.nationalIdLabel")}
           </Label>
           <Input
             id="nationalId"
@@ -254,7 +268,7 @@ function CreateBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="dateOfBirth" className="text-[12px] text-muted-foreground font-medium">
-            Ngày sinh
+            {t("employees:directoryWizard.createModal.basicInfoSection.dateOfBirthLabel")}
           </Label>
           <DatePicker
             id="dateOfBirth"
@@ -265,7 +279,9 @@ function CreateBasicInfoSection({
                 shouldDirty: true,
               })
             }}
-            placeholder="Chọn ngày sinh..."
+            placeholder={t(
+              "employees:directoryWizard.createModal.basicInfoSection.dateOfBirthPlaceholder",
+            )}
           />
           {errors.dateOfBirth && (
             <p className="text-xs text-destructive">{errors.dateOfBirth.message}</p>
@@ -274,7 +290,7 @@ function CreateBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="address" className="text-[12px] text-muted-foreground font-medium">
-            Địa chỉ
+            {t("employees:directoryWizard.createModal.basicInfoSection.addressLabel")}
           </Label>
           <Input
             id="address"

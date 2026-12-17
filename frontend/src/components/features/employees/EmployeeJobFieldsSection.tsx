@@ -17,6 +17,7 @@ import {
   getEmployeeStatusLabel,
   getEmployeeTypeLabel,
 } from "@/config/entities/employee.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { EmployeeStatus, WorkScheduleType } from "@/types/employee.types"
 
 import type {
@@ -60,20 +61,22 @@ export function EmployeeJobFieldsSection<
   positions,
   isEdit = false,
 }: IEmployeeJobFieldsSectionProps<TFieldValues>) {
+  const { t } = useLocale()
+
   return (
     <section className={isEdit ? "" : "grid grid-cols-12 gap-8"}>
       {!isEdit ? (
         <div className="col-span-4 space-y-1">
           <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
-            Công việc & Hợp đồng
+            {t("employees:directoryWizard.jobFields.title")}
           </h3>
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Thiết lập chức danh và hình thức làm việc tại công ty.
+            {t("employees:directoryWizard.jobFields.description")}
           </p>
         </div>
       ) : (
         <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Công việc & Hợp đồng
+          {t("employees:directoryWizard.jobFields.title")}
         </h3>
       )}
 
@@ -87,7 +90,7 @@ export function EmployeeJobFieldsSection<
         <div className={isEdit ? "grid grid-cols-2 gap-4" : "contents"}>
           <div className="space-y-1.5">
             <Label htmlFor="positionId" className="text-[12px] text-muted-foreground font-medium">
-              Chức danh (Vị trí)
+              {t("employees:directoryWizard.jobFields.positionLabel")}
             </Label>
             <Select
               value={(watch("positionId" as Path<TFieldValues>) as string) || "none"}
@@ -106,10 +109,14 @@ export function EmployeeJobFieldsSection<
                 id="positionId"
                 className={`h-10 bg-background ${errors.positionId ? "border-destructive" : ""}`}
               >
-                <SelectValue placeholder="-- Chọn chức danh --" />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.jobFields.positionPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">-- Chọn chức danh --</SelectItem>
+                <SelectItem value="none">
+                  {t("employees:directoryWizard.jobFields.positionPlaceholder")}
+                </SelectItem>
                 {positions.map((pos) => (
                   <SelectItem key={pos.id} value={pos.id}>
                     {pos.name}
@@ -124,7 +131,7 @@ export function EmployeeJobFieldsSection<
 
           <div className="space-y-1.5">
             <Label htmlFor="employeeType" className="text-[12px] text-muted-foreground font-medium">
-              Loại nhân sự
+              {t("employees:directoryWizard.jobFields.employeeTypeLabel")}
             </Label>
             <Select
               value={
@@ -143,7 +150,9 @@ export function EmployeeJobFieldsSection<
               }}
             >
               <SelectTrigger id="employeeType" className="h-10 bg-background">
-                <SelectValue placeholder="Chọn loại nhân sự..." />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.jobFields.employeeTypePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
                 {EMPLOYMENT_CATEGORY_TYPES.map((typeKey) => (
@@ -159,7 +168,9 @@ export function EmployeeJobFieldsSection<
         <div className={isEdit ? "grid grid-cols-2 gap-4" : "contents"}>
           <div className="space-y-1.5">
             <Label htmlFor="status" className="text-[12px] text-muted-foreground font-medium">
-              Trạng thái{isEdit ? "" : " ban đầu"}
+              {isEdit
+                ? t("employees:directoryWizard.jobFields.statusEditLabel")
+                : t("employees:directoryWizard.jobFields.statusCreateLabel")}
             </Label>
             <Select
               value={(watch("status" as Path<TFieldValues>) as string) || EMPLOYEE_STATUSES[0]}
@@ -175,7 +186,9 @@ export function EmployeeJobFieldsSection<
               }}
             >
               <SelectTrigger id="status" className="h-10 bg-background">
-                <SelectValue placeholder="Chọn trạng thái..." />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.jobFields.statusPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
                 {EMPLOYEE_STATUSES.map((statusKey) => (
@@ -192,7 +205,7 @@ export function EmployeeJobFieldsSection<
               htmlFor="workScheduleType"
               className="text-[12px] text-muted-foreground font-medium"
             >
-              Hình thức làm việc
+              {t("employees:directoryWizard.jobFields.workScheduleLabel")}
             </Label>
             <Select
               value={
@@ -211,7 +224,9 @@ export function EmployeeJobFieldsSection<
               }}
             >
               <SelectTrigger id="workScheduleType" className="h-10 bg-background">
-                <SelectValue placeholder="Chọn hình thức làm việc..." />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.jobFields.workSchedulePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
                 {WORK_SCHEDULE_TYPES.map((typeKey) => (
@@ -229,7 +244,9 @@ export function EmployeeJobFieldsSection<
         <div className={isEdit ? "grid grid-cols-2 gap-4" : "col-span-2 space-y-1.5"}>
           <div className="space-y-1.5">
             <Label htmlFor="startDate" className="text-[12px] text-muted-foreground font-medium">
-              Ngày bắt đầu{isEdit ? "" : " làm việc"}
+              {isEdit
+                ? t("employees:directoryWizard.jobFields.startDateEditLabel")
+                : t("employees:directoryWizard.jobFields.startDateCreateLabel")}
             </Label>
             <DatePicker
               id="startDate"
@@ -241,7 +258,7 @@ export function EmployeeJobFieldsSection<
                   { shouldValidate: true, shouldDirty: true },
                 )
               }}
-              placeholder="Chọn ngày bắt đầu..."
+              placeholder={t("employees:directoryWizard.jobFields.startDatePlaceholder")}
             />
             {errors.startDate && (
               <p className="text-xs text-destructive">{errors.startDate.message as string}</p>
@@ -251,7 +268,7 @@ export function EmployeeJobFieldsSection<
           {isEdit && (
             <div className="space-y-1.5">
               <Label htmlFor="endDate" className="text-[12px] text-muted-foreground">
-                Ngày kết thúc
+                {t("employees:directoryWizard.jobFields.endDateLabel")}
               </Label>
               <DatePicker
                 id="endDate"
@@ -263,7 +280,7 @@ export function EmployeeJobFieldsSection<
                     { shouldValidate: true, shouldDirty: true },
                   )
                 }}
-                placeholder="Chọn ngày kết thúc..."
+                placeholder={t("employees:directoryWizard.jobFields.endDatePlaceholder")}
               />
               {errors.endDate && (
                 <p className="text-xs text-destructive">{errors.endDate.message as string}</p>

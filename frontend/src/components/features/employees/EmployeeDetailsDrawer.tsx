@@ -12,6 +12,8 @@ import {
 } from "@/config/entities/employee.config"
 import { useEmployee } from "@/hooks/employees/queries/use-employee-query"
 import { useEmployeeContractActions } from "@/hooks/employees/use-employee-contract-actions"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IContract } from "@/types/employee-contract.types"
 import type { IEmployee } from "@/types/employee.types"
 
@@ -34,9 +36,9 @@ interface IEmployeeDetailsDrawerProps {
   onEdit?: (employee: IEmployee) => void
 }
 
-function formatDate(dateStr?: string | null) {
-  if (!dateStr) return "Chưa cập nhật"
-  return new Date(dateStr).toLocaleDateString("vi-VN", {
+function formatDate(dateStr: string | null | undefined, dateLocale: string, emptyLabel: string) {
+  if (!dateStr) return emptyLabel
+  return new Date(dateStr).toLocaleDateString(dateLocale, {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -44,6 +46,7 @@ function formatDate(dateStr?: string | null) {
 }
 
 export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsDrawerProps) {
+  const { t } = useLocale()
   const { data: employee, isLoading, error } = useEmployee(employeeId || "")
   const {
     isContractModalOpen,
@@ -78,12 +81,14 @@ export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsD
 
       {!isLoading && (error || (!employee && employeeId)) && (
         <div className="p-8 flex flex-col items-center justify-center text-center h-full">
-          <h2 className="text-lg font-medium text-destructive mb-1">Không thể tải hồ sơ</h2>
+          <h2 className="text-lg font-medium text-destructive mb-1">
+            {t("employees:directoryWizard.detailsDrawer.loadErrorTitle")}
+          </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Đã có lỗi xảy ra hoặc nhân sự không tồn tại.
+            {t("employees:directoryWizard.detailsDrawer.loadErrorDescription")}
           </p>
           <Button onClick={onClose} variant="outline" size="sm">
-            Đóng
+            {t("employees:directoryWizard.detailsDrawer.close")}
           </Button>
         </div>
       )}
@@ -123,6 +128,8 @@ export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsD
 }
 
 function EmployeeDrawerHeader({ employee }: { employee: IEmployee }) {
+  useLocale()
+
   return (
     <div className="px-10 pt-14 pb-8 bg-muted/20 border-b border-border">
       <div className="flex flex-col sm:row gap-6 items-start sm:items-center">
@@ -162,16 +169,20 @@ function EmployeeDrawerHeader({ employee }: { employee: IEmployee }) {
 }
 
 function EmployeeOrganizationSection({ employee }: { employee: IEmployee }) {
+  const { t } = useLocale()
+
   return (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-        Tổ chức & Vị trí
+        {t("employees:directoryWizard.detailsDrawer.organization.title")}
       </h3>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="border border-border rounded-xl p-4 bg-card">
           <div className="flex items-center gap-2.5 text-muted-foreground mb-1.5">
             <Briefcase size={14} />
-            <span className="text-[12px] font-medium">Chức danh</span>
+            <span className="text-[12px] font-medium">
+              {t("employees:directoryWizard.detailsDrawer.organization.position")}
+            </span>
           </div>
           <div className="text-[14px] text-foreground font-medium pl-6">
             {employee.position || "—"}
@@ -181,7 +192,9 @@ function EmployeeOrganizationSection({ employee }: { employee: IEmployee }) {
         <div className="border border-border rounded-xl p-4 bg-card">
           <div className="flex items-center gap-2.5 text-muted-foreground mb-1.5">
             <User size={14} />
-            <span className="text-[12px] font-medium">Phân quyền hệ thống</span>
+            <span className="text-[12px] font-medium">
+              {t("employees:directoryWizard.detailsDrawer.organization.systemRole")}
+            </span>
           </div>
           <div className="text-[14px] text-foreground font-medium pl-6 capitalize">
             {employee.role ? getRoleLabel(employee.role) : "—"}
@@ -191,7 +204,9 @@ function EmployeeOrganizationSection({ employee }: { employee: IEmployee }) {
         <div className="border border-border rounded-xl p-4 bg-card">
           <div className="flex items-center gap-2.5 text-muted-foreground mb-1.5">
             <Building size={14} />
-            <span className="text-[12px] font-medium">Loại nhân sự</span>
+            <span className="text-[12px] font-medium">
+              {t("employees:directoryWizard.detailsDrawer.organization.employeeType")}
+            </span>
           </div>
           <div className="text-[14px] text-foreground font-medium pl-6">
             {getEmployeeTypeLabel(employee.employeeType)}
@@ -201,7 +216,9 @@ function EmployeeOrganizationSection({ employee }: { employee: IEmployee }) {
         <div className="border border-border rounded-xl p-4 bg-card">
           <div className="flex items-center gap-2.5 text-muted-foreground mb-1.5">
             <Building size={14} />
-            <span className="text-[12px] font-medium">Hình thức làm việc</span>
+            <span className="text-[12px] font-medium">
+              {t("employees:directoryWizard.detailsDrawer.organization.workSchedule")}
+            </span>
           </div>
           <div className="text-[14px] text-foreground font-medium pl-6">
             {getWorkScheduleTypeLabel(employee.workScheduleType)}
@@ -227,11 +244,13 @@ function EmployeeContractsSection({
   onTerminateContract: (contract: IContract) => void
   onSignContract: (contract: IContract) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <section>
       <div className="flex items-center justify-between mb-3">
         <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-          <FileText size={15} /> Hợp đồng lao động
+          <FileText size={15} /> {t("employees:directoryWizard.detailsDrawer.contracts.title")}
         </h3>
         <Button
           size="sm"
@@ -239,7 +258,7 @@ function EmployeeContractsSection({
           onClick={onCreateContract}
           className="rounded-full text-xs h-8 gap-1 border-border"
         >
-          <Plus size={14} /> Tạo hợp đồng
+          <Plus size={14} /> {t("employees:directoryWizard.detailsDrawer.contracts.createButton")}
         </Button>
       </div>
       <ContractList
@@ -255,31 +274,41 @@ function EmployeeContractsSection({
 }
 
 function EmployeeContactAndBioSection({ employee }: { employee: IEmployee }) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const emptyDateLabel = t("employees:directoryWizard.detailsDrawer.notUpdated")
+
   return (
     <>
       <section>
         <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Liên hệ
+          {t("employees:directoryWizard.detailsDrawer.contact.title")}
         </h3>
         <div className="border border-border rounded-xl bg-card overflow-hidden divide-y divide-border">
           <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-3 text-muted-foreground">
               <Mail size={16} strokeWidth={1.5} />
-              <span className="text-[13px]">Email</span>
+              <span className="text-[13px]">
+                {t("employees:directoryWizard.detailsDrawer.contact.email")}
+              </span>
             </div>
             <span className="text-[14px] font-medium">{employee.email}</span>
           </div>
           <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-3 text-muted-foreground">
               <Phone size={16} strokeWidth={1.5} />
-              <span className="text-[13px]">Điện thoại</span>
+              <span className="text-[13px]">
+                {t("employees:directoryWizard.detailsDrawer.contact.phone")}
+              </span>
             </div>
             <span className="text-[14px] font-medium">{employee.phone || "—"}</span>
           </div>
           <div className="p-4 flex flex-col gap-2">
             <div className="flex items-center gap-3 text-muted-foreground">
               <MapPin size={16} strokeWidth={1.5} />
-              <span className="text-[13px]">Địa chỉ thường trú</span>
+              <span className="text-[13px]">
+                {t("employees:directoryWizard.detailsDrawer.contact.permanentAddress")}
+              </span>
             </div>
             <span className="text-[14px] font-medium pl-7 leading-snug">
               {employee.address || "—"}
@@ -290,22 +319,26 @@ function EmployeeContactAndBioSection({ employee }: { employee: IEmployee }) {
 
       <section>
         <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Hồ sơ cá nhân
+          {t("employees:directoryWizard.detailsDrawer.bio.title")}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="border border-border rounded-xl p-4 bg-card flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <Calendar size={14} />
-              <span className="text-[12px] font-medium">Ngày sinh</span>
+              <span className="text-[12px] font-medium">
+                {t("employees:directoryWizard.detailsDrawer.bio.dateOfBirth")}
+              </span>
             </div>
             <div className="text-[14px] text-foreground font-medium">
-              {formatDate(employee.dateOfBirth)}
+              {formatDate(employee.dateOfBirth, dateLocale, emptyDateLabel)}
             </div>
           </div>
           <div className="border border-border rounded-xl p-4 bg-card flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <Hash size={14} />
-              <span className="text-[12px] font-medium">CCCD / CMND</span>
+              <span className="text-[12px] font-medium">
+                {t("employees:directoryWizard.detailsDrawer.bio.nationalId")}
+              </span>
             </div>
             <div className="text-[14px] text-foreground font-medium font-mono">
               {employee.nationalId || "—"}
@@ -314,19 +347,23 @@ function EmployeeContactAndBioSection({ employee }: { employee: IEmployee }) {
           <div className="border border-border rounded-xl p-4 bg-card flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <Calendar size={14} />
-              <span className="text-[12px] font-medium">Ngày vào làm</span>
+              <span className="text-[12px] font-medium">
+                {t("employees:directoryWizard.detailsDrawer.bio.startDate")}
+              </span>
             </div>
             <div className="text-[14px] text-foreground font-medium">
-              {formatDate(employee.startDate)}
+              {formatDate(employee.startDate, dateLocale, emptyDateLabel)}
             </div>
           </div>
           <div className="border border-border rounded-xl p-4 bg-card flex flex-col justify-between gap-3">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <Calendar size={14} />
-              <span className="text-[12px] font-medium">Ngày kết thúc HĐ</span>
+              <span className="text-[12px] font-medium">
+                {t("employees:directoryWizard.detailsDrawer.bio.contractEndDate")}
+              </span>
             </div>
             <div className="text-[14px] text-foreground font-medium">
-              {formatDate(employee.endDate)}
+              {formatDate(employee.endDate, dateLocale, emptyDateLabel)}
             </div>
           </div>
         </div>

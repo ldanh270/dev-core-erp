@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IEmployee } from "@/types/employee.types"
 import type { IPayslipTemplate } from "@/types/payroll.types"
@@ -40,11 +41,13 @@ export function useEmployeeSalaryColumns({
   onOpenConfigDialog,
   onOpenHistoryDialog,
 }: IUseEmployeeSalaryColumnsProps) {
+  const { t } = useLocale()
+
   return useMemo<IDataTableColumn<IEmployee>[]>(
     () => [
       {
         id: "index",
-        header: "STT",
+        header: t("payroll:salaryTemplates.employeeSalary.columns.index"),
         width: getTableColWidthPx("INDEX"),
         minWidth: `${TABLE_COL_WIDTH.INDEX}px`,
         align: "center",
@@ -55,7 +58,7 @@ export function useEmployeeSalaryColumns({
       },
       {
         id: "employee",
-        header: "Nhân sự",
+        header: t("payroll:salaryTemplates.employeeSalary.columns.employee"),
         width: getTableColWidthPx("EMPLOYEE"),
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         sticky: true,
@@ -98,7 +101,7 @@ export function useEmployeeSalaryColumns({
       },
       {
         id: "position",
-        header: "Vị trí / Vai trò",
+        header: t("payroll:salaryTemplates.employeeSalary.columns.position"),
         width: getTableColWidthPx("POSITION"),
         minWidth: `${TABLE_COL_WIDTH.POSITION}px`,
         hideBelow: "md",
@@ -125,7 +128,7 @@ export function useEmployeeSalaryColumns({
       },
       {
         id: "salaryConfig",
-        header: "Lương cơ bản & Mẫu phiếu lương",
+        header: t("payroll:salaryTemplates.employeeSalary.columns.salaryConfig"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (emp) => <EmployeeSalaryInfoCell employeeId={emp.id} templates={templates} />,
@@ -143,7 +146,7 @@ export function useEmployeeSalaryColumns({
                 variant="ghost"
                 size="icon"
                 className="size-8 rounded-full cursor-pointer"
-                aria-label="Thao tác"
+                aria-label={t("actions.actions")}
               >
                 <MoreHorizontal className="size-4" />
               </Button>
@@ -160,7 +163,7 @@ export function useEmployeeSalaryColumns({
                 className="gap-2 cursor-pointer"
               >
                 <FileText className="size-3.5" />
-                Gán mẫu phiếu lương
+                {t("payroll:salaryTemplates.employeeSalary.columns.assignTemplate")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -173,13 +176,13 @@ export function useEmployeeSalaryColumns({
                 className="gap-2 cursor-pointer"
               >
                 <History className="size-3.5" />
-                Xem lịch sử phiếu lương
+                {t("payroll:salaryTemplates.employeeSalary.columns.viewPayslipHistory")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
       },
     ],
-    [page, limit, templates, onOpenConfigDialog, onOpenHistoryDialog],
+    [page, limit, templates, onOpenConfigDialog, onOpenHistoryDialog, t],
   )
 }

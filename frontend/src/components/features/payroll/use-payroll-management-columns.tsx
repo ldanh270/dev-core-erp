@@ -11,16 +11,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { PAYROLL_STATUS, PAYROLL_STATUS_LABELS } from "@/config/entities/payroll.config"
+import { PAYROLL_STATUS, getPayrollStatusLabel } from "@/config/entities/payroll.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { cn, formatCurrency } from "@/lib/utils"
 import type { IPayroll } from "@/types/payroll.types"
 
 import { useMemo } from "react"
 
 import { CheckCircle2, MoreHorizontal, XCircle } from "lucide-react"
-
-const PAYROLL_STATUS_LABELS_MAP = new Map(Object.entries(PAYROLL_STATUS_LABELS))
 
 const getPayrollStatusVariant = (status: string): "info" | "success" | "danger" | "neutral" => {
   switch (status) {
@@ -49,28 +49,36 @@ export function usePayrollManagementColumns({
   onApprove,
   onReject,
 }: IUsePayrollManagementColumnsProps) {
+  const { t, locale } = useLocale()
+  const intlLocale = locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
+
   return useMemo<IDataTableColumn<IPayroll>[]>(
     () => [
       {
         id: "cycle",
-        header: "Kỳ lương",
+        header: t("payroll:managementPayslips.management.columns.period"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         sticky: true,
         cell: (item) => (
           <div className="flex flex-col">
             <span className={TYPOGRAPHY.CELL_PRIMARY}>
-              Tháng {item.periodMonth}/{item.periodYear}
+              {t("payroll:managementPayslips.common.periodMonthYear", {
+                month: item.periodMonth,
+                year: item.periodYear,
+              })}
             </span>
             <span className={TYPOGRAPHY.CELL_SECONDARY}>
-              Khởi tạo: {new Date(item.createdAt).toLocaleDateString("vi-VN")}
+              {t("payroll:managementPayslips.management.columns.createdAt", {
+                date: new Date(item.createdAt).toLocaleDateString(intlLocale),
+              })}
             </span>
           </div>
         ),
       },
       {
         id: "totalAmount",
-        header: "Tổng chi trả",
+        header: t("payroll:managementPayslips.management.columns.totalAmount"),
         width: getTableColWidthPx("CURRENCY"),
         minWidth: `${TABLE_COL_WIDTH.CURRENCY}px`,
         align: "right",
@@ -87,12 +95,12 @@ export function usePayrollManagementColumns({
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("payroll:managementPayslips.management.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         align: "center",
         cell: (item) => {
-          const label = PAYROLL_STATUS_LABELS_MAP.get(item.status) || item.status
+          const label = getPayrollStatusLabel(item.status)
           return <StatusPill label={label} variant={getPayrollStatusVariant(item.status)} />
         },
       },
@@ -110,7 +118,7 @@ export function usePayrollManagementColumns({
                 variant="ghost"
                 size="icon"
                 className="size-8 rounded-full hover:bg-muted/60 transition-colors cursor-pointer"
-                aria-label="Thao tác"
+                aria-label={t("common:actions.actions")}
                 onClick={(event) => event.stopPropagation()}
                 onKeyDown={(event) => event.stopPropagation()}
               >
@@ -129,7 +137,7 @@ export function usePayrollManagementColumns({
                 }}
                 className="cursor-pointer text-xs font-medium"
               >
-                Xem chi tiết
+                {t("common:actions.viewDetail")}
               </DropdownMenuItem>
               {item.status === PAYROLL_STATUS.DRAFT && (
                 <>
@@ -139,7 +147,8 @@ export function usePayrollManagementColumns({
                     }}
                     className="cursor-pointer text-xs font-medium text-emerald-600 focus:text-emerald-600 focus:bg-emerald-50 dark:focus:bg-emerald-950/30"
                   >
-                    <CheckCircle2 className="size-3.5 mr-2" /> Duyệt bảng lương
+                    <CheckCircle2 className="size-3.5 mr-2" />{" "}
+                    {t("payroll:managementPayslips.management.actions.approvePayroll")}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onClick={() => {
@@ -147,7 +156,8 @@ export function usePayrollManagementColumns({
                     }}
                     className="cursor-pointer text-xs font-medium text-destructive focus:text-destructive focus:bg-destructive/10"
                   >
-                    <XCircle className="size-3.5 mr-2" /> Từ chối
+                    <XCircle className="size-3.5 mr-2" />{" "}
+                    {t("payroll:managementPayslips.actions.reject")}
                   </DropdownMenuItem>
                 </>
               )}
@@ -156,6 +166,6 @@ export function usePayrollManagementColumns({
         ),
       },
     ],
-    [onApprove, onReject, onSelectPayroll],
+    [intlLocale, onApprove, onReject, onSelectPayroll, t],
   )
 }

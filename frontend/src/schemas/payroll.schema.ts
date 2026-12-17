@@ -1,16 +1,23 @@
+import { i18n } from "@/i18n"
+
 import { z } from "zod"
 
 export const createPayslipTemplateSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters").max(255),
+  name: z
+    .string()
+    .min(2, { error: () => i18n.t("payroll:managementPayslips.schema.templateNameMin") })
+    .max(255),
   description: z.string().optional(),
   components: z
     .array(
       z.object({
-        componentId: z.string().min(1, "Component is required"),
+        componentId: z
+          .string()
+          .min(1, { error: () => i18n.t("payroll:managementPayslips.schema.componentRequired") }),
         overrideFormula: z.string().optional(),
       }),
     )
-    .min(1, "At least one salary component is required"),
+    .min(1, { error: () => i18n.t("payroll:managementPayslips.schema.componentsMin") }),
 })
 
 export type CreatePayslipTemplateFormData = z.infer<typeof createPayslipTemplateSchema>
@@ -19,9 +26,15 @@ export type CreatePayslipTemplateFormData = z.infer<typeof createPayslipTemplate
  * Validation schema for configuring an employee's salary and assigned payslip template.
  */
 export const salaryConfigFormSchema = z.object({
-  templateId: z.string().min(1, "Vui lòng chọn mẫu phiếu lương"),
-  baseSalary: z.number().min(0, "Lương cơ bản không được âm"),
-  effectiveFrom: z.string().min(1, "Vui lòng nhập ngày áp dụng"),
+  templateId: z
+    .string()
+    .min(1, { error: () => i18n.t("payroll:managementPayslips.schema.templateRequired") }),
+  baseSalary: z
+    .number()
+    .min(0, { error: () => i18n.t("payroll:managementPayslips.schema.baseSalaryMin") }),
+  effectiveFrom: z
+    .string()
+    .min(1, { error: () => i18n.t("payroll:managementPayslips.schema.effectiveFromRequired") }),
   note: z.string().optional(),
 })
 

@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import type {
   IEducationItem,
   IEmployeeWizardFormData,
@@ -49,8 +50,8 @@ export function createFamilyMemberItem(): IFamilyMemberItem {
     nationalId: "",
     gender: "male",
     dateOfBirth: "",
-    nationality: "Việt Nam",
-    ethnicity: "Kinh",
+    nationality: i18n.t("employees:directoryWizard.wizard.defaults.nationality"),
+    ethnicity: i18n.t("employees:directoryWizard.wizard.defaults.ethnicity"),
     relationship: "",
     birthAddress: "",
     isDependent: false,
@@ -70,8 +71,8 @@ export function getInitialWizardFormData(defaultEmployeeCode: string): IEmployee
     gender: "male",
     dateOfBirth: "",
     placeOfBirth: "",
-    nationality: "Việt Nam",
-    ethnicity: "Kinh",
+    nationality: i18n.t("employees:directoryWizard.wizard.defaults.nationality"),
+    ethnicity: i18n.t("employees:directoryWizard.wizard.defaults.ethnicity"),
     religion: "",
     nationalId: "",
     idIssueDate: "",

@@ -6,6 +6,7 @@ import { EmployeeExportButton } from "@/components/features/employees/EmployeeEx
 import { useEmployeeListColumns } from "@/components/features/employees/employee-list-columns"
 import { ROUTES } from "@/config/routes.config"
 import { useEmployeeMaster } from "@/hooks/employees/use-employee-master"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { Plus } from "lucide-react"
@@ -15,6 +16,7 @@ import { Plus } from "lucide-react"
  * Pure dumb UI; query, pagination, search, and action handlers live in `useEmployeeMaster`.
  */
 export default function EmployeeList() {
+  const { t } = useLocale()
   const {
     query,
     tabsConfig,
@@ -47,12 +49,12 @@ export default function EmployeeList() {
 
   return (
     <DataTablePage
-      title="Nhân sự"
-      description="Quản lý hồ sơ toàn bộ nhân sự công ty."
+      title={t("employees:directoryWizard.list.pageTitle")}
+      description={t("employees:directoryWizard.list.pageDescription")}
       primaryAction={
         isAdminOrManager
           ? {
-              label: "Thêm nhân sự",
+              label: t("employees:directoryWizard.list.addEmployee"),
               icon: Plus,
               onClick: () => routerNavigate(ROUTES.HRM.CREATE_EMPLOYEE),
             }
@@ -61,7 +63,7 @@ export default function EmployeeList() {
       toolbarActions={<EmployeeExportButton />}
       tabs={tabsConfig}
       search={{
-        placeholder: "Tìm kiếm họ tên, email...",
+        placeholder: t("employees:directoryWizard.list.searchPlaceholder"),
         value: query.search || "",
         onSearch: handleSearchKeyword,
       }}
@@ -74,8 +76,8 @@ export default function EmployeeList() {
       activeRowKey={viewingEmployeeId}
       isLoading={isLoading || isFetching}
       emptyState={{
-        title: "Chưa có nhân sự nào",
-        description: "Bắt đầu tạo hồ sơ nhân sự mới cho công ty.",
+        title: t("employees:directoryWizard.list.emptyTitle"),
+        description: t("employees:directoryWizard.list.emptyDescription"),
       }}
       onResetFilters={handleResetFilters}
       pagination={paginationConfig}

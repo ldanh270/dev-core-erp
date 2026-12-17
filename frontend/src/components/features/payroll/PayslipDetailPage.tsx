@@ -2,6 +2,7 @@ import { AppDrawer } from "@/components/common/AppDrawer"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
+import { useLocale } from "@/hooks/use-locale"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayslip } from "@/types/payroll.types"
 
@@ -22,6 +23,7 @@ interface IPayslipDetailPageProps {
 }
 
 export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) {
+  const { t } = useLocale()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [feedbackDate, setFeedbackDate] = useState("")
 
@@ -34,7 +36,7 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
 
   return !payslip ? (
     <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
-      <p>Không thể tải thông tin phiếu lương.</p>
+      <p>{t("payroll:managementPayslips.payslipDetail.loadError")}</p>
     </div>
   ) : (
     <>
@@ -60,18 +62,18 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
             <TabsList className="w-full sm:w-auto justify-start">
               <TabsTrigger value="daily-work" className="gap-2">
                 <Clock className="h-4 w-4" />
-                Công theo ngày
+                {t("payroll:managementPayslips.payslipDetail.tabs.dailyWork")}
               </TabsTrigger>
               <TabsTrigger value="additions" className="gap-2">
                 <DollarSign className="h-4 w-4" />
-                Thu nhập
+                {t("payroll:managementPayslips.payslipDetail.tabs.additions")}
                 <span className="hidden md:inline text-success">
                   +{formatCurrency(payslip.totalAdditions)}
                 </span>
               </TabsTrigger>
               <TabsTrigger value="deductions" className="gap-2">
                 <Activity className="h-4 w-4" />
-                Khấu trừ
+                {t("payroll:managementPayslips.payslipDetail.tabs.deductions")}
                 <span className="hidden md:inline text-destructive">
                   -{formatCurrency(payslip.totalDeductions)}
                 </span>
@@ -87,7 +89,7 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
                 }}
               >
                 <MessageSquare className="h-4 w-4 mr-2" />
-                Báo sai lệch
+                {t("payroll:managementPayslips.payslipDetail.reportDiscrepancy")}
               </Button>
             ) : null}
           </div>
@@ -124,21 +126,28 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
  * Standalone right-side detail sheet wrapper for non-table views.
  */
 export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipDetailPageProps) {
+  const { t } = useLocale()
+  const periodMonth = payslip?.periodMonth ?? payslip?.payroll?.periodMonth
+  const periodYear = payslip?.periodYear ?? payslip?.payroll?.periodYear
+
   return (
     <AppDrawer
       isOpen={isOpen}
       onClose={onClose}
-      title="Chi tiết phiếu lương"
+      title={t("payroll:managementPayslips.payslipDetail.title")}
       description={
-        payslip && (payslip.periodMonth ?? payslip.payroll?.periodMonth)
-          ? `Kỳ lương ${payslip.periodMonth ?? payslip.payroll?.periodMonth}/${payslip.periodYear ?? payslip.payroll?.periodYear}`
+        payslip && periodMonth
+          ? t("payroll:managementPayslips.payslipDetail.periodDescription", {
+              month: periodMonth,
+              year: periodYear ?? "",
+            })
           : undefined
       }
       widthClassName="w-full sm:max-w-3xl"
       contentClassName="p-modal-body"
       footerActions={
         <Button type="button" variant="outline" onClick={onClose}>
-          Đóng
+          {t("common:actions.close")}
         </Button>
       }
     >

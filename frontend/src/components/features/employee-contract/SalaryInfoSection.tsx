@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 
 import { ChevronDown, ChevronUp } from "lucide-react"
 
@@ -24,6 +25,8 @@ export function SalaryInfoSection({
   insuranceSalary,
   onInsuranceSalaryChange,
 }: ISalaryInfoSectionProps) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button
@@ -35,7 +38,9 @@ export function SalaryInfoSection({
           <span className="text-muted-foreground">
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Thông tin lương</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:contractsInsurance.salaryInfoSection.title")}
+          </h2>
         </div>
       </button>
 
@@ -43,7 +48,8 @@ export function SalaryInfoSection({
         <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Lương cơ bản <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.salaryInfoSection.baseSalaryLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <div className="relative">
               <Input
@@ -61,7 +67,8 @@ export function SalaryInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Tỉ lệ hưởng lương (%) <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.salaryInfoSection.salaryRateLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               type="number"
@@ -77,7 +84,8 @@ export function SalaryInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Lương đóng bảo hiểm <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.salaryInfoSection.insuranceSalaryLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               type="number"

@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn, formatDate } from "@/lib/utils"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
@@ -35,11 +36,13 @@ export function usePayslipTemplatesColumns({
   onAssign,
   onDelete,
 }: IUsePayslipTemplatesColumnsProps) {
+  const { t } = useLocale()
+
   return useMemo<IDataTableColumn<IPayslipTemplate>[]>(
     () => [
       {
         id: "index",
-        header: "#",
+        header: t("payroll:salaryTemplates.payslipTemplates.columns.index"),
         width: getTableColWidthPx("INDEX"),
         minWidth: `${TABLE_COL_WIDTH.INDEX}px`,
         align: "center",
@@ -50,7 +53,7 @@ export function usePayslipTemplatesColumns({
       },
       {
         id: "name",
-        header: "Tên mẫu phiếu lương",
+        header: t("payroll:salaryTemplates.payslipTemplates.columns.name"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         sticky: true,
@@ -71,7 +74,7 @@ export function usePayslipTemplatesColumns({
       },
       {
         id: "createdAt",
-        header: "Ngày tạo",
+        header: t("payroll:salaryTemplates.payslipTemplates.columns.createdAt"),
         width: getTableColWidthPx("DATE"),
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         hideBelow: "md",
@@ -83,19 +86,20 @@ export function usePayslipTemplatesColumns({
       },
       {
         id: "createdBy",
-        header: "Người tạo",
+        header: t("payroll:salaryTemplates.payslipTemplates.columns.createdBy"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         hideBelow: "md",
         cell: (template) => (
           <span className={TYPOGRAPHY.CELL_SECONDARY}>
-            {template.createdBy?.fullName || "Hệ thống"}
+            {template.createdBy?.fullName ||
+              t("payroll:salaryTemplates.payslipTemplates.columns.createdBySystem")}
           </span>
         ),
       },
       {
         id: "description",
-        header: "Mô tả",
+        header: t("payroll:salaryTemplates.payslipTemplates.columns.description"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         hideBelow: "md",
@@ -117,7 +121,7 @@ export function usePayslipTemplatesColumns({
                 variant="ghost"
                 size="icon"
                 className="size-8 rounded-full cursor-pointer"
-                aria-label="Thao tác"
+                aria-label={t("actions.actions")}
               >
                 <MoreHorizontal className="size-4" />
               </Button>
@@ -130,7 +134,7 @@ export function usePayslipTemplatesColumns({
                 className="gap-2 cursor-pointer"
               >
                 <Users className="size-3.5" />
-                Gán cho nhân viên
+                {t("payroll:salaryTemplates.payslipTemplates.columns.assignToEmployees")}
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -139,7 +143,7 @@ export function usePayslipTemplatesColumns({
                 className="gap-2 cursor-pointer"
               >
                 <Pencil className="size-3.5" />
-                Chỉnh sửa
+                {t("actions.edit")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -149,13 +153,13 @@ export function usePayslipTemplatesColumns({
                 }}
               >
                 <Trash2 className="size-3.5" />
-                Xoá mẫu
+                {t("payroll:salaryTemplates.payslipTemplates.columns.deleteTemplate")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
       },
     ],
-    [page, limit, onOpenView, onOpenEdit, onAssign, onDelete],
+    [page, limit, onOpenView, onOpenEdit, onAssign, onDelete, t],
   )
 }

@@ -7,6 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IEmployee } from "@/types/employee.types"
 
@@ -33,6 +34,8 @@ export function EmployeeInfoSection({
   onBlur,
   isError,
 }: IEmployeeInfoSectionProps) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button
@@ -44,7 +47,9 @@ export function EmployeeInfoSection({
           <span className="text-muted-foreground">
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Thông tin nhân sự</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:contractsInsurance.employeeInfoSection.title")}
+          </h2>
         </div>
       </button>
 
@@ -52,7 +57,8 @@ export function EmployeeInfoSection({
         <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Họ và tên NLĐ <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.employeeInfoSection.fullNameLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={selectedEmployeeId}
@@ -67,7 +73,11 @@ export function EmployeeInfoSection({
                   isError && "border-destructive ring-1 ring-destructive",
                 )}
               >
-                <SelectValue placeholder="Chọn nhân sự" />
+                <SelectValue
+                  placeholder={t(
+                    "employees:contractsInsurance.employeeInfoSection.fullNamePlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {employees.map((emp) => (
@@ -79,62 +89,90 @@ export function EmployeeInfoSection({
             </Select>
             {isError && (
               <p className="text-xs text-destructive font-medium mt-1">
-                Vui lòng chọn người lao động
+                {t("employees:contractsInsurance.employeeInfoSection.fullNameRequired")}
               </p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Mã nhân sự</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.employeeInfoSection.employeeCodeLabel")}
+            </Label>
             <Input
               value={selectedEmployee?.id ? selectedEmployee.id.slice(-6).toUpperCase() : ""}
-              placeholder="Mã nhân sự"
+              placeholder={t(
+                "employees:contractsInsurance.employeeInfoSection.employeeCodePlaceholder",
+              )}
               disabled
               className="rounded-full bg-muted/40 font-mono"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Bộ phận</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.employeeInfoSection.departmentLabel")}
+            </Label>
             <Input
-              value={selectedEmployee ? "Phòng Công nghệ Thông tin" : ""}
-              placeholder="Chọn phòng ban"
+              value={
+                selectedEmployee
+                  ? t("employees:contractsInsurance.employeeInfoSection.defaultDepartment")
+                  : ""
+              }
+              placeholder={t(
+                "employees:contractsInsurance.employeeInfoSection.departmentPlaceholder",
+              )}
               disabled
               className="rounded-full bg-muted/40"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Vị trí</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.employeeInfoSection.positionLabel")}
+            </Label>
             <Input
               value={selectedEmployee?.position || ""}
-              placeholder="Vị trí"
+              placeholder={t(
+                "employees:contractsInsurance.employeeInfoSection.positionPlaceholder",
+              )}
               disabled
               className="rounded-full bg-muted/40"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Nơi làm việc</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.employeeInfoSection.workLocationLabel")}
+            </Label>
             <Input
-              value={selectedEmployee ? "Hà Nội - Trụ sở chính" : ""}
-              placeholder="Nơi làm việc"
+              value={
+                selectedEmployee
+                  ? t("employees:contractsInsurance.employeeInfoSection.defaultWorkLocation")
+                  : ""
+              }
+              placeholder={t(
+                "employees:contractsInsurance.employeeInfoSection.workLocationPlaceholder",
+              )}
               disabled
               className="rounded-full bg-muted/40"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Hình thức làm việc</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.employeeInfoSection.workScheduleLabel")}
+            </Label>
             <Input
               value={
                 selectedEmployee
                   ? selectedEmployee.workScheduleType === "FULL_TIME"
-                    ? "Chính thức (Full-time)"
-                    : "Bán thời gian (Part-time)"
+                    ? t("employees:contractsInsurance.employeeInfoSection.workScheduleFullTime")
+                    : t("employees:contractsInsurance.employeeInfoSection.workSchedulePartTime")
                   : ""
               }
-              placeholder="Hình thức làm việc"
+              placeholder={t(
+                "employees:contractsInsurance.employeeInfoSection.workSchedulePlaceholder",
+              )}
               disabled
               className="rounded-full bg-muted/40"
             />

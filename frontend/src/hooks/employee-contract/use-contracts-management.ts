@@ -6,6 +6,8 @@ import {
 } from "@/config/entities/employee-contract.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useContracts, useUpdateContract } from "@/hooks/employee-contract/use-contracts"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
@@ -14,12 +16,42 @@ import { useCallback, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 
 export const CONTRACT_STATUS_TABS: { id: ContractStatus | "all"; label: string }[] = [
-  { id: "all", label: "Tất cả" },
-  { id: CONTRACT_STATUS.ACTIVE, label: CONTRACT_STATUS_LABELS.ACTIVE },
-  { id: CONTRACT_STATUS.PENDING_SIGNATURE, label: CONTRACT_STATUS_LABELS.PENDING_SIGNATURE },
-  { id: CONTRACT_STATUS.DRAFT, label: CONTRACT_STATUS_LABELS.DRAFT },
-  { id: CONTRACT_STATUS.EXPIRED, label: CONTRACT_STATUS_LABELS.EXPIRED },
-  { id: CONTRACT_STATUS.TERMINATED, label: CONTRACT_STATUS_LABELS.TERMINATED },
+  {
+    id: "all",
+    get label(): string {
+      return i18n.t("employees:contractsInsurance.tabs.all")
+    },
+  },
+  {
+    id: CONTRACT_STATUS.ACTIVE,
+    get label(): string {
+      return CONTRACT_STATUS_LABELS.ACTIVE
+    },
+  },
+  {
+    id: CONTRACT_STATUS.PENDING_SIGNATURE,
+    get label(): string {
+      return CONTRACT_STATUS_LABELS.PENDING_SIGNATURE
+    },
+  },
+  {
+    id: CONTRACT_STATUS.DRAFT,
+    get label(): string {
+      return CONTRACT_STATUS_LABELS.DRAFT
+    },
+  },
+  {
+    id: CONTRACT_STATUS.EXPIRED,
+    get label(): string {
+      return CONTRACT_STATUS_LABELS.EXPIRED
+    },
+  },
+  {
+    id: CONTRACT_STATUS.TERMINATED,
+    get label(): string {
+      return CONTRACT_STATUS_LABELS.TERMINATED
+    },
+  },
 ]
 
 const EMPTY_CONTRACTS: IContract[] = []
@@ -31,6 +63,7 @@ const EMPTY_CONTRACTS: IContract[] = []
  * @returns Filtered and paginated contract state, tab indicators, and modal action handlers
  */
 export function useContractsManagement() {
+  const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
@@ -131,13 +164,15 @@ export function useContractsManagement() {
       confirmFn: (opts: { title: string; description: string }) => Promise<boolean>,
     ) => {
       const isConfirmed = await confirmFn({
-        title: "Ký hợp đồng lao động",
-        description: `Bạn có chắc chắn muốn xác nhận ký hợp đồng số ${contract.contractNumber}? Trạng thái hợp đồng sẽ chuyển sang "Đang hiệu lực".`,
+        title: t("employees:contractsInsurance.signConfirm.title"),
+        description: t("employees:contractsInsurance.signConfirm.description", {
+          contractNumber: contract.contractNumber,
+        }),
       })
 
       if (!isConfirmed) return
 
-      const toastId = toast.loading("Đang thực hiện ký hợp đồng...")
+      const toastId = toast.loading(t("employees:contractsInsurance.signConfirm.loadingToast"))
       try {
         await updateMutation.mutateAsync({
           id: contract.id,
@@ -151,7 +186,7 @@ export function useContractsManagement() {
         toast.dismiss(toastId)
       }
     },
-    [updateMutation],
+    [t, updateMutation],
   )
 
   // Search keyword filtering and pagination calculations

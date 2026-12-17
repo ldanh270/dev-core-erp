@@ -1,6 +1,7 @@
 import { CollapsibleSection } from "@/components/features/employees/wizard/bio/CollapsibleSection"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
 
@@ -30,11 +31,12 @@ export function BioContactSection({
   phoneError,
   emailError,
 }: IBioContactSectionProps) {
+  const { t } = useLocale()
   const [openContact, setOpenContact] = useState(true)
 
   return (
     <CollapsibleSection
-      title="Thông tin liên hệ"
+      title={t("employees:directoryWizard.wizard.bio.contact.title")}
       isOpen={openContact}
       onToggle={() => {
         setOpenContact(!openContact)
@@ -43,10 +45,11 @@ export function BioContactSection({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">
-            Số điện thoại <span className="text-destructive">*</span>
+            {t("employees:directoryWizard.wizard.bio.contact.phoneLabel")}{" "}
+            <span className="text-destructive">*</span>
           </Label>
           <Input
-            placeholder="Nhập số điện thoại"
+            placeholder={t("employees:directoryWizard.wizard.bio.contact.phonePlaceholder")}
             value={formData.phone}
             onChange={(e) => {
               updateField("phone", e.target.value)
@@ -69,11 +72,12 @@ export function BioContactSection({
 
         <div className="space-y-1.5">
           <Label className="text-xs font-medium">
-            Email cá nhân <span className="text-destructive">*</span>
+            {t("employees:directoryWizard.wizard.bio.contact.personalEmailLabel")}{" "}
+            <span className="text-destructive">*</span>
           </Label>
           <Input
             type="email"
-            placeholder="Nhập email cá nhân"
+            placeholder={t("employees:directoryWizard.wizard.bio.contact.personalEmailPlaceholder")}
             value={formData.email}
             onChange={(e) => {
               updateField("email", e.target.value)
@@ -95,9 +99,13 @@ export function BioContactSection({
         </div>
 
         <div className="space-y-1.5 md:col-span-2">
-          <Label className="text-xs font-medium">Địa chỉ tạm trú</Label>
+          <Label className="text-xs font-medium">
+            {t("employees:directoryWizard.wizard.bio.contact.currentAddressLabel")}
+          </Label>
           <Input
-            placeholder="Địa chỉ tạm trú hiện tại"
+            placeholder={t(
+              "employees:directoryWizard.wizard.bio.contact.currentAddressPlaceholder",
+            )}
             value={formData.currentAddress}
             onChange={(e) => {
               updateField("currentAddress", e.target.value)

@@ -5,6 +5,8 @@ import {
   WORK_SCHEDULE_TYPES,
 } from "@/config/entities/employee.config"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import { toast } from "@/lib/toast"
 import type { ICreateEmployeeDto } from "@/types/employee.types"
 
@@ -19,61 +21,71 @@ import { useCreateEmployee } from "./queries/use-employee-query"
 const createSchema = z.object({
   fullName: z
     .string()
-    .min(2, "Họ và tên phải có ít nhất 2 ký tự")
-    .max(100, "Họ và tên quá dài")
+    .min(2, { error: () => i18n.t("employees:directoryWizard.validation.fullNameMin") })
+    .max(100, { error: () => i18n.t("employees:directoryWizard.validation.fullNameMax") })
     .trim(),
 
   username: z
     .string()
-    .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
-    .max(50, "Tên đăng nhập quá dài")
+    .min(3, { error: () => i18n.t("employees:directoryWizard.validation.usernameMin") })
+    .max(50, { error: () => i18n.t("employees:directoryWizard.validation.usernameMax") })
     .trim(),
 
-  email: z.string().email("Định dạng email không hợp lệ").trim(),
+  email: z
+    .string()
+    .email({ error: () => i18n.t("employees:directoryWizard.validation.emailInvalid") })
+    .trim(),
 
   password: z
     .string()
-    .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      "Mật khẩu phải chứa chữ hoa, chữ thường, số và ký tự đặc biệt",
-    ),
+    .min(8, { error: () => i18n.t("employees:directoryWizard.validation.passwordMin") })
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
+      error: () => i18n.t("employees:directoryWizard.validation.passwordComplexity"),
+    }),
 
-  role: z.string().min(1, "Vui lòng chọn vai trò"),
+  role: z
+    .string()
+    .min(1, { error: () => i18n.t("employees:directoryWizard.validation.roleRequired") }),
   employeeType: z.enum(EMPLOYMENT_CATEGORY_TYPES),
   workScheduleType: z.enum(WORK_SCHEDULE_TYPES), // full_time | part_time schedule model
   status: z.enum(EMPLOYEE_STATUSES).optional(),
 
   phone: z
     .string()
-    .refine(
-      (val) => val === "" || /^[0-9+\-\s()]{7,20}$/.test(val),
-      "Định dạng số điện thoại không hợp lệ",
-    )
+    .refine((val) => val === "" || /^[0-9+\-\s()]{7,20}$/.test(val), {
+      error: () => i18n.t("employees:directoryWizard.validation.phoneInvalid"),
+    })
     .optional(),
 
-  position: z.string().max(100, "Chức danh quá dài").optional(),
+  position: z
+    .string()
+    .max(100, { error: () => i18n.t("employees:directoryWizard.validation.positionMax") })
+    .optional(),
   positionId: z.string().optional(),
 
   dateOfBirth: z
     .string()
-    .refine((val) => val === "" || !isNaN(Date.parse(val)), { message: "Ngày sinh không hợp lệ" })
+    .refine((val) => val === "" || !isNaN(Date.parse(val)), {
+      error: () => i18n.t("employees:directoryWizard.validation.dateOfBirthInvalid"),
+    })
     .optional(),
 
   nationalId: z
     .string()
-    .refine(
-      (val) => val === "" || (val.length >= 9 && val.length <= 20),
-      "CCCD/CMND phải từ 9 đến 20 ký tự",
-    )
+    .refine((val) => val === "" || (val.length >= 9 && val.length <= 20), {
+      error: () => i18n.t("employees:directoryWizard.validation.nationalIdLength"),
+    })
     .optional(),
 
-  address: z.string().max(500, "Địa chỉ quá dài").optional(),
+  address: z
+    .string()
+    .max(500, { error: () => i18n.t("employees:directoryWizard.validation.addressMax") })
+    .optional(),
 
   startDate: z
     .string()
     .refine((val) => val === "" || !isNaN(Date.parse(val)), {
-      message: "Ngày bắt đầu làm việc không hợp lệ",
+      error: () => i18n.t("employees:directoryWizard.validation.startDateInvalid"),
     })
     .optional(),
 })
@@ -92,6 +104,7 @@ type CreateFormValues = CreateEmployeeFormValues
  * @returns Form controls, submission handler, and loading state
  */
 export function useEmployeeCreateModal(onClose: () => void) {
+  const { t } = useLocale()
   const createMutation = useCreateEmployee()
   const { data: rolesData, isLoading: isLoadingRoles } = useRoles()
 
@@ -144,7 +157,9 @@ export function useEmployeeCreateModal(onClose: () => void) {
     } catch (error) {
       console.error(error)
       const err = error as { response?: { data?: { error?: { message?: string } } } }
-      const errorMsg = err.response?.data?.error?.message || "Có lỗi xảy ra khi thêm nhân sự"
+      const errorMsg =
+        err.response?.data?.error?.message ||
+        t("employees:directoryWizard.createModal.errorFallback")
       toast.error(errorMsg)
     }
   }

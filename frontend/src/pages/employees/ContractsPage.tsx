@@ -1,11 +1,13 @@
 import { DataTablePage, useConfirm } from "@/components/common"
 import { ContractModal } from "@/components/features/employee-contract/ContractModal"
 import { useContractsColumns } from "@/components/features/employee-contract/use-contracts-columns"
+import { getContractStatusLabel } from "@/config/entities/employee-contract.config"
 import { ROUTES } from "@/config/routes.config"
 import {
   CONTRACT_STATUS_TABS,
   useContractsManagement,
 } from "@/hooks/employee-contract/use-contracts-management"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IContract } from "@/types/employee-contract.types"
 
@@ -18,6 +20,7 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useContractsManagement, and useContractsColumns.
  */
 export default function ContractsPage() {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const {
     contracts,
@@ -52,25 +55,28 @@ export default function ContractsPage() {
 
   const tabsConfig = useMemo(
     () => ({
-      items: CONTRACT_STATUS_TABS.map((t) => ({
-        id: t.id,
-        label: t.label,
-        count: getTabCount(t.id),
+      items: CONTRACT_STATUS_TABS.map((tab) => ({
+        id: tab.id,
+        label:
+          tab.id === "all"
+            ? t("employees:contractsInsurance.tabs.all")
+            : getContractStatusLabel(tab.id),
+        count: getTabCount(tab.id),
       })),
       activeTab,
       onTabChange: handleTabChange,
     }),
-    [activeTab, getTabCount, handleTabChange],
+    [activeTab, getTabCount, handleTabChange, t],
   )
 
   return (
     <>
       <DataTablePage<IContract>
-        title="Quản lý Hợp đồng"
-        description="Theo dõi danh sách, trạng thái và vòng đời hợp đồng lao động nhân sự"
+        title={t("employees:contractsInsurance.contractsPage.title")}
+        description={t("employees:contractsInsurance.contractsPage.description")}
         density="compact"
         primaryAction={{
-          label: "Thêm hợp đồng",
+          label: t("employees:contractsInsurance.contractsPage.addContract"),
           icon: Plus,
           onClick: () => {
             routerNavigate(ROUTES.HRM.CREATE_CONTRACT)
@@ -78,7 +84,7 @@ export default function ContractsPage() {
         }}
         tabs={tabsConfig}
         search={{
-          placeholder: "Tìm theo số hợp đồng, tiêu đề...",
+          placeholder: t("employees:contractsInsurance.contractsPage.searchPlaceholder"),
           value: searchTerm,
           onSearch: handleSearch,
         }}
@@ -89,8 +95,8 @@ export default function ContractsPage() {
         activeRowKey={modalMode ? (selectedContract?.id ?? null) : null}
         isLoading={isLoading}
         emptyState={{
-          title: "Chưa có hợp đồng nào",
-          description: "Bắt đầu tạo hợp đồng lao động đầu tiên cho nhân sự.",
+          title: t("employees:contractsInsurance.contractsPage.emptyTitle"),
+          description: t("employees:contractsInsurance.contractsPage.emptyDescription"),
         }}
         pagination={{
           currentPage,

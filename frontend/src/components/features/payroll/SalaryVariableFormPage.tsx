@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import type { ISalaryVariable } from "@/hooks/payroll/use-salary-variable"
 import { useSalaryVariableForm } from "@/hooks/payroll/use-salary-variable-form"
+import { useLocale } from "@/hooks/use-locale"
 
 interface ISalaryVariableFormPageProps {
   initialData?: ISalaryVariable | null
@@ -32,6 +33,7 @@ export function SalaryVariableFormPage({
   onSuccess,
   onEdit,
 }: ISalaryVariableFormPageProps) {
+  const { t } = useLocale()
   const { form, isPending, onSubmit, handleFormatCode } = useSalaryVariableForm({
     initialData,
     onSuccess,
@@ -40,7 +42,11 @@ export function SalaryVariableFormPage({
   return (
     <EntityFormPage
       title={
-        initialData ? (isReadOnly ? "Chi tiết biến số" : "Cập nhật biến số") : "Thêm mới biến số"
+        initialData
+          ? isReadOnly
+            ? t("payroll:salaryTemplates.salaryVariables.form.titleView")
+            : t("payroll:salaryTemplates.salaryVariables.form.titleEdit")
+          : t("payroll:salaryTemplates.salaryVariables.form.titleCreate")
       }
       isReadOnly={isReadOnly}
       isPending={isPending}
@@ -55,7 +61,9 @@ export function SalaryVariableFormPage({
           {/* Card Section 1: General information */}
           <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="px-6 py-4 border-b border-border bg-muted/20">
-              <h2 className="font-semibold text-foreground">Thông tin chung</h2>
+              <h2 className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryVariables.form.generalInfoTitle")}
+              </h2>
             </div>
             <div className="p-6 space-y-6">
               <FormField
@@ -63,10 +71,14 @@ export function SalaryVariableFormPage({
                 name="code"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mã biến (Code)</FormLabel>
+                    <FormLabel>
+                      {t("payroll:salaryTemplates.salaryVariables.form.codeLabel")}
+                    </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="MUC_LUONG_CO_SO"
+                        placeholder={t(
+                          "payroll:salaryTemplates.salaryVariables.form.codePlaceholder",
+                        )}
                         className="rounded-full font-mono text-sm"
                         disabled={isReadOnly || !!initialData}
                         {...field}
@@ -79,8 +91,7 @@ export function SalaryVariableFormPage({
                       />
                     </FormControl>
                     <FormDescription>
-                      Mã biến phải được định dạng camelCase (ví dụ: mealAllowance) và không thể thay
-                      đổi sau khi tạo.
+                      {t("payroll:salaryTemplates.salaryVariables.form.codeDescription")}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -92,10 +103,14 @@ export function SalaryVariableFormPage({
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tên biến</FormLabel>
+                    <FormLabel>
+                      {t("payroll:salaryTemplates.salaryVariables.form.nameLabel")}
+                    </FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="Mức lương cơ sở"
+                        placeholder={t(
+                          "payroll:salaryTemplates.salaryVariables.form.namePlaceholder",
+                        )}
                         className="rounded-full"
                         disabled={isReadOnly}
                         {...field}
@@ -111,10 +126,14 @@ export function SalaryVariableFormPage({
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Mô tả chi tiết</FormLabel>
+                    <FormLabel>
+                      {t("payroll:salaryTemplates.salaryVariables.form.descriptionLabel")}
+                    </FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Nhập mô tả cho biến số này..."
+                        placeholder={t(
+                          "payroll:salaryTemplates.salaryVariables.form.descriptionPlaceholder",
+                        )}
                         className="min-h-25 resize-y rounded-xl"
                         disabled={isReadOnly}
                         {...field}
@@ -130,7 +149,9 @@ export function SalaryVariableFormPage({
           {/* Card Section 2: Configuration */}
           <div className="bg-background border border-border rounded-xl overflow-hidden shadow-sm">
             <div className="px-6 py-4 border-b border-border bg-muted/20">
-              <h2 className="font-semibold text-foreground">Cấu hình</h2>
+              <h2 className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryVariables.form.configTitle")}
+              </h2>
             </div>
             <div className="p-6 space-y-6">
               <FormField
@@ -138,7 +159,9 @@ export function SalaryVariableFormPage({
                 name="value"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Giá trị mặc định</FormLabel>
+                    <FormLabel>
+                      {t("payroll:salaryTemplates.salaryVariables.form.valueLabel")}
+                    </FormLabel>
                     <FormControl>
                       <Input
                         type="number"
@@ -162,10 +185,11 @@ export function SalaryVariableFormPage({
                   render={({ field }) => (
                     <FormItem className="flex flex-row items-center justify-between rounded-xl border p-4 shadow-sm bg-muted/10">
                       <div className="space-y-0.5">
-                        <FormLabel className="text-base">Trạng thái hoạt động</FormLabel>
+                        <FormLabel className="text-base">
+                          {t("payroll:salaryTemplates.salaryVariables.form.isActiveLabel")}
+                        </FormLabel>
                         <FormDescription>
-                          Biến số bị vô hiệu hóa sẽ không thể sử dụng trong các công thức tính lương
-                          mới.
+                          {t("payroll:salaryTemplates.salaryVariables.form.isActiveDescription")}
                         </FormDescription>
                       </div>
                       <FormControl>

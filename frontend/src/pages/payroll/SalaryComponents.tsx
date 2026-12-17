@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { FORM_VIEW_MODE } from "@/config/entities/payroll.config"
 import { useSalaryComponentsManagement } from "@/hooks/payroll/use-salary-components-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { Inbox, Plus } from "lucide-react"
@@ -21,6 +22,7 @@ import { Inbox, Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useSalaryComponentsManagement, and useSalaryComponentsColumns.
  */
 export default function SalaryComponents() {
+  const { t } = useLocale()
   const {
     components,
     isLoading,
@@ -58,16 +60,16 @@ export default function SalaryComponents() {
   ) : (
     <>
       <DataTablePage<ISalaryComponent>
-        title="Thành phần lương"
-        description="Quản lý danh mục các khoản phụ cấp, giảm trừ và công thức lương"
+        title={t("payroll:salaryTemplates.salaryComponents.page.title")}
+        description={t("payroll:salaryTemplates.salaryComponents.page.description")}
         density="compact"
         primaryAction={{
-          label: "Thêm thành phần",
+          label: t("payroll:salaryTemplates.salaryComponents.page.createAction"),
           icon: Plus,
           onClick: handleCreate,
         }}
         search={{
-          placeholder: "Tìm theo tên hoặc công thức...",
+          placeholder: t("payroll:salaryTemplates.salaryComponents.page.searchPlaceholder"),
           onSearch: handleSearch,
         }}
         columns={columns}
@@ -77,8 +79,8 @@ export default function SalaryComponents() {
         isLoading={isLoading}
         emptyState={{
           icon: Inbox,
-          title: "Chưa có thành phần lương nào",
-          description: "Thêm thành phần đầu tiên để bắt đầu xây dựng mẫu phiếu lương.",
+          title: t("payroll:salaryTemplates.salaryComponents.page.emptyTitle"),
+          description: t("payroll:salaryTemplates.salaryComponents.page.emptyDescription"),
         }}
         pagination={{
           currentPage,
@@ -98,11 +100,13 @@ export default function SalaryComponents() {
       >
         <DialogContent className="sm:max-w-md rounded-xl border border-border">
           <DialogHeader>
-            <DialogTitle className="text-foreground text-xl">Xác nhận xoá</DialogTitle>
+            <DialogTitle className="text-foreground text-xl">
+              {t("payroll:salaryTemplates.common.confirmDeleteTitle")}
+            </DialogTitle>
             <DialogDescription className="text-muted-foreground mt-4 text-base">
-              Bạn có chắc chắn muốn xoá thành phần lương{" "}
-              <span className="font-semibold text-foreground">{componentToDelete?.name}</span>? Hành
-              động này không thể hoàn tác.
+              {t("payroll:salaryTemplates.salaryComponents.page.deleteDescriptionPrefix")}{" "}
+              <span className="font-semibold text-foreground">{componentToDelete?.name}</span>
+              {t("payroll:salaryTemplates.common.deleteWarningSuffix")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-6 flex items-center justify-end gap-3">
@@ -112,7 +116,7 @@ export default function SalaryComponents() {
               onClick={() => setComponentToDelete(null)}
               disabled={isDeleting}
             >
-              Huỷ
+              {t("actions.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -120,7 +124,7 @@ export default function SalaryComponents() {
               onClick={handleDelete}
               disabled={isDeleting}
             >
-              {isDeleting ? "Đang xoá..." : "Xoá"}
+              {isDeleting ? t("payroll:salaryTemplates.common.deleting") : t("actions.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>

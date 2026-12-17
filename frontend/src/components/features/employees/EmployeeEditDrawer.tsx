@@ -19,6 +19,7 @@ import {
   useRoles,
   useUpdateEmployeeRoles,
 } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { usePositions } from "@/hooks/use-position-query"
 import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
@@ -39,6 +40,7 @@ interface IEmployeeEditDrawerProps {
 
 /** Slide-out drawer to edit employee profile, roles, and weekly schedule. */
 export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditDrawerProps) {
+  const { t } = useLocale()
   const {
     register,
     handleSubmit,
@@ -80,8 +82,8 @@ export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditD
       const scheduleApplied = await weeklySchedule.applyIfNeeded()
       toast.success(
         scheduleApplied
-          ? "Đã cập nhật thông tin nhân sự, vai trò và lịch tuần"
-          : "Đã cập nhật thông tin nhân sự và vai trò",
+          ? t("employees:directoryWizard.editDrawer.updateSuccessWithSchedule")
+          : t("employees:directoryWizard.editDrawer.updateSuccess"),
       )
       onClose()
     } catch (error) {
@@ -95,9 +97,11 @@ export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditD
     <AppDrawer isOpen={isOpen} onClose={onClose}>
       <div className="flex flex-col h-full">
         <div className="px-10 pt-14 pb-8 bg-muted/20 border-b border-border">
-          <h2 className="text-2xl font-bold tracking-tight text-foreground">Chỉnh sửa nhân sự</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
+            {t("employees:directoryWizard.editDrawer.title")}
+          </h2>
           <p className="text-[13px] text-muted-foreground mt-1.5">
-            Cập nhật thông tin cho {employee.fullName}
+            {t("employees:directoryWizard.editDrawer.description", { name: employee.fullName })}
           </p>
         </div>
 
@@ -139,10 +143,12 @@ export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditD
 
         <div className="p-6 bg-muted/20 border-t border-border flex items-center justify-end gap-3 shrink-0">
           <Button variant="outline" onClick={onClose} type="button">
-            Hủy
+            {t("employees:directoryWizard.editDrawer.cancel")}
           </Button>
           <Button type="submit" form="edit-employee-form" disabled={isPending}>
-            {isPending ? "Đang lưu..." : "Lưu thay đổi"}
+            {isPending
+              ? t("employees:directoryWizard.editDrawer.saving")
+              : t("employees:directoryWizard.editDrawer.saveChanges")}
           </Button>
         </div>
       </div>
@@ -165,16 +171,18 @@ function EditAccountSection({
   allRoles?: { data: IRole[] }
   onRoleSelectionChange: (roleIds: string[]) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-        Tài khoản & Phân quyền
+        {t("employees:directoryWizard.editDrawer.accountSection.title")}
       </h3>
       <div className="border border-border rounded-xl p-4 bg-card space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="username" className="text-[12px] text-muted-foreground">
-              Tên đăng nhập
+              {t("employees:directoryWizard.editDrawer.accountSection.usernameLabel")}
             </Label>
             <Input
               id="username"
@@ -188,7 +196,7 @@ function EditAccountSection({
 
           <div className="space-y-1.5">
             <Label htmlFor="email" className="text-[12px] text-muted-foreground">
-              Email
+              {t("employees:directoryWizard.editDrawer.accountSection.emailLabel")}
             </Label>
             <Input
               id="email"
@@ -201,7 +209,9 @@ function EditAccountSection({
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[12px] text-muted-foreground">Vai trò & Quyền hạn</Label>
+          <Label className="text-[12px] text-muted-foreground">
+            {t("employees:directoryWizard.editDrawer.accountSection.rolesLabel")}
+          </Label>
           <Select
             value={selectedRoleIds[0] || (employeeRoles?.[0]?.id ?? "none")}
             onValueChange={(val) => {
@@ -213,10 +223,16 @@ function EditAccountSection({
             }}
           >
             <SelectTrigger className="bg-background">
-              <SelectValue placeholder="Chọn vai trò..." />
+              <SelectValue
+                placeholder={t(
+                  "employees:directoryWizard.editDrawer.accountSection.rolePlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">-- Không gán vai trò --</SelectItem>
+              <SelectItem value="none">
+                {t("employees:directoryWizard.editDrawer.accountSection.noRoleOption")}
+              </SelectItem>
               {allRoles?.data.map((role) => (
                 <SelectItem key={role.id} value={role.id}>
                   {getRoleLabel(role.name)}
@@ -241,15 +257,17 @@ function EditBasicInfoSection({
   watch: UseFormWatch<EmployeeEditFormValues>
   setValue: UseFormSetValue<EmployeeEditFormValues>
 }) {
+  const { t } = useLocale()
+
   return (
     <section>
       <h3 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-        Thông tin cơ bản
+        {t("employees:directoryWizard.editDrawer.basicInfoSection.title")}
       </h3>
       <div className="border border-border rounded-xl p-4 bg-card space-y-4">
         <div className="space-y-1.5">
           <Label htmlFor="fullName" className="text-[12px] text-muted-foreground">
-            Họ và tên
+            {t("employees:directoryWizard.editDrawer.basicInfoSection.fullNameLabel")}
           </Label>
           <Input
             id="fullName"
@@ -262,7 +280,7 @@ function EditBasicInfoSection({
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label htmlFor="phone" className="text-[12px] text-muted-foreground">
-              Số điện thoại
+              {t("employees:directoryWizard.editDrawer.basicInfoSection.phoneLabel")}
             </Label>
             <Input
               id="phone"
@@ -274,7 +292,7 @@ function EditBasicInfoSection({
 
           <div className="space-y-1.5">
             <Label htmlFor="nationalId" className="text-[12px] text-muted-foreground">
-              CCCD / CMND
+              {t("employees:directoryWizard.editDrawer.basicInfoSection.nationalIdLabel")}
             </Label>
             <Input
               id="nationalId"
@@ -289,7 +307,7 @@ function EditBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="dateOfBirth" className="text-[12px] text-muted-foreground">
-            Ngày sinh
+            {t("employees:directoryWizard.editDrawer.basicInfoSection.dateOfBirthLabel")}
           </Label>
           <DatePicker
             id="dateOfBirth"
@@ -300,7 +318,9 @@ function EditBasicInfoSection({
                 shouldDirty: true,
               })
             }}
-            placeholder="Chọn ngày sinh..."
+            placeholder={t(
+              "employees:directoryWizard.editDrawer.basicInfoSection.dateOfBirthPlaceholder",
+            )}
           />
           {errors.dateOfBirth && (
             <p className="text-xs text-destructive">{errors.dateOfBirth.message}</p>
@@ -309,7 +329,7 @@ function EditBasicInfoSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="address" className="text-[12px] text-muted-foreground">
-            Địa chỉ thường trú
+            {t("employees:directoryWizard.editDrawer.basicInfoSection.permanentAddressLabel")}
           </Label>
           <Input
             id="address"

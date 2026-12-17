@@ -5,6 +5,7 @@ import { EmployeeInfoSection } from "@/components/features/employee-contract/Emp
 import { SalaryInfoSection } from "@/components/features/employee-contract/SalaryInfoSection"
 import { ROUTES } from "@/config/routes.config"
 import { useEmployeeContractForm } from "@/hooks/employee-contract/use-employee-contract-form"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 /**
@@ -12,6 +13,7 @@ import { routerNavigate } from "@/lib/router-navigator"
  * Thin declarative shell orchestrating employee contract creation
  */
 export default function EmployeeContractCreate() {
+  const { t } = useLocale()
   const {
     employees,
     isPending,
@@ -64,14 +66,14 @@ export default function EmployeeContractCreate() {
 
   return (
     <EntityFormPage
-      title="Tạo mới hợp đồng lao động"
+      title={t("employees:contractsInsurance.createPage.title")}
       onBack={() => {
         routerNavigate(ROUTES.HRM.CONTRACTS)
       }}
       formId="contract-create-form"
       isPending={isPending}
-      submitLabel="Lưu"
-      cancelLabel="Huỷ bỏ"
+      submitLabel={t("common:actions.save")}
+      cancelLabel={t("common:actions.cancel")}
     >
       <form
         id="contract-create-form"

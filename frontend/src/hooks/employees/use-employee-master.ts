@@ -9,8 +9,10 @@ import {
 } from "@/config/entities/employee.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useUnlockAccount } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { useServerPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { toast } from "@/lib/toast"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
 
@@ -33,13 +35,48 @@ export interface ITabDefinition {
 }
 
 export const TAB_DEFINITIONS: ITabDefinition[] = [
-  { id: "all", label: "Tất cả" },
-  { id: EMPLOYEE_TYPES[0], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[0]) },
-  { id: EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME, label: getWorkScheduleTypeLabel("PART_TIME") },
-  { id: EMPLOYEE_TYPES[2], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[2]) },
-  { id: EMPLOYEE_TYPES[3], label: getEmployeeTypeLabel(EMPLOYEE_TYPES[3]) },
-  { id: "locked", label: "Bị khóa" },
-  { id: EMPLOYEE_STATUS.TERMINATED, label: "Đã nghỉ việc" },
+  {
+    id: "all",
+    get label(): string {
+      return i18n.t("employees:directoryWizard.list.tabs.all")
+    },
+  },
+  {
+    id: EMPLOYEE_TYPES[0],
+    get label(): string {
+      return getEmployeeTypeLabel(EMPLOYEE_TYPES[0])
+    },
+  },
+  {
+    id: EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME,
+    get label(): string {
+      return getWorkScheduleTypeLabel("PART_TIME")
+    },
+  },
+  {
+    id: EMPLOYEE_TYPES[2],
+    get label(): string {
+      return getEmployeeTypeLabel(EMPLOYEE_TYPES[2])
+    },
+  },
+  {
+    id: EMPLOYEE_TYPES[3],
+    get label(): string {
+      return getEmployeeTypeLabel(EMPLOYEE_TYPES[3])
+    },
+  },
+  {
+    id: "locked",
+    get label(): string {
+      return i18n.t("employees:directoryWizard.list.tabs.locked")
+    },
+  },
+  {
+    id: EMPLOYEE_STATUS.TERMINATED,
+    get label(): string {
+      return i18n.t("employees:directoryWizard.list.tabs.terminated")
+    },
+  },
 ]
 
 /**
@@ -49,6 +86,7 @@ export const TAB_DEFINITIONS: ITabDefinition[] = [
  * @returns Object containing all employee state values and handle handlers.
  */
 export const useEmployeeMaster = () => {
+  const { t, locale } = useLocale()
   const confirm = useConfirm()
 
   const [searchParams, setSearchParams] = useSearchParams()
@@ -168,20 +206,19 @@ export const useEmployeeMaster = () => {
    */
   const handleDelete = async (id: string) => {
     const isConfirmed = await confirm({
-      title: "Cho nhân sự nghỉ việc",
-      description:
-        "Bạn có chắc chắn muốn cho nhân sự này nghỉ việc? Trạng thái tài khoản sẽ được chuyển thành thôi việc.",
-      confirmText: "Đồng ý",
-      cancelText: "Hủy bỏ",
+      title: t("employees:directoryWizard.list.confirms.terminateTitle"),
+      description: t("employees:directoryWizard.list.confirms.terminateDescription"),
+      confirmText: t("employees:directoryWizard.list.confirms.confirm"),
+      cancelText: t("employees:directoryWizard.list.confirms.cancel"),
       variant: "destructive",
     })
 
     if (isConfirmed) {
       try {
         await updateStatusMutation.mutateAsync({ id, data: { status: EMPLOYEE_STATUS.TERMINATED } })
-        toast.success("Đã cho nhân sự nghỉ việc thành công.")
+        toast.success(t("employees:directoryWizard.list.toasts.terminateSuccess"))
       } catch {
-        toast.error("Có lỗi xảy ra khi cập nhật trạng thái nhân sự.")
+        toast.error(t("employees:directoryWizard.list.toasts.terminateError"))
       }
     }
   }
@@ -193,20 +230,19 @@ export const useEmployeeMaster = () => {
    */
   const handleReinstate = async (id: string) => {
     const isConfirmed = await confirm({
-      title: "Kích hoạt lại nhân sự",
-      description:
-        "Bạn có chắc chắn muốn cho nhân sự này đi làm lại? Trạng thái tài khoản sẽ được chuyển thành đang làm việc.",
-      confirmText: "Đồng ý",
-      cancelText: "Hủy bỏ",
+      title: t("employees:directoryWizard.list.confirms.reinstateTitle"),
+      description: t("employees:directoryWizard.list.confirms.reinstateDescription"),
+      confirmText: t("employees:directoryWizard.list.confirms.confirm"),
+      cancelText: t("employees:directoryWizard.list.confirms.cancel"),
       variant: "default",
     })
 
     if (isConfirmed) {
       try {
         await updateStatusMutation.mutateAsync({ id, data: { status: EMPLOYEE_STATUS.ACTIVE } })
-        toast.success("Đã kích hoạt lại nhân sự thành công.")
+        toast.success(t("employees:directoryWizard.list.toasts.reinstateSuccess"))
       } catch {
-        toast.error("Có lỗi xảy ra khi kích hoạt lại nhân sự.")
+        toast.error(t("employees:directoryWizard.list.toasts.reinstateError"))
       }
     }
   }
@@ -218,9 +254,9 @@ export const useEmployeeMaster = () => {
   const handleUnlock = async (id: string) => {
     try {
       await unlockMutation.mutateAsync(id)
-      toast.success("Đã mở khóa tài khoản thành công.")
+      toast.success(t("employees:directoryWizard.list.toasts.unlockSuccess"))
     } catch {
-      toast.error("Có lỗi xảy ra khi mở khóa tài khoản.")
+      toast.error(t("employees:directoryWizard.list.toasts.unlockError"))
     }
   }
 
@@ -262,7 +298,9 @@ export const useEmployeeMaster = () => {
         handleTabChange(id as ActiveTab)
       },
     }),
-    [activeTab, getTabCount, handleTabChange],
+    // Re-evaluate reactive TAB_DEFINITIONS getters when active locale changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [activeTab, getTabCount, handleTabChange, locale],
   )
 
   const paginationConfig = useServerPagination({

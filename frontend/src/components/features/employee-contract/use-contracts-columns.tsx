@@ -14,9 +14,12 @@ import {
 } from "@/components/ui/dropdown-menu"
 import {
   CONTRACT_STATUS,
-  CONTRACT_TYPE_LABELS,
+  getContractStatusLabel,
   getContractStatusVariant,
+  getContractTypeLabel,
 } from "@/config/entities/employee-contract.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { formatCurrency } from "@/lib/utils"
 import type { IContract } from "@/types/employee-contract.types"
 
@@ -24,9 +27,9 @@ import { useMemo } from "react"
 
 import { MoreHorizontal } from "lucide-react"
 
-const formatDate = (dateStr?: string | null) => {
+const formatDate = (dateStr: string | null | undefined, dateLocale: string) => {
   if (!dateStr) return "—"
-  return new Date(dateStr).toLocaleDateString("vi-VN")
+  return new Date(dateStr).toLocaleDateString(dateLocale)
 }
 
 interface IUseContractsColumnsProps {
@@ -44,11 +47,14 @@ export function useContractsColumns({
   onTerminate,
   onSignContract,
 }: IUseContractsColumnsProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return useMemo<IDataTableColumn<IContract>[]>(
     () => [
       {
         id: "contractNumber",
-        header: "Số hợp đồng",
+        header: t("employees:contractsInsurance.contractsTable.columns.contractNumber"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         sticky: true,
@@ -60,7 +66,7 @@ export function useContractsColumns({
       },
       {
         id: "title",
-        header: "Tiêu đề",
+        header: t("employees:contractsInsurance.contractsTable.columns.title"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (contract) => (
@@ -71,18 +77,18 @@ export function useContractsColumns({
       },
       {
         id: "contractType",
-        header: "Loại hợp đồng",
+        header: t("employees:contractsInsurance.contractsTable.columns.contractType"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (contract) => (
           <span className="text-xs font-medium text-foreground">
-            {CONTRACT_TYPE_LABELS[contract.contractType] || contract.contractType}
+            {getContractTypeLabel(contract.contractType)}
           </span>
         ),
       },
       {
         id: "salary",
-        header: "Lương cơ bản",
+        header: t("employees:contractsInsurance.contractsTable.columns.salary"),
         align: "right",
         width: getTableColWidthPx("CURRENCY"),
         minWidth: `${TABLE_COL_WIDTH.CURRENCY}px`,
@@ -94,39 +100,42 @@ export function useContractsColumns({
       },
       {
         id: "startDate",
-        header: "Ngày bắt đầu",
+        header: t("employees:contractsInsurance.contractsTable.columns.startDate"),
         width: getTableColWidthPx("DATE"),
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         cell: (contract) => (
           <span className="text-xs text-muted-foreground whitespace-nowrap">
-            {formatDate(contract.startDate)}
+            {formatDate(contract.startDate, dateLocale)}
           </span>
         ),
       },
       {
         id: "endDate",
-        header: "Ngày kết thúc",
+        header: t("employees:contractsInsurance.contractsTable.columns.endDate"),
         width: getTableColWidthPx("DATE"),
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         cell: (contract) => (
           <span className="text-xs text-muted-foreground whitespace-nowrap">
-            {formatDate(contract.endDate)}
+            {formatDate(contract.endDate, dateLocale)}
           </span>
         ),
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("employees:contractsInsurance.contractsTable.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         align: "center",
         cell: (contract) => (
-          <StatusPill label={contract.status} variant={getContractStatusVariant(contract.status)} />
+          <StatusPill
+            label={getContractStatusLabel(contract.status)}
+            variant={getContractStatusVariant(contract.status)}
+          />
         ),
       },
       {
         id: "actions",
-        header: "Thao tác",
+        header: t("employees:contractsInsurance.contractsTable.columns.actions"),
         align: "center",
         width: getTableColWidthPx("ACTIONS"),
         minWidth: `${TABLE_COL_WIDTH.ACTIONS}px`,
@@ -138,7 +147,7 @@ export function useContractsColumns({
                   variant="ghost"
                   size="icon"
                   className="size-8 rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
-                  aria-label="Thao tác"
+                  aria-label={t("employees:contractsInsurance.contractsTable.columns.actions")}
                 >
                   <MoreHorizontal className="size-4" />
                 </Button>
@@ -150,7 +159,7 @@ export function useContractsColumns({
                   }}
                   className="cursor-pointer"
                 >
-                  Chỉnh sửa hợp đồng
+                  {t("employees:contractsInsurance.contractsTable.actions.edit")}
                 </DropdownMenuItem>
                 {contract.status === CONTRACT_STATUS.ACTIVE && (
                   <DropdownMenuItem
@@ -159,7 +168,7 @@ export function useContractsColumns({
                     }}
                     className="cursor-pointer text-destructive focus:text-destructive"
                   >
-                    Chấm dứt hợp đồng
+                    {t("employees:contractsInsurance.contractsTable.actions.terminate")}
                   </DropdownMenuItem>
                 )}
                 {contract.status === CONTRACT_STATUS.PENDING_SIGNATURE && (
@@ -169,7 +178,7 @@ export function useContractsColumns({
                     }}
                     className="cursor-pointer text-primary font-medium focus:text-primary"
                   >
-                    Ký hợp đồng
+                    {t("employees:contractsInsurance.contractsTable.actions.sign")}
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
@@ -178,7 +187,7 @@ export function useContractsColumns({
                   }}
                   className="cursor-pointer"
                 >
-                  Gia hạn hợp đồng
+                  {t("employees:contractsInsurance.contractsTable.actions.renew")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -186,6 +195,6 @@ export function useContractsColumns({
         ),
       },
     ],
-    [confirm, onEdit, onRenew, onSignContract, onTerminate],
+    [confirm, dateLocale, onEdit, onRenew, onSignContract, onTerminate, t],
   )
 }

@@ -11,6 +11,7 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { useSubmitPayslipFeedback } from "@/hooks/payroll/use-my-payslips"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 
 import { useEffect, useState } from "react"
@@ -31,6 +32,7 @@ export function PayslipFeedbackDialog({
   payslipId,
   initialDate = "",
 }: IPayslipFeedbackDialogProps) {
+  const { t } = useLocale()
   const submitFeedback = useSubmitPayslipFeedback()
   const [feedbackDate, setFeedbackDate] = useState(initialDate)
   const [feedbackReason, setFeedbackReason] = useState("")
@@ -48,7 +50,7 @@ export function PayslipFeedbackDialog({
 
   const handleSubmit = () => {
     if (!feedbackDate || !feedbackReason.trim()) {
-      toast.error("Chọn ngày và nhập nội dung feedback")
+      toast.error(t("payroll:managementPayslips.payslipDetail.feedback.validationRequired"))
       return
     }
     submitFeedback.mutate(
@@ -63,11 +65,11 @@ export function PayslipFeedbackDialog({
       },
       {
         onSuccess: () => {
-          toast.success("Đã gửi feedback phiếu lương")
+          toast.success(t("payroll:managementPayslips.payslipDetail.feedback.submitSuccess"))
           onOpenChange(false)
         },
         onError: () => {
-          toast.error("Không gửi được feedback. Kiểm tra ngày có ca làm rồi thử lại.")
+          toast.error(t("payroll:managementPayslips.payslipDetail.feedback.submitError"))
         },
       },
     )
@@ -77,9 +79,11 @@ export function PayslipFeedbackDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[520px] rounded-xl p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-5 py-4 border-b border-border">
-          <DialogTitle className="text-base">Feedback phiếu lương</DialogTitle>
+          <DialogTitle className="text-base">
+            {t("payroll:managementPayslips.payslipDetail.feedback.title")}
+          </DialogTitle>
           <DialogDescription className="text-sm">
-            Chọn ngày bị sai và mô tả vấn đề để HR kiểm tra trước khi chốt lương.
+            {t("payroll:managementPayslips.payslipDetail.feedback.description")}
           </DialogDescription>
         </DialogHeader>
         <div className="px-5 py-4 space-y-3">
@@ -88,7 +92,7 @@ export function PayslipFeedbackDialog({
               htmlFor="payroll-feedback-date"
               className="text-xs font-medium text-muted-foreground"
             >
-              Ngày sai lệch
+              {t("payroll:managementPayslips.payslipDetail.feedback.dateLabel")}
             </Label>
             <DatePicker
               id="payroll-feedback-date"
@@ -96,7 +100,7 @@ export function PayslipFeedbackDialog({
               onChange={(val) => {
                 setFeedbackDate(val || "")
               }}
-              placeholder="Chọn ngày sai lệch..."
+              placeholder={t("payroll:managementPayslips.payslipDetail.feedback.datePlaceholder")}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -105,7 +109,7 @@ export function PayslipFeedbackDialog({
                 htmlFor="payroll-feedback-check-in"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Giờ vào đúng
+                {t("payroll:managementPayslips.payslipDetail.feedback.checkInLabel")}
               </Label>
               <TimePicker
                 id="payroll-feedback-check-in"
@@ -119,7 +123,7 @@ export function PayslipFeedbackDialog({
                 htmlFor="payroll-feedback-check-out"
                 className="text-xs font-medium text-muted-foreground"
               >
-                Giờ ra đúng
+                {t("payroll:managementPayslips.payslipDetail.feedback.checkOutLabel")}
               </Label>
               <TimePicker
                 id="payroll-feedback-check-out"
@@ -134,7 +138,7 @@ export function PayslipFeedbackDialog({
               htmlFor="payroll-feedback-reason"
               className="text-xs font-medium text-muted-foreground"
             >
-              Nội dung
+              {t("payroll:managementPayslips.payslipDetail.feedback.reasonLabel")}
             </Label>
             <Textarea
               id="payroll-feedback-reason"
@@ -142,7 +146,7 @@ export function PayslipFeedbackDialog({
               onChange={(event) => {
                 setFeedbackReason(event.target.value)
               }}
-              placeholder="Ví dụ: ngày này em có làm nhưng hệ thống tính thiếu giờ..."
+              placeholder={t("payroll:managementPayslips.payslipDetail.feedback.reasonPlaceholder")}
               className="min-h-24 resize-none rounded-xl"
             />
           </div>
@@ -156,7 +160,7 @@ export function PayslipFeedbackDialog({
               onOpenChange(false)
             }}
           >
-            Huỷ
+            {t("common:actions.cancel")}
           </Button>
           <Button
             size="sm"
@@ -164,7 +168,7 @@ export function PayslipFeedbackDialog({
             onClick={handleSubmit}
             disabled={submitFeedback.isPending}
           >
-            Gửi feedback
+            {t("payroll:managementPayslips.payslipDetail.feedback.submitButton")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,5 @@
 import { CONTRACT_QUERY_KEYS } from "@/config/entities/employee-contract.config"
+import { i18n } from "@/i18n"
 import {
   createContract,
   deleteContract,
@@ -21,12 +22,24 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const CONTRACT_MESSAGES = {
-  CREATE: "Tạo hợp đồng thành công",
-  UPDATE: "Cập nhật hợp đồng thành công",
-  DELETE: "Xóa hợp đồng thành công",
-  TERMINATE: "Chấm dứt hợp đồng thành công",
-  RENEW: "Gia hạn hợp đồng thành công",
-  ERROR: "Có lỗi xảy ra",
+  get CREATE(): string {
+    return i18n.t("employees:contractsInsurance.toasts.createSuccess")
+  },
+  get UPDATE(): string {
+    return i18n.t("employees:contractsInsurance.toasts.updateSuccess")
+  },
+  get DELETE(): string {
+    return i18n.t("employees:contractsInsurance.toasts.deleteSuccess")
+  },
+  get TERMINATE(): string {
+    return i18n.t("employees:contractsInsurance.toasts.terminateSuccess")
+  },
+  get RENEW(): string {
+    return i18n.t("employees:contractsInsurance.toasts.renewSuccess")
+  },
+  get ERROR(): string {
+    return i18n.t("employees:contractsInsurance.toasts.genericError")
+  },
 }
 
 export function useContracts(params?: {

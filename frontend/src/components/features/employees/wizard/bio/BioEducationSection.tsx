@@ -2,6 +2,7 @@ import { DynamicListCard } from "@/components/features/employees/wizard/bio/Dyna
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEducationItem } from "@/types/employee-wizard.types"
 
 import { Trash2 } from "lucide-react"
@@ -21,13 +22,15 @@ export function BioEducationSection({
   updateEducation,
   removeEducation,
 }: IBioEducationSectionProps) {
+  const { t } = useLocale()
+
   return (
     <DynamicListCard
-      title="Trình độ học vấn"
-      actionLabel="Thêm trình độ"
+      title={t("employees:directoryWizard.wizard.bio.education.title")}
+      actionLabel={t("employees:directoryWizard.wizard.bio.education.addAction")}
       onAdd={addEducation}
       isEmpty={educations.length === 0}
-      emptyText="Chưa có thông tin trình độ học vấn"
+      emptyText={t("employees:directoryWizard.wizard.bio.education.emptyText")}
     >
       {educations.map((item, idx) => (
         <div
@@ -47,14 +50,18 @@ export function BioEducationSection({
               }}
               className="h-7 gap-1 rounded-full px-2 text-xs text-destructive hover:bg-destructive/10"
             >
-              <Trash2 size={13} /> Xóa
+              <Trash2 size={13} /> {t("employees:directoryWizard.wizard.bio.education.delete")}
             </Button>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Từ tháng/năm</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.education.fromMonthYearLabel")}
+              </Label>
               <Input
-                placeholder="Từ mm/yyyy"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.education.fromMonthYearPlaceholder",
+                )}
                 value={item.fromMonthYear}
                 onChange={(e) => {
                   updateEducation(item.id, "fromMonthYear", e.target.value)
@@ -63,9 +70,13 @@ export function BioEducationSection({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Đến tháng/năm</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.education.toMonthYearLabel")}
+              </Label>
               <Input
-                placeholder="Đến mm/yyyy"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.education.toMonthYearPlaceholder",
+                )}
                 value={item.toMonthYear}
                 onChange={(e) => {
                   updateEducation(item.id, "toMonthYear", e.target.value)
@@ -75,10 +86,10 @@ export function BioEducationSection({
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-medium text-muted-foreground">
-                Bằng cấp / Trình độ
+                {t("employees:directoryWizard.wizard.bio.education.degreeLabel")}
               </Label>
               <Input
-                placeholder="Nhập bằng cấp / trình độ"
+                placeholder={t("employees:directoryWizard.wizard.bio.education.degreePlaceholder")}
                 value={item.degree}
                 onChange={(e) => {
                   updateEducation(item.id, "degree", e.target.value)
@@ -87,9 +98,11 @@ export function BioEducationSection({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Chuyên ngành</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.education.majorLabel")}
+              </Label>
               <Input
-                placeholder="Nhập chuyên ngành"
+                placeholder={t("employees:directoryWizard.wizard.bio.education.majorPlaceholder")}
                 value={item.major}
                 onChange={(e) => {
                   updateEducation(item.id, "major", e.target.value)
@@ -98,9 +111,13 @@ export function BioEducationSection({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Hình thức đào tạo</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.education.trainingTypeLabel")}
+              </Label>
               <Input
-                placeholder="Chính quy, tại chức..."
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.education.trainingTypePlaceholder",
+                )}
                 value={item.trainingType}
                 onChange={(e) => {
                   updateEducation(item.id, "trainingType", e.target.value)
@@ -110,10 +127,10 @@ export function BioEducationSection({
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-medium text-muted-foreground">
-                Nơi đào tạo / Trường
+                {t("employees:directoryWizard.wizard.bio.education.schoolLabel")}
               </Label>
               <Input
-                placeholder="Nhập tên trường đào tạo"
+                placeholder={t("employees:directoryWizard.wizard.bio.education.schoolPlaceholder")}
                 value={item.school}
                 onChange={(e) => {
                   updateEducation(item.id, "school", e.target.value)

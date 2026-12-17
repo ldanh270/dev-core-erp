@@ -3,6 +3,7 @@ import { PayslipDetailContent } from "@/components/features/payroll/PayslipDetai
 import { useMyPayslipsColumns } from "@/components/features/payroll/use-my-payslips-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useMyPayslipsManagement } from "@/hooks/payroll/use-my-payslips-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayslip } from "@/types/payroll.types"
 
 import { Inbox } from "lucide-react"
@@ -11,6 +12,7 @@ import { Inbox } from "lucide-react"
  * Displays the employee's payslips and opens the detail view referenced by a notification.
  */
 export default function MyPayslips() {
+  const { t } = useLocale()
   const {
     view,
     selectedPayslip,
@@ -36,8 +38,8 @@ export default function MyPayslips() {
 
   return (
     <DataTablePage<IPayslip>
-      title="Lương của tôi"
-      description="Xem trước lương sắp nhận, lịch sử và chi tiết các phiếu lương của bạn."
+      title={t("payroll:managementPayslips.myPayslips.title")}
+      description={t("payroll:managementPayslips.myPayslips.description")}
       variant="viewport"
       data={paginatedPayslips}
       columns={columns}
@@ -48,11 +50,17 @@ export default function MyPayslips() {
         isOpen: view !== "list",
         selectedItem: selectedPayslip,
         onClose: handleCloseDetail,
-        title: () => "Chi tiết phiếu lương",
-        description: (payslip) =>
-          payslip && (payslip.periodMonth ?? payslip.payroll?.periodMonth)
-            ? `Kỳ lương ${payslip.periodMonth ?? payslip.payroll?.periodMonth}/${payslip.periodYear ?? payslip.payroll?.periodYear}`
-            : undefined,
+        title: () => t("payroll:managementPayslips.payslipDetail.title"),
+        description: (payslip) => {
+          const periodMonth = payslip?.periodMonth ?? payslip?.payroll?.periodMonth
+          const periodYear = payslip?.periodYear ?? payslip?.payroll?.periodYear
+          return payslip && periodMonth
+            ? t("payroll:managementPayslips.payslipDetail.periodDescription", {
+                month: periodMonth,
+                year: periodYear ?? "",
+              })
+            : undefined
+        },
         render: (payslip) => <PayslipDetailContent payslip={payslip} />,
         widthClassName: "w-full sm:max-w-3xl",
       }}
@@ -60,14 +68,18 @@ export default function MyPayslips() {
         value: searchTerm,
         debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
         onSearch: handleSearch,
-        placeholder: "Tìm kiếm theo tháng/năm, trạng thái...",
+        placeholder: t("payroll:managementPayslips.myPayslips.searchPlaceholder"),
       }}
       emptyState={{
         icon: Inbox,
-        title: searchTerm.trim() ? "Không tìm thấy phiếu lương" : "Bạn chưa có phiếu lương nào",
+        title: searchTerm.trim()
+          ? t("payroll:managementPayslips.myPayslips.emptySearchTitle")
+          : t("payroll:managementPayslips.myPayslips.emptyTitle"),
         description: searchTerm.trim()
-          ? `Không có phiếu lương nào phù hợp với từ khóa "${searchTerm}".`
-          : "Khi hệ thống tạo và gửi phiếu lương hàng tháng, bạn sẽ theo dõi được tại đây.",
+          ? t("payroll:managementPayslips.myPayslips.emptySearchDescription", {
+              keyword: searchTerm,
+            })
+          : t("payroll:managementPayslips.myPayslips.emptyDescription"),
       }}
       pagination={{
         currentPage: page,

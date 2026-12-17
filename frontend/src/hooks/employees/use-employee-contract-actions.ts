@@ -1,6 +1,7 @@
 import { useConfirm } from "@/components/common"
 import type { ContractModalMode } from "@/components/features/employee-contract/ContractModal"
 import { useUpdateContract } from "@/hooks/employee-contract/use-contracts"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
@@ -13,6 +14,7 @@ import { useState } from "react"
  * @returns State and event handlers for employee contract actions
  */
 export function useEmployeeContractActions() {
+  const { t } = useLocale()
   const [isContractModalOpen, setIsContractModalOpen] = useState(false)
   const [contractModalMode, setContractModalMode] = useState<ContractModalMode>("create")
   const [selectedContract, setSelectedContract] = useState<IContract | null>(null)
@@ -46,13 +48,17 @@ export function useEmployeeContractActions() {
 
   const handleSignContract = async (contract: IContract) => {
     const isConfirmed = await confirm({
-      title: "Ký hợp đồng lao động",
-      description: `Bạn có chắc chắn muốn xác nhận ký hợp đồng số ${contract.contractNumber}? Trạng thái hợp đồng sẽ chuyển sang "Đang hiệu lực".`,
+      title: t("employees:directoryWizard.detailsDrawer.contracts.signConfirmTitle"),
+      description: t("employees:directoryWizard.detailsDrawer.contracts.signConfirmDescription", {
+        contractNumber: contract.contractNumber,
+      }),
     })
 
     if (!isConfirmed) return
 
-    const toastId = toast.loading("Đang thực hiện ký hợp đồng...")
+    const toastId = toast.loading(
+      t("employees:directoryWizard.detailsDrawer.contracts.signingToast"),
+    )
     try {
       await updateMutation.mutateAsync({
         id: contract.id,

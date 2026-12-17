@@ -22,23 +22,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import {
-  COMPONENT_TYPE,
-  COMPONENT_TYPE_LABELS,
-  COMPONENT_VALUE_TYPE_LABELS,
-} from "@/config/entities/payroll.config"
+import { COMPONENT_TYPE, COMPONENT_VALUE_TYPE } from "@/config/entities/payroll.config"
 import { useSalaryComponents } from "@/hooks/payroll/use-salary-components"
+import { useLocale } from "@/hooks/use-locale"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useMemo, useState } from "react"
 
 import { Search } from "lucide-react"
-
-const COMPONENT_TYPE_LABEL_MAP = new Map<string, string>(Object.entries(COMPONENT_TYPE_LABELS))
-
-const COMPONENT_VALUE_TYPE_LABEL_MAP = new Map<string, string>(
-  Object.entries(COMPONENT_VALUE_TYPE_LABELS),
-)
 
 interface ISalaryComponentSelectModalProps {
   open: boolean
@@ -61,6 +52,32 @@ function SalaryComponentSelectTable({
   handleToggleSelect: (id: string) => void
   handleToggleAll: () => void
 }) {
+  const { t } = useLocale()
+
+  const getTypeLabel = (type: string): string => {
+    switch (type) {
+      case COMPONENT_TYPE.ADDITION:
+        return t("payroll:salaryTemplates.componentTypes.addition")
+      case COMPONENT_TYPE.DEDUCTION:
+        return t("payroll:salaryTemplates.componentTypes.deduction")
+      default:
+        return type
+    }
+  }
+
+  const getValueTypeLabel = (valueType: string): string => {
+    switch (valueType) {
+      case COMPONENT_VALUE_TYPE.CURRENCY:
+        return t("payroll:salaryTemplates.componentValueTypes.currency")
+      case COMPONENT_VALUE_TYPE.NUMBER:
+        return t("payroll:salaryTemplates.componentValueTypes.number")
+      case COMPONENT_VALUE_TYPE.PERCENTAGE:
+        return t("payroll:salaryTemplates.componentValueTypes.percentage")
+      default:
+        return valueType
+    }
+  }
+
   return (
     <div className="border border-border rounded-xl overflow-hidden bg-background flex-1 flex flex-col min-h-0">
       <div className="overflow-y-auto flex-1">
@@ -77,17 +94,25 @@ function SalaryComponentSelectTable({
                   onChange={handleToggleAll}
                 />
               </TableHead>
-              <TableHead className="font-semibold text-foreground">Tên thành phần</TableHead>
-              <TableHead className="font-semibold text-foreground">Loại</TableHead>
-              <TableHead className="font-semibold text-foreground">Kiểu giá trị</TableHead>
-              <TableHead className="font-semibold text-foreground">Giá trị tính</TableHead>
+              <TableHead className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.colName")}
+              </TableHead>
+              <TableHead className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.colType")}
+              </TableHead>
+              <TableHead className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.colValueType")}
+              </TableHead>
+              <TableHead className="font-semibold text-foreground">
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.colFormula")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {isLoading ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  Đang tải danh sách thành phần lương...
+                  {t("payroll:salaryTemplates.salaryComponents.selectModal.loadingText")}
                 </TableCell>
               </TableRow>
             ) : filteredComponents.length === 0 ? (
@@ -96,7 +121,7 @@ function SalaryComponentSelectTable({
                   colSpan={5}
                   className="text-center py-8 text-muted-foreground border-dashed"
                 >
-                  Không tìm thấy thành phần lương nào.
+                  {t("payroll:salaryTemplates.salaryComponents.selectModal.emptyText")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -116,11 +141,9 @@ function SalaryComponentSelectTable({
                     />
                   </TableCell>
                   <TableCell className="text-foreground font-medium">{comp.name}</TableCell>
+                  <TableCell className="text-muted-foreground">{getTypeLabel(comp.type)}</TableCell>
                   <TableCell className="text-muted-foreground">
-                    {COMPONENT_TYPE_LABEL_MAP.get(comp.type) || comp.type}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {COMPONENT_VALUE_TYPE_LABEL_MAP.get(comp.valueType) || comp.valueType}
+                    {getValueTypeLabel(comp.valueType)}
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-sm">
                     {comp.formula}
@@ -144,6 +167,7 @@ export function SalaryComponentSelectModal({
   onSelect,
   existingComponentIds = [],
 }: ISalaryComponentSelectModalProps) {
+  const { t } = useLocale()
   const { data: salaryComponents, isLoading } = useSalaryComponents()
 
   const [searchTerm, setSearchTerm] = useState("")
@@ -217,7 +241,7 @@ export function SalaryComponentSelectModal({
       <DialogContent className="w-full max-w-5xl max-h-[90vh] flex flex-col p-0 mx-auto overflow-hidden bg-background border border-border shadow-lg rounded-xl">
         <DialogHeader className="p-6 border-b border-border text-center shrink-0">
           <DialogTitle className="text-xl font-semibold tracking-tight text-foreground">
-            Chọn thành phần
+            {t("payroll:salaryTemplates.salaryComponents.selectModal.title")}
           </DialogTitle>
         </DialogHeader>
 
@@ -227,7 +251,9 @@ export function SalaryComponentSelectModal({
               <div className="relative flex-1 max-w-sm">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Tìm kiếm mã thành phần, tên thành phần"
+                  placeholder={t(
+                    "payroll:salaryTemplates.salaryComponents.selectModal.searchPlaceholder",
+                  )}
                   value={searchTerm}
                   onChange={(e) => {
                     setSearchTerm(e.target.value)
@@ -237,36 +263,40 @@ export function SalaryComponentSelectModal({
               </div>
               <Select value={filterType} onValueChange={setFilterType}>
                 <SelectTrigger className="w-45 rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-                  <SelectValue placeholder="Loại thành phần" />
+                  <SelectValue
+                    placeholder={t(
+                      "payroll:salaryTemplates.salaryComponents.selectModal.typeFilterPlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent className="border-border rounded-xl shadow-sm">
                   <SelectItem value="all" className="rounded-lg cursor-pointer focus:bg-muted">
-                    Tất cả loại
+                    {t("payroll:salaryTemplates.salaryComponents.selectModal.allTypes")}
                   </SelectItem>
                   <SelectItem
                     value={COMPONENT_TYPE.ADDITION}
                     className="rounded-lg cursor-pointer focus:bg-muted"
                   >
-                    Cộng vào
+                    {t("payroll:salaryTemplates.componentTypes.addition")}
                   </SelectItem>
                   <SelectItem
                     value={COMPONENT_TYPE.DEDUCTION}
                     className="rounded-lg cursor-pointer focus:bg-muted"
                   >
-                    Khấu trừ
+                    {t("payroll:salaryTemplates.componentTypes.deduction")}
                   </SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" className="rounded-full hover:bg-muted" onClick={handleReset}>
-                Thiết lập lại
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.resetButton")}
               </Button>
               <Button
                 variant="default"
                 className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none"
               >
-                Tìm kiếm
+                {t("payroll:salaryTemplates.salaryComponents.selectModal.searchButton")}
               </Button>
             </div>
           </div>
@@ -286,14 +316,14 @@ export function SalaryComponentSelectModal({
             className="rounded-full border-border text-destructive hover:bg-destructive hover:text-destructive-foreground shadow-none px-6"
             onClick={handleCancel}
           >
-            Huỷ bỏ
+            {t("actions.cancel")}
           </Button>
           <Button
             className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-8"
             onClick={handleSave}
             disabled={selectedIds.size === 0}
           >
-            Thêm
+            {t("payroll:salaryTemplates.salaryComponents.selectModal.addButton")}
           </Button>
         </DialogFooter>
       </DialogContent>

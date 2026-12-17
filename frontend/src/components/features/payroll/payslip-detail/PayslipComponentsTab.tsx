@@ -1,4 +1,5 @@
 import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
+import { useLocale } from "@/hooks/use-locale"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayslipDetail } from "@/types/payroll.types"
 
@@ -11,6 +12,7 @@ interface IPayslipComponentsTabProps {
  * Presenter tab listing line-item salary components, base pay, and custom allowances.
  */
 export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabProps) {
+  const { t } = useLocale()
   const filtered = details.filter((d) => d.type === type)
   const isAddition = type === COMPONENT_TYPE.ADDITION
 
@@ -35,7 +37,9 @@ export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabPro
       {filtered.length === 0 && (
         <div className="flex h-24 items-center justify-center">
           <p className="text-muted-foreground italic text-sm">
-            {isAddition ? "Không có phụ cấp" : "Không có khấu trừ"}
+            {isAddition
+              ? t("payroll:managementPayslips.payslipDetail.components.emptyAdditions")
+              : t("payroll:managementPayslips.payslipDetail.components.emptyDeductions")}
           </p>
         </div>
       )}

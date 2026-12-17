@@ -2,6 +2,7 @@ import { DynamicListCard } from "@/components/features/employees/wizard/bio/Dyna
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import type { IExperienceItem } from "@/types/employee-wizard.types"
 
 import { Trash2 } from "lucide-react"
@@ -21,13 +22,15 @@ export function BioExperienceSection({
   updateExperience,
   removeExperience,
 }: IBioExperienceSectionProps) {
+  const { t } = useLocale()
+
   return (
     <DynamicListCard
-      title="Kinh nghiệm làm việc"
-      actionLabel="Thêm kinh nghiệm"
+      title={t("employees:directoryWizard.wizard.bio.experience.title")}
+      actionLabel={t("employees:directoryWizard.wizard.bio.experience.addAction")}
       onAdd={addExperience}
       isEmpty={experiences.length === 0}
-      emptyText="Chưa có thông tin kinh nghiệm làm việc"
+      emptyText={t("employees:directoryWizard.wizard.bio.experience.emptyText")}
     >
       {experiences.map((item, idx) => (
         <div
@@ -47,14 +50,18 @@ export function BioExperienceSection({
               }}
               className="h-7 gap-1 rounded-full px-2 text-xs text-destructive hover:bg-destructive/10"
             >
-              <Trash2 size={13} /> Xóa
+              <Trash2 size={13} /> {t("employees:directoryWizard.wizard.bio.experience.delete")}
             </Button>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Từ tháng/năm</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.experience.fromMonthYearLabel")}
+              </Label>
               <Input
-                placeholder="Từ mm/yyyy"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.experience.fromMonthYearPlaceholder",
+                )}
                 value={item.fromMonthYear}
                 onChange={(e) => {
                   updateExperience(item.id, "fromMonthYear", e.target.value)
@@ -63,9 +70,13 @@ export function BioExperienceSection({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Đến tháng/năm</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.experience.toMonthYearLabel")}
+              </Label>
               <Input
-                placeholder="Đến mm/yyyy"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.experience.toMonthYearPlaceholder",
+                )}
                 value={item.toMonthYear}
                 onChange={(e) => {
                   updateExperience(item.id, "toMonthYear", e.target.value)
@@ -75,10 +86,12 @@ export function BioExperienceSection({
             </div>
             <div className="space-y-1">
               <Label className="text-xs font-medium text-muted-foreground">
-                Nơi làm việc / Công ty
+                {t("employees:directoryWizard.wizard.bio.experience.companyLabel")}
               </Label>
               <Input
-                placeholder="Nhập tên nơi làm việc"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.experience.companyPlaceholder",
+                )}
                 value={item.company}
                 onChange={(e) => {
                   updateExperience(item.id, "company", e.target.value)
@@ -87,9 +100,13 @@ export function BioExperienceSection({
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-xs font-medium text-muted-foreground">Vị trí đảm nhận</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.experience.positionLabel")}
+              </Label>
               <Input
-                placeholder="Nhập chức danh / vị trí"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.experience.positionPlaceholder",
+                )}
                 value={item.position}
                 onChange={(e) => {
                   updateExperience(item.id, "position", e.target.value)
@@ -98,9 +115,13 @@ export function BioExperienceSection({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-xs font-medium text-muted-foreground">Mô tả công việc</Label>
+              <Label className="text-xs font-medium text-muted-foreground">
+                {t("employees:directoryWizard.wizard.bio.experience.descriptionLabel")}
+              </Label>
               <Input
-                placeholder="Mô tả tóm tắt nhiệm vụ chính"
+                placeholder={t(
+                  "employees:directoryWizard.wizard.bio.experience.descriptionPlaceholder",
+                )}
                 value={item.description}
                 onChange={(e) => {
                   updateExperience(item.id, "description", e.target.value)

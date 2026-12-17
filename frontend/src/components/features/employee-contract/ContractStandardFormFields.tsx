@@ -11,11 +11,10 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import {
   CONTRACT_TYPES,
-  CONTRACT_TYPE_LABELS,
   type ContractType,
+  getContractTypeLabel,
 } from "@/config/entities/employee-contract.config"
-
-const CONTRACT_TYPE_MAP = new Map(Object.entries(CONTRACT_TYPE_LABELS))
+import { useLocale } from "@/hooks/use-locale"
 
 interface IContractStandardFormFieldsProps {
   contractType: ContractType
@@ -62,11 +61,14 @@ export function ContractStandardFormFields({
   note,
   setNote,
 }: IContractStandardFormFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="grid grid-cols-2 gap-4">
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="contractType" className="text-xs font-medium">
-          Loại hợp đồng <span className="text-destructive">*</span>
+          {t("employees:contractsInsurance.standardFields.contractTypeLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Select
           value={contractType}
@@ -75,12 +77,14 @@ export function ContractStandardFormFields({
           }}
         >
           <SelectTrigger className="rounded-full">
-            <SelectValue placeholder="Chọn loại HĐ" />
+            <SelectValue
+              placeholder={t("employees:contractsInsurance.standardFields.contractTypePlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent>
             {CONTRACT_TYPES.map((type) => (
               <SelectItem key={type} value={type}>
-                {CONTRACT_TYPE_MAP.get(type) || type}
+                {getContractTypeLabel(type)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -89,7 +93,8 @@ export function ContractStandardFormFields({
 
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="contractNumber" className="text-xs font-medium">
-          Số hợp đồng <span className="text-destructive">*</span>
+          {t("employees:contractsInsurance.standardFields.contractNumberLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Input
           id="contractNumber"
@@ -105,7 +110,7 @@ export function ContractStandardFormFields({
 
       <div className="col-span-2 space-y-2">
         <Label htmlFor="title" className="text-xs font-medium">
-          Tiêu đề hợp đồng
+          {t("employees:contractsInsurance.standardFields.titleLabel")}
         </Label>
         <Input
           id="title"
@@ -113,14 +118,15 @@ export function ContractStandardFormFields({
           onChange={(e) => {
             setTitle(e.target.value)
           }}
-          placeholder="VD: Hợp đồng lao động chính thức"
+          placeholder={t("employees:contractsInsurance.standardFields.titlePlaceholder")}
           className="rounded-full"
         />
       </div>
 
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="startDate" className="text-xs font-medium">
-          Ngày bắt đầu <span className="text-destructive">*</span>
+          {t("employees:contractsInsurance.standardFields.startDateLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <DatePicker
           id="startDate"
@@ -128,13 +134,16 @@ export function ContractStandardFormFields({
           onChange={(val) => {
             setStartDate(val || "")
           }}
-          placeholder="Chọn ngày bắt đầu..."
+          placeholder={t("employees:contractsInsurance.standardFields.startDatePlaceholder")}
         />
       </div>
 
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="endDate" className="text-xs font-medium">
-          Ngày kết thúc {contractType === "INDEFINITE" ? "" : "(để trống nếu vô hạn)"}
+          {t("employees:contractsInsurance.standardFields.endDateLabel")}{" "}
+          {contractType === "INDEFINITE"
+            ? ""
+            : t("employees:contractsInsurance.standardFields.endDateIndefiniteHint")}
         </Label>
         <DatePicker
           id="endDate"
@@ -143,14 +152,14 @@ export function ContractStandardFormFields({
           onChange={(val) => {
             setEndDate(val || "")
           }}
-          placeholder="Chọn ngày kết thúc..."
+          placeholder={t("employees:contractsInsurance.standardFields.endDatePlaceholder")}
         />
       </div>
 
       {contractType === "TRIAL" && (
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <Label htmlFor="trialEndDate" className="text-xs font-medium">
-            Hết hạn thử việc
+            {t("employees:contractsInsurance.standardFields.trialEndDateLabel")}
           </Label>
           <DatePicker
             id="trialEndDate"
@@ -158,14 +167,15 @@ export function ContractStandardFormFields({
             onChange={(val) => {
               setTrialEndDate(val || "")
             }}
-            placeholder="Chọn ngày kết thúc thử việc..."
+            placeholder={t("employees:contractsInsurance.standardFields.trialEndDatePlaceholder")}
           />
         </div>
       )}
 
       <div className="col-span-2 sm:col-span-1 space-y-2">
         <Label htmlFor="salary" className="text-xs font-medium">
-          Mức lương chính (VND) <span className="text-destructive">*</span>
+          {t("employees:contractsInsurance.standardFields.salaryLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Input
           id="salary"
@@ -183,7 +193,7 @@ export function ContractStandardFormFields({
       {contractType === "TRIAL" && (
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <Label htmlFor="probationSalary" className="text-xs font-medium">
-            Lương thử việc (VND)
+            {t("employees:contractsInsurance.standardFields.probationSalaryLabel")}
           </Label>
           <Input
             id="probationSalary"
@@ -200,11 +210,11 @@ export function ContractStandardFormFields({
 
       <div className="col-span-2 space-y-2">
         <Label htmlFor="note" className="text-xs font-medium">
-          Ghi chú
+          {t("employees:contractsInsurance.standardFields.noteLabel")}
         </Label>
         <Textarea
           id="note"
-          placeholder="Ghi chú thêm về điều khoản..."
+          placeholder={t("employees:contractsInsurance.standardFields.notePlaceholder")}
           value={note}
           onChange={(e) => {
             setNote(e.target.value)

@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { getJobFieldError } from "@/lib/employee-form-validation"
 import { cn } from "@/lib/utils"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
@@ -28,6 +29,7 @@ interface IJobTabProps {
 }
 
 export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabProps) {
+  useLocale()
   const { data: rolesData } = useRoles()
   const roles = Array.isArray(rolesData?.data) ? rolesData.data : []
 
@@ -88,6 +90,7 @@ function JobInfoSection({
   positionError?: string | null
   startDateError?: string | null
 }) {
+  const { t } = useLocale()
   const [openJobInfo, setOpenJobInfo] = useState(true)
 
   return (
@@ -103,7 +106,9 @@ function JobInfoSection({
           <span className="text-muted-foreground">
             {openJobInfo ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Thông tin công việc</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:directoryWizard.wizard.job.jobInfoTitle")}
+          </h2>
         </div>
       </button>
 
@@ -111,10 +116,11 @@ function JobInfoSection({
         <div className="p-6 grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Mã nhân sự <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.employeeCodeLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Nhập mã nhân sự"
+              placeholder={t("employees:directoryWizard.wizard.job.employeeCodePlaceholder")}
               value={formData.employeeCode}
               onChange={(e) => {
                 updateField("employeeCode", e.target.value)
@@ -137,7 +143,8 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Nơi làm việc <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.workLocationLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={formData.workLocation}
@@ -157,12 +164,20 @@ function JobInfoSection({
                     "border-destructive ring-1 ring-destructive",
                 )}
               >
-                <SelectValue placeholder="Nơi làm việc" />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.wizard.job.workLocationPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="hanoi">Hà Nội - Trụ sở chính</SelectItem>
-                <SelectItem value="hcm">TP. Hồ Chí Minh - Chi nhánh</SelectItem>
-                <SelectItem value="danang">Đà Nẵng - Văn phòng đại diện</SelectItem>
+                <SelectItem value="hanoi">
+                  {t("employees:directoryWizard.wizard.job.workLocations.hanoi")}
+                </SelectItem>
+                <SelectItem value="hcm">
+                  {t("employees:directoryWizard.wizard.job.workLocations.hcm")}
+                </SelectItem>
+                <SelectItem value="danang">
+                  {t("employees:directoryWizard.wizard.job.workLocations.danang")}
+                </SelectItem>
               </SelectContent>
             </Select>
             {(touchedFields.workLocation || hasAttemptedSubmit) && workLocationError && (
@@ -172,7 +187,8 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Bộ phận <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.departmentLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={formData.department}
@@ -192,13 +208,23 @@ function JobInfoSection({
                     "border-destructive ring-1 ring-destructive",
                 )}
               >
-                <SelectValue placeholder="Bộ phận" />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.wizard.job.departmentPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="hr">Phòng Nhân sự</SelectItem>
-                <SelectItem value="it">Phòng Công nghệ Thông tin</SelectItem>
-                <SelectItem value="sales">Phòng Kinh doanh</SelectItem>
-                <SelectItem value="accounting">Phòng Kế toán</SelectItem>
+                <SelectItem value="hr">
+                  {t("employees:directoryWizard.wizard.job.departments.hr")}
+                </SelectItem>
+                <SelectItem value="it">
+                  {t("employees:directoryWizard.wizard.job.departments.it")}
+                </SelectItem>
+                <SelectItem value="sales">
+                  {t("employees:directoryWizard.wizard.job.departments.sales")}
+                </SelectItem>
+                <SelectItem value="accounting">
+                  {t("employees:directoryWizard.wizard.job.departments.accounting")}
+                </SelectItem>
               </SelectContent>
             </Select>
             {(touchedFields.department || hasAttemptedSubmit) && departmentError && (
@@ -208,10 +234,11 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Vị trí <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.positionLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Vị trí / Chức danh"
+              placeholder={t("employees:directoryWizard.wizard.job.positionPlaceholder")}
               value={formData.positionId}
               onChange={(e) => {
                 updateField("positionId", e.target.value)
@@ -234,7 +261,8 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Ngày vào làm <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.startDateLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <DatePicker
               value={formData.startDate || null}
@@ -242,7 +270,7 @@ function JobInfoSection({
                 updateField("startDate", val || "")
                 handleBlur("startDate")
               }}
-              placeholder="Chọn ngày vào làm..."
+              placeholder={t("employees:directoryWizard.wizard.job.startDatePlaceholder")}
             />
             {(touchedFields.startDate || hasAttemptedSubmit) && startDateError && (
               <p className="text-xs text-destructive font-medium mt-1">{startDateError}</p>
@@ -251,7 +279,8 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Hình thức làm việc <span className="text-destructive">*</span>
+              {t("employees:directoryWizard.wizard.job.workScheduleLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={formData.workScheduleType}
@@ -260,19 +289,27 @@ function JobInfoSection({
               }}
             >
               <SelectTrigger className="rounded-full">
-                <SelectValue placeholder="Hình thức làm việc" />
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.wizard.job.workSchedulePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="full_time">Chính thức (Full-time)</SelectItem>
-                <SelectItem value="part_time">Bán thời gian (Part-time)</SelectItem>
+                <SelectItem value="full_time">
+                  {t("employees:directoryWizard.wizard.job.workSchedules.fullTime")}
+                </SelectItem>
+                <SelectItem value="part_time">
+                  {t("employees:directoryWizard.wizard.job.workSchedules.partTime")}
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5 md:col-span-2">
-            <Label className="text-xs font-medium">Quản lý trực tiếp</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:directoryWizard.wizard.job.directManagerLabel")}
+            </Label>
             <Input
-              placeholder="Chọn nhân sự quản lý"
+              placeholder={t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
               value={formData.managerId}
               onChange={(e) => {
                 updateField("managerId", e.target.value)
@@ -298,6 +335,7 @@ function JobAccountSection({
   ) => void
   roles: IRole[]
 }) {
+  const { t } = useLocale()
   const [openAccountInfo, setOpenAccountInfo] = useState(true)
 
   return (
@@ -313,7 +351,9 @@ function JobAccountSection({
           <span className="text-muted-foreground">
             {openAccountInfo ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Thông tin tài khoản</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:directoryWizard.wizard.job.accountInfoTitle")}
+          </h2>
         </div>
       </button>
 
@@ -322,10 +362,11 @@ function JobAccountSection({
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">
-                Tên đăng nhập <span className="text-destructive">*</span>
+                {t("employees:directoryWizard.wizard.job.usernameLabel")}{" "}
+                <span className="text-destructive">*</span>
               </Label>
               <Input
-                placeholder="Nhập tên đăng nhập"
+                placeholder={t("employees:directoryWizard.wizard.job.usernamePlaceholder")}
                 value={formData.username}
                 onChange={(e) => {
                   updateField("username", e.target.value)
@@ -338,7 +379,8 @@ function JobAccountSection({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">
-                Mật khẩu <span className="text-destructive">*</span>
+                {t("employees:directoryWizard.wizard.job.passwordLabel")}{" "}
+                <span className="text-destructive">*</span>
               </Label>
               <Input
                 type="password"
@@ -354,7 +396,8 @@ function JobAccountSection({
 
             <div className="space-y-1.5">
               <Label className="text-xs font-medium">
-                Nhóm quyền <span className="text-destructive">*</span>
+                {t("employees:directoryWizard.wizard.job.roleGroupLabel")}{" "}
+                <span className="text-destructive">*</span>
               </Label>
               <Select
                 value={formData.role}
@@ -363,7 +406,9 @@ function JobAccountSection({
                 }}
               >
                 <SelectTrigger className="rounded-full">
-                  <SelectValue placeholder="Nhóm quyền" />
+                  <SelectValue
+                    placeholder={t("employees:directoryWizard.wizard.job.roleGroupPlaceholder")}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {roles.length > 0 ? (
@@ -374,9 +419,15 @@ function JobAccountSection({
                     ))
                   ) : (
                     <>
-                      <SelectItem value="EMPLOYEE">Nhân viên (Employee)</SelectItem>
-                      <SelectItem value="HR_MANAGER">Quản lý HR (HR Manager)</SelectItem>
-                      <SelectItem value="ADMIN">Quản trị viên (Admin)</SelectItem>
+                      <SelectItem value="EMPLOYEE">
+                        {t("employees:directoryWizard.wizard.job.fallbackRoles.employee")}
+                      </SelectItem>
+                      <SelectItem value="HR_MANAGER">
+                        {t("employees:directoryWizard.wizard.job.fallbackRoles.hrManager")}
+                      </SelectItem>
+                      <SelectItem value="ADMIN">
+                        {t("employees:directoryWizard.wizard.job.fallbackRoles.admin")}
+                      </SelectItem>
                     </>
                   )}
                 </SelectContent>
@@ -399,7 +450,7 @@ function JobAccountSection({
                 htmlFor="autoGenUsername"
                 className="text-xs font-medium text-foreground cursor-pointer"
               >
-                Tự động tạo tên đăng nhập (Mã nhân viên)
+                {t("employees:directoryWizard.wizard.job.autoGenUsernameLabel")}
               </Label>
             </div>
 
@@ -417,7 +468,7 @@ function JobAccountSection({
                 htmlFor="autoGenPassword"
                 className="text-xs font-medium text-foreground cursor-pointer"
               >
-                Tự động tạo mật khẩu
+                {t("employees:directoryWizard.wizard.job.autoGenPasswordLabel")}
               </Label>
             </div>
           </div>

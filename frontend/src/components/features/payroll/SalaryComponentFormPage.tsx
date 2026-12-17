@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  COMPONENT_TYPE_LABELS,
-  COMPONENT_VALUE_TYPE_LABELS,
+  COMPONENT_TYPE,
+  COMPONENT_VALUE_TYPE,
   FORMULA_VALIDATION_STATUS,
 } from "@/config/entities/payroll.config"
 import {
@@ -26,19 +26,11 @@ import {
   useSalaryComponentForm,
 } from "@/hooks/payroll/use-salary-component-form"
 import { type ISalaryVariable, useSalaryVariables } from "@/hooks/payroll/use-salary-variable"
+import { useLocale } from "@/hooks/use-locale"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react"
 import type { UseFormReturn } from "react-hook-form"
-
-const SYSTEM_VARS = [
-  { code: "baseSalary", name: "Lương cơ bản" },
-  { code: "workingDays", name: "Ngày công chuẩn" },
-  { code: "actualWorkingDays", name: "Ngày làm thực tế" },
-  { code: "overtimeMinutes", name: "Phút tăng ca" },
-  { code: "paidLeaveDays", name: "Nghỉ phép có lương" },
-  { code: "unpaidLeaveDays", name: "Nghỉ không lương" },
-]
 
 /** Presenter section for salary component name, code, and description. */
 function SalaryComponentBasicInfoSection({
@@ -52,10 +44,14 @@ function SalaryComponentBasicInfoSection({
   isCodeLocked?: boolean
   handleAutoGenerateCode: () => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50">
-        <h2 className="font-semibold text-foreground">Thông tin cơ bản</h2>
+        <h2 className="font-semibold text-foreground">
+          {t("payroll:salaryTemplates.salaryComponents.form.basicInfoTitle")}
+        </h2>
       </div>
       <div className="p-6 space-y-6">
         <div className="grid grid-cols-2 gap-6">
@@ -65,11 +61,12 @@ function SalaryComponentBasicInfoSection({
             render={({ field }) => (
               <FormItem className="col-span-2 sm:col-span-1">
                 <FormLabel className="text-foreground">
-                  Tên thành phần <span className="text-destructive">*</span>
+                  {t("payroll:salaryTemplates.salaryComponents.form.nameLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="VD: Phụ cấp đi lại"
+                    placeholder={t("payroll:salaryTemplates.salaryComponents.form.namePlaceholder")}
                     className="rounded-full border-border shadow-none"
                     disabled={isReadOnly}
                     {...field}
@@ -89,10 +86,12 @@ function SalaryComponentBasicInfoSection({
             name="code"
             render={({ field }) => (
               <FormItem className="col-span-2 sm:col-span-1">
-                <FormLabel className="text-foreground">Mã thành phần</FormLabel>
+                <FormLabel className="text-foreground">
+                  {t("payroll:salaryTemplates.salaryComponents.form.codeLabel")}
+                </FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Tự động sinh hoặc nhập mã..."
+                    placeholder={t("payroll:salaryTemplates.salaryComponents.form.codePlaceholder")}
                     className="rounded-full border-border shadow-none"
                     disabled={isReadOnly || isCodeLocked}
                     {...field}
@@ -109,10 +108,14 @@ function SalaryComponentBasicInfoSection({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-foreground">Mô tả chi tiết</FormLabel>
+              <FormLabel className="text-foreground">
+                {t("payroll:salaryTemplates.salaryComponents.form.descriptionLabel")}
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Mô tả điều kiện áp dụng thành phần này..."
+                  placeholder={t(
+                    "payroll:salaryTemplates.salaryComponents.form.descriptionPlaceholder",
+                  )}
                   className="rounded-xl border-border shadow-none min-h-20 resize-y"
                   disabled={isReadOnly}
                   {...field}
@@ -135,10 +138,37 @@ function SalaryComponentClassificationSection({
   form: UseFormReturn<SalaryComponentFormValues>
   isReadOnly?: boolean
 }) {
+  const { t } = useLocale()
+
+  const componentTypeOptions = [
+    { value: COMPONENT_TYPE.ADDITION, label: t("payroll:salaryTemplates.componentTypes.addition") },
+    {
+      value: COMPONENT_TYPE.DEDUCTION,
+      label: t("payroll:salaryTemplates.componentTypes.deduction"),
+    },
+  ]
+
+  const componentValueTypeOptions = [
+    {
+      value: COMPONENT_VALUE_TYPE.CURRENCY,
+      label: t("payroll:salaryTemplates.componentValueTypes.currency"),
+    },
+    {
+      value: COMPONENT_VALUE_TYPE.NUMBER,
+      label: t("payroll:salaryTemplates.componentValueTypes.number"),
+    },
+    {
+      value: COMPONENT_VALUE_TYPE.PERCENTAGE,
+      label: t("payroll:salaryTemplates.componentValueTypes.percentage"),
+    },
+  ]
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50">
-        <h2 className="font-semibold text-foreground">Phân loại & Giá trị</h2>
+        <h2 className="font-semibold text-foreground">
+          {t("payroll:salaryTemplates.salaryComponents.form.classificationTitle")}
+        </h2>
       </div>
       <div className="p-6">
         <div className="grid grid-cols-2 gap-6">
@@ -148,7 +178,8 @@ function SalaryComponentClassificationSection({
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-foreground">
-                  Loại thành phần <span className="text-destructive">*</span>
+                  {t("payroll:salaryTemplates.salaryComponents.form.typeLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </FormLabel>
                 <Select
                   onValueChange={field.onChange}
@@ -157,13 +188,17 @@ function SalaryComponentClassificationSection({
                 >
                   <FormControl>
                     <SelectTrigger className="rounded-full border-border shadow-none h-10">
-                      <SelectValue placeholder="Chọn loại thành phần" />
+                      <SelectValue
+                        placeholder={t(
+                          "payroll:salaryTemplates.salaryComponents.form.typePlaceholder",
+                        )}
+                      />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="rounded-xl">
-                    {Object.entries(COMPONENT_TYPE_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
+                    {componentTypeOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -179,7 +214,8 @@ function SalaryComponentClassificationSection({
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="text-foreground">
-                  Kiểu giá trị <span className="text-destructive">*</span>
+                  {t("payroll:salaryTemplates.salaryComponents.form.valueTypeLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </FormLabel>
                 <Select
                   onValueChange={field.onChange}
@@ -188,13 +224,17 @@ function SalaryComponentClassificationSection({
                 >
                   <FormControl>
                     <SelectTrigger className="rounded-full border-border shadow-none h-10">
-                      <SelectValue placeholder="Chọn kiểu giá trị" />
+                      <SelectValue
+                        placeholder={t(
+                          "payroll:salaryTemplates.salaryComponents.form.valueTypePlaceholder",
+                        )}
+                      />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent className="rounded-xl">
-                    {Object.entries(COMPONENT_VALUE_TYPE_LABELS).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
+                    {componentValueTypeOptions.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -223,10 +263,41 @@ function SalaryComponentFormulaSection({
   appendToFormula: (variableCode: string) => void
   userVariables?: ISalaryVariable[]
 }) {
+  const { t } = useLocale()
+
+  const systemVars = [
+    {
+      code: "baseSalary",
+      name: t("payroll:salaryTemplates.systemVariables.items.baseSalary.name"),
+    },
+    {
+      code: "workingDays",
+      name: t("payroll:salaryTemplates.systemVariables.items.workingDays.shortName"),
+    },
+    {
+      code: "actualWorkingDays",
+      name: t("payroll:salaryTemplates.systemVariables.items.actualWorkingDays.name"),
+    },
+    {
+      code: "overtimeMinutes",
+      name: t("payroll:salaryTemplates.systemVariables.items.overtimeMinutes.name"),
+    },
+    {
+      code: "paidLeaveDays",
+      name: t("payroll:salaryTemplates.systemVariables.items.paidLeaveDays.name"),
+    },
+    {
+      code: "unpaidLeaveDays",
+      name: t("payroll:salaryTemplates.systemVariables.items.unpaidLeaveDays.name"),
+    },
+  ]
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50">
-        <h2 className="font-semibold text-foreground">Công thức tính toán</h2>
+        <h2 className="font-semibold text-foreground">
+          {t("payroll:salaryTemplates.salaryComponents.form.formulaTitle")}
+        </h2>
       </div>
       <div className="p-6 space-y-6">
         <FormField
@@ -235,12 +306,15 @@ function SalaryComponentFormulaSection({
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground">
-                Công thức / Giá trị <span className="text-destructive">*</span>
+                {t("payroll:salaryTemplates.salaryComponents.form.formulaLabel")}{" "}
+                <span className="text-destructive">*</span>
               </FormLabel>
               <div className="relative">
                 <FormControl>
                   <Input
-                    placeholder="VD: baseSalary * 0.1 hoặc 500000"
+                    placeholder={t(
+                      "payroll:salaryTemplates.salaryComponents.form.formulaPlaceholder",
+                    )}
                     className="rounded-full border-border shadow-none font-mono text-sm pr-10"
                     disabled={isReadOnly}
                     {...field}
@@ -266,16 +340,16 @@ function SalaryComponentFormulaSection({
         {!isReadOnly && (
           <div className="space-y-3 pt-2">
             <div className="text-sm font-medium text-muted-foreground">
-              Nhấp vào biến số để chèn vào công thức:
+              {t("payroll:salaryTemplates.salaryComponents.form.insertVariableHint")}
             </div>
 
             <div className="space-y-4">
               <div>
                 <div className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">
-                  Biến hệ thống
+                  {t("payroll:salaryTemplates.salaryComponents.form.systemVariablesHeading")}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {SYSTEM_VARS.map((v) => (
+                  {systemVars.map((v) => (
                     <div
                       key={v.code}
                       onClick={() => {
@@ -293,7 +367,7 @@ function SalaryComponentFormulaSection({
               {userVariables && userVariables.length > 0 && (
                 <div>
                   <div className="text-xs font-semibold text-muted-foreground mb-2 uppercase tracking-wider">
-                    Biến tùy chỉnh
+                    {t("payroll:salaryTemplates.salaryComponents.form.customVariablesHeading")}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {userVariables.map((v) => (
@@ -337,6 +411,7 @@ export function SalaryComponentFormPage({
   onCancel,
   onEdit,
 }: ISalaryComponentFormPageProps) {
+  const { t } = useLocale()
   const { form, isPending, formulaStatus, onSubmit, handleAutoGenerateCode, appendToFormula } =
     useSalaryComponentForm({ initialData, onSuccess })
 
@@ -348,10 +423,10 @@ export function SalaryComponentFormPage({
     <EntityFormPage
       title={
         isReadOnly
-          ? "Chi tiết thành phần lương"
+          ? t("payroll:salaryTemplates.salaryComponents.form.titleView")
           : initialData
-            ? "Cập nhật thành phần lương"
-            : "Thêm thành phần lương mới"
+            ? t("payroll:salaryTemplates.salaryComponents.form.titleEdit")
+            : t("payroll:salaryTemplates.salaryComponents.form.titleCreate")
       }
       isReadOnly={isReadOnly}
       isPending={isPending}

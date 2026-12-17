@@ -37,5 +37,7 @@ export const I18N_NAMESPACES = {
   APPLICATION: "application",
   AUTH: "auth",
   CHAT: "chat",
+  EMPLOYEES: "employees",
+  PAYROLL: "payroll",
   ERRORS: "errors",
 } as const

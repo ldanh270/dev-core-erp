@@ -5,6 +5,7 @@ import { PayrollManagementToolbarActions } from "@/components/features/payroll/P
 import { usePayrollManagementColumns } from "@/components/features/payroll/use-payroll-management-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePayrollManagement } from "@/hooks/payroll/use-payroll-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayroll } from "@/types/payroll.types"
 
 import { Inbox } from "lucide-react"
@@ -14,6 +15,7 @@ import { Inbox } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, usePayrollManagement, and usePayrollManagementColumns.
  */
 export default function PayrollManagement() {
+  const { t } = useLocale()
   const {
     payrolls,
     rawPayrolls,
@@ -37,8 +39,8 @@ export default function PayrollManagement() {
   return (
     <>
       <DataTablePage<IPayroll>
-        title="Quản lý Bảng lương"
-        description="Theo dõi và chốt kỳ lương định kỳ cho nhân sự toàn công ty"
+        title={t("payroll:managementPayslips.management.title")}
+        description={t("payroll:managementPayslips.management.description")}
         density="compact"
         primaryAction={<GeneratePayrollModal />}
         toolbarActions={
@@ -48,7 +50,7 @@ export default function PayrollManagement() {
           />
         }
         search={{
-          placeholder: "Tìm kiếm kỳ lương...",
+          placeholder: t("payroll:managementPayslips.management.searchPlaceholder"),
           debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
           onSearch: handleSearch,
         }}
@@ -59,8 +61,8 @@ export default function PayrollManagement() {
         isLoading={isLoading}
         emptyState={{
           icon: Inbox,
-          title: "Chưa có kỳ lương nào",
-          description: "Khởi tạo bảng lương đầu tiên để bắt đầu tính toán chi trả.",
+          title: t("payroll:managementPayslips.management.emptyTitle"),
+          description: t("payroll:managementPayslips.management.emptyDescription"),
         }}
         pagination={paginationConfig}
       />

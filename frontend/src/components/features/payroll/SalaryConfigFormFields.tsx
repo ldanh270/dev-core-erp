@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { useLocale } from "@/hooks/use-locale"
 import type { SalaryConfigFormValues } from "@/schemas/payroll.schema"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
@@ -43,6 +44,8 @@ export function SalaryConfigFormFields({
   isPending,
   onClose,
 }: ISalaryConfigFormFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4 text-xs">
       <div className="grid grid-cols-2 gap-4">
@@ -52,15 +55,19 @@ export function SalaryConfigFormFields({
           render={({ field }) => (
             <FormItem className="col-span-2 bg-muted/20 p-4 rounded-xl border border-border/50">
               <FormLabel className="text-sm font-semibold text-foreground">
-                Mẫu phiếu lương áp dụng
+                {t("payroll:salaryTemplates.employeeSalary.configForm.templateLabel")}
               </FormLabel>
               <FormDescription className="text-xs mb-2">
-                Nhân sự sẽ được tính lương tự động dựa trên các thành phần (components) của mẫu này.
+                {t("payroll:salaryTemplates.employeeSalary.configForm.templateDescription")}
               </FormDescription>
               <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger className="rounded-full h-10 bg-background">
-                    <SelectValue placeholder="-- Chọn mẫu phiếu lương --" />
+                    <SelectValue
+                      placeholder={t(
+                        "payroll:salaryTemplates.employeeSalary.configForm.templatePlaceholder",
+                      )}
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -81,12 +88,16 @@ export function SalaryConfigFormFields({
           name="baseSalary"
           render={({ field }) => (
             <FormItem className="col-span-2 md:col-span-1">
-              <FormLabel className="font-semibold">Lương cơ bản (VND)</FormLabel>
+              <FormLabel className="font-semibold">
+                {t("payroll:salaryTemplates.employeeSalary.configForm.baseSalaryLabel")}
+              </FormLabel>
               <FormControl>
                 <Input
                   type="number"
                   className="rounded-md h-9"
-                  placeholder="Nhập lương cơ bản..."
+                  placeholder={t(
+                    "payroll:salaryTemplates.employeeSalary.configForm.baseSalaryPlaceholder",
+                  )}
                   {...field}
                   onChange={(event) => field.onChange(Number(event.target.value))}
                 />
@@ -101,12 +112,16 @@ export function SalaryConfigFormFields({
           name="effectiveFrom"
           render={({ field }) => (
             <FormItem className="col-span-2 md:col-span-1">
-              <FormLabel className="font-semibold">Ngày áp dụng</FormLabel>
+              <FormLabel className="font-semibold">
+                {t("payroll:salaryTemplates.employeeSalary.configForm.effectiveFromLabel")}
+              </FormLabel>
               <FormControl>
                 <DatePicker
                   value={field.value || null}
                   onChange={(val) => field.onChange(val || "")}
-                  placeholder="Chọn ngày áp dụng..."
+                  placeholder={t(
+                    "payroll:salaryTemplates.employeeSalary.configForm.effectiveFromPlaceholder",
+                  )}
                 />
               </FormControl>
               <FormMessage />
@@ -119,16 +134,20 @@ export function SalaryConfigFormFields({
           name="note"
           render={({ field }) => (
             <FormItem className="col-span-2 border-t pt-4">
-              <FormLabel className="font-semibold">Ghi chú thay đổi</FormLabel>
+              <FormLabel className="font-semibold">
+                {t("payroll:salaryTemplates.employeeSalary.configForm.noteLabel")}
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Lý do thay đổi lương hoặc ghi chú thêm..."
+                  placeholder={t(
+                    "payroll:salaryTemplates.employeeSalary.configForm.notePlaceholder",
+                  )}
                   className="rounded-lg resize-none min-h-16"
                   {...field}
                 />
               </FormControl>
               <FormDescription className="text-[10px]">
-                Sẽ được ghi lại trong lịch sử để đối chiếu sau này.
+                {t("payroll:salaryTemplates.employeeSalary.configForm.noteDescription")}
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -143,11 +162,11 @@ export function SalaryConfigFormFields({
           onClick={onClose}
           className="rounded-full cursor-pointer"
         >
-          Hủy
+          {t("actions.cancel")}
         </Button>
         <Button type="submit" disabled={isPending} className="rounded-full cursor-pointer">
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Lưu cấu hình
+          {t("payroll:salaryTemplates.employeeSalary.configForm.saveConfig")}
         </Button>
       </DialogFooter>
     </div>

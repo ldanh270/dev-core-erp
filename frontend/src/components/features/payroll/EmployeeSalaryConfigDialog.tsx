@@ -8,6 +8,7 @@ import {
 import { Form } from "@/components/ui/form-ui"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useEmployeeSalaryConfigDialog } from "@/hooks/payroll/use-employee-salary-config-dialog"
+import { useLocale } from "@/hooks/use-locale"
 
 import { History, Loader2, Save, User } from "lucide-react"
 
@@ -32,6 +33,7 @@ export default function EmployeeSalaryConfigDialog({
   onOpenChange,
   employee,
 }: IEmployeeSalaryConfigDialogProps) {
+  const { t } = useLocale()
   const {
     canReadConfig,
     activeTab,
@@ -55,11 +57,17 @@ export default function EmployeeSalaryConfigDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-bold">
-                Cấu hình lương: {employee?.fullName}
+                {t("payroll:salaryTemplates.employeeSalary.configDialog.title", {
+                  name: employee?.fullName ?? "",
+                })}
               </DialogTitle>
               <DialogDescription className="text-xs">
-                {employee?.position || "Nhân viên"} • ID:{" "}
-                {employee?.id ? employee.id.slice(-6).toUpperCase() : "—"}
+                {t("payroll:salaryTemplates.employeeSalary.configDialog.subtitle", {
+                  position:
+                    employee?.position ||
+                    t("payroll:salaryTemplates.employeeSalary.configDialog.defaultPosition"),
+                  id: employee?.id ? employee.id.slice(-6).toUpperCase() : "—",
+                })}
               </DialogDescription>
             </div>
           </div>
@@ -78,13 +86,15 @@ export default function EmployeeSalaryConfigDialog({
                     value="config"
                     className="rounded-md gap-1.5 py-1.5 px-4 text-xs cursor-pointer"
                   >
-                    <Save className="h-3.5 w-3.5" /> Gán mẫu phiếu lương
+                    <Save className="h-3.5 w-3.5" />{" "}
+                    {t("payroll:salaryTemplates.employeeSalary.configDialog.tabConfig")}
                   </TabsTrigger>
                   <TabsTrigger
                     value="history"
                     className="rounded-md gap-1.5 py-1.5 px-4 text-xs cursor-pointer"
                   >
-                    <History className="h-3.5 w-3.5" /> Lịch sử thiết lập
+                    <History className="h-3.5 w-3.5" />{" "}
+                    {t("payroll:salaryTemplates.employeeSalary.configDialog.tabHistory")}
                   </TabsTrigger>
                 </>
               )}

@@ -1,5 +1,6 @@
 import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
 import { useUpdatePayrollSettings } from "@/hooks/payroll/use-payroll-settings"
+import { i18n } from "@/i18n"
 import { toast } from "@/lib/toast"
 import type { IPayrollSettings } from "@/types/payroll.types"
 
@@ -12,16 +13,22 @@ import { z } from "zod"
  */
 export const settingsSchema = z
   .object({
-    triggerDay: z.number().min(1).max(28, PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE),
+    triggerDay: z
+      .number()
+      .min(1, { error: () => PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE })
+      .max(28, { error: () => PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE }),
     triggerHour: z.number().min(0).max(23),
     triggerMinute: z.number().min(0).max(59),
-    approvalDay: z.number().min(1).max(28, PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE),
+    approvalDay: z
+      .number()
+      .min(1, { error: () => PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE })
+      .max(28, { error: () => PAYROLL_MESSAGES.VALIDATION.TRIGGER_DAY_RANGE }),
     approvalHour: z.number().min(0).max(23),
     approvalMinute: z.number().min(0).max(59),
   })
   .refine((values) => values.approvalDay >= values.triggerDay, {
     // Keep the client aligned with the API rule that preserves the employee feedback window.
-    message: "Ngày duyệt payroll phải sau hoặc bằng ngày tạo payroll",
+    error: () => i18n.t("payroll:managementPayslips.cycle.validation.approvalBeforeTrigger"),
     path: ["approvalDay"],
   })
 

@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useBulkAssignSalaryTemplate } from "@/hooks/payroll/use-employee-salary-config"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IPayslipTemplate } from "@/types/payroll.types"
@@ -42,6 +43,8 @@ function BulkAssignEmployeePicker({
   onToggleVisible: () => void
   onToggleOne: (employeeId: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="grid gap-3">
       <div className="relative">
@@ -51,7 +54,9 @@ function BulkAssignEmployeePicker({
           onChange={(event) => {
             onSearchChange(event.target.value)
           }}
-          placeholder="Tìm nhân viên..."
+          placeholder={t(
+            "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.searchEmployeePlaceholder",
+          )}
           className="rounded-full pl-9"
         />
       </div>
@@ -62,10 +67,14 @@ function BulkAssignEmployeePicker({
           onClick={onToggleVisible}
           className="rounded-full text-primary hover:underline cursor-pointer"
         >
-          {allVisibleSelected ? "Bỏ chọn danh sách" : "Chọn danh sách"}
+          {allVisibleSelected
+            ? t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.deselectVisible")
+            : t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.selectVisible")}
         </button>
         <Badge variant="outline" className="rounded-full shadow-none">
-          Đã chọn {selectedIds.length}
+          {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.selectedCount", {
+            count: selectedIds.length,
+          })}
         </Badge>
       </div>
 
@@ -92,7 +101,11 @@ function BulkAssignEmployeePicker({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{employee.fullName}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {employee.position || "Chưa có vị trí"} · {employee.email}
+                    {employee.position ||
+                      t(
+                        "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.noPosition",
+                      )}{" "}
+                    · {employee.email}
                   </span>
                 </span>
               </label>
@@ -100,7 +113,7 @@ function BulkAssignEmployeePicker({
           )}
           {!isLoading && employees.length === 0 ? (
             <div className="px-4 py-10 text-center text-sm text-muted-foreground">
-              Không có nhân viên phù hợp.
+              {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.emptyEmployees")}
             </div>
           ) : null}
         </div>
@@ -123,6 +136,7 @@ export function BulkAssignPayslipTemplateDialog({
   open,
   onOpenChange,
 }: IBulkAssignPayslipTemplateDialogProps) {
+  const { t } = useLocale()
   const [search, setSearch] = useState("")
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [defaultBaseSalary, setDefaultBaseSalary] = useState(0)
@@ -167,13 +181,23 @@ export function BulkAssignPayslipTemplateDialog({
         effectiveFrom: new Date(effectiveFrom).toISOString(),
         note: note || undefined,
       })
-      toast.success(`Đã gán mẫu phiếu lương cho ${result.assignedCount} nhân viên`)
+      toast.success(
+        t(
+          result.assignedCount === 1
+            ? "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.assignSuccessOne"
+            : "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.assignSuccessOther",
+          { count: result.assignedCount },
+        ),
+      )
       setSelectedIds([])
       setNote("")
       onOpenChange(false)
     } catch (err) {
       const error = err as { response?: { data?: { message?: string } } }
-      toast.error(error.response?.data?.message || "Không gán được mẫu phiếu lương")
+      toast.error(
+        error.response?.data?.message ||
+          t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.assignErrorFallback"),
+      )
     }
   }
 
@@ -183,28 +207,40 @@ export function BulkAssignPayslipTemplateDialog({
         <DialogHeader className="px-5 py-4 border-b border-border">
           <DialogTitle className="flex items-center gap-2 text-base">
             <UserCheck className="h-4 w-4 text-primary" />
-            Gán mẫu phiếu lương
+            {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.title")}
           </DialogTitle>
           <DialogDescription>
-            {template?.name ?? "Mẫu phiếu lương"} sẽ được áp dụng cho các nhân viên đã chọn.
+            {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.description", {
+              name:
+                template?.name ??
+                t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.defaultTemplateName"),
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 px-5 py-4">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label htmlFor="bulk-template-effective-from">Ngày áp dụng</Label>
+              <Label htmlFor="bulk-template-effective-from">
+                {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.effectiveFromLabel")}
+              </Label>
               <DatePicker
                 id="bulk-template-effective-from"
                 value={effectiveFrom || null}
                 onChange={(val) => {
                   setEffectiveFrom(val || "")
                 }}
-                placeholder="Chọn ngày áp dụng..."
+                placeholder={t(
+                  "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.effectiveFromPlaceholder",
+                )}
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="bulk-template-default-salary">Lương cơ bản mặc định</Label>
+              <Label htmlFor="bulk-template-default-salary">
+                {t(
+                  "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.defaultBaseSalaryLabel",
+                )}
+              </Label>
               <Input
                 id="bulk-template-default-salary"
                 type="number"
@@ -219,14 +255,18 @@ export function BulkAssignPayslipTemplateDialog({
           </div>
 
           <div className="grid gap-2">
-            <Label htmlFor="bulk-template-note">Ghi chú</Label>
+            <Label htmlFor="bulk-template-note">
+              {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.noteLabel")}
+            </Label>
             <Input
               id="bulk-template-note"
               value={note}
               onChange={(event) => {
                 setNote(event.target.value)
               }}
-              placeholder="Ví dụ: gán mẫu phiếu lương chuẩn cho nhân viên full-time"
+              placeholder={t(
+                "payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.notePlaceholder",
+              )}
               className="rounded-full"
             />
           </div>
@@ -251,14 +291,16 @@ export function BulkAssignPayslipTemplateDialog({
               onOpenChange(false)
             }}
           >
-            Hủy
+            {t("actions.cancel")}
           </Button>
           <Button
             className="rounded-full cursor-pointer"
             onClick={handleSubmit}
             disabled={!template || selectedIds.length === 0 || assignMutation.isPending}
           >
-            {assignMutation.isPending ? "Đang gán..." : "Gán cho nhân viên"}
+            {assignMutation.isPending
+              ? t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.assigning")
+              : t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.assignAction")}
           </Button>
         </DialogFooter>
       </DialogContent>

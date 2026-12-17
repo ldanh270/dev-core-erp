@@ -1,7 +1,11 @@
 import { usePrompt } from "@/components/common"
-import { PAYROLL_DETAIL_SEARCH_PARAM } from "@/config/entities/payroll.config"
+import {
+  PAYROLL_DETAIL_SEARCH_PARAM,
+  getPayrollStatusLabel,
+} from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
+import { useLocale } from "@/hooks/use-locale"
 import { useClientPagination } from "@/hooks/use-pagination"
 import type { IPayroll } from "@/types/payroll.types"
 import { exportPayrollsToCSV } from "@/utils/export.util"
@@ -15,6 +19,7 @@ import { useSearchParams } from "react-router-dom"
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function usePayrollManagement() {
+  const { t } = useLocale()
   const prompt = usePrompt()
   const [filters] = useState<{ status?: string; year?: number }>({})
   const { data: payrolls, isLoading } = usePayrolls(filters)
@@ -53,10 +58,10 @@ export function usePayrollManagement() {
   const handleReject = useCallback(
     async (id: string) => {
       const reason = await prompt({
-        title: "Từ chối bảng lương",
-        description: "Nhập lý do từ chối bảng lương này.",
-        placeholder: "Nhập lý do từ chối...",
-        confirmText: "Từ chối",
+        title: t("payroll:managementPayslips.rejectPrompt.title"),
+        description: t("payroll:managementPayslips.rejectPrompt.description"),
+        placeholder: t("payroll:managementPayslips.rejectPrompt.placeholder"),
+        confirmText: t("payroll:managementPayslips.rejectPrompt.confirm"),
         variant: "destructive",
         multiline: true,
         required: true,
@@ -65,7 +70,7 @@ export function usePayrollManagement() {
         rejectPayroll({ id, reason })
       }
     },
-    [prompt, rejectPayroll],
+    [prompt, rejectPayroll, t],
   )
 
   const filteredData = useMemo(() => {
@@ -74,14 +79,22 @@ export function usePayrollManagement() {
 
     const lower = searchTerm.toLowerCase().trim()
     return payrolls.filter((item: IPayroll) => {
+      const localizedPeriod = t("payroll:managementPayslips.common.periodMonthYear", {
+        month: item.periodMonth,
+        year: item.periodYear,
+      }).toLowerCase()
       const matchMonth =
+        localizedPeriod.includes(lower) ||
         `tháng ${item.periodMonth}`.includes(lower) ||
+        `month ${item.periodMonth}`.includes(lower) ||
         `${item.periodMonth}/${item.periodYear}`.includes(lower)
       const matchYear = String(item.periodYear).includes(lower)
-      const matchStatus = item.status.toLowerCase().includes(lower)
+      const matchStatus =
+        item.status.toLowerCase().includes(lower) ||
+        getPayrollStatusLabel(item.status).toLowerCase().includes(lower)
       return matchMonth || matchYear || matchStatus
     })
-  }, [payrolls, searchTerm])
+  }, [payrolls, searchTerm, t])
 
   const {
     paginatedItems: paginatedData,

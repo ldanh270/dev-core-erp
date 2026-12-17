@@ -8,11 +8,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   PAYROLL_STATUS,
-  PAYROLL_STATUS_LABELS,
   PAYSLIP_RECEIPT_STATUS,
-  PAYSLIP_RECEIPT_STATUS_LABELS,
+  getPayrollStatusLabel,
+  getPayslipReceiptStatusLabel,
 } from "@/config/entities/payroll.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn, formatCurrency } from "@/lib/utils"
 import type { IPayslip } from "@/types/payroll.types"
 
@@ -48,6 +49,8 @@ interface IUseMyPayslipsColumnsProps {
  * Hook returning DataTableColumn definitions for employee personal payslips table.
  */
 export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPayslipsColumnsProps) {
+  const { t } = useLocale()
+
   return useMemo<IDataTableColumn<IPayslip>[]>(
     () => [
       {
@@ -63,7 +66,7 @@ export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPay
       },
       {
         id: "period",
-        header: "Kỳ lương",
+        header: t("payroll:managementPayslips.myPayslips.columns.period"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         sticky: true,
@@ -85,18 +88,21 @@ export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPay
                   "font-semibold text-foreground group-hover:text-primary transition-colors",
                 )}
               >
-                Tháng {payslip.periodMonth}/{payslip.periodYear}
+                {t("payroll:managementPayslips.common.periodMonthYear", {
+                  month: payslip.periodMonth ?? "",
+                  year: payslip.periodYear ?? "",
+                })}
               </div>
               <div
                 className={cn(TYPOGRAPHY.CELL_SECONDARY, "flex items-center gap-2 mt-0.5 text-xs")}
               >
-                <span>Kỳ lương định kỳ</span>
+                <span>{t("payroll:managementPayslips.myPayslips.columns.regularPeriod")}</span>
                 {payslip.isPreview ? (
                   <Badge
                     variant="secondary"
                     className="rounded-full text-[10px] px-2 py-0 shadow-none font-normal"
                   >
-                    Xem trước
+                    {t("payroll:managementPayslips.myPayslips.columns.previewBadge")}
                   </Badge>
                 ) : null}
               </div>
@@ -106,61 +112,63 @@ export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPay
       },
       {
         id: "workingDays",
-        header: "Ngày công",
+        header: t("payroll:managementPayslips.myPayslips.columns.workingDays"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         align: "center",
         hideBelow: "md",
         cell: (payslip) => (
           <span className={TYPOGRAPHY.CELL_SECONDARY}>
-            <span className="font-semibold text-foreground">{payslip.workingDays}</span> ngày
+            <span className="font-semibold text-foreground">{payslip.workingDays}</span>{" "}
+            {t("payroll:managementPayslips.myPayslips.columns.daysUnit")}
           </span>
         ),
       },
       {
         id: "overtimeMinutes",
-        header: "Tăng ca",
+        header: t("payroll:managementPayslips.myPayslips.columns.overtime"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         align: "center",
         hideBelow: "md",
         cell: (payslip) => (
           <span className={TYPOGRAPHY.CELL_SECONDARY}>
-            <span className="font-semibold text-foreground">{payslip.overtimeMinutes}</span> phút
+            <span className="font-semibold text-foreground">{payslip.overtimeMinutes}</span>{" "}
+            {t("payroll:managementPayslips.myPayslips.columns.minutesUnit")}
           </span>
         ),
       },
       {
         id: "status",
-        header: "Duyệt lương",
+        header: t("payroll:managementPayslips.myPayslips.columns.approvalStatus"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         cell: (payslip) => (
           <StatusPill
-            label={payslip.status ? PAYROLL_STATUS_LABELS[payslip.status] : "Không rõ"}
+            label={
+              payslip.status
+                ? getPayrollStatusLabel(payslip.status)
+                : t("payroll:managementPayslips.myPayslips.columns.unknownStatus")
+            }
             variant={getPayrollStatusVariant(payslip.status)}
           />
         ),
       },
       {
         id: "receiptStatus",
-        header: "Nhận lương",
+        header: t("payroll:managementPayslips.myPayslips.columns.receiptStatus"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         cell: (payslip) => (
           <StatusPill
-            label={
-              payslip.receiptStatus
-                ? PAYSLIP_RECEIPT_STATUS_LABELS[payslip.receiptStatus]
-                : "Chưa nhận"
-            }
+            label={getPayslipReceiptStatusLabel(payslip.receiptStatus)}
             variant={getReceiptStatusVariant(payslip.receiptStatus)}
           />
         ),
       },
       {
         id: "netSalary",
-        header: "Thực lãnh",
+        header: t("payroll:managementPayslips.myPayslips.columns.netSalary"),
         width: getTableColWidthPx("CURRENCY"),
         minWidth: `${TABLE_COL_WIDTH.CURRENCY}px`,
         align: "right",
@@ -184,13 +192,13 @@ export function useMyPayslipsColumns({ page, limit, onSelectPayslip }: IUseMyPay
             onClick={() => {
               onSelectPayslip(payslip)
             }}
-            aria-label="Xem chi tiết phiếu lương"
+            aria-label={t("payroll:managementPayslips.myPayslips.columns.viewDetailAria")}
           >
             <ChevronRight className="size-4" />
           </Button>
         ),
       },
     ],
-    [page, limit, onSelectPayslip],
+    [page, limit, onSelectPayslip, t],
   )
 }

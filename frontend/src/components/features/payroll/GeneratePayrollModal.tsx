@@ -24,6 +24,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useGeneratePayroll } from "@/hooks/payroll/use-payrolls"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 
 import { useState } from "react"
 
@@ -33,8 +35,12 @@ import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 
 const generatePayrollSchema = z.object({
-  month: z.string().min(1, "Month is required"),
-  year: z.string().min(1, "Year is required"),
+  month: z.string().min(1, {
+    error: () => i18n.t("payroll:managementPayslips.generateModal.validation.monthRequired"),
+  }),
+  year: z.string().min(1, {
+    error: () => i18n.t("payroll:managementPayslips.generateModal.validation.yearRequired"),
+  }),
   name: z.string().optional(),
 })
 
@@ -49,12 +55,13 @@ export interface IGeneratePayrollModalProps {
 }
 
 /** Modal dialog configuring period, employee filters, and triggering batch payroll generation. */
-export function GeneratePayrollModal({
-  triggerLabel = "Tạo bảng lương",
-  trigger,
-}: IGeneratePayrollModalProps = {}) {
+export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayrollModalProps = {}) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
   const { mutateAsync: generatePayroll, isPending } = useGeneratePayroll()
+
+  const resolvedTriggerLabel =
+    triggerLabel ?? t("payroll:managementPayslips.generateModal.triggerButton")
 
   const currentYear = new Date().getFullYear()
   const currentMonth = (new Date().getMonth() + 1).toString()
@@ -93,18 +100,17 @@ export function GeneratePayrollModal({
         {trigger ?? (
           <Button className="rounded-full shadow-xs gap-1.5 font-semibold">
             <CalendarDays className="size-4" />
-            {triggerLabel}
+            {resolvedTriggerLabel}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[480px] p-8 border border-border bg-background shadow-none rounded-xl gap-0">
         <DialogHeader className="mb-6">
           <DialogTitle className="font-serif text-2xl tracking-tight text-foreground">
-            Generate Payroll
+            {t("payroll:managementPayslips.generateModal.title")}
           </DialogTitle>
           <DialogDescription className="text-[15px] leading-relaxed text-muted-foreground mt-2">
-            Select the month and year to generate the payroll for all active employees. You can
-            provide a custom name for mid-month payrolls.
+            {t("payroll:managementPayslips.generateModal.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -116,11 +122,17 @@ export function GeneratePayrollModal({
                 name="month"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-foreground">Month</FormLabel>
+                    <FormLabel className="text-sm font-medium text-foreground">
+                      {t("payroll:managementPayslips.generateModal.monthLabel")}
+                    </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-                          <SelectValue placeholder="Select month" />
+                          <SelectValue
+                            placeholder={t(
+                              "payroll:managementPayslips.generateModal.monthPlaceholder",
+                            )}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="border-border rounded-xl shadow-sm">
@@ -130,7 +142,9 @@ export function GeneratePayrollModal({
                             value={m.toString()}
                             className="rounded-lg cursor-pointer focus:bg-muted"
                           >
-                            Month {m}
+                            {t("payroll:managementPayslips.generateModal.monthOption", {
+                              month: m,
+                            })}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -145,11 +159,17 @@ export function GeneratePayrollModal({
                 name="year"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-sm font-medium text-foreground">Year</FormLabel>
+                    <FormLabel className="text-sm font-medium text-foreground">
+                      {t("payroll:managementPayslips.generateModal.yearLabel")}
+                    </FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger className="rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-                          <SelectValue placeholder="Select year" />
+                          <SelectValue
+                            placeholder={t(
+                              "payroll:managementPayslips.generateModal.yearPlaceholder",
+                            )}
+                          />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="border-border rounded-xl shadow-sm">
@@ -176,11 +196,14 @@ export function GeneratePayrollModal({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="text-sm font-medium text-foreground">
-                    Payroll Name (Optional)
+                    {t("payroll:managementPayslips.generateModal.nameLabel")}
                   </FormLabel>
                   <FormControl>
                     <Input
-                      placeholder={`e.g. Bảng lương tháng ${watchMonth ?? currentMonth}/${watchYear ?? currentYear}`}
+                      placeholder={t("payroll:managementPayslips.generateModal.namePlaceholder", {
+                        month: watchMonth ?? currentMonth,
+                        year: watchYear ?? currentYear,
+                      })}
                       className="rounded-full border-border h-11 bg-card focus-visible:ring-1 focus-visible:ring-primary shadow-none"
                       {...field}
                     />
@@ -200,14 +223,16 @@ export function GeneratePayrollModal({
                 }}
                 disabled={isPending}
               >
-                Cancel
+                {t("common:actions.cancel")}
               </Button>
               <Button
                 type="submit"
                 className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[0.98] transition-transform shadow-none"
                 disabled={isPending}
               >
-                {isPending ? "Generating..." : "Generate"}
+                {isPending
+                  ? t("payroll:managementPayslips.generateModal.generating")
+                  : t("payroll:managementPayslips.generateModal.submit")}
               </Button>
             </div>
           </form>

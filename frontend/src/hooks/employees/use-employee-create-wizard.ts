@@ -1,5 +1,6 @@
 import { ROUTES } from "@/config/routes.config"
 import { useCreateEmployee } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
 import {
   getBioFieldError,
   getJobFieldError,
@@ -31,6 +32,7 @@ import {
  * @returns State and event handlers for the employee creation wizard
  */
 export function useEmployeeCreateWizard() {
+  const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<WizardTab>("bio")
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
@@ -129,7 +131,7 @@ export function useEmployeeCreateWizard() {
         getBioFieldError("phone", formData.phone) ||
         getBioFieldError("email", formData.email)
 
-      if (hasError) toast.error("Vui lòng kiểm tra thông tin trong Sơ yếu lý lịch")
+      if (hasError) toast.error(t("employees:directoryWizard.wizard.toasts.checkBio"))
       return !hasError
     }
 
@@ -141,7 +143,7 @@ export function useEmployeeCreateWizard() {
         getJobFieldError("workLocation", formData.workLocation) ||
         getJobFieldError("startDate", formData.startDate)
 
-      if (hasError) toast.error("Vui lòng kiểm tra thông tin trong Công việc")
+      if (hasError) toast.error(t("employees:directoryWizard.wizard.toasts.checkJob"))
       return !hasError
     }
 
@@ -174,7 +176,7 @@ export function useEmployeeCreateWizard() {
     setHasAttemptedSubmit(true)
 
     if (!hasRequiredEmployeeFields(formData)) {
-      toast.error("Vui lòng kiểm tra lại các thông tin bắt buộc")
+      toast.error(t("employees:directoryWizard.wizard.toasts.checkRequiredFields"))
       setIsConfirmModalOpen(false)
       setActiveTab("bio")
       return
@@ -197,12 +199,14 @@ export function useEmployeeCreateWizard() {
         dateOfBirth: formData.dateOfBirth || undefined,
       })
 
-      toast.success("Tạo mới hồ sơ nhân sự thành công")
+      toast.success(t("employees:directoryWizard.wizard.toasts.createSuccess"))
       setIsConfirmModalOpen(false)
       routerNavigate(ROUTES.HRM.EMPLOYEES)
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } }
-      toast.error(error.response?.data?.message || "Không thể tạo hồ sơ nhân sự")
+      toast.error(
+        error.response?.data?.message || t("employees:directoryWizard.wizard.toasts.createError"),
+      )
       setIsConfirmModalOpen(false)
     }
   }

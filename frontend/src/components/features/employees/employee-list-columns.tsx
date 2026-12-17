@@ -10,6 +10,8 @@ import {
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo } from "react"
@@ -38,11 +40,14 @@ export function useEmployeeListColumns({
   onEdit,
   onView,
 }: IUseEmployeeListColumnsProps): IDataTableColumn<IEmployee>[] {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return useMemo(
     () => [
       {
         id: "employee",
-        header: "Nhân sự",
+        header: t("employees:directoryWizard.list.columns.employee"),
         width: getTableColWidthPx("EMPLOYEE"),
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         sticky: true,
@@ -73,7 +78,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "code",
-        header: "Mã NV",
+        header: t("employees:directoryWizard.list.columns.code"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         sticky: true,
@@ -88,7 +93,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "position",
-        header: "Vị trí",
+        header: t("employees:directoryWizard.list.columns.position"),
         width: getTableColWidthPx("POSITION"),
         minWidth: `${TABLE_COL_WIDTH.POSITION}px`,
         cell: (employee) => (
@@ -110,7 +115,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "contact",
-        header: "Liên hệ",
+        header: t("employees:directoryWizard.list.columns.contact"),
         width: getTableColWidthPx("CONTACT"),
         minWidth: `${TABLE_COL_WIDTH.CONTACT}px`,
         cell: (employee) => (
@@ -129,13 +134,13 @@ export function useEmployeeListColumns({
       },
       {
         id: "startDate",
-        header: "Ngày vào làm",
+        header: t("employees:directoryWizard.list.columns.startDate"),
         width: getTableColWidthPx("DATE"),
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         hideBelow: "lg",
         cell: (employee) => {
           const dateStr = employee.startDate
-            ? new Date(employee.startDate).toLocaleDateString("vi-VN")
+            ? new Date(employee.startDate).toLocaleDateString(dateLocale)
             : "—"
           return (
             <span
@@ -149,7 +154,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "contract",
-        header: "Hợp đồng",
+        header: t("employees:directoryWizard.list.columns.contract"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         hideBelow: "lg",
@@ -173,7 +178,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("employees:directoryWizard.list.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         cell: (employee) => (
@@ -185,7 +190,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "actions",
-        header: "Thao tác",
+        header: t("employees:directoryWizard.list.columns.actions"),
         align: "center",
         width: getTableColWidthPx("ACTIONS"),
         minWidth: `${TABLE_COL_WIDTH.ACTIONS}px`,
@@ -201,6 +206,6 @@ export function useEmployeeListColumns({
         ),
       },
     ],
-    [isAdminOrManager, onDelete, onReinstate, onUnlock, onEdit, onView],
+    [dateLocale, isAdminOrManager, onDelete, onEdit, onReinstate, onUnlock, onView, t],
   )
 }

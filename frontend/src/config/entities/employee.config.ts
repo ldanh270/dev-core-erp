@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 export const ROLE = {
   ADMIN: "admin",
   HR_MANAGER: "hr_manager",
@@ -58,31 +60,61 @@ export const EMPLOYEE_ROLES = [
 export type IEmployeeRole = (typeof EMPLOYEE_ROLES)[number]
 
 export const ROLE_LABELS: Record<string, string> = {
-  [ROLE.ADMIN]: "Quản trị viên",
-  [ROLE.GENERAL_MANAGER]: "Tổng quản lý",
-  [ROLE.HR_MANAGER]: "Quản lý nhân sự",
-  [ROLE.TEAM_LEADER]: "Trưởng nhóm",
-  [ROLE.EMPLOYEE]: "Nhân viên",
-} as const
+  get [ROLE.ADMIN](): string {
+    return i18n.t("employees:directoryWizard.roles.admin")
+  },
+  get [ROLE.GENERAL_MANAGER](): string {
+    return i18n.t("employees:directoryWizard.roles.generalManager")
+  },
+  get [ROLE.HR_MANAGER](): string {
+    return i18n.t("employees:directoryWizard.roles.hrManager")
+  },
+  get [ROLE.TEAM_LEADER](): string {
+    return i18n.t("employees:directoryWizard.roles.teamLeader")
+  },
+  get [ROLE.EMPLOYEE](): string {
+    return i18n.t("employees:directoryWizard.roles.employee")
+  },
+}
 
 export const EMPLOYEE_STATUS_LABELS: Record<string, string> = {
-  [EMPLOYEE_STATUS.ACTIVE]: "Đang làm việc",
-  [EMPLOYEE_STATUS.INACTIVE]: "Tạm nghỉ",
-  [EMPLOYEE_STATUS.ON_LEAVE]: "Nghỉ phép",
-  [EMPLOYEE_STATUS.TERMINATED]: "Đã nghỉ việc",
-} as const
+  get [EMPLOYEE_STATUS.ACTIVE](): string {
+    return i18n.t("employees:directoryWizard.statuses.active")
+  },
+  get [EMPLOYEE_STATUS.INACTIVE](): string {
+    return i18n.t("employees:directoryWizard.statuses.inactive")
+  },
+  get [EMPLOYEE_STATUS.ON_LEAVE](): string {
+    return i18n.t("employees:directoryWizard.statuses.onLeave")
+  },
+  get [EMPLOYEE_STATUS.TERMINATED](): string {
+    return i18n.t("employees:directoryWizard.statuses.terminated")
+  },
+}
 
 export const EMPLOYEE_TYPE_LABELS: Record<IEmployeeType, string> = {
-  [EMPLOYEE_TYPE.FULL_TIME]: "Chính thức",
-  [EMPLOYEE_TYPE.PART_TIME]: "Bán thời gian",
-  [EMPLOYEE_TYPE.CONTRACTOR]: "Hợp đồng",
-  [EMPLOYEE_TYPE.INTERN]: "Thực tập",
-} as const
+  get [EMPLOYEE_TYPE.FULL_TIME](): string {
+    return i18n.t("employees:directoryWizard.employeeTypes.fullTime")
+  },
+  get [EMPLOYEE_TYPE.PART_TIME](): string {
+    return i18n.t("employees:directoryWizard.employeeTypes.partTime")
+  },
+  get [EMPLOYEE_TYPE.CONTRACTOR](): string {
+    return i18n.t("employees:directoryWizard.employeeTypes.contractor")
+  },
+  get [EMPLOYEE_TYPE.INTERN](): string {
+    return i18n.t("employees:directoryWizard.employeeTypes.intern")
+  },
+}
 
 export const WORK_SCHEDULE_TYPE_LABELS: Record<IWorkScheduleType, string> = {
-  FULL_TIME: "Toàn thời gian",
-  PART_TIME: "Bán thời gian",
-} as const
+  get FULL_TIME(): string {
+    return i18n.t("employees:directoryWizard.workScheduleTypes.fullTime")
+  },
+  get PART_TIME(): string {
+    return i18n.t("employees:directoryWizard.workScheduleTypes.partTime")
+  },
+}
 
 export const EMPLOYEE_STATUS_VARIANTS: Record<
   string,
@@ -141,10 +173,21 @@ export function getEmployeeStatusVariant(
   }
 }
 
-const ROLE_LABEL_MAP = new Map<string, string>(Object.entries(ROLE_LABELS))
-
 export function getRoleLabel(role: string): string {
-  return ROLE_LABEL_MAP.get(role) ?? role
+  switch (role) {
+    case ROLE.ADMIN:
+      return ROLE_LABELS[ROLE.ADMIN]
+    case ROLE.GENERAL_MANAGER:
+      return ROLE_LABELS[ROLE.GENERAL_MANAGER]
+    case ROLE.HR_MANAGER:
+      return ROLE_LABELS[ROLE.HR_MANAGER]
+    case ROLE.TEAM_LEADER:
+      return ROLE_LABELS[ROLE.TEAM_LEADER]
+    case ROLE.EMPLOYEE:
+      return ROLE_LABELS[ROLE.EMPLOYEE]
+    default:
+      return role
+  }
 }
 
 /** Tab id for filtering employees by part-time work schedule. */

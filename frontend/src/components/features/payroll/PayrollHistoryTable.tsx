@@ -21,8 +21,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { PAYROLL_STATUS, PAYROLL_STATUS_LABELS } from "@/config/entities/payroll.config"
+import { PAYROLL_STATUS, getPayrollStatusLabel } from "@/config/entities/payroll.config"
 import { useApprovePayroll, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IPayroll } from "@/types/payroll.types"
 import { formatCurrency } from "@/utils/formatters"
 
@@ -55,7 +57,7 @@ function usePayrollHistoryFilter(payrolls: IPayroll[]) {
     const s = searchTerm.toLowerCase()
     const periodStr = `${p.periodMonth}/${p.periodYear}`
     const periodStrZero = `${String(p.periodMonth).padStart(2, "0")}/${p.periodYear}`
-    const statusStr = PAYROLL_STATUS_LABELS[p.status].toLowerCase()
+    const statusStr = getPayrollStatusLabel(p.status).toLowerCase()
     return (
       p.id.toLowerCase().includes(s) ||
       periodStr.includes(s) ||
@@ -99,6 +101,7 @@ interface IPayrollHistoryTableProps {
  * Data table displaying past payroll execution cycles, employee counts, and approval statuses.
  */
 export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTableProps) {
+  const { t } = useLocale()
   const prompt = usePrompt()
   const { mutate: approvePayroll } = useApprovePayroll()
   const { mutate: rejectPayroll } = useRejectPayroll()
@@ -122,10 +125,10 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
 
   const handleReject = async (id: string) => {
     const reason = await prompt({
-      title: "Từ chối bảng lương",
-      description: "Nhập lý do từ chối bảng lương này.",
-      placeholder: "Nhập lý do từ chối...",
-      confirmText: "Từ chối",
+      title: t("payroll:managementPayslips.rejectPrompt.title"),
+      description: t("payroll:managementPayslips.rejectPrompt.description"),
+      placeholder: t("payroll:managementPayslips.rejectPrompt.placeholder"),
+      confirmText: t("payroll:managementPayslips.rejectPrompt.confirm"),
       variant: "destructive",
       multiline: true,
       required: true,
@@ -141,15 +144,17 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
       isEmpty={payrolls.length === 0}
       loadingFallback={
         <div className="w-full h-48 flex items-center justify-center border rounded-xl">
-          <p className="text-muted-foreground">Loading payroll history...</p>
+          <p className="text-muted-foreground">
+            {t("payroll:managementPayslips.historyTable.loading")}
+          </p>
         </div>
       }
       emptyFallback={
         <div className="p-8">
           <EmptyState
             icon={Clock}
-            title="Chưa có bảng lương nào"
-            description="Chưa có chu kỳ tính lương nào được ghi nhận. Hãy bấm 'Generate Payroll' để bắt đầu."
+            title={t("payroll:managementPayslips.historyTable.emptyTitle")}
+            description={t("payroll:managementPayslips.historyTable.emptyDescription")}
           />
         </div>
       }
@@ -157,7 +162,7 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
       <DataTableToolbar
         searchQuery={searchTerm}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Tìm kiếm mã, tháng/năm, trạng thái..."
+        searchPlaceholder={t("payroll:managementPayslips.historyTable.searchPlaceholder")}
       />
       <div className="rounded-xl bg-card overflow-hidden">
         <Table>
@@ -167,22 +172,22 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
                 #
               </TableHead>
               <TableHead className="h-10 hidden sm:table-cell px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                Payroll ID
+                {t("payroll:managementPayslips.historyTable.columns.payrollId")}
               </TableHead>
               <TableHead className="h-10 px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                Period
+                {t("payroll:managementPayslips.historyTable.columns.period")}
               </TableHead>
               <TableHead className="h-10 px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                Total Amount
+                {t("payroll:managementPayslips.historyTable.columns.totalAmount")}
               </TableHead>
               <TableHead className="h-10 px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                Status
+                {t("payroll:managementPayslips.historyTable.columns.status")}
               </TableHead>
               <TableHead className="h-10 hidden md:table-cell px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                Created At
+                {t("payroll:managementPayslips.historyTable.columns.createdAt")}
               </TableHead>
               <TableHead className="h-10 px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap text-right">
-                Actions
+                {t("common:actions.actions")}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -192,8 +197,8 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
                 <TableCell colSpan={7} className="h-[60px] p-8">
                   <EmptyState
                     icon={Clock}
-                    title="Không tìm thấy bảng lương"
-                    description="Không có chu kỳ tính lương nào phù hợp với điều kiện tìm kiếm."
+                    title={t("payroll:managementPayslips.historyTable.noMatchTitle")}
+                    description={t("payroll:managementPayslips.historyTable.noMatchDescription")}
                   />
                 </TableCell>
               </TableRow>
@@ -250,7 +255,9 @@ function HistoryTableRow({
   onApprove: (id: string) => void
   onReject: (id: string) => void
 }) {
+  const { t, locale } = useLocale()
   const isDraft = payroll.status === PAYROLL_STATUS.DRAFT
+  const intlLocale = locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
 
   return (
     <TableRow key={payroll.id}>
@@ -274,12 +281,12 @@ function HistoryTableRow({
       <TableCell className="h-[60px] px-4 py-3">{formatCurrency(payroll.totalAmount)}</TableCell>
       <TableCell className="h-[60px] px-4 py-3">
         <StatusPill
-          label={PAYROLL_STATUS_LABELS[payroll.status]}
+          label={getPayrollStatusLabel(payroll.status)}
           variant={getPayrollStatusVariant(payroll.status)}
         />
       </TableCell>
       <TableCell className="h-[60px] hidden md:table-cell px-4 py-3 text-muted-foreground">
-        {new Intl.DateTimeFormat("en-US", {
+        {new Intl.DateTimeFormat(intlLocale, {
           month: "short",
           day: "numeric",
           year: "numeric",
@@ -290,7 +297,9 @@ function HistoryTableRow({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="h-8 w-8 p-0 rounded-full">
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">
+                  {t("payroll:managementPayslips.historyTable.openMenu")}
+                </span>
                 <MoreHorizontal className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -301,7 +310,7 @@ function HistoryTableRow({
                 }}
               >
                 <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-600" />
-                <span>Approve</span>
+                <span>{t("payroll:managementPayslips.actions.approve")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
@@ -309,7 +318,7 @@ function HistoryTableRow({
                 }}
               >
                 <XCircle className="mr-2 h-4 w-4 text-destructive" />
-                <span>Reject</span>
+                <span>{t("payroll:managementPayslips.actions.reject")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
