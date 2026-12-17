@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
@@ -64,9 +65,11 @@ export function ErrorPageLayout({
   primaryAction,
   secondaryAction,
   quickLinks,
-  footerNote = "Hệ thống DevCore ERP • Enterprise Resource Planning",
+  footerNote,
   className,
 }: IErrorPageLayoutProps) {
+  const { t } = useLocale()
+  const resolvedFooterNote = footerNote ?? t("errorPage.footerNote")
   const PrimaryIcon = primaryAction?.icon
   const SecondaryIcon = secondaryAction?.icon
 
@@ -150,7 +153,7 @@ export function ErrorPageLayout({
 
                 <div className="w-full rounded-lg border border-border bg-muted/30 p-3.5 space-y-2.5 text-left">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
-                    Gợi ý truy cập nhanh
+                    {t("errorPage.quickLinksTitle")}
                   </span>
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -174,9 +177,9 @@ export function ErrorPageLayout({
             )}
           </CardContent>
 
-          {footerNote && (
+          {resolvedFooterNote && (
             <CardFooter className="flex justify-center border-t border-border/40 bg-muted/20 py-3 px-6 text-center text-xs text-muted-foreground">
-              {footerNote}
+              {resolvedFooterNote}
             </CardFooter>
           )}
         </Card>

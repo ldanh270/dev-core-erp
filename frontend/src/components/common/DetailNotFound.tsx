@@ -1,5 +1,6 @@
 import { EmptyState, PageContainer } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { AlertCircle, type LucideIcon } from "lucide-react"
 
@@ -22,20 +23,25 @@ export interface IDetailNotFoundProps {
  */
 export function DetailNotFound({
   icon = AlertCircle,
-  title = "Không tìm thấy dữ liệu",
-  description = "Bản ghi không tồn tại hoặc đã bị xóa.",
+  title,
+  description,
   onBack,
-  backLabel = "Quay lại",
+  backLabel,
 }: IDetailNotFoundProps) {
+  const { t } = useLocale()
+  const resolvedTitle = title ?? t("detailNotFound.title")
+  const resolvedDescription = description ?? t("detailNotFound.description")
+  const resolvedBackLabel = backLabel ?? t("actions.back")
+
   return (
     <PageContainer variant="default">
       <EmptyState
         icon={icon}
-        title={title}
-        description={description}
+        title={resolvedTitle}
+        description={resolvedDescription}
         action={
           <Button onClick={onBack} variant="outline" className="rounded-full">
-            {backLabel}
+            {resolvedBackLabel}
           </Button>
         }
       />

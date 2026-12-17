@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import type { ButtonHTMLAttributes } from "react"
@@ -8,11 +9,10 @@ export interface IBoardAddColumnCardProps extends ButtonHTMLAttributes<HTMLButto
   label?: string
 }
 
-export function BoardAddColumnCard({
-  label = "Thêm cột trạng thái",
-  className,
-  ...props
-}: IBoardAddColumnCardProps) {
+export function BoardAddColumnCard({ label, className, ...props }: IBoardAddColumnCardProps) {
+  const { t } = useLocale()
+  const resolvedLabel = label ?? t("board.addStatusColumn")
+
   return (
     <button
       type="button"
@@ -27,7 +27,7 @@ export function BoardAddColumnCard({
       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted transition-transform group-hover:scale-105">
         <Plus className="h-4 w-4" />
       </div>
-      <span className="text-sm font-semibold">{label}</span>
+      <span className="text-sm font-semibold">{resolvedLabel}</span>
     </button>
   )
 }

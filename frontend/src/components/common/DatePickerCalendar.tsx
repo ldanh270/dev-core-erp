@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 
-import { DAYS_OF_WEEK, MONTH_NAMES, formatDateToIso } from "./date-picker.utils"
+import { CALENDAR_MONTH_KEYS, CALENDAR_WEEKDAY_KEYS, formatDateToIso } from "./date-picker.utils"
 
 export interface IDatePickerCalendarProps {
   currentYear: number
@@ -36,7 +37,10 @@ export function DatePickerCalendar({
   onClear,
   onGoToday,
 }: IDatePickerCalendarProps) {
+  const { t } = useLocale()
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate()
+  const monthKey = CALENDAR_MONTH_KEYS.at(currentMonth % 12)
+  const monthLabel = monthKey ? t(`calendar.months.${monthKey}`) : t("datePicker.monthFallback")
   const firstDay = new Date(currentYear, currentMonth, 1).getDay()
   const firstDayOfWeek = firstDay === 0 ? 6 : firstDay - 1
 
@@ -74,7 +78,7 @@ export function DatePickerCalendar({
             size="icon"
             onClick={onPrevYear}
             className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-            title="Năm trước"
+            title={t("datePicker.prevYear")}
           >
             <ChevronsLeft className="h-4 w-4" />
           </Button>
@@ -84,14 +88,14 @@ export function DatePickerCalendar({
             size="icon"
             onClick={onPrevMonth}
             className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-            title="Tháng trước"
+            title={t("datePicker.prevMonth")}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
         </div>
 
         <span className="text-xs font-semibold text-foreground">
-          {MONTH_NAMES[currentMonth % 12] ?? "Tháng"} {currentYear}
+          {monthLabel} {currentYear}
         </span>
 
         <div className="flex items-center gap-1">
@@ -101,7 +105,7 @@ export function DatePickerCalendar({
             size="icon"
             onClick={onNextMonth}
             className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-            title="Tháng sau"
+            title={t("datePicker.nextMonth")}
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -111,7 +115,7 @@ export function DatePickerCalendar({
             size="icon"
             onClick={onNextYear}
             className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-            title="Năm sau"
+            title={t("datePicker.nextYear")}
           >
             <ChevronsRight className="h-4 w-4" />
           </Button>
@@ -120,9 +124,9 @@ export function DatePickerCalendar({
 
       {/* Weekday Labels */}
       <div className="grid grid-cols-7 gap-1 text-center mb-1">
-        {DAYS_OF_WEEK.map((d) => (
-          <span key={d} className="text-[11px] font-medium text-muted-foreground py-1">
-            {d}
+        {CALENDAR_WEEKDAY_KEYS.map((dayKey) => (
+          <span key={dayKey} className="text-[11px] font-medium text-muted-foreground py-1">
+            {t(`calendar.weekdaysShort.${dayKey}`)}
           </span>
         ))}
       </div>
@@ -171,7 +175,7 @@ export function DatePickerCalendar({
           onClick={onGoToday}
           className="text-xs font-medium text-primary hover:underline cursor-pointer"
         >
-          Hôm nay
+          {t("datePicker.today")}
         </button>
         {value && (
           <button
@@ -179,7 +183,7 @@ export function DatePickerCalendar({
             onClick={onClear}
             className="text-xs text-muted-foreground hover:text-destructive cursor-pointer"
           >
-            Xóa chọn
+            {t("datePicker.clearSelection")}
           </button>
         )}
       </div>

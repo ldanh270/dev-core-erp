@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useRef, useState } from "react"
 
@@ -28,6 +29,7 @@ export function FileUploader({
   accept,
   disabled,
 }: IFileUploaderProps) {
+  const { t } = useLocale()
   const [isUploading, setIsUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [file, setFile] = useState<{ name: string; url: string } | null>(null)
@@ -39,7 +41,7 @@ export function FileUploader({
 
     if (maxFileSizeBytes && selected.size > maxFileSizeBytes) {
       const limitLabel = maxFileSizeMb ?? Math.round(maxFileSizeBytes / (1024 * 1024))
-      setError(`Kích thước tệp không được vượt quá ${limitLabel}MB`)
+      setError(t("fileUploader.fileTooLarge", { limit: limitLabel }))
       return
     }
 
@@ -51,7 +53,7 @@ export function FileUploader({
       setFile({ name: selected.name, url })
       onUploadSuccess(url)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Lỗi tải lên tệp")
+      setError(err instanceof Error ? err.message : t("fileUploader.uploadFailed"))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) {
@@ -88,9 +90,11 @@ export function FileUploader({
           isLoading={isUploading}
         >
           {!isUploading && <UploadCloud className="size-4 text-muted-foreground" />}
-          Chọn tệp
+          {t("fileUploader.selectFile")}
         </Button>
-        {!file && <span className="text-xs text-muted-foreground">Không có tệp nào được chọn</span>}
+        {!file && (
+          <span className="text-xs text-muted-foreground">{t("fileUploader.noFileSelected")}</span>
+        )}
       </div>
 
       {error && <p className="text-xs text-destructive">{error}</p>}
@@ -109,7 +113,7 @@ export function FileUploader({
                 rel="noreferrer"
                 className="text-xs text-primary hover:underline"
               >
-                Xem tệp đính kèm
+                {t("fileUploader.viewAttachment")}
               </a>
             </div>
           </div>
@@ -118,7 +122,7 @@ export function FileUploader({
             variant="ghost"
             size="icon"
             onClick={handleRemove}
-            aria-label="Xóa tệp đính kèm"
+            aria-label={t("fileUploader.removeAttachment")}
             className="text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <X className="size-4" />

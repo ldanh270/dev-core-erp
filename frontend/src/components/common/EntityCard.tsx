@@ -144,7 +144,7 @@ export function EntityCard({
 
           {/* Description */}
           <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "line-clamp-2 mt-1")}>
-            {description || "Chưa có mô tả."}
+            {description || t("entityCard.noDescription")}
           </p>
         </div>
 

@@ -1,4 +1,5 @@
 import { usePrompt } from "@/components/common/confirm-context"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useCallback, useEffect, useRef } from "react"
 
@@ -27,6 +28,7 @@ interface IRichTextEditorProps {
 
 export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditorProps) {
   "use no memo"
+  const { t } = useLocale()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const editor = useEditor({
@@ -42,7 +44,7 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
         openOnClick: false,
       }),
       Placeholder.configure({
-        placeholder: placeholder || "Nhập nội dung...",
+        placeholder: placeholder || t("richTextEditor.placeholder"),
       }),
     ],
     content: value,
@@ -87,11 +89,11 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
   const setLink = useCallback(async () => {
     const previousUrl = (editor?.getAttributes("link").href as string | undefined) ?? ""
     const url = await prompt({
-      title: "Chèn liên kết",
-      description: "Nhập URL liên kết (để trống để gỡ liên kết).",
+      title: t("richTextEditor.insertLinkTitle"),
+      description: t("richTextEditor.insertLinkDescription"),
       placeholder: "https://example.com",
       defaultValue: previousUrl,
-      confirmText: "Áp dụng",
+      confirmText: t("actions.apply"),
     })
 
     if (url === null) {
@@ -104,7 +106,7 @@ export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditor
     }
 
     editor?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
-  }, [editor, prompt])
+  }, [editor, prompt, t])
 
   return !editor ? null : (
     <div className="rounded-field border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">

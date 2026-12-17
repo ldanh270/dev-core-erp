@@ -1,5 +1,6 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type ControlSize, getControlSizeClass } from "@/config/ui-density.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import * as React from "react"
@@ -35,6 +36,7 @@ export function TimePicker({
   size = "default",
   clearable = true,
 }: ITimePickerProps) {
+  const { t } = useLocale()
   const [open, setOpen] = useState(false)
 
   // Parse current value
@@ -105,7 +107,7 @@ export function TimePicker({
                 tabIndex={0}
                 onClick={handleClear}
                 className="p-0.5 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                title="Xóa giờ"
+                title={t("timePicker.clearTime")}
               >
                 <X className="size-3" />
               </span>
@@ -123,7 +125,7 @@ export function TimePicker({
             {value ? (
               <span className="font-mono text-primary font-extrabold">{value}</span>
             ) : (
-              "Chọn thời gian"
+              t("timePicker.selectTime")
             )}
           </span>
           <button
@@ -131,7 +133,7 @@ export function TimePicker({
             onClick={handleSetNow}
             className="text-[11px] font-semibold text-primary hover:underline px-1.5 py-0.5 rounded-full hover:bg-primary/10 transition-colors"
           >
-            Bây giờ
+            {t("timePicker.now")}
           </button>
         </div>
 
@@ -139,7 +141,7 @@ export function TimePicker({
           {/* Hours column */}
           <div className="space-y-1">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-center pb-1 border-b border-border/40">
-              Giờ
+              {t("timePicker.hour")}
             </span>
             <div
               ref={hoursContainerRef}
@@ -172,7 +174,7 @@ export function TimePicker({
           {/* Minutes column */}
           <div className="space-y-1">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-center pb-1 border-b border-border/40">
-              Phút
+              {t("timePicker.minute")}
             </span>
             <div
               ref={minutesContainerRef}
