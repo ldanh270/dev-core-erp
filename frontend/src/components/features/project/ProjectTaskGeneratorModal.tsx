@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useProjectTaskGenerator } from "@/hooks/project/use-project-task-generator"
+import { useLocale } from "@/hooks/use-locale"
 
 import { AlertTriangle, Brain, Loader2, Plus, Sparkles } from "lucide-react"
 
@@ -29,6 +30,7 @@ export function ProjectTaskGeneratorModal({
   onOpenChange,
   projectId,
 }: IProjectTaskGeneratorModalProps) {
+  const { t } = useLocale()
   const {
     loading,
     creating,
@@ -48,13 +50,12 @@ export function ProjectTaskGeneratorModal({
               <Sparkles className="h-5 w-5" />
             </div>
             <DialogTitle className="text-xl font-bold flex items-center gap-1.5">
-              Phân rã Công việc Dự án bằng AI
+              {t("project:tasksKanban.aiTaskGenerator.title")}
               <Brain className="h-4 w-4 text-primary animate-bounce" />
             </DialogTitle>
           </div>
           <DialogDescription>
-            AI tự động phân tích Tên, Mô tả dự án và Công nghệ sử dụng để phân rã thành danh sách
-            task con kèm mô tả kỹ thuật chi tiết.
+            {t("project:tasksKanban.aiTaskGenerator.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -63,16 +64,17 @@ export function ProjectTaskGeneratorModal({
             <div className="flex flex-col items-center justify-center py-20 space-y-3">
               <Loader2 className="h-10 w-10 text-purple-500 animate-spin" />
               <span className="text-sm font-semibold text-muted-foreground animate-pulse">
-                AI đang nghiên cứu cấu trúc dự án và thiết kế các task con...
+                {t("project:tasksKanban.aiTaskGenerator.loading")}
               </span>
             </div>
           ) : suggestions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <AlertTriangle className="h-10 w-10 text-amber-500 mb-2" />
-              <p className="font-semibold text-foreground">Không thể sinh gợi ý</p>
+              <p className="font-semibold text-foreground">
+                {t("project:tasksKanban.aiTaskGenerator.emptyTitle")}
+              </p>
               <p className="text-sm text-muted-foreground max-w-sm mt-1">
-                Vui lòng đảm bảo dự án của bạn đã được điền thông tin mô tả chi tiết và danh sách
-                công nghệ.
+                {t("project:tasksKanban.aiTaskGenerator.emptyDescription")}
               </p>
             </div>
           ) : (
@@ -92,9 +94,11 @@ export function ProjectTaskGeneratorModal({
         {!loading && suggestions.length > 0 && (
           <div className="border-t border-border/40 pt-4 flex items-center justify-between gap-4 mt-2">
             <span className="text-xs text-muted-foreground font-medium">
-              Đã chọn{" "}
-              <strong className="text-purple-600 dark:text-purple-400">{selectedCount}</strong> trên{" "}
-              {suggestions.length} công việc được đề xuất.
+              {t("project:tasksKanban.aiTaskGenerator.selectedPrefix")}{" "}
+              <strong className="text-purple-600 dark:text-purple-400">{selectedCount}</strong>{" "}
+              {t("project:tasksKanban.aiTaskGenerator.selectedSuffix", {
+                total: suggestions.length,
+              })}
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -103,7 +107,7 @@ export function ProjectTaskGeneratorModal({
                 className="rounded-full"
                 disabled={creating}
               >
-                Hủy
+                {t("project:tasksKanban.common.cancel")}
               </Button>
               <Button
                 onClick={() => void handleCreateTasks()}
@@ -113,12 +117,12 @@ export function ProjectTaskGeneratorModal({
                 {creating ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Đang khởi tạo...
+                    {t("project:tasksKanban.aiTaskGenerator.creating")}
                   </>
                 ) : (
                   <>
                     <Plus className="h-4 w-4" />
-                    Tạo công việc
+                    {t("project:tasksKanban.aiTaskGenerator.createTasks")}
                   </>
                 )}
               </Button>

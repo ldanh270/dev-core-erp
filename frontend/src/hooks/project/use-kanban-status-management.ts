@@ -1,4 +1,5 @@
 import { DEFAULT_KANBAN_COLOR } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { toast } from "@/lib/toast"
 import type {
@@ -44,7 +45,7 @@ export function useKanbanStatusManagement(projectId: string) {
     mutationFn: (data: ICreateProjectTaskStatusDto) => projectTaskStatusApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectStatuses", projectId] })
-      toast.success("Đã tạo cột trạng thái mới")
+      toast.success(i18n.t("project:hooks.kanban.columnCreated"))
       setIsAddColumnOpen(false)
       resetForm()
     },
@@ -60,7 +61,7 @@ export function useKanbanStatusManagement(projectId: string) {
       void queryClient.invalidateQueries({ queryKey: ["projectStatuses", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["tasks"] })
       void queryClient.invalidateQueries({ queryKey: ["project-tasks", projectId] })
-      toast.success("Đã cập nhật trạng thái")
+      toast.success(i18n.t("project:hooks.kanban.columnUpdated"))
       setIsEditColumnOpen(false)
       resetForm()
     },
@@ -76,7 +77,7 @@ export function useKanbanStatusManagement(projectId: string) {
       void queryClient.invalidateQueries({ queryKey: ["projectStatuses", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["tasks"] })
       void queryClient.invalidateQueries({ queryKey: ["project-tasks", projectId] })
-      toast.success("Đã xóa cột trạng thái")
+      toast.success(i18n.t("project:hooks.kanban.columnDeleted"))
       setIsDeleteConfirmOpen(false)
       resetForm()
     },

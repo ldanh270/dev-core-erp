@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { type ITaskEstimateAiSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
 import { toast } from "@/lib/toast"
 
@@ -33,7 +34,7 @@ export function useTaskAssigneeAiModal({
       const data = await taskEstimateAiApi.getSuggestions(taskId)
       setSuggestions(data)
     } catch {
-      toast.error("Không thể tải gợi ý từ AI. Vui lòng thử lại sau.")
+      toast.error(i18n.t("project:hooks.ai.assigneeSuggestionsFailed"))
     } finally {
       setLoading(false)
     }

@@ -18,6 +18,7 @@ import { enEmployees } from "./locales/en/employees"
 import { enErrors } from "./locales/en/errors"
 import { enNavigation } from "./locales/en/navigation"
 import { enPayroll } from "./locales/en/payroll"
+import { enProject } from "./locales/en/project"
 import { viApplication } from "./locales/vi/application"
 import { viAttendance } from "./locales/vi/attendance"
 import { viAuth } from "./locales/vi/auth"
@@ -27,6 +28,7 @@ import { viEmployees } from "./locales/vi/employees"
 import { viErrors } from "./locales/vi/errors"
 import { viNavigation } from "./locales/vi/navigation"
 import { viPayroll } from "./locales/vi/payroll"
+import { viProject } from "./locales/vi/project"
 
 /** Complete i18next resource bundle indexed by locale and domain namespace. */
 export const i18nResources = {
@@ -39,6 +41,7 @@ export const i18nResources = {
     [I18N_NAMESPACES.CHAT]: viChat,
     [I18N_NAMESPACES.EMPLOYEES]: viEmployees,
     [I18N_NAMESPACES.PAYROLL]: viPayroll,
+    [I18N_NAMESPACES.PROJECT]: viProject,
     [I18N_NAMESPACES.ERRORS]: viErrors,
   },
   [SUPPORTED_LOCALES.EN]: {
@@ -50,6 +53,7 @@ export const i18nResources = {
     [I18N_NAMESPACES.CHAT]: enChat,
     [I18N_NAMESPACES.EMPLOYEES]: enEmployees,
     [I18N_NAMESPACES.PAYROLL]: enPayroll,
+    [I18N_NAMESPACES.PROJECT]: enProject,
     [I18N_NAMESPACES.ERRORS]: enErrors,
   },
 } as const
@@ -91,6 +95,7 @@ void i18next.use(initReactI18next).init({
     I18N_NAMESPACES.CHAT,
     I18N_NAMESPACES.EMPLOYEES,
     I18N_NAMESPACES.PAYROLL,
+    I18N_NAMESPACES.PROJECT,
     I18N_NAMESPACES.ERRORS,
   ],
   interpolation: {

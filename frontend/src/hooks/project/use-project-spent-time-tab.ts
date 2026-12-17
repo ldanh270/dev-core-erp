@@ -6,7 +6,9 @@ import {
   type SpentTimeFilterValue,
   buildSpentTimeFilterOptions,
 } from "@/config/rules/spent-time.config"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
 import type { ISpentTime } from "@/types/spent-time.types"
@@ -38,6 +40,7 @@ export function useProjectSpentTimeTab({
   const prompt = usePrompt()
   const [statusFilter, setStatusFilter] = useState<SpentTimeFilterValue>(SPENT_TIME_FILTER.ALL)
 
+  const { locale } = useLocale()
   const { hasAnyPermission } = usePermission()
   const canApprove = isLeader || hasAnyPermission(["project.update", "project.task.approve"])
 
@@ -53,7 +56,7 @@ export function useProjectSpentTimeTab({
     [spentTimes],
   )
 
-  const filterOptions = useMemo(() => buildSpentTimeFilterOptions(), [])
+  const filterOptions = useMemo(() => buildSpentTimeFilterOptions(locale), [locale])
 
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ["spentTimes", "project", projectId] })
@@ -101,8 +104,8 @@ export function useProjectSpentTimeTab({
       const reason = await prompt({
         title: SPENT_TIME_UI.REJECT_ACTION_TITLE,
         description: SPENT_TIME_UI.REJECT_REASON_PROMPT,
-        placeholder: "Nhập lý do từ chối...",
-        confirmText: "Từ chối",
+        placeholder: i18n.t("project:hooks.spentTime.rejectPlaceholder"),
+        confirmText: i18n.t("project:hooks.spentTime.rejectConfirm"),
         variant: "destructive",
         multiline: true,
         required: true,

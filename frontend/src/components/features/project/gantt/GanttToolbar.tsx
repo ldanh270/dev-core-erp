@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import { ChevronDown, ChevronRight } from "lucide-react"
 
 import { GanttFilterEditor } from "./GanttFilterEditor"
@@ -87,6 +89,8 @@ export function GanttToolbar({
   getMonthOffsetLabel,
   statuses,
 }: IGanttToolbarProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       {/* Gantt Header Tools */}
@@ -111,7 +115,7 @@ export function GanttToolbar({
             ) : (
               <ChevronRight className="size-3.5" />
             )}
-            Bộ lọc
+            {t("project:ganttIssues.gantt.toolbar.filters")}
           </button>
         </div>
 
@@ -141,7 +145,7 @@ export function GanttToolbar({
             ) : (
               <ChevronRight className="size-3.5" />
             )}
-            Tùy chọn
+            {t("project:ganttIssues.gantt.toolbar.options")}
           </button>
         </div>
 
@@ -189,7 +193,7 @@ export function GanttToolbar({
         ))}
         <div className="flex items-center gap-2">
           <div className="size-3 rounded bg-rose-600 animate-pulse" />
-          <span>Trễ hạn (Overdue)</span>
+          <span>{t("project:ganttIssues.gantt.toolbar.overdueLegend")}</span>
         </div>
       </div>
     </div>

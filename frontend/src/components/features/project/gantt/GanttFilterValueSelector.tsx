@@ -13,6 +13,8 @@ import {
   GANTT_FILTER_OPERATOR,
   GANTT_FILTER_TYPE,
 } from "@/constants/gantt.constants"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 
 interface IGanttFilterValueSelectorProps {
   filterKey: string
@@ -34,30 +36,120 @@ interface ISelectConfig {
 }
 
 const STATUS_OPTIONS: ISelectOption[] = [
-  { value: TASK_STATUS.TODO, label: "New" },
-  { value: TASK_STATUS.IN_PROGRESS, label: "In Progress" },
-  { value: TASK_STATUS.IN_REVIEW, label: "In Review" },
-  { value: TASK_STATUS.DONE, label: "Done" },
-  { value: TASK_STATUS.CANCELLED, label: "Cancelled" },
-  { value: TASK_STATUS.REOPENED, label: "Reopened" },
+  {
+    value: TASK_STATUS.TODO,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.new")
+    },
+  },
+  {
+    value: TASK_STATUS.IN_PROGRESS,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.inProgress")
+    },
+  },
+  {
+    value: TASK_STATUS.IN_REVIEW,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.inReview")
+    },
+  },
+  {
+    value: TASK_STATUS.DONE,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.done")
+    },
+  },
+  {
+    value: TASK_STATUS.CANCELLED,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.cancelled")
+    },
+  },
+  {
+    value: TASK_STATUS.REOPENED,
+    get label(): string {
+      return i18n.t("project:ganttIssues.status.reopened")
+    },
+  },
 ]
 
 const TRACKER_OPTIONS: ISelectOption[] = [
-  { value: TASK_TRACKER.FEATURE, label: "Feature" },
-  { value: TASK_TRACKER.BUG, label: "Bug" },
-  { value: TASK_TRACKER.SUPPORT, label: "Support" },
-  { value: TASK_TRACKER.TASK, label: "Task" },
-  { value: TASK_TRACKER.MEETING, label: "Meeting" },
-  { value: TASK_TRACKER.TEST, label: "Test" },
-  { value: TASK_TRACKER.SUBTASK, label: "Subtask" },
-  { value: TASK_TRACKER.MANAGEMENT, label: "Management" },
+  {
+    value: TASK_TRACKER.FEATURE,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.feature")
+    },
+  },
+  {
+    value: TASK_TRACKER.BUG,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.bug")
+    },
+  },
+  {
+    value: TASK_TRACKER.SUPPORT,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.support")
+    },
+  },
+  {
+    value: TASK_TRACKER.TASK,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.task")
+    },
+  },
+  {
+    value: TASK_TRACKER.MEETING,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.meeting")
+    },
+  },
+  {
+    value: TASK_TRACKER.TEST,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.test")
+    },
+  },
+  {
+    value: TASK_TRACKER.SUBTASK,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.subtask")
+    },
+  },
+  {
+    value: TASK_TRACKER.MANAGEMENT,
+    get label(): string {
+      return i18n.t("project:ganttIssues.trackers.management")
+    },
+  },
 ]
 
 const PRIORITY_OPTIONS: ISelectOption[] = [
-  { value: TASK_PRIORITY.LOW, label: "Low" },
-  { value: TASK_PRIORITY.MEDIUM, label: "Medium" },
-  { value: TASK_PRIORITY.HIGH, label: "High" },
-  { value: TASK_PRIORITY.URGENT, label: "Urgent" },
+  {
+    value: TASK_PRIORITY.LOW,
+    get label(): string {
+      return i18n.t("project:ganttIssues.priority.low")
+    },
+  },
+  {
+    value: TASK_PRIORITY.MEDIUM,
+    get label(): string {
+      return i18n.t("project:ganttIssues.priority.medium")
+    },
+  },
+  {
+    value: TASK_PRIORITY.HIGH,
+    get label(): string {
+      return i18n.t("project:ganttIssues.priority.high")
+    },
+  },
+  {
+    value: TASK_PRIORITY.URGENT,
+    get label(): string {
+      return i18n.t("project:ganttIssues.priority.urgent")
+    },
+  },
 ]
 
 function resolveSelectConfig(
@@ -119,6 +211,7 @@ export function GanttFilterValueSelector({
   assignees,
   onChange,
 }: IGanttFilterValueSelectorProps) {
+  const { t } = useLocale()
   const def = Reflect.get(FILTER_DEFINITIONS, filterKey) as
     { label: string; type: string; group: string } | undefined
 
@@ -189,7 +282,7 @@ export function GanttFilterValueSelector({
           }}
           className="h-8 rounded-full border border-border/40 px-3 text-xs focus:outline-none focus:border-primary bg-background w-16"
         />
-        <span>ngày trước</span>
+        <span>{t("project:ganttIssues.gantt.filters.daysAgo")}</span>
       </div>
     ) : operator === GANTT_FILTER_OPERATOR.BETWEEN ? (
       <DateRangePicker
@@ -199,7 +292,7 @@ export function GanttFilterValueSelector({
           onChange(`${startDate || ""},${endDate || ""}`)
         }}
         size="sm"
-        placeholder="Khoảng ngày..."
+        placeholder={t("project:ganttIssues.gantt.filters.dateRangePlaceholder")}
       />
     ) : (
       <DatePicker
@@ -208,7 +301,7 @@ export function GanttFilterValueSelector({
           onChange(val || "")
         }}
         size="sm"
-        placeholder="Chọn ngày..."
+        placeholder={t("project:ganttIssues.gantt.filters.datePlaceholder")}
       />
     )
   ) : null

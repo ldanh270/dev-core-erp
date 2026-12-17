@@ -1,6 +1,7 @@
 ﻿import { EntityFormPage } from "@/components/common"
 import { NewTaskForm } from "@/components/features/project/NewTaskForm"
 import { useNewTaskForm } from "@/hooks/project/use-new-task-form"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useNavigate } from "react-router-dom"
 
@@ -8,6 +9,7 @@ import { useNavigate } from "react-router-dom"
  * Tier 2 Page Orchestrator for creating a new task within a project.
  */
 export default function NewTask() {
+  const { t } = useLocale()
   const navigate = useNavigate()
   const {
     project,
@@ -54,16 +56,18 @@ export default function NewTask() {
 
   return (
     <EntityFormPage
-      title={`Tạo công việc mới — ${project?.name || "Dự án"}`}
+      title={t("project:tasksKanban.newTaskPage.title", {
+        projectName: project?.name || t("project:tasksKanban.newTaskPage.defaultProjectName"),
+      })}
       onBack={() => {
         navigate(-1)
       }}
       formId="new-task-form"
       isPending={isPending}
-      submitLabel="Tạo công việc"
-      cancelLabel="Hủy"
+      submitLabel={t("project:tasksKanban.newTaskPage.submitLabel")}
+      cancelLabel={t("project:tasksKanban.common.cancel")}
       secondaryAction={{
-        label: "Tạo và thêm tiếp",
+        label: t("project:tasksKanban.newTaskPage.createAndAddAnother"),
         onClick: handleSubmitAnother,
       }}
     >

@@ -1,5 +1,6 @@
 import { useConfirm } from "@/components/common"
 import { PROJECT_ROLE } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import { projectApi } from "@/lib/api/project.api"
 import { toast } from "@/lib/toast"
 import type { IProjectRole } from "@/types/project-role.types"
@@ -145,20 +146,25 @@ export function useProjectPositionRules(projectId: string) {
 
   const handleRemoveMemberFromRole = async (employeeId: string, role: IProjectRole) => {
     const memberName =
-      members.find((m) => m.employeeId === employeeId)?.employee?.fullName || "nhân sự này"
+      members.find((m) => m.employeeId === employeeId)?.employee?.fullName ||
+      i18n.t("project:hooks.positionRules.memberFallback")
     const ok = await confirm({
-      title: "Bỏ thành viên khỏi vai trò",
-      description: `Bạn có chắc chắn muốn bỏ ${memberName} ra khỏi vai trò ${role.name}?`,
+      title: i18n.t("project:hooks.positionRules.removeConfirmTitle"),
+      description: i18n.t("project:hooks.positionRules.removeConfirmDescription", {
+        name: memberName,
+        role: role.name,
+      }),
       variant: "destructive",
     })
     if (!ok) return
 
     try {
       await projectApi.updateMember(projectId, employeeId, { roleId: null })
-      toast.success("Đã xóa nhân sự khỏi vai trò")
+      toast.success(i18n.t("project:hooks.positionRules.removeSuccess"))
       await queryClient.invalidateQueries({ queryKey: ["members", projectId] })
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Không thể bỏ nhân sự khỏi vai trò"
+      const message =
+        err instanceof Error ? err.message : i18n.t("project:hooks.positionRules.removeError")
       toast.error(message)
     }
   }
@@ -167,13 +173,13 @@ export function useProjectPositionRules(projectId: string) {
     e.preventDefault()
     if (!targetRole) return
     if (selectedEmpId === SELECT_NONE_VALUE) {
-      setAddMemberError("Vui lòng chọn nhân sự")
+      setAddMemberError(i18n.t("project:hooks.positionRules.selectMemberRequired"))
       return
     }
 
     const existingMember = members.find((m) => m.employeeId === selectedEmpId)
     if (!existingMember) {
-      setAddMemberError("Nhân sự không hợp lệ")
+      setAddMemberError(i18n.t("project:hooks.positionRules.invalidMember"))
       return
     }
 
@@ -185,12 +191,18 @@ export function useProjectPositionRules(projectId: string) {
         roleId: targetRole.id,
       })
       toast.success(
-        `Đã chuyển vai trò của ${existingMember.employee?.fullName || "thành viên"} sang ${targetRole.name}`,
+        i18n.t("project:hooks.positionRules.assignSuccess", {
+          name:
+            existingMember.employee?.fullName ||
+            i18n.t("project:hooks.positionRules.memberGenericFallback"),
+          role: targetRole.name,
+        }),
       )
       await queryClient.invalidateQueries({ queryKey: ["members", projectId] })
       setIsAddMemberModalOpen(false)
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Thao tác thất bại"
+      const message =
+        err instanceof Error ? err.message : i18n.t("project:hooks.positionRules.actionFailed")
       setAddMemberError(message)
     } finally {
       setIsSubmittingMember(false)
@@ -221,7 +233,7 @@ export function useProjectPositionRules(projectId: string) {
   const handleRoleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!roleName.trim() || !roleCode.trim()) {
-      toast.error("Vui lòng điền đầy đủ thông tin vai trò")
+      toast.error(i18n.t("project:hooks.positionRules.roleFieldsRequired"))
       return
     }
 
@@ -245,13 +257,16 @@ export function useProjectPositionRules(projectId: string) {
 
   const handleRoleDelete = async (id: string, code: string) => {
     if (code === PROJECT_ROLE.LEADER) {
-      toast.error("Không thể xóa vai trò Trưởng nhóm mặc định")
+      toast.error(i18n.t("project:hooks.positionRules.cannotDeleteLeader"))
       return
     }
-    const targetName = roles.find((r) => r.id === id)?.name || "vai trò này"
+    const targetName =
+      roles.find((r) => r.id === id)?.name || i18n.t("project:hooks.positionRules.roleFallback")
     const ok = await confirm({
-      title: "Xác nhận xóa vai trò",
-      description: `Bạn có chắc chắn muốn xóa vai trò "${targetName}"? Thành viên của vai trò này sẽ được chuyển sang Lập trình viên.`,
+      title: i18n.t("project:hooks.positionRules.deleteRoleConfirmTitle"),
+      description: i18n.t("project:hooks.positionRules.deleteRoleConfirmDescription", {
+        name: targetName,
+      }),
       variant: "destructive",
     })
     if (!ok) return
@@ -285,7 +300,9 @@ export function useProjectPositionRules(projectId: string) {
       const invalidRoleId = invalidRole.at(0)
       const roleObj = roles.find((r) => r.id === invalidRoleId)
       toast.error(
-        `Vai trò "${roleObj?.name || "Không xác định"}" chưa chọn loại yêu cầu nào. Vui lòng chọn ít nhất 1 loại yêu cầu.`,
+        i18n.t("project:hooks.positionRules.roleMissingTracker", {
+          name: roleObj?.name || i18n.t("project:hooks.positionRules.unknownRole"),
+        }),
       )
       return
     }
@@ -295,10 +312,10 @@ export function useProjectPositionRules(projectId: string) {
         return updateRoleMutation.mutateAsync({ id, data: { allowedTaskTrackers } })
       })
       await Promise.all(promises)
-      toast.success("Lưu cấu hình phân quyền thành công")
+      toast.success(i18n.t("project:hooks.positionRules.saveRulesSuccess"))
       refetchRoles()
     } catch {
-      toast.error("Lưu cấu hình thất bại")
+      toast.error(i18n.t("project:hooks.positionRules.saveRulesFailed"))
     }
   }
 

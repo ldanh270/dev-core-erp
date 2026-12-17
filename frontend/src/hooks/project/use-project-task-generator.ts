@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { type IGeneratedTaskSuggestion, taskEstimateAiApi } from "@/lib/api/task-estimate-ai.api"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
@@ -48,7 +49,7 @@ export function useProjectTaskGenerator({
         })),
       )
     } catch {
-      toast.error("Không thể sinh công việc tự động. Vui lòng kiểm tra API Key hoặc thử lại sau.")
+      toast.error(i18n.t("project:hooks.ai.generateFailed"))
       onOpenChange(false)
     } finally {
       setLoading(false)
@@ -79,7 +80,7 @@ export function useProjectTaskGenerator({
   const handleCreateTasks = useCallback(async () => {
     const selected = suggestions.filter((item) => item.checked)
     if (selected.length === 0) {
-      toast.error("Vui lòng chọn ít nhất 1 công việc để tạo.")
+      toast.error(i18n.t("project:hooks.ai.selectAtLeastOneTask"))
       return
     }
 
@@ -96,11 +97,11 @@ export function useProjectTaskGenerator({
         })
       }
 
-      toast.success(`Đã tạo thành công ${selected.length} công việc mới bằng AI!`)
+      toast.success(i18n.t("project:hooks.ai.createTasksSuccess", { count: selected.length }))
       void queryClient.invalidateQueries({ queryKey: ["tasks"] })
       onOpenChange(false)
     } catch {
-      toast.error("Lỗi khi tạo công việc. Một số công việc có thể chưa được lưu.")
+      toast.error(i18n.t("project:hooks.ai.createTasksError"))
     } finally {
       setCreating(false)
     }

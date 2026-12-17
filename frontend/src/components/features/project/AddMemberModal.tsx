@@ -20,6 +20,7 @@ import {
   getProjectMemberWorkModeLabel,
 } from "@/config/entities/project.config"
 import { ADD_MEMBER_NONE_VALUE, useAddMemberModal } from "@/hooks/project/use-add-member-modal"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProjectMember } from "@/types/project.types"
 
@@ -46,6 +47,7 @@ export function AddMemberModal({
   allEmployees,
   teamLeaderId,
 }: IAddMemberModalProps) {
+  const { t } = useLocale()
   const {
     roles,
     availableEmployees,
@@ -76,10 +78,10 @@ export function AddMemberModal({
       <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            Thêm thành viên dự án
+            {t("project:coreDashboard.memberModal.addTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Chọn nhân viên, mức lương/giờ (bắt buộc với part-time) và chế độ làm việc.
+            {t("project:coreDashboard.messages.addMemberPartTimeHint")}
           </DialogDescription>
         </DialogHeader>
 
@@ -92,18 +94,20 @@ export function AddMemberModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="memberEmp" className="text-xs font-semibold text-muted-foreground">
-              Chọn nhân sự
+              {t("project:coreDashboard.memberModal.selectEmployeeLabel")}
             </Label>
             <Select value={memberEmployeeId} onValueChange={setMemberEmployeeId}>
               <SelectTrigger
                 id="memberEmp"
                 className="w-full h-10 border-border rounded-full px-4 bg-background"
               >
-                <SelectValue placeholder="Chọn nhân sự" />
+                <SelectValue
+                  placeholder={t("project:coreDashboard.memberModal.selectEmployeePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
                 <SelectItem value={ADD_MEMBER_NONE_VALUE} className="rounded-lg">
-                  Chọn nhân viên
+                  {t("project:coreDashboard.memberModal.selectEmployeeNone")}
                 </SelectItem>
                 {availableEmployees.map((emp) => (
                   <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
@@ -116,7 +120,8 @@ export function AddMemberModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="hourlyRate" className="text-xs font-semibold text-muted-foreground">
-              Lương theo giờ (VND){isPartTime ? " *" : ""}
+              {t("project:coreDashboard.memberModal.hourlyRateLabel")}
+              {isPartTime ? " *" : ""}
             </Label>
             <Input
               id="hourlyRate"
@@ -125,14 +130,14 @@ export function AddMemberModal({
               step="1000"
               value={hourlyRate}
               onChange={(event) => setHourlyRate(event.target.value)}
-              placeholder="VD: 50000"
+              placeholder={t("project:coreDashboard.memberModal.hourlyRatePlaceholder")}
               className="h-10 rounded-full"
             />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="workMode" className="text-xs font-semibold text-muted-foreground">
-              Chế độ làm việc
+              {t("project:coreDashboard.memberModal.workModeLabel")}
             </Label>
             <Select value={workMode} onValueChange={setWorkMode}>
               <SelectTrigger
@@ -153,14 +158,14 @@ export function AddMemberModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="role" className="text-xs font-semibold text-muted-foreground">
-              Vai trò trong dự án
+              {t("project:coreDashboard.memberModal.roleLabel")}
             </Label>
             <Select value={roleId} onValueChange={setRoleId}>
               <SelectTrigger
                 id="role"
                 className="w-full h-10 border-border rounded-full px-4 bg-background"
               >
-                <SelectValue placeholder="Chọn vai trò" />
+                <SelectValue placeholder={t("project:coreDashboard.memberModal.rolePlaceholder")} />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
                 {roles.map((role) => (
@@ -180,14 +185,16 @@ export function AddMemberModal({
               className="h-10 rounded-full px-5 text-sm"
               disabled={isPending}
             >
-              Hủy
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="h-10 rounded-full px-5 text-sm bg-primary text-primary-foreground hover:bg-primary/95"
               disabled={isPending}
             >
-              {isPending ? "Đang thêm..." : "Thêm thành viên"}
+              {isPending
+                ? t("project:coreDashboard.memberModal.addingButton")
+                : t("project:coreDashboard.memberModal.addButton")}
             </Button>
           </div>
         </form>

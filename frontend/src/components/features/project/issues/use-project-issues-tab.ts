@@ -1,4 +1,5 @@
 import { useTaskUrlFilters } from "@/hooks/project/use-task-url-filters"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
@@ -80,7 +81,7 @@ export function useProjectIssuesTab({ projectId, user }: IUseProjectIssuesTabPro
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["tasks", "project", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["tasks", "overview", projectId] })
-      toast.success("Cập nhật công việc thành công")
+      toast.success(i18n.t("project:ganttIssues.issues.toasts.taskUpdated"))
       setContextMenu({ isOpen: false, x: 0, y: 0, task: null })
     },
     onError: (err: unknown) => {

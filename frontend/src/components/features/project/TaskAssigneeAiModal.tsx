@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useTaskAssigneeAiModal } from "@/hooks/project/use-task-assignee-ai-modal"
+import { useLocale } from "@/hooks/use-locale"
 
 import { AlertTriangle, Brain, Sparkles } from "lucide-react"
 
@@ -31,6 +32,7 @@ export function TaskAssigneeAiModal({
   taskId,
   onAssign,
 }: ITaskAssigneeAiModalProps) {
+  const { t } = useLocale()
   const { loading, suggestions, handleSelectSuggestion } = useTaskAssigneeAiModal({
     isOpen,
     taskId,
@@ -47,13 +49,12 @@ export function TaskAssigneeAiModal({
               <Brain className="h-5 w-5" />
             </div>
             <DialogTitle className="text-xl font-bold flex items-center gap-1.5">
-              Gợi ý Phân công Công việc bằng AI
+              {t("project:tasksKanban.aiAssignee.modalTitle")}
               <Sparkles className="h-4 w-4 text-amber-500 fill-amber-500 animate-bounce" />
             </DialogTitle>
           </div>
           <DialogDescription>
-            AI tự động đánh giá chéo kỹ năng lịch sử, khối lượng công việc hiện tại và lịch trình
-            nghỉ phép của thành viên trong dự án để đưa ra gợi ý tối ưu nhất.
+            {t("project:tasksKanban.aiAssignee.modalDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -63,9 +64,11 @@ export function TaskAssigneeAiModal({
           ) : suggestions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <AlertTriangle className="h-10 w-10 text-amber-500 mb-2" />
-              <p className="font-semibold text-foreground">Không tìm thấy thành viên phù hợp</p>
+              <p className="font-semibold text-foreground">
+                {t("project:tasksKanban.aiAssignee.emptyTitle")}
+              </p>
               <p className="text-sm text-muted-foreground max-w-sm mt-1">
-                Dự án này hiện chưa có thành viên nào hoạt động hoặc cấu hình phân quyền bị thiếu.
+                {t("project:tasksKanban.aiAssignee.emptyDescription")}
               </p>
             </div>
           ) : (

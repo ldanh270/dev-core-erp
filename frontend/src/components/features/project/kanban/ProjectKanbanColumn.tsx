@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 import type { ITask } from "@/types/task.types"
 
@@ -59,6 +60,7 @@ export function ProjectKanbanColumn({
   onCardDragOver,
   onCardDrop,
 }: IProjectKanbanColumnProps) {
+  const { t } = useLocale()
   const isDraggingThisColumn = draggingColumnId === status.id
   const isDragOverThisColumn = dragOverColumnId === status.id
 
@@ -120,7 +122,7 @@ export function ProjectKanbanColumn({
                       }}
                       className="rounded-lg text-xs font-semibold cursor-pointer"
                     >
-                      Cấu hình cột
+                      {t("project:tasksKanban.kanban.column.configure")}
                     </DropdownMenuItem>
                     {!status.isDefault && statuses.length > 1 && (
                       <DropdownMenuItem
@@ -129,7 +131,7 @@ export function ProjectKanbanColumn({
                         }}
                         className="rounded-lg text-xs font-semibold text-destructive cursor-pointer"
                       >
-                        Xóa cột
+                        {t("project:tasksKanban.kanban.column.delete")}
                       </DropdownMenuItem>
                     )}
                   </DropdownMenuContent>
@@ -143,7 +145,9 @@ export function ProjectKanbanColumn({
       emptyState={
         <div className="flex flex-col items-center justify-center py-10 text-center border-2 border-dashed border-border/40 rounded-xl w-full">
           <Sparkles className="size-5 text-muted-foreground/30 mb-1" />
-          <p className="text-[10px] font-medium text-muted-foreground/60">Không có công việc</p>
+          <p className="text-[10px] font-medium text-muted-foreground/60">
+            {t("project:tasksKanban.kanban.column.empty")}
+          </p>
         </div>
       }
       bodyProps={{

@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
@@ -68,7 +69,7 @@ export function useKanbanDragAndDrop({
     },
 
     onSuccess: () => {
-      toast.success("Đã di chuyển công việc")
+      toast.success(i18n.t("project:hooks.kanban.taskMoved"))
     },
   })
 
@@ -115,9 +116,7 @@ export function useKanbanDragAndDrop({
       const sourceTask = tasks.find((t) => t.id === taskId)
       if (sourceTask && sourceTask.statusId !== targetTask.statusId) {
         if (isInvalidBackwardTransition(sourceTask.statusId, targetTask.statusId)) {
-          toast.warning(
-            "Công việc đang thực hiện không thể chuyển ngược lại về cần làm theo quy trình",
-          )
+          toast.warning(i18n.t("project:hooks.kanban.backwardTransitionBlocked"))
           return
         }
         moveTaskMutation.mutate({ taskId, statusId: targetTask.statusId })
@@ -134,9 +133,7 @@ export function useKanbanDragAndDrop({
       const task = tasks.find((t) => t.id === taskId)
       if (task && task.statusId !== targetStatusId) {
         if (isInvalidBackwardTransition(task.statusId, targetStatusId)) {
-          toast.warning(
-            "Công việc đang thực hiện không thể chuyển ngược lại về cần làm theo quy trình",
-          )
+          toast.warning(i18n.t("project:hooks.kanban.backwardTransitionBlocked"))
           return
         }
         moveTaskMutation.mutate({ taskId, statusId: targetStatusId })
@@ -199,7 +196,7 @@ export function useKanbanDragAndDrop({
 
     try {
       await Promise.all(promises)
-      toast.success("Đã cập nhật thứ tự các cột")
+      toast.success(i18n.t("project:hooks.kanban.columnsReordered"))
     } catch (error) {
       if (previousStatuses) {
         queryClient.setQueryData(STATUSES_QUERY_KEY, previousStatuses)

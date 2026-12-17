@@ -6,9 +6,12 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TASK_PRIORITIES, TASK_TRACKERS } from "@/config/entities/project.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 import type { ReactNode } from "react"
+
+import { formatPriority, formatTracker } from "./COLUMN_METADATA"
 
 interface IFilterOption {
   value: string
@@ -94,6 +97,8 @@ export function CustomQueryFilterSection({
   teamLeader,
   members,
 }: ICustomQueryFilterSectionProps) {
+  const { t } = useLocale()
+
   const updateFilter = (
     key: "status" | "tracker" | "priority" | "assignee" | "createdBy",
     field: "enabled" | "value",
@@ -118,13 +123,13 @@ export function CustomQueryFilterSection({
   return (
     <div className="space-y-2 border-t border-border pt-3">
       <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-        Bộ lọc
+        {t("project:ganttIssues.issues.createQueryDialog.filtersHeading")}
       </span>
 
       <div className="flex flex-col gap-2 pt-1">
         {/* Status filter */}
         <CustomQueryFilterRow
-          label="Trạng thái"
+          label={t("project:ganttIssues.issues.columns.status")}
           enabled={newQueryFilters.status.enabled}
           onEnabledChange={(checked) => {
             updateFilter("status", "enabled", checked)
@@ -134,9 +139,13 @@ export function CustomQueryFilterSection({
             updateFilter("status", "value", val)
           }}
         >
-          <SelectItem value="open">đang mở</SelectItem>
-          <SelectItem value="all">tất cả</SelectItem>
-          <SelectItem value="closed">đã đóng</SelectItem>
+          <SelectItem value="open">
+            {t("project:ganttIssues.issues.createQueryDialog.statusOpen")}
+          </SelectItem>
+          <SelectItem value="all">{t("project:ganttIssues.common.allLower")}</SelectItem>
+          <SelectItem value="closed">
+            {t("project:ganttIssues.issues.createQueryDialog.statusClosed")}
+          </SelectItem>
           {statuses.map((st) => (
             <SelectItem key={st.id} value={st.id}>
               {st.name}
@@ -146,7 +155,7 @@ export function CustomQueryFilterSection({
 
         {/* Tracker filter */}
         <CustomQueryFilterRow
-          label="Kiểu công việc"
+          label={t("project:ganttIssues.issues.columns.tracker")}
           enabled={newQueryFilters.tracker.enabled}
           onEnabledChange={(checked) => {
             updateFilter("tracker", "enabled", checked)
@@ -156,14 +165,14 @@ export function CustomQueryFilterSection({
             updateFilter("tracker", "value", val)
           }}
           options={[
-            { value: "all", label: "tất cả" },
-            ...TASK_TRACKERS.map((tr) => ({ value: tr, label: tr })),
+            { value: "all", label: t("project:ganttIssues.common.allLower") },
+            ...TASK_TRACKERS.map((tr) => ({ value: tr, label: formatTracker(tr) })),
           ]}
         />
 
         {/* Priority filter */}
         <CustomQueryFilterRow
-          label="Mức ưu tiên"
+          label={t("project:ganttIssues.issues.columns.priority")}
           enabled={newQueryFilters.priority.enabled}
           onEnabledChange={(checked) => {
             updateFilter("priority", "enabled", checked)
@@ -173,14 +182,14 @@ export function CustomQueryFilterSection({
             updateFilter("priority", "value", val)
           }}
           options={[
-            { value: "all", label: "tất cả" },
-            ...TASK_PRIORITIES.map((pr) => ({ value: pr, label: pr })),
+            { value: "all", label: t("project:ganttIssues.common.allLower") },
+            ...TASK_PRIORITIES.map((pr) => ({ value: pr, label: formatPriority(pr) })),
           ]}
         />
 
         {/* Assignee filter */}
         <CustomQueryFilterRow
-          label="Người thực hiện"
+          label={t("project:ganttIssues.issues.columns.assignee")}
           enabled={newQueryFilters.assignee.enabled}
           onEnabledChange={(checked) => {
             updateFilter("assignee", "enabled", checked)
@@ -190,19 +199,25 @@ export function CustomQueryFilterSection({
             updateFilter("assignee", "value", val)
           }}
         >
-          <SelectItem value="all">tất cả</SelectItem>
-          <SelectItem value="me">Tôi (Người đăng nhập)</SelectItem>
-          {teamLeader && <SelectItem value={teamLeader.id}>{teamLeader.fullName} (TL)</SelectItem>}
+          <SelectItem value="all">{t("project:ganttIssues.common.allLower")}</SelectItem>
+          <SelectItem value="me">
+            {t("project:ganttIssues.issues.createQueryDialog.meAssignee")}
+          </SelectItem>
+          {teamLeader && (
+            <SelectItem value={teamLeader.id}>
+              {t("project:ganttIssues.common.teamLeaderSuffix", { name: teamLeader.fullName })}
+            </SelectItem>
+          )}
           {members.map((m) => (
             <SelectItem key={m.employeeId} value={m.employeeId}>
-              {m.employee?.fullName || "Chưa rõ"}
+              {m.employee?.fullName || t("project:ganttIssues.common.unknown")}
             </SelectItem>
           ))}
         </CustomQueryFilterRow>
 
         {/* CreatedBy filter */}
         <CustomQueryFilterRow
-          label="Tác giả"
+          label={t("project:ganttIssues.issues.columns.author")}
           enabled={newQueryFilters.createdBy.enabled}
           onEnabledChange={(checked) => {
             updateFilter("createdBy", "enabled", checked)
@@ -212,12 +227,18 @@ export function CustomQueryFilterSection({
             updateFilter("createdBy", "value", val)
           }}
         >
-          <SelectItem value="all">tất cả</SelectItem>
-          <SelectItem value="me">Tôi (Người tạo)</SelectItem>
-          {teamLeader && <SelectItem value={teamLeader.id}>{teamLeader.fullName} (TL)</SelectItem>}
+          <SelectItem value="all">{t("project:ganttIssues.common.allLower")}</SelectItem>
+          <SelectItem value="me">
+            {t("project:ganttIssues.issues.createQueryDialog.meAuthor")}
+          </SelectItem>
+          {teamLeader && (
+            <SelectItem value={teamLeader.id}>
+              {t("project:ganttIssues.common.teamLeaderSuffix", { name: teamLeader.fullName })}
+            </SelectItem>
+          )}
           {members.map((m) => (
             <SelectItem key={m.employeeId} value={m.employeeId}>
-              {m.employee?.fullName || "Chưa rõ"}
+              {m.employee?.fullName || t("project:ganttIssues.common.unknown")}
             </SelectItem>
           ))}
         </CustomQueryFilterRow>

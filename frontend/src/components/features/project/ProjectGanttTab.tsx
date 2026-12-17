@@ -1,4 +1,5 @@
 ﻿import { QueryState } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProject } from "@/types/project.types"
 
 import { Clock } from "lucide-react"
@@ -25,6 +26,7 @@ interface IProjectGanttTabProps {
  * track, plan, and manage task schedules dynamically across a grid-based timeline.
  */
 export function ProjectGanttTab({ projectId, project }: IProjectGanttTabProps) {
+  const { t } = useLocale()
   const state = useProjectGanttTabState({ projectId, project })
 
   return (
@@ -33,7 +35,9 @@ export function ProjectGanttTab({ projectId, project }: IProjectGanttTabProps) {
       loadingFallback={
         <div className="flex flex-col items-center justify-center p-12 space-y-4">
           <Clock className="size-8 text-primary animate-spin" />
-          <p className="text-sm text-muted-foreground font-medium">Đang tải dữ liệu Gantt...</p>
+          <p className="text-sm text-muted-foreground font-medium">
+            {t("project:ganttIssues.gantt.loading")}
+          </p>
         </div>
       }
     >

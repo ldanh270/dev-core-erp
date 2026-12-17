@@ -1,4 +1,5 @@
 import { SPENT_TIME_ACTIVITY, SPENT_TIME_WORK_TIME_TYPE } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import { taskApi } from "@/lib/api/task.api"
 import type { ISpentTime, SpentTimeActivity, SpentTimeWorkTimeType } from "@/types/spent-time.types"
 
@@ -63,7 +64,7 @@ export function useLogTimeForm({
     mutationFn: async () => {
       const parsedHours = parseFloat(hours)
       if (isNaN(parsedHours) || parsedHours <= 0) {
-        throw new Error("Số giờ phải lớn hơn 0")
+        throw new Error(i18n.t("project:hooks.logTime.hoursPositiveRequired"))
       }
       if (spentTime) {
         return taskApi.updateSpentTime(spentTime.id, {
@@ -95,7 +96,7 @@ export function useLogTimeForm({
       if (onSuccess) onSuccess()
     },
     onError: (err: unknown) => {
-      let message = "Đã xảy ra lỗi"
+      let message: string = i18n.t("project:hooks.logTime.genericError")
       if (err instanceof Error) {
         message = err.message
         const axiosErr = err as { response?: { data?: { error?: { message?: string } } } }
@@ -111,7 +112,7 @@ export function useLogTimeForm({
     e.preventDefault()
     setError(null)
     if (!hours) {
-      setError("Vui lòng nhập số giờ làm việc")
+      setError(i18n.t("project:hooks.logTime.hoursRequired"))
       return
     }
     mutation.mutate()

@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { customQueryApi } from "@/lib/api/custom-query.api"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
 import { toast } from "@/lib/toast"
@@ -96,7 +97,9 @@ export function useIssuesCustomQueries({
             )
           }
           setAppliedUrlQueryId(urlQueryId)
-          toast.success(`Đã tự động áp dụng truy vấn: ${matched.name}`)
+          toast.success(
+            i18n.t("project:ganttIssues.issues.toasts.autoAppliedQuery", { name: matched.name }),
+          )
         } catch (e) {
           console.error("Error parsing URL query data", e)
         }
@@ -183,7 +186,7 @@ export function useIssuesCustomQueries({
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["customQueries", projectId, "issues"] })
-      toast.success("Đã lưu truy vấn thành công")
+      toast.success(i18n.t("project:ganttIssues.issues.toasts.querySaved"))
       onSaveSuccess()
     },
     onError: (err: unknown) => {
@@ -203,7 +206,7 @@ export function useIssuesCustomQueries({
         setSearchParams(newParams)
         setAppliedUrlQueryId(null)
       }
-      toast.success("Đã xóa truy vấn thành công")
+      toast.success(i18n.t("project:ganttIssues.issues.toasts.queryDeleted"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -247,9 +250,9 @@ export function useIssuesCustomQueries({
       const newParams = new URLSearchParams(searchParams)
       newParams.set("queryId", q.id)
       setSearchParams(newParams)
-      toast.success(`Đã áp dụng truy vấn: ${q.name}`)
+      toast.success(i18n.t("project:ganttIssues.issues.toasts.appliedQuery", { name: q.name }))
     } catch {
-      toast.error("Không thể đọc dữ liệu truy vấn đã lưu")
+      toast.error(i18n.t("project:ganttIssues.issues.toasts.parseQueryFailed"))
     }
   }
 

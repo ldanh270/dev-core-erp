@@ -1,6 +1,7 @@
 import { PROJECT_MEMBER_WORK_MODE } from "@/config/entities/project.config"
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
+import { i18n } from "@/i18n"
 import { projectApi } from "@/lib/api/project.api"
 import { toast } from "@/lib/toast"
 import type { IProjectMember } from "@/types/project.types"
@@ -55,7 +56,7 @@ export function useEditMemberForm({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
       onClose()
-      toast.success("Cập nhật thành viên thành công")
+      toast.success(i18n.t("project:hooks.member.updateSuccess"))
     },
     onError: (err: unknown) => {
       setMemberError(extractErrorMessage(err))

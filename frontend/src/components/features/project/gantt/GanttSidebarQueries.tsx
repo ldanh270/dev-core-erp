@@ -1,5 +1,6 @@
 ﻿import { useConfirm } from "@/components/common"
 import { QUICK_QUERY_TYPE } from "@/constants/gantt.constants"
+import { useLocale } from "@/hooks/use-locale"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Trash2 } from "lucide-react"
@@ -24,6 +25,7 @@ export function GanttSidebarQueries({
   applySavedQuery,
   deleteQueryMutation,
 }: IGanttSidebarQueriesProps) {
+  const { t } = useLocale()
   const confirm = useConfirm()
 
   return !isSidebarExpanded ? (
@@ -32,7 +34,7 @@ export function GanttSidebarQueries({
         setIsSidebarExpanded(true)
       }}
       className="p-2.5 border border-border/40 bg-background rounded-full shadow-sm hover:bg-muted transition-colors shrink-0 font-bold text-xs flex items-center justify-center hover:scale-102 cursor-pointer"
-      title="Mở rộng truy vấn riêng"
+      title={t("project:ganttIssues.gantt.sidebar.expandTitle")}
     >
       «
     </button>
@@ -43,13 +45,13 @@ export function GanttSidebarQueries({
           setIsSidebarExpanded(false)
         }}
         className="absolute top-3 right-3 text-muted-foreground hover:text-foreground text-xs font-bold cursor-pointer"
-        title="Thu nhỏ truy vấn riêng"
+        title={t("project:ganttIssues.gantt.sidebar.collapseTitle")}
       >
         »
       </button>
 
       <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border/10 pb-2">
-        Truy vấn riêng
+        {t("project:ganttIssues.gantt.sidebar.title")}
       </h4>
 
       <ul className="space-y-2 text-xs">
@@ -60,7 +62,7 @@ export function GanttSidebarQueries({
             }}
             className="text-primary hover:underline text-left font-medium block w-full cursor-pointer"
           >
-            Issues assigned to me
+            {t("project:ganttIssues.gantt.sidebar.assignedToMe")}
           </button>
         </li>
         <li>
@@ -70,7 +72,7 @@ export function GanttSidebarQueries({
             }}
             className="text-primary hover:underline text-left font-medium block w-full cursor-pointer"
           >
-            Reported issues
+            {t("project:ganttIssues.gantt.sidebar.reportedIssues")}
           </button>
         </li>
         <li>
@@ -80,7 +82,7 @@ export function GanttSidebarQueries({
             }}
             className="text-primary hover:underline text-left font-medium block w-full cursor-pointer"
           >
-            Updated issues
+            {t("project:ganttIssues.gantt.sidebar.updatedIssues")}
           </button>
         </li>
         <li>
@@ -90,14 +92,14 @@ export function GanttSidebarQueries({
             }}
             className="text-destructive hover:underline text-left font-medium block w-full cursor-pointer"
           >
-            Watched issues
+            {t("project:ganttIssues.gantt.sidebar.watchedIssues")}
           </button>
         </li>
 
         {savedQueries.length > 0 && (
           <>
             <li className="border-t border-border/10 my-2 pt-2 text-[10px] uppercase tracking-wider text-muted-foreground font-bold select-none">
-              Truy vấn đã lưu
+              {t("project:ganttIssues.gantt.sidebar.savedQueries")}
             </li>
             {savedQueries.map((q: ICustomQuery) => (
               <li key={q.id} className="flex items-center justify-between group">
@@ -114,9 +116,11 @@ export function GanttSidebarQueries({
                   onClick={async (e) => {
                     e.stopPropagation()
                     const confirmed = await confirm({
-                      title: "Xóa truy vấn",
-                      description: `Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`,
-                      confirmText: "Xóa",
+                      title: t("project:ganttIssues.gantt.sidebar.deleteConfirmTitle"),
+                      description: t("project:ganttIssues.gantt.sidebar.deleteConfirmDescription", {
+                        name: q.name,
+                      }),
+                      confirmText: t("project:ganttIssues.common.delete"),
                       variant: "destructive",
                     })
                     if (confirmed) {
@@ -124,7 +128,7 @@ export function GanttSidebarQueries({
                     }
                   }}
                   className="text-muted-foreground hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full hover:bg-muted shrink-0 cursor-pointer"
-                  title="Xóa truy vấn này"
+                  title={t("project:ganttIssues.gantt.sidebar.deleteQueryTitle")}
                 >
                   <Trash2 className="size-3" />
                 </button>

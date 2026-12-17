@@ -2,6 +2,7 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
@@ -129,7 +130,7 @@ export function useNewTaskForm() {
     mutationFn: async (payload: { title: string; andAnother: boolean }) => {
       const parsedEstimate = taskEstimate ? parseFloat(taskEstimate) : null
       if (parsedEstimate !== null && (isNaN(parsedEstimate) || parsedEstimate < 0)) {
-        throw new Error("Thời gian ước tính phải là một số không âm")
+        throw new Error(i18n.t("project:hooks.taskForm.estimateNonNegative"))
       }
       return taskApi.create({
         projectId: pId,
@@ -148,7 +149,7 @@ export function useNewTaskForm() {
     },
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["tasks", "project", pId] })
-      toast.success(`Tạo công việc thành công: ${variables.title}`)
+      toast.success(i18n.t("project:hooks.taskForm.createSuccess", { title: variables.title }))
 
       if (variables.andAnother) {
         setTaskTitle("")
@@ -160,7 +161,7 @@ export function useNewTaskForm() {
       }
     },
     onError: (err: unknown) => {
-      let message = "Tạo công việc thất bại"
+      let message: string = i18n.t("project:hooks.taskForm.createFailed")
       if (err instanceof Error) {
         message = err.message
         const axiosErr = err as { response?: { data?: { error?: { message?: string } } } }
@@ -176,7 +177,7 @@ export function useNewTaskForm() {
     (e: React.FormEvent, andAnother: boolean) => {
       e.preventDefault()
       setTaskError(null)
-      if (!taskTitle.trim()) return setTaskError("Vui lòng nhập tiêu đề")
+      if (!taskTitle.trim()) return setTaskError(i18n.t("project:hooks.taskForm.titleRequired"))
       if (!validateTaskDateConstraints(taskStart, taskDue, parentTask, projectTasks)) return
       createTaskMutation.mutate({ title: taskTitle, andAnother })
     },

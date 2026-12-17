@@ -3,6 +3,7 @@ import {
   CAPACITY_WEEK_MODE,
   type CapacityWeekMode,
 } from "@/config/rules/capacity-copilot.config"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
 import type { IProjectMember } from "@/types/project.types"
@@ -65,6 +66,7 @@ export function useProjectCapacityCopilot({
   members,
   dealTargetPercent,
 }: IUseProjectCapacityCopilotOptions) {
+  const { t } = useLocale()
   const { hasPermission } = usePermission()
   const canForecastCapacity = hasPermission("project.update")
   const hasDealTargetPercent = dealTargetPercent != null
@@ -73,11 +75,11 @@ export function useProjectCapacityCopilot({
     const roleByCode = new Map<string, string>()
     for (const member of members) {
       const code = member.role?.code || CAPACITY_COPILOT_RULES.UNKNOWN_ROLE_CODE
-      const name = member.role?.name || CAPACITY_COPILOT_RULES.UNKNOWN_ROLE_NAME
+      const name = member.role?.name || t("project:coreDashboard.capacityCopilot.unknownRoleName")
       roleByCode.set(code, name)
     }
     return Array.from(roleByCode.entries()).map(([roleCode, roleName]) => ({ roleCode, roleName }))
-  }, [members])
+  }, [members, t])
 
   const [weekStart, setWeekStart] = useState(getNextWeekStart)
   const forecastWeekLabel = useMemo(() => getForecastWeekLabel(weekStart), [weekStart])
@@ -85,17 +87,17 @@ export function useProjectCapacityCopilot({
 
   const weekModeTitle =
     weekMode === CAPACITY_WEEK_MODE.HISTORY
-      ? "Tuần đối chiếu (Backtest week)"
+      ? t("project:hooks.capacityCopilot.backtestTitle")
       : weekMode === CAPACITY_WEEK_MODE.CURRENT
-        ? "Tuần hiện tại (Current week)"
-        : "Tuần dự đoán (Forecast week)"
+        ? t("project:hooks.capacityCopilot.currentTitle")
+        : t("project:hooks.capacityCopilot.forecastTitle")
 
   const weekModeDescription =
     weekMode === CAPACITY_WEEK_MODE.HISTORY
-      ? "Đang xem tuần cũ để đối chiếu dữ liệu lịch sử, không dùng để deal tuần tới."
+      ? t("project:hooks.capacityCopilot.backtestDescription")
       : weekMode === CAPACITY_WEEK_MODE.CURRENT
-        ? "Đang xem tuần hiện tại để theo dõi rủi ro capacity đang diễn ra."
-        : "Đang dự đoán tuần kế tiếp/tương lai để Admin/PM deal timeline với khách hàng."
+        ? t("project:hooks.capacityCopilot.currentDescription")
+        : t("project:hooks.capacityCopilot.forecastDescription")
 
   const forecastQuery = useQuery({
     queryKey: ["capacity-copilot", "project", projectId, weekStart],

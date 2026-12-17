@@ -1,6 +1,8 @@
+import { i18n } from "@/i18n"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
 import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
+import { formatDate } from "@/utils/formatters"
 
 import { useCallback, useState } from "react"
 
@@ -89,12 +91,9 @@ export function useTaskDetailEditForm({
           const isMovingBackToDefault =
             !sourceStatus.isDefault && !sourceStatus.isCompleted && targetStatus.isDefault
           if (isMovingBackToDefault) {
-            toast.warning(
-              "Công việc đang thực hiện không thể chuyển ngược lại về cần làm theo quy trình",
-            )
-            throw new Error(
-              "Công việc đang thực hiện không thể chuyển ngược lại về cần làm theo quy trình",
-            )
+            const msg = i18n.t("project:hooks.kanban.backwardTransitionBlocked")
+            toast.warning(msg)
+            throw new Error(msg)
           }
         }
       }
@@ -116,12 +115,12 @@ export function useTaskDetailEditForm({
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["task", taskId] })
       void queryClient.invalidateQueries({ queryKey: ["tasks", "project", projectId] })
-      toast.success("Cập nhật công việc thành công")
+      toast.success(i18n.t("project:hooks.taskForm.updateSuccess"))
       setIsOpenEditModal(false)
       setEditError(null)
     },
     onError: (err: unknown) => {
-      let errorMessage = "Đã xảy ra lỗi"
+      let errorMessage: string = i18n.t("project:hooks.logTime.genericError")
       if (err && typeof err === "object" && "response" in err) {
         const response = (err as { response?: { data?: { error?: { message?: string } } } })
           .response
@@ -140,11 +139,11 @@ export function useTaskDetailEditForm({
       e.preventDefault()
       setEditError(null)
       if (!taskTitle.trim()) {
-        setEditError("Vui lòng nhập tiêu đề công việc")
+        setEditError(i18n.t("project:hooks.taskForm.editTitleRequired"))
         return
       }
       if (taskStart && taskDue && new Date(taskStart) > new Date(taskDue)) {
-        toast.warning("Ngày bắt đầu không được sau hạn hoàn thành")
+        toast.warning(i18n.t("project:hooks.taskForm.startAfterDue"))
         return
       }
 
@@ -157,13 +156,17 @@ export function useTaskDetailEditForm({
             new Date(taskStart) < new Date(parentTask.startDate)
           ) {
             toast.warning(
-              `Ngày bắt đầu của công việc con không được trước ngày bắt đầu của công việc cha (${new Date(parentTask.startDate).toLocaleDateString("vi-VN")})`,
+              i18n.t("project:hooks.gantt.childStartBeforeParent", {
+                date: formatDate(parentTask.startDate),
+              }),
             )
             return
           }
           if (parentTask.dueDate && taskDue && new Date(taskDue) > new Date(parentTask.dueDate)) {
             toast.warning(
-              `Hạn hoàn thành của công việc con không được sau hạn hoàn thành của công việc cha (${new Date(parentTask.dueDate).toLocaleDateString("vi-VN")})`,
+              i18n.t("project:hooks.gantt.childDueAfterParent", {
+                date: formatDate(parentTask.dueDate),
+              }),
             )
             return
           }
@@ -175,13 +178,19 @@ export function useTaskDetailEditForm({
         for (const child of childTasks) {
           if (child.startDate && taskStart && new Date(taskStart) > new Date(child.startDate)) {
             toast.warning(
-              `Khoảng thời gian công việc cha phải bao trùm công việc con "${child.title}" (bắt đầu ${new Date(child.startDate).toLocaleDateString("vi-VN")})`,
+              i18n.t("project:hooks.gantt.parentMustCoverChildStart", {
+                title: child.title,
+                date: formatDate(child.startDate),
+              }),
             )
             return
           }
           if (child.dueDate && taskDue && new Date(taskDue) < new Date(child.dueDate)) {
             toast.warning(
-              `Khoảng thời gian công việc cha phải bao trùm công việc con "${child.title}" (hạn hoàn thành ${new Date(child.dueDate).toLocaleDateString("vi-VN")})`,
+              i18n.t("project:hooks.gantt.parentMustCoverChildDue", {
+                title: child.title,
+                date: formatDate(child.dueDate),
+              }),
             )
             return
           }

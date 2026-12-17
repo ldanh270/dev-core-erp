@@ -24,6 +24,7 @@ import {
   SELECT_NONE_VALUE,
   useProjectPositionRules,
 } from "@/hooks/project/use-project-position-rules"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectRole } from "@/types/project-role.types"
 import type { IProjectTracker } from "@/types/project-tracker.types"
 import type { IProjectMember } from "@/types/project.types"
@@ -53,22 +54,26 @@ function ProjectRoleFormDialog({
   onNameChange: (name: string) => void
   onSubmit: (e: React.FormEvent) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">
-            {editingId ? "Chỉnh sửa vai trò" : "Thêm vai trò mới"}
+            {editingId
+              ? t("project:coreDashboard.positionRules.roleDialogEditTitle")
+              : t("project:coreDashboard.positionRules.roleDialogCreateTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Thiết lập tên vai trò dự án mới. Vai trò này có hiệu lực riêng biệt trong dự án này.
+            {t("project:coreDashboard.positionRules.roleDialogDescription")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-6 py-2">
           <div className="space-y-1.5">
             <Label htmlFor="role_name" className="text-xs font-bold">
-              Tên vai trò *
+              {t("project:coreDashboard.positionRules.roleNameLabel")}
             </Label>
             <Input
               id="role_name"
@@ -76,14 +81,14 @@ function ProjectRoleFormDialog({
               onChange={(e) => {
                 onNameChange(e.target.value)
               }}
-              placeholder="Ví dụ: Designer"
+              placeholder={t("project:coreDashboard.positionRules.roleNamePlaceholder")}
               className="rounded-full h-10 text-sm"
               required
             />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="role_code" className="text-xs font-bold">
-              Mã vai trò (Tự động sinh) *
+              {t("project:coreDashboard.positionRules.roleCodeLabel")}
             </Label>
             <Input
               id="role_code"
@@ -91,7 +96,7 @@ function ProjectRoleFormDialog({
               onChange={(e) => {
                 setRoleCode(e.target.value)
               }}
-              placeholder="Ví dụ: designer"
+              placeholder={t("project:coreDashboard.positionRules.roleCodePlaceholder")}
               className="rounded-full h-10 text-sm font-mono"
               disabled
               required
@@ -107,13 +112,15 @@ function ProjectRoleFormDialog({
               }}
               className="rounded-full text-xs h-9"
             >
-              Hủy bỏ
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="rounded-full text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/95"
             >
-              {editingId ? "Cập nhật thay đổi" : "Tạo vai trò"}
+              {editingId
+                ? t("project:coreDashboard.positionRules.roleDialogUpdateButton")
+                : t("project:coreDashboard.positionRules.roleDialogCreateButton")}
             </Button>
           </DialogFooter>
         </form>
@@ -145,15 +152,19 @@ function AssignMemberToRoleDialog({
   teamLeaderId?: string | null
   onSubmit: (e: React.FormEvent) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            Gán thành viên vào vai trò: {targetRole?.name}
+            {t("project:coreDashboard.positionRules.assignDialogTitle", {
+              name: targetRole?.name ?? "",
+            })}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Chọn thành viên hiện tại trong dự án để chuyển sang vai trò này.
+            {t("project:coreDashboard.positionRules.assignDialogDescription")}
           </DialogDescription>
         </DialogHeader>
 
@@ -169,25 +180,32 @@ function AssignMemberToRoleDialog({
               htmlFor="directMemberEmp"
               className="text-xs font-semibold text-muted-foreground"
             >
-              Chọn thành viên
+              {t("project:coreDashboard.positionRules.selectMemberLabel")}
             </Label>
             <Select value={selectedEmpId} onValueChange={onSelectedEmpIdChange}>
               <SelectTrigger
                 id="directMemberEmp"
                 className="w-full h-10 border-border rounded-full px-4 bg-background"
               >
-                <SelectValue placeholder="Chọn thành viên" />
+                <SelectValue
+                  placeholder={t("project:coreDashboard.positionRules.selectMemberPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
                 <SelectItem value={SELECT_NONE_VALUE} className="rounded-lg">
-                  Chọn thành viên
+                  {t("project:coreDashboard.positionRules.selectMemberPlaceholder")}
                 </SelectItem>
                 {members
                   .filter((m) => m.employeeId !== teamLeaderId && m.roleId !== targetRole?.id)
                   .map((m) => (
                     <SelectItem key={m.employeeId} value={m.employeeId} className="rounded-lg">
-                      {m.employee?.fullName || "Chưa rõ"} (Vai trò hiện tại:{" "}
-                      {m.role?.name || "Chưa gán"})
+                      {t("project:coreDashboard.positionRules.currentRoleOption", {
+                        name:
+                          m.employee?.fullName ||
+                          t("project:coreDashboard.positionRules.unknownMember"),
+                        role:
+                          m.role?.name || t("project:coreDashboard.positionRules.unassignedRole"),
+                      })}
                     </SelectItem>
                   ))}
               </SelectContent>
@@ -204,14 +222,16 @@ function AssignMemberToRoleDialog({
               className="rounded-full text-xs h-9"
               disabled={isSubmitting}
             >
-              Hủy
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="rounded-full text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/95"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Đang gán..." : "Xác nhận"}
+              {isSubmitting
+                ? t("project:coreDashboard.positionRules.assigningButton")
+                : t("common:actions.confirm")}
             </Button>
           </DialogFooter>
         </form>
@@ -253,6 +273,7 @@ function ProjectRoleRuleRow({
   onSelectAllTrackers: () => void
   onClearAllTrackers: () => void
 }) {
+  const { t } = useLocale()
   const isDefaultRole = (PROJECT_ROLES as readonly string[]).includes(role.code)
 
   return (
@@ -301,18 +322,18 @@ function ProjectRoleRuleRow({
               variant="secondary"
               className="rounded-full text-[9px] px-2 py-0.5 bg-muted text-muted-foreground border-transparent"
             >
-              Cho phép tất cả
+              {t("project:coreDashboard.positionRules.allowAllBadge")}
             </Badge>
           ) : allowed.length === 0 ? (
             <Badge
               variant="destructive"
               className="rounded-full text-[9px] px-2 py-0.5 border-transparent bg-red-500 text-white"
             >
-              Chọn ít nhất 1 loại yêu cầu
+              {t("project:coreDashboard.positionRules.selectAtLeastOneBadge")}
             </Badge>
           ) : (
             allowed.map((k) => {
-              const match = trackers.find((t) => t.code === k)
+              const match = trackers.find((item) => item.code === k)
               const label = match ? match.name : k
               return (
                 <Badge
@@ -331,7 +352,9 @@ function ProjectRoleRuleRow({
         <div className="mt-3 flex items-center gap-1.5 flex-wrap">
           <div className="flex items-center gap-1 mr-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              Thành viên ({roleMembers.length}):
+              {t("project:coreDashboard.positionRules.membersCountLabel", {
+                count: roleMembers.length,
+              })}
             </span>
             <Button
               type="button"
@@ -341,13 +364,15 @@ function ProjectRoleRuleRow({
                 onOpenAddMember(role)
               }}
               className="size-5 rounded-full hover:bg-muted text-primary cursor-pointer"
-              title="Thêm/Chuyển nhân sự vào vai trò này"
+              title={t("project:coreDashboard.positionRules.addMemberToRoleTitle")}
             >
               <Plus className="size-3" />
             </Button>
           </div>
           {roleMembers.length === 0 ? (
-            <span className="text-[10px] text-muted-foreground italic">Chưa có thành viên</span>
+            <span className="text-[10px] text-muted-foreground italic">
+              {t("project:coreDashboard.positionRules.noMembersInRole")}
+            </span>
           ) : (
             roleMembers.map((m) => (
               <Badge
@@ -355,9 +380,13 @@ function ProjectRoleRuleRow({
                 variant="secondary"
                 className="rounded-full text-[10px] px-2.5 py-0.5 bg-background text-foreground font-semibold border border-border shadow-sm flex items-center gap-1"
               >
-                <span>{m.employee?.fullName || "Chưa rõ"}</span>
+                <span>
+                  {m.employee?.fullName || t("project:coreDashboard.positionRules.unknownMember")}
+                </span>
                 {m.isTeamLeaderField && (
-                  <span className="text-[8px] text-primary font-bold uppercase">Lead</span>
+                  <span className="text-[8px] text-primary font-bold uppercase">
+                    {t("project:coreDashboard.positionRules.leadBadge")}
+                  </span>
                 )}
                 {!m.isTeamLeaderField && (
                   <button
@@ -366,7 +395,7 @@ function ProjectRoleRuleRow({
                       onRemoveMember(m.employeeId, role)
                     }}
                     className="hover:text-destructive cursor-pointer rounded-full p-0.5"
-                    title="Bỏ khỏi vai trò"
+                    title={t("project:coreDashboard.positionRules.removeFromRoleTitle")}
                   >
                     <X className="size-2.5 text-muted-foreground hover:text-destructive transition-colors" />
                   </button>
@@ -380,7 +409,7 @@ function ProjectRoleRuleRow({
       <div className="flex flex-wrap md:flex-nowrap items-center gap-4 flex-1 justify-end">
         <div className="space-y-1 w-full max-w-[320px] relative">
           <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
-            Các loại yêu cầu (Tracker) được phép tạo
+            {t("project:coreDashboard.positionRules.allowedTrackersLabel")}
           </span>
           <TrackerDropdown
             roleId={role.id}
@@ -407,6 +436,7 @@ interface IProjectPositionRulesProps {
  * RBAC and member role assignment matrix management tab for project positions.
  */
 export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) {
+  const { t } = useLocale()
   const {
     roles,
     trackers,
@@ -450,11 +480,10 @@ export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/40 pb-4">
           <div>
             <h3 className="text-lg font-bold text-foreground">
-              Giới hạn Loại công việc theo Vai trò Dự án
+              {t("project:coreDashboard.positionRules.title")}
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Cấu hình riêng cho dự án này: Chỉ định các loại công việc (Tracker) được phép tạo cho
-              từng vai trò thành viên.
+              {t("project:coreDashboard.positionRules.description")}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -466,7 +495,7 @@ export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) 
               className="rounded-full text-xs font-semibold gap-1.5 shadow-xs cursor-pointer"
             >
               <Plus className="size-3.5" />
-              Thêm vai trò mới
+              {t("project:coreDashboard.positionRules.addRoleButton")}
             </Button>
             <Button
               type="button"
@@ -478,12 +507,12 @@ export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) 
               {isUpdating ? (
                 <>
                   <RefreshCw className="size-3.5 animate-spin" />
-                  Đang lưu...
+                  {t("project:coreDashboard.positionRules.savingButton")}
                 </>
               ) : (
                 <>
                   <Save className="size-3.5" />
-                  Lưu thay đổi
+                  {t("project:coreDashboard.positionRules.saveButton")}
                 </>
               )}
             </Button>
@@ -501,7 +530,7 @@ export function ProjectPositionRules({ projectId }: IProjectPositionRulesProps) 
           </div>
         ) : roles.length === 0 ? (
           <div className="py-12 text-center text-muted-foreground text-sm italic">
-            Chưa có vai trò nào được cấu hình cho dự án này.
+            {t("project:coreDashboard.positionRules.emptyRoles")}
           </div>
         ) : (
           <div className="space-y-4">

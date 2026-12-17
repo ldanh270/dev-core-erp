@@ -1,6 +1,8 @@
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TableCell } from "@/components/ui/table"
+import { getCurrentLocale, i18n } from "@/i18n"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { ITask } from "@/types/task.types"
 
 import React from "react"
@@ -12,45 +14,153 @@ import { Link } from "react-router-dom"
  */
 export const ALL_FILTER_VALUE = "all"
 
+function getDateLocale(): string {
+  return getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+}
+
 /**
  * Returns localized label for task status codes in issue columns.
  */
-export const formatStatus = (status: string) => {
-  switch (status) {
+export const formatStatus = (status: string): string => {
+  switch (status.toLowerCase()) {
     case "todo":
-      return "Đang mở"
+      return i18n.t("project:ganttIssues.status.todo")
     case "in_progress":
-      return "Đang làm"
+      return i18n.t("project:ganttIssues.status.inProgress")
     case "in_review":
-      return "Đánh giá"
+      return i18n.t("project:ganttIssues.status.inReview")
     case "done":
-      return "Hoàn thành"
+      return i18n.t("project:ganttIssues.status.done")
     case "cancelled":
-      return "Đã hủy"
+      return i18n.t("project:ganttIssues.status.cancelled")
     case "reopened":
-      return "Mở lại"
+      return i18n.t("project:ganttIssues.status.reopened")
     default:
       return status
   }
 }
 
+/**
+ * Returns localized label for task tracker codes in issue columns and filters.
+ */
+export const formatTracker = (tracker: string): string => {
+  switch (tracker.toLowerCase()) {
+    case "feature":
+      return i18n.t("project:ganttIssues.trackers.feature")
+    case "bug":
+      return i18n.t("project:ganttIssues.trackers.bug")
+    case "support":
+      return i18n.t("project:ganttIssues.trackers.support")
+    case "task":
+      return i18n.t("project:ganttIssues.trackers.task")
+    case "meeting":
+      return i18n.t("project:ganttIssues.trackers.meeting")
+    case "test":
+      return i18n.t("project:ganttIssues.trackers.test")
+    case "subtask":
+      return i18n.t("project:ganttIssues.trackers.subtask")
+    case "management":
+      return i18n.t("project:ganttIssues.trackers.management")
+    default:
+      return tracker
+  }
+}
+
+/**
+ * Returns localized label for task priority codes in issue columns and filters.
+ */
+export const formatPriority = (priority: string): string => {
+  switch (priority.toLowerCase()) {
+    case "low":
+      return i18n.t("project:ganttIssues.priority.low")
+    case "medium":
+      return i18n.t("project:ganttIssues.priority.medium")
+    case "high":
+      return i18n.t("project:ganttIssues.priority.high")
+    case "urgent":
+      return i18n.t("project:ganttIssues.priority.urgent")
+    default:
+      return priority
+  }
+}
+
 export const AVAILABLE_COLUMNS = [
-  { key: "id", label: "ID" },
-  { key: "tracker", label: "Kiểu công việc" },
-  { key: "title", label: "Chủ đề" },
-  { key: "assignee", label: "Người thực hiện" },
-  { key: "status", label: "Trạng thái" },
-  { key: "priority", label: "Mức ưu tiên" },
-  { key: "progress", label: "Tiến độ" },
-  { key: "author", label: "Tác giả" },
-  { key: "startDate", label: "Bắt đầu" },
-  { key: "dueDate", label: "Hết hạn" },
-  { key: "estimatedTime", label: "Thời gian ước lượng" },
-  { key: "updatedAt", label: "Cập nhật" },
+  {
+    key: "id",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.id")
+    },
+  },
+  {
+    key: "tracker",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.tracker")
+    },
+  },
+  {
+    key: "title",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.title")
+    },
+  },
+  {
+    key: "assignee",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.assignee")
+    },
+  },
+  {
+    key: "status",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.status")
+    },
+  },
+  {
+    key: "priority",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.priority")
+    },
+  },
+  {
+    key: "progress",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.progress")
+    },
+  },
+  {
+    key: "author",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.author")
+    },
+  },
+  {
+    key: "startDate",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.startDate")
+    },
+  },
+  {
+    key: "dueDate",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.dueDate")
+    },
+  },
+  {
+    key: "estimatedTime",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.estimatedTime")
+    },
+  },
+  {
+    key: "updatedAt",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.updatedAt")
+    },
+  },
 ]
 
 export interface IColumnDefinition {
-  label: string
+  readonly label: string
   className: string
   render: (
     task: ITask,
@@ -60,7 +170,9 @@ export interface IColumnDefinition {
 
 export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
   id: {
-    label: "ID",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.id")
+    },
     className: "w-16 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="font-mono text-[10px] font-semibold text-muted-foreground">
@@ -69,7 +181,9 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     ),
   },
   tracker: {
-    label: "Kiểu công việc",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.tracker")
+    },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => {
       let trackerColor = "bg-secondary text-secondary-foreground border-border"
@@ -87,14 +201,16 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
             variant="outline"
             className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${trackerColor}`}
           >
-            {task.tracker}
+            {formatTracker(task.tracker)}
           </Badge>
         </TableCell>
       )
     },
   },
   title: {
-    label: "Chủ đề",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.title")
+    },
     className: "font-semibold text-xs min-w-[200px]",
     render: (task: ITask) => (
       <TableCell className="max-w-[250px] truncate font-medium">
@@ -108,20 +224,26 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     ),
   },
   assignee: {
-    label: "Người thực hiện",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.assignee")
+    },
     className: "w-28 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-xs">
         {task.assignee ? (
           <span className="font-semibold text-foreground">{task.assignee.fullName}</span>
         ) : (
-          <span className="text-muted-foreground italic">Không chỉ định</span>
+          <span className="text-muted-foreground italic">
+            {i18n.t("project:ganttIssues.common.notSpecified")}
+          </span>
         )}
       </TableCell>
     ),
   },
   status: {
-    label: "Trạng thái",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.status")
+    },
     className: "w-28 font-semibold text-xs",
     render: (task: ITask, statuses = []) => {
       const customStatus = statuses.find((s) => s.id === task.statusId)
@@ -142,7 +264,9 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
   },
   priority: {
-    label: "Mức ưu tiên",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.priority")
+    },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => {
       let priorityColor = "bg-secondary text-secondary-foreground"
@@ -156,48 +280,58 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return (
         <TableCell>
           <Badge variant="outline" className={`rounded-full text-[9px] ${priorityColor}`}>
-            {task.priority}
+            {formatPriority(task.priority)}
           </Badge>
         </TableCell>
       )
     },
   },
   progress: {
-    label: "Tiến độ",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.progress")
+    },
     className: "w-16 text-right font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-right font-bold text-xs">{task.progress}%</TableCell>
     ),
   },
   author: {
-    label: "Tác giả",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.author")
+    },
     className: "w-28 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-xs text-foreground font-semibold">
-        {task.createdBy ? task.createdBy.fullName : "Chưa rõ"}
+        {task.createdBy ? task.createdBy.fullName : i18n.t("project:ganttIssues.common.unknown")}
       </TableCell>
     ),
   },
   startDate: {
-    label: "Bắt đầu",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.startDate")
+    },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.startDate ? new Date(task.startDate).toLocaleDateString("vi-VN") : "-"}
+        {task.startDate ? new Date(task.startDate).toLocaleDateString(getDateLocale()) : "-"}
       </TableCell>
     ),
   },
   dueDate: {
-    label: "Hết hạn",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.dueDate")
+    },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.dueDate ? new Date(task.dueDate).toLocaleDateString("vi-VN") : "-"}
+        {task.dueDate ? new Date(task.dueDate).toLocaleDateString(getDateLocale()) : "-"}
       </TableCell>
     ),
   },
   estimatedTime: {
-    label: "Thời gian ước lượng",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.estimatedTime")
+    },
     className: "w-24 font-semibold text-xs text-right",
     render: (task: ITask) => (
       <TableCell className="text-xs text-right font-mono font-semibold">
@@ -206,11 +340,13 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     ),
   },
   updatedAt: {
-    label: "Cập nhật",
+    get label(): string {
+      return i18n.t("project:ganttIssues.issues.columns.updatedAt")
+    },
     className: "w-28 font-semibold text-xs",
     render: (task: ITask) => (
       <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.updatedAt ? new Date(task.updatedAt).toLocaleDateString("vi-VN") : "-"}
+        {task.updatedAt ? new Date(task.updatedAt).toLocaleDateString(getDateLocale()) : "-"}
       </TableCell>
     ),
   },

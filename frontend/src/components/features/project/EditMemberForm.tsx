@@ -13,6 +13,7 @@ import {
   getProjectMemberWorkModeLabel,
 } from "@/config/entities/project.config"
 import { useEditMemberForm } from "@/hooks/project/use-edit-member-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 /** Props for the project member edit form. */
@@ -30,6 +31,7 @@ export interface IEditMemberFormProps {
  * @param props - Project context, member record, schedule flag, and cancel callback.
  */
 export function EditMemberForm({ projectId, member, isPartTime, onClose }: IEditMemberFormProps) {
+  const { t } = useLocale()
   const {
     roles,
     hourlyRate,
@@ -53,7 +55,8 @@ export function EditMemberForm({ projectId, member, isPartTime, onClose }: IEdit
 
       <div className="space-y-1.5">
         <Label htmlFor="editHourlyRate" className="text-xs font-semibold text-muted-foreground">
-          Lương theo giờ (VND){isPartTime ? " *" : ""}
+          {t("project:coreDashboard.memberModal.hourlyRateLabel")}
+          {isPartTime ? " *" : ""}
         </Label>
         <Input
           id="editHourlyRate"
@@ -62,14 +65,14 @@ export function EditMemberForm({ projectId, member, isPartTime, onClose }: IEdit
           step="1000"
           value={hourlyRate}
           onChange={(event) => setHourlyRate(event.target.value)}
-          placeholder="VD: 50000"
+          placeholder={t("project:coreDashboard.memberModal.hourlyRatePlaceholder")}
           className="h-10 rounded-full"
         />
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="editWorkMode" className="text-xs font-semibold text-muted-foreground">
-          Chế độ làm việc
+          {t("project:coreDashboard.memberModal.workModeLabel")}
         </Label>
         <Select value={workMode} onValueChange={setWorkMode}>
           <SelectTrigger
@@ -90,14 +93,14 @@ export function EditMemberForm({ projectId, member, isPartTime, onClose }: IEdit
 
       <div className="space-y-1.5">
         <Label htmlFor="editRole" className="text-xs font-semibold text-muted-foreground">
-          Vai trò trong dự án
+          {t("project:coreDashboard.memberModal.roleLabel")}
         </Label>
         <Select value={roleId} onValueChange={setRoleId}>
           <SelectTrigger
             id="editRole"
             className="w-full h-10 border-border rounded-full px-4 bg-background"
           >
-            <SelectValue placeholder="Chọn vai trò" />
+            <SelectValue placeholder={t("project:coreDashboard.memberModal.rolePlaceholder")} />
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border bg-popover">
             {roles.map((role) => (
@@ -117,14 +120,16 @@ export function EditMemberForm({ projectId, member, isPartTime, onClose }: IEdit
           className="h-10 rounded-full px-5 text-sm"
           disabled={isPending}
         >
-          Hủy
+          {t("common:actions.cancel")}
         </Button>
         <Button
           type="submit"
           className="h-10 rounded-full px-5 text-sm bg-primary text-primary-foreground hover:bg-primary/95"
           disabled={isPending}
         >
-          {isPending ? "Đang lưu..." : "Lưu thay đổi"}
+          {isPending
+            ? t("project:coreDashboard.memberModal.savingButton")
+            : t("project:coreDashboard.memberModal.saveButton")}
         </Button>
       </div>
     </form>

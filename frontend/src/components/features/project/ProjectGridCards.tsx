@@ -1,4 +1,5 @@
 import { CardsGrid } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProject } from "@/types/project.types"
 
 import { Folder } from "lucide-react"
@@ -21,6 +22,8 @@ export function ProjectGridCards({
   hasAnyPermission,
   onSelectProject,
 }: IProjectGridCardsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="shrink-0 space-y-2">
       <div className="flex items-center gap-2 border-b border-border pb-2">
@@ -28,8 +31,12 @@ export function ProjectGridCards({
           <Folder className="size-4" />
         </div>
         <div>
-          <h3 className="font-bold text-sm text-foreground">Dự án của tôi ({projects.length})</h3>
-          <p className="text-xs text-muted-foreground">Các dự án bạn tham gia hoặc quản lý</p>
+          <h3 className="font-bold text-sm text-foreground">
+            {t("project:coreDashboard.dashboard.myProjectsTitle", { count: projects.length })}
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            {t("project:coreDashboard.dashboard.myProjectsDescription")}
+          </p>
         </div>
       </div>
 
@@ -43,8 +50,8 @@ export function ProjectGridCards({
         keyExtractor={(p) => p.id}
         emptyState={{
           icon: Folder,
-          title: "Chưa có dự án nào",
-          description: "Bạn chưa được tham gia vào dự án nào.",
+          title: t("project:coreDashboard.dashboard.emptyProjectsTitle"),
+          description: t("project:coreDashboard.dashboard.emptyProjectsDescription"),
         }}
         renderItem={(proj) => (
           <ProjectCard

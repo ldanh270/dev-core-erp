@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ export function CustomQueryColumnsTransfer({
   selSelectedKey,
   setSelSelectedKey,
 }: ICustomQueryColumnsTransferProps) {
+  const { t } = useLocale()
   const isFirstSelected = !selSelectedKey || newQuerySelectedCols.indexOf(selSelectedKey) === 0
   const isLastSelected =
     !selSelectedKey ||
@@ -70,12 +72,14 @@ export function CustomQueryColumnsTransfer({
 
   return (
     <div className="space-y-2 border-t border-border pt-3">
-      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Cột</span>
+      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        {t("project:ganttIssues.columnsTransfer.heading")}
+      </span>
       <div className="grid grid-cols-12 gap-3 items-center">
         {/* Available Columns */}
         <div className="col-span-5 flex flex-col gap-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Các cột có sẵn
+            {t("project:ganttIssues.columnsTransfer.available")}
           </label>
           <select
             multiple
@@ -137,7 +141,7 @@ export function CustomQueryColumnsTransfer({
         {/* Selected Columns */}
         <div className="col-span-4 flex flex-col gap-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Các cột được lựa chọn
+            {t("project:ganttIssues.columnsTransfer.selected")}
           </label>
           <select
             multiple
@@ -178,7 +182,7 @@ export function CustomQueryColumnsTransfer({
                 })
               }
             }}
-            title="Đưa lên đầu"
+            title={t("project:ganttIssues.columnsTransfer.moveToTop")}
             className="rounded-full h-7 w-7"
           >
             <ChevronsUp className="size-3.5" />
@@ -189,7 +193,7 @@ export function CustomQueryColumnsTransfer({
             size="icon-xs"
             disabled={isFirstSelected}
             onClick={handleMoveUp}
-            title="Lên một vị trí"
+            title={t("project:ganttIssues.columnsTransfer.moveUp")}
             className="rounded-full h-7 w-7"
           >
             <ChevronUp className="size-3.5" />
@@ -200,7 +204,7 @@ export function CustomQueryColumnsTransfer({
             size="icon-xs"
             disabled={isLastSelected}
             onClick={handleMoveDown}
-            title="Xuống một vị trí"
+            title={t("project:ganttIssues.columnsTransfer.moveDown")}
             className="rounded-full h-7 w-7"
           >
             <ChevronDown className="size-3.5" />
@@ -218,7 +222,7 @@ export function CustomQueryColumnsTransfer({
                 })
               }
             }}
-            title="Đưa xuống cuối"
+            title={t("project:ganttIssues.columnsTransfer.moveToBottom")}
             className="rounded-full h-7 w-7"
           >
             <ChevronsDown className="size-3.5" />

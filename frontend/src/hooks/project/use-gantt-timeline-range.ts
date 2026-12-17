@@ -1,4 +1,6 @@
-﻿import { DEFAULT_MONTHS_RANGE, DEFAULT_MONTHS_RANGE_STRING } from "@/constants/gantt.constants"
+﻿import { CALENDAR_MONTH_KEYS } from "@/components/common/date-picker.utils"
+import { DEFAULT_MONTHS_RANGE, DEFAULT_MONTHS_RANGE_STRING } from "@/constants/gantt.constants"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProject } from "@/types/project.types"
 import type { ITask } from "@/types/task.types"
 
@@ -15,6 +17,7 @@ interface IUseGanttTimelineRangeProps {
  * Hook calculating timeline interval, date spans, zoom, and scrolling navigation for Gantt charts.
  */
 export function useGanttTimelineRange({ project, tasks }: IUseGanttTimelineRangeProps) {
+  const { t } = useLocale()
   const [timelineStart, setTimelineStart] = useState<Date>(() => {
     if (project.startDate) {
       return new Date(project.startDate)
@@ -144,21 +147,8 @@ export function useGanttTimelineRange({ project, tasks }: IUseGanttTimelineRange
 
   const getMonthOffsetLabel = (offset: number) => {
     const d = new Date(timelineStart.getFullYear(), timelineStart.getMonth() + offset, 1)
-    const months = [
-      "Tháng một",
-      "Tháng hai",
-      "Tháng ba",
-      "Tháng tư",
-      "Tháng năm",
-      "Tháng sáu",
-      "Tháng bảy",
-      "Tháng tám",
-      "Tháng chín",
-      "Tháng mười",
-      "Tháng mười một",
-      "Tháng mười hai",
-    ]
-    return months[d.getMonth()]
+    const monthKey = CALENDAR_MONTH_KEYS.at(d.getMonth())
+    return monthKey ? t(`common:calendar.months.${monthKey}`) : t("common:calendar.unknownMonth")
   }
 
   const handleZoomIn = () => {

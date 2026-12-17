@@ -6,6 +6,7 @@ import { ProjectOverviewTab } from "@/components/features/project/ProjectOvervie
 import { ProjectPositionRules } from "@/components/features/project/ProjectPositionRules"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { type IActivityItem, PROJECT_TABS } from "@/hooks/project/use-project-detail"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { User } from "@/store/auth-store"
 import type { IProject, IProjectMember } from "@/types/project.types"
@@ -55,6 +56,8 @@ export function ProjectDetailTabs({
   activitiesList,
   isLoadingSpent,
 }: IProjectDetailTabsProps) {
+  const { t } = useLocale()
+
   return (
     <Tabs
       value={activeTab}
@@ -69,38 +72,38 @@ export function ProjectDetailTabs({
           value={PROJECT_TABS.OVERVIEW}
           className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
         >
-          Tổng quan (Overview)
+          {t("project:coreDashboard.tabs.overview")}
         </TabsTrigger>
         <TabsTrigger
           value={PROJECT_TABS.ISSUES}
           className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
         >
-          Công việc (Issues)
+          {t("project:coreDashboard.tabs.issues")}
         </TabsTrigger>
         <TabsTrigger
           value={PROJECT_TABS.KANBAN}
           className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
         >
-          Bảng Kanban
+          {t("project:coreDashboard.tabs.kanban")}
         </TabsTrigger>
         <TabsTrigger
           value={PROJECT_TABS.ACTIVITY}
           className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
         >
-          Hoạt động (Activity)
+          {t("project:coreDashboard.tabs.activity")}
         </TabsTrigger>
         <TabsTrigger
           value={PROJECT_TABS.GANTT}
           className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
         >
-          Biểu đồ Gantt
+          {t("project:coreDashboard.tabs.gantt")}
         </TabsTrigger>
         {canManageRules && (
           <TabsTrigger
             value={PROJECT_TABS.RULES}
             className="rounded-full px-5 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
           >
-            Cấu hình quyền (Rules)
+            {t("project:coreDashboard.tabs.rules")}
           </TabsTrigger>
         )}
       </TabsList>

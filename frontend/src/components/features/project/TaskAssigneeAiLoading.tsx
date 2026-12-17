@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Loader2 } from "lucide-react"
 
@@ -8,12 +9,14 @@ const SKELETON_ITEMS = [1, 2, 3] as const
  * Displays the loading skeleton while AI assignee recommendations are being computed.
  */
 export function TaskAssigneeAiLoading() {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4 py-4">
       <div className="flex flex-col items-center justify-center py-6 space-y-3">
         <Loader2 className="h-8 w-8 text-primary animate-spin" />
         <span className="text-sm font-medium text-muted-foreground animate-pulse">
-          AI đang quét dữ liệu dự án và chấm điểm...
+          {t("project:tasksKanban.aiAssignee.loading")}
         </span>
       </div>
       {SKELETON_ITEMS.map((item) => (

@@ -1,5 +1,6 @@
 import { DatePicker, PageCard } from "@/components/common"
 import { useProjectCapacityCopilot } from "@/hooks/project/use-project-capacity-copilot"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 import { Brain, RefreshCw } from "lucide-react"
@@ -24,6 +25,7 @@ export function ProjectCapacityCopilotCard({
   members,
   dealTargetPercent,
 }: IProjectCapacityCopilotCardProps) {
+  const { t } = useLocale()
   const {
     canForecastCapacity,
     hasDealTargetPercent,
@@ -45,11 +47,10 @@ export function ProjectCapacityCopilotCard({
           <div>
             <h3 className="font-bold text-base text-foreground flex items-center gap-1.5">
               <Brain className="size-4 text-primary" />
-              Part-time Capacity Copilot
+              {t("project:coreDashboard.capacityCopilot.cardTitle")}
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
-              Dự đoán % hoàn thành tuần được chọn từ lịch sử delivery, lịch rảnh (availability),
-              hiệu suất (velocity) và giờ đã log (spent time).
+              {t("project:coreDashboard.capacityCopilot.cardDescription")}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
@@ -70,18 +71,17 @@ export function ProjectCapacityCopilotCard({
         </div>
 
         <div className="rounded-lg border border-border p-3 bg-muted/20 max-w-sm text-xs text-muted-foreground">
-          Mục tiêu tuần được chọn (Target milestone %) được lấy từ deal khi tạo/chỉnh sửa dự án.
+          {t("project:coreDashboard.capacityCopilot.targetInfoBanner")}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/20 px-3 py-2">
             <RefreshCw className={`size-4 text-primary ${isFetching ? "animate-spin" : ""}`} />
-            Cronjob chạy ngầm hằng tuần; màn hình tự tải dự báo mới nhất
+            {t("project:coreDashboard.capacityCopilot.cronBanner")}
           </span>
           {!hasDealTargetPercent && (
             <span className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive">
-              Project chưa có target % trong deal. Hãy bấm Chỉnh sửa dự án để nhập target trước khi
-              dự báo.
+              {t("project:coreDashboard.capacityCopilot.missingTargetWarning")}
             </span>
           )}
           {hasDealTargetPercent && errorMessage && (
@@ -93,12 +93,11 @@ export function ProjectCapacityCopilotCard({
 
         {!hasDealTargetPercent ? (
           <div className="rounded-lg border border-border bg-muted/20 p-4 text-xs text-muted-foreground">
-            Capacity Copilot cần cam kết tuần/milestone từ deal để biết nên so sánh dự báo với mức
-            nào.
+            {t("project:coreDashboard.capacityCopilot.missingTargetPlaceholder")}
           </div>
         ) : isLoading ? (
           <div className="rounded-lg border border-border bg-muted/20 p-4 text-xs text-muted-foreground">
-            Đang tự động dự đoán capacity...
+            {t("project:coreDashboard.capacityCopilot.autoForecastLoading")}
           </div>
         ) : (
           forecast && (
@@ -111,7 +110,11 @@ export function ProjectCapacityCopilotCard({
                     className="grid grid-cols-2 gap-2 px-3 py-2 border-b border-border last:border-b-0 text-xs"
                   >
                     <span className="font-semibold text-foreground">{role.roleName}</span>
-                    <span>Dự đoán năng lực (Role forecast) {role.effectiveHours}h</span>
+                    <span>
+                      {t("project:coreDashboard.capacityCopilot.roleForecastHours", {
+                        hours: role.effectiveHours,
+                      })}
+                    </span>
                   </div>
                 ))}
               </div>

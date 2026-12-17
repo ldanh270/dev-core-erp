@@ -4,6 +4,7 @@ import { TaskDetailSkeleton } from "@/components/features/project/TaskDetailSkel
 import { TaskDetailHeader } from "@/components/features/project/task-detail/TaskDetailHeader"
 import { TaskDetailModals } from "@/components/features/project/task-detail/TaskDetailModals"
 import { useTaskDetail } from "@/hooks/project/use-task-detail"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useNavigate } from "react-router-dom"
 
@@ -11,6 +12,7 @@ import { useNavigate } from "react-router-dom"
  * Tier 2 Page Orchestrator for project task detail.
  */
 export default function TaskDetail() {
+  const { t } = useLocale()
   const navigate = useNavigate()
   const {
     projectId,
@@ -84,8 +86,8 @@ export default function TaskDetail() {
     <TaskDetailSkeleton />
   ) : !task ? (
     <DetailNotFound
-      title="Không tìm thấy công việc"
-      description="Công việc không tồn tại hoặc đã bị xóa."
+      title={t("project:tasksKanban.taskDetailPage.notFoundTitle")}
+      description={t("project:tasksKanban.taskDetailPage.notFoundDescription")}
       onBack={() => navigate(-1)}
     />
   ) : (

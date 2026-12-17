@@ -6,11 +6,13 @@ import { TaskContextMenu } from "@/components/features/project/context-menu/Task
 import { useTaskTableColumns } from "@/components/features/project/use-task-table-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectDashboard } from "@/hooks/project/use-project-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Tier 2 Page Orchestrator for personal project dashboard, task queues, and quick actions.
  */
 export default function ProjectDashboard() {
+  const { t } = useLocale()
   const {
     user,
     hasAnyPermission,
@@ -48,8 +50,8 @@ export default function ProjectDashboard() {
   return (
     <PageContainer variant="table">
       <PageHeader
-        title="Tổng quan của tôi (My Page)"
-        description="Quản lý các dự án và công việc được phân công cho bạn"
+        title={t("project:coreDashboard.dashboard.title")}
+        description={t("project:coreDashboard.dashboard.description")}
       />
 
       <ProjectGridCards

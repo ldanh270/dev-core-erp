@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 import { ROUTES } from "@/config/routes.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { ITask } from "@/types/task.types"
 
@@ -34,11 +35,17 @@ function getTrackerColor(tracker: string) {
   return "bg-secondary text-secondary-foreground border-border"
 }
 
-function getPriorityLabel(priority: string) {
-  if (priority === "urgent") return "Khẩn cấp"
-  if (priority === "high") return "Cao"
-  if (priority === "medium") return "Trung bình"
-  return "Thấp"
+function getPriorityLabelKey(priority: string) {
+  switch (priority.toLowerCase()) {
+    case "urgent":
+      return "project:tasksKanban.priority.urgent" as const
+    case "high":
+      return "project:tasksKanban.priority.high" as const
+    case "medium":
+      return "project:tasksKanban.priority.medium" as const
+    default:
+      return "project:tasksKanban.priority.low" as const
+  }
 }
 
 /** Draggable task card component displayed inside Kanban columns. */
@@ -52,6 +59,7 @@ export function ProjectKanbanCard({
   onDragLeave,
   onDrop,
 }: IProjectKanbanCardProps) {
+  const { t } = useLocale()
   const priorityColor = getPriorityColor(task.priority)
   const trackerColor = getTrackerColor(task.tracker)
 
@@ -88,7 +96,7 @@ export function ProjectKanbanCard({
             variant="outline"
             className={`rounded-full text-xs px-2 py-0.5 font-semibold ${priorityColor}`}
           >
-            {getPriorityLabel(task.priority)}
+            {t(getPriorityLabelKey(task.priority))}
           </Badge>
         </div>
 
@@ -117,7 +125,9 @@ export function ProjectKanbanCard({
                 {task.assignee.fullName}
               </span>
             ) : (
-              <span className="text-xs text-muted-foreground italic">Chưa giao</span>
+              <span className="text-xs text-muted-foreground italic">
+                {t("project:tasksKanban.kanban.card.unassigned")}
+              </span>
             )}
             <div className="size-5 rounded-full bg-secondary flex items-center justify-center text-[10px] font-bold text-muted-foreground shadow-sm">
               {task.assignee ? task.assignee.fullName.substring(0, 1) : "?"}
@@ -127,7 +137,7 @@ export function ProjectKanbanCard({
 
         <div className="space-y-1">
           <div className="flex justify-between items-center text-xs font-medium text-muted-foreground">
-            <span>Tiến độ</span>
+            <span>{t("project:tasksKanban.kanban.card.progress")}</span>
             <span className="tabular-nums">{task.progress}%</span>
           </div>
           <div className="w-full bg-secondary/70 h-1.5 rounded-full overflow-hidden">

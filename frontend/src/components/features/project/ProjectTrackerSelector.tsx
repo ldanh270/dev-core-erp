@@ -1,5 +1,6 @@
 import { Label } from "@/components/ui/label"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { CheckSquare, ChevronDown, Square } from "lucide-react"
@@ -24,11 +25,15 @@ export function ProjectTrackerSelector({
   onSelectAll,
   onClearAll,
 }: IProjectTrackerSelectorProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5 relative">
-      <Label className={TYPOGRAPHY.FORM_LABEL}>Các loại yêu cầu được phép hoạt động</Label>
+      <Label className={TYPOGRAPHY.FORM_LABEL}>
+        {t("project:tasksKanban.trackersDropdown.label")}
+      </Label>
       <p className={cn(TYPOGRAPHY.FORM_HELPER, "mt-0.5 mb-2")}>
-        Chỉ chọn các loại yêu cầu được phép tạo trong dự án này (để trống nếu cho phép tất cả).
+        {t("project:tasksKanban.trackersDropdown.helper")}
       </p>
 
       {isOpen && (
@@ -50,9 +55,9 @@ export function ProjectTrackerSelector({
         >
           <span className="truncate">
             {selectedTrackers.length === 0
-              ? "Cho phép tất cả"
+              ? t("project:tasksKanban.trackersDropdown.allowAll")
               : selectedTrackers
-                  .map((k) => trackersList.find((t) => t.key === k)?.label || k)
+                  .map((k) => trackersList.find((tr) => tr.key === k)?.label || k)
                   .join(", ")}
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground ml-1" />
@@ -62,24 +67,24 @@ export function ProjectTrackerSelector({
           <div className="absolute left-0 mt-1 w-full bg-popover border border-border rounded-xl p-3 shadow-lg z-50 space-y-2">
             <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5">
               <span className="text-xs font-semibold text-muted-foreground">
-                Chọn loại công việc
+                {t("project:tasksKanban.trackersDropdown.menuHeader")}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => {
-                    onSelectAll(trackersList.map((t) => t.key))
+                    onSelectAll(trackersList.map((tr) => tr.key))
                   }}
                   className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                 >
-                  Tất cả
+                  {t("project:tasksKanban.trackersDropdown.selectAll")}
                 </button>
                 <button
                   type="button"
                   onClick={onClearAll}
                   className="text-xs font-semibold text-muted-foreground hover:text-destructive hover:underline cursor-pointer"
                 >
-                  Xóa tất cả
+                  {t("project:tasksKanban.trackersDropdown.clearAll")}
                 </button>
               </div>
             </div>

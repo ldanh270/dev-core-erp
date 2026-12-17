@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { projectRoleApi } from "@/lib/api/project-role.api"
 import { toast } from "@/lib/toast"
 import type { ICreateProjectRoleDto, IUpdateProjectRoleDto } from "@/types/project-role.types"
@@ -27,7 +28,7 @@ export function useCreateProjectRole(projectId: string) {
     mutationFn: (data: ICreateProjectRoleDto) => projectRoleApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectRoles", projectId] })
-      toast.success("Đã thêm vai trò dự án mới")
+      toast.success(i18n.t("project:hooks.roles.createSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -47,7 +48,7 @@ export function useUpdateProjectRole(projectId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectRoles", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["projectMembers", projectId] })
-      toast.success("Đã cập nhật vai trò dự án")
+      toast.success(i18n.t("project:hooks.roles.updateSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -66,7 +67,7 @@ export function useDeleteProjectRole(projectId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectRoles", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["projectMembers", projectId] })
-      toast.success("Đã xóa vai trò dự án")
+      toast.success(i18n.t("project:hooks.roles.deleteSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))

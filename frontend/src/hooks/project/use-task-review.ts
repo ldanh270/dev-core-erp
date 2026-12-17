@@ -1,5 +1,6 @@
 import { TASK_STATUS } from "@/config/entities/project.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
+import { i18n } from "@/i18n"
 import { taskApi } from "@/lib/api/task.api"
 import { toast } from "@/lib/toast"
 import type { ITask, IUpdateTaskDto } from "@/types/task.types"
@@ -37,7 +38,7 @@ export function useTaskReview({ task, projectId, onOpenChange }: IUseTaskReviewP
       void queryClient.invalidateQueries({
         queryKey: [PROJECT_QUERY_KEY.TASKS, PROJECT_QUERY_KEY.OVERVIEW, projectId],
       })
-      toast.success("Đã cập nhật trạng thái công việc")
+      toast.success(i18n.t("project:hooks.review.statusUpdated"))
       onOpenChange(false)
     },
     onError: (err) => {
@@ -71,7 +72,7 @@ export function useTaskReview({ task, projectId, onOpenChange }: IUseTaskReviewP
     setFormError(null)
 
     if (!rejectionReason.trim()) {
-      setFormError("Vui lòng nhập lý do yêu cầu sửa đổi công việc")
+      setFormError(i18n.t("project:hooks.review.rejectionReasonRequired"))
       return
     }
 

@@ -1,10 +1,12 @@
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IHoveredTaskState } from "@/types/gantt.types"
 import type { ITask } from "@/types/task.types"
 
 import React from "react"
 
 import { differenceInDays, format } from "date-fns"
-import { vi } from "date-fns/locale"
+import { enUS, vi } from "date-fns/locale"
 import { CheckCircle2, Clock, FileText } from "lucide-react"
 
 interface IGanttTimelineGridProps {
@@ -31,6 +33,9 @@ export function GanttTimelineGrid({
   onSelectTaskForReview,
   onHoverTask,
 }: IGanttTimelineGridProps) {
+  const { t, locale } = useLocale()
+  const dateFnsLocale = locale === SUPPORTED_LOCALES.EN ? enUS : vi
+
   const getDueDateCol = (dueDateStr: string | null | undefined) => {
     if (!dueDateStr) return null
     const dueDate = new Date(dueDateStr)
@@ -83,12 +88,9 @@ export function GanttTimelineGrid({
             style={{ gridTemplateColumns: `repeat(${timelineDays.length}, ${dayWidth}px)` }}
           >
             {timelineDays.map((day, idx) => {
-              const dayName = format(day, "EEEEE", { locale: vi })
+              const dayName = format(day, "EEEEE", { locale: dateFnsLocale })
               const dayNum = format(day, "d")
-              const isWeekend =
-                ["T7", "CN", "S", "Su"].includes(dayName) ||
-                day.getDay() === 0 ||
-                day.getDay() === 6
+              const isWeekend = day.getDay() === 0 || day.getDay() === 6
               return (
                 <div
                   key={idx}
@@ -188,11 +190,7 @@ export function GanttTimelineGrid({
               >
                 {/* Background Day Columns */}
                 {timelineDays.map((day, idx) => {
-                  const dayName = format(day, "EEEEE", { locale: vi })
-                  const isWeekend =
-                    ["T7", "CN", "S", "Su"].includes(dayName) ||
-                    day.getDay() === 0 ||
-                    day.getDay() === 6
+                  const isWeekend = day.getDay() === 0 || day.getDay() === 6
                   return (
                     <div
                       key={idx}
@@ -221,7 +219,9 @@ export function GanttTimelineGrid({
                         gridRowEnd: 2,
                       }}
                       className="absolute top-0 h-full w-0 z-20 pointer-events-none overflow-visible"
-                      title={`Hạn hoàn thành: ${task.dueDate ? format(new Date(task.dueDate), "dd/MM/yyyy") : ""}`}
+                      title={t("project:ganttIssues.gantt.timeline.dueDateTooltip", {
+                        date: task.dueDate ? format(new Date(task.dueDate), "dd/MM/yyyy") : "",
+                      })}
                     >
                       <div className="absolute top-4 left-0 h-[calc(100%-16px)] w-[1.5px] bg-rose-500/60" />
                       <div className="absolute top-1.5 -left-1.5 size-3.5 rounded-full bg-rose-500/40 animate-ping" />
@@ -292,7 +292,7 @@ export function GanttTimelineGrid({
                   </div>
                 ) : (
                   <div className="absolute left-4 text-[10px] text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                    Ngoài khoảng dòng thời gian hiển thị
+                    {t("project:ganttIssues.gantt.timeline.outOfRange")}
                   </div>
                 )}
               </div>

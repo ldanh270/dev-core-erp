@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /**
  * Constants and filter configurations for Gantt chart querying and filtering.
  */
@@ -110,202 +112,409 @@ export const DEFAULT_MONTHS_RANGE_STRING = "6"
 export const DEFAULT_RECENT_DAYS_RANGE = 7
 
 export const FILTER_DEFINITIONS = {
-  [GANTT_FILTER_KEY.STATUS]: { label: "Trạng thái", type: GANTT_FILTER_TYPE.STATUS, group: "" },
-  [GANTT_FILTER_KEY.TRACKER]: { label: "Kiểu vấn đề", type: GANTT_FILTER_TYPE.TRACKER, group: "" },
+  [GANTT_FILTER_KEY.STATUS]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.status")
+    },
+    type: GANTT_FILTER_TYPE.STATUS,
+    group: "",
+  },
+  [GANTT_FILTER_KEY.TRACKER]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.tracker")
+    },
+    type: GANTT_FILTER_TYPE.TRACKER,
+    group: "",
+  },
   [GANTT_FILTER_KEY.PRIORITY]: {
-    label: "Mức ưu tiên",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.priority")
+    },
     type: GANTT_FILTER_TYPE.PRIORITY,
     group: "",
   },
-  [GANTT_FILTER_KEY.AUTHOR]: { label: "Tác giả", type: GANTT_FILTER_TYPE.EMPLOYEE, group: "" },
+  [GANTT_FILTER_KEY.AUTHOR]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.author")
+    },
+    type: GANTT_FILTER_TYPE.EMPLOYEE,
+    group: "",
+  },
   [GANTT_FILTER_KEY.ASSIGNEE]: {
-    label: "Phân công cho",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.assignee")
+    },
     type: GANTT_FILTER_TYPE.EMPLOYEE,
     group: "",
   },
   [GANTT_FILTER_KEY.TARGET_VERSION]: {
-    label: "Phiên bản",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.targetVersion")
+    },
     type: GANTT_FILTER_TYPE.VERSION,
     group: "",
   },
-  [GANTT_FILTER_KEY.SUBJECT]: { label: "Chủ đề", type: GANTT_FILTER_TYPE.TEXT, group: "" },
-  [GANTT_FILTER_KEY.PROGRESS]: { label: "Tiến độ", type: GANTT_FILTER_TYPE.PROGRESS, group: "" },
+  [GANTT_FILTER_KEY.SUBJECT]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.subject")
+    },
+    type: GANTT_FILTER_TYPE.TEXT,
+    group: "",
+  },
+  [GANTT_FILTER_KEY.PROGRESS]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.progress")
+    },
+    type: GANTT_FILTER_TYPE.PROGRESS,
+    group: "",
+  },
   [GANTT_FILTER_KEY.UPDATED_BY]: {
-    label: "Cập nhật bởi",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.updatedBy")
+    },
     type: GANTT_FILTER_TYPE.EMPLOYEE,
     group: "",
   },
   [GANTT_FILTER_KEY.LAST_UPDATED_BY]: {
-    label: "Cập nhật lần cuối bởi",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.lastUpdatedBy")
+    },
     type: GANTT_FILTER_TYPE.EMPLOYEE,
     group: "",
   },
-  [GANTT_FILTER_KEY.SUBPROJECT]: { label: "Dự án con", type: GANTT_FILTER_TYPE.TEXT, group: "" },
-  [GANTT_FILTER_KEY.ISSUE]: { label: "Vấn đề", type: GANTT_FILTER_TYPE.TEXT, group: "" },
+  [GANTT_FILTER_KEY.SUBPROJECT]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.subproject")
+    },
+    type: GANTT_FILTER_TYPE.TEXT,
+    group: "",
+  },
+  [GANTT_FILTER_KEY.ISSUE]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.issue")
+    },
+    type: GANTT_FILTER_TYPE.TEXT,
+    group: "",
+  },
 
   // Text search filter group
   [GANTT_FILTER_KEY.TXT_SUBJECT]: {
-    label: "Chủ đề",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.txtSubject")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Văn bản",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.text")
+    },
   },
-  [GANTT_FILTER_KEY.TXT_DESC]: { label: "Mô tả", type: GANTT_FILTER_TYPE.TEXT, group: "Văn bản" },
-  [GANTT_FILTER_KEY.TXT_NOTES]: {
-    label: "Ghi chú",
+  [GANTT_FILTER_KEY.TXT_DESC]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.txtDesc")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Văn bản",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.text")
+    },
+  },
+  [GANTT_FILTER_KEY.TXT_NOTES]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.txtNotes")
+    },
+    type: GANTT_FILTER_TYPE.TEXT,
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.text")
+    },
   },
   [GANTT_FILTER_KEY.TXT_ANY]: {
-    label: "Nội dung bất kỳ",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.txtAny")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Văn bản",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.text")
+    },
   },
 
   // Date filter group
   [GANTT_FILTER_KEY.DATE_DUE]: {
-    label: "Hạn hoàn thành (Ngày hết hạn)",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.dateDue")
+    },
     type: GANTT_FILTER_TYPE.DATE,
-    group: "Ngày",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.date")
+    },
   },
-  [GANTT_FILTER_KEY.DATE_START]: { label: "Bắt đầu", type: GANTT_FILTER_TYPE.DATE, group: "Ngày" },
-  [GANTT_FILTER_KEY.DATE_CREATED]: { label: "Tạo", type: GANTT_FILTER_TYPE.DATE, group: "Ngày" },
+  [GANTT_FILTER_KEY.DATE_START]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.dateStart")
+    },
+    type: GANTT_FILTER_TYPE.DATE,
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.date")
+    },
+  },
+  [GANTT_FILTER_KEY.DATE_CREATED]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.dateCreated")
+    },
+    type: GANTT_FILTER_TYPE.DATE,
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.date")
+    },
+  },
   [GANTT_FILTER_KEY.DATE_UPDATED]: {
-    label: "Cập nhật",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.dateUpdated")
+    },
     type: GANTT_FILTER_TYPE.DATE,
-    group: "Ngày",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.date")
+    },
   },
-  [GANTT_FILTER_KEY.DATE_CLOSED]: { label: "Đã đóng", type: GANTT_FILTER_TYPE.DATE, group: "Ngày" },
+  [GANTT_FILTER_KEY.DATE_CLOSED]: {
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.dateClosed")
+    },
+    type: GANTT_FILTER_TYPE.DATE,
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.date")
+    },
+  },
 
   // Time tracking filter group
   [GANTT_FILTER_KEY.TIME_EST]: {
-    label: "Thời gian ước lượng",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.timeEst")
+    },
     type: GANTT_FILTER_TYPE.NUMBER,
-    group: "Theo dõi thời gian",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.timeTracking")
+    },
   },
   [GANTT_FILTER_KEY.TIME_SPENT]: {
-    label: "Thời gian",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.timeSpent")
+    },
     type: GANTT_FILTER_TYPE.NUMBER,
-    group: "Theo dõi thời gian",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.timeTracking")
+    },
   },
 
   // File filter group
   [GANTT_FILTER_KEY.FILE_NAME]: {
-    label: "Tập tin",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.fileName")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Tập tin",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.file")
+    },
   },
   [GANTT_FILTER_KEY.FILE_DESC]: {
-    label: "File description",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.fileDesc")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Tập tin",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.file")
+    },
   },
 
   // Author filter group
   [GANTT_FILTER_KEY.AUTHOR_GROUP]: {
-    label: "Của tác giả : Nhóm",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.authorGroup")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Tác giả",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.author")
+    },
   },
   [GANTT_FILTER_KEY.AUTHOR_ROLE]: {
-    label: "Của tác giả : Quyền",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.authorRole")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Tác giả",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.author")
+    },
   },
 
   // Assignee filter group
   [GANTT_FILTER_KEY.ASSIGNEE_GROUP]: {
-    label: "Nhóm thụ hưởng",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.assigneeGroup")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Phân công cho",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.assignee")
+    },
   },
   [GANTT_FILTER_KEY.ASSIGNEE_ROLE]: {
-    label: "Quyền thụ hưởng",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.assigneeRole")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Phân công cho",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.assignee")
+    },
   },
 
   // Target version filter group
   [GANTT_FILTER_KEY.VER_DATE]: {
-    label: "Phiên bản mục tiêu của Ngày",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.verDate")
+    },
     type: GANTT_FILTER_TYPE.DATE,
-    group: "Phiên bản",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.version")
+    },
   },
   [GANTT_FILTER_KEY.VER_STATUS]: {
-    label: "Phiên bản mục tiêu của Trạng thái",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.verStatus")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Phiên bản",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.version")
+    },
   },
 
   // Project filter group
   [GANTT_FILTER_KEY.PROJ_STATUS]: {
-    label: "Của dự án : Trạng thái",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.projStatus")
+    },
     type: GANTT_FILTER_TYPE.TEXT,
-    group: "Dự án",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.project")
+    },
   },
 
   // Task relationship filter group
   [GANTT_FILTER_KEY.REL_RELATED]: {
-    label: "liên quan",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relRelated")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_DUPLICATE]: {
-    label: "trùng với",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relDuplicate")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_DUPLICATED_BY]: {
-    label: "bị trùng bởi",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relDuplicatedBy")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_BLOCKS]: {
-    label: "chặn",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relBlocks")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_BLOCKED_BY]: {
-    label: "chặn bởi",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relBlockedBy")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_PRECEDES]: {
-    label: "đi trước",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relPrecedes")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_FOLLOWS]: {
-    label: "đi sau",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relFollows")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_COPIED_TO]: {
-    label: "Sao chép đến",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relCopiedTo")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_COPIED_FROM]: {
-    label: "Sao chép từ",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relCopiedFrom")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_PARENT]: {
-    label: "Tác vụ cha",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relParent")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
   [GANTT_FILTER_KEY.REL_CHILD]: {
-    label: "Tác vụ con",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.fields.relChild")
+    },
     type: GANTT_FILTER_TYPE.RELATION,
-    group: "Mối quan hệ",
+    get group(): string {
+      return i18n.t("project:ganttIssues.gantt.filters.groups.relation")
+    },
   },
-} as const
+}
 
 /**
  * Available selectable columns in Gantt saved queries.
  */
 export const GANTT_AVAILABLE_COLUMNS = [
-  { key: "estimatedTime", label: "Ước lượng thời gian & log time (Est)" },
-  { key: "assignee", label: "Người thực hiện nhiệm vụ (Assignee)" },
-  { key: "progress", label: "Hiển thị nhãn tiến độ dòng thời gian (Progress)" },
+  {
+    key: "estimatedTime",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.columns.estimatedTime")
+    },
+  },
+  {
+    key: "assignee",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.columns.assignee")
+    },
+  },
+  {
+    key: "progress",
+    get label(): string {
+      return i18n.t("project:ganttIssues.gantt.columns.progress")
+    },
+  },
 ]

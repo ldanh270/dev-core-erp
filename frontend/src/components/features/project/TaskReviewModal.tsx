@@ -11,7 +11,9 @@ import {
 import { Label } from "@/components/ui/label"
 import { RichTextEditor } from "@/components/ui/rich-text-editor"
 import { Textarea } from "@/components/ui/textarea"
+import { TASK_STATUS } from "@/config/entities/project.config"
 import { useTaskReview } from "@/hooks/project/use-task-review"
+import { useLocale } from "@/hooks/use-locale"
 import type { ITask } from "@/types/task.types"
 
 import type { FormEvent } from "react"
@@ -25,13 +27,37 @@ import {
   XCircle,
 } from "lucide-react"
 
+function getStatusLabelKey(status: string) {
+  switch (status) {
+    case TASK_STATUS.TODO:
+      return "project:tasksKanban.status.todo" as const
+    case TASK_STATUS.IN_PROGRESS:
+      return "project:tasksKanban.status.inProgress" as const
+    case TASK_STATUS.IN_REVIEW:
+      return "project:tasksKanban.status.inReview" as const
+    case TASK_STATUS.DONE:
+      return "project:tasksKanban.status.done" as const
+    case TASK_STATUS.CANCELLED:
+      return "project:tasksKanban.status.cancelled" as const
+    case TASK_STATUS.REOPENED:
+      return "project:tasksKanban.status.reopened" as const
+    default:
+      return null
+  }
+}
+
 function TaskReviewStatusBanner({ task }: { task: ITask }) {
+  const { t } = useLocale()
+  const statusKey = getStatusLabelKey(task.status)
+
   return (
     <>
       <div className="flex items-center justify-between text-xs border-b border-border/40 pb-2">
-        <span className="text-muted-foreground font-medium">Trạng thái hiện tại:</span>
+        <span className="text-muted-foreground font-medium">
+          {t("project:tasksKanban.reviewModal.currentStatus")}
+        </span>
         <Badge variant="outline" className="capitalize rounded-full font-semibold px-2.5 py-0.5">
-          {task.status}
+          {statusKey ? t(statusKey) : task.status}
         </Badge>
       </div>
 
@@ -40,7 +66,7 @@ function TaskReviewStatusBanner({ task }: { task: ITask }) {
         <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600">
             <AlertTriangle className="size-4" />
-            <span>Yêu cầu sửa đổi từ Team Leader:</span>
+            <span>{t("project:tasksKanban.reviewModal.leaderRejectionTitle")}</span>
           </div>
           <p className="text-xs text-muted-foreground italic pl-5">
             &ldquo;{task.rejectionReason}&rdquo;
@@ -53,11 +79,13 @@ function TaskReviewStatusBanner({ task }: { task: ITask }) {
         <div className="rounded-xl bg-green-500/10 border border-green-500/25 p-3.5 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-green-600">
             <CheckCircle2 className="size-4" />
-            <span>Công việc đã hoàn thành & phê duyệt!</span>
+            <span>{t("project:tasksKanban.reviewModal.doneBannerTitle")}</span>
           </div>
           {task.resultNotes && (
             <div className="text-xs text-muted-foreground pl-5 space-y-1">
-              <span className="font-bold">Ghi chú kết quả: </span>
+              <span className="font-bold">
+                {t("project:tasksKanban.reviewModal.resultNotesLabel")}{" "}
+              </span>
               <SafeHtml
                 content={task.resultNotes}
                 className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground mt-1"
@@ -83,6 +111,8 @@ function TaskEmployeeSubmitSection({
   isPending: boolean
   handleSubmitWork: (e: FormEvent) => void
 }) {
+  const { t } = useLocale()
+
   return task.status !== "DONE" && task.status !== "IN_REVIEW" ? (
     <form onSubmit={handleSubmitWork} className="space-y-4">
       <div className="space-y-1.5">
@@ -91,29 +121,33 @@ function TaskEmployeeSubmitSection({
           className="text-xs font-semibold text-muted-foreground flex items-center gap-1"
         >
           <CornerDownRight className="size-3.5 text-muted-foreground" />
-          Mô tả / Ghi chú kết quả
+          {t("project:tasksKanban.reviewModal.submitNotesLabel")}
         </Label>
         <RichTextEditor
           value={resultNotes}
           onChange={setResultNotes}
-          placeholder="Ghi chú ngắn về kết quả công việc của bạn, đính kèm link, ảnh chụp..."
+          placeholder={t("project:tasksKanban.reviewModal.submitNotesPlaceholder")}
         />
       </div>
 
       <Button type="submit" className="w-full rounded-full text-xs font-bold" disabled={isPending}>
-        {isPending ? "Đang gửi báo cáo..." : "Gửi yêu cầu đánh giá (Submit for Review)"}
+        {isPending
+          ? t("project:tasksKanban.reviewModal.submitting")
+          : t("project:tasksKanban.reviewModal.submitForReview")}
       </Button>
     </form>
   ) : task.status === "IN_REVIEW" ? (
     <div className="space-y-4 rounded-xl border border-border/40 p-4 bg-muted/5">
       <div className="flex items-center gap-2 text-xs font-bold text-purple-600 animate-pulse">
         <Clock className="size-4" />
-        <span>Đang chờ Team Leader đánh giá và phê duyệt</span>
+        <span>{t("project:tasksKanban.reviewModal.waitingForReview")}</span>
       </div>
       <div className="space-y-2 text-xs pt-1 border-t border-border/40">
         {task.resultNotes && (
           <div className="space-y-1">
-            <span className="font-bold text-muted-foreground">Mô tả đã gửi: </span>
+            <span className="font-bold text-muted-foreground">
+              {t("project:tasksKanban.reviewModal.submittedNotesLabel")}{" "}
+            </span>
             <SafeHtml
               content={task.resultNotes}
               className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground bg-muted/20 p-2.5 rounded-lg border border-border/40 mt-1"
@@ -144,15 +178,19 @@ function TaskLeaderReviewSection({
   handleApprove: () => void
   handleReject: (e: FormEvent) => void
 }) {
+  const { t } = useLocale()
+
   return task.status === "IN_REVIEW" ? (
     <div className="space-y-4">
       <div className="rounded-xl border border-border/40 p-4 bg-muted/5 space-y-2 text-xs">
         <span className="font-bold text-muted-foreground uppercase text-[10px] tracking-wider block">
-          Kết quả do nhân viên gửi:
+          {t("project:tasksKanban.reviewModal.employeeSubmissionHeader")}
         </span>
         {task.resultNotes && (
           <div className="bg-muted/10 p-2.5 rounded-lg border border-border/40 space-y-1">
-            <span className="font-bold text-[10px] uppercase text-muted-foreground">Mô tả: </span>
+            <span className="font-bold text-[10px] uppercase text-muted-foreground">
+              {t("project:tasksKanban.reviewModal.descriptionPrefix")}{" "}
+            </span>
             <SafeHtml
               content={task.resultNotes}
               className="prose prose-sm dark:prose-invert max-w-none text-xs text-foreground"
@@ -172,25 +210,27 @@ function TaskLeaderReviewSection({
             className="rounded-full text-xs font-bold border-rose-500/40 text-rose-600 hover:bg-rose-500/10 hover:text-rose-700"
             disabled={isPending}
           >
-            <XCircle className="size-4 mr-1.5 shrink-0" /> Yêu cầu sửa đổi
+            <XCircle className="size-4 mr-1.5 shrink-0" />{" "}
+            {t("project:tasksKanban.reviewModal.requestChanges")}
           </Button>
           <Button
             onClick={handleApprove}
             className="rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
             disabled={isPending}
           >
-            <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Phê duyệt hoàn thành
+            <CheckCircle2 className="size-4 mr-1.5 shrink-0" />{" "}
+            {t("project:tasksKanban.reviewModal.approveComplete")}
           </Button>
         </div>
       ) : (
         <form onSubmit={handleReject} className="space-y-3.5 border-t border-border/40 pt-4">
           <div className="space-y-1.5">
             <Label htmlFor="rejectionReason" className="text-xs font-bold text-rose-600">
-              Lý do yêu cầu sửa đổi công việc
+              {t("project:tasksKanban.reviewModal.rejectionReasonLabel")}
             </Label>
             <Textarea
               id="rejectionReason"
-              placeholder="Giải thích chi tiết các điểm cần chỉnh sửa cho nhân sự..."
+              placeholder={t("project:tasksKanban.reviewModal.rejectionReasonPlaceholder")}
               value={rejectionReason}
               onChange={(e) => {
                 setRejectionReason(e.target.value)
@@ -208,7 +248,7 @@ function TaskLeaderReviewSection({
               }}
               className="rounded-full text-xs font-semibold"
             >
-              Hủy bỏ
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
@@ -217,7 +257,7 @@ function TaskLeaderReviewSection({
               className="rounded-full text-xs font-bold bg-rose-600 hover:bg-rose-700"
               disabled={isPending}
             >
-              Xác nhận yêu cầu sửa đổi
+              {t("project:tasksKanban.reviewModal.confirmRequestChanges")}
             </Button>
           </div>
         </form>
@@ -226,15 +266,15 @@ function TaskLeaderReviewSection({
   ) : task.status !== "DONE" ? (
     <div className="space-y-3 pt-2">
       <p className="text-xs text-muted-foreground font-medium">
-        Công việc chưa gửi kết quả đánh giá. Là Team Leader, bạn có thể phê duyệt hoàn thành trực
-        tiếp:
+        {t("project:tasksKanban.reviewModal.directApproveNotice")}
       </p>
       <Button
         onClick={handleApprove}
         className="w-full rounded-full text-xs font-bold bg-green-600 hover:bg-green-700 text-white"
         disabled={isPending}
       >
-        <CheckCircle2 className="size-4 mr-1.5 shrink-0" /> Duyệt hoàn thành trực tiếp (Done)
+        <CheckCircle2 className="size-4 mr-1.5 shrink-0" />{" "}
+        {t("project:tasksKanban.reviewModal.directApproveButton")}
       </Button>
     </div>
   ) : null
@@ -258,6 +298,7 @@ export function TaskReviewModal({
   isLeader,
   isAdminOrGM,
 }: ITaskReviewModalProps) {
+  const { t } = useLocale()
   const {
     resultNotes,
     setResultNotes,
@@ -281,7 +322,7 @@ export function TaskReviewModal({
           <div className="flex items-center gap-2">
             <FileText className="size-5 text-primary" />
             <DialogTitle className="text-lg font-bold text-foreground">
-              Thông tin hoàn thành công việc
+              {t("project:tasksKanban.reviewModal.title")}
             </DialogTitle>
           </div>
           <DialogDescription className="text-xs text-muted-foreground">

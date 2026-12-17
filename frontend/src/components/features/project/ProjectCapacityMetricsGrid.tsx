@@ -3,6 +3,8 @@ import {
   CAPACITY_RISK_LEVEL,
   type CapacityConfidenceLevel,
 } from "@/config/rules/capacity-copilot.config"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import type { ICapacityForecastResult } from "@/types/capacity-copilot.types"
 
 import { AlertTriangle, CheckCircle2 } from "lucide-react"
@@ -13,9 +15,13 @@ export interface IProjectCapacityMetricsGridProps {
 }
 
 const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel): string => {
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) return "Cao"
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) return "Vừa"
-  return "Thấp"
+  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) {
+    return i18n.t("project:coreDashboard.capacityCopilot.confidenceLevelHigh")
+  }
+  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) {
+    return i18n.t("project:coreDashboard.capacityCopilot.confidenceLevelMedium")
+  }
+  return i18n.t("project:coreDashboard.capacityCopilot.confidenceLevelLow")
 }
 
 /**
@@ -24,6 +30,7 @@ const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel): string =>
  * @param props - Forecast metrics payload.
  */
 export function ProjectCapacityMetricsGrid({ forecast }: IProjectCapacityMetricsGridProps) {
+  const { t } = useLocale()
   const riskIcon =
     forecast.riskLevel === CAPACITY_RISK_LEVEL.LOW ? (
       <CheckCircle2 className="size-4 text-primary" />
@@ -35,22 +42,28 @@ export function ProjectCapacityMetricsGrid({ forecast }: IProjectCapacityMetrics
     <>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Cam kết (Target)</span>
+          <span className="text-xs text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricTarget")}
+          </span>
           <div className="text-lg font-black">{forecast.targetPercent}%</div>
         </div>
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Dự đoán (Predicted)</span>
+          <span className="text-xs text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricPredicted")}
+          </span>
           <div className="text-lg font-black">{forecast.predictedPercent}%</div>
         </div>
         <div className="rounded-lg border border-border p-3 bg-muted/20">
           <span className="text-xs text-muted-foreground flex items-center gap-1">
             {riskIcon}
-            Chênh lệch (Gap)
+            {t("project:coreDashboard.capacityCopilot.metricGap")}
           </span>
           <div className="text-lg font-black">{forecast.percentGap}%</div>
         </div>
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Độ tin cậy (Confidence)</span>
+          <span className="text-xs text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricConfidence")}
+          </span>
           <div className="text-lg font-black">{getConfidenceLabel(forecast.confidenceLevel)}</div>
         </div>
       </div>
@@ -63,19 +76,35 @@ export function ProjectCapacityMetricsGrid({ forecast }: IProjectCapacityMetrics
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Capacity tuần được chọn (Selected week)</span>
-          <div className="text-base font-black">{forecast.totalEffectiveHours} effective hours</div>
+          <span className="text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricSelectedWeek")}
+          </span>
+          <div className="text-base font-black">
+            {t("project:coreDashboard.capacityCopilot.effectiveHoursValue", {
+              hours: forecast.totalEffectiveHours,
+            })}
+          </div>
         </div>
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Năng suất lịch sử (Productivity)</span>
-          <div className="text-base font-black">{forecast.productivityRate}% / hour</div>
+          <span className="text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricProductivity")}
+          </span>
+          <div className="text-base font-black">
+            {t("project:coreDashboard.capacityCopilot.productivityRateValue", {
+              rate: forecast.productivityRate,
+            })}
+          </div>
         </div>
         <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Cần thêm (Needed)</span>
+          <span className="text-muted-foreground">
+            {t("project:coreDashboard.capacityCopilot.metricNeeded")}
+          </span>
           <div className="text-base font-black">
             {forecast.productivityRate > 0
-              ? `${forecast.neededEffectiveHours} effective hours`
-              : "Chưa đủ dữ liệu"}
+              ? t("project:coreDashboard.capacityCopilot.effectiveHoursValue", {
+                  hours: forecast.neededEffectiveHours,
+                })
+              : t("project:coreDashboard.capacityCopilot.insufficientData")}
           </div>
         </div>
       </div>

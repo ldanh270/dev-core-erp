@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/hooks/use-locale"
 import type { ITask } from "@/types/task.types"
 
 import { AlertCircle, MoreVertical } from "lucide-react"
@@ -33,6 +34,8 @@ export function IssuesTable({
   statuses,
   onOpenContextMenu,
 }: IIssuesTableProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       {isLoadingTasks ? (
@@ -45,9 +48,11 @@ export function IssuesTable({
           <div className="rounded-full bg-secondary p-3 mb-4 text-muted-foreground">
             <AlertCircle className="size-6" />
           </div>
-          <h3 className="text-sm font-bold text-foreground">Không tìm thấy công việc nào</h3>
+          <h3 className="text-sm font-bold text-foreground">
+            {t("project:ganttIssues.issues.table.emptyTitle")}
+          </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Hãy thiết lập bộ lọc khác hoặc tạo công việc mới.
+            {t("project:ganttIssues.issues.table.emptyDescription")}
           </p>
         </div>
       ) : (

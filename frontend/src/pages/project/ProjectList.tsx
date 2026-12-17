@@ -5,6 +5,7 @@ import {
   PROJECT_STATUS_TABS,
   useProjectListManagement,
 } from "@/hooks/project/use-project-list-management"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IProject } from "@/types/project.types"
 
@@ -15,6 +16,7 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage and useProjectListManagement hook.
  */
 export default function ProjectList() {
+  const { t } = useLocale()
   const {
     projects,
     employees,
@@ -40,13 +42,13 @@ export default function ProjectList() {
   return (
     <>
       <DataTablePage<IProject>
-        title="Quản lý dự án"
-        description="Tổng quan danh sách dự án phần mềm và tiến độ thực thi"
+        title={t("project:coreDashboard.list.title")}
+        description={t("project:coreDashboard.list.description")}
         density="compact"
         primaryAction={
           isManager
             ? {
-                label: "Tạo dự án mới",
+                label: t("project:coreDashboard.list.createButton"),
                 icon: Plus,
                 onClick: () => setIsOpenCreateModal(true),
               }
@@ -58,7 +60,7 @@ export default function ProjectList() {
           onTabChange: handleTabChange,
         }}
         search={{
-          placeholder: "Tìm kiếm dự án theo tên hoặc mã...",
+          placeholder: t("project:coreDashboard.list.searchPlaceholder"),
           value: searchTerm,
           onSearch: handleSearch,
         }}

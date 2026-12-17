@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 
 interface IIssuesPaginationProps {
   currentPage: number
@@ -29,6 +30,8 @@ export function IssuesPagination({
   startRange,
   endRange,
 }: IIssuesPaginationProps) {
+  const { t } = useLocale()
+
   const getPageNumbers = () => {
     const pages: (number | string)[] = []
     if (totalPages <= 5) {
@@ -48,7 +51,11 @@ export function IssuesPagination({
   return totalItems === 0 ? null : (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t border-border">
       <span className="text-xs text-muted-foreground font-semibold">
-        Hiện tổng: {startRange}-{endRange}/{totalItems}
+        {t("project:ganttIssues.issues.pagination.showingTotal", {
+          start: startRange,
+          end: endRange,
+          total: totalItems,
+        })}
       </span>
 
       {totalPages > 1 && (
@@ -105,7 +112,9 @@ export function IssuesPagination({
       )}
 
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground font-semibold">Mỗi trang:</span>
+        <span className="text-xs text-muted-foreground font-semibold">
+          {t("project:ganttIssues.issues.pagination.perPage")}
+        </span>
         <Select
           value={String(pageSize)}
           onValueChange={(val) => {

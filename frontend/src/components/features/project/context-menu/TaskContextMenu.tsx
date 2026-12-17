@@ -1,4 +1,5 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { ITask } from "@/types/task.types"
 
@@ -39,6 +40,7 @@ export function TaskContextMenu({
   onUpdateTask,
   onLogTime,
 }: ITaskContextMenuProps) {
+  const { t } = useLocale()
   const { menuRef, pos } = useContextMenuPosition({
     isOpen,
     x,
@@ -47,7 +49,10 @@ export function TaskContextMenu({
     onClose,
   })
 
-  const displayStatuses = statuses.length > 0 ? statuses : DEFAULT_STATUSES
+  const displayStatuses =
+    statuses.length > 0
+      ? statuses
+      : DEFAULT_STATUSES.map((st) => ({ id: st.id, name: t(st.nameKey) }))
 
   return !isOpen || !task ? null : (
     <div
@@ -60,7 +65,7 @@ export function TaskContextMenu({
     >
       {/* Submenu: Status */}
       <TaskContextMenuSubmenu
-        label="Trạng thái"
+        label={t("project:tasksKanban.contextMenu.status")}
         icon={<ClipboardList size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={pos.flipLeft}
         flipUp={pos.flipUp}
@@ -117,7 +122,7 @@ export function TaskContextMenu({
         className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg transition-colors font-semibold text-foreground cursor-pointer text-left"
       >
         <Clock size={13} className="shrink-0 text-muted-foreground" />
-        <span>Ghi nhận thời gian</span>
+        <span>{t("project:tasksKanban.contextMenu.logTime")}</span>
       </button>
 
       {/* Action: Add Subtask */}
@@ -131,7 +136,7 @@ export function TaskContextMenu({
         className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg transition-colors font-semibold text-foreground hover:no-underline"
       >
         <Plus size={13} className="shrink-0 text-muted-foreground" />
-        <span>Thêm công việc con</span>
+        <span>{t("project:tasksKanban.contextMenu.addSubtask")}</span>
       </Link>
 
       {/* Action: Copy Link */}
@@ -140,13 +145,13 @@ export function TaskContextMenu({
         onClick={() => {
           const link = `${window.location.origin}/project/task/${task.id}`
           void navigator.clipboard.writeText(link)
-          toast.success("Đã sao chép liên kết vào bộ nhớ tạm")
+          toast.success(t("project:tasksKanban.contextMenu.linkCopiedToast"))
           onClose()
         }}
         className="w-full flex items-center gap-2 px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg transition-colors font-semibold text-foreground cursor-pointer text-left"
       >
         <ExternalLink size={13} className="shrink-0 text-muted-foreground" />
-        <span>Sao chép liên kết</span>
+        <span>{t("project:tasksKanban.contextMenu.copyLink")}</span>
       </button>
     </div>
   )

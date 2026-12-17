@@ -2,6 +2,7 @@ import { BackButton } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { ITask } from "@/types/task.types"
 
 import { Edit, Folder, Plus, Trash2 } from "lucide-react"
@@ -37,6 +38,8 @@ export function TaskDetailHeader({
   onOpenEdit,
   onDeleteTask,
 }: ITaskDetailHeaderProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-center md:justify-between">
       <div className="flex items-start gap-3">
@@ -51,14 +54,15 @@ export function TaskDetailHeader({
                 className="flex items-center gap-1 transition-colors hover:text-primary"
               >
                 <Folder className="size-3.5" />
-                Dự án
+                {t("project:tasksKanban.taskDetailHeader.projectsBreadcrumb")}
               </Link>
               <span>/</span>
               <Link
                 to={`/project/${projectId}/overview`}
                 className="font-semibold transition-colors hover:text-primary"
               >
-                {task.project?.name || "Chi tiết dự án"}
+                {task.project?.name ||
+                  t("project:tasksKanban.taskDetailHeader.projectDetailFallback")}
               </Link>
               <span>/</span>
               <span className="font-mono text-muted-foreground">#{task.id.substring(0, 5)}</span>
@@ -74,7 +78,7 @@ export function TaskDetailHeader({
                   }}
                   className="h-5 cursor-pointer px-1.5 text-[9px] font-bold hover:bg-background disabled:opacity-40"
                 >
-                  « Trước
+                  {t("project:tasksKanban.taskDetailHeader.prevSibling")}
                 </Button>
                 <span className="select-none px-1 font-mono text-[9px] text-muted-foreground">
                   {currentTaskIndex !== -1 ? `${currentTaskIndex + 1}/${siblingTasksLength}` : "-"}
@@ -87,7 +91,7 @@ export function TaskDetailHeader({
                   }}
                   className="h-5 cursor-pointer px-1.5 text-[9px] font-bold hover:bg-background disabled:opacity-40"
                 >
-                  Sau »
+                  {t("project:tasksKanban.taskDetailHeader.nextSibling")}
                 </Button>
               </div>
             )}
@@ -112,7 +116,7 @@ export function TaskDetailHeader({
           className="gap-1.5 rounded-full font-semibold shadow-xs"
         >
           <Plus className="size-4" />
-          Ghi nhận thời gian (Log Time)
+          {t("project:tasksKanban.taskDetailHeader.logTime")}
         </Button>
 
         {canEditTask && (
@@ -123,7 +127,7 @@ export function TaskDetailHeader({
             className="gap-1.5 rounded-full border-border font-semibold shadow-xs hover:bg-muted/50"
           >
             <Edit className="size-4" />
-            Chỉnh sửa
+            {t("common:actions.edit")}
           </Button>
         )}
 
@@ -135,7 +139,7 @@ export function TaskDetailHeader({
             className="cursor-pointer gap-1.5 rounded-full font-semibold shadow-xs"
           >
             <Trash2 className="size-4" />
-            Xóa công việc
+            {t("project:tasksKanban.taskDetailHeader.deleteTask")}
           </Button>
         )}
       </div>

@@ -1,6 +1,7 @@
 import { PROJECT_MEMBER_WORK_MODE } from "@/config/entities/project.config"
 import { PROJECT_MESSAGES } from "@/config/messages/project.message"
 import { useProjectRoles } from "@/hooks/project/use-project-role"
+import { i18n } from "@/i18n"
 import { projectApi } from "@/lib/api/project.api"
 import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
@@ -78,7 +79,7 @@ export function useAddMemberModal({
   const addMemberMutation = useMutation({
     mutationFn: async () => {
       if (memberEmployeeId === ADD_MEMBER_NONE_VALUE) {
-        throw new Error("Vui lòng chọn nhân viên")
+        throw new Error(i18n.t("project:hooks.member.selectEmployeeRequired"))
       }
       if (isPartTime && (!hourlyRate || Number(hourlyRate) <= 0)) {
         throw new Error(PROJECT_MESSAGES.PART_TIME_HOURLY_RATE_REQUIRED)
@@ -95,7 +96,7 @@ export function useAddMemberModal({
       void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
       resetForm()
       onOpenChange(false)
-      toast.success("Thêm thành viên vào dự án thành công")
+      toast.success(i18n.t("project:hooks.member.addSuccess"))
     },
     onError: (err: unknown) => {
       setMemberError(extractErrorMessage(err))

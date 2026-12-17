@@ -1,5 +1,6 @@
 import { BackButton } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Plus, Settings, Sparkles, UserPlus } from "lucide-react"
 import { useNavigate } from "react-router-dom"
@@ -26,6 +27,7 @@ export function ProjectHeader({
   onOpenAddMember,
   onOpenAiDecompose,
 }: IProjectHeaderProps) {
+  const { t } = useLocale()
   const navigate = useNavigate()
 
   return (
@@ -34,7 +36,7 @@ export function ProjectHeader({
         <BackButton backHref="/project/list" />
         <div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Dự án chi tiết
+            {t("project:coreDashboard.header.eyebrow")}
           </span>
           <h1 className="text-2xl font-bold text-foreground mt-0.5">{name}</h1>
           {description && (
@@ -54,7 +56,7 @@ export function ProjectHeader({
               className="rounded-full shadow-xs gap-1.5 font-semibold"
             >
               <Plus className="size-4" />
-              Công việc mới
+              {t("project:coreDashboard.header.newTask")}
             </Button>
             {onOpenAiDecompose && (
               <Button
@@ -64,7 +66,7 @@ export function ProjectHeader({
                 className="rounded-full border-purple-500/30 hover:bg-purple-500/10 text-purple-600 dark:text-purple-400 gap-1.5 font-semibold shadow-xs"
               >
                 <Sparkles className="size-4" />
-                AI phân rã task
+                {t("project:coreDashboard.header.aiDecompose")}
               </Button>
             )}
           </>
@@ -79,7 +81,7 @@ export function ProjectHeader({
               className="rounded-full border-border hover:bg-muted/50 gap-1.5 font-semibold shadow-xs"
             >
               <Settings className="size-4" />
-              Chỉnh sửa dự án
+              {t("project:coreDashboard.header.editProject")}
             </Button>
             <Button
               variant="outline"
@@ -88,7 +90,7 @@ export function ProjectHeader({
               className="rounded-full border-border hover:bg-muted/50 gap-1.5 font-semibold shadow-xs"
             >
               <UserPlus className="size-4" />
-              Thêm thành viên
+              {t("project:coreDashboard.header.addMember")}
             </Button>
           </>
         )}

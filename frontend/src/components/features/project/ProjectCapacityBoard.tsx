@@ -2,6 +2,7 @@ import { EmptyState, PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProjectCapacityBoard } from "@/hooks/project/use-project-capacity-board"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDateTime } from "@/utils/formatters"
 
 import {
@@ -20,6 +21,7 @@ import { CapacityBoardProjectColumn } from "./CapacityBoardProjectColumn"
  * UI only; week navigation, querying, and categorization live in `useProjectCapacityBoard`.
  */
 export function ProjectCapacityBoard() {
+  const { t } = useLocale()
   const {
     canForecast,
     weekRangeLabel,
@@ -43,14 +45,17 @@ export function ProjectCapacityBoard() {
             <BrainCircuit className="size-5" />
           </div>
           <div>
-            <h3 className="font-bold text-base text-foreground">Project Capacity Board</h3>
+            <h3 className="font-bold text-base text-foreground">
+              {t("project:coreDashboard.capacityCopilot.boardTitle")}
+            </h3>
             <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-              Cronjob chạy ngầm mỗi tuần để refresh dự báo. Màn hình tải kết quả forecast mới nhất
-              để Admin/PM thấy project thiếu hoặc dư capacity.
+              {t("project:coreDashboard.capacityCopilot.boardDescription")}
             </p>
             {generatedAt && (
               <p className="mt-1 text-xs text-muted-foreground">
-                Cập nhật gần nhất: {formatDateTime(generatedAt)}
+                {t("project:coreDashboard.capacityCopilot.lastUpdated", {
+                  time: formatDateTime(generatedAt),
+                })}
               </p>
             )}
           </div>
@@ -63,7 +68,7 @@ export function ProjectCapacityBoard() {
             className="rounded-full font-semibold"
             onClick={handlePreviousWeek}
           >
-            Tuần trước
+            {t("project:coreDashboard.capacityCopilot.prevWeek")}
           </Button>
           <div className="flex h-10 items-center rounded-full border border-border bg-background px-4 text-sm font-semibold text-foreground shadow-xs">
             <CalendarDays className="mr-2 inline size-4 text-muted-foreground" />
@@ -75,7 +80,7 @@ export function ProjectCapacityBoard() {
             className="rounded-full font-semibold"
             onClick={handleNextWeek}
           >
-            Tuần sau
+            {t("project:coreDashboard.capacityCopilot.nextWeek")}
           </Button>
           <Button
             type="button"
@@ -84,7 +89,7 @@ export function ProjectCapacityBoard() {
             onClick={handleRefetch}
           >
             <RefreshCw className="mr-2 size-4" />
-            Tải lại kết quả
+            {t("project:coreDashboard.capacityCopilot.reloadResults")}
           </Button>
         </div>
       </div>
@@ -97,35 +102,35 @@ export function ProjectCapacityBoard() {
       ) : forecastItems.length === 0 ? (
         <EmptyState
           icon={Inbox}
-          title="Chưa có dữ liệu dự báo"
-          description="Chưa có project nào nhập cam kết tuần/milestone (Deal target %) nên chưa thể forecast."
+          title={t("project:coreDashboard.capacityCopilot.emptyTitle")}
+          description={t("project:coreDashboard.capacityCopilot.emptyDescription")}
           className="mt-5 flex-1 min-h-[240px]"
         />
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-6 xl:grid-cols-2 flex-1 min-h-0">
           <CapacityBoardProjectColumn
-            title="Project thiếu capacity"
+            title={t("project:coreDashboard.capacityCopilot.shortageColumnTitle")}
             count={shortageItems.length}
             icon={<AlertTriangle className="size-4 shrink-0" />}
             titleClassName="text-destructive"
             items={shortageItems}
-            emptyMessage="Không có project thiếu capacity trong tuần này."
+            emptyMessage={t("project:coreDashboard.capacityCopilot.shortageEmpty")}
           />
 
           <CapacityBoardProjectColumn
-            title="Project đủ hoặc dư capacity"
+            title={t("project:coreDashboard.capacityCopilot.surplusColumnTitle")}
             count={surplusItems.length}
             icon={<CheckCircle2 className="size-4 shrink-0" />}
             titleClassName="text-primary"
             items={surplusItems}
-            emptyMessage="Chưa có project dư capacity để điều phối."
+            emptyMessage={t("project:coreDashboard.capacityCopilot.surplusEmpty")}
           />
         </div>
       )}
 
       {failedItems.length > 0 && (
         <div className="mt-3 shrink-0 rounded-lg border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
-          {failedItems.length} project chưa forecast được do thiếu dữ liệu hoặc lỗi API.
+          {t("project:coreDashboard.capacityCopilot.failedNotice", { count: failedItems.length })}
         </div>
       )}
     </PageCard>

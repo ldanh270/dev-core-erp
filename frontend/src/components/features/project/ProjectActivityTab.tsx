@@ -1,5 +1,6 @@
 import { PageCard } from "@/components/common"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDateTime } from "@/utils/formatters"
 
 import { Activity } from "lucide-react"
@@ -21,11 +22,13 @@ interface IProjectActivityTabProps {
 
 /** Activity audit stream tab displaying task actions and logged work hours chronologically. */
 export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivityTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       <h3 className="font-bold text-base text-foreground mb-6 border-b border-border pb-2 flex items-center gap-1.5">
         <Activity className="size-4 text-muted-foreground" />
-        Nhật ký hoạt động (Recent Activity)
+        {t("project:coreDashboard.activity.tabTitle")}
       </h3>
 
       {isLoading ? (
@@ -35,7 +38,7 @@ export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivi
         </div>
       ) : activitiesList.length === 0 ? (
         <p className="text-xs text-muted-foreground italic py-4 text-center">
-          Không có hoạt động gần đây nào.
+          {t("project:coreDashboard.activity.empty")}
         </p>
       ) : (
         <div className="relative pl-6 border-l border-border space-y-6">
@@ -52,7 +55,9 @@ export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivi
                 <div className="text-xs text-foreground">
                   <span className="font-bold">{act.user}</span> {act.text}
                   {act.type === "spent_time" && (
-                    <span className="font-semibold text-primary ml-1">({act.hours} giờ)</span>
+                    <span className="font-semibold text-primary ml-1">
+                      {t("project:coreDashboard.activity.hoursBadge", { hours: act.hours ?? 0 })}
+                    </span>
                   )}
                 </div>
                 {act.comment && (

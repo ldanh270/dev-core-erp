@@ -5,6 +5,7 @@ import {
   useDeleteProjectTracker,
   useUpdateProjectTracker,
 } from "@/hooks/project/use-project-tracker"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectTracker } from "@/types/project-tracker.types"
 
 import { useState } from "react"
@@ -24,12 +25,14 @@ function TrackerCreateSection({
   onCreate,
   isCreating,
 }: ITrackerCreateSectionProps) {
+  const { t } = useLocale()
+
   return (
     <div className="border-t border-border pt-2 mt-2">
       <div className="flex gap-2">
         <input
           type="text"
-          placeholder="Thêm loại yêu cầu mới..."
+          placeholder={t("project:tasksKanban.trackersDropdown.addPlaceholder")}
           value={newTrackerName}
           onChange={(e) => {
             setNewTrackerName(e.target.value)
@@ -161,6 +164,7 @@ function useProjectTrackersDropdown({
   onApplyTrackers: (trackers: string[]) => void
   setTempTrackers: React.Dispatch<React.SetStateAction<string[]>>
 }) {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const createTrackerMutation = useCreateProjectTracker(projectId)
   const updateTrackerMutation = useUpdateProjectTracker(projectId)
@@ -212,9 +216,9 @@ function useProjectTrackersDropdown({
 
   const handleDeleteTracker = async (id: string, code: string) => {
     const confirmed = await confirm({
-      title: "Xóa loại yêu cầu",
-      description: "Bạn có chắc chắn muốn xóa loại yêu cầu này?",
-      confirmText: "Xóa",
+      title: t("project:tasksKanban.trackersDropdown.deleteTitle"),
+      description: t("project:tasksKanban.trackersDropdown.deleteConfirm"),
+      confirmText: t("common:actions.delete"),
       variant: "destructive",
     })
     if (confirmed) {
@@ -263,6 +267,7 @@ export function ProjectTrackersDropdown({
   isOpen,
   onOpenChange,
 }: IProjectTrackersDropdownProps) {
+  const { t } = useLocale()
   const {
     editingTrackerId,
     setEditingTrackerId,
@@ -285,10 +290,10 @@ export function ProjectTrackersDropdown({
   return (
     <div className="space-y-1.5 relative">
       <Label className="text-xs font-semibold text-muted-foreground">
-        Các loại yêu cầu được phép hoạt động
+        {t("project:tasksKanban.trackersDropdown.label")}
       </Label>
       <p className="text-[10px] text-muted-foreground mt-0.5 mb-2">
-        Chỉ chọn các loại yêu cầu được phép tạo trong dự án này (để trống nếu cho phép tất cả).
+        {t("project:tasksKanban.trackersDropdown.helper")}
       </p>
 
       {isOpen && (
@@ -311,11 +316,11 @@ export function ProjectTrackersDropdown({
         >
           <span className="truncate">
             {selectedTrackers.length === trackers.length
-              ? "Cho phép tất cả"
+              ? t("project:tasksKanban.trackersDropdown.allowAll")
               : selectedTrackers.length === 0
-                ? "Chọn ít nhất 1 loại yêu cầu"
+                ? t("project:tasksKanban.trackersDropdown.selectAtLeastOne")
                 : selectedTrackers
-                    .map((k) => trackers.find((t) => t.code === k)?.name || k)
+                    .map((k) => trackers.find((tr) => tr.code === k)?.name || k)
                     .join(", ")}
           </span>
           <ChevronDown className="size-4 shrink-0 text-muted-foreground ml-1" />
@@ -325,18 +330,18 @@ export function ProjectTrackersDropdown({
           <div className="absolute left-0 mt-1 w-full bg-popover border border-border rounded-xl p-3 shadow-lg z-50 space-y-2">
             <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5">
               <span className="text-[10px] font-bold text-muted-foreground">
-                Chọn loại công việc
+                {t("project:tasksKanban.trackersDropdown.menuHeader")}
               </span>
               <div className="flex items-center gap-2">
                 <div className="flex gap-1.5 mr-1 border-r border-border pr-2">
                   <button
                     type="button"
                     onClick={() => {
-                      setTempTrackers(trackers.map((t) => t.code))
+                      setTempTrackers(trackers.map((tr) => tr.code))
                     }}
                     className="text-[9px] font-extrabold text-primary hover:underline cursor-pointer"
                   >
-                    Tất cả
+                    {t("project:tasksKanban.trackersDropdown.selectAll")}
                   </button>
                   <button
                     type="button"
@@ -345,7 +350,7 @@ export function ProjectTrackersDropdown({
                     }}
                     className="text-[9px] font-extrabold text-muted-foreground hover:text-destructive hover:underline cursor-pointer"
                   >
-                    Xóa tất cả
+                    {t("project:tasksKanban.trackersDropdown.clearAll")}
                   </button>
                 </div>
                 <button
@@ -355,7 +360,7 @@ export function ProjectTrackersDropdown({
                     onOpenChange(false)
                   }}
                   className="size-5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary flex items-center justify-center cursor-pointer transition-colors"
-                  title="Lưu"
+                  title={t("common:actions.save")}
                 >
                   <Check className="size-3" />
                 </button>
@@ -365,7 +370,7 @@ export function ProjectTrackersDropdown({
                     onOpenChange(false)
                   }}
                   className="size-5 rounded-full bg-muted hover:bg-muted-hover text-muted-foreground flex items-center justify-center cursor-pointer transition-colors"
-                  title="Hủy"
+                  title={t("project:tasksKanban.common.cancel")}
                 >
                   <X className="size-3" />
                 </button>

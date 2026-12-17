@@ -5,6 +5,7 @@ import { groupTasksByStatus } from "@/components/features/project/kanban/project
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProjectKanban } from "@/hooks/project/use-project-kanban"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 import { useMemo } from "react"
@@ -42,6 +43,7 @@ interface IProjectKanbanTabProps {
 
 /** Kanban board workspace rendering columns, drag-and-drop cards, and workflow controls. */
 export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanbanTabProps) {
+  const { t } = useLocale()
   const {
     canManageStatuses,
     isAddColumnOpen,
@@ -90,7 +92,10 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
     handleColumnDrop,
   } = useProjectKanban({ projectId, teamLeader, user })
 
-  const tasksByStatus = useMemo(() => groupTasksByStatus(statuses, tasks), [statuses, tasks])
+  const tasksByStatus = useMemo(
+    () => new Map(Object.entries(groupTasksByStatus(statuses, tasks))),
+    [statuses, tasks],
+  )
 
   return (
     <QueryState
@@ -107,9 +112,11 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
                 <FolderKanban className="size-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-foreground">Kanban Board</h3>
+                <h3 className="font-bold text-base text-foreground">
+                  {t("project:tasksKanban.kanban.board.title")}
+                </h3>
                 <p className="text-xs text-muted-foreground">
-                  Kéo thả để cập nhật tiến độ công việc động
+                  {t("project:tasksKanban.kanban.board.subtitle")}
                 </p>
               </div>
             </div>
@@ -124,17 +131,17 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
                 className="rounded-full text-xs font-bold gap-1 px-4 shadow-sm"
               >
                 <Plus className="size-3.5" />
-                Thêm cột trạng thái
+                {t("project:tasksKanban.kanban.board.addColumn")}
               </Button>
             ) : undefined
           }
-          footerText="Kéo thả thẻ để cập nhật trạng thái hoặc kéo thả tiêu đề cột để sắp xếp thứ tự"
+          footerText={t("project:tasksKanban.kanban.board.footerHint")}
         >
           {statuses.map((status) => (
             <ProjectKanbanColumn
               key={status.id}
               status={status}
-              colTasks={tasksByStatus[status.id] || []}
+              colTasks={tasksByStatus.get(status.id) ?? []}
               statuses={statuses}
               canManageStatuses={canManageStatuses}
               draggingColumnId={draggingColumnId}
@@ -174,7 +181,7 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
                 resetForm()
                 setIsAddColumnOpen(true)
               }}
-              label="Thêm cột trạng thái"
+              label={t("project:tasksKanban.kanban.board.addColumn")}
               className="w-[290px] h-full min-h-[160px]"
             />
           )}

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 
@@ -20,6 +21,7 @@ export function TaskAttachmentDropzone({
   isDragOver,
   onDragOverChange,
 }: ITaskAttachmentDropzoneProps) {
+  const { t } = useLocale()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDragOver = (e: DragEvent) => {
@@ -38,14 +40,16 @@ export function TaskAttachmentDropzone({
       const filesArray = Array.from(e.dataTransfer.files)
       const validFiles = filesArray.filter((file) => {
         if (file.size > 10 * 1024 * 1024) {
-          toast.error(`Tệp ${file.name} vượt quá dung lượng tối đa 10MB`)
+          toast.error(t("project:tasksKanban.attachments.fileTooLarge", { name: file.name }))
           return false
         }
         return true
       })
       if (validFiles.length > 0) {
         onFilesChange([...selectedFiles, ...validFiles])
-        toast.success(`Đã thêm ${validFiles.length} tệp đính kèm (bản nháp)`)
+        toast.success(
+          t("project:tasksKanban.attachments.addedDraftFiles", { count: validFiles.length }),
+        )
       }
     }
   }
@@ -55,14 +59,16 @@ export function TaskAttachmentDropzone({
       const filesArray = Array.from(e.target.files)
       const validFiles = filesArray.filter((file) => {
         if (file.size > 10 * 1024 * 1024) {
-          toast.error(`Tệp ${file.name} vượt quá dung lượng tối đa 10MB`)
+          toast.error(t("project:tasksKanban.attachments.fileTooLarge", { name: file.name }))
           return false
         }
         return true
       })
       if (validFiles.length > 0) {
         onFilesChange([...selectedFiles, ...validFiles])
-        toast.success(`Đã thêm ${validFiles.length} tệp đính kèm (bản nháp)`)
+        toast.success(
+          t("project:tasksKanban.attachments.addedDraftFiles", { count: validFiles.length }),
+        )
       }
     }
   }
@@ -87,10 +93,14 @@ export function TaskAttachmentDropzone({
       >
         <UploadCloud className="size-8 mx-auto text-muted-foreground mb-2" />
         <p className="text-xs font-semibold text-foreground">
-          Kéo thả tệp đính kèm vào đây, hoặc{" "}
-          <span className="text-primary hover:underline">chọn tệp</span>
+          {t("project:tasksKanban.attachments.dropPromptPrefix")}{" "}
+          <span className="text-primary hover:underline">
+            {t("project:tasksKanban.attachments.chooseFile")}
+          </span>
         </p>
-        <p className="text-[11px] text-muted-foreground mt-1">Dung lượng tối đa mỗi tệp: 10MB</p>
+        <p className="text-[11px] text-muted-foreground mt-1">
+          {t("project:tasksKanban.attachments.maxSizeHint")}
+        </p>
         <input
           type="file"
           ref={fileInputRef}

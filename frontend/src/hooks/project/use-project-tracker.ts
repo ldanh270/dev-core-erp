@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import { projectTrackerApi } from "@/lib/api/project-tracker.api"
 import { toast } from "@/lib/toast"
 import type {
@@ -30,7 +31,7 @@ export function useCreateProjectTracker(projectId: string) {
     mutationFn: (data: ICreateProjectTrackerDto) => projectTrackerApi.create(projectId, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectTrackers", projectId] })
-      toast.success("Đã thêm loại yêu cầu mới")
+      toast.success(i18n.t("project:hooks.trackers.createSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -50,7 +51,7 @@ export function useUpdateProjectTracker(projectId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectTrackers", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["project", projectId] })
-      toast.success("Đã cập nhật loại yêu cầu")
+      toast.success(i18n.t("project:hooks.trackers.updateSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -69,7 +70,7 @@ export function useDeleteProjectTracker(projectId: string) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["projectTrackers", projectId] })
       void queryClient.invalidateQueries({ queryKey: ["project", projectId] })
-      toast.success("Đã xóa loại yêu cầu")
+      toast.success(i18n.t("project:hooks.trackers.deleteSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))

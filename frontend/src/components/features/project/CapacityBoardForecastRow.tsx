@@ -5,6 +5,8 @@ import {
 } from "@/config/rules/capacity-copilot.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { CAPACITY_PERCENT_WARNING_THRESHOLD } from "@/hooks/project/use-project-capacity-board"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import { cn } from "@/lib/utils"
 import type {
   ICapacityBoardProjectSnapshot,
@@ -19,9 +21,13 @@ export interface ICapacityBoardForecastRowProps {
 }
 
 const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel): string => {
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) return "Độ tin cậy cao"
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) return "Độ tin cậy vừa"
-  return "Độ tin cậy thấp"
+  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) {
+    return i18n.t("project:coreDashboard.capacityCopilot.confidenceHigh")
+  }
+  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) {
+    return i18n.t("project:coreDashboard.capacityCopilot.confidenceMedium")
+  }
+  return i18n.t("project:coreDashboard.capacityCopilot.confidenceLow")
 }
 
 const getWeakestRoleName = (forecast: ICapacityForecastResult): string => {
@@ -29,7 +35,7 @@ const getWeakestRoleName = (forecast: ICapacityForecastResult): string => {
     (current, role) => (role.effectiveHours < current.effectiveHours ? role : current),
     forecast.roles[0],
   )
-  return weakestRole?.roleName ?? "Chưa có role"
+  return weakestRole?.roleName ?? i18n.t("project:coreDashboard.capacityCopilot.unknownRoleName")
 }
 
 const getStrongestRoleName = (forecast: ICapacityForecastResult): string => {
@@ -37,7 +43,7 @@ const getStrongestRoleName = (forecast: ICapacityForecastResult): string => {
     (current, role) => (role.effectiveHours > current.effectiveHours ? role : current),
     forecast.roles[0],
   )
-  return strongestRole?.roleName ?? "Chưa có role"
+  return strongestRole?.roleName ?? i18n.t("project:coreDashboard.capacityCopilot.unknownRoleName")
 }
 
 /**
@@ -46,6 +52,7 @@ const getStrongestRoleName = (forecast: ICapacityForecastResult): string => {
  * @param props - Project forecast snapshot.
  */
 export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProps) {
+  const { t } = useLocale()
   const { forecast, projectName, errorMessage } = item
   const isShortage = forecast ? forecast.percentGap > CAPACITY_PERCENT_WARNING_THRESHOLD : false
   const highlightRole = forecast
@@ -67,8 +74,11 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
             {projectName}
           </div>
           <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-1")}>
-            Target {forecast.targetPercent}% · Predicted {forecast.predictedPercent}% · Gap{" "}
-            {forecast.percentGap}%
+            {t("project:coreDashboard.capacityCopilot.rowSummary", {
+              target: forecast.targetPercent,
+              predicted: forecast.predictedPercent,
+              gap: forecast.percentGap,
+            })}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground font-medium">
             {getConfidenceLabel(forecast.confidenceLevel)}
@@ -83,7 +93,9 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
               : "border-primary/30 bg-primary/10 text-primary",
           )}
         >
-          {isShortage ? "Thiếu capacity" : "Đủ / dư capacity"}
+          {isShortage
+            ? t("project:coreDashboard.capacityCopilot.shortageBadge")
+            : t("project:coreDashboard.capacityCopilot.surplusBadge")}
         </Badge>
       </div>
       <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-muted-foreground sm:grid-cols-3">
@@ -91,13 +103,13 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
           <span className="block font-semibold text-foreground text-sm">
             {forecast.totalEffectiveHours}h
           </span>
-          Effective hours
+          {t("project:coreDashboard.capacityCopilot.effectiveHoursLabel")}
         </div>
         <div className="rounded-lg bg-muted/50 p-2.5">
           <span className="block font-semibold text-foreground text-sm">
             {forecast.neededEffectiveHours}h
           </span>
-          Cần thêm
+          {t("project:coreDashboard.capacityCopilot.neededLabel")}
         </div>
         <div className="rounded-lg bg-muted/50 p-2.5">
           <span
@@ -106,7 +118,9 @@ export function CapacityBoardForecastRow({ item }: ICapacityBoardForecastRowProp
           >
             {highlightRole}
           </span>
-          {isShortage ? "Role nên bổ sung" : "Role đang dư"}
+          {isShortage
+            ? t("project:coreDashboard.capacityCopilot.roleToAdd")
+            : t("project:coreDashboard.capacityCopilot.roleSurplus")}
         </div>
       </div>
       {forecast.confidenceReasons.length > 0 && (

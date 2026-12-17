@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 import { CustomQueryColumnsTransfer } from "./CustomQueryColumnsTransfer"
@@ -79,12 +80,14 @@ export function CreateCustomQueryDialog({
   teamLeader,
   members,
 }: ICreateCustomQueryDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card border-border">
         <DialogHeader>
           <DialogTitle className="text-base font-bold text-foreground">
-            Tạo truy vấn mới
+            {t("project:ganttIssues.issues.createQueryDialog.title")}
           </DialogTitle>
         </DialogHeader>
 
@@ -92,14 +95,15 @@ export function CreateCustomQueryDialog({
           {/* Query Name */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              Tên truy vấn <span className="text-destructive">*</span>
+              {t("project:ganttIssues.issues.createQueryDialog.nameLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               value={newQueryName}
               onChange={(e) => {
                 setNewQueryName(e.target.value)
               }}
-              placeholder="Ví dụ: Công việc ưu tiên cao..."
+              placeholder={t("project:ganttIssues.issues.createQueryDialog.namePlaceholder")}
               className="h-9 text-xs rounded-full border-border"
               required
             />
@@ -107,13 +111,15 @@ export function CreateCustomQueryDialog({
 
           {/* Description */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold">Mô tả</Label>
+            <Label className="text-xs font-semibold">
+              {t("project:ganttIssues.issues.createQueryDialog.descriptionLabel")}
+            </Label>
             <Input
               value={newQueryDesc}
               onChange={(e) => {
                 setNewQueryDesc(e.target.value)
               }}
-              placeholder="Mô tả mục đích của truy vấn..."
+              placeholder={t("project:ganttIssues.issues.createQueryDialog.descriptionPlaceholder")}
               className="h-9 text-xs rounded-full border-border"
             />
           </div>
@@ -129,7 +135,7 @@ export function CreateCustomQueryDialog({
                 }}
                 className="rounded border-border size-4"
               />
-              Hiển thị cho tất cả dự án (Toàn cục)
+              {t("project:ganttIssues.issues.createQueryDialog.forAllProjects")}
             </label>
 
             <label className="flex items-center gap-2 text-xs font-medium cursor-pointer">
@@ -141,7 +147,7 @@ export function CreateCustomQueryDialog({
                 }}
                 className="rounded border-border size-4"
               />
-              Cột mặc định
+              {t("project:ganttIssues.issues.createQueryDialog.defaultColumns")}
             </label>
           </div>
 
@@ -175,14 +181,16 @@ export function CreateCustomQueryDialog({
               }}
               className="h-9 text-xs rounded-full cursor-pointer"
             >
-              Hủy
+              {t("project:ganttIssues.common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={!newQueryName.trim() || isSubmitting}
               className="h-9 text-xs rounded-full cursor-pointer"
             >
-              {isSubmitting ? "Đang lưu..." : "Lưu"}
+              {isSubmitting
+                ? t("project:ganttIssues.common.saving")
+                : t("project:ganttIssues.common.save")}
             </Button>
           </DialogFooter>
         </form>

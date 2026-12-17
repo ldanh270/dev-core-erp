@@ -5,6 +5,7 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
@@ -43,7 +44,7 @@ export function useTaskDetail() {
       if (activeTaskId) {
         navigate(`/project/task/${activeTaskId}`, { replace: true })
       } else {
-        toast.error("Vui lòng chọn một công việc để xem chi tiết")
+        toast.error(i18n.t("project:hooks.taskForm.selectTaskToView"))
         navigate(ROUTES.PROJECT.LIST, { replace: true })
       }
     } else {
@@ -190,9 +191,9 @@ export function useTaskDetail() {
 
   const handleDeleteTask = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Xóa công việc",
-      description: "Bạn có chắc chắn muốn xóa công việc này không?",
-      confirmText: "Xóa",
+      title: i18n.t("project:hooks.taskForm.deleteConfirmTitle"),
+      description: i18n.t("project:hooks.taskForm.deleteConfirmDescription"),
+      confirmText: i18n.t("common:actions.delete"),
       variant: "destructive",
     })
     if (confirmed) {

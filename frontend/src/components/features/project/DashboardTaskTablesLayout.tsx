@@ -1,4 +1,5 @@
 import { type IDataTableColumn, SplitLayout } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import type { ITask } from "@/types/task.types"
 
 import React from "react"
@@ -51,12 +52,14 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
   onRowContextMenu,
   activeContextMenuTaskId,
 }) => {
+  const { t } = useLocale()
+
   return (
     <SplitLayout
       left={
         <DashboardTaskTable
-          title={`Công việc được giao cho tôi (${assignedTotal})`}
-          description="Các nhiệm vụ bạn cần thực hiện"
+          title={t("project:coreDashboard.dashboard.assignedTitle", { count: assignedTotal })}
+          description={t("project:coreDashboard.dashboard.assignedDescription")}
           columns={taskColumns}
           data={assignedTasks}
           isLoading={isLoadingAssigned}
@@ -68,14 +71,14 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
           onItemsPerPageChange={onAssignedLimitChange}
           onRowContextMenu={onRowContextMenu}
           activeContextMenuTaskId={activeContextMenuTaskId}
-          emptyTitle="Không có công việc nào"
-          emptyDescription="Không có công việc nào được giao cho bạn."
+          emptyTitle={t("project:coreDashboard.dashboard.emptyTasksTitle")}
+          emptyDescription={t("project:coreDashboard.dashboard.emptyAssignedDescription")}
         />
       }
       right={
         <DashboardTaskTable
-          title={`Công việc tôi đã tạo / báo cáo (${reportedTotal})`}
-          description="Các nhiệm vụ do bạn báo cáo hoặc tạo ra"
+          title={t("project:coreDashboard.dashboard.reportedTitle", { count: reportedTotal })}
+          description={t("project:coreDashboard.dashboard.reportedDescription")}
           cardIconClassName="bg-indigo-500/10 text-indigo-500"
           columns={taskColumns}
           data={reportedTasks}
@@ -88,8 +91,8 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
           onItemsPerPageChange={onReportedLimitChange}
           onRowContextMenu={onRowContextMenu}
           activeContextMenuTaskId={activeContextMenuTaskId}
-          emptyTitle="Không có công việc nào"
-          emptyDescription="Chưa có công việc nào do bạn tạo hoặc báo cáo."
+          emptyTitle={t("project:coreDashboard.dashboard.emptyTasksTitle")}
+          emptyDescription={t("project:coreDashboard.dashboard.emptyReportedDescription")}
         />
       }
     />

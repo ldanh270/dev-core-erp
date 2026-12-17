@@ -3,6 +3,7 @@ import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TABLE_COL_WIDTH, getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { ITask } from "@/types/task.types"
 
@@ -19,17 +20,19 @@ export interface IUseTaskTableColumnsOptions {
  * Generates table column definitions for the task dashboard and task lists.
  */
 export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOptions) {
+  const { t } = useLocale()
+
   return useMemo<IDataTableColumn<ITask>[]>(
     () => [
       {
         id: "id",
-        header: "ID",
+        header: t("project:tasksKanban.tableColumns.id"),
         width: getTableColWidthPx("INDEX"),
         cell: (task) => <span className={TYPOGRAPHY.CELL_CODE}>#{task.id.substring(0, 5)}</span>,
       },
       {
         id: "project",
-        header: "Dự án",
+        header: t("project:tasksKanban.tableColumns.project"),
         width: getTableColWidthPx("DATE"),
         truncate: true,
         cell: (task) => (
@@ -40,7 +43,7 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       },
       {
         id: "tracker",
-        header: "Tracker",
+        header: t("project:tasksKanban.tableColumns.tracker"),
         width: "90px",
         cell: (task) => {
           let trackerColor = "bg-secondary text-secondary-foreground"
@@ -68,7 +71,7 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       },
       {
         id: "title",
-        header: "Tiêu đề",
+        header: t("project:tasksKanban.tableColumns.title"),
         minWidth: `${TABLE_COL_WIDTH.SCHEDULE}px`,
         truncate: true,
         cell: (task) => (
@@ -86,22 +89,22 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("project:tasksKanban.tableColumns.status"),
         width: getTableColWidthPx("PRIORITY"),
         cell: (task) => (
           <StatusPill
             label={
               task.status === "TODO"
-                ? "Đang mở"
+                ? t("project:tasksKanban.status.todo")
                 : task.status === "REOPENED"
-                  ? "Mở lại"
+                  ? t("project:tasksKanban.status.reopened")
                   : task.status === "IN_PROGRESS"
-                    ? "Đang làm"
+                    ? t("project:tasksKanban.status.inProgress")
                     : task.status === "IN_REVIEW"
-                      ? "Đánh giá"
+                      ? t("project:tasksKanban.status.inReview")
                       : task.status === "DONE"
-                        ? "Hoàn thành"
-                        : "Đã hủy"
+                        ? t("project:tasksKanban.status.done")
+                        : t("project:tasksKanban.status.cancelled")
             }
             variant={
               task.status === "DONE"
@@ -119,7 +122,7 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       },
       {
         id: "priority",
-        header: "Độ ưu tiên",
+        header: t("project:tasksKanban.tableColumns.priority"),
         width: `${TABLE_COL_WIDTH.ACTIONS}px`,
         cell: (task) => {
           let priorityColor = "bg-secondary text-secondary-foreground"
@@ -137,12 +140,12 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
               className={cn("rounded-full text-xs font-semibold px-2 py-0.5", priorityColor)}
             >
               {task.priority === "URGENT"
-                ? "Khẩn cấp"
+                ? t("project:tasksKanban.priority.urgent")
                 : task.priority === "HIGH"
-                  ? "Cao"
+                  ? t("project:tasksKanban.priority.high")
                   : task.priority === "MEDIUM"
-                    ? "Trung bình"
-                    : "Thấp"}
+                    ? t("project:tasksKanban.priority.medium")
+                    : t("project:tasksKanban.priority.low")}
             </Badge>
           )
         },
@@ -171,13 +174,13 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
               onOpenActionMenu(task, rect)
             }}
             className="rounded-full p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors cursor-pointer"
-            aria-label="Thao tác"
+            aria-label={t("common:actions.actions")}
           >
             <MoreHorizontal className="size-4" />
           </button>
         ),
       },
     ],
-    [onOpenActionMenu],
+    [onOpenActionMenu, t],
   )
 }

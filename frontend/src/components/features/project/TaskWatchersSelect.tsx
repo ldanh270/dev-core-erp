@@ -1,4 +1,5 @@
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 import type { IProjectMember } from "@/types/project.types"
 
 export interface ITaskWatchersSelectProps {
@@ -37,34 +38,38 @@ export function TaskWatchersSelect({
   onToggleWatcher,
   onSelectAllWatchers,
 }: ITaskWatchersSelectProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5">
       <div className="flex justify-between items-center">
         <Label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
-          NGƯỜI THEO DÕI
+          {t("project:tasksKanban.watchers.label")}
         </Label>
         <button
           type="button"
           onClick={onSelectAllWatchers}
           className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
         >
-          {selectedWatchers.length === members.length ? "Bỏ chọn tất cả" : "Chọn tất cả"}
+          {selectedWatchers.length === members.length
+            ? t("project:tasksKanban.watchers.deselectAll")
+            : t("project:tasksKanban.watchers.selectAll")}
         </button>
       </div>
 
       <div className="border border-border rounded-lg p-3 bg-background max-h-[140px] overflow-y-auto space-y-2">
         {isLoadingMembers ? (
           <span className="text-xs text-muted-foreground italic">
-            Đang tải danh sách thành viên...
+            {t("project:tasksKanban.watchers.loadingMembers")}
           </span>
         ) : members.length === 0 ? (
           <span className="text-xs text-muted-foreground italic">
-            Không có thành viên nào trong dự án này
+            {t("project:tasksKanban.watchers.emptyMembers")}
           </span>
         ) : (
           members.map((m) => {
             const isChecked = selectedWatchers.includes(m.employeeId)
-            const fullName = m.employee?.fullName || "Chưa rõ"
+            const fullName = m.employee?.fullName || t("project:tasksKanban.common.unknown")
             return (
               <label
                 key={m.id}

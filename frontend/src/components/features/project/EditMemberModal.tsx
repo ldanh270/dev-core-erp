@@ -5,6 +5,7 @@
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProjectMember } from "@/types/project.types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
@@ -33,6 +34,7 @@ export function EditMemberModal({
   member,
   allEmployees,
 }: IEditMemberModalProps) {
+  const { t } = useLocale()
   const employee = member ? allEmployees.find((entry) => entry.id === member.employeeId) : undefined
   const isPartTime = employee ? isPartTimeWorkSchedule(employee) : false
   const formKey = member ? `${member.employeeId}-${member.roleId ?? ""}-${isOpen}` : ""
@@ -43,11 +45,13 @@ export function EditMemberModal({
       <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            Chỉnh sửa thành viên
+            {t("project:coreDashboard.memberModal.editTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Cập nhật mức lương/giờ và chế độ làm việc cho{" "}
-            {member.employee?.fullName ?? "thành viên"}.
+            {t("project:coreDashboard.memberModal.editDescription", {
+              name:
+                member.employee?.fullName ?? t("project:coreDashboard.memberModal.memberFallback"),
+            })}
           </DialogDescription>
         </DialogHeader>
 

@@ -1,5 +1,6 @@
 import { EmptyState, PageContainer } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import React from "react"
 
@@ -17,18 +18,23 @@ export interface IProjectDetailErrorStateProps {
  * Presenter component that displays error and not found state for the Project Detail page.
  */
 export const ProjectDetailErrorState: React.FC<IProjectDetailErrorStateProps> = ({
-  title = "Không tìm thấy dự án",
-  description = "Dự án không tồn tại hoặc bạn không có quyền truy cập.",
+  title,
+  description,
   backUrl = "/project/list",
-  backLabel = "Quay lại danh sách",
+  backLabel,
 }) => {
+  const { t } = useLocale()
   const navigate = useNavigate()
+  const resolvedTitle = title ?? t("project:coreDashboard.detailError.title")
+  const resolvedDescription = description ?? t("project:coreDashboard.detailError.description")
+  const resolvedBackLabel = backLabel ?? t("project:coreDashboard.detailError.backLabel")
+
   return (
     <PageContainer variant="default">
       <EmptyState
         icon={AlertCircle}
-        title={title}
-        description={description}
+        title={resolvedTitle}
+        description={resolvedDescription}
         action={
           <Button
             onClick={() => {
@@ -36,7 +42,7 @@ export const ProjectDetailErrorState: React.FC<IProjectDetailErrorStateProps> = 
             }}
             className="rounded-full"
           >
-            {backLabel}
+            {resolvedBackLabel}
           </Button>
         }
       />

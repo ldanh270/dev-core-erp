@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import type { ITaskEstimateAiSuggestion } from "@/lib/api/task-estimate-ai.api"
 
 import {
@@ -42,6 +43,8 @@ const getWorkloadClass = (score: number): string => {
  * @param props - Candidate suggestion data, top-rank flag, and selection handler.
  */
 export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssigneeAiCardProps) {
+  const { t } = useLocale()
+
   return (
     <div
       className={`relative p-5 border rounded-2xl transition-all duration-300 hover:shadow-md bg-card/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
@@ -51,7 +54,7 @@ export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssig
       {isFirst && (
         <div className="absolute -top-3 left-4 px-2 py-0.5 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center gap-1">
           <UserCheck className="h-3 w-3" />
-          AI KHUYÊN DÙNG
+          {t("project:tasksKanban.aiAssignee.recommendedBadge")}
         </div>
       )}
 
@@ -77,21 +80,22 @@ export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssig
             <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-muted-foreground">
               <span className="flex items-center gap-1 font-medium">
                 <TrendingUp className="h-3.5 w-3.5" />
-                Khối lượng:{" "}
+                {t("project:tasksKanban.aiAssignee.workloadLabel")}{" "}
                 <span className={getWorkloadClass(suggestion.workloadScore)}>
                   {suggestion.workloadScore}%
                 </span>
               </span>
               <span className="flex items-center gap-1 font-medium">
                 <Calendar className="h-3.5 w-3.5" />
-                Lịch trình:{" "}
+                {t("project:tasksKanban.aiAssignee.scheduleLabel")}{" "}
                 {suggestion.availabilityScore === 100 ? (
                   <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-0.5">
-                    <CheckCircle2 className="h-3 w-3" /> Sẵn sàng
+                    <CheckCircle2 className="h-3 w-3" />{" "}
+                    {t("project:tasksKanban.aiAssignee.available")}
                   </span>
                 ) : (
                   <span className="text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-0.5">
-                    <XCircle className="h-3 w-3" /> Bận nghỉ phép
+                    <XCircle className="h-3 w-3" /> {t("project:tasksKanban.aiAssignee.onLeave")}
                   </span>
                 )}
               </span>
@@ -101,7 +105,7 @@ export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssig
 
         <div className="space-y-1 bg-background/50 dark:bg-background/20 p-3 rounded-xl border border-border/40">
           <div className="text-[11px] font-semibold uppercase text-primary tracking-wider mb-1 flex items-center gap-1">
-            <Brain className="h-3 w-3" /> Nhận định của AI:
+            <Brain className="h-3 w-3" /> {t("project:tasksKanban.aiAssignee.aiReasoning")}
           </div>
           {suggestion.reasons.map((reason, idx) => (
             <p
@@ -119,7 +123,7 @@ export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssig
           <div
             className={`px-3 py-1 rounded-full border text-xs font-bold ${getScoreBadgeClass(suggestion.finalScore)}`}
           >
-            {suggestion.finalScore}% Khớp
+            {t("project:tasksKanban.aiAssignee.matchScore", { score: suggestion.finalScore })}
           </div>
         </div>
         <Button
@@ -129,7 +133,7 @@ export function TaskAssigneeAiCard({ suggestion, isFirst, onSelect }: ITaskAssig
           disabled={suggestion.availabilityScore === 0}
         >
           <UserPlus className="h-3.5 w-3.5" />
-          Chọn
+          {t("project:tasksKanban.aiAssignee.selectButton")}
         </Button>
       </div>
     </div>

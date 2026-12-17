@@ -1,7 +1,9 @@
 import { useConfirm } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
@@ -40,6 +42,7 @@ export function useProjectDetail() {
   const openCreateParam = searchParams.get("createTask") === "true"
   const { user } = useAuthStore()
   const { hasAnyPermission } = usePermission()
+  const { locale } = useLocale()
   const confirm = useConfirm()
 
   const projectId = id || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID) || ""
@@ -61,7 +64,7 @@ export function useProjectDetail() {
   useEffect(() => {
     const searchStr = window.location.search
     if (!projectId) {
-      toast.error("Vui lòng chọn một dự án để xem chi tiết")
+      toast.error(i18n.t("project:hooks.projectForm.selectProjectToView"))
       navigate(ROUTES.PROJECT.LIST, { replace: true })
       return
     }
@@ -147,7 +150,7 @@ export function useProjectDetail() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
-      toast.success("Đã xóa thành viên khỏi dự án")
+      toast.success(i18n.t("project:hooks.member.removeSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -158,11 +161,11 @@ export function useProjectDetail() {
     async (employeeId: string) => {
       const memberName =
         projectMembers.find((m) => m.employeeId === employeeId)?.employee?.fullName ||
-        "thành viên này"
+        i18n.t("project:hooks.member.removeFallbackName")
 
       const ok = await confirm({
-        title: "Xóa thành viên khỏi dự án",
-        description: `Bạn có chắc chắn muốn xóa thành viên ${memberName} ra khỏi dự án này?`,
+        title: i18n.t("project:hooks.member.removeConfirmTitle"),
+        description: i18n.t("project:hooks.member.removeConfirmDescription", { name: memberName }),
         variant: "destructive",
       })
       if (ok) {
@@ -180,8 +183,8 @@ export function useProjectDetail() {
   )
 
   const activitiesList = useMemo(
-    () => buildActivitiesList(spentTimes, overviewTasks),
-    [spentTimes, overviewTasks],
+    () => buildActivitiesList(spentTimes, overviewTasks, locale),
+    [spentTimes, overviewTasks, locale],
   )
 
   return {

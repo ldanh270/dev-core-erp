@@ -1,5 +1,6 @@
 import { Label } from "@/components/ui/label"
 import { KANBAN_PALETTE_COLORS } from "@/config/entities/project.config"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Check } from "lucide-react"
 
@@ -11,9 +12,13 @@ export interface IKanbanColorPickerProps {
 
 /** Color picker presenter component for choosing Kanban column accent colors. */
 export function KanbanColorPicker({ columnColor, setColumnColor }: IKanbanColorPickerProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-bold text-foreground">Màu cột sắc đại diện</Label>
+      <Label className="text-xs font-bold text-foreground">
+        {t("project:tasksKanban.kanban.colorPickerLabel")}
+      </Label>
       <div className="flex flex-wrap gap-2.5">
         {KANBAN_PALETTE_COLORS.map((hex) => (
           <button
