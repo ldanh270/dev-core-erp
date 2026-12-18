@@ -144,7 +144,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
               )}
               <span className="truncate font-medium text-foreground">{col.name}</span>
             </span>
-            <span className="shrink-0 truncate max-w-[115px] text-[10px]">
+            <span className="shrink-0 truncate max-w-28.75 text-[10px]">
               {col.fkTargetTable ? `→ ${col.fkTargetTable}` : col.type}
             </span>
           </span>

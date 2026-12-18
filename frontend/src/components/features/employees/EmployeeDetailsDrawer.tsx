@@ -65,7 +65,7 @@ export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsD
       {isLoading && (
         <div className="p-8 space-y-8 animate-in fade-in duration-300 mt-6">
           <div className="flex gap-4 items-center">
-            <Skeleton className="w-20 h-20 rounded-full" />
+            <Skeleton className="size-20  rounded-full" />
             <div className="space-y-2">
               <Skeleton className="h-6 w-48" />
               <Skeleton className="h-4 w-32" />
@@ -133,12 +133,12 @@ function EmployeeDrawerHeader({ employee }: { employee: IEmployee }) {
   return (
     <div className="px-10 pt-14 pb-8 bg-muted/20 border-b border-border">
       <div className="flex flex-col sm:row gap-6 items-start sm:items-center">
-        <div className="w-24 h-24 rounded-full bg-background border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-sm relative">
+        <div className="size-24  rounded-full bg-background border border-border flex items-center justify-center overflow-hidden shrink-0 shadow-sm relative">
           {employee.avatar?.url ? (
             <img
               src={employee.avatar.url}
               alt={employee.fullName}
-              className="w-full h-full object-cover"
+              className="size-full  object-cover"
             />
           ) : (
             <User size={32} className="text-muted-foreground" strokeWidth={1.5} />
@@ -310,9 +310,7 @@ function EmployeeContactAndBioSection({ employee }: { employee: IEmployee }) {
                 {t("employees:directoryWizard.detailsDrawer.contact.permanentAddress")}
               </span>
             </div>
-            <span className="text-[14px] font-medium pl-7 leading-snug">
-              {employee.address || "—"}
-            </span>
+            <span className="text-sm/snug font-medium pl-7 ">{employee.address || "—"}</span>
           </div>
         </div>
       </section>

@@ -128,7 +128,7 @@ export function ActivityLogsTable({
                 key={log.id}
                 className="group hover:bg-muted/30 transition-colors duration-100"
               >
-                <TableCell className="sticky left-0 z-10 bg-background h-[60px] px-5 py-3">
+                <TableCell className="sticky left-0 z-10 bg-background h-15 px-5 py-3">
                   <div className="flex items-center gap-2.5">
                     <div className={getActionIconColor(log.actionType)}>
                       {getActionIcon(log.actionType)}
@@ -139,7 +139,7 @@ export function ActivityLogsTable({
                   </div>
                 </TableCell>
                 {!hideEmployee && (
-                  <TableCell className="h-[60px] px-5 py-3">
+                  <TableCell className="h-15 px-5 py-3">
                     <div className="text-[13px] text-foreground font-medium truncate">
                       {log.employeeName || (
                         <span className="text-muted-foreground italic">{COMMON_TEXTS.SYSTEM}</span>
@@ -150,14 +150,14 @@ export function ActivityLogsTable({
                     </div>
                   </TableCell>
                 )}
-                <TableCell className="h-[60px] px-5 py-3 text-center">
+                <TableCell className="h-15 px-5 py-3 text-center">
                   <StatusPill
                     label={getActivityCategoryLabel(log.category)}
                     variant={getSecurityCategoryVariant(log.category)}
                     className="text-[13px] px-3 py-1 font-bold uppercase"
                   />
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3 font-mono text-[12px] text-muted-foreground">
+                <TableCell className="h-15 px-5 py-3 font-mono text-[12px] text-muted-foreground">
                   <Badge
                     variant="outline"
                     className="gap-1.5 rounded-full font-mono text-xs font-normal"
@@ -166,7 +166,7 @@ export function ActivityLogsTable({
                     <span>{log.ipAddress || "—"}</span>
                   </Badge>
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3">
+                <TableCell className="h-15 px-5 py-3">
                   <div className="text-[13px] text-foreground tabular-nums">
                     {new Date(log.createdAt).toLocaleDateString(dateLocale)}
                   </div>
@@ -177,7 +177,7 @@ export function ActivityLogsTable({
                     })}
                   </div>
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3 text-center">
+                <TableCell className="h-15 px-5 py-3 text-center">
                   <Button
                     variant="ghost"
                     size="icon"

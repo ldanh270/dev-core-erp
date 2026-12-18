@@ -53,7 +53,7 @@ export function InterviewDetailTitle({ interview }: { interview: IInterviewRound
         )}
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">
-        <Calendar className="h-5 w-5 text-primary shrink-0" />
+        <Calendar className="size-5  text-primary shrink-0" />
         <span>{t("recruitment:interviewsOffers.interviewDetail.title")}</span>
       </div>
     </div>
@@ -76,7 +76,7 @@ export function InterviewDetailContent({ interview }: { interview: IInterviewRou
             {t("recruitment:interviewsOffers.interviewDetail.candidateLabel")}
           </span>
           <div className="flex items-center gap-2 mt-0.5">
-            <User className="h-4 w-4 text-primary" />
+            <User className="size-4  text-primary" />
             <span className="text-sm font-semibold text-foreground">{interview.candidateName}</span>
           </div>
         </div>
@@ -95,7 +95,7 @@ export function InterviewDetailContent({ interview }: { interview: IInterviewRou
             {t("recruitment:interviewsOffers.interviewDetail.timeLabel")}
           </span>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground mt-0.5">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+            <Clock className="size-3.5  text-muted-foreground" />
             <span>
               {interview.scheduledAt
                 ? new Date(interview.scheduledAt).toLocaleString(intlLocale)
@@ -116,9 +116,9 @@ export function InterviewDetailContent({ interview }: { interview: IInterviewRou
           </span>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground mt-0.5">
             {isVideo ? (
-              <Video className="h-3.5 w-3.5 text-primary" />
+              <Video className="size-3.5  text-primary" />
             ) : (
-              <MapPin className="h-3.5 w-3.5 text-primary" />
+              <MapPin className="size-3.5  text-primary" />
             )}
             <span>{formatLabels.get(interview.format) ?? interview.format}</span>
           </div>

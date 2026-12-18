@@ -91,7 +91,7 @@ export function KanbanColumn({
           else onDrop(event, stage.id)
         }
       }}
-      className={`flex max-h-[700px] w-[290px] shrink-0 flex-col rounded-xl border border-border/60 bg-secondary/30 transition-all duration-200 hover:bg-secondary/40 ${
+      className={`flex max-h-175 w-72.5 shrink-0 flex-col rounded-xl border border-border/60 bg-secondary/30 transition-all duration-200 hover:bg-secondary/40 ${
         draggingColumnId === stage.id
           ? "scale-[0.98] border-dashed border-muted-foreground/50 opacity-45"
           : ""
@@ -109,7 +109,7 @@ export function KanbanColumn({
             : ""
         }`}
       >
-        <div className="flex max-w-[200px] items-center gap-2">
+        <div className="flex max-w-50 items-center gap-2">
           <span
             className="size-3 shrink-0 rounded-full shadow-sm"
             style={{ backgroundColor: stage.color }}
@@ -154,7 +154,7 @@ export function KanbanColumn({
       </div>
 
       <div
-        className="min-h-[150px] flex-1 space-y-3 overflow-y-auto p-2.5 scrollbar-thin"
+        className="min-h-37.5 flex-1 space-y-3 overflow-y-auto p-2.5 scrollbar-thin"
         onDragOver={(event) => {
           if (canManageStages && !draggingColumnId) event.preventDefault()
         }}

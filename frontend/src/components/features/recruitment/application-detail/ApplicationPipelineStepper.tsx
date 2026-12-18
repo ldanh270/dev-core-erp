@@ -119,7 +119,7 @@ export function ApplicationPipelineStepper({
           )
 
           return (
-            <div key={stg.id || idx} className="flex min-w-[140px] flex-1 items-center gap-2">
+            <div key={stg.id || idx} className="flex min-w-35 flex-1 items-center gap-2">
               <div
                 className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all ${
                   isPast

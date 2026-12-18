@@ -4,7 +4,7 @@ import { AlignLeft, Database, FileText, Filter, Folder, Play, Search, Settings }
  * Render a high-quality, crisp vector SVG collaborator avatar.
  */
 const CollaboratorAvatar = () => (
-  <div className="relative h-10 w-10 overflow-hidden rounded-full border-2 border-background bg-primary/10 text-primary flex items-center justify-center shadow-md transition-all hover:scale-110">
+  <div className="relative size-10  overflow-hidden rounded-full border-2 border-background bg-primary/10 text-primary flex items-center justify-center shadow-md transition-all hover:scale-110">
     <span className="text-xs font-bold">JD</span>
   </div>
 )
@@ -13,7 +13,7 @@ const CollaboratorAvatar = () => (
  * Render a high-quality vector SVG sidebar user avatar.
  */
 const UserAvatar = () => (
-  <div className="relative h-8 w-8 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center shadow transition-all hover:scale-110 text-muted-foreground">
+  <div className="relative size-8  overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center shadow transition-all hover:scale-110 text-muted-foreground">
     <span className="text-[10px] font-bold">AD</span>
   </div>
 )
@@ -38,24 +38,24 @@ export default function MockSpreadsheetCard() {
         <div className="flex w-16 flex-col items-center justify-between bg-primary/95 py-5 text-primary-foreground/80 dark:bg-primary/90">
           <div className="flex flex-col items-center gap-6">
             {/* Logo */}
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/20 text-white font-bold">
+            <div className="flex size-8  items-center justify-center rounded-xl bg-white/20 text-white font-bold">
               Q
             </div>
             {/* Sidebar Navigation */}
             <button
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/25 text-white"
+              className="flex size-9  items-center justify-center rounded-xl bg-white/25 text-white"
               aria-label="Folder tab"
             >
               <Folder size={18} />
             </button>
             <button
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
+              className="flex size-9  items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
               aria-label="Play tab"
             >
               <Play size={18} />
             </button>
             <button
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
+              className="flex size-9  items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
               aria-label="Database tab"
             >
               <Database size={18} />
@@ -64,7 +64,7 @@ export default function MockSpreadsheetCard() {
 
           <div className="flex flex-col items-center gap-4">
             <button
-              className="flex h-9 w-9 items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
+              className="flex size-9  items-center justify-center rounded-xl hover:bg-white/10 hover:text-white"
               aria-label="Settings"
             >
               <Settings size={18} />
@@ -78,7 +78,7 @@ export default function MockSpreadsheetCard() {
           {/* Header */}
           <div className="mb-4 flex items-center justify-between border-b border-border/60 pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
+              <div className="flex size-8  items-center justify-center rounded-lg bg-blue-500/10 text-blue-600">
                 <FileText size={16} />
               </div>
               <span className="font-semibold text-sm">Example File</span>
@@ -99,7 +99,7 @@ export default function MockSpreadsheetCard() {
               <div className="h-8 w-full rounded-full border border-border bg-secondary/20 pl-9" />
             </div>
             <button
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className="flex size-8  items-center justify-center rounded-full border border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground"
               aria-label="Filter"
             >
               <Filter size={14} />
@@ -127,7 +127,7 @@ export default function MockSpreadsheetCard() {
                   <div className="col-span-1 text-center font-mono font-medium">{idx + 1}</div>
                   <div className="col-span-3 flex items-center gap-2">
                     <div
-                      className={`h-2.5 w-2.5 rounded-full ${idx % 2 === 0 ? "bg-emerald-500" : "bg-blue-500"}`}
+                      className={`size-2.5  rounded-full ${idx % 2 === 0 ? "bg-emerald-500" : "bg-blue-500"}`}
                     />
                     <div className="h-3 w-12 rounded bg-secondary/80 animate-pulse" />
                   </div>

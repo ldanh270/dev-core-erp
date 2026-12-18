@@ -32,7 +32,7 @@ export function BoardColumn({
     <div
       className={cn(
         "flex flex-col shrink-0 rounded-xl border border-border/60 bg-muted/30 transition-all duration-200 overflow-hidden h-full min-h-0",
-        isHighlighted && "border-primary/50 bg-primary/[0.03] shadow-sm ring-1 ring-primary/20",
+        isHighlighted && "border-primary/50 bg-primary/3 shadow-sm ring-1 ring-primary/20",
         className,
       )}
       {...props}
@@ -45,7 +45,7 @@ export function BoardColumn({
       >
         <div className="flex flex-col gap-2.5 p-2.5 min-h-full" {...bodyProps}>
           {isEmpty && emptyState ? (
-            <div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-muted-foreground/70 min-h-[120px]">
+            <div className="flex flex-1 items-center justify-center p-6 text-center text-xs text-muted-foreground/70 min-h-30">
               {emptyState}
             </div>
           ) : (

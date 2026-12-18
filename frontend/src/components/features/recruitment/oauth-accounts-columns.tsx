@@ -37,7 +37,7 @@ export function getOAuthAccountsColumns({
       sticky: true,
       cell: (account) => (
         <div className="flex items-center gap-2.5">
-          <Link2 className="h-4 w-4 text-primary shrink-0" />
+          <Link2 className="size-4  text-primary shrink-0" />
           <div className="min-w-0">
             <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "truncate")}>
               {account.name ||
@@ -131,7 +131,7 @@ export function getOAuthAccountsColumns({
                     }}
                     className="h-8 px-2.5 text-xs rounded-full gap-1 border-primary/30 text-primary hover:bg-primary/5"
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="size-3 " />
                     {i18n.t(
                       "recruitment:postingsIntake.oauthAccounts.actions.reauthenticate",
                       lngOptions,
@@ -154,9 +154,9 @@ export function getOAuthAccountsColumns({
                   onClick={() => {
                     onDelete(account.id, account.name)
                   }}
-                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  className="size-8  rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="size-3.5 " />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>

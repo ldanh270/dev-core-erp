@@ -31,7 +31,7 @@ export default function SidebarCollapsedNavGroup({
 }: ISidebarCollapsedNavGroupProps) {
   const Icon = group.icon
   const triggerClassName = cn(
-    "mx-auto flex h-10 w-10 items-center justify-center rounded-item transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
+    "mx-auto flex size-10  items-center justify-center rounded-item transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
     group.isActive
       ? "bg-primary/10 text-primary"
       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",

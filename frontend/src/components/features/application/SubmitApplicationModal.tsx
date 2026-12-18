@@ -65,13 +65,13 @@ function ApplicationTypePicker({ onClose }: { onClose: () => void }) {
             className="flex items-center gap-4 p-4 rounded-xl border border-border text-left hover:shadow-md hover:border-primary/50 transition-all active:scale-[0.98] bg-card hover:bg-muted/40 cursor-pointer"
           >
             <div
-              className={`h-10 w-10 shrink-0 rounded-full flex items-center justify-center ${m.color} ${m.bg}`}
+              className={`size-10  shrink-0 rounded-full flex items-center justify-center ${m.color} ${m.bg}`}
             >
               <Icon size={18} />
             </div>
             <div>
               <p className="text-[14px] font-semibold text-foreground">{m.label}</p>
-              <p className="text-[12px] text-muted-foreground mt-0.5 leading-snug">{m.hint}</p>
+              <p className="text-xs/snug text-muted-foreground mt-0.5 ">{m.hint}</p>
             </div>
           </button>
         )
@@ -452,7 +452,7 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
                 onClick={() => {
                   setStep("type")
                 }}
-                className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted"
+                className="size-8  rounded-full text-muted-foreground hover:bg-muted"
               >
                 <ArrowLeft size={16} />
               </Button>
@@ -475,7 +475,7 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="h-8 w-8 rounded-full text-muted-foreground hover:bg-muted"
+            className="size-8  rounded-full text-muted-foreground hover:bg-muted"
           >
             <X size={18} />
           </Button>
@@ -537,7 +537,7 @@ export function SubmitApplicationModal({ onClose, onSuccess, initialType }: ISub
             >
               {isSubmitting ? (
                 <>
-                  <div className="h-4 w-4 rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
+                  <div className="size-4  rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground animate-spin" />
                   {t("application:submitModal.submitting")}
                 </>
               ) : (

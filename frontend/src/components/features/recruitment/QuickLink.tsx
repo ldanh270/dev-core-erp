@@ -20,8 +20,8 @@ export function QuickLink({ title, description, icon: Icon, to, count }: IQuickL
     >
       <CardHeader className="p-4">
         <div className="flex items-start justify-between">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-            <Icon className="h-5 w-5 text-primary transition-colors group-hover:text-primary-foreground" />
+          <div className="flex size-10  items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <Icon className="size-5  text-primary transition-colors group-hover:text-primary-foreground" />
           </div>
           {count !== undefined && count > 0 && (
             <Badge variant="secondary" className="rounded-full text-xs">

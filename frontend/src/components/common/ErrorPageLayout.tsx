@@ -81,15 +81,15 @@ export function ErrorPageLayout({
       )}
     >
       {/* Ambient background glows */}
-      <div className="pointer-events-none absolute -top-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-primary/10 blur-[128px]" />
-      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[30rem] w-[30rem] rounded-full bg-primary/15 blur-[128px]" />
+      <div className="pointer-events-none absolute -top-40 -left-40 size-120  rounded-full bg-primary/10 blur-[128px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 size-120  rounded-full bg-primary/15 blur-[128px]" />
 
       {/* Decorative Grid overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px]" />
 
       <div className="relative z-10 flex w-full max-w-2xl flex-col items-center">
         <Card className="w-full border-border/80 bg-card/85 shadow-2xl backdrop-blur-xl rounded-xl overflow-hidden">
-          <div className="h-1.5 w-full bg-gradient-to-r from-primary/30 via-primary to-primary/30" />
+          <div className="h-1.5 w-full bg-linear-to-r from-primary/30 via-primary to-primary/30" />
 
           <CardHeader className="flex flex-col items-center text-center pt-8 pb-4 space-y-4">
             {badgeLabel && (
@@ -103,8 +103,8 @@ export function ErrorPageLayout({
             )}
 
             <div className="relative flex items-center justify-center my-2">
-              <div className="pointer-events-none absolute h-32 w-32 rounded-full bg-primary/25 blur-2xl" />
-              <h1 className="select-none bg-gradient-to-r from-primary via-primary/80 to-muted-foreground/60 bg-clip-text text-8xl md:text-9xl font-black tracking-tighter text-transparent">
+              <div className="pointer-events-none absolute size-32  rounded-full bg-primary/25 blur-2xl" />
+              <h1 className="select-none bg-linear-to-r from-primary via-primary/80 to-muted-foreground/60 bg-clip-text text-8xl md:text-9xl font-black tracking-tighter text-transparent">
                 {code}
               </h1>
             </div>
@@ -113,7 +113,7 @@ export function ErrorPageLayout({
               <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
                 {title}
               </CardTitle>
-              <CardDescription className="text-sm leading-relaxed text-muted-foreground">
+              <CardDescription className="text-sm/relaxed  text-muted-foreground">
                 {description}
               </CardDescription>
             </div>
@@ -166,7 +166,7 @@ export function ErrorPageLayout({
                           onClick={link.onClick}
                           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground"
                         >
-                          <Icon className="h-3.5 w-3.5 text-primary" />
+                          <Icon className="size-3.5  text-primary" />
                           {link.label}
                         </button>
                       )

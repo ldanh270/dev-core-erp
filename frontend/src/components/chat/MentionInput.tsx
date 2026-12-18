@@ -89,7 +89,7 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerEmployeeMention}
           className="border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
         >
-          <User className="h-3 w-3" />
+          <User className="size-3 " />
           {t("chat:mentionInput.triggerEmployee")}
         </Button>
         <Button
@@ -99,7 +99,7 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerProjectMention}
           className="border border-blue-500/20 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
         >
-          <Briefcase className="h-3 w-3" />
+          <Briefcase className="size-3 " />
           {t("chat:mentionInput.triggerProject")}
         </Button>
         <Button
@@ -109,7 +109,7 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerTaskMention}
           className="border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
         >
-          <CheckSquare className="h-3 w-3" />
+          <CheckSquare className="size-3 " />
           {t("chat:mentionInput.triggerTask")}
         </Button>
       </div>
@@ -123,7 +123,7 @@ export const MentionInput = React.memo(function MentionInput({
           placeholder={t("chat:mentionInput.placeholder")}
           rows={1}
           disabled={disabled || isUploading}
-          className="min-h-9 max-h-32 flex-1 resize-none border-0 bg-transparent px-1 py-1 text-sm"
+          className="min-h-9 max-h-32 flex-1 resize-none border-0 bg-transparent p-1  text-sm"
         />
 
         <div className="flex shrink-0 items-center gap-1 pb-0.5">
@@ -144,7 +144,7 @@ export const MentionInput = React.memo(function MentionInput({
             disabled={disabled || isUploading}
             title={t("chat:mentionInput.attachTitle")}
           >
-            <Paperclip className="h-4 w-4" />
+            <Paperclip className="size-4 " />
           </Button>
           <Button
             type="button"
@@ -153,7 +153,7 @@ export const MentionInput = React.memo(function MentionInput({
             disabled={(!text.trim() && !attachedFile) || Boolean(disabled) || isUploading}
             title={t("chat:mentionInput.sendTitle")}
           >
-            <Send className="h-4 w-4" />
+            <Send className="size-4 " />
           </Button>
         </div>
       </div>

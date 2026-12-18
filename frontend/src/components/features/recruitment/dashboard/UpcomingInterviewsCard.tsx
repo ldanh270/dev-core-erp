@@ -44,7 +44,7 @@ export function UpcomingInterviewsCard({ interviews, isLoading }: IUpcomingInter
           }}
         >
           {t("recruitment:coreDashboard.dashboard.upcomingInterviews.viewAll")}
-          <ArrowRight className="ml-1 h-3.5 w-3.5" />
+          <ArrowRight className="ml-1 size-3.5 " />
         </Button>
       </CardHeader>
       <CardContent>
@@ -68,7 +68,7 @@ export function UpcomingInterviewsCard({ interviews, isLoading }: IUpcomingInter
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <Calendar className="h-8 w-8 text-muted-foreground mb-2 opacity-50" />
+            <Calendar className="size-8  text-muted-foreground mb-2 opacity-50" />
             <p className="text-sm font-medium text-muted-foreground">
               {t("recruitment:coreDashboard.dashboard.upcomingInterviews.empty")}
             </p>

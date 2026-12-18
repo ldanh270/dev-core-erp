@@ -70,7 +70,7 @@ export function DatabaseErdControls({
   return (
     <>
       {/* Top toolbar with module selector, visible table count, cross-module FK switch, and viewport actions */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background px-3 py-3 sm:px-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-background p-3  sm:px-4">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <label
             htmlFor="database-erd-module"

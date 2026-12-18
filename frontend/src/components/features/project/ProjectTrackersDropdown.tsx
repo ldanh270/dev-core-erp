@@ -119,7 +119,7 @@ function TrackerItemRow({
             }}
           />
         ) : (
-          <span className="text-xs font-semibold leading-tight line-clamp-1">{tracker.name}</span>
+          <span className="text-xs/tight font-semibold  line-clamp-1">{tracker.name}</span>
         )}
       </button>
 

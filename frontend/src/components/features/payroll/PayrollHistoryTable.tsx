@@ -194,7 +194,7 @@ export function PayrollHistoryTable({ payrolls, isLoading }: IPayrollHistoryTabl
           <TableBody>
             {paginatedPayrolls.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-[60px] p-8">
+                <TableCell colSpan={7} className="h-15 p-8">
                   <EmptyState
                     icon={Clock}
                     title={t("payroll:managementPayslips.historyTable.noMatchTitle")}
@@ -261,10 +261,10 @@ function HistoryTableRow({
 
   return (
     <TableRow key={payroll.id}>
-      <TableCell className="h-[60px] px-4 py-3 text-center text-muted-foreground">
+      <TableCell className="h-15 px-4 py-3 text-center text-muted-foreground">
         {indexNumber}
       </TableCell>
-      <TableCell className="h-[60px] hidden sm:table-cell px-4 py-3">
+      <TableCell className="h-15 hidden sm:table-cell px-4 py-3">
         <button
           type="button"
           onClick={() => {
@@ -275,32 +275,32 @@ function HistoryTableRow({
           PAY-{payroll.id.substring(payroll.id.length - 8).toUpperCase()}
         </button>
       </TableCell>
-      <TableCell className="h-[60px] px-4 py-3 font-medium">
+      <TableCell className="h-15 px-4 py-3 font-medium">
         {payroll.periodMonth} / {payroll.periodYear}
       </TableCell>
-      <TableCell className="h-[60px] px-4 py-3">{formatCurrency(payroll.totalAmount)}</TableCell>
-      <TableCell className="h-[60px] px-4 py-3">
+      <TableCell className="h-15 px-4 py-3">{formatCurrency(payroll.totalAmount)}</TableCell>
+      <TableCell className="h-15 px-4 py-3">
         <StatusPill
           label={getPayrollStatusLabel(payroll.status)}
           variant={getPayrollStatusVariant(payroll.status)}
         />
       </TableCell>
-      <TableCell className="h-[60px] hidden md:table-cell px-4 py-3 text-muted-foreground">
+      <TableCell className="h-15 hidden md:table-cell px-4 py-3 text-muted-foreground">
         {new Intl.DateTimeFormat(intlLocale, {
           month: "short",
           day: "numeric",
           year: "numeric",
         }).format(new Date(payroll.createdAt))}
       </TableCell>
-      <TableCell className="h-[60px] px-4 py-3 text-right">
+      <TableCell className="h-15 px-4 py-3 text-right">
         {isDraft ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0 rounded-full">
+              <Button variant="ghost" className="size-8  p-0 rounded-full">
                 <span className="sr-only">
                   {t("payroll:managementPayslips.historyTable.openMenu")}
                 </span>
-                <MoreHorizontal className="h-4 w-4" />
+                <MoreHorizontal className="size-4 " />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40 rounded-xl">
@@ -309,7 +309,7 @@ function HistoryTableRow({
                   onApprove(payroll.id)
                 }}
               >
-                <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-600" />
+                <CheckCircle2 className="mr-2 size-4  text-emerald-600" />
                 <span>{t("payroll:managementPayslips.actions.approve")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -317,7 +317,7 @@ function HistoryTableRow({
                   onReject(payroll.id)
                 }}
               >
-                <XCircle className="mr-2 h-4 w-4 text-destructive" />
+                <XCircle className="mr-2 size-4  text-destructive" />
                 <span>{t("payroll:managementPayslips.actions.reject")}</span>
               </DropdownMenuItem>
             </DropdownMenuContent>

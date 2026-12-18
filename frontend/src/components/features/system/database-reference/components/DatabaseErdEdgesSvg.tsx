@@ -42,8 +42,8 @@ const DatabaseErdEdgeItem = memo(function DatabaseErdEdgeItem({
           strokeLinejoin="round"
           className={
             isHighlighted
-              ? "stroke-background stroke-[6] opacity-95"
-              : "stroke-background stroke-[4] opacity-85"
+              ? "stroke-background stroke-6 opacity-95"
+              : "stroke-background stroke-4 opacity-85"
           }
         />
       )}
@@ -77,7 +77,7 @@ export const DatabaseErdEdgesSvg = memo(function DatabaseErdEdgesSvg({
   activeFocusTable,
 }: IDatabaseErdEdgesSvgProps) {
   return (
-    <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+    <svg className="pointer-events-none absolute inset-0 size-full  overflow-visible">
       <defs>
         <marker
           id="database-arrow"

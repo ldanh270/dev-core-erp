@@ -35,12 +35,12 @@ export function ProfileOverviewSidebar({
       {/* Avatar Card */}
       <PageCard className="flex flex-col items-center py-6 text-center">
         <div className="relative group">
-          <div className="h-32 w-32 rounded-full border-4 border-background bg-muted flex items-center justify-center overflow-hidden shadow-md">
+          <div className="size-32  rounded-full border-4 border-background bg-muted flex items-center justify-center overflow-hidden shadow-md">
             {profile.avatar?.url ? (
               <img
                 src={profile.avatar.url}
                 alt={profile.fullName}
-                className="h-full w-full object-cover"
+                className="size-full  object-cover"
               />
             ) : (
               <span className="text-5xl font-bold text-muted-foreground">

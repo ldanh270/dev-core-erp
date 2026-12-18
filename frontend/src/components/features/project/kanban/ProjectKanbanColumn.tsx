@@ -68,7 +68,7 @@ export function ProjectKanbanColumn({
     <BoardColumn
       key={status.id}
       scrollType="always"
-      className={`w-[290px] h-full ${
+      className={`w-72.5 h-full ${
         isDraggingThisColumn
           ? "opacity-45 scale-[0.98] border-dashed border-muted-foreground/50"
           : ""

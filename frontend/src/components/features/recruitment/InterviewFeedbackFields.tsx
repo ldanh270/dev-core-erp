@@ -92,7 +92,7 @@ export function InterviewFeedbackFields({
         </Label>
         <Textarea
           placeholder={t("recruitment:interviewsOffers.feedback.strengthsPlaceholder")}
-          className="min-h-[100px] resize-none rounded-xl"
+          className="min-h-25 resize-none rounded-xl"
           value={strengths}
           onChange={(event) => setStrengths(event.target.value)}
         />
@@ -104,7 +104,7 @@ export function InterviewFeedbackFields({
         </Label>
         <Textarea
           placeholder={t("recruitment:interviewsOffers.feedback.weaknessesPlaceholder")}
-          className="min-h-[100px] resize-none rounded-xl"
+          className="min-h-25 resize-none rounded-xl"
           value={weaknesses}
           onChange={(event) => setWeaknesses(event.target.value)}
         />

@@ -211,7 +211,7 @@ function LogTimeFormFields({
           onChange={(e) => {
             setComment(e.target.value)
           }}
-          className="min-h-[80px] rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
+          className="min-h-20 rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
           maxLength={255}
         />
       </div>
@@ -271,7 +271,7 @@ export default function LogTimeModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-125 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader className="space-y-1">
           <DialogTitle className="text-lg font-bold text-foreground">
             {spentTime

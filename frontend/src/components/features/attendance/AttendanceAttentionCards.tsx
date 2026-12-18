@@ -51,7 +51,7 @@ export function AttendanceAttentionCards({
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <TimerOff className="h-4 w-4 text-warning" />
+            <TimerOff className="size-4  text-warning" />
             {t("attendance:recordsSummary.attentionCards.openCheckoutTitle")}
           </div>
           <p className="mt-2 text-2xl font-bold">{openCheckoutCount}</p>
@@ -62,7 +62,7 @@ export function AttendanceAttentionCards({
 
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <AlertTriangle className="h-4 w-4 text-warning" />
+            <AlertTriangle className="size-4  text-warning" />
             {t("attendance:recordsSummary.attentionCards.abnormalTitle")}
           </div>
           <p className="mt-2 text-2xl font-bold">{attentionRecordsCount}</p>
@@ -73,7 +73,7 @@ export function AttendanceAttentionCards({
 
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <UserCheck className="h-4 w-4 text-success" />
+            <UserCheck className="size-4  text-success" />
             {t("attendance:recordsSummary.attentionCards.correctedTitle")}
           </div>
           <p className="mt-2 text-2xl font-bold">{correctedCount}</p>

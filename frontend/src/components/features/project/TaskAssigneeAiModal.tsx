@@ -46,11 +46,11 @@ export function TaskAssigneeAiModal({
         <DialogHeader className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-primary/10 text-primary animate-pulse">
-              <Brain className="h-5 w-5" />
+              <Brain className="size-5 " />
             </div>
             <DialogTitle className="text-xl font-bold flex items-center gap-1.5">
               {t("project:tasksKanban.aiAssignee.modalTitle")}
-              <Sparkles className="h-4 w-4 text-amber-500 fill-amber-500 animate-bounce" />
+              <Sparkles className="size-4  text-amber-500 fill-amber-500 animate-bounce" />
             </DialogTitle>
           </div>
           <DialogDescription>
@@ -63,7 +63,7 @@ export function TaskAssigneeAiModal({
             <TaskAssigneeAiLoading />
           ) : suggestions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <AlertTriangle className="h-10 w-10 text-amber-500 mb-2" />
+              <AlertTriangle className="size-10  text-amber-500 mb-2" />
               <p className="font-semibold text-foreground">
                 {t("project:tasksKanban.aiAssignee.emptyTitle")}
               </p>

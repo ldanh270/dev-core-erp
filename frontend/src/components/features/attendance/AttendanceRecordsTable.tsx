@@ -99,7 +99,7 @@ export function AttendanceRecordsTable({
               <TableRow>
                 <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
                   <div className="flex items-center justify-center gap-2">
-                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    <Loader2 className="size-4  animate-spin text-primary" />
                     {t("attendance:recordsSummary.recordsTable.loading")}
                   </div>
                 </TableCell>

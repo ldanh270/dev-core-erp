@@ -48,7 +48,7 @@ export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelin
           }}
         >
           {t("recruitment:coreDashboard.dashboard.pipeline.viewPipeline")}
-          <ArrowRight className="ml-1 h-3.5 w-3.5" />
+          <ArrowRight className="ml-1 size-3.5 " />
         </Button>
       </CardHeader>
       <CardContent>
@@ -57,7 +57,7 @@ export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelin
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary/40" />
+                  <span className="size-2  rounded-full bg-primary/40" />
                   {t("recruitment:coreDashboard.dashboard.pipeline.applied")}
                 </span>
                 <span>{appStats?.byStatus?.applied ?? 0}</span>
@@ -75,7 +75,7 @@ export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelin
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary/60" />
+                  <span className="size-2  rounded-full bg-primary/60" />
                   {t("recruitment:coreDashboard.dashboard.pipeline.interviewing")}
                 </span>
                 <span>{appStats?.byStatus?.interviewing ?? 0}</span>
@@ -93,7 +93,7 @@ export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelin
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="size-2  rounded-full bg-primary" />
                   {t("recruitment:coreDashboard.dashboard.pipeline.offerSent")}
                 </span>
                 <span>{appStats?.byStatus?.offer_sent ?? 0}</span>
@@ -111,7 +111,7 @@ export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelin
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-success" />
+                  <span className="size-2  rounded-full bg-success" />
                   {t("recruitment:coreDashboard.dashboard.pipeline.hired")}
                 </span>
                 <span>{appStats?.byStatus?.hired ?? 0}</span>

@@ -67,7 +67,7 @@ export function useUsersManagementColumns({
             <div className="flex items-center gap-3">
               <div
                 className={cn(
-                  "h-9 w-9 rounded-full flex items-center justify-center border transition-all shrink-0",
+                  "size-9  rounded-full flex items-center justify-center border transition-all shrink-0",
                   isLocked
                     ? "bg-destructive/10 border-destructive/30 text-destructive"
                     : "bg-muted border-border text-muted-foreground",

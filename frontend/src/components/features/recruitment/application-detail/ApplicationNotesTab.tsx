@@ -42,7 +42,7 @@ export function ApplicationNotesTab({
             setNoteText(e.target.value)
           }}
           placeholder={t("recruitment:candidatesKanban.applicationDetail.notes.placeholder")}
-          className="min-h-[90px] rounded-xl text-xs transition-all focus:border-primary/60"
+          className="min-h-22.5 rounded-xl text-xs transition-all focus:border-primary/60"
         />
         <div className="flex justify-end">
           <Button
@@ -80,7 +80,7 @@ export function ApplicationNotesTab({
                   {format(new Date(note.createdAt), "HH:mm, dd/MM/yyyy")}
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-foreground">{note.note}</p>
+              <p className="text-xs/relaxed  text-foreground">{note.note}</p>
             </div>
           ))
         )}

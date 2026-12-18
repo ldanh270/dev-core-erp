@@ -45,8 +45,8 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
             )}
           </div>
           <DialogTitle className="mt-2 text-2xl font-bold text-foreground flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <User className="h-5 w-5 text-primary" />
+            <div className="size-10  rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <User className="size-5  text-primary" />
             </div>
             <div>
               <div>{candidate.fullName}</div>
@@ -67,7 +67,7 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
                 {t("recruitment:candidatesKanban.candidates.detail.email")}
               </span>
               <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground mt-0.5">
-                <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+                <Mail className="size-3.5  text-muted-foreground" />
                 <span>{candidate.email}</span>
               </div>
             </div>
@@ -76,7 +76,7 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
                 {t("recruitment:candidatesKanban.candidates.detail.phone")}
               </span>
               <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground mt-0.5">
-                <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                <Phone className="size-3.5  text-muted-foreground" />
                 <span>
                   {candidate.phone ||
                     t("recruitment:candidatesKanban.candidates.detail.notUpdated")}
@@ -89,7 +89,7 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
                   {t("recruitment:candidatesKanban.candidates.detail.address")}
                 </span>
                 <div className="flex items-center gap-1.5 text-sm text-foreground mt-0.5">
-                  <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                  <MapPin className="size-3.5  text-muted-foreground" />
                   <span>{candidate.address}</span>
                 </div>
               </div>
@@ -126,7 +126,7 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline bg-primary/5 px-4 py-2.5 rounded-lg border border-primary/20"
               >
-                <ExternalLink className="h-4 w-4" />
+                <ExternalLink className="size-4 " />
                 {t("recruitment:candidatesKanban.candidates.detail.viewAttachedCv")}
               </a>
             </div>

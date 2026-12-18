@@ -193,7 +193,7 @@ function ApplicationGeneralInfoCard({ application }: { application: IApplication
             <span className="text-xs text-muted-foreground font-medium">
               {t("application:detail.fields.rejectReason")}
             </span>
-            <span className="text-sm font-semibold text-foreground break-words whitespace-pre-wrap">
+            <span className="text-sm font-semibold text-foreground wrap-break-word whitespace-pre-wrap">
               {application.rejectReason}
             </span>
           </div>
@@ -310,13 +310,13 @@ function renderDetailRow(
     case "leave": {
       return (
         <>
-          <td className="px-4 py-4 text-foreground">
+          <td className="p-4  text-foreground">
             {new Date(application.startDate).toLocaleDateString(dateLocale)}
           </td>
-          <td className="px-4 py-4 text-foreground">
+          <td className="p-4  text-foreground">
             {new Date(application.endDate).toLocaleDateString(dateLocale)}
           </td>
-          <td className="px-4 py-4 text-foreground">{application.reason || "-"}</td>
+          <td className="p-4  text-foreground">{application.reason || "-"}</td>
         </>
       )
     }
@@ -329,16 +329,16 @@ function renderDetailRow(
       }
       return (
         <>
-          <td className="px-4 py-4 text-foreground">
+          <td className="p-4  text-foreground">
             {new Date(application.startDate).toLocaleDateString(dateLocale)}
           </td>
-          <td className="px-4 py-4 font-mono text-sm text-foreground">
+          <td className="p-4  font-mono text-sm text-foreground">
             {fc?.checkInAt ? fmtTime(fc.checkInAt) : "—"}
           </td>
-          <td className="px-4 py-4 font-mono text-sm text-foreground">
+          <td className="p-4  font-mono text-sm text-foreground">
             {fc?.checkOutAt ? fmtTime(fc.checkOutAt) : "—"}
           </td>
-          <td className="px-4 py-4 text-foreground">{application.reason || "-"}</td>
+          <td className="p-4  text-foreground">{application.reason || "-"}</td>
         </>
       )
     }
@@ -346,18 +346,18 @@ function renderDetailRow(
       const regime = application.regimeDetail
       return (
         <>
-          <td className="px-4 py-4 text-foreground whitespace-nowrap">
+          <td className="p-4  text-foreground whitespace-nowrap">
             <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">
               {regime?.regimeCategory?.name || "—"}
             </span>
           </td>
-          <td className="px-4 py-4 text-foreground whitespace-nowrap">
+          <td className="p-4  text-foreground whitespace-nowrap">
             {t("application:detail.table.lateEarlySummary", {
               late: regime?.lateMinutes ?? 0,
               early: regime?.earlyMinutes ?? 0,
             })}
           </td>
-          <td className="px-4 py-4 text-foreground">{application.reason || "-"}</td>
+          <td className="p-4  text-foreground">{application.reason || "-"}</td>
         </>
       )
     }
@@ -365,10 +365,10 @@ function renderDetailRow(
       const rec = application.recruitmentDetail
       return (
         <>
-          <td className="px-4 py-4 text-foreground font-medium">{rec?.positionName || "—"}</td>
-          <td className="px-4 py-4 text-foreground">{rec?.quantity || 1}</td>
+          <td className="p-4  text-foreground font-medium">{rec?.positionName || "—"}</td>
+          <td className="p-4  text-foreground">{rec?.quantity || 1}</td>
           <td
-            className="px-4 py-4 text-foreground line-clamp-2 max-w-[200px]"
+            className="p-4  text-foreground line-clamp-2 max-w-50"
             title={rec?.requirements || ""}
           >
             {rec?.requirements || "-"}
@@ -379,13 +379,13 @@ function renderDetailRow(
     default:
       return (
         <>
-          <td className="px-4 py-4 text-foreground">
+          <td className="p-4  text-foreground">
             {new Date(application.startDate).toLocaleDateString(dateLocale)}
           </td>
-          <td className="px-4 py-4 text-foreground">
+          <td className="p-4  text-foreground">
             {new Date(application.endDate).toLocaleDateString(dateLocale)}
           </td>
-          <td className="px-4 py-4 text-foreground">{application.reason || "-"}</td>
+          <td className="p-4  text-foreground">{application.reason || "-"}</td>
         </>
       )
   }

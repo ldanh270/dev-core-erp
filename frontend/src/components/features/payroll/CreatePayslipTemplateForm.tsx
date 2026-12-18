@@ -187,7 +187,7 @@ function TemplateSalaryComponentsTable({
                       onClick={onOpenSelectModal}
                       disabled={isReadOnly}
                     >
-                      <Plus className="w-4 h-4 mr-2" />
+                      <Plus className="size-4  mr-2" />
                       {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
                     </Button>
                   </TableCell>
@@ -233,13 +233,13 @@ function TemplateSalaryComponentsTable({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="size-8  rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => {
                           remove(index)
                         }}
                         disabled={isReadOnly}
                       >
-                        <Minus className="h-4 w-4" />
+                        <Minus className="size-4 " />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -257,7 +257,7 @@ function TemplateSalaryComponentsTable({
               className="rounded-full border-primary text-primary hover:bg-primary/10 shadow-none px-6"
               onClick={onOpenSelectModal}
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="size-4  mr-2" />
               {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
             </Button>
           </div>
@@ -369,7 +369,7 @@ export function CreatePayslipTemplateForm({
           onClick={onCancel}
           className="rounded-full hover:bg-accent"
         >
-          <ChevronLeft className="w-5 h-5 text-foreground" />
+          <ChevronLeft className="size-5  text-foreground" />
         </Button>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {isReadOnly

@@ -317,7 +317,7 @@ export function TaskReviewModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-125 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <div className="flex items-center gap-2">
             <FileText className="size-5 text-primary" />

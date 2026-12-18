@@ -76,7 +76,7 @@ export function RoleMembersDrawer({
         <div className="flex-1 flex flex-col min-h-0">
           <div className="mb-6 pt-6">
             <div className="flex items-center gap-2 mb-1">
-              <FolderLock className="h-5 w-5 text-primary" />
+              <FolderLock className="size-5  text-primary" />
               <h2 className={cn(TYPOGRAPHY.MODAL_TITLE, "text-foreground")}>
                 {t("security:accessLogs.roles.members.drawerTitle", { role: roleTitle })}
               </h2>
@@ -89,14 +89,14 @@ export function RoleMembersDrawer({
           <div className="flex-1 overflow-y-auto min-h-0 focus-visible:outline-none">
             {isLoading || isPlaceholderData ? (
               <div className="py-12 flex flex-col items-center justify-center">
-                <RefreshCw className="h-7 w-7 animate-spin text-muted-foreground" />
+                <RefreshCw className="size-7  animate-spin text-muted-foreground" />
                 <p className="text-xs text-muted-foreground mt-3">
                   {t("security:accessLogs.roles.members.loading")}
                 </p>
               </div>
             ) : isError ? (
               <div className="py-12 text-center bg-destructive/10 border border-destructive/20 rounded-xl p-5">
-                <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
+                <AlertTriangle className="size-8  text-destructive mx-auto mb-2" />
                 <h4 className="text-sm font-bold text-destructive">
                   {t("security:accessLogs.roles.members.errorTitle")}
                 </h4>
@@ -132,19 +132,19 @@ export function RoleMembersDrawer({
                     className="p-3.5 border border-border/80 rounded-xl bg-muted/5 flex items-center justify-between hover:bg-muted/15 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground overflow-hidden shrink-0 border border-border">
+                      <div className="size-9  rounded-full bg-muted flex items-center justify-center text-muted-foreground overflow-hidden shrink-0 border border-border">
                         {employee.avatar?.url ? (
                           <img
                             src={employee.avatar.url}
                             alt={employee.fullName}
-                            className="w-full h-full object-cover"
+                            className="size-full  object-cover"
                           />
                         ) : (
                           <User size={15} strokeWidth={1.5} />
                         )}
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-xs font-bold text-foreground leading-snug">
+                        <span className="text-xs/snug font-bold text-foreground ">
                           {employee.fullName}
                         </span>
                         <span className="text-[10px] text-muted-foreground font-mono leading-none">

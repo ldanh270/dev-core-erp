@@ -148,7 +148,7 @@ export function PartTimeSuggestionMatrix({
               <tr key={suggestion.availabilityId} className="border-t border-border">
                 <td className="px-3 py-2">
                   <input
-                    className="h-4 w-4 rounded-full accent-primary"
+                    className="size-4  rounded-full accent-primary"
                     type="checkbox"
                     checked={selectedIds.has(suggestion.availabilityId)}
                     onChange={() => {

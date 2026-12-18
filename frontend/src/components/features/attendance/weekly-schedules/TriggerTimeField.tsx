@@ -33,7 +33,7 @@ export function TriggerTimeField({ control }: ITriggerTimeFieldProps) {
         <FormLabel className="block text-sm font-medium text-foreground">
           {t("attendance:holidaysShifts.weeklySchedules.config.triggerTime.label")}
         </FormLabel>
-        <FormDescription className="max-w-sm text-xs leading-relaxed">
+        <FormDescription className="max-w-sm text-xs/relaxed ">
           {t("attendance:holidaysShifts.weeklySchedules.config.triggerTime.description")}
         </FormDescription>
       </div>

@@ -95,7 +95,7 @@ export default function JobPostingDetailPage() {
         <div className="space-y-2">
           <Button variant="ghost" className="h-8 rounded-full px-2 text-muted-foreground" asChild>
             <Link to={ROUTES.RECRUITMENT.JOB_POSTINGS}>
-              <ArrowLeft className="mr-1.5 h-4 w-4" />
+              <ArrowLeft className="mr-1.5 size-4 " />
               {t("recruitment:postingsIntake.postingDetail.header.backLabel")}
             </Link>
           </Button>
@@ -120,14 +120,14 @@ export default function JobPostingDetailPage() {
           {posting.postingUrl && (
             <Button variant="outline" className="rounded-full" asChild>
               <a href={posting.postingUrl} target="_blank" rel="noreferrer">
-                <ExternalLink className="mr-2 h-4 w-4" />
+                <ExternalLink className="mr-2 size-4 " />
                 {t("recruitment:postingsIntake.postingActions.openForm")}
               </a>
             </Button>
           )}
           {canSync && (
             <Button className="rounded-full" onClick={handleSync} disabled={isSyncPending}>
-              <RefreshCw className={`mr-2 h-4 w-4 ${isSyncPending ? "animate-spin" : ""}`} />
+              <RefreshCw className={`mr-2 size-4  ${isSyncPending ? "animate-spin" : ""}`} />
               {t("recruitment:postingsIntake.postingDetail.header.syncForm")}
             </Button>
           )}
@@ -354,7 +354,7 @@ export default function JobPostingDetailPage() {
                 void handleArchive()
               }}
             >
-              <Archive className="mr-2 h-4 w-4" />
+              <Archive className="mr-2 size-4 " />
               {t("recruitment:postingsIntake.postingDetail.activity.archiveButton")}
             </Button>
           </PageCard>

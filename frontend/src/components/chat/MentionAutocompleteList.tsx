@@ -63,19 +63,19 @@ export function MentionAutocompleteList({
         <span className="flex items-center gap-1.5">
           {activeTrigger === MENTION_PREFIX.EMPLOYEE && (
             <>
-              <User className="h-3.5 w-3.5 text-primary" />{" "}
+              <User className="size-3.5  text-primary" />{" "}
               {t("chat:mentionAutocomplete.employeeHeader")}
             </>
           )}
           {activeTrigger === MENTION_PREFIX.PROJECT && (
             <>
-              <Briefcase className="h-3.5 w-3.5 text-blue-500" />{" "}
+              <Briefcase className="size-3.5  text-blue-500" />{" "}
               {t("chat:mentionAutocomplete.projectHeader")}
             </>
           )}
           {activeTrigger === MENTION_PREFIX.TASK && (
             <>
-              <CheckSquare className="h-3.5 w-3.5 text-emerald-500" />{" "}
+              <CheckSquare className="size-3.5  text-emerald-500" />{" "}
               {t("chat:mentionAutocomplete.taskHeader")}
             </>
           )}
@@ -103,7 +103,7 @@ export function MentionAutocompleteList({
                 }}
                 className="w-full justify-start gap-2 text-xs"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
+                <span className="flex size-6  shrink-0 items-center justify-center rounded-full bg-primary/20 text-xs font-bold text-primary">
                   {employee.fullName.charAt(0)}
                 </span>
                 <span className="min-w-0 text-left">
@@ -135,8 +135,8 @@ export function MentionAutocompleteList({
                 }}
                 className="w-full justify-start gap-2 text-xs"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-blue-500">
-                  <Briefcase className="h-3.5 w-3.5" />
+                <span className="flex size-6  shrink-0 items-center justify-center rounded-full bg-blue-500/20 text-blue-500">
+                  <Briefcase className="size-3.5 " />
                 </span>
                 <span className="min-w-0 text-left">
                   <span className="block truncate">{project.name}</span>
@@ -167,8 +167,8 @@ export function MentionAutocompleteList({
                 }}
                 className="w-full justify-start gap-2 text-xs"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-500">
-                  <CheckSquare className="h-3.5 w-3.5" />
+                <span className="flex size-6  shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-500">
+                  <CheckSquare className="size-3.5 " />
                 </span>
                 <span className="min-w-0 text-left">
                   <span className="block truncate">{task.title}</span>

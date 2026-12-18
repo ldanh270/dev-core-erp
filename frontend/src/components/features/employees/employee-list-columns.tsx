@@ -61,15 +61,12 @@ export function useEmployeeListColumns({
                 onClick={() => {
                   onView(employee.id)
                 }}
-                className="font-medium text-sm leading-5 text-foreground hover:text-primary transition-colors cursor-pointer truncate"
+                className="font-medium text-sm/5  text-foreground hover:text-primary transition-colors cursor-pointer truncate"
                 title={employee.fullName}
               >
                 {employee.fullName}
               </p>
-              <p
-                className="text-xs leading-4 text-muted-foreground truncate"
-                title={employee.username}
-              >
+              <p className="text-xs/4  text-muted-foreground truncate" title={employee.username}>
                 {employee.username}
               </p>
             </div>
@@ -99,15 +96,12 @@ export function useEmployeeListColumns({
         cell: (employee) => (
           <div className="min-w-0 flex flex-col justify-center">
             <p
-              className="text-sm font-medium leading-5 text-foreground truncate"
+              className="text-sm/5 font-medium  text-foreground truncate"
               title={employee.position || ""}
             >
               {employee.position || "—"}
             </p>
-            <p
-              className="text-xs leading-4 text-muted-foreground truncate"
-              title={employee.role || ""}
-            >
+            <p className="text-xs/4  text-muted-foreground truncate" title={employee.role || ""}>
               {employee.role || "—"}
             </p>
           </div>
@@ -121,12 +115,12 @@ export function useEmployeeListColumns({
         cell: (employee) => (
           <div className="min-w-0 flex flex-col justify-center">
             <p
-              className="text-sm font-medium leading-5 text-foreground truncate"
+              className="text-sm/5 font-medium  text-foreground truncate"
               title={employee.phone || "—"}
             >
               {employee.phone || "—"}
             </p>
-            <p className="text-xs leading-4 text-muted-foreground truncate" title={employee.email}>
+            <p className="text-xs/4  text-muted-foreground truncate" title={employee.email}>
               {employee.email}
             </p>
           </div>
@@ -163,13 +157,10 @@ export function useEmployeeListColumns({
           const scheduleLabel = getWorkScheduleTypeLabel(employee.workScheduleType)
           return (
             <div className="min-w-0 flex flex-col justify-center">
-              <p
-                className="text-sm font-medium leading-5 text-foreground truncate"
-                title={typeLabel}
-              >
+              <p className="text-sm/5 font-medium  text-foreground truncate" title={typeLabel}>
                 {typeLabel}
               </p>
-              <p className="text-xs leading-4 text-muted-foreground truncate" title={scheduleLabel}>
+              <p className="text-xs/4  text-muted-foreground truncate" title={scheduleLabel}>
                 {scheduleLabel}
               </p>
             </div>

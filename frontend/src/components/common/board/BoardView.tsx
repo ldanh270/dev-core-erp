@@ -50,7 +50,7 @@ export function BoardView({
       {/* Horizontal Scrollable Board Viewport */}
       <ScrollArea
         type={scrollType}
-        className={cn("w-full flex-1 min-h-0", !height && "h-full", "[&>div]:!h-full")}
+        className={cn("w-full flex-1 min-h-0", !height && "h-full", "[&>div]:h-full!")}
       >
         <div
           className={cn(

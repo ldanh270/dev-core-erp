@@ -60,7 +60,7 @@ function CalendarGridSegment({
         </div>
 
         <div
-          className="relative grid min-h-[33rem] bg-card"
+          className="relative grid min-h-132 bg-card"
           style={{ gridTemplateColumns: gridTemplate }}
         >
           <div className="divide-y divide-border/40 border-r border-border/60">
@@ -134,7 +134,7 @@ export function CalendarGrid({
     <div className="relative space-y-3">
       {isLoading ? (
         <div className="absolute inset-0 z-20 flex items-center justify-center rounded-lg bg-background/60 backdrop-blur-xs">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <Loader2 className="size-8  animate-spin text-primary" />
         </div>
       ) : null}
 

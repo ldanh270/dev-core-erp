@@ -29,7 +29,7 @@ export function ActivityLogsCategoryFilter({
       <Filter className="size-4 shrink-0 text-muted-foreground" />
       <Select value={category || "ALL"} onValueChange={onCategoryChange}>
         <SelectTrigger
-          className={cn("w-[155px] rounded-full bg-background", TYPOGRAPHY.TOOLBAR_CONTROL)}
+          className={cn("w-38.75 rounded-full bg-background", TYPOGRAPHY.TOOLBAR_CONTROL)}
         >
           <SelectValue
             placeholder={t("security:accessLogs.activityLogs.filters.categoryPlaceholder")}

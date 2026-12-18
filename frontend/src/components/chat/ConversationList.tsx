@@ -80,8 +80,8 @@ export const ConversationList: React.FC<IConversationListProps> = ({
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
-            <MessageSquare className="w-4 h-4" />
+          <div className="size-8  rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <MessageSquare className="size-4 " />
           </div>
           <h2 className="font-semibold text-base text-foreground">
             {t("chat:conversationList.title")}
@@ -94,7 +94,7 @@ export const ConversationList: React.FC<IConversationListProps> = ({
           className="gap-1.5"
           title={t("chat:conversationList.newChatTitle")}
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="size-3.5 " />
           <span>{t("chat:conversationList.newChatButton")}</span>
         </Button>
       </div>
@@ -102,7 +102,7 @@ export const ConversationList: React.FC<IConversationListProps> = ({
       {/* Search Input */}
       <div className="p-3 border-b border-border">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-4  absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             value={searchTerm}
@@ -178,7 +178,7 @@ export const ConversationList: React.FC<IConversationListProps> = ({
           </div>
         ) : filteredConversations.length === 0 ? (
           <div className="p-8 text-center flex flex-col items-center gap-2 text-muted-foreground">
-            <MessageSquare className="w-8 h-8 opacity-40" />
+            <MessageSquare className="size-8  opacity-40" />
             <p className="text-xs">{t("chat:conversationList.empty")}</p>
           </div>
         ) : (
@@ -198,16 +198,16 @@ export const ConversationList: React.FC<IConversationListProps> = ({
                 {/* Avatar */}
                 <div className="relative shrink-0">
                   {c.type === CONVERSATION_TYPE.GROUP ? (
-                    <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
-                      <Users className="w-5 h-5" />
+                    <div className="size-10  rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                      <Users className="size-5 " />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                    <div className="size-10  rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
                       {c.avatarUrl ? (
                         <img
                           src={c.avatarUrl}
                           alt={c.title}
-                          className="w-full h-full rounded-full object-cover"
+                          className="size-full  rounded-full object-cover"
                         />
                       ) : (
                         c.title.charAt(0).toUpperCase()
@@ -221,7 +221,7 @@ export const ConversationList: React.FC<IConversationListProps> = ({
                       className="absolute -bottom-1 -right-1 p-0.5 rounded-full bg-amber-500 text-white shadow-xs"
                       title={t("chat:conversationList.pinnedTitle")}
                     >
-                      <Pin className="w-2.5 h-2.5 fill-current" />
+                      <Pin className="size-2.5  fill-current" />
                     </span>
                   )}
 
@@ -250,13 +250,13 @@ export const ConversationList: React.FC<IConversationListProps> = ({
                       </span>
                       {c.isMuted && (
                         <BellOff
-                          className="w-3 h-3 text-muted-foreground shrink-0"
+                          className="size-3  text-muted-foreground shrink-0"
                           aria-label={t("chat:conversationList.mutedAriaLabel")}
                         />
                       )}
                       {c.isRestricted && (
                         <ShieldAlert
-                          className="w-3 h-3 text-amber-500 shrink-0"
+                          className="size-3  text-amber-500 shrink-0"
                           aria-label={t("chat:conversationList.restrictedAriaLabel")}
                         />
                       )}
@@ -284,7 +284,7 @@ export const ConversationList: React.FC<IConversationListProps> = ({
                         className="opacity-0 group-hover:opacity-100"
                         title={t("chat:conversationList.optionsTitle")}
                       >
-                        <MoreVertical className="h-4 w-4" />
+                        <MoreVertical className="size-4 " />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44">

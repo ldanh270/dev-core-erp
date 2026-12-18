@@ -100,7 +100,7 @@ export function InterviewsCardsView({
                 >
                   {tab.label}
                   <span
-                    className={`inline-flex items-center justify-center min-w-[20px] h-[20px] rounded-full text-[11px] font-bold px-1.5 border ${
+                    className={`inline-flex items-center justify-center min-w-5 h-5 rounded-full text-[11px] font-bold px-1.5 border ${
                       isActive
                         ? "bg-primary border-primary text-primary-foreground"
                         : "bg-background border-border text-muted-foreground"
@@ -109,7 +109,7 @@ export function InterviewsCardsView({
                     {count}
                   </span>
                   {isActive && (
-                    <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-primary rounded-t-full" />
+                    <div className="absolute bottom-0 inset-x-0  h-0.5 bg-primary rounded-t-full" />
                   )}
                 </button>
               )

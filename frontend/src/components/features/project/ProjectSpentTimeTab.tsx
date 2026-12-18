@@ -130,7 +130,7 @@ export function ProjectSpentTimeTab({
                     <TableCell className="sticky left-0 z-10 bg-background text-xs font-semibold">
                       {st.employee?.fullName ?? SPENT_TIME_UI.EMPTY_CELL}
                     </TableCell>
-                    <TableCell className="text-xs max-w-[200px] truncate">
+                    <TableCell className="text-xs max-w-50 truncate">
                       <Link
                         to={`/project/tasks/${st.taskId}`}
                         className="text-primary hover:underline inline-flex items-center gap-1"

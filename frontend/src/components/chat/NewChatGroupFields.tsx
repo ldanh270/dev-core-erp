@@ -62,7 +62,7 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
                 }}
                 aria-label={t("chat:newChat.removeMemberAriaLabel", { name: member.fullName })}
               >
-                <X className="h-3 w-3" />
+                <X className="size-3 " />
               </Button>
             </span>
           ))}

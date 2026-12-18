@@ -29,7 +29,7 @@ export function EmployeeAttendanceSummarySheet({
       <SheetContent className="w-[95vw] max-w-[95vw]! sm:max-w-300! overflow-y-auto p-6 sm:p-8">
         {employee ? (
           <>
-            <SheetHeader className="mb-6 px-0 pt-0 pb-0">
+            <SheetHeader className="mb-6 p-0  ">
               <SheetTitle className="text-2xl">
                 {t("attendance:recordsSummary.employeeSummarySheet.title")}
               </SheetTitle>
@@ -39,7 +39,7 @@ export function EmployeeAttendanceSummarySheet({
               {employee.email ? (
                 <p className="text-sm text-muted-foreground">{employee.email}</p>
               ) : null}
-              <p className="text-xs text-muted-foreground leading-relaxed">
+              <p className="text-xs/relaxed text-muted-foreground ">
                 {t("attendance:recordsSummary.employeeSummarySheet.description")}
               </p>
             </SheetHeader>

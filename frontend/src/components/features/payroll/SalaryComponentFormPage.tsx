@@ -322,13 +322,13 @@ function SalaryComponentFormulaSection({
                 </FormControl>
                 <div className="absolute right-3 top-2.5 flex items-center">
                   {formulaStatus === FORMULA_VALIDATION_STATUS.VALIDATING && (
-                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                    <Loader2 className="size-4  animate-spin text-muted-foreground" />
                   )}
                   {formulaStatus === FORMULA_VALIDATION_STATUS.VALID && (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                    <CheckCircle2 className="size-4  text-emerald-500" />
                   )}
                   {formulaStatus === FORMULA_VALIDATION_STATUS.INVALID && (
-                    <AlertCircle className="h-4 w-4 text-destructive" />
+                    <AlertCircle className="size-4  text-destructive" />
                   )}
                 </div>
               </div>

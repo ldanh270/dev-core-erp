@@ -70,7 +70,7 @@ export function EmployeeJobFieldsSection<
           <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
             {t("employees:directoryWizard.jobFields.title")}
           </h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <p className="text-xs/relaxed text-muted-foreground ">
             {t("employees:directoryWizard.jobFields.description")}
           </p>
         </div>

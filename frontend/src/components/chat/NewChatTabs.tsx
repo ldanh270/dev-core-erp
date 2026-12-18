@@ -43,7 +43,7 @@ export function NewChatTabs({ tab, onTabChange }: INewChatTabsProps) {
         }}
         className="flex-1"
       >
-        <User className="h-3.5 w-3.5" />
+        <User className="size-3.5 " />
         {t("chat:newChat.directTab")}
       </Button>
       <Button
@@ -59,7 +59,7 @@ export function NewChatTabs({ tab, onTabChange }: INewChatTabsProps) {
         }}
         className="flex-1"
       >
-        <Users className="h-3.5 w-3.5" />
+        <Users className="size-3.5 " />
         {t("chat:newChat.groupTab")}
       </Button>
     </div>

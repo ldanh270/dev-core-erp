@@ -40,10 +40,10 @@ export function ApplicantIntakeFileUploadCard({
         className="w-full rounded-full"
         onClick={() => fileRef.current?.click()}
       >
-        <FileSpreadsheet className="mr-2 h-4 w-4" />
+        <FileSpreadsheet className="mr-2 size-4 " />
         {t("recruitment:postingsIntake.applicantIntake.fileUpload.selectButton")}
       </Button>
-      <p className="mt-4 text-xs leading-5 text-muted-foreground">
+      <p className="mt-4 text-xs/5  text-muted-foreground">
         {t("recruitment:postingsIntake.applicantIntake.fileUpload.helperPrefix", {
           maxSize: APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL,
         })}{" "}

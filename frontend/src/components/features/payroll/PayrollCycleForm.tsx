@@ -50,7 +50,7 @@ function CycleContextPanel() {
             {t("payroll:managementPayslips.cycle.context.title")}
           </h3>
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed">
+        <p className="text-muted-foreground text-sm/relaxed ">
           {t("payroll:managementPayslips.cycle.context.description")}
         </p>
       </div>
@@ -75,7 +75,7 @@ function CycleContextPanel() {
               </Tooltip>
             </TooltipProvider>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
+          <p className="text-xs/relaxed text-muted-foreground ">
             {t("payroll:managementPayslips.cycle.context.automationDescription")}
           </p>
         </div>
@@ -106,7 +106,7 @@ function ScheduleDayField({
         <FormItem className="space-y-2">
           <FormLabel className="text-sm font-medium">{label}</FormLabel>
           {description && (
-            <FormDescription className="text-xs text-muted-foreground leading-relaxed">
+            <FormDescription className="text-xs/relaxed text-muted-foreground ">
               {description}
             </FormDescription>
           )}

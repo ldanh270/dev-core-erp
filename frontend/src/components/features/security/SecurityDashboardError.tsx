@@ -14,7 +14,7 @@ export function SecurityDashboardError({ onRetry }: ISecurityDashboardErrorProps
 
   return (
     <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center">
-      <AlertTriangle className="mx-auto mb-4 h-10 w-10 text-destructive" />
+      <AlertTriangle className="mx-auto mb-4 size-10  text-destructive" />
       <h2 className="text-lg font-bold text-destructive">
         {t("security:accessLogs.common.loadErrorTitle")}
       </h2>

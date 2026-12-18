@@ -46,7 +46,7 @@ export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivi
             <div key={`${act.id}-${idx}`} className="relative">
               {/* Circle bullet on timeline vertical axis */}
               <div
-                className={`absolute -left-[31px] top-1.5 size-2.5 rounded-full border-2 border-background ${
+                className={`absolute -left-7.75 top-1.5 size-2.5 rounded-full border-2 border-background ${
                   act.type === "spent_time" ? "bg-primary" : "bg-indigo-500"
                 }`}
               />
@@ -61,7 +61,7 @@ export function ProjectActivityTab({ activitiesList, isLoading }: IProjectActivi
                   )}
                 </div>
                 {act.comment && (
-                  <div className="text-xs bg-muted/30 p-2.5 rounded-xl border border-border/40 max-w-[500px] text-muted-foreground italic">
+                  <div className="text-xs bg-muted/30 p-2.5 rounded-xl border border-border/40 max-w-125 text-muted-foreground italic">
                     &quot;{act.comment}&quot;
                   </div>
                 )}

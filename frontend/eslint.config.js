@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import betterTailwindcss from "eslint-plugin-better-tailwindcss"
 import reactPlugin from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
@@ -39,6 +40,7 @@ export default tseslint.config(
       react: reactPlugin,
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
+      "better-tailwindcss": betterTailwindcss,
     },
     languageOptions: {
       globals: {
@@ -54,10 +56,15 @@ export default tseslint.config(
       "react-hooks/set-state-in-effect": "off",
       "react/no-unescaped-entities": "warn",
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "better-tailwindcss/enforce-canonical-classes": "error",
     },
     settings: {
       react: {
         version: "detect", // Auto-detect installed React version
+      },
+      "better-tailwindcss": {
+        entryPoint: "src/index.css",
+        rootFontSize: 16,
       },
     },
   },

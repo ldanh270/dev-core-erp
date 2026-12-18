@@ -55,7 +55,7 @@ export function PayslipDailyWorkTab({
     })
 
   return (
-    <div className="max-h-[380px] overflow-auto">
+    <div className="max-h-95 overflow-auto">
       <Table>
         <TableHeader className="sticky top-0 z-10 bg-muted/40">
           <TableRow>
@@ -111,13 +111,13 @@ export function PayslipDailyWorkTab({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-full"
+                    className="size-8  rounded-full"
                     aria-label={t("payroll:managementPayslips.payslipDetail.reportDiscrepancy")}
                     onClick={() => {
                       onOpenFeedback(day.date)
                     }}
                   >
-                    <MessageSquare className="h-4 w-4" />
+                    <MessageSquare className="size-4 " />
                   </Button>
                 ) : null}
               </TableCell>

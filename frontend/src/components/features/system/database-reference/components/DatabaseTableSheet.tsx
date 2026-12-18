@@ -125,7 +125,7 @@ export function DatabaseTableSheet({
               ))}
             </div>
             {module?.description && (
-              <p className="mt-4 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-4 border-t border-border pt-4 text-xs/relaxed  text-muted-foreground">
                 {module.description}
               </p>
             )}

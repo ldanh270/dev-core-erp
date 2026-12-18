@@ -55,7 +55,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
         if (!open) handleClose()
       }}
     >
-      <DialogContent className="sm:max-w-[425px]" showCloseButton={!isExporting}>
+      <DialogContent className="sm:max-w-106.25" showCloseButton={!isExporting}>
         <DialogHeader>
           <DialogTitle>{t("security:accessLogs.export.modalTitle")}</DialogTitle>
           <DialogDescription>{t("security:accessLogs.export.modalDescription")}</DialogDescription>
@@ -95,7 +95,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {/* Counting state */}
           {progress.status === EXPORT_STATUS.COUNTING && (
             <div className="flex flex-col items-center justify-center py-6 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+              <Loader2 className="size-8  animate-spin text-primary" />
               <p className="text-sm font-medium">{t("security:accessLogs.export.counting")}</p>
             </div>
           )}
@@ -128,7 +128,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {/* Building state */}
           {progress.status === EXPORT_STATUS.BUILDING && (
             <div className="flex flex-col items-center justify-center py-6 gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
+              <Loader2 className="size-8  animate-spin text-emerald-500" />
               <p className="text-sm font-medium text-emerald-600">
                 {t("security:accessLogs.export.building")}
               </p>
@@ -141,8 +141,8 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {/* Error state */}
           {progress.status === EXPORT_STATUS.ERROR && (
             <div className="flex flex-col items-center justify-center py-4 gap-3 text-center">
-              <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                <FileWarning className="h-6 w-6 text-destructive" />
+              <div className="size-12  rounded-full bg-destructive/10 flex items-center justify-center">
+                <FileWarning className="size-6  text-destructive" />
               </div>
               <p className="text-sm font-medium text-destructive">{progress.errorMsg}</p>
             </div>
@@ -151,8 +151,8 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {/* Success state */}
           {progress.status === EXPORT_STATUS.SUCCESS && (
             <div className="flex flex-col items-center justify-center py-6 gap-3 text-center">
-              <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                <Download className="h-6 w-6 text-emerald-500" />
+              <div className="size-12  rounded-full bg-emerald-500/10 flex items-center justify-center">
+                <Download className="size-6  text-emerald-500" />
               </div>
               <p className="text-sm font-bold text-emerald-600">
                 {t("security:accessLogs.export.success")}

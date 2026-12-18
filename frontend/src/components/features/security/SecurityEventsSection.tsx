@@ -119,7 +119,7 @@ export function SecurityEventsSection({
         <div className="mt-4 space-y-0 px-1">
           {recentSecurityEvents.length === 0 ? (
             <div className="py-12 text-center">
-              <ShieldCheck className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+              <ShieldCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
                 {t("security:accessLogs.dashboard.events.recentSecurityEmpty")}
               </p>
@@ -157,7 +157,7 @@ export function SecurityEventsSection({
         <div className="mt-4 space-y-0 px-1">
           {recentRoleEvents.length === 0 ? (
             <div className="py-12 text-center">
-              <UserCheck className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+              <UserCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
                 {t("security:accessLogs.dashboard.events.recentRolesEmpty")}
               </p>

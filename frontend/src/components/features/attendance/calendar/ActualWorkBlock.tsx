@@ -38,7 +38,7 @@ export function ActualWorkBlock({
       )}
       style={actualStyle}
     >
-      <p className="truncate text-xs font-bold leading-tight">
+      <p className="truncate text-xs/tight font-bold ">
         {isMatched
           ? t("attendance:scannerCalendar.calendar.actualBlock.onShift")
           : t("attendance:scannerCalendar.calendar.actualBlock.actualTime")}

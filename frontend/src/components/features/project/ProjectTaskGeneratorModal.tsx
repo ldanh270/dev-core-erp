@@ -47,11 +47,11 @@ export function ProjectTaskGeneratorModal({
         <DialogHeader className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-xl bg-purple-500/10 text-purple-500 animate-pulse">
-              <Sparkles className="h-5 w-5" />
+              <Sparkles className="size-5 " />
             </div>
             <DialogTitle className="text-xl font-bold flex items-center gap-1.5">
               {t("project:tasksKanban.aiTaskGenerator.title")}
-              <Brain className="h-4 w-4 text-primary animate-bounce" />
+              <Brain className="size-4  text-primary animate-bounce" />
             </DialogTitle>
           </div>
           <DialogDescription>
@@ -62,14 +62,14 @@ export function ProjectTaskGeneratorModal({
         <div className="flex-1 overflow-y-auto pr-1 space-y-4 my-2">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-3">
-              <Loader2 className="h-10 w-10 text-purple-500 animate-spin" />
+              <Loader2 className="size-10  text-purple-500 animate-spin" />
               <span className="text-sm font-semibold text-muted-foreground animate-pulse">
                 {t("project:tasksKanban.aiTaskGenerator.loading")}
               </span>
             </div>
           ) : suggestions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <AlertTriangle className="h-10 w-10 text-amber-500 mb-2" />
+              <AlertTriangle className="size-10  text-amber-500 mb-2" />
               <p className="font-semibold text-foreground">
                 {t("project:tasksKanban.aiTaskGenerator.emptyTitle")}
               </p>
@@ -116,12 +116,12 @@ export function ProjectTaskGeneratorModal({
               >
                 {creating ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="size-4  animate-spin" />
                     {t("project:tasksKanban.aiTaskGenerator.creating")}
                   </>
                 ) : (
                   <>
-                    <Plus className="h-4 w-4" />
+                    <Plus className="size-4 " />
                     {t("project:tasksKanban.aiTaskGenerator.createTasks")}
                   </>
                 )}

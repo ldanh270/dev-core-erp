@@ -96,15 +96,15 @@ export function ProjectCapacityBoard() {
 
       {isLoading ? (
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 flex-1 min-h-0">
-          <Skeleton className="h-full min-h-[240px] rounded-xl" />
-          <Skeleton className="h-full min-h-[240px] rounded-xl" />
+          <Skeleton className="h-full min-h-60 rounded-xl" />
+          <Skeleton className="h-full min-h-60 rounded-xl" />
         </div>
       ) : forecastItems.length === 0 ? (
         <EmptyState
           icon={Inbox}
           title={t("project:coreDashboard.capacityCopilot.emptyTitle")}
           description={t("project:coreDashboard.capacityCopilot.emptyDescription")}
-          className="mt-5 flex-1 min-h-[240px]"
+          className="mt-5 flex-1 min-h-60"
         />
       ) : (
         <div className="mt-5 grid grid-cols-1 gap-6 xl:grid-cols-2 flex-1 min-h-0">

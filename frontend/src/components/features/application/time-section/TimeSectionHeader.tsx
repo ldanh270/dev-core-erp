@@ -36,7 +36,7 @@ export function TimeSectionHeader({ type, formIndex, onRemove }: ITimeSectionHea
   return (
     <div className="flex items-center gap-3 rounded-t-xl border-b border-border bg-muted/50 px-5 py-4">
       {formIndex !== undefined && (
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+        <div className="flex size-6  shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
           {formIndex + 1}
         </div>
       )}

@@ -52,7 +52,7 @@ export function BioPersonalInfoSection({
     >
       <div className="flex flex-col items-start gap-6 md:flex-row">
         <div className="flex flex-col items-center gap-2">
-          <div className="relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-dashed border-border bg-muted/30">
+          <div className="relative flex size-24  items-center justify-center overflow-hidden rounded-full border border-dashed border-border bg-muted/30">
             <User size={36} className="text-muted-foreground" />
           </div>
         </div>
@@ -283,7 +283,7 @@ export function BioPersonalInfoSection({
               {t("employees:directoryWizard.wizard.bio.personal.idFrontLabel")}
             </Label>
             <div className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/10 transition-colors hover:bg-muted/20">
-              <ImageIcon className="mb-1 h-7 w-7 text-muted-foreground" />
+              <ImageIcon className="mb-1 size-7  text-muted-foreground" />
               <span className="text-xs text-muted-foreground">
                 {t("employees:directoryWizard.wizard.bio.personal.idFrontUpload")}
               </span>
@@ -295,7 +295,7 @@ export function BioPersonalInfoSection({
               {t("employees:directoryWizard.wizard.bio.personal.idBackLabel")}
             </Label>
             <div className="flex h-32 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/10 transition-colors hover:bg-muted/20">
-              <ImageIcon className="mb-1 h-7 w-7 text-muted-foreground" />
+              <ImageIcon className="mb-1 size-7  text-muted-foreground" />
               <span className="text-xs text-muted-foreground">
                 {t("employees:directoryWizard.wizard.bio.personal.idBackUpload")}
               </span>

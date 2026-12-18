@@ -101,7 +101,7 @@ export default function SubsystemDropdown({ collapsed }: ISubsystemDropdownProps
         align={isCollapsed ? "center" : "end"}
         side="right"
         sideOffset={8}
-        className="w-[var(--sidebar-width)] min-w-[216px] rounded-xl p-1 shadow-md mt-2 ml-3"
+        className="w-(--sidebar-width) min-w-54 rounded-xl p-1 shadow-md mt-2 ml-3"
       >
         <div className="max-h-[60vh] overflow-y-auto">
           {navSubsystems.map((subsystem) => {
@@ -121,7 +121,7 @@ export default function SubsystemDropdown({ collapsed }: ISubsystemDropdownProps
                 }`}
               >
                 <div
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+                  className={`flex size-6  shrink-0 items-center justify-center rounded-lg ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground"

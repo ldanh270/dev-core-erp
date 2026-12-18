@@ -79,7 +79,7 @@ export function getRequisitionsColumns({
       minWidth: getTableColWidthPx("TITLE"),
       sticky: true,
       cell: (requisition) => (
-        <div className="min-w-0 max-w-[240px]">
+        <div className="min-w-0 max-w-60">
           <button
             onClick={() => {
               routerNavigate(`/recruitment/requisitions/${requisition.id}/overview`)

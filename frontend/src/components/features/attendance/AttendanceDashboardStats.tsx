@@ -29,7 +29,7 @@ export function AttendanceDashboardStats({
           <p className="text-sm font-medium tracking-tight">
             {t("attendance:recordsSummary.dashboardStats.totalEmployees")}
           </p>
-          <Users className="h-4 w-4 text-muted-foreground" />
+          <Users className="size-4  text-muted-foreground" />
         </div>
         <p className="text-2xl font-bold">{totalRecords || "—"}</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -42,7 +42,7 @@ export function AttendanceDashboardStats({
           <p className="text-sm font-medium tracking-tight">
             {t("attendance:recordsSummary.dashboardStats.present")}
           </p>
-          <UserCheck className="h-4 w-4 text-success" />
+          <UserCheck className="size-4  text-success" />
         </div>
         <p className="text-2xl font-bold text-success">{presentToday}</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -55,7 +55,7 @@ export function AttendanceDashboardStats({
           <p className="text-sm font-medium tracking-tight">
             {t("attendance:recordsSummary.dashboardStats.late")}
           </p>
-          <Clock className="h-4 w-4 text-warning" />
+          <Clock className="size-4  text-warning" />
         </div>
         <p className="text-2xl font-bold text-warning">{lateToday}</p>
         <p className="text-xs text-muted-foreground mt-1">
@@ -68,7 +68,7 @@ export function AttendanceDashboardStats({
           <p className="text-sm font-medium tracking-tight">
             {t("attendance:recordsSummary.dashboardStats.absent")}
           </p>
-          <CalendarX2 className="h-4 w-4 text-destructive" />
+          <CalendarX2 className="size-4  text-destructive" />
         </div>
         <p className="text-2xl font-bold text-destructive">{absentToday}</p>
         <p className="text-xs text-muted-foreground mt-1">

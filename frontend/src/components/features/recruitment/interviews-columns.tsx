@@ -127,9 +127,9 @@ export function getInterviewsColumns({
       cell: (interview) => (
         <div className="flex items-center gap-1.5 text-sm">
           {interview.format === "VIDEO_CALL" ? (
-            <Video className="h-3.5 w-3.5 text-muted-foreground" />
+            <Video className="size-3.5  text-muted-foreground" />
           ) : (
-            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+            <MapPin className="size-3.5  text-muted-foreground" />
           )}
           <span>
             {(interview.format && interviewFormatLabels.get(interview.format)) ||
@@ -173,7 +173,7 @@ export function getInterviewsColumns({
                 onViewDetails(interview)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
           <TooltipContent>

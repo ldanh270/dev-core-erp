@@ -23,7 +23,7 @@ export function CreateApplicationRecruitmentSection({
     <section className="relative flex shrink-0 flex-col overflow-visible rounded-xl border border-border bg-card">
       <div className="px-5 py-4 border-b border-border bg-muted/50 rounded-t-lg flex items-center gap-3">
         {formIndex !== undefined && (
-          <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
+          <div className="flex size-6  items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">
             {formIndex + 1}
           </div>
         )}
@@ -76,7 +76,7 @@ export function CreateApplicationRecruitmentSection({
             {t("application:createPage.recruitmentSection.requirementsLabel")}
           </label>
           <textarea
-            className="min-h-[100px] w-full resize-y rounded-xl border border-input bg-background p-4 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            className="min-h-25 w-full resize-y rounded-xl border border-input bg-background p-4 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             placeholder={t("application:createPage.recruitmentSection.requirementsPlaceholder")}
             value={form.requirements}
             onChange={(e) => {

@@ -34,7 +34,7 @@ export function JobPostingOAuthNotice({
         filteredOAuthAccounts.length === 0 && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
             <div className="flex items-start gap-3">
-              <ShieldAlert className="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-500 shrink-0" />
+              <ShieldAlert className="mt-0.5 size-5  text-amber-600 dark:text-amber-500 shrink-0" />
               <div>
                 <p className="font-semibold text-amber-800 dark:text-amber-300">
                   {t("recruitment:postingsIntake.oauthNotice.warningTitle")}
@@ -50,7 +50,7 @@ export function JobPostingOAuthNotice({
                 variant="outline"
                 className="rounded-full border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 text-xs shrink-0 gap-1.5"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
+                <ExternalLink className="size-3.5 " />
                 {t("recruitment:postingsIntake.oauthNotice.connectNow")}
               </Button>
             </Link>
@@ -58,7 +58,7 @@ export function JobPostingOAuthNotice({
         )}
 
       <div className="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
-        <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <FileSpreadsheet className="mt-0.5 size-4  shrink-0 text-primary" />
         <div>
           <p className="font-medium text-foreground">
             {t("recruitment:postingsIntake.oauthNotice.infoTitle")}

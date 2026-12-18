@@ -99,7 +99,7 @@ export default function NotificationPanel() {
               >
                 <Bell size={18} strokeWidth={1.5} />
                 {unreadCount > 0 && (
-                  <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-primary ring-2 ring-background">
+                  <span className="absolute right-1 top-1 flex size-4  items-center justify-center rounded-full bg-primary ring-2 ring-background">
                     <span className="text-[9px] font-bold text-primary-foreground leading-none">
                       {displayCount}
                     </span>
@@ -160,7 +160,7 @@ export default function NotificationPanel() {
                       {n.title}
                     </span>
                     <div className="flex items-center gap-1">
-                      {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                      {!n.read && <span className="size-2  shrink-0 rounded-full bg-primary" />}
                       <button
                         onClick={(e) => {
                           handleDelete(e, n.id)

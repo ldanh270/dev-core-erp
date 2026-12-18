@@ -30,7 +30,7 @@ export function BoardColumnHeader({
           {dotColor && (
             <span
               className={cn(
-                "h-2.5 w-2.5 rounded-full shrink-0 shadow-xs",
+                "size-2.5  rounded-full shrink-0 shadow-xs",
                 !dotColor.startsWith("#") && !dotColor.startsWith("rgb") && dotColor,
               )}
               style={

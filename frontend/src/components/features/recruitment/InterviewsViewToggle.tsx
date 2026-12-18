@@ -27,7 +27,7 @@ export function InterviewsViewToggle({ viewMode, onViewModeChange }: IInterviews
             }}
             className="h-7 px-3 rounded-full text-xs gap-1.5"
           >
-            <List className="h-3.5 w-3.5" />
+            <List className="size-3.5 " />
             {t("recruitment:interviewsOffers.interviewsPage.viewToggle.table")}
           </Button>
         </TooltipTrigger>
@@ -45,7 +45,7 @@ export function InterviewsViewToggle({ viewMode, onViewModeChange }: IInterviews
             }}
             className="h-7 px-3 rounded-full text-xs gap-1.5"
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
+            <LayoutGrid className="size-3.5 " />
             {t("recruitment:interviewsOffers.interviewsPage.viewToggle.cards")}
           </Button>
         </TooltipTrigger>

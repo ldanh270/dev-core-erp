@@ -36,7 +36,7 @@ export function TaskContextMenuSubmenu({
         </span>
         <ChevronRight size={11} className="shrink-0 text-muted-foreground" />
       </button>
-      <div className={`absolute ${submenuPosClass} hidden group-hover/sub:block z-[10000]`}>
+      <div className={`absolute ${submenuPosClass} hidden group-hover/sub:block z-10000`}>
         <div
           className={`bg-card text-card-foreground border border-border/80 rounded-xl shadow-xl p-1.5 ${dropdownClassName} ${submenuAlignClass}`}
         >

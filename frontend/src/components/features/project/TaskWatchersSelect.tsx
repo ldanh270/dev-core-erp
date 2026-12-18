@@ -57,7 +57,7 @@ export function TaskWatchersSelect({
         </button>
       </div>
 
-      <div className="border border-border rounded-lg p-3 bg-background max-h-[140px] overflow-y-auto space-y-2">
+      <div className="border border-border rounded-lg p-3 bg-background max-h-35 overflow-y-auto space-y-2">
         {isLoadingMembers ? (
           <span className="text-xs text-muted-foreground italic">
             {t("project:tasksKanban.watchers.loadingMembers")}
@@ -84,7 +84,7 @@ export function TaskWatchersSelect({
                   className="size-3.5 rounded border-border text-primary focus:ring-primary"
                 />
                 <div
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold border ${getAvatarColor(fullName)}`}
+                  className={`flex size-6  shrink-0 items-center justify-center rounded-full text-[10px] font-bold border ${getAvatarColor(fullName)}`}
                 >
                   {fullName.charAt(0).toUpperCase()}
                 </div>

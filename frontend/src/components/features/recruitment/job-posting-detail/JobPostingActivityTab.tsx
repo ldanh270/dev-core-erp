@@ -126,7 +126,7 @@ export function JobPostingActivityTab({
           disabled={isArchiving}
           onClick={onArchive}
         >
-          <Archive className="mr-2 h-4 w-4" />
+          <Archive className="mr-2 size-4 " />
           {t("recruitment:postingsIntake.postingDetail.activity.archiveButton")}
         </Button>
       </div>

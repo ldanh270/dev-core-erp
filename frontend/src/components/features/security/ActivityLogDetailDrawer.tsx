@@ -46,7 +46,7 @@ export function ActivityLogDetailContent({
 
   return isLoading ? (
     <div className="flex flex-col items-center justify-center py-20 gap-4">
-      <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
+      <Loader2 className="size-10  animate-spin text-primary opacity-20" />
       <p className="text-sm text-muted-foreground">
         {t("security:accessLogs.activityLogs.detail.loading")}
       </p>
@@ -59,13 +59,11 @@ export function ActivityLogDetailContent({
     <div className="space-y-6">
       {/* Header Info */}
       <div className="flex items-start gap-4 p-4 rounded-card bg-muted/30 border border-border/50">
-        <div className="h-12 w-12 rounded-item bg-primary/10 flex items-center justify-center text-primary shrink-0">
+        <div className="size-12  rounded-item bg-primary/10 flex items-center justify-center text-primary shrink-0">
           <FileText size={24} />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-base font-bold text-foreground leading-tight truncate">
-            {log.actionType}
-          </h3>
+          <h3 className="text-base/tight font-bold text-foreground  truncate">{log.actionType}</h3>
           <p className="text-xs text-muted-foreground mt-1">
             ID: <span className="font-mono">{log.id}</span>
           </p>

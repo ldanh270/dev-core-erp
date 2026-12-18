@@ -413,7 +413,7 @@ function FamilyMemberCard({
             onChange={(e) => {
               updateFamilyMember(member.id, "isDependent", e.target.checked)
             }}
-            className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+            className="size-4  rounded border-border text-primary focus:ring-primary cursor-pointer"
           />
           <Label htmlFor={`dependent-${member.id}`} className="text-xs cursor-pointer font-medium">
             {t("employees:directoryWizard.wizard.family.isDependentLabel")}

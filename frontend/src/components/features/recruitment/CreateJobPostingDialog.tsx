@@ -74,7 +74,7 @@ export function CreateJobPostingDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl rounded-xl border-border bg-background">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
-            <FileSpreadsheet className="h-5 w-5 text-primary shrink-0" />
+            <FileSpreadsheet className="size-5  text-primary shrink-0" />
             {t("recruitment:postingsIntake.createPostingDialog.title")}
           </DialogTitle>
           <DialogDescription>
@@ -178,7 +178,7 @@ export function CreateJobPostingDialog({
                     {filteredOAuthAccounts.map((acc) => (
                       <SelectItem key={acc.id} value={acc.id}>
                         <div className="flex items-center gap-2">
-                          <KeyRound className="h-3.5 w-3.5 text-primary shrink-0" />
+                          <KeyRound className="size-3.5  text-primary shrink-0" />
                           <span className="font-medium">{acc.name}</span>
                         </div>
                       </SelectItem>

@@ -59,7 +59,7 @@ export function ChatMessageActions({
           aria-label={t("chat:messageActions.ariaLabel")}
           className="mt-1 text-muted-foreground opacity-100 transition-opacity hover:text-foreground sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
         >
-          <MoreVertical className="h-4 w-4" />
+          <MoreVertical className="size-4 " />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align={isMe ? "end" : "start"} className="w-44">

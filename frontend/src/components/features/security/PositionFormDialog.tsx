@@ -118,7 +118,7 @@ export function PositionFormDialog({
                 onDescriptionChange(e.target.value)
               }}
               placeholder={t("security:accessLogs.positions.form.descriptionPlaceholder")}
-              className="rounded-xl min-h-[60px] text-sm"
+              className="rounded-xl min-h-15 text-sm"
             />
           </div>
 
@@ -149,9 +149,7 @@ export function PositionFormDialog({
                       <CheckSquare
                         className={`size-4 shrink-0 ${isChecked ? "text-primary fill-primary/10" : "text-muted-foreground"}`}
                       />
-                      <span className="text-xs font-semibold leading-tight line-clamp-1">
-                        {label}
-                      </span>
+                      <span className="text-xs/tight font-semibold  line-clamp-1">{label}</span>
                     </button>
                   )
                 })}

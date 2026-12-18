@@ -113,13 +113,10 @@ export function ProjectKanbanCard({
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs">
           <span className={TYPOGRAPHY.CELL_CODE}>#{task.id.substring(0, 5)}</span>
 
-          <div className="flex items-center gap-1.5 max-w-[150px]">
+          <div className="flex items-center gap-1.5 max-w-37.5">
             {task.assignee ? (
               <span
-                className={cn(
-                  TYPOGRAPHY.BOARD_CARD_SUB,
-                  "font-medium text-foreground max-w-[100px]",
-                )}
+                className={cn(TYPOGRAPHY.BOARD_CARD_SUB, "font-medium text-foreground max-w-25")}
                 title={task.assignee.fullName}
               >
                 {task.assignee.fullName}

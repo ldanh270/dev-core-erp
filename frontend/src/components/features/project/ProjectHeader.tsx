@@ -40,7 +40,7 @@ export function ProjectHeader({
           </span>
           <h1 className="text-2xl font-bold text-foreground mt-0.5">{name}</h1>
           {description && (
-            <p className="text-sm text-muted-foreground mt-1 max-w-[600px]">{description}</p>
+            <p className="text-sm text-muted-foreground mt-1 max-w-150">{description}</p>
           )}
         </div>
       </div>

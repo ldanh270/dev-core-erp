@@ -86,7 +86,7 @@ export function getOffersColumns({
             onViewDetails(offer)
           }}
         >
-          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="size-9  rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
             <span className="text-xs font-semibold text-primary">
               {getCandidateName(offer).charAt(0)?.toUpperCase() ?? "?"}
             </span>
@@ -196,13 +196,13 @@ export function getOffersColumns({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full hover:bg-muted h-8 w-8 text-primary"
+                  className="rounded-full hover:bg-muted size-8  text-primary"
                   onClick={() => {
                     onSendOffer(offer.id)
                   }}
                   disabled={isSending}
                 >
-                  <Send className="h-3.5 w-3.5" />
+                  <Send className="size-3.5 " />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -216,12 +216,12 @@ export function getOffersColumns({
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:bg-muted h-8 w-8"
+                className="rounded-full hover:bg-muted size-8 "
                 onClick={() => {
                   onViewDetails(offer)
                 }}
               >
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="size-3.5 " />
               </Button>
             </TooltipTrigger>
             <TooltipContent>

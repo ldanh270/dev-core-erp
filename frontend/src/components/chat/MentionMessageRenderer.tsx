@@ -61,7 +61,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
             }`}
             title={t("chat:mentionRenderer.employeeTitle", { name: label })}
           >
-            <User className="w-3 h-3 text-current shrink-0" />
+            <User className="size-3  text-current shrink-0" />
             <span>@{label}</span>
           </span>,
         )
@@ -83,7 +83,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
             title={t("chat:mentionRenderer.projectTitle", { name: label })}
           >
             <Briefcase
-              className={`w-3 h-3 shrink-0 ${isOutgoing ? "text-current" : "text-blue-500"}`}
+              className={`size-3  shrink-0 ${isOutgoing ? "text-current" : "text-blue-500"}`}
             />
             <span>#{label}</span>
           </button>,
@@ -106,7 +106,7 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
             title={t("chat:mentionRenderer.taskTitle", { name: label })}
           >
             <CheckSquare
-              className={`w-3 h-3 shrink-0 ${isOutgoing ? "text-current" : "text-emerald-500"}`}
+              className={`size-3  shrink-0 ${isOutgoing ? "text-current" : "text-emerald-500"}`}
             />
             <span>!{label}</span>
           </button>,
@@ -121,5 +121,5 @@ export const MentionMessageRenderer = React.memo(function MentionMessageRenderer
     }
   }
 
-  return !content ? null : <span className="whitespace-pre-wrap break-words">{elements}</span>
+  return !content ? null : <span className="whitespace-pre-wrap wrap-break-word">{elements}</span>
 })

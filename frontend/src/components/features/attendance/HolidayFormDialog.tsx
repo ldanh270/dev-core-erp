@@ -361,7 +361,7 @@ export function HolidayFormDialog({
               {t("actions.cancel")}
             </Button>
             <Button type="submit" disabled={isSaving}>
-              {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {isSaving ? <Loader2 className="size-4  animate-spin" /> : null}
               {t("actions.save")}
             </Button>
           </DialogFooter>

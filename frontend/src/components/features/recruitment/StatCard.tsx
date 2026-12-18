@@ -19,15 +19,15 @@ export function StatCard({ title, value, description, icon: Icon, onClick }: ISt
     >
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className={TYPOGRAPHY.TABLE_HEADER}>{title}</CardTitle>
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 transition-transform hover:scale-110">
-          <Icon className="h-4.5 w-4.5 text-primary" />
+        <div className="flex size-9  items-center justify-center rounded-full bg-primary/10 transition-transform hover:scale-110">
+          <Icon className="size-4.5  text-primary" />
         </div>
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold text-foreground">{value}</div>
         {description && (
           <p className="mt-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            <span className="size-1.5  rounded-full bg-primary" />
             {description}
           </p>
         )}

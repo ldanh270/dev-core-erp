@@ -41,7 +41,7 @@ export function CapacityBoardProjectColumn({
       </div>
       <div className="space-y-3 flex-1 min-w-0 overflow-y-auto pr-1">
         {items.length === 0 ? (
-          <div className="h-full min-h-[200px] flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/60 p-8 text-center">
+          <div className="h-full min-h-50 flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/60 p-8 text-center">
             <div className="rounded-full bg-secondary p-2.5 mb-2 text-muted-foreground">
               <Inbox className="size-5" />
             </div>

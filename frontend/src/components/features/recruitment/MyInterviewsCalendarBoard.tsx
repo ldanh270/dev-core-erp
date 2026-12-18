@@ -64,10 +64,7 @@ function MyInterviewCalendarCard({
     >
       <div className="flex items-center justify-between gap-1">
         <span
-          className={cn(
-            TYPOGRAPHY.BOARD_CARD_SUB,
-            "font-semibold text-primary truncate max-w-[120px]",
-          )}
+          className={cn(TYPOGRAPHY.BOARD_CARD_SUB, "font-semibold text-primary truncate max-w-30")}
         >
           {interview.title}
         </span>

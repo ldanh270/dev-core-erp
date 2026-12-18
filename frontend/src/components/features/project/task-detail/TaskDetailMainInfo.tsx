@@ -187,7 +187,7 @@ export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps)
         {task.description ? (
           <SafeHtml
             content={task.description}
-            className="prose prose-sm dark:prose-invert max-w-none text-sm leading-relaxed text-foreground"
+            className="prose prose-sm dark:prose-invert max-w-none text-sm/relaxed  text-foreground"
           />
         ) : (
           <p className="text-xs italic text-muted-foreground">
@@ -199,7 +199,7 @@ export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps)
       {task.resultNotes && (
         <PageCard className="p-6">
           <h3 className="mb-3 flex items-center gap-2 border-b border-border pb-2 text-base font-bold text-foreground">
-            <span className="h-2 w-2 rounded-full bg-success" />
+            <span className="size-2  rounded-full bg-success" />
             {t("project:tasksKanban.taskDetailMainInfo.resultsTitle")}
           </h3>
           <div className="space-y-4">
@@ -209,7 +209,7 @@ export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps)
               </span>
               <SafeHtml
                 content={task.resultNotes}
-                className="prose prose-sm dark:prose-invert max-w-none rounded-lg border border-border/40 bg-muted/30 p-3 text-sm leading-relaxed text-foreground"
+                className="prose prose-sm dark:prose-invert max-w-none rounded-lg border border-border/40 bg-muted/30 p-3 text-sm/relaxed  text-foreground"
               />
             </div>
           </div>

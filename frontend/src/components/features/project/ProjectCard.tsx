@@ -76,7 +76,7 @@ export function ProjectCard({
           title={t("project:coreDashboard.card.leaderTooltip", { name: leaderName })}
         >
           <User className="size-3.5 shrink-0" />
-          <span className="truncate max-w-[120px] sm:max-w-[140px] text-xs">{leaderName}</span>
+          <span className="truncate max-w-30 sm:max-w-35 text-xs">{leaderName}</span>
         </span>
       }
       actions={

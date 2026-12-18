@@ -51,7 +51,7 @@ export function PayslipOverviewCard({ payslip, onOpenFeedback }: IPayslipOvervie
         </div>
         {payslip.canFeedback ? (
           <Button type="button" className="rounded-full" onClick={onOpenFeedback}>
-            <MessageSquare className="h-4 w-4 mr-2" />
+            <MessageSquare className="size-4  mr-2" />
             {t("payroll:managementPayslips.payslipDetail.overview.feedbackButton")}
           </Button>
         ) : null}

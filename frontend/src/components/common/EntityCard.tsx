@@ -164,7 +164,7 @@ export function EntityCard({
                     >
                       {meta.label}
                     </span>
-                    <span className="text-lg font-extrabold text-foreground leading-tight">
+                    <span className="text-lg/tight font-extrabold text-foreground ">
                       {meta.value}
                     </span>
                   </div>

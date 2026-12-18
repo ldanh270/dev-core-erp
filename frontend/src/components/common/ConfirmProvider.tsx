@@ -130,7 +130,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   ? translateUiLabel(options.title, locale)
                   : t("confirm.defaultTitle")}
               </AlertDialogTitle>
-              <AlertDialogDescription className="text-xs text-muted-foreground leading-relaxed sm:col-start-2">
+              <AlertDialogDescription className="text-xs/relaxed text-muted-foreground  sm:col-start-2">
                 {options.description
                   ? translateUiLabel(options.description, locale)
                   : t("confirm.defaultDescription")}

@@ -51,7 +51,7 @@ function WeeklyScheduleEmployeePicker({
   return (
     <div className="grid gap-3">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 size-4  -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(event) => {
@@ -92,7 +92,7 @@ function WeeklyScheduleEmployeePicker({
                 onChange={() => {
                   onToggleOne(employee.id)
                 }}
-                className="h-4 w-4 rounded border-border accent-primary"
+                className="size-4  rounded border-border accent-primary"
               />
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium">{employee.fullName}</span>
@@ -203,7 +203,7 @@ export function ApplyWeeklyScheduleTemplateDialog({
       <DialogContent className="rounded-xl sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <CalendarCheck className="h-4 w-4 text-primary" />
+            <CalendarCheck className="size-4  text-primary" />
             {t("attendance:holidaysShifts.weeklySchedules.applyDialog.title")}
           </DialogTitle>
           <DialogDescription>

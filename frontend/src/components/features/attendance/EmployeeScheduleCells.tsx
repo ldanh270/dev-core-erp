@@ -23,7 +23,7 @@ export function EmployeeScheduleCells({
 
   return (
     <>
-      <div className="flex min-h-36 min-w-0 flex-col justify-center px-4 py-4">
+      <div className="flex min-h-36 min-w-0 flex-col justify-center p-4 ">
         <p className="truncate font-medium" title={employee.fullName}>
           {employee.fullName}
         </p>
@@ -47,7 +47,7 @@ export function EmployeeScheduleCells({
                 {shifts.map((entry) => (
                   <div
                     key={entry.shiftId}
-                    className="flex h-16 w-full min-w-0 flex-col justify-center rounded-lg bg-primary/10 px-2 py-2"
+                    className="flex h-16 w-full min-w-0 flex-col justify-center rounded-lg bg-primary/10 p-2 "
                   >
                     <p
                       className="truncate text-xs font-semibold text-primary"

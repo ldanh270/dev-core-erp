@@ -43,7 +43,7 @@ export function BackgroundCheckDetailTitle({
         />
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">
-        <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
+        <ShieldCheck className="size-5  text-primary shrink-0" />
         <span>{t("recruitment:candidatesKanban.backgroundChecks.detail.title")}</span>
       </div>
     </div>
@@ -83,7 +83,7 @@ export function BackgroundCheckDetailContent({
             {t("recruitment:candidatesKanban.backgroundChecks.detail.verifier")}
           </span>
           <div className="flex items-center gap-1.5 mt-0.5">
-            <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
+            <UserCheck className="size-3.5  text-muted-foreground" />
             <span className="text-sm font-medium text-foreground">
               {backgroundCheck.verifiedByName ||
                 t("recruitment:candidatesKanban.backgroundChecks.detail.unassigned")}

@@ -41,7 +41,7 @@ export function SecurityStatsRow({
         }}
       >
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center text-destructive shrink-0">
+          <div className="size-12  rounded-full bg-destructive/10 flex items-center justify-center text-destructive shrink-0">
             <Lock size={24} />
           </div>
           <div>
@@ -60,7 +60,7 @@ export function SecurityStatsRow({
         }}
       >
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center text-warning shrink-0">
+          <div className="size-12  rounded-full bg-warning/10 flex items-center justify-center text-warning shrink-0">
             <ShieldAlert size={24} />
           </div>
           <div>
@@ -79,7 +79,7 @@ export function SecurityStatsRow({
         }}
       >
         <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-success/10 flex items-center justify-center text-success shrink-0">
+          <div className="size-12  rounded-full bg-success/10 flex items-center justify-center text-success shrink-0">
             <UserCheck size={24} />
           </div>
           <div>

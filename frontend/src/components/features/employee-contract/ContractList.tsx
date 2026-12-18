@@ -85,7 +85,7 @@ export function ContractList({
     </div>
   ) : !contracts || contracts.length === 0 ? (
     <div className="flex flex-col items-center justify-center p-8 border border-dashed rounded-xl bg-card gap-3 text-center">
-      <FileText className="w-9 h-9 text-muted-foreground" />
+      <FileText className="size-9  text-muted-foreground" />
       <div className="space-y-1">
         <p className="text-sm font-medium text-foreground">
           {t("employees:contractsInsurance.contractList.emptyTitle")}
@@ -156,49 +156,49 @@ export function ContractList({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="size-8 "
                       onClick={() => {
                         onEdit(contract)
                       }}
                     >
-                      <Pencil className="h-4 w-4" />
+                      <Pencil className="size-4 " />
                     </Button>
                   )}
                   {onSign && contract.status === "PENDING_SIGNATURE" && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 text-primary hover:text-primary-foreground hover:bg-primary/10"
+                      className="size-8  text-primary hover:text-primary-foreground hover:bg-primary/10"
                       onClick={() => {
                         onSign(contract)
                       }}
                       title={t("employees:contractsInsurance.contractList.signTooltip")}
                     >
-                      <CheckCircle2 className="h-4 w-4" />
+                      <CheckCircle2 className="size-4 " />
                     </Button>
                   )}
                   {onTerminate && contract.status === "ACTIVE" && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="size-8 "
                       onClick={() => {
                         onTerminate(contract)
                       }}
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="size-4 " />
                     </Button>
                   )}
                   {onRenew && (contract.status === "ACTIVE" || contract.status === "EXPIRED") && (
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8"
+                      className="size-8 "
                       onClick={() => {
                         onRenew(contract)
                       }}
                     >
-                      <RefreshCw className="h-4 w-4" />
+                      <RefreshCw className="size-4 " />
                     </Button>
                   )}
                 </div>

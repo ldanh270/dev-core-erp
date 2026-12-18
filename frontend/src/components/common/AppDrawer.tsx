@@ -85,7 +85,7 @@ export function AppDrawer({
               )}
               {description &&
                 (typeof description === "string" ? (
-                  <SheetDescription className="text-xs text-muted-foreground leading-relaxed">
+                  <SheetDescription className="text-xs/relaxed text-muted-foreground ">
                     {translateUiLabel(description, locale)}
                   </SheetDescription>
                 ) : (
@@ -98,10 +98,10 @@ export function AppDrawer({
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                className="size-8  rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
                 aria-label={t("actions.close")}
               >
-                <X className="h-4 w-4" />
+                <X className="size-4 " />
               </Button>
             )}
           </div>
@@ -116,7 +116,7 @@ export function AppDrawer({
                   variant="secondary"
                   size="icon"
                   onClick={onClose}
-                  className="w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm border border-border shadow-sm hover:bg-muted"
+                  className="size-8  rounded-full bg-background/80 backdrop-blur-sm border border-border shadow-sm hover:bg-muted"
                   aria-label={t("actions.close")}
                 >
                   <X size={16} className="text-muted-foreground" />

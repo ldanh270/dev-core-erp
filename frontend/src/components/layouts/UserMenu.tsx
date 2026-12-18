@@ -60,7 +60,7 @@ export default function UserMenu({ collapsed, isMobile = false }: IUserMenuProps
           <div
             className={`flex min-w-0 flex-1 items-center overflow-hidden ${isCollapsed ? "justify-center" : "gap-2.5"}`}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
+            <div className="flex size-8  shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
               {userInitial}
             </div>
             {!isCollapsed && (

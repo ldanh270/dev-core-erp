@@ -21,7 +21,7 @@ export function PayslipAttendanceSummary({
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50 flex items-center gap-2">
-        <Clock className="h-5 w-5 text-muted-foreground" />
+        <Clock className="size-5  text-muted-foreground" />
         <h2 className="font-semibold text-foreground">
           {t("payroll:managementPayslips.payslipDetail.attendanceSummary.title")}
         </h2>

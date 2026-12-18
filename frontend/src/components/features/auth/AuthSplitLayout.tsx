@@ -5,7 +5,7 @@ import type { ReactNode } from "react"
 function GeometricBackground() {
   return (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none opacity-35">
-      <svg className="h-full w-full" viewBox="0 0 800 800" preserveAspectRatio="none" fill="none">
+      <svg className="size-full " viewBox="0 0 800 800" preserveAspectRatio="none" fill="none">
         <path d="M-100,-100 L450,150 L250,650 L-100,550 Z" fill="url(#geom-grad)" />
         <path d="M350,50 L950,350 L650,850 L250,750 Z" fill="url(#geom-grad-2)" />
         <defs>
@@ -64,13 +64,13 @@ export function AuthSplitLayout({
 
         {/* Feature Teaser */}
         <div className="relative z-10 my-auto flex flex-col items-start space-y-6 max-w-md">
-          <h1 className="text-4xl font-bold leading-tight">{title}</h1>
-          <p className="text-white/80 text-base leading-relaxed">{description}</p>
+          <h1 className="text-4xl/tight font-bold ">{title}</h1>
+          <p className="text-white/80 text-base/relaxed ">{description}</p>
           {showSliderDots && (
             <div className="flex items-center gap-2 pt-2">
               <span className="h-2.5 w-6 rounded-full bg-white transition-all" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/40 hover:bg-white/60 cursor-pointer transition-all" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/40 hover:bg-white/60 cursor-pointer transition-all" />
+              <span className="size-2.5  rounded-full bg-white/40 hover:bg-white/60 cursor-pointer transition-all" />
+              <span className="size-2.5  rounded-full bg-white/40 hover:bg-white/60 cursor-pointer transition-all" />
             </div>
           )}
         </div>

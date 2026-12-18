@@ -381,7 +381,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
             <XCircle size={16} />{" "}
             {t("recruitment:coreDashboard.requisitionDrawer.sections.rejectionReason")}
           </div>
-          <p className="text-xs leading-relaxed pl-6">{requisition.rejectionReason}</p>
+          <p className="text-xs/relaxed  pl-6">{requisition.rejectionReason}</p>
         </section>
       )}
 
@@ -408,7 +408,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
             <FileText size={15} />{" "}
             {t("recruitment:coreDashboard.requisitionDrawer.sections.hiringReason")}
           </h3>
-          <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="border border-border rounded-xl p-4 bg-card text-sm/relaxed text-foreground whitespace-pre-wrap ">
             {requisition.reason}
           </div>
         </section>
@@ -420,7 +420,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
             <FileText size={15} />{" "}
             {t("recruitment:coreDashboard.requisitionDrawer.sections.jobDescription")}
           </h3>
-          <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="border border-border rounded-xl p-4 bg-card text-sm/relaxed text-foreground whitespace-pre-wrap ">
             {requisition.description}
           </div>
         </section>
@@ -432,7 +432,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
             <ListChecks size={15} />{" "}
             {t("recruitment:coreDashboard.requisitionDrawer.sections.candidateRequirements")}
           </h3>
-          <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="border border-border rounded-xl p-4 bg-card text-sm/relaxed text-foreground whitespace-pre-wrap ">
             {requisition.requirements}
           </div>
         </section>
@@ -443,7 +443,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
             <Gift size={15} /> {t("recruitment:coreDashboard.requisitionDrawer.sections.benefits")}
           </h3>
-          <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+          <div className="border border-border rounded-xl p-4 bg-card text-sm/relaxed text-foreground whitespace-pre-wrap ">
             {requisition.benefits}
           </div>
         </section>
@@ -512,7 +512,7 @@ export function RequisitionDetailsDrawer({
         )}
 
         {!isLoading && (error || (!requisition && requisitionId)) && (
-          <div className="p-8 flex flex-col items-center justify-center text-center h-full min-h-[400px]">
+          <div className="p-8 flex flex-col items-center justify-center text-center h-full min-h-100">
             <h2 className="text-lg font-medium text-destructive mb-1">
               {t("recruitment:coreDashboard.requisitionDrawer.notFound.title")}
             </h2>

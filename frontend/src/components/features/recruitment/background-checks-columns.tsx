@@ -56,7 +56,7 @@ export function getBackgroundChecksColumns({
             onViewDetails(bgc)
           }}
         >
-          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="size-9  rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
             <span className="text-xs font-semibold text-primary">
               {bgc.candidateName?.charAt(0)?.toUpperCase() ?? "?"}
             </span>
@@ -135,19 +135,19 @@ export function getBackgroundChecksColumns({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="size-8  text-muted-foreground hover:text-foreground"
             onClick={() => {
               onViewDetails(bgc)
             }}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4 " />
           </Button>
 
           {(canStart || canComplete) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreHorizontal className="h-4 w-4" />
+                <Button variant="ghost" size="icon" className="size-8 ">
+                  <MoreHorizontal className="size-4 " />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -156,7 +156,7 @@ export function getBackgroundChecksColumns({
                     onViewDetails(bgc)
                   }}
                 >
-                  <Eye className="mr-2 h-4 w-4" />
+                  <Eye className="mr-2 size-4 " />
                   {i18n.t(
                     "recruitment:candidatesKanban.backgroundChecks.actions.viewDetails",
                     tOpts,
@@ -170,7 +170,7 @@ export function getBackgroundChecksColumns({
                     }}
                     disabled={isStarting}
                   >
-                    <Play className="mr-2 h-4 w-4" />
+                    <Play className="mr-2 size-4 " />
                     {i18n.t(
                       "recruitment:candidatesKanban.backgroundChecks.actions.startCheck",
                       tOpts,
@@ -187,7 +187,7 @@ export function getBackgroundChecksColumns({
                       disabled={isCompleting}
                       className="text-emerald-600 dark:text-emerald-400"
                     >
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      <CheckCircle2 className="mr-2 size-4 " />
                       {i18n.t(
                         "recruitment:candidatesKanban.backgroundChecks.actions.markPassed",
                         tOpts,
@@ -200,7 +200,7 @@ export function getBackgroundChecksColumns({
                       disabled={isCompleting}
                       className="text-rose-600 dark:text-rose-400"
                     >
-                      <XCircle className="mr-2 h-4 w-4" />
+                      <XCircle className="mr-2 size-4 " />
                       {i18n.t(
                         "recruitment:candidatesKanban.backgroundChecks.actions.markFailed",
                         tOpts,

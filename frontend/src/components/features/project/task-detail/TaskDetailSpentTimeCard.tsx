@@ -103,7 +103,7 @@ export function TaskDetailSpentTimeCard({
           {t("project:tasksKanban.spentTime.emptyList")}
         </div>
       ) : (
-        <div className="max-h-[350px] space-y-3 overflow-y-auto pr-1">
+        <div className="max-h-87.5 space-y-3 overflow-y-auto pr-1">
           {spentTimes.map((st) => {
             const isLogOwner = st.employeeId === currentUserId
             const isPending = st.status === SPENT_TIME_STATUS.PENDING

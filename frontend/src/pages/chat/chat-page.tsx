@@ -41,7 +41,7 @@ const ChatPage: React.FC = () => {
 
   return (
     <PageContainer variant="table" className="p-4">
-      <div className="flex h-full w-full rounded-xl border border-border overflow-hidden bg-card shadow-sm">
+      <div className="flex size-full  rounded-xl border border-border overflow-hidden bg-card shadow-sm">
         {/* Sidebar - Conversation List */}
         <div className="w-80 shrink-0 h-full">
           <ConversationList

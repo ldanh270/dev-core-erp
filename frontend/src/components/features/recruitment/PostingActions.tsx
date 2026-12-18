@@ -51,7 +51,7 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
               target: posting.requisition?.title ?? posting.sourceCode,
             })}
             onClick={onOpenWorkspace}
-            className="h-8 w-8 rounded-full p-0 hover:bg-muted"
+            className="size-8  rounded-full p-0 hover:bg-muted"
           >
             <Eye className="size-3.5" />
           </Button>
@@ -102,7 +102,7 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
                 sync.mutate(posting.id)
               }}
               isLoading={sync.isPending}
-              className="h-8 w-8 rounded-full p-0"
+              className="size-8  rounded-full p-0"
             >
               <RefreshCw className="size-3.5" />
             </Button>

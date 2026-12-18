@@ -32,7 +32,7 @@ export function ActivityLogsDateRangeToolbar({
         }}
         size="default"
         placeholder={t("security:accessLogs.activityLogs.filters.dateRangePlaceholder")}
-        className="w-[210px] shrink-0 rounded-full"
+        className="w-52.5 shrink-0 rounded-full"
       />
     </div>
   )

@@ -128,7 +128,7 @@ export function IssuesSidebarQueries({
                   onClick={() => {
                     applySavedQuery(q)
                   }}
-                  className="text-left text-xs font-semibold px-2 py-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:underline truncate max-w-[170px]"
+                  className="text-left text-xs font-semibold px-2 py-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:underline truncate max-w-42.5"
                   title={q.name}
                 >
                   {q.name}

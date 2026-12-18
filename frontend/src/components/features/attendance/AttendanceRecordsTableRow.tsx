@@ -45,7 +45,7 @@ export function AttendanceRecordsTableRow({
         onSelectEmployee(toSelectedEmployee(record))
       }}
     >
-      <TableCell className="px-4 py-4">
+      <TableCell className="p-4 ">
         <p className="font-medium whitespace-nowrap">
           {record.employee?.fullName ?? record.employeeId}
         </p>
@@ -53,21 +53,21 @@ export function AttendanceRecordsTableRow({
           <p className="text-xs text-muted-foreground">{record.employee.email}</p>
         )}
       </TableCell>
-      <TableCell className="px-4 py-4 text-muted-foreground whitespace-nowrap">
+      <TableCell className="p-4  text-muted-foreground whitespace-nowrap">
         {formatDate(record.date)}
       </TableCell>
-      <TableCell className="px-4 py-4 font-mono text-sm">{formatTime(record.checkInAt)}</TableCell>
-      <TableCell className="px-4 py-4 font-mono text-sm">{formatTime(record.checkOutAt)}</TableCell>
-      <TableCell className="px-4 py-4 text-muted-foreground whitespace-nowrap">
+      <TableCell className="p-4  font-mono text-sm">{formatTime(record.checkInAt)}</TableCell>
+      <TableCell className="p-4  font-mono text-sm">{formatTime(record.checkOutAt)}</TableCell>
+      <TableCell className="p-4  text-muted-foreground whitespace-nowrap">
         {record.totalWorkMinutes > 0 ? `${workHours}h${workMins > 0 ? ` ${workMins}m` : ""}` : "—"}
       </TableCell>
-      <TableCell className="px-4 py-4">
+      <TableCell className="p-4 ">
         <StatusPill
           label={getAttendanceStatusLabel(record.status)}
           variant={ATTENDANCE_STATUS_VARIANT_MAP.get(record.status) ?? "neutral"}
         />
       </TableCell>
-      <TableCell className="px-4 py-4 text-xs text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+      <TableCell className="p-4  text-xs text-muted-foreground hidden lg:table-cell whitespace-nowrap">
         {record.lateMinutes > 0 && (
           <span className="text-warning mr-1">
             {t("attendance:recordsSummary.recordsTableRow.lateMinutes", {
@@ -91,7 +91,7 @@ export function AttendanceRecordsTableRow({
         )}
         {!record.lateMinutes && !record.earlyLeaveMinutes && !record.overtimeMinutes && "—"}
       </TableCell>
-      <TableCell className="px-4 py-4">
+      <TableCell className="p-4 ">
         {record.correctedByApplication ? (
           <span className="inline-flex items-center gap-1 rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
             <FileCheck2 size={11} />

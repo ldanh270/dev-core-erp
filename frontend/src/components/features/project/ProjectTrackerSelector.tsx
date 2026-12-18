@@ -51,7 +51,7 @@ export function ProjectTrackerSelector({
           onClick={() => {
             onOpenChange(!isOpen)
           }}
-          className="w-full border border-border rounded-full px-3.5 py-[0.5625rem] bg-background flex items-center justify-between text-xs font-semibold cursor-pointer hover:bg-muted/30 text-foreground"
+          className="w-full border border-border rounded-full px-3.5 py-2.25 bg-background flex items-center justify-between text-xs font-semibold cursor-pointer hover:bg-muted/30 text-foreground"
         >
           <span className="truncate">
             {selectedTrackers.length === 0
@@ -107,7 +107,7 @@ export function ProjectTrackerSelector({
                     ) : (
                       <Square className="size-3.5 shrink-0 text-muted-foreground" />
                     )}
-                    <span className="text-xs font-semibold leading-tight line-clamp-1">
+                    <span className="text-xs/tight font-semibold  line-clamp-1">
                       {tracker.label}
                     </span>
                   </button>

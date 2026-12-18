@@ -54,7 +54,7 @@ export function InterviewItem({
           {t("recruitment:interviewsOffers.common.round", { round: roundNumber })}
         </Badge>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Calendar className="h-3 w-3" />
+          <Calendar className="size-3 " />
           {formatDate(scheduledAt)}
         </span>
       </div>

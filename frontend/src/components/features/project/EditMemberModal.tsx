@@ -42,7 +42,7 @@ export function EditMemberModal({
 
   return !member ? null : (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-112.5 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
             {t("project:coreDashboard.memberModal.editTitle")}

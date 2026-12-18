@@ -33,7 +33,7 @@ export const ConversationMessageSearch = React.memo(function ConversationMessage
         {t("chat:messageSearch.label")}
       </label>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 size-4  -translate-y-1/2 text-muted-foreground" />
         <Input
           id="chat-message-search"
           value={messageQuery}
@@ -68,7 +68,7 @@ export const ConversationMessageSearch = React.memo(function ConversationMessage
                     {format(new Date(message.createdAt), "dd/MM/yyyy HH:mm")}
                   </time>
                 </div>
-                <p className="break-words text-xs text-muted-foreground">{message.preview}</p>
+                <p className="wrap-break-word text-xs text-muted-foreground">{message.preview}</p>
               </div>
             ))
           ) : (

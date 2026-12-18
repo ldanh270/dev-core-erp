@@ -35,7 +35,7 @@ export function PermissionMatrixToolbarActions({
       <div className="flex items-center gap-2">
         <ArrowUpDown size={16} className="text-muted-foreground shrink-0" />
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="w-[190px] bg-background rounded-full text-xs font-semibold cursor-pointer">
+          <SelectTrigger className="w-47.5 bg-background rounded-full text-xs font-semibold cursor-pointer">
             <SelectValue
               placeholder={t("security:accessLogs.permissionMatrix.toolbar.sortPlaceholder")}
             />
@@ -60,7 +60,7 @@ export function PermissionMatrixToolbarActions({
       <div className="flex items-center gap-2">
         <Filter size={16} className="text-muted-foreground shrink-0" />
         <Select value={methodFilter} onValueChange={onMethodChange}>
-          <SelectTrigger className="w-[160px] bg-background rounded-full text-xs font-semibold cursor-pointer">
+          <SelectTrigger className="w-40 bg-background rounded-full text-xs font-semibold cursor-pointer">
             <SelectValue
               placeholder={t("security:accessLogs.permissionMatrix.toolbar.methodPlaceholder")}
             />

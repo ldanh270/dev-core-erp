@@ -57,7 +57,7 @@ export function ApplicationFilterControls({
 
   return (
     <div className="flex items-center gap-3">
-      <div className="min-w-[180px]">
+      <div className="min-w-45">
         <Select value={typeFilter} onValueChange={onTypeFilterChange}>
           <SelectTrigger
             aria-label={t("application:list.filters.typeLabel")}

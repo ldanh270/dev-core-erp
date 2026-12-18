@@ -47,7 +47,7 @@ export function TaskDetailHeader({
           fallbackHref={projectId ? `/project/${projectId}/issues` : ROUTES.PROJECT.LIST}
         />
         <div>
-          <div className="flex w-full flex-wrap items-center justify-between gap-4 md:min-w-[450px]">
+          <div className="flex w-full flex-wrap items-center justify-between gap-4 md:min-w-112.5">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Link
                 to={ROUTES.PROJECT.LIST}

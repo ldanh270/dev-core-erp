@@ -46,7 +46,7 @@ export function CancelDialog({ app, onCancel, onConfirm, isLoading }: ICancelDia
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
       <div className="bg-background w-full max-w-sm rounded-2xl shadow-2xl p-6 flex flex-col gap-5">
         <div className="flex flex-col items-center text-center gap-2">
-          <div className="h-12 w-12 rounded-full bg-red-50 border border-red-100 flex items-center justify-center text-red-500 mb-1">
+          <div className="size-12  rounded-full bg-red-50 border border-red-100 flex items-center justify-center text-red-500 mb-1">
             <AlertTriangle size={22} />
           </div>
           <h3 className="text-base font-bold text-slate-800">

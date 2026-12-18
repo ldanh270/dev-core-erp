@@ -59,7 +59,7 @@ export function TriggerDayOfWeekField({ control }: ITriggerDayOfWeekFieldProps) 
             <FormLabel className="text-sm font-medium text-foreground">
               {t("attendance:holidaysShifts.weeklySchedules.config.triggerDay.label")}
             </FormLabel>
-            <FormDescription className="max-w-md text-xs leading-relaxed">
+            <FormDescription className="max-w-md text-xs/relaxed ">
               {t("attendance:holidaysShifts.weeklySchedules.config.triggerDay.description")}
             </FormDescription>
           </div>

@@ -58,7 +58,7 @@ export function ProjectTaskSuggestionCard({
         type="checkbox"
         checked={suggestion.checked}
         onChange={() => onToggleCheck(suggestion.index)}
-        className="mt-1 h-4 w-4 text-purple-600 border-border rounded focus:ring-purple-500"
+        className="mt-1 size-4  text-purple-600 border-border rounded focus:ring-purple-500"
       />
 
       <div className="flex-1 space-y-3">
@@ -91,7 +91,7 @@ export function ProjectTaskSuggestionCard({
         <Textarea
           value={suggestion.description || ""}
           onChange={(event) => onFieldChange(suggestion.index, "description", event.target.value)}
-          className="text-xs text-muted-foreground bg-transparent border-none focus-visible:ring-1 focus-visible:ring-purple-500 p-1 resize-none h-16 rounded-lg leading-relaxed"
+          className="text-xs/relaxed text-muted-foreground bg-transparent border-none focus-visible:ring-1 focus-visible:ring-purple-500 p-1 resize-none h-16 rounded-lg "
           disabled={!suggestion.checked}
         />
       </div>

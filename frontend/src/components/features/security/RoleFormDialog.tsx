@@ -77,7 +77,7 @@ export function RoleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] rounded-xl">
+      <DialogContent className="sm:max-w-106.25 rounded-xl">
         <form
           onSubmit={(e) => {
             void handleSubmit(e)
@@ -129,7 +129,7 @@ export function RoleFormDialog({
                 onChange={(e) => {
                   setRoleDesc(e.target.value)
                 }}
-                className="text-xs min-h-[80px] rounded-xl"
+                className="text-xs min-h-20 rounded-xl"
               />
             </div>
 

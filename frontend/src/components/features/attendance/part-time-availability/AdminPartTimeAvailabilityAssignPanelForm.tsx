@@ -208,7 +208,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
               disabled={!canAssign || isAllBusyWeek}
               onClick={handleApplySuggestion}
             >
-              <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+              <Sparkles className="mr-1.5 size-3.5 " />
               {PART_TIME_AVAILABILITY_ASSIGN_LABELS.APPLY_SUGGESTION}
             </Button>
           ) : null}
@@ -222,7 +222,7 @@ export function AdminPartTimeAvailabilityAssignPanelForm({
               void handleAssign()
             }}
           >
-            {assignMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {assignMutation.isPending && <Loader2 className="mr-2 size-4  animate-spin" />}
             {t("attendance:partTime.assignPanel.submitButton")}
           </Button>
         </div>

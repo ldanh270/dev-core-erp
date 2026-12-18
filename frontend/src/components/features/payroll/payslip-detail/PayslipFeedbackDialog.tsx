@@ -77,7 +77,7 @@ export function PayslipFeedbackDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[520px] rounded-xl p-0 gap-0 overflow-hidden">
+      <DialogContent className="max-w-130 rounded-xl p-0 gap-0 overflow-hidden">
         <DialogHeader className="px-5 py-4 border-b border-border">
           <DialogTitle className="text-base">
             {t("payroll:managementPayslips.payslipDetail.feedback.title")}

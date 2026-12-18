@@ -101,7 +101,7 @@ function PersonalEmployeeLinkForm({
         onClick={handleSave}
         disabled={updateLink.isPending || isEmployeesLoading}
       >
-        {updateLink.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+        {updateLink.isPending ? <Loader2 className="size-4  animate-spin" /> : null}
         {t("auth:profile.employeeLink.saveButton")}
       </Button>
     </div>

@@ -130,7 +130,7 @@ function CreateAccountSection({
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
           {t("employees:directoryWizard.createModal.accountSection.title")}
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed">
+        <p className="text-xs/relaxed text-muted-foreground ">
           {t("employees:directoryWizard.createModal.accountSection.description")}
         </p>
       </div>
@@ -223,7 +223,7 @@ function CreateBasicInfoSection({
         <h3 className="text-sm font-semibold text-foreground uppercase tracking-wider">
           {t("employees:directoryWizard.createModal.basicInfoSection.title")}
         </h3>
-        <p className="text-xs text-muted-foreground leading-relaxed">
+        <p className="text-xs/relaxed text-muted-foreground ">
           {t("employees:directoryWizard.createModal.basicInfoSection.description")}
         </p>
       </div>

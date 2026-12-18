@@ -91,7 +91,7 @@ export function DateRangePicker({
               triggerClassName,
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+            <CalendarIcon className="mr-2 size-4  shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate">{displayText}</span>
             {clearable && (startDate || endDate) && !disabled && (
               <span
@@ -101,7 +101,7 @@ export function DateRangePicker({
                 className="ml-1 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 title={t("datePicker.clearRange")}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="size-3.5 " />
               </span>
             )}
           </Button>
@@ -109,7 +109,7 @@ export function DateRangePicker({
 
         <PopoverContent
           align="start"
-          className="w-[300px] p-4 rounded-2xl bg-card border border-border shadow-lg space-y-4"
+          className="w-75 p-4 rounded-2xl bg-card border border-border shadow-lg space-y-4"
         >
           <div className="space-y-1">
             <h4 className="text-xs font-semibold text-foreground">{t("datePicker.rangeTitle")}</h4>

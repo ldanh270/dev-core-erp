@@ -35,7 +35,7 @@ export function WorkScheduleToolbar({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/30 px-3.5 text-sm font-semibold text-foreground shadow-xs">
-          <CalendarDays className="h-4 w-4 text-primary shrink-0" />
+          <CalendarDays className="size-4  text-primary shrink-0" />
           <span>{weekRangeLabel}</span>
         </div>
         <div className="w-44">
@@ -49,7 +49,7 @@ export function WorkScheduleToolbar({
           />
         </div>
         <div className="relative w-72 max-w-full">
-          <Search className="absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute top-1/2 left-4 size-4  -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label={t("attendance:scannerCalendar.toolbar.searchAriaLabel")}
             className="pl-10"
@@ -66,23 +66,23 @@ export function WorkScheduleToolbar({
           aria-label={t("attendance:scannerCalendar.toolbar.previousWeek")}
           variant="outline"
           size="icon"
-          className="h-10 w-10 rounded-full"
+          className="size-10  rounded-full"
           onClick={() => {
             onMoveWeek(PREVIOUS_WEEK_DIRECTION)
           }}
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="size-4 " />
         </Button>
         <Button
           aria-label={t("attendance:scannerCalendar.toolbar.nextWeek")}
           variant="outline"
           size="icon"
-          className="h-10 w-10 rounded-full"
+          className="size-10  rounded-full"
           onClick={() => {
             onMoveWeek(NEXT_WEEK_DIRECTION)
           }}
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="size-4 " />
         </Button>
       </div>
     </div>

@@ -83,12 +83,12 @@ function AvailabilitySlotRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="size-5  rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             disabled={disabled}
             onClick={onRemove}
             aria-label={t("attendance:partTime.slot.removeAriaLabel")}
           >
-            <Minus className="h-3 w-3" />
+            <Minus className="size-3 " />
           </Button>
         )}
       </div>
@@ -102,7 +102,7 @@ function AvailabilitySlotRow({
             type="time"
             value={startTime}
             disabled={disabled}
-            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:light] dark:[color-scheme:dark]"
+            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 scheme-light dark:scheme-dark"
             onChange={(event) => {
               onUpdate({ startTime: event.target.value })
             }}
@@ -116,7 +116,7 @@ function AvailabilitySlotRow({
             type="time"
             value={endTime}
             disabled={disabled}
-            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:light] dark:[color-scheme:dark]"
+            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 scheme-light dark:scheme-dark"
             onChange={(event) => {
               onUpdate({ endTime: event.target.value })
             }}
@@ -234,7 +234,7 @@ export function AvailabilityDayColumn({
                 disabled={disabled}
                 onClick={addSlot}
               >
-                <Plus className="h-3 w-3" /> {t("attendance:partTime.slot.addSlot")}
+                <Plus className="size-3 " /> {t("attendance:partTime.slot.addSlot")}
               </Button>
             ) : null}
 
@@ -248,7 +248,7 @@ export function AvailabilityDayColumn({
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground/20 bg-muted/20 py-8 text-center">
-          <CalendarOff className="h-5 w-5 text-muted-foreground/60" />
+          <CalendarOff className="size-5  text-muted-foreground/60" />
           <p className="text-[10px] font-medium text-muted-foreground/80">
             {t("attendance:partTime.daySummary.busyAllDay")}
           </p>
@@ -262,7 +262,7 @@ export function AvailabilityDayColumn({
       className={cn(
         "flex flex-col",
         embedded
-          ? cn("min-h-[11rem] p-2.5", day.isBusyAllDay && "bg-muted/10")
+          ? cn("min-h-44 p-2.5", day.isBusyAllDay && "bg-muted/10")
           : cn(
               "w-full rounded-xl border bg-card p-3.5",
               day.isBusyAllDay ? "border-dashed border-border bg-muted/15" : "border-border",

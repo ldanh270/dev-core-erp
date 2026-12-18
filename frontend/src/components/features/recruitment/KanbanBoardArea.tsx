@@ -65,7 +65,7 @@ export function KanbanBoardArea({
   const { t } = useLocale()
 
   return (
-    <div className="flex min-h-[500px] select-none items-start gap-5 overflow-x-auto pb-6">
+    <div className="flex min-h-125 select-none items-start gap-5 overflow-x-auto pb-6">
       {statuses.map((stage) => (
         <KanbanColumn
           key={stage.id}
@@ -100,7 +100,7 @@ export function KanbanBoardArea({
       {canManageStages && (
         <div
           onClick={onAddColumnClick}
-          className="group flex h-[150px] w-[290px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/80 text-muted-foreground transition-all hover:border-primary/60 hover:bg-secondary/10 hover:text-primary"
+          className="group flex h-37.5 w-72.5 shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/80 text-muted-foreground transition-all hover:border-primary/60 hover:bg-secondary/10 hover:text-primary"
         >
           <Plus className="mb-2 size-6 text-muted-foreground/60 transition-colors group-hover:text-primary" />
           <span className="text-xs font-bold">

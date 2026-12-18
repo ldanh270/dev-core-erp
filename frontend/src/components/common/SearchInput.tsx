@@ -111,7 +111,7 @@ export function SearchInput({
   }
 
   return (
-    <div className={cn("relative flex items-center min-w-[200px]", className)}>
+    <div className={cn("relative flex items-center min-w-50", className)}>
       {/* Search trigger button */}
       <Button
         type="button"

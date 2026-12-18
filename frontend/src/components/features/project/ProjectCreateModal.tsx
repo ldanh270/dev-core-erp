@@ -114,7 +114,7 @@ function CreateProjectFields({
           onChange={(e) => {
             setNewProjectDesc(e.target.value)
           }}
-          className="min-h-[80px] rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
+          className="min-h-20 rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
 
@@ -291,7 +291,7 @@ export function ProjectCreateModal({
         if (!open) handleModalClose()
       }}
     >
-      <DialogContent className="sm:max-w-[600px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-150 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className={TYPOGRAPHY.MODAL_TITLE}>
             {t("project:coreDashboard.createModal.title")}

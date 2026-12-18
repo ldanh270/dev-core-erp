@@ -59,7 +59,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
           </p>
         </div>
         <Button type="button" size="sm" variant="outline" onClick={addField}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="mr-2 size-4 " />
           {t("recruitment:postingsIntake.formFieldEditor.addField")}
         </Button>
       </div>
@@ -111,7 +111,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
               <div className="flex items-end justify-between gap-3 sm:justify-end">
                 {isLocked ? (
                   <span className="flex h-12 items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <LockKeyhole className="h-4 w-4" />
+                    <LockKeyhole className="size-4 " />
                     {t("recruitment:postingsIntake.formFieldEditor.required")}
                   </span>
                 ) : (
@@ -140,7 +140,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                       name: field.label || field.key,
                     })}
                   >
-                    <Trash2 className="h-4 w-4 text-destructive" />
+                    <Trash2 className="size-4  text-destructive" />
                   </Button>
                 )}
               </div>

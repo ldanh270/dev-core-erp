@@ -33,11 +33,11 @@ export const MentionAttachmentChip = React.memo(function MentionAttachmentChip({
   return (
     <div className="flex w-fit max-w-full items-center gap-2 rounded-full border border-border bg-muted px-3 py-1.5 text-xs">
       {attachedFile.type === CHAT_MESSAGE_TYPE.IMAGE ? (
-        <ImageIcon className="h-4 w-4 shrink-0 text-primary" />
+        <ImageIcon className="size-4  shrink-0 text-primary" />
       ) : (
-        <Paperclip className="h-4 w-4 shrink-0 text-primary" />
+        <Paperclip className="size-4  shrink-0 text-primary" />
       )}
-      <span className="max-w-[200px] truncate">{attachedFile.fileName}</span>
+      <span className="max-w-50 truncate">{attachedFile.fileName}</span>
       <Button
         type="button"
         variant={CHAT_BUTTON_VARIANT.GHOST}
@@ -45,7 +45,7 @@ export const MentionAttachmentChip = React.memo(function MentionAttachmentChip({
         aria-label={t("chat:mentionInput.removeAttachmentAriaLabel")}
         onClick={onRemove}
       >
-        <X className="h-3 w-3" />
+        <X className="size-3 " />
       </Button>
     </div>
   )

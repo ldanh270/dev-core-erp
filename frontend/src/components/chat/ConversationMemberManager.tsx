@@ -59,7 +59,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
             }}
             className="gap-1 px-2 py-1 text-primary hover:bg-primary/10"
           >
-            <UserPlus className="h-3.5 w-3.5" />
+            <UserPlus className="size-3.5 " />
             {t("chat:memberManager.addPeople")}
           </Button>
         )}
@@ -68,7 +68,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
       {isAddingMembers && (
         <div className="mb-3 space-y-2 rounded-lg border border-border p-2">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4  -translate-y-1/2 text-muted-foreground" />
             <Input
               autoFocus
               value={employeeQuery}
@@ -108,7 +108,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
                       }}
                       className="accent-primary"
                     />
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                    <span className="flex size-7  shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
                       {employee.fullName.charAt(0).toUpperCase()}
                     </span>
                     <span className="min-w-0">
@@ -158,7 +158,7 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
       )}
 
       <div className="relative mb-2">
-        <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 size-3.5  -translate-y-1/2 text-muted-foreground" />
         <Input
           value={memberQuery}
           onChange={(event) => {
@@ -172,12 +172,12 @@ export const ConversationMemberManager = React.memo(function ConversationMemberM
       <div className="space-y-1">
         {filteredParticipants.map((participant) => (
           <div key={participant.id} className="flex items-center gap-2 rounded-lg p-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary">
+            <div className="flex size-8  shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 text-xs font-semibold text-primary">
               {participant.avatarUrl ? (
                 <img
                   src={participant.avatarUrl}
                   alt={participant.fullName}
-                  className="h-full w-full object-cover"
+                  className="size-full  object-cover"
                 />
               ) : (
                 participant.fullName.charAt(0).toUpperCase()

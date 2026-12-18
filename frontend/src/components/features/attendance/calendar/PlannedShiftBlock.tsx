@@ -27,7 +27,7 @@ export function PlannedShiftBlock({
     >
       {labelPlacement !== "hidden" ? (
         <>
-          <p className="truncate text-xs font-bold leading-tight text-success">{shift.name}</p>
+          <p className="truncate text-xs/tight font-bold  text-success">{shift.name}</p>
           <p className="mt-0.5 text-xs font-semibold text-success/80">
             {minutesToTime(shift.startTime)}–{minutesToTime(shift.endTime)}
           </p>

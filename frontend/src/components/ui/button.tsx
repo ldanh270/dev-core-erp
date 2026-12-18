@@ -28,15 +28,15 @@ const buttonVariants = cva(
         default:
           "h-control gap-2 px-4 py-0 text-sm font-semibold leading-none has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
         lg: "h-control-lg gap-2.5 px-6 py-0 text-base font-semibold leading-none has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        icon: "h-control-sm w-control-sm p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        icon: "size-control-sm  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         "icon-xs":
-          "h-6 w-6 p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3",
+          "size-6  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "h-control-xs w-control-xs p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
+          "size-control-xs  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
         "icon-md":
-          "h-control w-control p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+          "size-control  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         "icon-lg":
-          "h-control-lg w-control-lg p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-5",
+          "size-control-lg  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {

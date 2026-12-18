@@ -31,9 +31,9 @@ export function EmployeeCreateConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px] rounded-xl text-center">
+      <DialogContent className="sm:max-w-105 rounded-xl text-center">
         <DialogHeader className="items-center">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
+          <div className="size-12  rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
             <HelpCircle size={28} />
           </div>
           <DialogTitle className="text-center font-bold text-lg">

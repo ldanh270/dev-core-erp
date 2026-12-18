@@ -62,7 +62,7 @@ export function ApplicantIntakePreviewCard({
           className="min-h-32 rounded-xl font-mono text-xs"
         />
       </div>
-      <div className="max-h-80 overflow-auto border-b border-t border-border">
+      <div className="max-h-80 overflow-auto border-y  border-border">
         <Table>
           <TableHeader className="sticky top-0 bg-muted/40">
             <TableRow>
@@ -96,7 +96,7 @@ export function ApplicantIntakePreviewCard({
             {rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={4} className="h-32 text-center text-xs text-muted-foreground">
-                  <Inbox className="mx-auto mb-2 h-6 w-6 opacity-40" />
+                  <Inbox className="mx-auto mb-2 size-6  opacity-40" />
                   {t("recruitment:postingsIntake.applicantIntake.preview.empty")}
                 </TableCell>
               </TableRow>
@@ -106,20 +106,17 @@ export function ApplicantIntakePreviewCard({
                   key={`${row.email}-${index}`}
                   className="transition-colors duration-100 hover:bg-muted/25"
                 >
-                  <TableCell className={cn("h-[60px] px-4 py-3", TYPOGRAPHY.CELL_PRIMARY)}>
+                  <TableCell className={cn("h-15 px-4 py-3", TYPOGRAPHY.CELL_PRIMARY)}>
                     {row.fullName}
                   </TableCell>
-                  <TableCell className={cn("h-[60px] px-4 py-3", TYPOGRAPHY.CELL_SECONDARY)}>
+                  <TableCell className={cn("h-15 px-4 py-3", TYPOGRAPHY.CELL_SECONDARY)}>
                     {row.email}
                   </TableCell>
-                  <TableCell className={cn("h-[60px] px-4 py-3", TYPOGRAPHY.CELL_SECONDARY)}>
+                  <TableCell className={cn("h-15 px-4 py-3", TYPOGRAPHY.CELL_SECONDARY)}>
                     {row.phone || "—"}
                   </TableCell>
                   <TableCell
-                    className={cn(
-                      "h-[60px] max-w-52 truncate px-4 py-3",
-                      TYPOGRAPHY.CELL_SECONDARY,
-                    )}
+                    className={cn("h-15 max-w-52 truncate px-4 py-3", TYPOGRAPHY.CELL_SECONDARY)}
                   >
                     {row.cvUrl || "—"}
                   </TableCell>
@@ -159,7 +156,7 @@ export function ApplicantIntakePreviewCard({
             isLoading={isPending}
             disabled={!canSubmit}
           >
-            <Upload className="mr-2 h-4 w-4" />
+            <Upload className="mr-2 size-4 " />
             {isPending
               ? t("recruitment:postingsIntake.applicantIntake.preview.submitting")
               : t("recruitment:postingsIntake.applicantIntake.preview.submitButton", {

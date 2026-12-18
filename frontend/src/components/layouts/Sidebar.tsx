@@ -39,8 +39,8 @@ export default function Sidebar({
         isMobile
           ? "w-full"
           : effectiveCollapsed
-            ? "w-[var(--sidebar-width-collapsed)]"
-            : "w-[var(--sidebar-width)]",
+            ? "w-(--sidebar-width-collapsed)"
+            : "w-(--sidebar-width)",
         className,
       )}
     >

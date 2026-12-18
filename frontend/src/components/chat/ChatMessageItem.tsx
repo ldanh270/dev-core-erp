@@ -90,12 +90,12 @@ export const ChatMessageItem = memo(function ChatMessageItem({
   return (
     <div className={`group flex gap-2.5 items-end ${isMe ? "justify-end" : "justify-start"}`}>
       {!isMe && (
-        <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mb-1">
+        <div className="size-7  rounded-full bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mb-1">
           {message.senderAvatar ? (
             <img
               src={message.senderAvatar}
               alt={message.senderName}
-              className="w-full h-full rounded-full object-cover"
+              className="size-full  rounded-full object-cover"
             />
           ) : (
             message.senderName.charAt(0).toUpperCase()

@@ -61,18 +61,18 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
           <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <TabsList className="w-full sm:w-auto justify-start">
               <TabsTrigger value="daily-work" className="gap-2">
-                <Clock className="h-4 w-4" />
+                <Clock className="size-4 " />
                 {t("payroll:managementPayslips.payslipDetail.tabs.dailyWork")}
               </TabsTrigger>
               <TabsTrigger value="additions" className="gap-2">
-                <DollarSign className="h-4 w-4" />
+                <DollarSign className="size-4 " />
                 {t("payroll:managementPayslips.payslipDetail.tabs.additions")}
                 <span className="hidden md:inline text-success">
                   +{formatCurrency(payslip.totalAdditions)}
                 </span>
               </TabsTrigger>
               <TabsTrigger value="deductions" className="gap-2">
-                <Activity className="h-4 w-4" />
+                <Activity className="size-4 " />
                 {t("payroll:managementPayslips.payslipDetail.tabs.deductions")}
                 <span className="hidden md:inline text-destructive">
                   -{formatCurrency(payslip.totalDeductions)}
@@ -88,7 +88,7 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
                   openFeedback()
                 }}
               >
-                <MessageSquare className="h-4 w-4 mr-2" />
+                <MessageSquare className="size-4  mr-2" />
                 {t("payroll:managementPayslips.payslipDetail.reportDiscrepancy")}
               </Button>
             ) : null}

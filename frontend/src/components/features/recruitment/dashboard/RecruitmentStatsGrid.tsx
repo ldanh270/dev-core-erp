@@ -33,10 +33,10 @@ export function RecruitmentStatsGrid({
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {isLoading ? (
         <>
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
         </>
       ) : (
         <>

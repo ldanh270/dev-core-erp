@@ -129,7 +129,7 @@ export function TaskDetailEditDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-xl border-border bg-background p-6 shadow-lg sm:max-w-[650px]">
+      <DialogContent className="rounded-xl border-border bg-background p-6 shadow-lg sm:max-w-162.5">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
             {t("project:tasksKanban.editDialog.title")}
@@ -265,7 +265,7 @@ export function TaskDetailEditDialog({
                   className="flex h-5 items-center gap-1 rounded-full px-1.5 text-[10px] font-bold text-primary hover:bg-primary/10"
                   onClick={onOpenAiModal}
                 >
-                  <Brain className="h-3 w-3" />
+                  <Brain className="size-3 " />
                   {t("project:tasksKanban.editDialog.aiSuggest")}
                 </Button>
               </div>

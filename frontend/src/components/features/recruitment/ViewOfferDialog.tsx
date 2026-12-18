@@ -39,7 +39,7 @@ export function OfferDetailTitle({ offer }: { offer: IRecruitmentOffer }) {
         />
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">
-        <FileCheck className="h-5 w-5 text-primary shrink-0" />
+        <FileCheck className="size-5  text-primary shrink-0" />
         <span>{t("recruitment:interviewsOffers.offerDetail.title")}</span>
       </div>
     </div>
@@ -71,13 +71,13 @@ export function OfferDetailContent({ offer }: { offer: IRecruitmentOffer }) {
             {t("recruitment:interviewsOffers.offerDetail.recipientLabel")}
           </span>
           <div className="flex items-center gap-2 mt-0.5">
-            <User className="h-4 w-4 text-primary" />
+            <User className="size-4  text-primary" />
             <span className="text-sm font-semibold text-foreground">{candidateName}</span>
           </div>
         </div>
         {candidateEmail && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Mail className="h-3.5 w-3.5" />
+            <Mail className="size-3.5 " />
             <span>{candidateEmail}</span>
           </div>
         )}
@@ -90,7 +90,7 @@ export function OfferDetailContent({ offer }: { offer: IRecruitmentOffer }) {
             {t("recruitment:interviewsOffers.offerDetail.salaryLabel")}
           </span>
           <div className="flex items-center gap-1 text-sm font-bold text-primary mt-0.5">
-            <DollarSign className="h-4 w-4 shrink-0" />
+            <DollarSign className="size-4  shrink-0" />
             <span>{formatCurrency(offer.offeredSalary, offer.currency, numberLocale)}</span>
           </div>
         </div>
@@ -99,7 +99,7 @@ export function OfferDetailContent({ offer }: { offer: IRecruitmentOffer }) {
             {t("recruitment:interviewsOffers.offerDetail.startDateLabel")}
           </span>
           <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground mt-0.5">
-            <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+            <Calendar className="size-3.5  text-muted-foreground" />
             <span>
               {offer.startDate
                 ? new Date(offer.startDate).toLocaleDateString(dateLocale)

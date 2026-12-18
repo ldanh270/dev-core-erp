@@ -28,7 +28,7 @@ export function SalaryConfigHistoryTimeline({
       isLoading={isLoading}
       loadingFallback={
         <div className="flex h-40 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 className="size-6  animate-spin text-muted-foreground" />
         </div>
       }
       emptyFallback={
@@ -43,8 +43,8 @@ export function SalaryConfigHistoryTimeline({
         <div className="relative pl-6 border-l border-muted space-y-6 text-xs">
           {items.map((item) => (
             <div key={item.id} className="relative">
-              <div className="absolute -left-8.5 top-0.5 h-5 w-5 rounded-full border border-background bg-muted flex items-center justify-center">
-                <Calendar className="h-3 w-3 text-muted-foreground" />
+              <div className="absolute -left-8.5 top-0.5 size-5  rounded-full border border-background bg-muted flex items-center justify-center">
+                <Calendar className="size-3  text-muted-foreground" />
               </div>
 
               <div className="bg-muted/30 hover:bg-muted/50 p-3 rounded-lg border border-border/50 transition-colors">

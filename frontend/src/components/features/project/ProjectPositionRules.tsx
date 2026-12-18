@@ -278,7 +278,7 @@ function ProjectRoleRuleRow({
 
   return (
     <div className="border border-border/50 rounded-xl p-4 bg-secondary/15 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex flex-col gap-1.5 shrink-0 min-w-[240px]">
+      <div className="flex flex-col gap-1.5 shrink-0 min-w-60">
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm text-foreground">{role.name}</span>
           <Badge

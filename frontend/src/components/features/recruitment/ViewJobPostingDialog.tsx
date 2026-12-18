@@ -50,7 +50,7 @@ function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
             variant="secondary"
             className="rounded-full px-3 py-1 bg-primary/10 text-primary border-primary/20 text-xs font-semibold"
           >
-            <Globe className="h-3.5 w-3.5 mr-1.5 shrink-0" />
+            <Globe className="size-3.5  mr-1.5 shrink-0" />
             {getPostingChannelLabel(posting.channel, locale)}
           </Badge>
           <StatusPill
@@ -88,7 +88,7 @@ function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
       </div>
 
       <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
-        <Briefcase className="h-5 w-5 text-primary shrink-0" />
+        <Briefcase className="size-5  text-primary shrink-0" />
         {t("recruitment:postingsIntake.viewPostingDialog.title")}
       </DialogTitle>
     </DialogHeader>
@@ -143,21 +143,21 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-border/60 text-xs">
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            <Building2 className="size-3.5  text-muted-foreground" />{" "}
             {t("recruitment:postingsIntake.viewPostingDialog.department")}
           </span>
           <p className="font-semibold text-foreground">{requisition?.department || "—"}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Layers className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            <Layers className="size-3.5  text-muted-foreground" />{" "}
             {t("recruitment:postingsIntake.viewPostingDialog.level")}
           </span>
           <p className="font-semibold text-foreground">{requisition?.positionLevel || "—"}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            <Clock className="size-3.5  text-muted-foreground" />{" "}
             {t("recruitment:postingsIntake.viewPostingDialog.employmentType")}
           </span>
           <p className="font-semibold text-foreground">
@@ -166,14 +166,14 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Wallet className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            <Wallet className="size-3.5  text-muted-foreground" />{" "}
             {t("recruitment:postingsIntake.viewPostingDialog.salary")}
           </span>
           <p className="font-semibold text-primary">{salaryDisplay}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Users className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            <Users className="size-3.5  text-muted-foreground" />{" "}
             {t("recruitment:postingsIntake.viewPostingDialog.headcount")}
           </span>
           <p className="font-semibold text-foreground">
@@ -185,7 +185,7 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
         {requisition?.requestedBy?.fullName && (
           <div className="space-y-1">
             <span className="text-muted-foreground flex items-center gap-1">
-              <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+              <UserCheck className="size-3.5  text-muted-foreground" />{" "}
               {t("recruitment:postingsIntake.viewPostingDialog.createdBy")}
             </span>
             <p className="font-semibold text-foreground">{requisition.requestedBy.fullName}</p>
@@ -224,7 +224,7 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
   ) : (
     <div className="rounded-xl border border-primary/25 bg-primary/5 p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <Link2 className="h-4 w-4 text-primary shrink-0" />
+        <Link2 className="size-4  text-primary shrink-0" />
         <span className="text-xs font-bold text-foreground uppercase tracking-wider">
           {t("recruitment:postingsIntake.viewPostingDialog.publicLinkTitle")}
         </span>
@@ -239,9 +239,9 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
             className="rounded-full text-xs gap-1.5 h-8 border-border"
           >
             {copiedLink ? (
-              <Check className="h-3.5 w-3.5 text-emerald-500" />
+              <Check className="size-3.5  text-emerald-500" />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="size-3.5 " />
             )}
             {copiedLink
               ? t("recruitment:postingsIntake.viewPostingDialog.copied")
@@ -249,7 +249,7 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
           </Button>
           <a href={postingUrl} target="_blank" rel="noreferrer">
             <Button size="sm" className="rounded-full text-xs gap-1.5 h-8">
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="size-3.5 " />
               {t("recruitment:postingsIntake.postingActions.openForm")}
             </Button>
           </a>
@@ -287,20 +287,20 @@ function JobPostingConnectorFields({
           </span>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-foreground truncate">
-              <Hash className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              <Hash className="size-3.5  text-muted-foreground shrink-0" />
               <span className="truncate">{sourceCode}</span>
             </div>
             <Button
               size="sm"
               variant="ghost"
               onClick={handleCopyCode}
-              className="h-7 w-7 p-0 rounded-full shrink-0"
+              className="size-7  p-0 rounded-full shrink-0"
               title={t("recruitment:postingsIntake.viewPostingDialog.copySourceCodeTitle")}
             >
               {copiedCode ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="size-3.5  text-emerald-500" />
               ) : (
-                <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+                <Copy className="size-3.5  text-muted-foreground" />
               )}
             </Button>
           </div>
@@ -318,7 +318,7 @@ function JobPostingConnectorFields({
 
       <div className="rounded-xl bg-card p-4 border border-border space-y-2.5">
         <div className="flex items-center gap-2">
-          <FileText className="h-4 w-4 text-primary shrink-0" />
+          <FileText className="size-4  text-primary shrink-0" />
           <span className="text-xs font-bold text-foreground uppercase tracking-wider">
             {t("recruitment:postingsIntake.viewPostingDialog.fieldsTitle", {
               count: fields.length,
@@ -402,7 +402,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
 
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground pt-3 border-t border-border">
             <div className="flex items-center gap-1.5">
-              <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+              <Calendar className="size-3.5  text-muted-foreground" />
               <span>
                 {t("recruitment:postingsIntake.viewPostingDialog.createdAt")}{" "}
                 <strong>
@@ -414,7 +414,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
             </div>
             {posting.publishedAt && (
               <div className="flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="size-3.5  text-emerald-500" />
                 <span>
                   {t("recruitment:postingsIntake.viewPostingDialog.publishedAt")}{" "}
                   <strong>{new Date(posting.publishedAt).toLocaleDateString(dateLocale)}</strong>
@@ -423,7 +423,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
             )}
             {posting.lastSyncedAt && (
               <div className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-primary" />
+                <Clock className="size-3.5  text-primary" />
                 <span>
                   {t("recruitment:postingsIntake.viewPostingDialog.lastSyncedAt")}{" "}
                   <strong>{formatDateTime(posting.lastSyncedAt)}</strong>

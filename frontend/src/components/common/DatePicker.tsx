@@ -129,7 +129,7 @@ export function DatePicker({
               triggerClassName,
             )}
           >
-            <CalendarIcon className="mr-2 h-4 w-4 shrink-0 text-muted-foreground" />
+            <CalendarIcon className="mr-2 size-4  shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate">
               {value ? formatDisplayDate(value) : resolvedPlaceholder}
             </span>
@@ -141,7 +141,7 @@ export function DatePicker({
                 className="ml-1 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 title={t("actions.clear")}
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="size-3.5 " />
               </span>
             )}
           </Button>

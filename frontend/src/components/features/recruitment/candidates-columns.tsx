@@ -40,7 +40,7 @@ export function getCandidatesColumns({
             onViewDetails(candidate)
           }}
         >
-          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="size-9  rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
             <span className="text-xs font-semibold text-primary">
               {candidate.fullName.charAt(0).toUpperCase()}
             </span>
@@ -70,7 +70,7 @@ export function getCandidatesColumns({
       minWidth: getTableColWidthPx("SCHEDULE"),
       cell: (candidate) => (
         <div className="flex items-center gap-1.5 text-sm">
-          <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+          <Mail className="size-3.5  text-muted-foreground shrink-0" />
           <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal truncate")}>
             {candidate.email}
           </span>
@@ -86,7 +86,7 @@ export function getCandidatesColumns({
       cell: (candidate) =>
         candidate.phone ? (
           <div className="flex items-center gap-1.5 text-sm">
-            <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <Phone className="size-3.5  text-muted-foreground shrink-0" />
             <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal")}>{candidate.phone}</span>
           </div>
         ) : (
@@ -131,7 +131,7 @@ export function getCandidatesColumns({
       minWidth: getTableColWidthPx("SCHEDULE"),
       hideBelow: "lg",
       cell: (candidate) => (
-        <div className="flex flex-wrap gap-1 max-w-[200px]">
+        <div className="flex flex-wrap gap-1 max-w-50">
           {(candidate.skills || []).slice(0, 3).map((skill, i) => (
             <Badge key={i} variant="secondary" className="rounded-full text-[10px]">
               {skill}
@@ -157,12 +157,12 @@ export function getCandidatesColumns({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted h-8 w-8"
+              className="rounded-full hover:bg-muted size-8 "
               onClick={() => {
                 onViewDetails(candidate)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
           <TooltipContent>

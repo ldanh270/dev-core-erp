@@ -38,7 +38,7 @@ export function CustomAllowanceModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] rounded-xl">
+      <DialogContent className="sm:max-w-100 rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-base font-semibold">
             {t("employees:contractsInsurance.customAllowanceModal.title")}

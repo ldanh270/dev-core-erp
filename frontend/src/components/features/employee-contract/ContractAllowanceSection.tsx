@@ -234,7 +234,7 @@ function AllowanceTableRow({
           onClick={() => {
             onRemoveRow(row.id)
           }}
-          className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0 rounded-full"
+          className="text-destructive hover:bg-destructive/10 size-8  p-0 rounded-full"
         >
           <Trash2 size={15} />
         </Button>

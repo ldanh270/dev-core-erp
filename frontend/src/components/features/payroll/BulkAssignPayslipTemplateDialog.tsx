@@ -48,7 +48,7 @@ function BulkAssignEmployeePicker({
   return (
     <div className="grid gap-3">
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 size-4  -translate-y-1/2 text-muted-foreground" />
         <Input
           value={search}
           onChange={(event) => {
@@ -82,7 +82,7 @@ function BulkAssignEmployeePicker({
         <div className="divide-y divide-border">
           {isLoading ? (
             <div className="flex h-24 items-center justify-center">
-              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+              <Loader2 className="size-5  animate-spin text-muted-foreground" />
             </div>
           ) : (
             employees.map((employee: IEmployee) => (
@@ -96,7 +96,7 @@ function BulkAssignEmployeePicker({
                   onChange={() => {
                     onToggleOne(employee.id)
                   }}
-                  className="h-4 w-4 rounded border-border accent-primary"
+                  className="size-4  rounded border-border accent-primary"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{employee.fullName}</span>
@@ -206,7 +206,7 @@ export function BulkAssignPayslipTemplateDialog({
       <DialogContent className="sm:max-w-180 rounded-xl overflow-hidden p-0">
         <DialogHeader className="px-5 py-4 border-b border-border">
           <DialogTitle className="flex items-center gap-2 text-base">
-            <UserCheck className="h-4 w-4 text-primary" />
+            <UserCheck className="size-4  text-primary" />
             {t("payroll:salaryTemplates.payslipTemplates.bulkAssignDialog.title")}
           </DialogTitle>
           <DialogDescription>

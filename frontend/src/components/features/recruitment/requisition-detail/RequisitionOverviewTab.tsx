@@ -77,7 +77,7 @@ function RequisitionHiringProgressCard({
   const { t } = useLocale()
 
   return (
-    <PageCard className="col-span-12 flex flex-col items-center justify-center overflow-hidden border border-border/60 bg-gradient-to-br from-card to-card/50 p-6 text-center transition-all hover:shadow-md lg:col-span-4 relative">
+    <PageCard className="col-span-12 flex flex-col items-center justify-center overflow-hidden border border-border/60 bg-linear-to-br from-card to-card/50 p-6 text-center transition-all hover:shadow-md lg:col-span-4 relative">
       <div className="absolute left-4 top-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <TrendingUp className="size-3.5 text-emerald-500" />
         {t("recruitment:coreDashboard.requisitionDetail.overview.hiringProgress")}
@@ -140,7 +140,7 @@ function RequisitionPipelineDistributionCard({
   )
 
   return (
-    <PageCard className="col-span-12 flex flex-col items-center gap-8 overflow-hidden border border-border/60 bg-gradient-to-br from-card to-card/50 p-6 transition-all hover:shadow-md md:flex-row lg:col-span-8 relative">
+    <PageCard className="col-span-12 flex flex-col items-center gap-8 overflow-hidden border border-border/60 bg-linear-to-br from-card to-card/50 p-6 transition-all hover:shadow-md md:flex-row lg:col-span-8 relative">
       <div className="absolute left-4 top-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <BarChart3 className="size-3.5 text-blue-500" />
         {t("recruitment:coreDashboard.requisitionDetail.overview.pipelineDistribution")}

@@ -87,7 +87,7 @@ function SalaryComponentSelectTable({
               <TableHead className="w-12 text-center">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded border-border cursor-pointer"
+                  className="size-4  rounded border-border cursor-pointer"
                   checked={
                     selectedIds.size === filteredComponents.length && filteredComponents.length > 0
                   }
@@ -133,7 +133,7 @@ function SalaryComponentSelectTable({
                   <TableCell className="text-center">
                     <input
                       type="checkbox"
-                      className="w-4 h-4 rounded border-border cursor-pointer"
+                      className="size-4  rounded border-border cursor-pointer"
                       checked={selectedIds.has(comp.id)}
                       onChange={() => {
                         handleToggleSelect(comp.id)
@@ -249,7 +249,7 @@ export function SalaryComponentSelectModal({
           <div className="flex flex-col xl:flex-row items-center justify-between gap-4 shrink-0">
             <div className="flex items-center gap-2 flex-1 w-full">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4  text-muted-foreground" />
                 <Input
                   placeholder={t(
                     "payroll:salaryTemplates.salaryComponents.selectModal.searchPlaceholder",

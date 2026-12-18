@@ -54,7 +54,7 @@ export function AdminPartTimeAssignDayColumn({
   return (
     <div
       className={cn(
-        "flex min-h-[14rem] flex-col space-y-3 rounded-xl border border-border bg-card p-3 shadow-xs transition-all hover:shadow-sm",
+        "flex min-h-56 flex-col space-y-3 rounded-xl border border-border bg-card p-3 shadow-xs transition-all hover:shadow-sm",
         isBusyDay && "bg-muted/10 border-dashed opacity-85",
         !isBusyDay && !assignment.isScheduled && "border-dashed",
         disabled && "opacity-60",
@@ -77,7 +77,7 @@ export function AdminPartTimeAssignDayColumn({
 
       {!isBusyDay && !assignment.isScheduled && (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground/20 bg-muted/20 py-8 text-center">
-          <CalendarOff className="h-5 w-5 text-muted-foreground/60" />
+          <CalendarOff className="size-5  text-muted-foreground/60" />
           <p className="text-[10px] font-medium text-muted-foreground/80">
             {PART_TIME_AVAILABILITY_ASSIGN_LABELS.OFF_DAY_HINT}
           </p>
@@ -120,7 +120,7 @@ export function AdminPartTimeAssignDayColumn({
                 disabled={disabled}
                 onClick={addSlot}
               >
-                <Plus className="h-3 w-3" /> {t("attendance:partTime.slot.addSlot")}
+                <Plus className="size-3 " /> {t("attendance:partTime.slot.addSlot")}
               </Button>
             ) : null}
 

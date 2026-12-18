@@ -213,7 +213,7 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "font-semibold text-xs min-w-[200px]",
     render: (task: ITask) => (
-      <TableCell className="max-w-[250px] truncate font-medium">
+      <TableCell className="max-w-62.5 truncate font-medium">
         <Link
           to={`/project/task/${task.id}`}
           className="text-primary hover:underline flex items-center gap-1"

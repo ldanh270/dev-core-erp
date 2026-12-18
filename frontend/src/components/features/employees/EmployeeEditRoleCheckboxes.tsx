@@ -34,7 +34,7 @@ export function EmployeeEditRoleCheckboxes({
 
   return isLoadingRoles ? (
     <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-2">
-      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+      <RefreshCw className="size-3.5  animate-spin" />
       {t("employees:directoryWizard.editDrawer.loadingRoles")}
     </div>
   ) : (
@@ -56,7 +56,7 @@ export function EmployeeEditRoleCheckboxes({
                     : previous.filter((id) => id !== role.id),
                 )
               }}
-              className="h-3.5 w-3.5 rounded border-border text-primary"
+              className="size-3.5  rounded border-border text-primary"
             />
             <span>{getRoleLabel(role.name)}</span>
           </label>

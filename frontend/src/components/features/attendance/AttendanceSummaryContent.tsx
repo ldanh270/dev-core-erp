@@ -135,7 +135,7 @@ export function AttendanceSummaryContent({
 
       {isLoading ? (
         <PageCard className="flex h-40 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="size-6  animate-spin text-primary" />
         </PageCard>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

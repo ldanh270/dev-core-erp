@@ -178,7 +178,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
               <FormControl>
                 <Switch checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>
-              <FormLabel className="!mt-0 cursor-pointer">
+              <FormLabel className="mt-0! cursor-pointer">
                 {t("attendance:holidaysShifts.shifts.dialog.activateLabel")}
               </FormLabel>
             </FormItem>

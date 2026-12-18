@@ -14,7 +14,7 @@ export default function HeaderBreadcrumb() {
 
   return !crumbs.length || !activeSubsystemConfig || !Icon ? null : (
     <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm md:gap-2">
-      <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
+      <div className="flex size-6  shrink-0 items-center justify-center rounded bg-primary/10 text-primary">
         <Icon size={14} />
       </div>
 

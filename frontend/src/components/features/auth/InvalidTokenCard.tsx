@@ -16,7 +16,7 @@ export function InvalidTokenCard({ onBackToLogin }: IInvalidTokenCardProps) {
     <div className="flex min-h-screen items-center justify-center bg-background p-6">
       <div className="mx-auto w-full max-w-md space-y-6 text-center">
         <div className="flex justify-center">
-          <XCircle className="h-20 w-20 text-destructive opacity-80" />
+          <XCircle className="size-20  text-destructive opacity-80" />
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight">

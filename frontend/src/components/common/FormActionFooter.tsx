@@ -34,7 +34,7 @@ export function FormActionFooter({ onCancel, submitLabel, isPending }: IFormActi
         className="rounded-full px-8 bg-primary hover:bg-primary/90 shadow-md"
         disabled={isPending}
       >
-        {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isPending && <Loader2 className="mr-2 size-4  animate-spin" />}
         {submitLabel}
       </Button>
     </DialogFooter>

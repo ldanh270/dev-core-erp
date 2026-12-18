@@ -88,7 +88,7 @@ export function PartTimeAssignDayHeader({
 
       {isBusyDay && (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-muted-foreground/20 bg-muted/20 py-8 text-center">
-          <CalendarOff className="h-5 w-5 text-muted-foreground/60" />
+          <CalendarOff className="size-5  text-muted-foreground/60" />
           <p className="text-[10px] font-medium text-muted-foreground/80">
             {t("attendance:partTime.daySummary.busyAllDay")}
           </p>

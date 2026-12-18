@@ -62,9 +62,7 @@ export function PositionCardsGrid({
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="font-bold text-base text-foreground leading-tight">
-                      {pos.name}
-                    </h3>
+                    <h3 className="font-bold text-base/tight text-foreground ">{pos.name}</h3>
                     <Badge
                       variant="secondary"
                       className="rounded-full text-[9px] font-mono mt-1 font-bold"
@@ -98,7 +96,7 @@ export function PositionCardsGrid({
                   </div>
                 </div>
                 {pos.description && (
-                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-[32px]">
+                  <p className="text-xs text-muted-foreground line-clamp-2 min-h-8">
                     {pos.description}
                   </p>
                 )}

@@ -51,26 +51,26 @@ export function PartTimeAssignmentSlotItem({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="size-5  rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             disabled={disabled}
             onClick={onSwitchToOff}
             aria-label={t("attendance:partTime.slot.offDayAriaLabel")}
           >
-            <Minus className="h-3 w-3" />
+            <Minus className="size-3 " />
           </Button>
         ) : (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+            className="size-5  rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             disabled={disabled}
             onClick={() => {
               onRemoveSlot(index)
             }}
             aria-label={t("attendance:partTime.slot.removeAriaLabel")}
           >
-            <Minus className="h-3 w-3" />
+            <Minus className="size-3 " />
           </Button>
         )}
       </div>
@@ -84,7 +84,7 @@ export function PartTimeAssignmentSlotItem({
             type="time"
             value={slot.startTime ?? ""}
             disabled={disabled}
-            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:light] dark:[color-scheme:dark]"
+            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 scheme-light dark:scheme-dark"
             onChange={(event) => {
               onUpdateSlot(index, { startTime: event.target.value || null })
             }}
@@ -101,7 +101,7 @@ export function PartTimeAssignmentSlotItem({
             type="time"
             value={slot.endTime ?? ""}
             disabled={disabled}
-            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 [color-scheme:light] dark:[color-scheme:dark]"
+            className="availability-time-input flex h-8 w-full rounded-full border border-input/60 bg-background px-3 py-1 text-xs font-mono focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-50 scheme-light dark:scheme-dark"
             onChange={(event) => {
               onUpdateSlot(index, { endTime: event.target.value || null })
             }}

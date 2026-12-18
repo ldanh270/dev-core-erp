@@ -48,11 +48,11 @@ export const ChatMessageAttachment = React.memo(function ChatMessageAttachment({
           : "border border-border bg-background text-foreground hover:bg-background/80"
       }`}
     >
-      <FileText className="h-4 w-4 shrink-0" />
-      <span className="max-w-[180px] truncate font-medium">
+      <FileText className="size-4  shrink-0" />
+      <span className="max-w-45 truncate font-medium">
         {message.fileName || t("chat:attachment.fileFallbackName")}
       </span>
-      <Download className="h-3.5 w-3.5 shrink-0 opacity-70" />
+      <Download className="size-3.5  shrink-0 opacity-70" />
     </a>
   ) : null
 })

@@ -87,7 +87,7 @@ export function AppModal({
               )}
               {description &&
                 (typeof description === "string" ? (
-                  <DialogDescription className="text-xs text-muted-foreground leading-relaxed">
+                  <DialogDescription className="text-xs/relaxed text-muted-foreground ">
                     {translateUiLabel(description, locale)}
                   </DialogDescription>
                 ) : (
@@ -100,10 +100,10 @@ export function AppModal({
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="h-8 w-8 rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
+                className="size-8  rounded-full text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
                 aria-label={t("actions.close")}
               >
-                <X className="h-4 w-4" />
+                <X className="size-4 " />
               </Button>
             )}
           </div>

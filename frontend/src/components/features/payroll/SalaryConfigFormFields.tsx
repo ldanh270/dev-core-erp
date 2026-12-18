@@ -165,7 +165,7 @@ export function SalaryConfigFormFields({
           {t("actions.cancel")}
         </Button>
         <Button type="submit" disabled={isPending} className="rounded-full cursor-pointer">
-          {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isPending && <Loader2 className="mr-2 size-4  animate-spin" />}
           {t("payroll:salaryTemplates.employeeSalary.configForm.saveConfig")}
         </Button>
       </DialogFooter>

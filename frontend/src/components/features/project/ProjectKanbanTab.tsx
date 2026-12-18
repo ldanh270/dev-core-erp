@@ -16,7 +16,7 @@ function ProjectKanbanSkeleton() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-6 overflow-x-auto pb-4">
       {[1, 2, 3].map((n) => (
-        <div key={n} className="bg-secondary/40 rounded-xl p-4 space-y-3 min-w-[280px]">
+        <div key={n} className="bg-secondary/40 rounded-xl p-4 space-y-3 min-w-70">
           <Skeleton className="h-6 w-1/2 rounded-full" />
           <Skeleton className="h-28 w-full rounded-lg" />
           <Skeleton className="h-28 w-full rounded-lg" />
@@ -182,7 +182,7 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
                 setIsAddColumnOpen(true)
               }}
               label={t("project:tasksKanban.kanban.board.addColumn")}
-              className="w-[290px] h-full min-h-[160px]"
+              className="w-72.5 h-full min-h-40"
             />
           )}
         </BoardView>

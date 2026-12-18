@@ -117,7 +117,7 @@ export function CustomQueryColumnsTransfer({
                 setAvailSelectedKey(null)
               }
             }}
-            className="rounded-full h-8 w-8"
+            className="rounded-full size-8 "
           >
             <ArrowRight className="size-3.5" />
           </Button>
@@ -132,7 +132,7 @@ export function CustomQueryColumnsTransfer({
                 setSelSelectedKey(null)
               }
             }}
-            className="rounded-full h-8 w-8"
+            className="rounded-full size-8 "
           >
             <ArrowLeft className="size-3.5" />
           </Button>
@@ -183,7 +183,7 @@ export function CustomQueryColumnsTransfer({
               }
             }}
             title={t("project:ganttIssues.columnsTransfer.moveToTop")}
-            className="rounded-full h-7 w-7"
+            className="rounded-full size-7 "
           >
             <ChevronsUp className="size-3.5" />
           </Button>
@@ -194,7 +194,7 @@ export function CustomQueryColumnsTransfer({
             disabled={isFirstSelected}
             onClick={handleMoveUp}
             title={t("project:ganttIssues.columnsTransfer.moveUp")}
-            className="rounded-full h-7 w-7"
+            className="rounded-full size-7 "
           >
             <ChevronUp className="size-3.5" />
           </Button>
@@ -205,7 +205,7 @@ export function CustomQueryColumnsTransfer({
             disabled={isLastSelected}
             onClick={handleMoveDown}
             title={t("project:ganttIssues.columnsTransfer.moveDown")}
-            className="rounded-full h-7 w-7"
+            className="rounded-full size-7 "
           >
             <ChevronDown className="size-3.5" />
           </Button>
@@ -223,7 +223,7 @@ export function CustomQueryColumnsTransfer({
               }
             }}
             title={t("project:ganttIssues.columnsTransfer.moveToBottom")}
-            className="rounded-full h-7 w-7"
+            className="rounded-full size-7 "
           >
             <ChevronsDown className="size-3.5" />
           </Button>

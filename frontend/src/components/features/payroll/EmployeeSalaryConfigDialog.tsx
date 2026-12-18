@@ -52,8 +52,8 @@ export default function EmployeeSalaryConfigDialog({
       <DialogContent className="sm:max-w-162.5 max-h-[85vh] flex flex-col rounded-xl overflow-hidden p-0">
         <DialogHeader className="px-6 pt-5 pb-3 border-b bg-muted/20">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-              <User className="h-5 w-5" />
+            <div className="size-10  rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
+              <User className="size-5 " />
             </div>
             <div>
               <DialogTitle className="text-base font-bold">
@@ -86,14 +86,14 @@ export default function EmployeeSalaryConfigDialog({
                     value="config"
                     className="rounded-md gap-1.5 py-1.5 px-4 text-xs cursor-pointer"
                   >
-                    <Save className="h-3.5 w-3.5" />{" "}
+                    <Save className="size-3.5 " />{" "}
                     {t("payroll:salaryTemplates.employeeSalary.configDialog.tabConfig")}
                   </TabsTrigger>
                   <TabsTrigger
                     value="history"
                     className="rounded-md gap-1.5 py-1.5 px-4 text-xs cursor-pointer"
                   >
-                    <History className="h-3.5 w-3.5" />{" "}
+                    <History className="size-3.5 " />{" "}
                     {t("payroll:salaryTemplates.employeeSalary.configDialog.tabHistory")}
                   </TabsTrigger>
                 </>
@@ -107,7 +107,7 @@ export default function EmployeeSalaryConfigDialog({
                 <TabsContent value="config" className="mt-0 outline-none">
                   {isActiveLoading ? (
                     <div className="flex h-40 items-center justify-center">
-                      <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                      <Loader2 className="size-6  animate-spin text-muted-foreground" />
                     </div>
                   ) : (
                     <Form {...form}>

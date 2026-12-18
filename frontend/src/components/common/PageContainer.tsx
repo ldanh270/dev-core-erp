@@ -13,13 +13,13 @@ const pageContainerVariants = cva("w-full flex flex-col min-w-0", {
       // Viewport-locked layout for data tables (matches attendance matrix pattern)
       // Locks viewport height on desktop, eliminates window-level scrolling
       table:
-        "w-full px-page-x py-page-y flex-1 h-full min-h-0 max-h-full flex flex-col overflow-hidden gap-section",
+        "size-full px-page-x py-page-y flex-1  min-h-0 max-h-full flex flex-col overflow-hidden gap-section",
 
       // Focused center layout for forms, wizards, and profile detail flows
       centered: "max-w-4xl mx-auto px-page-x py-page-y gap-section",
 
       // Full-width/height canvas for horizontal drag boards (Kanban, Gantt, Timesheet)
-      fluid: "w-full px-page-x py-page-y gap-section h-full flex flex-col min-w-0",
+      fluid: "size-full px-page-x py-page-y gap-section  flex flex-col min-w-0",
     },
   },
   defaultVariants: {

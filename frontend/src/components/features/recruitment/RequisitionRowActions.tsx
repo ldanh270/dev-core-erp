@@ -54,7 +54,7 @@ export function RequisitionRowActions({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted hover:text-foreground h-8 w-8"
+              className="rounded-full hover:bg-muted hover:text-foreground size-8 "
               aria-label={t("recruitment:coreDashboard.requisitions.rowActions.viewDetailsAria", {
                 code: requisition.code,
               })}
@@ -62,7 +62,7 @@ export function RequisitionRowActions({
                 onViewDetails(requisition.id)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
           <TooltipContent>
@@ -76,7 +76,7 @@ export function RequisitionRowActions({
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
                 aria-label={t("recruitment:coreDashboard.requisitions.rowActions.editAria", {
                   code: requisition.code,
                 })}
@@ -84,7 +84,7 @@ export function RequisitionRowActions({
                   onEdit(requisition)
                 }}
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="size-3.5 " />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -99,7 +99,7 @@ export function RequisitionRowActions({
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
                 aria-label={t("recruitment:coreDashboard.requisitions.rowActions.submitAria", {
                   code: requisition.code,
                 })}
@@ -108,7 +108,7 @@ export function RequisitionRowActions({
                 }}
                 disabled={submit.isPending}
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="size-3.5 " />
               </Button>
             </TooltipTrigger>
             <TooltipContent>
@@ -124,7 +124,7 @@ export function RequisitionRowActions({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-success hover:text-success hover:bg-success/10 h-8 w-8"
+                  className="rounded-full text-success hover:text-success hover:bg-success/10 size-8 "
                   aria-label={t("recruitment:coreDashboard.requisitions.rowActions.approveAria", {
                     code: requisition.code,
                   })}
@@ -133,7 +133,7 @@ export function RequisitionRowActions({
                   }}
                   disabled={approve.isPending}
                 >
-                  <Check className="h-4 w-4" />
+                  <Check className="size-4 " />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -146,7 +146,7 @@ export function RequisitionRowActions({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8"
+                  className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10 size-8 "
                   aria-label={t("recruitment:coreDashboard.requisitions.rowActions.rejectAria", {
                     code: requisition.code,
                   })}
@@ -155,7 +155,7 @@ export function RequisitionRowActions({
                   }}
                   disabled={approve.isPending}
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4 " />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -171,7 +171,7 @@ export function RequisitionRowActions({
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
                 aria-label={t("recruitment:coreDashboard.requisitions.rowActions.createJdAria", {
                   code: requisition.code,
                 })}
@@ -181,7 +181,7 @@ export function RequisitionRowActions({
                   )
                 }}
               >
-                <FilePlus2 className="h-3.5 w-3.5" />
+                <FilePlus2 className="size-3.5 " />
               </Button>
             </TooltipTrigger>
             <TooltipContent>

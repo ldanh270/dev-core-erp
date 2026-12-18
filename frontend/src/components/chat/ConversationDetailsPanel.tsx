@@ -41,13 +41,13 @@ export const ConversationDetailsPanel = React.memo(function ConversationDetailsP
           aria-label={t("chat:details.closeAriaLabel")}
           className="text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          <X className="h-4 w-4" />
+          <X className="size-4 " />
         </Button>
       </div>
 
       <div className="flex items-center gap-3 border-b border-border p-4">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <Users className="h-5 w-5" />
+        <div className="flex size-11  shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <Users className="size-5 " />
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-foreground">{conversation.title}</p>

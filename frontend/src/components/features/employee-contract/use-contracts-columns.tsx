@@ -70,7 +70,7 @@ export function useContractsColumns({
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (contract) => (
-          <span className="text-xs font-medium text-foreground truncate max-w-[200px] inline-block">
+          <span className="text-xs font-medium text-foreground truncate max-w-50 inline-block">
             {contract.title || "—"}
           </span>
         ),

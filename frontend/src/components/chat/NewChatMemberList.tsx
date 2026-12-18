@@ -58,7 +58,7 @@ export const NewChatMemberList = React.memo(function NewChatMemberList({
             className="h-auto w-full justify-between rounded-lg px-3 py-2.5 text-left"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+              <span className="flex size-8  shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                 {employee.fullName.charAt(0)}
               </span>
               <span className="flex min-w-0 flex-col">
@@ -72,13 +72,13 @@ export const NewChatMemberList = React.memo(function NewChatMemberList({
             </span>
             {isGroup && (
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full border ${
+                className={`flex size-5  items-center justify-center rounded-full border ${
                   isSelected
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background"
                 }`}
               >
-                {isSelected && <Check className="h-3 w-3" />}
+                {isSelected && <Check className="size-3 " />}
               </span>
             )}
           </Button>

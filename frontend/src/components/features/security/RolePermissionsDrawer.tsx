@@ -50,7 +50,7 @@ export function RolePermissionsDrawer({
       {selectedRole &&
         (isLoadingRolePerms ? (
           <div className="p-6 py-12 flex flex-col items-center justify-center">
-            <RefreshCw className="h-7 w-7 animate-spin text-muted-foreground" />
+            <RefreshCw className="size-7  animate-spin text-muted-foreground" />
             <p className="text-xs text-muted-foreground mt-3">
               {t("security:accessLogs.rolePermissions.drawer.loading")}
             </p>
@@ -139,7 +139,7 @@ function RolePermissionsDrawerContent({
       <div className="flex-1 flex flex-col min-h-0">
         <div className="mb-6 pt-6">
           <div className="flex items-center gap-2 mb-1">
-            <FolderLock className="h-5 w-5 text-primary" />
+            <FolderLock className="size-5  text-primary" />
             <h2 className={cn(TYPOGRAPHY.MODAL_TITLE, "text-foreground")}>
               {t("security:accessLogs.rolePermissions.drawer.title", { role: roleTitle })}
             </h2>

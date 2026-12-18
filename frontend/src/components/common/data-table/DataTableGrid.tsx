@@ -92,7 +92,7 @@ function DataTableEmptyState({
     : t("table.emptyDescription")
 
   return (
-    <div className="sticky left-0 flex min-h-[280px] w-full flex-1 items-center justify-center p-6">
+    <div className="sticky left-0 flex min-h-70 w-full flex-1 items-center justify-center p-6">
       {hasActiveSearch ? (
         <EmptyState
           icon={emptyState?.icon || Inbox}
@@ -383,7 +383,7 @@ export function DataTableGrid<T>({
       {canScrollRight && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 bottom-0 z-30 w-6 bg-gradient-to-l from-card/90 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0  z-30 w-6 bg-linear-to-l from-card/90 to-transparent"
         />
       )}
     </div>

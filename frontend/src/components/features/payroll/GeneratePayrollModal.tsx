@@ -104,7 +104,7 @@ export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayroll
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px] p-8 border border-border bg-background shadow-none rounded-xl gap-0">
+      <DialogContent className="sm:max-w-120 p-8 border border-border bg-background shadow-none rounded-xl gap-0">
         <DialogHeader className="mb-6">
           <DialogTitle className="font-serif text-2xl tracking-tight text-foreground">
             {t("payroll:managementPayslips.generateModal.title")}

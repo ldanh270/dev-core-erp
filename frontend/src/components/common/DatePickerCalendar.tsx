@@ -68,7 +68,7 @@ export function DatePickerCalendar({
   }
 
   return (
-    <div className="w-[280px] p-3 rounded-2xl bg-card border border-border shadow-lg">
+    <div className="w-70 p-3 rounded-2xl bg-card border border-border shadow-lg">
       {/* Calendar Header */}
       <div className="flex items-center justify-between pb-2 mb-2 border-b border-border">
         <div className="flex items-center gap-1">
@@ -77,20 +77,20 @@ export function DatePickerCalendar({
             variant="ghost"
             size="icon"
             onClick={onPrevYear}
-            className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-7  rounded-full text-muted-foreground hover:text-foreground"
             title={t("datePicker.prevYear")}
           >
-            <ChevronsLeft className="h-4 w-4" />
+            <ChevronsLeft className="size-4 " />
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={onPrevMonth}
-            className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-7  rounded-full text-muted-foreground hover:text-foreground"
             title={t("datePicker.prevMonth")}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="size-4 " />
           </Button>
         </div>
 
@@ -104,20 +104,20 @@ export function DatePickerCalendar({
             variant="ghost"
             size="icon"
             onClick={onNextMonth}
-            className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-7  rounded-full text-muted-foreground hover:text-foreground"
             title={t("datePicker.nextMonth")}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4 " />
           </Button>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={onNextYear}
-            className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
+            className="size-7  rounded-full text-muted-foreground hover:text-foreground"
             title={t("datePicker.nextYear")}
           >
-            <ChevronsRight className="h-4 w-4" />
+            <ChevronsRight className="size-4 " />
           </Button>
         </div>
       </div>
@@ -134,7 +134,7 @@ export function DatePickerCalendar({
       {/* Days Grid */}
       <div className="grid grid-cols-7 gap-1">
         {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-          <div key={`empty-${i}`} className="h-7 w-7" />
+          <div key={`empty-${i}`} className="size-7 " />
         ))}
 
         {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -152,7 +152,7 @@ export function DatePickerCalendar({
                 onSelectDay(day)
               }}
               className={cn(
-                "h-7 w-7 text-xs rounded-full flex items-center justify-center transition-all cursor-pointer font-medium",
+                "size-7  text-xs rounded-full flex items-center justify-center transition-all cursor-pointer font-medium",
                 selected && "bg-primary text-primary-foreground font-semibold shadow-xs",
                 !selected && today && "border border-primary text-primary font-bold",
                 !selected &&

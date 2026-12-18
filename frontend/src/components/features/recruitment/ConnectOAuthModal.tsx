@@ -135,12 +135,12 @@ export function ConnectOAuthModal({
           >
             {isConnecting ? (
               <>
-                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                <RefreshCw className="size-3.5  animate-spin" />
                 {t("recruitment:postingsIntake.oauthAccounts.modal.connecting")}
               </>
             ) : (
               <>
-                <Link2 className="h-3.5 w-3.5" />
+                <Link2 className="size-3.5 " />
                 {t("recruitment:postingsIntake.oauthAccounts.modal.continue")}
               </>
             )}

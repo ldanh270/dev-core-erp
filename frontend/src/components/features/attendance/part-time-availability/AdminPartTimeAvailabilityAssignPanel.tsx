@@ -42,7 +42,7 @@ export function AdminPartTimeAvailabilityAssignPanel({
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-border/60 px-6 pb-5 pt-14 flex items-start gap-4">
-        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg uppercase shrink-0">
+        <div className="size-12  rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg uppercase shrink-0">
           {(availability.employee?.fullName ?? availability.employeeId).substring(0, 2)}
         </div>
         <div className="space-y-1 flex-1">

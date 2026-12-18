@@ -89,12 +89,12 @@ export default function SidebarNavGroup({ group, onToggle, onNavClick }: ISideba
                 {/* Curved branch elbow connecting the parent spine to this child item */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-[21px] h-1/2 w-3.5 rounded-bl-lg border-b border-l border-border"
+                  className="pointer-events-none absolute top-0 left-5.25 h-1/2 w-3.5 rounded-bl-lg border-b border-l border-border"
                 />
                 {!isLast && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-1/2 bottom-0 left-[21px] w-px bg-border"
+                    className="pointer-events-none absolute top-1/2 bottom-0 left-5.25 w-px bg-border"
                   />
                 )}
                 <Link

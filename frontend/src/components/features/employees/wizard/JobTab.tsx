@@ -444,7 +444,7 @@ function JobAccountSection({
                 onChange={(e) => {
                   updateField("autoGenUsername", e.target.checked)
                 }}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                className="size-4  rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <Label
                 htmlFor="autoGenUsername"
@@ -462,7 +462,7 @@ function JobAccountSection({
                 onChange={(e) => {
                   updateField("autoGenPassword", e.target.checked)
                 }}
-                className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                className="size-4  rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <Label
                 htmlFor="autoGenPassword"

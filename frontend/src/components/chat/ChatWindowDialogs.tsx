@@ -88,7 +88,7 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
               disabled={!selectedConversationIds.length}
               className="gap-2"
             >
-              <Check className="h-4 w-4" />
+              <Check className="size-4 " />
               {t("chat:dialogs.forwardSubmit")}
             </Button>
           </DialogFooter>
@@ -114,7 +114,7 @@ export const ChatWindowDialogs = React.memo(function ChatWindowDialogs({
               onClick={onClosePreview}
               className="absolute -top-3 -right-3 shadow-md"
             >
-              <X className="w-4 h-4" />
+              <X className="size-4 " />
             </Button>
           </div>
         </div>

@@ -19,7 +19,7 @@ export function WeeklyScheduleConfigContextPanel() {
             {t("attendance:holidaysShifts.weeklySchedules.config.contextPanel.systemConfigTitle")}
           </h3>
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="text-sm/relaxed  text-muted-foreground">
           {t(
             "attendance:holidaysShifts.weeklySchedules.config.contextPanel.systemConfigDescription",
           )}
@@ -48,7 +48,7 @@ export function WeeklyScheduleConfigContextPanel() {
               </Tooltip>
             </TooltipProvider>
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
+          <p className="text-xs/relaxed  text-muted-foreground">
             {t(
               "attendance:holidaysShifts.weeklySchedules.config.contextPanel.automationDescription",
             )}

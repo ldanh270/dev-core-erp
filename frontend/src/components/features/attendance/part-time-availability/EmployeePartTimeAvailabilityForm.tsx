@@ -37,7 +37,7 @@ function EmployeeAvailabilityStatusAlerts({
     <>
       {availability?.status === PART_TIME_AVAILABILITY_STATUS.SUBMITTED ? (
         <div className="flex items-start gap-3 rounded-xl border border-border/70 bg-muted/30 px-4 py-3">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <Info className="mt-0.5 size-4  shrink-0 text-primary" />
           <div>
             <p className="text-sm font-medium text-foreground">
               {t("attendance:partTime.employeeForm.submittedTitle")}
@@ -51,7 +51,7 @@ function EmployeeAvailabilityStatusAlerts({
 
       {availability?.rejectReason ? (
         <div className="flex items-start gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+          <AlertCircle className="mt-0.5 size-4  shrink-0 text-destructive" />
           <div>
             <p className="text-sm font-medium text-destructive">
               {t("attendance:partTime.employeeForm.rejectedTitle")}
@@ -182,7 +182,7 @@ export function EmployeePartTimeAvailabilityForm({
               void handleSubmit()
             }}
           >
-            <SubmitIcon className="mr-2 h-4 w-4" />
+            <SubmitIcon className="mr-2 size-4 " />
             {submitLabel}
           </Button>
         }
@@ -199,14 +199,14 @@ export function EmployeePartTimeAvailabilityForm({
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-full"
+                className="size-8  rounded-full"
                 disabled={!canGoToPreviousWeek}
                 onClick={() => {
                   onShiftWeek(-1)
                 }}
                 aria-label={t("attendance:partTime.weekNav.previousWeek")}
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="size-4 " />
               </Button>
               <WeekPickerActions
                 weekStartIso={weekStartKey}
@@ -220,13 +220,13 @@ export function EmployeePartTimeAvailabilityForm({
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-8 w-8 rounded-full"
+                className="size-8  rounded-full"
                 onClick={() => {
                   onShiftWeek(1)
                 }}
                 aria-label={t("attendance:partTime.weekNav.nextWeek")}
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="size-4 " />
               </Button>
             </div>
           }

@@ -51,7 +51,7 @@ export function ChatMessageContent({
 
   return (
     <div
-      className={`rounded-2xl px-3.5 py-2 text-xs shadow-xs leading-relaxed ${
+      className={`rounded-2xl px-3.5 py-2 text-xs/relaxed shadow-xs  ${
         isMe
           ? "bg-primary text-primary-foreground rounded-br-xs"
           : "bg-muted text-foreground rounded-bl-xs border border-border/50"
@@ -95,7 +95,7 @@ export function ChatMessageContent({
         <>
           {message.isPinned && (
             <div className="mb-1 flex items-center gap-1 text-[10px] opacity-80">
-              <Pin className="h-3 w-3" />
+              <Pin className="size-3 " />
               {t("chat:messageContent.pinned")}
             </div>
           )}

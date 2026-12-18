@@ -15,7 +15,7 @@ export function CalendarLegend({ activeTab, showAllShifts }: ICalendarLegendProp
     <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
         <span
-          className={`h-2.5 w-2.5 rounded-full ${showPlannedLegend ? "bg-primary" : "bg-success"}`}
+          className={`size-2.5  rounded-full ${showPlannedLegend ? "bg-primary" : "bg-success"}`}
         />
         {showPlannedLegend
           ? t("attendance:scannerCalendar.calendar.legend.myShift")
@@ -23,7 +23,7 @@ export function CalendarLegend({ activeTab, showAllShifts }: ICalendarLegendProp
       </span>
       <span className="inline-flex items-center gap-1.5">
         <span
-          className={`h-2.5 w-2.5 rounded-full ${showPlannedLegend ? "bg-muted" : "bg-warning"}`}
+          className={`size-2.5  rounded-full ${showPlannedLegend ? "bg-muted" : "bg-warning"}`}
         />
         {showPlannedLegend
           ? t("attendance:scannerCalendar.calendar.legend.otherShift")

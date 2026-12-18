@@ -69,7 +69,7 @@ interface IDataTableTabsProps {
 function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
   const { locale } = useLocale()
   return (
-    <nav className="flex items-center gap-1 border-b border-border bg-card px-0 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0 relative">
+    <nav className="flex items-center gap-1 border-b border-border bg-card px-0 overflow-x-auto overflow-y-hidden scrollbar-none [&::-webkit-scrollbar]:hidden shrink-0 relative">
       {items.map((tab) => {
         const isActive = activeTab === tab.id
         const TabIcon = tab.icon
@@ -81,7 +81,7 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
               onTabChange(tab.id)
             }}
             className={cn(
-              "relative flex h-row-tabs items-center gap-2 px-4 text-sm font-medium leading-5 transition-colors whitespace-nowrap cursor-pointer",
+              "relative flex h-row-tabs items-center gap-2 px-4 text-sm/5 font-medium  transition-colors whitespace-nowrap cursor-pointer",
               isActive
                 ? "text-primary font-semibold"
                 : "text-muted-foreground hover:text-foreground",
@@ -102,7 +102,7 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
               </span>
             )}
             {isActive && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-t-full" />
+              <div className="absolute bottom-0 inset-x-0  h-0.5 bg-primary rounded-t-full" />
             )}
           </button>
         )

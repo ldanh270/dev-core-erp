@@ -6,7 +6,7 @@ export function RecruitmentWorkspaceSkeleton() {
 
   return (
     <div
-      className="container space-y-6 px-3 py-4 sm:px-6 sm:py-6"
+      className="container space-y-6 px-3 py-4 sm:p-6 "
       aria-label={t("recruitment:coreDashboard.workspaceSkeleton.loadingAria")}
       aria-busy="true"
     >

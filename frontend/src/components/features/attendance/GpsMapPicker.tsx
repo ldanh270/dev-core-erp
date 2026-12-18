@@ -141,7 +141,7 @@ export function GpsMapPicker({ lat, lng, radiusMeters, onChange, className }: IG
     <div className={cn("space-y-2", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5 text-primary" />
+          <MapPin className="size-3.5  text-primary" />
           {t("attendance:holidaysShifts.shifts.gpsPicker.hint")}
         </p>
         <button
@@ -150,7 +150,7 @@ export function GpsMapPicker({ lat, lng, radiusMeters, onChange, className }: IG
           onClick={useCurrentLocation}
           disabled={isLocating || !canUseGeolocation}
         >
-          <LocateFixed className="h-3.5 w-3.5 text-primary" />
+          <LocateFixed className="size-3.5  text-primary" />
           {isLocating
             ? t("attendance:holidaysShifts.shifts.gpsPicker.locating")
             : t("attendance:holidaysShifts.shifts.gpsPicker.currentLocation")}

@@ -110,16 +110,16 @@ export const ChatWindow: React.FC<IChatWindowProps> = ({
                 className="h-auto min-w-0 justify-start gap-3 p-0 text-left hover:bg-transparent hover:scale-100 active:scale-100"
               >
                 {conversation.type === CONVERSATION_TYPE.GROUP ? (
-                  <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
-                    <Users className="w-5 h-5" />
+                  <div className="size-10  rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                    <Users className="size-5 " />
                   </div>
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                  <div className="size-10  rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
                     {conversation.avatarUrl ? (
                       <img
                         src={conversation.avatarUrl}
                         alt={conversation.title}
-                        className="w-full h-full rounded-full object-cover"
+                        className="size-full  rounded-full object-cover"
                       />
                     ) : (
                       conversation.title.charAt(0).toUpperCase()

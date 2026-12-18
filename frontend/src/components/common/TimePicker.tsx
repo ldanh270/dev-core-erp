@@ -118,7 +118,7 @@ export function TimePicker({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="w-56 p-2 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl z-[9999]"
+        className="w-56 p-2 rounded-xl border border-border bg-popover text-popover-foreground shadow-xl z-9999"
       >
         <div className="flex items-center justify-between border-b border-border/60 pb-2 px-1">
           <span className="text-xs font-bold text-foreground">

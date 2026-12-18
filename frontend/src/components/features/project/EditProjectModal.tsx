@@ -282,7 +282,7 @@ function EditProjectFields({
           onChange={(e) => {
             setEditProjectDesc(e.target.value)
           }}
-          className="min-h-[80px] rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
+          className="min-h-20 rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
           placeholder={t("project:coreDashboard.editModal.descPlaceholder")}
         />
       </div>
@@ -380,7 +380,7 @@ export function EditProjectModal({
         else onOpenChange(true)
       }}
     >
-      <DialogContent className="sm:max-w-[550px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-137.5 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
             {t("project:coreDashboard.editModal.title")}

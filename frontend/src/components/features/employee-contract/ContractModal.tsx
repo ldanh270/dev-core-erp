@@ -275,7 +275,7 @@ export function ContractModal({
         if (!open) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-[540px] rounded-xl bg-card border-border">
+      <DialogContent className="sm:max-w-135 rounded-xl bg-card border-border">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-foreground">{titleText}</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
