@@ -3,12 +3,10 @@ import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes.config"
 import { useManageApplications } from "@/hooks/application/use-manage-applications"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
+import { useOverviewMyTasks } from "@/hooks/dashboard/use-overview-my-tasks"
 import { useLocale } from "@/hooks/use-locale"
-import { useProfile } from "@/hooks/use-profile"
-import { taskApi } from "@/lib/api/task.api"
 import { getMonthRange } from "@/utils/attendance/get-month-range"
 
-import { useQuery } from "@tanstack/react-query"
 import {
   CalendarCheck,
   CalendarDays,
@@ -22,7 +20,6 @@ import { Link } from "react-router-dom"
 
 const ANNUAL_LEAVE_ALLOWANCE = 7
 const ANNUAL_LEAVE_USED = 0
-const OVERVIEW_TASKS_LIMIT = 5
 
 /** Props accepted by `OverviewKpiStrip`. */
 export interface IOverviewKpiStripProps {
@@ -54,37 +51,12 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
     personalOnly: true,
   })
   const { stats: approvalStats, isLoading: isApprovalLoading } = useManageApplications(true)
-  const { data: profile } = useProfile()
-  const { data: taskResponse } = useQuery({
-    queryKey: ["overview-my-tasks", profile?.id],
-    queryFn: () =>
-      taskApi.list({
-        assigneeId: profile?.id,
-        limit: OVERVIEW_TASKS_LIMIT,
-        sortBy: "updatedAt",
-        sortOrder: "desc",
-      }),
-    enabled: Boolean(profile?.id),
-  })
+  const { openCount, overdueCount } = useOverviewMyTasks()
 
   const workedShiftCount =
     records?.filter((record) => record.checkInAt && record.checkOutAt).length ?? 0
   const lateCount = records?.filter((record) => record.status === "LATE").length ?? 0
   const earlyLeaveCount = records?.filter((record) => record.earlyLeaveMinutes > 0).length ?? 0
-
-  const tasks = taskResponse?.data ?? []
-  const openTasks = tasks.filter(
-    (task) => task.status !== "DONE" && task.status !== "CANCELLED",
-  ).length
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const overdueTasks = tasks.filter(
-    (task) =>
-      task.status !== "DONE" &&
-      task.status !== "CANCELLED" &&
-      Boolean(task.dueDate) &&
-      new Date(task.dueDate as string) < today,
-  ).length
 
   const metrics: ISummaryMetric[] = [
     {
@@ -119,8 +91,8 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
     {
       id: "tasks",
       label: t("common:overview.myTasksTitle"),
-      value: openTasks,
-      subtitle: t("common:overview.overdueTasksCount", { count: overdueTasks }),
+      value: openCount,
+      subtitle: t("common:overview.overdueTasksCount", { count: overdueCount }),
       to: ROUTES.PROJECT.MY_PROJECTS,
       icon: FolderKanban,
       colorClass: "bg-primary/10 text-primary",

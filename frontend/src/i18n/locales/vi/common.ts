@@ -201,8 +201,17 @@ export const viCommon = {
     taskProgressCol: "Tiến độ",
     taskStatusCol: "Trạng thái",
     taskStartDateCol: "Ngày bắt đầu",
+    taskDueDateCol: "Hạn chót",
     noTasksEmpty: "Bạn chưa có công việc nào đang mở.",
     weeklyScheduleTitle: "Lịch làm việc",
+    taskStatuses: {
+      todo: "Cần làm",
+      inProgress: "Đang thực hiện",
+      inReview: "Đang duyệt",
+      done: "Hoàn thành",
+      cancelled: "Đã hủy",
+      reopened: "Mở lại",
+    },
   },
 } as const
 

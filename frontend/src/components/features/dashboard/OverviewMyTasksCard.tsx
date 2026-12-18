@@ -1,55 +1,43 @@
 import { EmptyState, PageCard, SectionHeader } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
+import { TASK_STATUS } from "@/config/entities/project.config"
 import { ROUTES } from "@/config/routes.config"
+import { isOverviewTaskOverdue, useOverviewMyTasks } from "@/hooks/dashboard/use-overview-my-tasks"
 import { useLocale } from "@/hooks/use-locale"
-import { useProfile } from "@/hooks/use-profile"
-import { taskApi } from "@/lib/api/task.api"
+import { cn } from "@/lib/utils"
+import type { TaskStatus } from "@/types/task.types"
 import { formatDate } from "@/utils/formatters"
 
-import { useMemo } from "react"
-
-import { useQuery } from "@tanstack/react-query"
 import { ArrowRight, FolderKanban, Loader2 } from "lucide-react"
 import { Link } from "react-router-dom"
 
-const OVERVIEW_TASKS_LIMIT = 5
+function getLocalizedTaskStatusLabel(
+  status: TaskStatus,
+  t: ReturnType<typeof useLocale>["t"],
+): string {
+  switch (status) {
+    case TASK_STATUS.TODO:
+      return t("common:overview.taskStatuses.todo")
+    case TASK_STATUS.IN_PROGRESS:
+      return t("common:overview.taskStatuses.inProgress")
+    case TASK_STATUS.IN_REVIEW:
+      return t("common:overview.taskStatuses.inReview")
+    case TASK_STATUS.DONE:
+      return t("common:overview.taskStatuses.done")
+    case TASK_STATUS.CANCELLED:
+      return t("common:overview.taskStatuses.cancelled")
+    case TASK_STATUS.REOPENED:
+      return t("common:overview.taskStatuses.reopened")
+  }
+}
 
 /**
- * Displays the current user's assigned tasks inside a native ERP `PageCard`
- * with open/overdue badges, progress bars, status badges, and direct links.
+ * Displays the current user's open assigned tasks (ranked by due-date urgency)
+ * inside a native ERP `PageCard`, sharing query/counting logic with `OverviewKpiStrip`.
  */
 export function OverviewMyTasksCard() {
   const { t } = useLocale()
-  const { data: profile } = useProfile()
-
-  const { data: taskResponse, isLoading } = useQuery({
-    queryKey: ["overview-my-tasks", profile?.id],
-    queryFn: () =>
-      taskApi.list({
-        assigneeId: profile?.id,
-        limit: OVERVIEW_TASKS_LIMIT,
-        sortBy: "updatedAt",
-        sortOrder: "desc",
-      }),
-    enabled: Boolean(profile?.id),
-  })
-
-  const tasks = useMemo(() => taskResponse?.data ?? [], [taskResponse?.data])
-  const openCount = useMemo(
-    () => tasks.filter((task) => task.status !== "DONE" && task.status !== "CANCELLED").length,
-    [tasks],
-  )
-  const overdueCount = useMemo(() => {
-    const today = new Date()
-    today.setHours(0, 0, 0, 0)
-    return tasks.filter(
-      (task) =>
-        task.status !== "DONE" &&
-        task.status !== "CANCELLED" &&
-        Boolean(task.dueDate) &&
-        new Date(task.dueDate as string) < today,
-    ).length
-  }, [tasks])
+  const { visibleTasks, openCount, overdueCount, todayStartMs, isLoading } = useOverviewMyTasks()
 
   return (
     <PageCard padding="sm" className="flex h-full flex-col gap-3">
@@ -78,7 +66,7 @@ export function OverviewMyTasksCard() {
         <div className="flex flex-1 items-center justify-center py-8">
           <Loader2 className="size-5 animate-spin text-primary" />
         </div>
-      ) : tasks.length === 0 ? (
+      ) : visibleTasks.length === 0 ? (
         <EmptyState className="flex-1 py-8" message={t("common:overview.noTasksEmpty")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border/60">
@@ -90,14 +78,16 @@ export function OverviewMyTasksCard() {
                 <th className="px-3 py-2 font-semibold">{t("common:overview.taskProgressCol")}</th>
                 <th className="px-3 py-2 font-semibold">{t("common:overview.taskStatusCol")}</th>
                 <th className="px-3 py-2 text-right font-semibold">
-                  {t("common:overview.taskStartDateCol")}
+                  {t("common:overview.taskDueDateCol")}
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/50">
-              {tasks.map((task) => {
+              {visibleTasks.map((task) => {
                 const shortCode = task.id.slice(-6).toUpperCase()
                 const progress = Math.max(0, Math.min(100, task.progress ?? 0))
+                const overdue = isOverviewTaskOverdue(task, todayStartMs)
+
                 return (
                   <tr key={task.id} className="transition-colors hover:bg-muted/30">
                     <td className="px-3 py-2.5 font-mono text-muted-foreground">#{shortCode}</td>
@@ -125,11 +115,16 @@ export function OverviewMyTasksCard() {
                     </td>
                     <td className="px-3 py-2.5">
                       <Badge variant="secondary" className="text-[11px] font-medium">
-                        {task.status}
+                        {getLocalizedTaskStatusLabel(task.status, t)}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5 text-right text-muted-foreground tabular-nums">
-                      {task.startDate ? formatDate(task.startDate) : "—"}
+                    <td
+                      className={cn(
+                        "px-3 py-2.5 text-right tabular-nums",
+                        overdue ? "font-semibold text-destructive" : "text-muted-foreground",
+                      )}
+                    >
+                      {task.dueDate ? formatDate(task.dueDate) : "—"}
                     </td>
                   </tr>
                 )

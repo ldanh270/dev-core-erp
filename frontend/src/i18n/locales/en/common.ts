@@ -203,7 +203,16 @@ export const enCommon: CommonDictionary = {
     taskProgressCol: "Progress",
     taskStatusCol: "Status",
     taskStartDateCol: "Start date",
+    taskDueDateCol: "Due date",
     noTasksEmpty: "You have no open tasks right now.",
     weeklyScheduleTitle: "Work schedule",
+    taskStatuses: {
+      todo: "To Do",
+      inProgress: "In Progress",
+      inReview: "In Review",
+      done: "Done",
+      cancelled: "Cancelled",
+      reopened: "Reopened",
+    },
   },
 }
