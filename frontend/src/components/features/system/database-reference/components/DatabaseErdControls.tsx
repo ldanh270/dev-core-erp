@@ -8,6 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
+import { useLocale } from "@/hooks/use-locale"
 
 import {
   Expand,
@@ -60,6 +61,7 @@ export function DatabaseErdControls({
   isFullscreen,
   onToggleFullscreen,
 }: IDatabaseErdControlsProps) {
+  const { t } = useLocale()
   const { scalePercent, fullscreenLabel, fullscreenAriaLabel } = useDatabaseErdControls({
     scale,
     isFullscreen,
@@ -74,14 +76,16 @@ export function DatabaseErdControls({
             htmlFor="database-erd-module"
             className="text-xs font-semibold text-muted-foreground"
           >
-            Phân hệ
+            {t("security:databaseReference.erd.controls.moduleLabel")}
           </label>
           <Select value={selectedModule} onValueChange={onModuleChange}>
             <SelectTrigger id="database-erd-module" size="sm" className="w-48 sm:w-56 bg-card">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Tất cả phân hệ</SelectItem>
+              <SelectItem value="ALL">
+                {t("security:databaseReference.erd.controls.allModules")}
+              </SelectItem>
               {modules.map((module) => (
                 <SelectItem key={module.id} value={module.id}>
                   {module.name}
@@ -90,7 +94,7 @@ export function DatabaseErdControls({
             </SelectContent>
           </Select>
           <Badge variant="secondary" className="rounded-full tabular-nums">
-            {tableCount} bảng
+            {t("security:databaseReference.erd.controls.tableCount", { count: tableCount })}
           </Badge>
         </div>
 
@@ -100,9 +104,9 @@ export function DatabaseErdControls({
               size="sm"
               checked={showCrossModuleRelations}
               onCheckedChange={onCrossModuleRelationsChange}
-              aria-label="Hiển thị khóa ngoại liên phân hệ"
+              aria-label={t("security:databaseReference.erd.controls.crossModuleAriaLabel")}
             />
-            <span>FK liên phân hệ</span>
+            <span>{t("security:databaseReference.erd.controls.crossModuleLabel")}</span>
           </label>
 
           {/* Match 36px (`h-9`) height of adjacent action buttons */}
@@ -111,7 +115,7 @@ export function DatabaseErdControls({
               type="button"
               size="icon-xs"
               variant="ghost"
-              aria-label="Thu nhỏ sơ đồ"
+              aria-label={t("security:databaseReference.erd.controls.zoomOutAriaLabel")}
               onClick={onZoomOut}
             >
               <ZoomOut className="size-3.5" />
@@ -123,7 +127,7 @@ export function DatabaseErdControls({
               type="button"
               size="icon-xs"
               variant="ghost"
-              aria-label="Phóng to sơ đồ"
+              aria-label={t("security:databaseReference.erd.controls.zoomInAriaLabel")}
               onClick={onZoomIn}
             >
               <ZoomIn className="size-3.5" />
@@ -137,7 +141,7 @@ export function DatabaseErdControls({
             onClick={onFit}
           >
             <Scan className="mr-1.5 size-3.5" />
-            Fit màn hình
+            {t("security:databaseReference.erd.controls.fitScreen")}
           </Button>
           <Button
             type="button"
@@ -147,7 +151,7 @@ export function DatabaseErdControls({
             onClick={onResetLayout}
           >
             <RotateCcw className="mr-1.5 size-3.5" />
-            Sắp xếp lại
+            {t("security:databaseReference.erd.controls.resetLayout")}
           </Button>
           <Button
             type="button"
@@ -180,17 +184,16 @@ export function DatabaseErdControls({
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-sm border-2 border-dashed border-primary/60" />
-            Bảng ngoài phân hệ
+            {t("security:databaseReference.erd.legend.externalTable")}
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="w-5 border-t-2 border-dashed border-primary/75" />
-            FK liên phân hệ
+            {t("security:databaseReference.erd.legend.crossModuleFk")}
           </span>
         </div>
         <span className="inline-flex items-center gap-1.5">
           <Mouse className="size-3.5" />
-          Kéo bảng để sắp xếp · Kéo nền để pan · Shift + cuộn ngang · Ctrl + cuộn trong sơ đồ để
-          zoom · F toàn màn hình
+          {t("security:databaseReference.erd.legend.shortcuts")}
         </span>
       </div>
     </>

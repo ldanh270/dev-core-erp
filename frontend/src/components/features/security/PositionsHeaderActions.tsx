@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Plus } from "lucide-react"
 
@@ -13,6 +14,8 @@ export interface IPositionsHeaderActionsProps {
  * Presenter component rendering the creation trigger button in PositionsManagement header.
  */
 export function PositionsHeaderActions({ onOpenCreate }: IPositionsHeaderActionsProps) {
+  const { t } = useLocale()
+
   return (
     <Button
       onClick={onOpenCreate}
@@ -20,7 +23,7 @@ export function PositionsHeaderActions({ onOpenCreate }: IPositionsHeaderActions
       className="rounded-full shadow-xs gap-2 font-semibold"
     >
       <Plus className="size-4" />
-      Thêm chức vụ mới
+      {t("security:accessLogs.positions.addNew")}
     </Button>
   )
 }

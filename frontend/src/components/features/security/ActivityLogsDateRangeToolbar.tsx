@@ -1,4 +1,5 @@
 import { DateRangePicker, TYPOGRAPHY } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 
 /** Props for `ActivityLogsDateRangeToolbar`. */
 export interface IActivityLogsDateRangeToolbarProps {
@@ -13,9 +14,13 @@ export function ActivityLogsDateRangeToolbar({
   toDate,
   onDateRangeChange,
 }: IActivityLogsDateRangeToolbarProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span className={TYPOGRAPHY.TOOLBAR_LABEL}>Lọc theo ngày:</span>
+      <span className={TYPOGRAPHY.TOOLBAR_LABEL}>
+        {t("security:accessLogs.activityLogs.filters.dateRangeLabel")}
+      </span>
       <DateRangePicker
         startDate={fromDate || null}
         endDate={toDate || null}
@@ -26,7 +31,7 @@ export function ActivityLogsDateRangeToolbar({
           })
         }}
         size="default"
-        placeholder="Chọn khoảng ngày..."
+        placeholder={t("security:accessLogs.activityLogs.filters.dateRangePlaceholder")}
         className="w-[210px] shrink-0 rounded-full"
       />
     </div>

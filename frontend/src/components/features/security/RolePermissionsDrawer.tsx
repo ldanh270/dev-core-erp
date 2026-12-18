@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useUpdateRolePermissions } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
 import type { IPermission, IRole } from "@/types/security.types"
@@ -23,6 +24,11 @@ export interface IRolePermissionsDrawerProps {
   isLoadingRolePerms?: boolean
 }
 
+function resolveRoleTitle(roleName: string): string {
+  const localized = Reflect.get(ROLE_LABELS, roleName)
+  return typeof localized === "string" ? localized : roleName
+}
+
 /**
  * Drawer component with permission switches grouped by resource module for configuring role rights.
  */
@@ -33,6 +39,8 @@ export function RolePermissionsDrawer({
   allPermissions = [],
   isLoadingRolePerms = false,
 }: IRolePermissionsDrawerProps) {
+  const { t } = useLocale()
+
   return (
     <AppDrawer
       isOpen={Boolean(selectedRole)}
@@ -43,7 +51,9 @@ export function RolePermissionsDrawer({
         (isLoadingRolePerms ? (
           <div className="p-6 py-12 flex flex-col items-center justify-center">
             <RefreshCw className="h-7 w-7 animate-spin text-muted-foreground" />
-            <p className="text-xs text-muted-foreground mt-3">Đang tải cấu hình quyền...</p>
+            <p className="text-xs text-muted-foreground mt-3">
+              {t("security:accessLogs.rolePermissions.drawer.loading")}
+            </p>
           </div>
         ) : (
           <RolePermissionsDrawerContent
@@ -71,6 +81,7 @@ function RolePermissionsDrawerContent({
   rolePermissions,
   allPermissions,
 }: IRolePermissionsDrawerContentProps) {
+  const { t } = useLocale()
   const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(() =>
     rolePermissions.map((rp) => rp.id),
   )
@@ -103,10 +114,10 @@ function RolePermissionsDrawerContent({
         roleId: selectedRole.id,
         permissionIds: selectedPermissionIds,
       })
-      toast.success("Cập nhật quyền thành công")
+      toast.success(t("security:accessLogs.rolePermissions.toasts.updateSuccess"))
       onClose()
     } catch {
-      toast.error("Không thể cập nhật quyền")
+      toast.error(t("security:accessLogs.rolePermissions.toasts.updateError"))
     }
   }
 
@@ -121,6 +132,8 @@ function RolePermissionsDrawerContent({
     return Object.fromEntries(map)
   }, [allPermissions])
 
+  const roleTitle = resolveRoleTitle(selectedRole.name)
+
   return (
     <div className="p-6 h-full flex flex-col justify-between">
       <div className="flex-1 flex flex-col min-h-0">
@@ -128,11 +141,11 @@ function RolePermissionsDrawerContent({
           <div className="flex items-center gap-2 mb-1">
             <FolderLock className="h-5 w-5 text-primary" />
             <h2 className={cn(TYPOGRAPHY.MODAL_TITLE, "text-foreground")}>
-              Cấu hình quyền: {ROLE_LABELS[selectedRole.name] || selectedRole.name}
+              {t("security:accessLogs.rolePermissions.drawer.title", { role: roleTitle })}
             </h2>
           </div>
           <p className={cn(TYPOGRAPHY.MODAL_DESCRIPTION, "mt-1")}>
-            {selectedRole.description || "Không có mô tả."}
+            {selectedRole.description || t("security:accessLogs.common.noDescription")}
           </p>
         </div>
 
@@ -188,7 +201,7 @@ function RolePermissionsDrawerContent({
             disabled={updateRolePermissionsMutation.isPending}
             className="rounded-full text-xs font-semibold"
           >
-            Hủy
+            {t("security:accessLogs.common.cancel")}
           </Button>
           <Button
             size="sm"
@@ -200,7 +213,9 @@ function RolePermissionsDrawerContent({
             }
             className="rounded-full text-xs font-semibold"
           >
-            {updateRolePermissionsMutation.isPending ? "Đang lưu..." : "Lưu thay đổi"}
+            {updateRolePermissionsMutation.isPending
+              ? t("security:accessLogs.common.saving")
+              : t("security:accessLogs.common.saveChanges")}
           </Button>
         </div>
       </div>

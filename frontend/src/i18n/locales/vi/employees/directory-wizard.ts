@@ -407,6 +407,15 @@ export const viEmployeesDirectoryWizard = {
     endDateInvalid: "Ngày kết thúc làm việc không hợp lệ",
     weeklyTemplateRequired: "Vui lòng chọn template lịch tuần",
     weeklyScheduleInvalid: "Thông tin lịch tuần không hợp lệ",
+    fullNameRequired: "Vui lòng nhập họ và tên",
+    phoneRequired: "Vui lòng nhập số điện thoại",
+    vietnamPhoneInvalid: "Số điện thoại Việt Nam không hợp lệ",
+    emailAddressInvalid: "Địa chỉ email không hợp lệ",
+    employeeCodeRequired: "Vui lòng nhập mã nhân sự",
+    workLocationRequired: "Vui lòng chọn nơi làm việc",
+    departmentRequired: "Vui lòng chọn bộ phận",
+    positionRequired: "Vui lòng nhập vị trí",
+    startDateRequired: "Vui lòng chọn ngày vào làm",
   },
 } as const
 

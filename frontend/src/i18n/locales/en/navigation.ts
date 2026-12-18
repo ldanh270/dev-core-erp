@@ -84,6 +84,13 @@ export const enNavigation: NavigationDictionary = {
     logout: "Sign out",
     loggingOut: "Signing out...",
   },
+  personalTabs: {
+    schedule: "My Schedule",
+    availability: "My Availability",
+    payslips: "My Payslips",
+    projects: "My Projects",
+    applications: "My Applications",
+  },
   theme: {
     lightMode: "Light mode",
     darkMode: "Dark mode",

@@ -1,5 +1,6 @@
 import { PageCard } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { Lock, ShieldAlert, UserCheck } from "lucide-react"
@@ -23,8 +24,13 @@ export function SecurityStatsRow({
   failedLoginsToday,
   successfulLoginsToday,
 }: ISecurityStatsRowProps) {
+  const { t } = useLocale()
   const periodLabel =
-    timeRange === "today" ? "Hôm nay" : timeRange === "7days" ? "7 ngày qua" : "30 ngày qua"
+    timeRange === "today"
+      ? t("security:accessLogs.dashboard.timeRanges.today")
+      : timeRange === "7days"
+        ? t("security:accessLogs.dashboard.timeRanges.sevenDays")
+        : t("security:accessLogs.dashboard.timeRanges.thirtyDays")
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -40,7 +46,7 @@ export function SecurityStatsRow({
           </div>
           <div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Tài khoản bị khóa
+              {t("security:accessLogs.dashboard.stats.lockedAccounts")}
             </p>
             <p className="text-2xl font-bold text-foreground mt-0.5">{lockedAccountsCount}</p>
           </div>
@@ -59,7 +65,7 @@ export function SecurityStatsRow({
           </div>
           <div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Đăng nhập thất bại ({periodLabel})
+              {t("security:accessLogs.dashboard.stats.failedLogins", { period: periodLabel })}
             </p>
             <p className="text-2xl font-bold text-foreground mt-0.5">{failedLoginsToday}</p>
           </div>
@@ -78,7 +84,7 @@ export function SecurityStatsRow({
           </div>
           <div>
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Đăng nhập thành công ({periodLabel})
+              {t("security:accessLogs.dashboard.stats.successfulLogins", { period: periodLabel })}
             </p>
             <p className="text-2xl font-bold text-foreground mt-0.5">{successfulLoginsToday}</p>
           </div>

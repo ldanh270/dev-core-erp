@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge"
+import { useLocale } from "@/hooks/use-locale"
 
 import { memo } from "react"
 
@@ -37,6 +38,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
   onSelectTable,
   onHoverTable,
 }: IDatabaseErdNodeProps) {
+  const { t } = useLocale()
   const {
     theme,
     linkedColumns,
@@ -64,7 +66,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
       onMouseLeave={() => {
         onHoverTable?.(null)
       }}
-      aria-label={`Xem chi tiết bảng ${table.name}`}
+      aria-label={t("security:databaseReference.table.viewDetailAriaLabel", { name: table.name })}
       data-erd-node={table.name}
       data-erd-role={isPrimary ? "primary" : "foreign-key"}
       style={{
@@ -107,12 +109,14 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
                 variant="outline"
                 className={`rounded-full px-1.5 py-0 text-[9px] font-semibold ${theme.badge}`}
               >
-                Chính
+                {t("security:databaseReference.erd.node.primaryBadge")}
               </Badge>
             )
           )}
           <Badge variant="outline" className="rounded-full px-1.5 py-0 text-[9px]">
-            {table.columns.length} cột
+            {t("security:databaseReference.erd.node.columnCount", {
+              count: table.columns.length,
+            })}
           </Badge>
         </span>
       </span>

@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /** Personal tab keys used in URL paths and sidebar navigation. */
 export const PERSONAL_TAB = {
   SCHEDULE: "SCHEDULE",
@@ -12,11 +14,21 @@ export type PersonalTab = (typeof PERSONAL_TAB)[keyof typeof PERSONAL_TAB]
 
 /** Display labels for personal tabs. Single source of truth for UI text. */
 export const PERSONAL_TAB_LABELS: Record<PersonalTab, string> = {
-  [PERSONAL_TAB.SCHEDULE]: "Lịch của tôi",
-  [PERSONAL_TAB.AVAILABILITY]: "Lịch rảnh",
-  [PERSONAL_TAB.PAYSLIPS]: "Lương của tôi",
-  [PERSONAL_TAB.PROJECTS]: "Dự án của tôi",
-  [PERSONAL_TAB.APPLICATIONS]: "Đơn của tôi",
+  get [PERSONAL_TAB.SCHEDULE](): string {
+    return i18n.t("navigation:personalTabs.schedule")
+  },
+  get [PERSONAL_TAB.AVAILABILITY](): string {
+    return i18n.t("navigation:personalTabs.availability")
+  },
+  get [PERSONAL_TAB.PAYSLIPS](): string {
+    return i18n.t("navigation:personalTabs.payslips")
+  },
+  get [PERSONAL_TAB.PROJECTS](): string {
+    return i18n.t("navigation:personalTabs.projects")
+  },
+  get [PERSONAL_TAB.APPLICATIONS](): string {
+    return i18n.t("navigation:personalTabs.applications")
+  },
 }
 
 /** Legacy URL paths → new personal tab path. Used for backward-compatible redirects. */

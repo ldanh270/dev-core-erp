@@ -4,12 +4,14 @@ import { RoleFormDialog } from "@/components/features/security/RoleFormDialog"
 import { RoleMembersDrawer } from "@/components/features/security/RoleMembersDrawer"
 import { RolesHeaderActions } from "@/components/features/security/RolesHeaderActions"
 import { useRolesManagement } from "@/hooks/security/use-roles-management"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * RolesManagement page component.
  * Pure orchestrator managing role listings, creation, edits, and member roster inspection.
  */
 export default function RolesManagement() {
+  const { t } = useLocale()
   const {
     roles,
     isLoadingRoles,
@@ -43,8 +45,8 @@ export default function RolesManagement() {
   return (
     <PageContainer variant="default">
       <PageHeader
-        title="Quản lý Vai trò"
-        description="Xem, tạo mới và quản lý các vai trò trong hệ thống."
+        title={t("security:accessLogs.roles.title")}
+        description={t("security:accessLogs.roles.description")}
         actions={<RolesHeaderActions onOpenCreate={handleOpenCreate} />}
       />
 

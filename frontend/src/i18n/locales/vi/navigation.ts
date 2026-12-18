@@ -84,6 +84,13 @@ export const viNavigation = {
     logout: "Đăng xuất",
     loggingOut: "Đang đăng xuất...",
   },
+  personalTabs: {
+    schedule: "Lịch của tôi",
+    availability: "Lịch rảnh",
+    payslips: "Lương của tôi",
+    projects: "Dự án của tôi",
+    applications: "Đơn của tôi",
+  },
   theme: {
     lightMode: "Chế độ sáng",
     darkMode: "Chế độ tối",

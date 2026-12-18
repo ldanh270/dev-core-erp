@@ -6,6 +6,7 @@ import type { ITableDef } from "@/components/features/system/database-reference/
 import { useDatabaseCategoryTabs } from "@/components/features/system/database-reference/hooks/use-database-category-tabs"
 import { useDatabaseReference } from "@/components/features/system/database-reference/hooks/use-database-reference"
 import { useDatabaseTableColumns } from "@/components/features/system/database-reference/hooks/use-database-table-columns"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Database } from "lucide-react"
 
@@ -14,6 +15,7 @@ import { Database } from "lucide-react"
  * Pure dumb UI; schema loading, filtering, pagination, and actions live in `useDatabaseReference`.
  */
 export default function DatabaseReference() {
+  const { t } = useLocale()
   const { allTables, dbSchema, state, actions } = useDatabaseReference()
 
   const categoryTabs = useDatabaseCategoryTabs({
@@ -64,8 +66,8 @@ export default function DatabaseReference() {
     />
   ) : (
     <DataTablePage<ITableDef>
-      title="Database Schema Reference"
-      description="Tra cứu lược đồ cơ sở dữ liệu và sơ đồ quan hệ thực thể (ERD)."
+      title={t("security:databaseReference.page.title")}
+      description={t("security:databaseReference.page.description")}
       variant="viewport"
       containerClassName="h-dvh p-3 md:px-5 md:py-3 gap-2"
       headerActions={headerActions}
@@ -75,7 +77,7 @@ export default function DatabaseReference() {
         onTabChange: actions.handleModuleChange,
       }}
       search={{
-        placeholder: "Tìm tên bảng, cột, mô tả...",
+        placeholder: t("security:databaseReference.page.searchPlaceholder"),
         value: state.searchQuery,
         onSearch: actions.handleSearchChange,
       }}
@@ -86,8 +88,8 @@ export default function DatabaseReference() {
       activeRowKey={state.selectedTable?.name ?? null}
       emptyState={{
         icon: Database,
-        title: "Không tìm thấy bảng",
-        description: "Thử từ khóa khác hoặc bỏ bộ lọc phân hệ.",
+        title: t("security:databaseReference.page.emptyTitle"),
+        description: t("security:databaseReference.page.emptyDescription"),
       }}
       pagination={state.paginationConfig}
       extraContent={detailSheet}

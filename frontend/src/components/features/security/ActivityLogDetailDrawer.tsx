@@ -1,6 +1,8 @@
 import { AppDrawer } from "@/components/common"
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet"
+import { getActivityCategoryLabel } from "@/config/entities/security.config"
 import { useActivityLog } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { formatDateTime } from "@/utils/formatters"
 
@@ -15,8 +17,8 @@ interface IActivityLogDetailDrawerProps {
   scope?: "all" | "me"
 }
 
-function formatActivityDetails(details: unknown): string {
-  let formatted = "Không có dữ liệu mở rộng."
+function formatActivityDetails(details: unknown, emptyFallback: string): string {
+  let formatted = emptyFallback
   if (details) {
     if (typeof details === "string") {
       try {
@@ -39,15 +41,20 @@ export function ActivityLogDetailContent({
   logId: string | null
   scope?: "all" | "me"
 }) {
+  const { t } = useLocale()
   const { data: log, isLoading } = useActivityLog(logId || "", scope)
 
   return isLoading ? (
     <div className="flex flex-col items-center justify-center py-20 gap-4">
       <Loader2 className="h-10 w-10 animate-spin text-primary opacity-20" />
-      <p className="text-sm text-muted-foreground">Đang tải chi tiết...</p>
+      <p className="text-sm text-muted-foreground">
+        {t("security:accessLogs.activityLogs.detail.loading")}
+      </p>
     </div>
   ) : !log ? (
-    <div className="py-20 text-center text-muted-foreground">Không tìm thấy thông tin nhật ký.</div>
+    <div className="py-20 text-center text-muted-foreground">
+      {t("security:accessLogs.activityLogs.detail.notFound")}
+    </div>
   ) : (
     <div className="space-y-6">
       {/* Header Info */}
@@ -67,17 +74,36 @@ export function ActivityLogDetailContent({
 
       {/* Basic Info */}
       <div className="grid grid-cols-1 gap-4 px-1">
-        <DetailItem label="Danh mục" value={log.category} />
-        <DetailItem label="Nhân viên" value={log.employeeName || "Hệ thống"} />
-        <DetailItem label="Địa chỉ IP" value={log.ipAddress || "Không rõ"} />
-        <DetailItem label="Thời gian" value={formatDateTime(log.createdAt)} />
+        <DetailItem
+          label={t("security:accessLogs.activityLogs.detail.category")}
+          value={getActivityCategoryLabel(log.category)}
+        />
+        <DetailItem
+          label={t("security:accessLogs.activityLogs.detail.employee")}
+          value={log.employeeName || t("security:accessLogs.common.system")}
+        />
+        <DetailItem
+          label={t("security:accessLogs.activityLogs.detail.ipAddress")}
+          value={log.ipAddress || t("security:accessLogs.common.unknown")}
+        />
+        <DetailItem
+          label={t("security:accessLogs.activityLogs.detail.time")}
+          value={formatDateTime(log.createdAt)}
+        />
       </div>
 
       {/* Structured Details */}
       <div className="space-y-3 pt-4 border-t border-border">
-        <h4 className="text-sm font-bold text-foreground px-1">Thông tin chi tiết</h4>
+        <h4 className="text-sm font-bold text-foreground px-1">
+          {t("security:accessLogs.activityLogs.detail.structuredTitle")}
+        </h4>
         <div className="rounded-card bg-slate-950 p-4 font-mono text-xs overflow-x-auto border border-slate-800">
-          <pre className="text-emerald-400">{formatActivityDetails(log.details)}</pre>
+          <pre className="text-emerald-400">
+            {formatActivityDetails(
+              log.details,
+              t("security:accessLogs.activityLogs.detail.noExtraData"),
+            )}
+          </pre>
         </div>
       </div>
     </div>
@@ -92,12 +118,16 @@ export function ActivityLogDetailDrawer({
   onClose,
   scope = "all",
 }: IActivityLogDetailDrawerProps) {
+  const { t } = useLocale()
+
   return (
     <AppDrawer isOpen={!!logId} onClose={onClose}>
       <div className="flex flex-col h-full overflow-y-auto px-6 pt-16 pb-8">
-        <SheetTitle className="sr-only">Chi tiết nhật ký hoạt động</SheetTitle>
+        <SheetTitle className="sr-only">
+          {t("security:accessLogs.activityLogs.detail.drawerTitle")}
+        </SheetTitle>
         <SheetDescription className="sr-only">
-          Xem thông tin chi tiết của bản ghi nhật ký hoạt động đã chọn.
+          {t("security:accessLogs.activityLogs.detail.drawerDescription")}
         </SheetDescription>
         <ActivityLogDetailContent logId={logId} scope={scope} />
       </div>

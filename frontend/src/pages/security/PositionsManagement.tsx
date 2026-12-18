@@ -3,12 +3,14 @@ import { PositionCardsGrid } from "@/components/features/security/PositionCardsG
 import { PositionFormDialog } from "@/components/features/security/PositionFormDialog"
 import { PositionsHeaderActions } from "@/components/features/security/PositionsHeaderActions"
 import { TRACKER_LABELS, usePositionsManagement } from "@/hooks/security/use-positions-management"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * PositionsManagement page component.
  * Pure orchestrator managing job positions, descriptions, and task tracker authorization rules.
  */
 export default function PositionsManagement() {
+  const { t } = useLocale()
   const {
     positions,
     isLoading,
@@ -32,8 +34,8 @@ export default function PositionsManagement() {
   return (
     <PageContainer variant="default">
       <PageHeader
-        title="Quản lý Chức vụ"
-        description="Định nghĩa các chức vụ và cấu hình các quy tắc giới hạn tạo Công việc (Task) cũng như gửi Yêu cầu (Application) toàn hệ thống."
+        title={t("security:accessLogs.positions.title")}
+        description={t("security:accessLogs.positions.description")}
         actions={<PositionsHeaderActions onOpenCreate={handleOpenCreate} />}
       />
 

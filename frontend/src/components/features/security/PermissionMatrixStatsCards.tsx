@@ -1,4 +1,5 @@
 import { PageCard } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Lock, ShieldCheck, Unlock } from "lucide-react"
 
@@ -18,6 +19,8 @@ export interface IPermissionMatrixStatsCardsProps {
  * Presenter component displaying route permission counters (Public, Protected, Permission Required).
  */
 export function PermissionMatrixStatsCards({ stats }: IPermissionMatrixStatsCardsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 shrink-0">
       <PageCard className="bg-muted/20 border-border">
@@ -27,7 +30,7 @@ export function PermissionMatrixStatsCards({ stats }: IPermissionMatrixStatsCard
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Công khai
+              {t("security:accessLogs.permissionMatrix.stats.public")}
             </p>
             <h3 className="text-lg font-extrabold text-foreground leading-none mt-1">
               {stats.publicRoutes}{" "}
@@ -44,7 +47,7 @@ export function PermissionMatrixStatsCards({ stats }: IPermissionMatrixStatsCard
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Yêu cầu đăng nhập
+              {t("security:accessLogs.permissionMatrix.stats.authRequired")}
             </p>
             <h3 className="text-lg font-extrabold text-foreground leading-none mt-1">
               {stats.protectedRoutes}{" "}
@@ -61,7 +64,7 @@ export function PermissionMatrixStatsCards({ stats }: IPermissionMatrixStatsCard
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Yêu cầu quyền đặc biệt
+              {t("security:accessLogs.permissionMatrix.stats.permissionRequired")}
             </p>
             <h3 className="text-lg font-extrabold text-foreground leading-none mt-1">
               {stats.permissionRoutes}{" "}

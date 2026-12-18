@@ -6,6 +6,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 
 import { RefreshCw } from "lucide-react"
 
@@ -28,21 +29,23 @@ export function SecurityDashboardActions({
   onTimeRangeChange,
   onRefresh,
 }: ISecurityDashboardActionsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-3">
       <Select value={timeRange} onValueChange={onTimeRangeChange}>
         <SelectTrigger className="w-[160px] h-10 rounded-full text-sm font-medium cursor-pointer">
-          <SelectValue placeholder="Chọn khoảng thời gian" />
+          <SelectValue placeholder={t("security:accessLogs.dashboard.timeRangePlaceholder")} />
         </SelectTrigger>
         <SelectContent className="rounded-xl">
           <SelectItem value="today" className="text-sm">
-            Hôm nay
+            {t("security:accessLogs.dashboard.timeRanges.today")}
           </SelectItem>
           <SelectItem value="7days" className="text-sm">
-            7 ngày qua
+            {t("security:accessLogs.dashboard.timeRanges.sevenDays")}
           </SelectItem>
           <SelectItem value="30days" className="text-sm">
-            30 ngày qua
+            {t("security:accessLogs.dashboard.timeRanges.thirtyDays")}
           </SelectItem>
         </SelectContent>
       </Select>
@@ -52,7 +55,7 @@ export function SecurityDashboardActions({
         onClick={onRefresh}
       >
         <RefreshCw className="h-4 w-4" />
-        Làm mới
+        {t("security:accessLogs.common.refresh")}
       </Button>
     </div>
   )

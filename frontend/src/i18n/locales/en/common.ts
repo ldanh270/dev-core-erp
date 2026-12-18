@@ -163,4 +163,8 @@ export const enCommon: CommonDictionary = {
     label: "Language",
     switchAriaLabel: "Switch language",
   },
+  labels: {
+    system: "System",
+    user: "User",
+  },
 }

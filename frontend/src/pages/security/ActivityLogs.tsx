@@ -6,6 +6,7 @@ import { ActivityLogsHeaderActions } from "@/components/features/security/Activi
 import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useActivityLogsMaster } from "@/hooks/security/use-activity-logs-master"
+import { useLocale } from "@/hooks/use-locale"
 import type { IActivityLogItem } from "@/types/security.types"
 
 /**
@@ -13,6 +14,7 @@ import type { IActivityLogItem } from "@/types/security.types"
  * Integrates internal viewport scrolling, debounced search, responsive filters, and pinned pagination.
  */
 export default function ActivityLogs() {
+  const { t } = useLocale()
   const {
     query,
     setQuery,
@@ -35,8 +37,8 @@ export default function ActivityLogs() {
 
   return (
     <DataTablePage<IActivityLogItem>
-      title="Nhật ký hoạt động"
-      description="Truy vết toàn bộ hoạt động bảo mật và thay đổi dữ liệu trong hệ thống."
+      title={t("security:accessLogs.activityLogs.title")}
+      description={t("security:accessLogs.activityLogs.description")}
       headerActions={
         <ActivityLogsHeaderActions
           isFetching={isFetching}
@@ -46,7 +48,7 @@ export default function ActivityLogs() {
         />
       }
       search={{
-        placeholder: "Tìm theo ID nhân viên...",
+        placeholder: t("security:accessLogs.activityLogs.searchPlaceholder"),
         value: searchTerm,
         onSearch: handleSearch,
         onClear: () => {
@@ -83,15 +85,15 @@ export default function ActivityLogs() {
         onClose: () => {
           setViewingLogId(null)
         },
-        title: () => "Chi tiết nhật ký hoạt động",
-        description: () => "Xem thông tin chi tiết và dữ liệu thay đổi của bản ghi đã chọn.",
+        title: () => t("security:accessLogs.activityLogs.detail.drawerTitle"),
+        description: () => t("security:accessLogs.activityLogs.detail.pageDrawerDescription"),
         render: () => <ActivityLogDetailContent logId={viewingLogId} />,
         widthClassName: "w-full sm:max-w-lg",
       }}
       isLoading={isLoading}
       emptyState={{
-        title: "Không có bản ghi nhật ký",
-        description: "Không tìm thấy nhật ký hoạt động nào trong khoảng thời gian này.",
+        title: t("security:accessLogs.activityLogs.empty.title"),
+        description: t("security:accessLogs.activityLogs.empty.description"),
       }}
       onResetFilters={() => {
         handleSearch("")

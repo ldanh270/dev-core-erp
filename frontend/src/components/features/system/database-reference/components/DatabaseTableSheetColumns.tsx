@@ -7,6 +7,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/hooks/use-locale"
 
 import { KeyRound, Link2 } from "lucide-react"
 
@@ -41,6 +42,7 @@ export function TableSheetColumns({
   enumDefinitions,
   onSelectTable,
 }: ITableSheetColumnsProps) {
+  const { t } = useLocale()
   const { incomingByTargetCol, outgoingBySourceCol } = useTableSheetColumns({
     incomingRelations,
     outgoingRelations,
@@ -49,9 +51,11 @@ export function TableSheetColumns({
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-sm font-semibold">Danh sách cột</h2>
+        <h2 className="text-sm font-semibold">
+          {t("security:databaseReference.sheet.columns.title")}
+        </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          {`${columns.length} trường theo schema đã sinh`}
+          {t("security:databaseReference.sheet.columns.subtitle", { count: columns.length })}
         </p>
       </div>
 
@@ -60,11 +64,21 @@ export function TableSheetColumns({
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="min-w-36">Tên cột</TableHead>
-              <TableHead className="min-w-32">Kiểu dữ liệu</TableHead>
-              <TableHead className="min-w-48">Ràng buộc / mặc định</TableHead>
-              <TableHead className="min-w-56">Được tham chiếu bởi</TableHead>
-              <TableHead className="min-w-64">Mô tả</TableHead>
+              <TableHead className="min-w-36">
+                {t("security:databaseReference.sheet.columns.headers.name")}
+              </TableHead>
+              <TableHead className="min-w-32">
+                {t("security:databaseReference.sheet.columns.headers.type")}
+              </TableHead>
+              <TableHead className="min-w-48">
+                {t("security:databaseReference.sheet.columns.headers.constraints")}
+              </TableHead>
+              <TableHead className="min-w-56">
+                {t("security:databaseReference.sheet.columns.headers.referencedBy")}
+              </TableHead>
+              <TableHead className="min-w-64">
+                {t("security:databaseReference.sheet.columns.headers.description")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -82,13 +96,17 @@ export function TableSheetColumns({
                       {column.isPk && (
                         <KeyRound
                           className="size-3.5 text-amber-600 dark:text-amber-400"
-                          aria-label="Khóa chính (PK)"
+                          aria-label={t(
+                            "security:databaseReference.sheet.columns.primaryKeyAriaLabel",
+                          )}
                         />
                       )}
                       {isFk && (
                         <Link2
                           className="size-3.5 text-sky-600 dark:text-sky-400"
-                          aria-label="Khóa ngoại (FK)"
+                          aria-label={t(
+                            "security:databaseReference.sheet.columns.foreignKeyAriaLabel",
+                          )}
                         />
                       )}
                       <span>{column.name}</span>
@@ -102,7 +120,9 @@ export function TableSheetColumns({
                       {enumDef && (
                         <div className="space-y-1 pt-1">
                           <span className="block font-sans text-[10px] font-semibold text-foreground">
-                            Enum: {enumDef.name}
+                            {t("security:databaseReference.sheet.columns.enumLabel", {
+                              name: enumDef.name,
+                            })}
                           </span>
                           <div className="flex flex-wrap gap-1">
                             {enumDef.values.map((val) => (
@@ -129,7 +149,7 @@ export function TableSheetColumns({
                     />
                   </TableCell>
 
-                  {/* Incoming References from other tables ("Được tham chiếu bởi") */}
+                  {/* Incoming References from other tables */}
                   <TableCell className="align-top">
                     <ColumnIncomingCell
                       incomingRelations={colIncoming}

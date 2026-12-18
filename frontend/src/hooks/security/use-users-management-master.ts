@@ -3,6 +3,7 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLockedAccounts, useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useDebounce } from "@/hooks/use-debounce"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IEmployeeListQuery } from "@/types/employee.types"
 
@@ -14,6 +15,7 @@ import { useCallback, useMemo, useState } from "react"
  * unlocking accounts, handling tabs, and client/server-side pagination.
  */
 export function useUsersManagementMaster() {
+  const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<IUsersManagementTab>(USERS_MANAGEMENT_TABS.ALL)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 400)
@@ -48,12 +50,12 @@ export function useUsersManagementMaster() {
     async (id: string) => {
       try {
         await unlockMutation.mutateAsync(id)
-        toast.success("Đã mở khóa tài khoản thành công")
+        toast.success(t("security:accessLogs.usersManagement.toasts.unlockSuccess"))
       } catch {
-        toast.error("Không thể mở khóa tài khoản")
+        toast.error(t("security:accessLogs.usersManagement.toasts.unlockError"))
       }
     },
-    [unlockMutation],
+    [unlockMutation, t],
   )
 
   // Filters locked users based on search

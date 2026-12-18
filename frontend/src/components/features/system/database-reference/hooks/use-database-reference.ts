@@ -1,4 +1,5 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { useClientPagination } from "@/hooks/use-pagination"
 import { toast } from "@/lib/toast"
 
@@ -32,6 +33,7 @@ export function useDatabaseReference({
   dbSchema = DATABASE_SCHEMA_DATA,
   pageSize: initialPageSize = SYSTEM_CONFIG.PAGINATION.DEFAULT_LIMIT,
 }: IUseDatabaseReferenceParams = {}) {
+  const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<ActiveTab>("tables")
   const [selectedModule, setSelectedModule] = useState("ALL")
   const [searchQuery, setSearchQuery] = useState("")
@@ -104,15 +106,15 @@ export function useDatabaseReference({
       try {
         await navigator.clipboard.writeText(text)
         setCopiedTableName(selectedTable?.name ?? null)
-        toast.success("Đã sao chép metadata bảng.")
+        toast.success(t("security:databaseReference.toasts.copySuccess"))
         window.setTimeout(() => {
           setCopiedTableName(null)
         }, CLIPBOARD_FEEDBACK_DURATION_MS)
       } catch {
-        toast.error("Không thể sao chép metadata. Hãy kiểm tra quyền truy cập clipboard.")
+        toast.error(t("security:databaseReference.toasts.copyError"))
       }
     },
-    [selectedTable],
+    [selectedTable, t],
   )
 
   return {

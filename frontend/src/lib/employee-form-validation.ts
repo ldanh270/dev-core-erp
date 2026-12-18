@@ -1,3 +1,4 @@
+import { i18n } from "@/i18n"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
 
 const VIETNAMESE_PHONE_PATTERN = /^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/
@@ -10,40 +11,42 @@ export function getBioFieldError(
   const trimmedValue = value.trim()
 
   if (field === "fullName") {
-    if (!trimmedValue) return "Vui lòng nhập họ và tên"
-    if (trimmedValue.length < 2) return "Họ và tên phải có ít nhất 2 ký tự"
+    if (!trimmedValue) return i18n.t("employees:directoryWizard.validation.fullNameRequired")
+    if (trimmedValue.length < 2) return i18n.t("employees:directoryWizard.validation.fullNameMin")
   }
 
   if (field === "phone") {
-    if (!trimmedValue) return "Vui lòng nhập số điện thoại"
-    if (!VIETNAMESE_PHONE_PATTERN.test(trimmedValue)) return "Số điện thoại Việt Nam không hợp lệ"
+    if (!trimmedValue) return i18n.t("employees:directoryWizard.validation.phoneRequired")
+    if (!VIETNAMESE_PHONE_PATTERN.test(trimmedValue)) {
+      return i18n.t("employees:directoryWizard.validation.vietnamPhoneInvalid")
+    }
   }
 
   if (field === "email" && trimmedValue && !EMAIL_PATTERN.test(trimmedValue)) {
-    return "Địa chỉ email không hợp lệ"
+    return i18n.t("employees:directoryWizard.validation.emailAddressInvalid")
   }
 
   return undefined
 }
 
-const JOB_FIELD_LABELS = new Map<
-  "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
-  string
->([
-  ["employeeCode", "mã nhân sự"],
-  ["workLocation", "nơi làm việc"],
-  ["department", "bộ phận"],
-  ["positionId", "vị trí"],
-  ["startDate", "ngày vào làm"],
-])
-
 export function getJobFieldError(
   field: "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
   value: string,
 ): string | undefined {
-  const action = field === "employeeCode" || field === "positionId" ? "nhập" : "chọn"
-  const label = JOB_FIELD_LABELS.get(field) ?? ""
-  return value.trim() ? undefined : `Vui lòng ${action} ${label}`
+  if (value.trim()) return undefined
+
+  switch (field) {
+    case "employeeCode":
+      return i18n.t("employees:directoryWizard.validation.employeeCodeRequired")
+    case "workLocation":
+      return i18n.t("employees:directoryWizard.validation.workLocationRequired")
+    case "department":
+      return i18n.t("employees:directoryWizard.validation.departmentRequired")
+    case "positionId":
+      return i18n.t("employees:directoryWizard.validation.positionRequired")
+    case "startDate":
+      return i18n.t("employees:directoryWizard.validation.startDateRequired")
+  }
 }
 
 export function hasRequiredEmployeeFields(data: IEmployeeWizardFormData): boolean {

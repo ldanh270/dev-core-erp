@@ -5,19 +5,21 @@ import { SecurityDashboardLoading } from "@/components/features/security/Securit
 import { SecurityEventsSection } from "@/components/features/security/SecurityEventsSection"
 import { SecurityStatsRow } from "@/components/features/security/SecurityStatsRow"
 import { useSecurityDashboard } from "@/hooks/security/use-security-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * SecurityDashboard page component.
  * Pure orchestrator monitoring authentication telemetry, account lockouts, and permission changes.
  */
 export default function SecurityDashboard() {
+  const { t } = useLocale()
   const { timeRange, setTimeRange, data, isLoading, isError, handleRefresh } =
     useSecurityDashboard()
 
   return (
     <DashboardLayout
-      title="Tổng quan bảo mật"
-      description="Theo dõi trạng thái tài khoản và nhật ký hoạt động quan trọng."
+      title={t("security:accessLogs.dashboard.title")}
+      description={t("security:accessLogs.dashboard.description")}
       isLoading={isLoading}
       isError={isError || !data}
       loadingFallback={<SecurityDashboardLoading />}

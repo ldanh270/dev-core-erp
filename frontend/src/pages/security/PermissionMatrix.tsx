@@ -4,6 +4,7 @@ import { PermissionMatrixToolbarActions } from "@/components/features/security/P
 import { usePermissionMatrixColumns } from "@/components/features/security/use-permission-matrix-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePermissionMatrix } from "@/hooks/security/use-permission-matrix"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRouteManifestEntry } from "@/types/system/route.types"
 
 /**
@@ -11,6 +12,7 @@ import type { IRouteManifestEntry } from "@/types/system/route.types"
  * Pure orchestrator displaying system route access manifests and required permissions.
  */
 export default function PermissionMatrix() {
+  const { t } = useLocale()
   const {
     loading,
     search,
@@ -34,12 +36,12 @@ export default function PermissionMatrix() {
 
   return (
     <DataTablePage<IRouteManifestEntry>
-      title="Cấu trúc Phân quyền"
-      description="Danh sách các API endpoints của hệ thống và quyền cần có để truy cập (Single Source of Truth)."
+      title={t("security:accessLogs.permissionMatrix.title")}
+      description={t("security:accessLogs.permissionMatrix.description")}
       subHeader={<PermissionMatrixStatsCards stats={stats} />}
       search={{
         value: search,
-        placeholder: "Tìm kiếm API, đường dẫn...",
+        placeholder: t("security:accessLogs.permissionMatrix.searchPlaceholder"),
         onSearch: handleSearch,
         onClear: handleClearSearch,
       }}
@@ -56,9 +58,8 @@ export default function PermissionMatrix() {
       keyExtractor={(row, index) => `${row.method}-${row.path}-${index}`}
       isLoading={loading}
       emptyState={{
-        title: "Không tìm thấy API nào",
-        description:
-          "Không có route nào khớp với từ khóa tìm kiếm hoặc bộ lọc phương thức hiện tại.",
+        title: t("security:accessLogs.permissionMatrix.empty.title"),
+        description: t("security:accessLogs.permissionMatrix.empty.description"),
       }}
       pagination={{
         currentPage,

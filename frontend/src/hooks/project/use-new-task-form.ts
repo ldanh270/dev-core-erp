@@ -186,7 +186,7 @@ export function useNewTaskForm() {
 
   const handleSubmitAnother = useCallback(() => {
     setTaskError(null)
-    if (!taskTitle.trim()) return setTaskError("Vui lòng nhập tiêu đề")
+    if (!taskTitle.trim()) return setTaskError(i18n.t("project:hooks.taskForm.titleRequired"))
     if (!validateTaskDateConstraints(taskStart, taskDue, parentTask, projectTasks)) return
     createTaskMutation.mutate({ title: taskTitle, andAnother: true })
   }, [taskTitle, taskStart, taskDue, parentTask, projectTasks, createTaskMutation])

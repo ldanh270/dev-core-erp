@@ -3,6 +3,7 @@ import { ActivityLogDetailDrawer } from "@/components/features/security/Activity
 import { ActivityLogsTable } from "@/components/features/security/ActivityLogsTable"
 import { Button } from "@/components/ui/button"
 import { useLoginHistoryMaster } from "@/hooks/security/use-login-history-master"
+import { useLocale } from "@/hooks/use-locale"
 
 import { History, RefreshCw } from "lucide-react"
 
@@ -10,14 +11,15 @@ import { History, RefreshCw } from "lucide-react"
  * LoginHistory page — Personal view of login/logout activities
  */
 export default function LoginHistory() {
+  const { t } = useLocale()
   const { query, setQuery, viewingLogId, setViewingLogId, data, isLoading, isFetching, refetch } =
     useLoginHistoryMaster()
 
   return (
     <PageContainer variant="table">
       <PageHeader
-        title="Lịch sử đăng nhập"
-        description="Theo dõi các phiên đăng nhập và bảo mật tài khoản của bạn."
+        title={t("security:accessLogs.loginHistory.title")}
+        description={t("security:accessLogs.loginHistory.description")}
       />
 
       <PageCard padding="none" className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -26,7 +28,7 @@ export default function LoginHistory() {
             <div className="flex items-center gap-2">
               <History className="size-4 text-primary" />
               <h2 className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
-                Nhật ký hoạt động
+                {t("security:accessLogs.loginHistory.sectionTitle")}
               </h2>
             </div>
             <Button
@@ -39,7 +41,7 @@ export default function LoginHistory() {
               className="gap-2 rounded-full"
             >
               <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
-              Làm mới
+              {t("security:accessLogs.common.refresh")}
             </Button>
           </div>
 

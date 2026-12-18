@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import { useCallback } from "react"
 
 import type { IModuleDef, ITableDef } from "../database-reference.types"
@@ -31,6 +33,7 @@ export function DatabaseErdTab({
   selectedTableName,
   onSelectTable,
 }: IDatabaseErdTabProps) {
+  const { t } = useLocale()
   const {
     showCrossModuleRelations,
     setShowCrossModuleRelations,
@@ -56,7 +59,7 @@ export function DatabaseErdTab({
   return (
     <section
       ref={setFullscreenTarget}
-      aria-label="Sơ đồ quan hệ cơ sở dữ liệu"
+      aria-label={t("security:databaseReference.erd.sectionAriaLabel")}
       className={`relative flex select-none flex-col overflow-hidden border border-border bg-card ${
         viewport.isFullscreen
           ? "fixed inset-0 z-40 h-dvh rounded-none p-3"

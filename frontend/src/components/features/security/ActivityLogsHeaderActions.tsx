@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
 import { RefreshCw } from "lucide-react"
@@ -14,6 +15,8 @@ export function ActivityLogsHeaderActions({
   isFetching,
   onRefresh,
 }: IActivityLogsHeaderActionsProps) {
+  const { t } = useLocale()
+
   return (
     <Button
       variant="outline"
@@ -21,7 +24,7 @@ export function ActivityLogsHeaderActions({
       className="gap-1.5 rounded-full text-sm font-semibold"
     >
       <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
-      Làm mới
+      {t("security:accessLogs.common.refresh")}
     </Button>
   )
 }

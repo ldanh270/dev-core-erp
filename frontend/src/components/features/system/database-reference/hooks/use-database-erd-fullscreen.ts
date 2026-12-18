@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useState } from "react"
@@ -13,6 +14,7 @@ export function useDatabaseErdFullscreen(
   fullscreenTarget: HTMLElement | null,
   onFullscreenEnter?: () => void,
 ) {
+  const { t } = useLocale()
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   const toggleFullscreen = useCallback(async () => {
@@ -24,10 +26,10 @@ export function useDatabaseErdFullscreen(
         await fullscreenTarget.requestFullscreen()
       }
     } catch (error) {
-      toast.error("Không thể mở toàn màn hình. Hãy kiểm tra quyền của trình duyệt.")
+      toast.error(t("security:databaseReference.toasts.fullscreenError"))
       console.error("ERD fullscreen request failed", error)
     }
-  }, [fullscreenTarget])
+  }, [fullscreenTarget, t])
 
   useEffect(() => {
     const handleFullscreenChange = () => {

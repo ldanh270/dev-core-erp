@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import { useCallback, useMemo } from "react"
 
 import type { IDbSchemaData, ITableDef } from "../database-reference.types"
@@ -13,6 +15,8 @@ export interface IUseDatabaseTableSheetParams {
  * Custom hook providing derived metadata, indexes, and summary metrics for table detail drawer.
  */
 export function useDatabaseTableSheet({ table, schema, onCopy }: IUseDatabaseTableSheetParams) {
+  const { t } = useLocale()
+
   const module = useMemo(
     () => (table ? schema.modules.find((item) => item.id === table.module) : undefined),
     [table, schema.modules],
@@ -25,12 +29,18 @@ export function useDatabaseTableSheet({ table, schema, onCopy }: IUseDatabaseTab
   const metricCounts = useMemo(() => {
     if (!table) return []
     return [
-      { label: "Số cột", value: table.columns.length },
-      { label: "Chỉ mục (Indexes)", value: indexes.length },
-      { label: "Khóa ngoại đi", value: table.outgoingRelations.length },
-      { label: "Bảng tham chiếu đến", value: table.incomingRelations.length },
+      { label: t("security:databaseReference.sheet.metrics.columns"), value: table.columns.length },
+      { label: t("security:databaseReference.sheet.metrics.indexes"), value: indexes.length },
+      {
+        label: t("security:databaseReference.sheet.metrics.outgoingRelations"),
+        value: table.outgoingRelations.length,
+      },
+      {
+        label: t("security:databaseReference.sheet.metrics.incomingRelations"),
+        value: table.incomingRelations.length,
+      },
     ]
-  }, [table, indexes.length])
+  }, [table, indexes.length, t])
 
   const handleCopyMetadata = useCallback(() => {
     if (table) {

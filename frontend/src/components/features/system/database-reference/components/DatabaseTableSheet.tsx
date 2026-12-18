@@ -1,6 +1,7 @@
 import { AppDrawer } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Check, Copy, Network } from "lucide-react"
 
@@ -33,6 +34,7 @@ export function DatabaseTableSheet({
   copied,
   onCopy,
 }: IDatabaseTableSheetProps) {
+  const { t } = useLocale()
   const { module, enumDefinitions, indexes, metricCounts, handleCopyMetadata } =
     useDatabaseTableSheet({
       table,
@@ -73,7 +75,10 @@ export function DatabaseTableSheet({
                   </Badge>
                 </div>
                 <p className="font-mono text-xs text-muted-foreground">
-                  Model: {table.name} · Database table: {table.dbName}
+                  {t("security:databaseReference.sheet.modelMapping", {
+                    model: table.name,
+                    dbTable: table.dbName,
+                  })}
                 </p>
               </div>
 
@@ -89,7 +94,7 @@ export function DatabaseTableSheet({
                   }}
                 >
                   <Network className="mr-1.5 size-3.5" />
-                  Xem trên ERD
+                  {t("security:databaseReference.sheet.actions.viewOnErd")}
                 </Button>
                 <Button
                   type="button"
@@ -103,7 +108,9 @@ export function DatabaseTableSheet({
                   ) : (
                     <Copy className="mr-1.5 size-3.5" />
                   )}
-                  {copied ? "Đã sao chép" : "Sao chép metadata"}
+                  {copied
+                    ? t("security:databaseReference.sheet.actions.copied")
+                    : t("security:databaseReference.sheet.actions.copyMetadata")}
                 </Button>
               </div>
             </div>

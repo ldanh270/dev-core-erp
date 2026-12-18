@@ -1,5 +1,6 @@
 import { EXPORT_STATUS, type IExportStatus } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { securityApi } from "@/lib/api/security.api"
 import { toast } from "@/lib/toast"
 import type { IActivityLogItem, IActivityLogQuery } from "@/types/security.types"
@@ -28,6 +29,9 @@ interface IExportProgress {
  * @returns State and methods to control the export progress.
  */
 export function useActivityExport(baseQuery: IActivityLogQuery) {
+  const { t, locale } = useLocale()
+  const numberLocale = locale === "en" ? "en-US" : "vi-VN"
+
   const [progress, setProgress] = useState<IExportProgress>({
     status: EXPORT_STATUS.IDLE,
     totalRows: 0,
@@ -40,25 +44,31 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
 
   const columns = [
     {
-      header: "Thời gian",
+      header: t("security:accessLogs.export.csvHeaders.time"),
       accessor: (log: IActivityLogItem) => formatDateTime(log.createdAt),
     },
     {
-      header: "Mã Nhân Viên",
+      header: t("security:accessLogs.export.csvHeaders.employeeId"),
       accessor: (log: IActivityLogItem) => log.employeeId || COMMON_TEXTS.NOT_AVAILABLE,
     },
     {
-      header: "Họ Tên",
+      header: t("security:accessLogs.export.csvHeaders.fullName"),
       accessor: (log: IActivityLogItem) => log.employeeName || COMMON_TEXTS.SYSTEM,
     },
-    { header: "Danh mục", accessor: (log: IActivityLogItem) => log.category },
-    { header: "Hành động", accessor: (log: IActivityLogItem) => log.actionType },
     {
-      header: "Địa chỉ IP",
+      header: t("security:accessLogs.export.csvHeaders.category"),
+      accessor: (log: IActivityLogItem) => log.category,
+    },
+    {
+      header: t("security:accessLogs.export.csvHeaders.action"),
+      accessor: (log: IActivityLogItem) => log.actionType,
+    },
+    {
+      header: t("security:accessLogs.export.csvHeaders.ipAddress"),
       accessor: (log: IActivityLogItem) => log.ipAddress || COMMON_TEXTS.NOT_AVAILABLE,
     },
     {
-      header: "Chi tiết JSON",
+      header: t("security:accessLogs.export.csvHeaders.detailsJson"),
       accessor: (log: IActivityLogItem) => {
         if (!log.details) return ""
         try {
@@ -81,7 +91,7 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
 
   const startExport = async () => {
     if (!baseQuery.fromDate || !baseQuery.toDate) {
-      toast.error("Vui lòng chọn khoảng thời gian (Từ ngày - Đến ngày) để xuất báo cáo.")
+      toast.error(t("security:accessLogs.export.toasts.missingDateRange"))
       return
     }
 
@@ -100,13 +110,16 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
       const total = countResponse.meta.total
 
       if (total === 0) {
-        toast.info("Không có dữ liệu nào khớp với bộ lọc hiện tại.")
+        toast.info(t("security:accessLogs.export.toasts.noData"))
         setProgress({ status: EXPORT_STATUS.IDLE, totalRows: 0, fetchedRows: 0, errorMsg: null })
         return
       }
 
       if (total > MAX_EXPORT_ROWS) {
-        const errorMsg = `Dữ liệu quá lớn (${total.toLocaleString()} dòng). Giới hạn xuất tối đa là ${MAX_EXPORT_ROWS.toLocaleString()} dòng. Vui lòng thu hẹp khoảng thời gian hoặc thêm bộ lọc.`
+        const errorMsg = t("security:accessLogs.export.errors.tooManyRows", {
+          total: total.toLocaleString(numberLocale),
+          max: MAX_EXPORT_ROWS.toLocaleString(numberLocale),
+        })
         setProgress({ status: EXPORT_STATUS.ERROR, totalRows: total, fetchedRows: 0, errorMsg })
         return
       }
@@ -165,7 +178,11 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
         fetchedRows: total,
         errorMsg: null,
       })
-      toast.success(`Đã xuất thành công ${total.toLocaleString()} dòng dữ liệu.`)
+      toast.success(
+        t("security:accessLogs.export.toasts.success", {
+          total: total.toLocaleString(numberLocale),
+        }),
+      )
 
       // Auto reset after 3s
       setTimeout(() => {
@@ -176,14 +193,13 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
     } catch (error: unknown) {
       const apiError = normalizeApiError(error)
       if (apiError.isCanceled || controller.signal.aborted) {
-        toast.info("Đã hủy xuất báo cáo.")
+        toast.info(t("security:accessLogs.export.toasts.cancelled"))
       } else {
-        console.error("Export error:", error)
-        toast.error("Có lỗi xảy ra khi xuất báo cáo.")
+        toast.error(t("security:accessLogs.export.toasts.error"))
         setProgress((prev) => ({
           ...prev,
           status: EXPORT_STATUS.ERROR,
-          errorMsg: "Có lỗi xảy ra trong quá trình tải dữ liệu.",
+          errorMsg: t("security:accessLogs.export.errors.fetchFailed"),
         }))
       }
     } finally {

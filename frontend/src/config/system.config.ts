@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /** Shared system-wide configuration constants for storage, pagination, search, upload, and HTTP. */
 export const SYSTEM_CONFIG = {
   STORAGE_KEYS: {
@@ -98,7 +100,9 @@ export const SORT_ORDER_VALUES = [SORT_ORDER.ASC, SORT_ORDER.DESC] as const
 
 export const COMMON_TEXTS = {
   NOT_AVAILABLE: "N/A",
-  SYSTEM: "Hệ thống",
+  get SYSTEM(): string {
+    return i18n.t("common:labels.system")
+  },
 } as const
 
 export * from "./branding.config"

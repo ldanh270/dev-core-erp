@@ -1,6 +1,7 @@
 import { CardsGrid, EntityCard, ErrorState, QueryState } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRole } from "@/types/security.types"
 
 import { RefreshCw, Shield, ShieldCheck } from "lucide-react"
@@ -14,6 +15,11 @@ export interface IRolePermissionsGridProps {
   onOpenRoleDetail: (role: IRole) => void
 }
 
+function resolveRoleTitle(roleName: string): string {
+  const localized = Reflect.get(ROLE_LABELS, roleName)
+  return typeof localized === "string" ? localized : roleName
+}
+
 /**
  * Presenter component displaying role permissions via standardized `QueryState`, `CardsGrid`, and `EntityCard`.
  */
@@ -24,6 +30,9 @@ export function RolePermissionsGrid({
   onRetry,
   onOpenRoleDetail,
 }: IRolePermissionsGridProps) {
+  const { t } = useLocale()
+  const assignedPrefix = t("security:accessLogs.rolePermissions.card.assignedPrefix")
+
   return (
     <QueryState
       isLoading={isLoading}
@@ -31,13 +40,15 @@ export function RolePermissionsGrid({
       loadingFallback={
         <div className="py-20 flex flex-col items-center justify-center">
           <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-sm text-muted-foreground mt-4">Đang tải danh sách vai trò...</p>
+          <p className="text-sm text-muted-foreground mt-4">
+            {t("security:accessLogs.roles.loading")}
+          </p>
         </div>
       }
       errorFallback={
         <ErrorState
-          title="Lỗi tải dữ liệu"
-          description="Không thể tải thông tin vai trò. Vui lòng thử lại sau."
+          title={t("security:accessLogs.common.loadErrorTitle")}
+          description={t("security:accessLogs.roles.errorDescription")}
           onRetry={onRetry}
         />
       }
@@ -48,12 +59,12 @@ export function RolePermissionsGrid({
         minItemWidth={280}
         emptyState={{
           icon: Shield,
-          title: "Chưa có vai trò nào",
-          description: "Không có vai trò nào được đăng ký trên hệ thống.",
+          title: t("security:accessLogs.rolePermissions.empty.title"),
+          description: t("security:accessLogs.rolePermissions.empty.description"),
         }}
         renderItem={(role) => {
           const isSystemAdmin = role.isSystem && role.name === "admin"
-          const roleTitle = ROLE_LABELS[role.name] || role.name
+          const roleTitle = resolveRoleTitle(role.name)
 
           return (
             <EntityCard
@@ -64,23 +75,25 @@ export function RolePermissionsGrid({
                     variant="outline"
                     className="rounded-full text-xs font-semibold px-2 py-0.5 border-sky-500/30 text-sky-600 bg-sky-500/10 dark:text-sky-400 font-mono"
                   >
-                    SYSTEM
+                    {t("security:accessLogs.roles.badges.systemUpper")}
                   </Badge>
                 ) : undefined
               }
               title={roleTitle}
-              description={role.description || "Không có mô tả cho vai trò này."}
+              description={
+                role.description || t("security:accessLogs.rolePermissions.card.noDescription")
+              }
               meta={
                 <span className="text-xs text-muted-foreground font-medium truncate">
-                  Có{" "}
+                  {assignedPrefix ? `${assignedPrefix} ` : ""}
                   <span className="font-semibold text-foreground">
                     {role.permissionsCount ?? 0}
                   </span>{" "}
-                  quyền được gán
+                  {t("security:accessLogs.rolePermissions.card.assignedSuffix")}
                 </span>
               }
               onDetail={() => onOpenRoleDetail(role)}
-              detailLabel="Cấu hình quyền"
+              detailLabel={t("security:accessLogs.rolePermissions.card.configureAction")}
             />
           )
         }}

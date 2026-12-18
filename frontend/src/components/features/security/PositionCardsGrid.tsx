@@ -1,6 +1,7 @@
 import { EmptyState, PageCard, QueryState } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPosition } from "@/lib/api/position.api"
 
 import { Briefcase, Edit2, Trash2 } from "lucide-react"
@@ -29,6 +30,8 @@ export function PositionCardsGrid({
   onOpenEdit,
   onDelete,
 }: IPositionCardsGridProps) {
+  const { t } = useLocale()
+
   return (
     <QueryState
       data={positions}
@@ -43,8 +46,8 @@ export function PositionCardsGrid({
       emptyFallback={
         <EmptyState
           icon={Briefcase}
-          title="Chưa có chức vụ nào"
-          description='Bấm nút "Thêm chức vụ mới" để tạo.'
+          title={t("security:accessLogs.positions.empty.title")}
+          description={t("security:accessLogs.positions.empty.description")}
           className="border border-dashed border-border rounded-xl"
         />
       }
@@ -75,7 +78,9 @@ export function PositionCardsGrid({
                       size="icon"
                       onClick={() => onOpenEdit(pos)}
                       className="size-8 rounded-full hover:bg-muted"
-                      aria-label={`Chỉnh sửa chức vụ ${pos.name}`}
+                      aria-label={t("security:accessLogs.positions.card.editAria", {
+                        name: pos.name,
+                      })}
                     >
                       <Edit2 className="size-3.5 text-muted-foreground hover:text-foreground" />
                     </Button>
@@ -84,7 +89,9 @@ export function PositionCardsGrid({
                       size="icon"
                       onClick={() => onDelete(pos.id)}
                       className="size-8 rounded-full hover:bg-destructive/10 hover:text-destructive"
-                      aria-label={`Xóa chức vụ ${pos.name}`}
+                      aria-label={t("security:accessLogs.positions.card.deleteAria", {
+                        name: pos.name,
+                      })}
                     >
                       <Trash2 className="size-3.5" />
                     </Button>
@@ -99,21 +106,21 @@ export function PositionCardsGrid({
                 <div className="space-y-2 border-t border-border/40 pt-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1.5">
-                      Công việc được phép tạo (Mặc định)
+                      {t("security:accessLogs.positions.card.allowedTasksLabel")}
                     </span>
                     <div className="flex flex-wrap gap-1">
                       {pos.allowedTaskTrackers.length === 0 ? (
                         <span className="text-[10px] text-muted-foreground italic">
-                          Chưa giới hạn (Cho phép tất cả)
+                          {t("security:accessLogs.positions.card.unrestricted")}
                         </span>
                       ) : (
-                        pos.allowedTaskTrackers.map((t: string) => (
+                        pos.allowedTaskTrackers.map((tracker: string) => (
                           <Badge
-                            key={t}
+                            key={tracker}
                             variant="outline"
                             className="rounded-full text-[9px] px-2 py-0.5 border-border bg-background"
                           >
-                            {getTrackerLabel(trackerLabels, t)}
+                            {getTrackerLabel(trackerLabels, tracker)}
                           </Badge>
                         ))
                       )}

@@ -2,6 +2,7 @@ import { AppDrawer, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { EMPLOYEE_STATUS_VARIANTS, ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IEmployee } from "@/types/employee.types"
 import type { IRole } from "@/types/security.types"
@@ -24,6 +25,20 @@ export interface IRoleMembersDrawerProps {
   onPageChange: (page: number) => void
 }
 
+function resolveRoleTitle(roleName: string): string {
+  const localized = Reflect.get(ROLE_LABELS, roleName)
+  return typeof localized === "string" ? localized : roleName
+}
+
+function resolveEmployeeStatusVariant(
+  status: string,
+): "success" | "warning" | "danger" | "neutral" | "info" {
+  const variant = Reflect.get(EMPLOYEE_STATUS_VARIANTS, status)
+  return typeof variant === "string"
+    ? (variant as "success" | "warning" | "danger" | "neutral" | "info")
+    : "neutral"
+}
+
 /**
  * Drawer presenting paginated list of employees assigned to a specific role.
  */
@@ -39,6 +54,22 @@ export function RoleMembersDrawer({
   totalPages,
   onPageChange,
 }: IRoleMembersDrawerProps) {
+  const { t } = useLocale()
+  const roleTitle = selectedRole ? resolveRoleTitle(selectedRole.name) : ""
+
+  const getEmployeeStatusLabel = (status: string): string => {
+    switch (status) {
+      case "ACTIVE":
+        return t("security:accessLogs.roles.members.statuses.active")
+      case "INACTIVE":
+        return t("security:accessLogs.roles.members.statuses.inactive")
+      case "ON_LEAVE":
+        return t("security:accessLogs.roles.members.statuses.onLeave")
+      default:
+        return t("security:accessLogs.roles.members.statuses.terminated")
+    }
+  }
+
   return (
     <AppDrawer isOpen={!!selectedRole} onClose={onClose} widthClassName="w-full sm:max-w-[32rem]">
       <div className="p-6 h-full flex flex-col justify-between">
@@ -47,11 +78,11 @@ export function RoleMembersDrawer({
             <div className="flex items-center gap-2 mb-1">
               <FolderLock className="h-5 w-5 text-primary" />
               <h2 className={cn(TYPOGRAPHY.MODAL_TITLE, "text-foreground")}>
-                Nhân sự: {selectedRole ? ROLE_LABELS[selectedRole.name] || selectedRole.name : ""}
+                {t("security:accessLogs.roles.members.drawerTitle", { role: roleTitle })}
               </h2>
             </div>
             <p className={cn(TYPOGRAPHY.MODAL_DESCRIPTION, "mt-1")}>
-              {selectedRole?.description || "Không có mô tả."}
+              {selectedRole?.description || t("security:accessLogs.common.noDescription")}
             </p>
           </div>
 
@@ -59,14 +90,18 @@ export function RoleMembersDrawer({
             {isLoading || isPlaceholderData ? (
               <div className="py-12 flex flex-col items-center justify-center">
                 <RefreshCw className="h-7 w-7 animate-spin text-muted-foreground" />
-                <p className="text-xs text-muted-foreground mt-3">Đang tải danh sách nhân sự...</p>
+                <p className="text-xs text-muted-foreground mt-3">
+                  {t("security:accessLogs.roles.members.loading")}
+                </p>
               </div>
             ) : isError ? (
               <div className="py-12 text-center bg-destructive/10 border border-destructive/20 rounded-xl p-5">
                 <AlertTriangle className="h-8 w-8 text-destructive mx-auto mb-2" />
-                <h4 className="text-sm font-bold text-destructive">Không thể tải dữ liệu</h4>
+                <h4 className="text-sm font-bold text-destructive">
+                  {t("security:accessLogs.roles.members.errorTitle")}
+                </h4>
                 <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-1")}>
-                  Đã có lỗi xảy ra khi truy xuất thông tin.
+                  {t("security:accessLogs.roles.members.errorDescription")}
                 </p>
                 <Button
                   variant="outline"
@@ -74,7 +109,7 @@ export function RoleMembersDrawer({
                   className="mt-3 h-8 text-xs rounded-full"
                   onClick={onRetry}
                 >
-                  Thử lại
+                  {t("security:accessLogs.common.retry")}
                 </Button>
               </div>
             ) : members.length === 0 ? (
@@ -82,9 +117,11 @@ export function RoleMembersDrawer({
                 <div className="rounded-full bg-secondary p-3 mb-3 text-muted-foreground">
                   <Inbox className="size-6" />
                 </div>
-                <h4 className="text-sm font-bold text-foreground">Trống</h4>
+                <h4 className="text-sm font-bold text-foreground">
+                  {t("security:accessLogs.roles.members.emptyTitle")}
+                </h4>
                 <p className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-1")}>
-                  Không có nhân sự nào giữ vai trò này.
+                  {t("security:accessLogs.roles.members.emptyDescription")}
                 </p>
               </div>
             ) : (
@@ -117,16 +154,8 @@ export function RoleMembersDrawer({
                     </div>
 
                     <StatusPill
-                      label={
-                        employee.status === "ACTIVE"
-                          ? "Đang làm việc"
-                          : employee.status === "INACTIVE"
-                            ? "Tạm nghỉ"
-                            : employee.status === "ON_LEAVE"
-                              ? "Nghỉ phép"
-                              : "Đã nghỉ"
-                      }
-                      variant={EMPLOYEE_STATUS_VARIANTS[employee.status] ?? "neutral"}
+                      label={getEmployeeStatusLabel(employee.status)}
+                      variant={resolveEmployeeStatusVariant(employee.status)}
                       className="text-[10px]"
                     />
                   </div>
@@ -139,8 +168,8 @@ export function RoleMembersDrawer({
         {totalPages > 1 && (
           <div className="border-t border-border pt-4 mt-4 flex items-center justify-between">
             <span className="text-[11px] text-muted-foreground">
-              Trang <span className="text-foreground font-semibold">{currentPage}</span> /{" "}
-              {totalPages}
+              {t("security:accessLogs.common.page")}{" "}
+              <span className="text-foreground font-semibold">{currentPage}</span> / {totalPages}
             </span>
             <div className="flex items-center gap-2">
               <Button
@@ -152,7 +181,7 @@ export function RoleMembersDrawer({
                   onPageChange(Math.max(1, currentPage - 1))
                 }}
               >
-                Trước
+                {t("security:accessLogs.common.previous")}
               </Button>
               <Button
                 variant="outline"
@@ -163,7 +192,7 @@ export function RoleMembersDrawer({
                   onPageChange(Math.min(totalPages, currentPage + 1))
                 }}
               >
-                Sau
+                {t("security:accessLogs.common.next")}
               </Button>
             </div>
           </div>

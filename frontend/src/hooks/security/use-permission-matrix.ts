@@ -1,5 +1,6 @@
 import { API_ENDPOINTS } from "@/config/api.config"
 import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { useQueryParamState } from "@/hooks/use-query-param-state"
 import apiClient from "@/lib/api-client"
 import { toast } from "@/lib/toast"
@@ -37,6 +38,7 @@ const parsePositiveInt = (raw: string): number | null => {
  * @returns Reactive manifest rows, security stats, loading state, and memoized filter/pagination handlers.
  */
 export function usePermissionMatrix() {
+  const { t } = useLocale()
   const [search, setSearch] = useQueryParamState<string>(QUERY_PARAMS.SEARCH, {
     defaultValue: "",
     resetKeys: PAGE_RESET_KEYS,
@@ -76,9 +78,9 @@ export function usePermissionMatrix() {
 
   useEffect(() => {
     if (error) {
-      toast.error(extractErrorMessage(error) || "Không thể tải cấu hình Route Manifest")
+      toast.error(extractErrorMessage(error) || t("security:accessLogs.permissionMatrix.loadError"))
     }
-  }, [error])
+  }, [error, t])
 
   const stats = useMemo(() => {
     let protectedRoutes = 0

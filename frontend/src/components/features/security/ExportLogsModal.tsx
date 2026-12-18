@@ -7,8 +7,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { EXPORT_STATUS } from "@/config/entities/security.config"
+import { EXPORT_STATUS, getActivityCategoryLabel } from "@/config/entities/security.config"
 import { useActivityExport } from "@/hooks/security/use-activity-export"
+import { useLocale } from "@/hooks/use-locale"
 import type { IActivityLogQuery } from "@/types/security.types"
 
 import { Download, FileWarning, Loader2 } from "lucide-react"
@@ -26,7 +27,10 @@ interface IExportLogsModalProps {
  * Modal dialog for initiating, monitoring, and downloading exported activity logs.
  */
 export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProps) {
+  const { t, locale } = useLocale()
   const { progress, startExport, cancelExport } = useActivityExport(query)
+  const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
+  const numberLocale = locale === "en" ? "en-US" : "vi-VN"
 
   const handleClose = () => {
     if (
@@ -53,11 +57,8 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
     >
       <DialogContent className="sm:max-w-[425px]" showCloseButton={!isExporting}>
         <DialogHeader>
-          <DialogTitle>Xuất báo cáo nhật ký</DialogTitle>
-          <DialogDescription>
-            Tải xuống nhật ký hoạt động dưới dạng file CSV theo bộ lọc hiện tại của bạn. Lưu ý: Cần
-            chọn từ ngày/đến ngày để xuất dữ liệu.
-          </DialogDescription>
+          <DialogTitle>{t("security:accessLogs.export.modalTitle")}</DialogTitle>
+          <DialogDescription>{t("security:accessLogs.export.modalDescription")}</DialogDescription>
         </DialogHeader>
 
         <div className="py-4">
@@ -65,23 +66,27 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {progress.status === EXPORT_STATUS.IDLE && (
             <div className="flex flex-col gap-4 text-sm text-muted-foreground bg-muted/30 p-4 rounded-xl border border-border">
               <div className="flex justify-between border-b border-border/50 pb-2">
-                <span>Từ ngày:</span>
+                <span>{t("security:accessLogs.export.fromDateLabel")}</span>
                 <span className="font-medium text-foreground">
                   {query.fromDate
-                    ? new Date(query.fromDate).toLocaleDateString("vi-VN")
-                    : "Chưa chọn"}
+                    ? new Date(query.fromDate).toLocaleDateString(dateLocale)
+                    : t("security:accessLogs.export.notSelected")}
                 </span>
               </div>
               <div className="flex justify-between border-b border-border/50 pb-2">
-                <span>Đến ngày:</span>
+                <span>{t("security:accessLogs.export.toDateLabel")}</span>
                 <span className="font-medium text-foreground">
-                  {query.toDate ? new Date(query.toDate).toLocaleDateString("vi-VN") : "Chưa chọn"}
+                  {query.toDate
+                    ? new Date(query.toDate).toLocaleDateString(dateLocale)
+                    : t("security:accessLogs.export.notSelected")}
                 </span>
               </div>
               <div className="flex justify-between border-b border-border/50 pb-2">
-                <span>Danh mục:</span>
+                <span>{t("security:accessLogs.export.categoryLabel")}</span>
                 <span className="font-medium text-foreground uppercase text-[11px]">
-                  {query.category || "Tất cả"}
+                  {query.category
+                    ? getActivityCategoryLabel(query.category)
+                    : t("security:accessLogs.categories.allShort")}
                 </span>
               </div>
             </div>
@@ -91,7 +96,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {progress.status === EXPORT_STATUS.COUNTING && (
             <div className="flex flex-col items-center justify-center py-6 gap-3">
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm font-medium">Đang tính toán số lượng bản ghi...</p>
+              <p className="text-sm font-medium">{t("security:accessLogs.export.counting")}</p>
             </div>
           )}
 
@@ -107,10 +112,14 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
                 />
               </div>
               <div className="text-center">
-                <p className="text-sm font-bold text-foreground">Đang tải dữ liệu...</p>
+                <p className="text-sm font-bold text-foreground">
+                  {t("security:accessLogs.export.fetching")}
+                </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {progress.fetchedRows.toLocaleString()} / {progress.totalRows.toLocaleString()}{" "}
-                  dòng
+                  {t("security:accessLogs.export.progressRows", {
+                    fetched: progress.fetchedRows.toLocaleString(numberLocale),
+                    total: progress.totalRows.toLocaleString(numberLocale),
+                  })}
                 </p>
               </div>
             </div>
@@ -120,8 +129,12 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {progress.status === EXPORT_STATUS.BUILDING && (
             <div className="flex flex-col items-center justify-center py-6 gap-3">
               <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
-              <p className="text-sm font-medium text-emerald-600">Đang tạo file CSV...</p>
-              <p className="text-xs text-muted-foreground">Quá trình này có thể mất vài giây.</p>
+              <p className="text-sm font-medium text-emerald-600">
+                {t("security:accessLogs.export.building")}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t("security:accessLogs.export.buildingHint")}
+              </p>
             </div>
           )}
 
@@ -141,7 +154,9 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
               <div className="h-12 w-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
                 <Download className="h-6 w-6 text-emerald-500" />
               </div>
-              <p className="text-sm font-bold text-emerald-600">Đã tải xuống thành công!</p>
+              <p className="text-sm font-bold text-emerald-600">
+                {t("security:accessLogs.export.success")}
+              </p>
             </div>
           )}
         </div>
@@ -149,12 +164,12 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
         <DialogFooter className="sm:justify-end">
           {isExporting ? (
             <Button variant="destructive" onClick={cancelExport}>
-              Hủy tải xuống
+              {t("security:accessLogs.export.cancelExport")}
             </Button>
           ) : (
             <>
               <Button variant="outline" onClick={handleClose}>
-                Đóng
+                {t("security:accessLogs.common.close")}
               </Button>
               {progress.status !== EXPORT_STATUS.SUCCESS && (
                 <Button
@@ -163,7 +178,9 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
                   className="gap-2"
                 >
                   <Download size={14} />
-                  {progress.status === EXPORT_STATUS.ERROR ? "Thử lại" : "Xác nhận tải xuống"}
+                  {progress.status === EXPORT_STATUS.ERROR
+                    ? t("security:accessLogs.common.retry")
+                    : t("security:accessLogs.export.confirmDownload")}
                 </Button>
               )}
             </>

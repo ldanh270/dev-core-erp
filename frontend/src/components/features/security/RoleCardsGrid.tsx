@@ -1,4 +1,5 @@
 import { CardsGrid, ErrorState, QueryState } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRole } from "@/types/security.types"
 
 import { RefreshCw } from "lucide-react"
@@ -28,6 +29,8 @@ export function RoleCardsGrid({
   onOpenEdit,
   onDeleteRole,
 }: IRoleCardsGridProps) {
+  const { t } = useLocale()
+
   return (
     <QueryState
       isLoading={isLoading}
@@ -35,13 +38,15 @@ export function RoleCardsGrid({
       loadingFallback={
         <div className="py-20 flex flex-col items-center justify-center">
           <RefreshCw className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-sm text-muted-foreground mt-4">Đang tải danh sách vai trò...</p>
+          <p className="text-sm text-muted-foreground mt-4">
+            {t("security:accessLogs.roles.loading")}
+          </p>
         </div>
       }
       errorFallback={
         <ErrorState
-          title="Lỗi tải dữ liệu"
-          description="Không thể tải thông tin vai trò. Vui lòng thử lại sau."
+          title={t("security:accessLogs.common.loadErrorTitle")}
+          description={t("security:accessLogs.roles.errorDescription")}
           onRetry={onRetry}
         />
       }

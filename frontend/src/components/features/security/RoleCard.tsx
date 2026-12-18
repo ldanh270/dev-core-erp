@@ -1,6 +1,7 @@
 import { EntityCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRole } from "@/types/security.types"
 
 import { Edit2, Shield, ShieldAlert, ShieldCheck, Trash2, User, Users } from "lucide-react"
@@ -12,31 +13,48 @@ export interface IRoleCardProps {
   onDeleteRole: (roleId: string) => void
 }
 
-const ROLE_ICON_MAP: Record<string, typeof Shield> = {
-  admin: ShieldAlert,
-  general_manager: ShieldCheck,
-  hr_manager: Shield,
-  team_leader: Users,
-  employee: User,
+function renderRoleIcon(roleName: string) {
+  switch (roleName) {
+    case "admin":
+      return <ShieldAlert size={20} />
+    case "general_manager":
+      return <ShieldCheck size={20} />
+    case "hr_manager":
+      return <Shield size={20} />
+    case "team_leader":
+      return <Users size={20} />
+    case "employee":
+      return <User size={20} />
+    default:
+      return <Shield size={20} />
+  }
+}
+
+function resolveRoleTitle(roleName: string): string {
+  const localized = Reflect.get(ROLE_LABELS, roleName)
+  return typeof localized === "string" ? localized : roleName
 }
 
 export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRoleCardProps) {
-  const Icon = ROLE_ICON_MAP[role.name] || Shield
+  const { t } = useLocale()
   const isSystem = role.isSystem
-  const roleTitle = ROLE_LABELS[role.name] || role.name
+  const roleTitle = resolveRoleTitle(role.name)
 
   return (
     <EntityCard
-      icon={<Icon size={20} />}
+      icon={renderRoleIcon(role.name)}
       code={role.name}
       title={roleTitle}
       badges={[
-        role.isDefault && { label: "Mặc định", variant: "success" },
-        isSystem && { label: "Hệ thống", variant: "info" },
+        role.isDefault && {
+          label: t("security:accessLogs.roles.badges.default"),
+          variant: "success",
+        },
+        isSystem && { label: t("security:accessLogs.roles.badges.system"), variant: "info" },
       ]}
       description={role.description}
       meta={{
-        label: "Nhân sự",
+        label: t("security:accessLogs.roles.card.membersLabel"),
         value: role.employeesCount ?? 0,
       }}
       actions={
@@ -50,7 +68,7 @@ export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRole
                 e.stopPropagation()
                 onOpenEdit(role)
               }}
-              aria-label={`Chỉnh sửa vai trò ${roleTitle}`}
+              aria-label={t("security:accessLogs.roles.card.editAria", { name: roleTitle })}
             >
               <Edit2 size={13} />
             </Button>
@@ -64,7 +82,7 @@ export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRole
                 e.stopPropagation()
                 onDeleteRole(role.id)
               }}
-              aria-label={`Xóa vai trò ${roleTitle}`}
+              aria-label={t("security:accessLogs.roles.card.deleteAria", { name: roleTitle })}
             >
               <Trash2 size={13} />
             </Button>

@@ -69,7 +69,7 @@ export default function UserMenu({ collapsed, isMobile = false }: IUserMenuProps
                   className="w-full truncate text-sm font-medium text-foreground"
                   title={user?.fullName || undefined}
                 >
-                  {user?.fullName || "Lê Đức Anh"}
+                  {user?.fullName || t("common:labels.user")}
                 </span>
                 <span
                   className="mt-0.5 w-full truncate text-xs text-muted-foreground"

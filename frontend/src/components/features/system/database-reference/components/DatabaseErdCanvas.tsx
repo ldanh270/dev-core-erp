@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import type { PointerEvent, RefObject } from "react"
 
 import type { IErdLayout, IErdPoint } from "../database-erd-geometry"
@@ -43,6 +45,7 @@ export function DatabaseErdCanvas({
   onPointerUp,
   onSelectNode,
 }: IDatabaseErdCanvasProps) {
+  const { t } = useLocale()
   const { activeFocusTable, handleHoverTable } = useDatabaseErdCanvas({
     isPanning,
     selectedTableName,
@@ -67,7 +70,7 @@ export function DatabaseErdCanvas({
     >
       {graph.nodes.length === 0 ? (
         <div className="flex h-full items-center justify-center p-8 text-sm text-muted-foreground">
-          Không có bảng phù hợp với bộ lọc hiện tại.
+          {t("security:databaseReference.erd.emptyFilter")}
         </div>
       ) : (
         <div

@@ -6,6 +6,7 @@ import {
   useRoles,
   useUpdateRole,
 } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IRole } from "@/types/security.types"
 
@@ -15,6 +16,7 @@ import { useCallback, useState } from "react"
  * Custom hook orchestrating role definitions, create/edit modals, member lists, and deletion mutations.
  */
 export function useRolesManagement() {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const [selectedRole, setSelectedRole] = useState<IRole | null>(null)
   const [drawerPage, setDrawerPage] = useState(1)
@@ -88,13 +90,13 @@ export function useRolesManagement() {
           description: payload.description.trim(),
           isDefault: payload.isDefault,
         })
-        toast.success("Tạo vai trò mới thành công")
+        toast.success(t("security:accessLogs.roles.toasts.createSuccess"))
         setIsCreateOpen(false)
       } catch {
-        toast.error("Không thể tạo vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.createError"))
       }
     },
-    [createRoleMutation],
+    [createRoleMutation, t],
   )
 
   const handleUpdateRole = useCallback(
@@ -109,7 +111,7 @@ export function useRolesManagement() {
             isDefault: payload.isDefault,
           },
         })
-        toast.success("Cập nhật vai trò thành công")
+        toast.success(t("security:accessLogs.roles.toasts.updateSuccess"))
         setIsEditOpen(false)
         if (selectedRole?.id === editingRole.id) {
           setSelectedRole({
@@ -120,18 +122,18 @@ export function useRolesManagement() {
           })
         }
       } catch {
-        toast.error("Không thể cập nhật vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.updateError"))
       }
     },
-    [editingRole, selectedRole, updateRoleMutation],
+    [editingRole, selectedRole, updateRoleMutation, t],
   )
 
   const handleDeleteRole = useCallback(
     async (id: string) => {
       const confirmed = await confirm({
-        title: "Xóa vai trò",
-        description: "Bạn có chắc chắn muốn xóa vai trò này? Hành động này không thể hoàn tác.",
-        confirmText: "Xóa",
+        title: t("security:accessLogs.roles.confirmDelete.title"),
+        description: t("security:accessLogs.roles.confirmDelete.description"),
+        confirmText: t("security:accessLogs.common.delete"),
         variant: "destructive",
       })
       if (!confirmed) {
@@ -139,15 +141,15 @@ export function useRolesManagement() {
       }
       try {
         await deleteRoleMutation.mutateAsync(id)
-        toast.success("Xóa vai trò thành công")
+        toast.success(t("security:accessLogs.roles.toasts.deleteSuccess"))
         if (selectedRole?.id === id) {
           setSelectedRole(null)
         }
       } catch {
-        toast.error("Không thể xóa vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.deleteError"))
       }
     },
-    [confirm, deleteRoleMutation, selectedRole],
+    [confirm, deleteRoleMutation, selectedRole, t],
   )
 
   const roles = rolesData?.data ?? []

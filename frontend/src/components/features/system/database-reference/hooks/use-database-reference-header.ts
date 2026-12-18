@@ -1,3 +1,5 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import { useCallback, useMemo } from "react"
 
 import { Code2, Layers, Network, Table2 } from "lucide-react"
@@ -20,14 +22,32 @@ export function useDatabaseReferenceHeader({
   totalEnums,
   onTabChange,
 }: IUseDatabaseReferenceHeaderParams) {
+  const { t } = useLocale()
+
   const metricItems = useMemo(
     () => [
-      { icon: Table2, label: "Bảng", value: totalTables },
-      { icon: Layers, label: "Cột", value: totalColumns },
-      { icon: Network, label: "Quan hệ", value: totalRelations },
-      { icon: Code2, label: "Enums", value: totalEnums },
+      {
+        icon: Table2,
+        label: t("security:databaseReference.header.metrics.tables"),
+        value: totalTables,
+      },
+      {
+        icon: Layers,
+        label: t("security:databaseReference.header.metrics.columns"),
+        value: totalColumns,
+      },
+      {
+        icon: Network,
+        label: t("security:databaseReference.header.metrics.relations"),
+        value: totalRelations,
+      },
+      {
+        icon: Code2,
+        label: t("security:databaseReference.header.metrics.enums"),
+        value: totalEnums,
+      },
     ],
-    [totalTables, totalColumns, totalRelations, totalEnums],
+    [totalTables, totalColumns, totalRelations, totalEnums, t],
   )
 
   const handleTabChange = useCallback(

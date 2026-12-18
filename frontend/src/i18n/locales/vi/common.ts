@@ -161,6 +161,10 @@ export const viCommon = {
     label: "Ngôn ngữ",
     switchAriaLabel: "Chuyển đổi ngôn ngữ",
   },
+  labels: {
+    system: "Hệ thống",
+    user: "Người dùng",
+  },
 } as const
 
 /** Recursive string-leaf shape shared across all locale dictionaries for compile-time parity. */
