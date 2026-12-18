@@ -1,20 +1,21 @@
-import { PageContainer } from "@/components/common"
+import { DashboardLayout } from "@/components/common"
 import { SubmitApplicationModal } from "@/components/features/application/SubmitApplicationModal"
 import { WeeklyScheduleCalendar } from "@/components/features/attendance/WeeklyScheduleCalendar"
-import { OverviewAttendanceStatsCard } from "@/components/features/dashboard/OverviewAttendanceStatsCard"
-import { OverviewLeaveCard } from "@/components/features/dashboard/OverviewLeaveCard"
+import { OverviewKpiStrip } from "@/components/features/dashboard/OverviewKpiStrip"
 import { OverviewMyTasksCard } from "@/components/features/dashboard/OverviewMyTasksCard"
-import { OverviewPendingApprovalsCard } from "@/components/features/dashboard/OverviewPendingApprovalsCard"
 import { OverviewTodayShiftCard } from "@/components/features/dashboard/OverviewTodayShiftCard"
+import { Button } from "@/components/ui/button"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { useLocale } from "@/hooks/use-locale"
 
 import { useState } from "react"
 
+import { CalendarPlus, Plus } from "lucide-react"
+
 /**
- * Personal Overview Dashboard combining today's shift & check-in, monthly attendance metrics,
- * leave balance, pending approvals, assigned tasks, and the weekly schedule calendar.
- * Composes existing domain hooks and feature components without duplicating logic.
+ * Native DevCore ERP Personal Overview Dashboard powered by `DashboardLayout`.
+ * Composes top KPI summary cards, today's quick attendance + assigned tasks row,
+ * and a full-width weekly timetable using existing domain hooks and components.
  */
 export default function OverviewDashboard() {
   const { t } = useLocale()
@@ -23,31 +24,57 @@ export default function OverviewDashboard() {
   })
 
   return (
-    <PageContainer variant="default" className="gap-4">
-      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[22rem_1fr]">
-        <div className="space-y-4">
-          <OverviewTodayShiftCard
-            onCreateApplication={() => {
-              setModalConfig({ open: true })
-            }}
-          />
-          <OverviewAttendanceStatsCard />
-          <OverviewLeaveCard
-            onCreateLeaveApplication={() => {
-              setModalConfig({ open: true, initialType: APPLICATION_TYPES.LEAVE.LABEL })
-            }}
-          />
-        </div>
-
-        <div className="min-w-0 space-y-4">
-          <OverviewPendingApprovalsCard />
-          <OverviewMyTasksCard />
-          <WeeklyScheduleCalendar
-            title={t("common:overview.weeklyScheduleTitle")}
-            className="max-h-140 shadow-xs"
-          />
-        </div>
-      </div>
+    <>
+      <DashboardLayout
+        title={t("common:overview.title")}
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setModalConfig({ open: true, initialType: APPLICATION_TYPES.LEAVE.LABEL })
+              }}
+              className="gap-1.5"
+            >
+              <CalendarPlus className="size-4" />
+              <span>{t("common:overview.createLeaveApplication")}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => {
+                setModalConfig({ open: true })
+              }}
+              className="gap-1.5"
+            >
+              <Plus className="size-4" />
+              <span>{t("common:overview.createApplication")}</span>
+            </Button>
+          </div>
+        }
+        statsSection={<OverviewKpiStrip />}
+        chartsSection={
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-stretch">
+            <div className="xl:col-span-4">
+              <OverviewTodayShiftCard
+                onCreateApplication={() => {
+                  setModalConfig({ open: true })
+                }}
+              />
+            </div>
+            <div className="min-w-0 xl:col-span-8">
+              <OverviewMyTasksCard />
+            </div>
+          </div>
+        }
+      >
+        <WeeklyScheduleCalendar
+          title={t("common:overview.weeklyScheduleTitle")}
+          className="max-h-140"
+        />
+      </DashboardLayout>
 
       {modalConfig.open ? (
         <SubmitApplicationModal
@@ -60,6 +87,6 @@ export default function OverviewDashboard() {
           }}
         />
       ) : null}
-    </PageContainer>
+    </>
   )
 }

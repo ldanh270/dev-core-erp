@@ -1,5 +1,4 @@
-import { EmptyState } from "@/components/common"
-import { OverviewCollapsibleCard } from "@/components/features/dashboard/OverviewCollapsibleCard"
+import { EmptyState, PageCard, SectionHeader } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { ROUTES } from "@/config/routes.config"
 import { useLocale } from "@/hooks/use-locale"
@@ -10,14 +9,14 @@ import { formatDate } from "@/utils/formatters"
 import { useMemo } from "react"
 
 import { useQuery } from "@tanstack/react-query"
-import { FolderKanban, Loader2 } from "lucide-react"
+import { ArrowRight, FolderKanban, Loader2 } from "lucide-react"
 import { Link } from "react-router-dom"
 
 const OVERVIEW_TASKS_LIMIT = 5
 
 /**
- * Displays the current user's assigned tasks with open/overdue counters,
- * progress bars, status badges, and direct links to task detail pages.
+ * Displays the current user's assigned tasks inside a native ERP `PageCard`
+ * with open/overdue badges, progress bars, status badges, and direct links.
  */
 export function OverviewMyTasksCard() {
   const { t } = useLocale()
@@ -53,36 +52,39 @@ export function OverviewMyTasksCard() {
   }, [tasks])
 
   return (
-    <OverviewCollapsibleCard
-      title={t("common:overview.myTasksTitle")}
-      headerExtra={
-        <div className="flex items-center gap-3 text-xs font-medium">
-          <span className="text-primary tabular-nums">
-            {t("common:overview.openTasksCount", { count: openCount })}
-          </span>
-          <span className="text-destructive tabular-nums">
-            {t("common:overview.overdueTasksCount", { count: overdueCount })}
-          </span>
-          <Link
-            to={ROUTES.PROJECT.MY_PROJECTS}
-            className="text-primary transition-colors hover:underline"
-          >
-            {t("common:overview.viewAll")}
-          </Link>
-        </div>
-      }
-    >
+    <PageCard padding="sm" className="flex h-full flex-col gap-3">
+      <SectionHeader
+        title={t("common:overview.myTasksTitle")}
+        action={
+          <div className="flex items-center gap-3 text-xs font-medium">
+            <span className="text-primary tabular-nums">
+              {t("common:overview.openTasksCount", { count: openCount })}
+            </span>
+            <span className="text-destructive tabular-nums">
+              {t("common:overview.overdueTasksCount", { count: overdueCount })}
+            </span>
+            <Link
+              to={ROUTES.PROJECT.MY_PROJECTS}
+              className="inline-flex items-center gap-1 text-primary transition-colors hover:underline"
+            >
+              <span>{t("common:overview.viewAll")}</span>
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </div>
+        }
+      />
+
       {isLoading ? (
-        <div className="flex h-28 items-center justify-center">
+        <div className="flex flex-1 items-center justify-center py-8">
           <Loader2 className="size-5 animate-spin text-primary" />
         </div>
       ) : tasks.length === 0 ? (
-        <EmptyState className="py-6" message={t("common:overview.noTasksEmpty")} />
+        <EmptyState className="flex-1 py-8" message={t("common:overview.noTasksEmpty")} />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-lg border border-border/60">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-border/70 bg-muted/40 text-muted-foreground">
+              <tr className="border-b border-border/60 bg-muted/40 text-muted-foreground">
                 <th className="px-3 py-2 font-semibold">{t("common:overview.taskCodeCol")}</th>
                 <th className="px-3 py-2 font-semibold">{t("common:overview.taskTitleCol")}</th>
                 <th className="px-3 py-2 font-semibold">{t("common:overview.taskProgressCol")}</th>
@@ -136,6 +138,6 @@ export function OverviewMyTasksCard() {
           </table>
         </div>
       )}
-    </OverviewCollapsibleCard>
+    </PageCard>
   )
 }
