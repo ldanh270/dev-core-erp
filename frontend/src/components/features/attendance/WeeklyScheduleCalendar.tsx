@@ -125,9 +125,10 @@ export function WeeklyScheduleCalendar({
       : !hasPlannedSchedule && !hasActualRecords && !hasHoliday
 
   return (
-    <PageCard className={cn("space-y-4", className)}>
+    <PageCard padding="sm" className={cn("flex min-h-0 flex-col gap-3", className)}>
       <SectionHeader
         title={resolvedTitle}
+        className="shrink-0"
         action={
           <WeekPickerActions
             weekStartIso={weekStartIso}
@@ -143,6 +144,7 @@ export function WeeklyScheduleCalendar({
           onValueChange={(value) => {
             setSelectedTab(value as CalendarTab)
           }}
+          className="shrink-0"
         >
           <TabsList className="bg-secondary/50">
             <TabsTrigger value="planned">

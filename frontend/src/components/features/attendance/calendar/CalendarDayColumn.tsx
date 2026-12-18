@@ -56,7 +56,7 @@ export function CalendarDayColumn({
       )}
     >
       {CALENDAR_HOURS.map((hour) => (
-        <div key={hour} className="h-12" />
+        <div key={hour} className="h-9" />
       ))}
       {holiday ? <HolidayBlock holiday={holiday} /> : null}
       {!holiday && showAllShifts && activeTab === "planned"

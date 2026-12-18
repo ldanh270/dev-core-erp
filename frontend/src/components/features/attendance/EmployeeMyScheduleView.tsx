@@ -6,10 +6,11 @@ export function EmployeeMyScheduleView() {
   const { t } = useLocale()
 
   return (
-    <PageContainer variant="default" className="space-y-6">
+    <PageContainer variant="table" className="gap-4 overflow-y-auto lg:overflow-hidden">
       <PageHeader
         title={t("attendance:scannerCalendar.mySchedule.title")}
         description={t("attendance:scannerCalendar.mySchedule.description")}
+        className="shrink-0"
       />
 
       <PersonalAttendanceSchedulePanel />
