@@ -7,6 +7,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Filter, RotateCcw } from "lucide-react"
 
@@ -27,18 +29,24 @@ export function OAuthAccountsChannelFilter({
   onChannelFilterChange,
   onResetFilters,
 }: IOAuthAccountsChannelFilterProps) {
+  const { t, locale } = useLocale()
+
   return (
     <div className="flex items-center gap-2">
       <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
       <Select value={channelFilter} onValueChange={onChannelFilterChange}>
         <SelectTrigger className="w-[160px] text-sm font-semibold bg-background rounded-full">
-          <SelectValue placeholder="Lọc theo kênh" />
+          <SelectValue
+            placeholder={t("recruitment:postingsIntake.oauthAccounts.filter.placeholder")}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Tất cả kênh</SelectItem>
+          <SelectItem value="all">
+            {t("recruitment:postingsIntake.oauthAccounts.filter.allChannels")}
+          </SelectItem>
           {POSTING_CHANNELS.map((ch) => (
             <SelectItem key={ch.value} value={ch.value}>
-              {ch.label}
+              {getPostingChannelLabel(ch.value, locale)}
             </SelectItem>
           ))}
         </SelectContent>
@@ -51,7 +59,7 @@ export function OAuthAccountsChannelFilter({
           className="h-10 px-4 text-sm font-semibold gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
         >
           <RotateCcw className="h-4 w-4" />
-          Xóa lọc
+          {t("recruitment:postingsIntake.oauthAccounts.filter.reset")}
         </Button>
       )}
     </div>

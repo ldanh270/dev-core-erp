@@ -8,6 +8,7 @@ import {
 } from "@/components/features/recruitment/ViewInterviewDialog"
 import { getInterviewsColumns } from "@/components/features/recruitment/interviews-columns"
 import { useInterviewsManagement } from "@/hooks/recruitment/use-interviews-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
@@ -19,6 +20,7 @@ import { Plus } from "lucide-react"
  * Switches between table and card grid presentations via pure prop-binding.
  */
 export default function InterviewsPage() {
+  const { t, locale } = useLocale()
   const {
     viewMode,
     setViewMode,
@@ -39,8 +41,8 @@ export default function InterviewsPage() {
   } = useInterviewsManagement()
 
   const columns = useMemo(
-    () => getInterviewsColumns({ onViewDetails: handleViewDetails }),
-    [handleViewDetails],
+    () => getInterviewsColumns({ onViewDetails: handleViewDetails, lng: locale }),
+    [handleViewDetails, locale],
   )
 
   const paginationConfig = {
@@ -53,7 +55,7 @@ export default function InterviewsPage() {
   }
 
   const primaryAction = {
-    label: "Tạo lịch phỏng vấn",
+    label: t("recruitment:interviewsOffers.interviewsPage.createAction"),
     icon: Plus,
     onClick: () => {},
   }
@@ -63,14 +65,14 @@ export default function InterviewsPage() {
   return viewMode === "cards" ? (
     <>
       <InterviewsCardsView
-        title="Lịch phỏng vấn"
-        description="Quản lý lịch phỏng vấn và đánh giá ứng viên"
+        title={t("recruitment:interviewsOffers.interviewsPage.title")}
+        description={t("recruitment:interviewsOffers.interviewsPage.description")}
         primaryAction={primaryAction}
         viewToggle={viewToggle}
         tabs={tabsConfig}
         searchQuery={keyword}
         onSearchChange={handleSearch}
-        searchPlaceholder="Tìm theo tên ứng viên, vị trí tuyển dụng..."
+        searchPlaceholder={t("recruitment:interviewsOffers.interviewsPage.searchPlaceholder")}
         interviews={paginatedInterviews}
         isLoading={isLoading}
         hasFilter={Boolean(keyword || tabsConfig.activeTab !== "all")}
@@ -85,8 +87,8 @@ export default function InterviewsPage() {
     </>
   ) : (
     <DataTablePage<IInterviewRound>
-      title="Lịch phỏng vấn"
-      description="Quản lý lịch phỏng vấn và đánh giá ứng viên"
+      title={t("recruitment:interviewsOffers.interviewsPage.title")}
+      description={t("recruitment:interviewsOffers.interviewsPage.description")}
       variant="viewport"
       data={paginatedInterviews}
       columns={columns}
@@ -96,7 +98,7 @@ export default function InterviewsPage() {
       search={{
         value: keyword,
         onSearch: handleSearch,
-        placeholder: "Tìm theo tên ứng viên, vị trí tuyển dụng...",
+        placeholder: t("recruitment:interviewsOffers.interviewsPage.searchPlaceholder"),
       }}
       filters={viewToggle}
       primaryAction={primaryAction}
@@ -116,9 +118,9 @@ export default function InterviewsPage() {
       emptyState={{
         title:
           keyword || tabsConfig.activeTab !== "all"
-            ? "Không tìm thấy lịch phỏng vấn phù hợp với bộ lọc"
-            : "Chưa có lịch phỏng vấn nào",
-        description: "Hiện tại không có lịch phỏng vấn nào trong trạng thái này.",
+            ? t("recruitment:interviewsOffers.interviewsPage.empty.filteredTitle")
+            : t("recruitment:interviewsOffers.interviewsPage.empty.defaultTitle"),
+        description: t("recruitment:interviewsOffers.interviewsPage.empty.description"),
       }}
       pagination={paginationConfig}
     />

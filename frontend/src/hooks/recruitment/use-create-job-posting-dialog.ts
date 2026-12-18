@@ -3,36 +3,13 @@ import {
   useOAuthAccounts,
   useRequisitions,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-const DEFAULT_FIELDS: IRecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
-  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
-  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
-]
-
 // eslint-disable-next-line security/detect-unsafe-regex -- linear-time anchored snake_case validation bounded to <=50 chars
 const FIELD_KEY_PATTERN = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
-
-/**
- * Validates dynamic recruitment form fields for label presence, snake_case format, and uniqueness.
- *
- * @param fields - Candidate intake field definitions from the selected requisition.
- * @returns Validation error message, or `null` when valid.
- */
-function getFieldError(fields: IRecruitmentFormField[]): string | null {
-  if (fields.some((field) => !field.label.trim())) return "Mỗi field cần có nhãn hiển thị."
-  if (fields.some((field) => !FIELD_KEY_PATTERN.test(field.key) || field.key.length > 50)) {
-    return "Mã field phải là lower_snake_case và không quá 50 ký tự."
-  }
-  if (new Set(fields.map((field) => field.key)).size !== fields.length) {
-    return "Mã field không được trùng nhau."
-  }
-  return null
-}
 
 /** Options for the create-job-posting dialog hook. */
 export interface IUseCreateJobPostingDialogOptions {
@@ -53,6 +30,7 @@ export function useCreateJobPostingDialog({
   jobRequisitions,
   initialRequisitionId,
 }: IUseCreateJobPostingDialogOptions) {
+  const { t } = useLocale()
   const create = useCreateJobPosting()
   const { data: reqData, isLoading: isLoadingRequisitions } = useRequisitions({
     status: "APPROVED",
@@ -68,15 +46,56 @@ export function useCreateJobPostingDialog({
   const [channel, setChannel] = useState("google_form")
   const [oauthAccountId, setOauthAccountId] = useState<string>("")
 
+  const defaultFields = useMemo<IRecruitmentFormField[]>(
+    () => [
+      {
+        key: "full_name",
+        label: t("recruitment:postingsIntake.defaultFields.fullName"),
+        type: "SHORT_TEXT",
+        required: true,
+      },
+      {
+        key: "email",
+        label: t("recruitment:postingsIntake.defaultFields.email"),
+        type: "SHORT_TEXT",
+        required: true,
+      },
+      {
+        key: "phone",
+        label: t("recruitment:postingsIntake.defaultFields.phone"),
+        type: "SHORT_TEXT",
+        required: false,
+      },
+      {
+        key: "cv_url",
+        label: t("recruitment:postingsIntake.defaultFields.cvUrl"),
+        type: "SHORT_TEXT",
+        required: false,
+      },
+    ],
+    [t],
+  )
+
   const selectedRequisition = useMemo(
     () => requisitions.find((item) => item.id === requisitionId),
     [requisitions, requisitionId],
   )
   const fields = selectedRequisition?.candidateFields?.length
     ? selectedRequisition.candidateFields
-    : DEFAULT_FIELDS
+    : defaultFields
 
-  const fieldError = useMemo(() => getFieldError(fields), [fields])
+  const fieldError = useMemo(() => {
+    if (fields.some((field) => !field.label.trim())) {
+      return t("recruitment:postingsIntake.createPostingDialog.validation.missingLabel")
+    }
+    if (fields.some((field) => !FIELD_KEY_PATTERN.test(field.key) || field.key.length > 50)) {
+      return t("recruitment:postingsIntake.createPostingDialog.validation.invalidKey")
+    }
+    if (new Set(fields.map((field) => field.key)).size !== fields.length) {
+      return t("recruitment:postingsIntake.createPostingDialog.validation.duplicateKey")
+    }
+    return null
+  }, [fields, t])
 
   const filteredOAuthAccounts = useMemo(
     () => oauthAccounts.filter((acc) => acc.channel === channel),

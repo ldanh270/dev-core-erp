@@ -7,6 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
@@ -46,12 +49,31 @@ export function CandidateCard({
   onClick,
   ...events
 }: ICandidateCardProps) {
+  const { t } = useLocale()
+  const normalizedStageName = application.pipelineStage?.name?.toLowerCase() ?? ""
+  const viInterviewKeyword = i18n
+    .t("recruitment:candidatesKanban.applicationDetail.pipeline.fallbackStages.interviewing", {
+      lng: "vi",
+    })
+    .toLowerCase()
   const isInterviewStage =
-    application.pipelineStage?.name?.toLowerCase().includes("phỏng vấn") ||
-    application.pipelineStage?.name?.toLowerCase().includes("interview")
+    normalizedStageName.includes(viInterviewKeyword) || normalizedStageName.includes("interview")
   const latestRound = application.interviewRounds?.[application.interviewRounds.length - 1]
   const completedRounds =
     application.interviewRounds?.filter((round) => round.status === "COMPLETED").length ?? 0
+  const sourceLabel =
+    (Reflect.get(RECRUITMENT_SOURCE_LABELS, application.source) as string | undefined) ??
+    application.source
+  const latestRoundResult = latestRound?.result?.toLowerCase()
+  const latestRoundStatusLabel = latestRound
+    ? latestRoundResult === "pass"
+      ? t("recruitment:candidatesKanban.kanban.card.statusPass")
+      : latestRoundResult === "fail"
+        ? t("recruitment:candidatesKanban.kanban.card.statusFail")
+        : latestRound.status === "COMPLETED"
+          ? t("recruitment:candidatesKanban.kanban.card.statusCompleted")
+          : t("recruitment:candidatesKanban.kanban.card.statusPending")
+    : ""
 
   return (
     <div
@@ -65,7 +87,7 @@ export function CandidateCard({
           variant="outline"
           className="rounded-full px-1.5 py-0 text-[9px] font-bold uppercase"
         >
-          {application.source}
+          {sourceLabel}
         </Badge>
 
         <button
@@ -75,12 +97,12 @@ export function CandidateCard({
             routerNavigate(`/recruitment/applications/${application.id}?tab=interviews`)
           }}
           className="transition-transform hover:scale-105 focus:outline-none"
-          title="Xem chi tiết các vòng phỏng vấn"
+          title={t("recruitment:candidatesKanban.kanban.card.viewInterviewsTooltip")}
         >
           <Badge
             variant="outline"
             className={`rounded-full px-2 py-0 text-[9px] font-bold flex items-center gap-1 cursor-pointer transition-colors ${
-              latestRound?.result === "pass"
+              latestRoundResult === "pass"
                 ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20"
                 : isInterviewStage
                   ? "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20"
@@ -89,16 +111,13 @@ export function CandidateCard({
           >
             <Calendar className="size-2.5" />
             {latestRound
-              ? `Vòng ${latestRound.roundNumber}: ${
-                  latestRound.result === "pass"
-                    ? "Pass"
-                    : latestRound.result === "fail"
-                      ? "Fail"
-                      : latestRound.status === "COMPLETED"
-                        ? "Đã xong"
-                        : "Chờ PV"
-                }`
-              : `${completedRounds} vòng PV`}
+              ? t("recruitment:candidatesKanban.kanban.card.roundStatus", {
+                  number: latestRound.roundNumber,
+                  status: latestRoundStatusLabel,
+                })
+              : t("recruitment:candidatesKanban.kanban.card.completedRounds", {
+                  count: completedRounds,
+                })}
           </Badge>
         </button>
       </div>
@@ -119,12 +138,12 @@ export function CandidateCard({
             <span className="font-mono text-muted-foreground shrink-0 ml-1">
               {latestRound.scheduledAt
                 ? format(new Date(latestRound.scheduledAt), "HH:mm, dd/MM")
-                : "Chờ xếp lịch"}
+                : t("recruitment:candidatesKanban.kanban.card.unscheduled")}
             </span>
           </div>
           {latestRound.interviewers && latestRound.interviewers.length > 0 && (
             <div className="flex items-center gap-1 text-muted-foreground truncate">
-              <span>PV:</span>
+              <span>{t("recruitment:candidatesKanban.kanban.card.interviewerShort")}</span>
               <span className="font-semibold text-foreground truncate">
                 {latestRound.interviewers.map((i: { fullName: string }) => i.fullName).join(", ")}
               </span>
@@ -143,7 +162,9 @@ export function CandidateCard({
           }}
         >
           <Label className="sr-only" htmlFor={`move-stage-${application.id}`}>
-            Chuyển {application.candidate.fullName} sang giai đoạn khác
+            {t("recruitment:candidatesKanban.kanban.card.moveStageAria", {
+              name: application.candidate.fullName,
+            })}
           </Label>
           <Select
             value={application.pipelineStage?.id ?? ""}
@@ -151,7 +172,9 @@ export function CandidateCard({
             disabled={isMoving}
           >
             <SelectTrigger id={`move-stage-${application.id}`} className="h-9 rounded-full text-xs">
-              <SelectValue placeholder="Chuyển giai đoạn" />
+              <SelectValue
+                placeholder={t("recruitment:candidatesKanban.kanban.card.moveStagePlaceholder")}
+              />
             </SelectTrigger>
             <SelectContent>
               {stages.map((stage) => (
@@ -169,7 +192,8 @@ export function CandidateCard({
           #{application.id.substring(0, 5)}
         </span>
         <span className="truncate font-semibold text-foreground">
-          {application.assignedTo?.fullName ?? "Chưa phân công"}
+          {application.assignedTo?.fullName ??
+            t("recruitment:candidatesKanban.kanban.card.unassigned")}
         </span>
       </div>
     </div>

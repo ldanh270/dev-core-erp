@@ -1,10 +1,13 @@
 import { DataTablePage } from "@/components/common"
 import { CreateJobPostingDialog } from "@/components/features/recruitment/CreateJobPostingDialog"
 import { getJobPostingsColumns } from "@/components/features/recruitment/job-postings-columns"
+import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import {
-  JOB_POSTINGS_TABS,
+  JOB_POSTING_TAB_IDS,
+  type JobPostingTabId,
   useJobPostingsManagement,
 } from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
@@ -16,6 +19,7 @@ import { Plus, Share2 } from "lucide-react"
  * Thin declarative composition shell connecting useJobPostingsManagement, DataTablePage, and CreateJobPostingDialog.
  */
 export default function JobPostingsPage() {
+  const { t, locale } = useLocale()
   const {
     postings,
     requisitions,
@@ -38,30 +42,61 @@ export default function JobPostingsPage() {
     handleTabChange,
   } = useJobPostingsManagement()
 
-  const columns = useMemo(() => getJobPostingsColumns(handleOpenWorkspace), [handleOpenWorkspace])
+  const columns = useMemo(
+    () => getJobPostingsColumns(handleOpenWorkspace, locale),
+    [handleOpenWorkspace, locale],
+  )
 
-  const tabsConfig = useMemo(
-    () => ({
-      items: JOB_POSTINGS_TABS.map((tab) => ({
-        ...tab,
-        count: tabCounts[tab.id as keyof typeof tabCounts] ?? 0,
-      })),
+  const tabsConfig = useMemo(() => {
+    const getTabMeta = (tabId: JobPostingTabId) => {
+      switch (tabId) {
+        case POSTING_STATUS.OPEN:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.open"),
+            count: tabCounts[POSTING_STATUS.OPEN],
+          }
+        case POSTING_STATUS.CLOSED:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.closed"),
+            count: tabCounts[POSTING_STATUS.CLOSED],
+          }
+        case POSTING_STATUS.DRAFT:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.draft"),
+            count: tabCounts[POSTING_STATUS.DRAFT],
+          }
+        default:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.all"),
+            count: tabCounts.all,
+          }
+      }
+    }
+
+    return {
+      items: JOB_POSTING_TAB_IDS.map((tabId) => {
+        const meta = getTabMeta(tabId)
+        return {
+          id: tabId,
+          label: meta.label,
+          count: meta.count,
+        }
+      }),
       activeTab,
       onTabChange: handleTabChange,
-    }),
-    [tabCounts, activeTab, handleTabChange],
-  )
+    }
+  }, [tabCounts, activeTab, handleTabChange, t])
 
   return (
     <>
       <DataTablePage<IJobPosting>
-        title="Tin đăng tuyển dụng"
-        description="Quản lý việc phát hành vị trí tuyển dụng lên các kênh mạng xã hội, Google Form và cổng việc làm"
+        title={t("recruitment:postingsIntake.postingsList.page.title")}
+        description={t("recruitment:postingsIntake.postingsList.page.description")}
         density="compact"
         primaryAction={
           canManage
             ? {
-                label: "Tạo bài đăng",
+                label: t("recruitment:postingsIntake.postingsList.page.createButton"),
                 icon: Plus,
                 onClick: handleCreateNew,
               }
@@ -69,7 +104,7 @@ export default function JobPostingsPage() {
         }
         tabs={tabsConfig}
         search={{
-          placeholder: "Tìm theo tiêu đề vị trí, kênh, mã nguồn...",
+          placeholder: t("recruitment:postingsIntake.postingsList.page.searchPlaceholder"),
           onSearch: handleSearch,
         }}
         columns={columns}
@@ -79,8 +114,8 @@ export default function JobPostingsPage() {
         onRowClick={handleOpenWorkspace}
         emptyState={{
           icon: Share2,
-          title: "Chưa có bài đăng tuyển dụng",
-          description: "Tạo bài đăng tuyển dụng để mở kênh tiếp nhận hồ sơ ứng viên.",
+          title: t("recruitment:postingsIntake.postingsList.page.emptyTitle"),
+          description: t("recruitment:postingsIntake.postingsList.page.emptyDescription"),
         }}
         pagination={{
           currentPage,

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 
 import { ExternalLink, FileSpreadsheet, ShieldAlert } from "lucide-react"
@@ -24,6 +25,8 @@ export function JobPostingOAuthNotice({
   filteredOAuthAccounts,
   onOpenChange,
 }: IJobPostingOAuthNoticeProps) {
+  const { t } = useLocale()
+
   return (
     <>
       {!isLoadingOAuthAccounts &&
@@ -34,10 +37,10 @@ export function JobPostingOAuthNotice({
               <ShieldAlert className="mt-0.5 h-5 w-5 text-amber-600 dark:text-amber-500 shrink-0" />
               <div>
                 <p className="font-semibold text-amber-800 dark:text-amber-300">
-                  Chưa kết nối tài khoản Google Form
+                  {t("recruitment:postingsIntake.oauthNotice.warningTitle")}
                 </p>
                 <p className="text-xs text-amber-700/80 dark:text-amber-400/80 mt-0.5">
-                  Bạn cần liên kết ít nhất 1 tài khoản Google OAuth để xuất bản bài đăng trực tiếp.
+                  {t("recruitment:postingsIntake.oauthNotice.warningDescription")}
                 </p>
               </div>
             </div>
@@ -48,7 +51,7 @@ export function JobPostingOAuthNotice({
                 className="rounded-full border-amber-500/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/20 text-xs shrink-0 gap-1.5"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Kết nối ngay
+                {t("recruitment:postingsIntake.oauthNotice.connectNow")}
               </Button>
             </Link>
           </div>
@@ -57,10 +60,13 @@ export function JobPostingOAuthNotice({
       <div className="flex gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm">
         <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <div>
-          <p className="font-medium text-foreground">Google Forms Integration</p>
+          <p className="font-medium text-foreground">
+            {t("recruitment:postingsIntake.oauthNotice.infoTitle")}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Họ tên và email luôn là trường bắt buộc để khởi tạo hồ sơ ứng viên. Sau khi tạo bài
-            đăng, bấm nút <strong>Public</strong> để phát hành Google Form tự động.
+            {t("recruitment:postingsIntake.oauthNotice.infoDescriptionBefore")}{" "}
+            <strong>{t("recruitment:postingsIntake.postingActions.publish")}</strong>{" "}
+            {t("recruitment:postingsIntake.oauthNotice.infoDescriptionAfter")}
           </p>
         </div>
       </div>

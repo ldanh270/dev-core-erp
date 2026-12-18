@@ -5,6 +5,7 @@ import {
   useJobPosting,
   useSyncJobPosting,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { useQueryParamState } from "@/hooks/use-query-param-state"
 import { applicationApi, jobPostingApi } from "@/lib/api/recruitment.api"
 
@@ -13,13 +14,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useNavigate, useParams } from "react-router-dom"
 
-/** Navigation tabs supported by `JobPostingDetailPage`. */
-export const JOB_POSTING_DETAIL_TABS = [
-  ["overview", "Tổng quan"],
-  ["applicants", "Ứng viên"],
-  ["kanban", "Bảng Kanban"],
-  ["activity", "Hoạt động"],
-] as const
+/** Navigation tab keys supported by `JobPostingDetailPage`. */
+export const JOB_POSTING_DETAIL_TAB_IDS = ["overview", "applicants", "kanban", "activity"] as const
 
 const JOB_POSTING_DETAIL_QUERY_KEYS = {
   OVERVIEW: (id: string) => ["recruitment", "job-posting-overview", id] as const,
@@ -36,12 +32,24 @@ const JOB_POSTING_DETAIL_QUERY_KEYS = {
  * @returns Reactive workspace data, loading/error flags, and memoized user action handlers.
  */
 export function useJobPostingDetail() {
+  const { t } = useLocale()
   const { id = "", tab } = useParams<{ id: string; tab?: string }>()
   const navigate = useNavigate()
   const confirm = useConfirm()
 
   const activeTab =
-    tab && JOB_POSTING_DETAIL_TABS.some(([value]) => value === tab) ? tab : "overview"
+    tab && (JOB_POSTING_DETAIL_TAB_IDS as readonly string[]).includes(tab) ? tab : "overview"
+
+  const tabs = useMemo(
+    () =>
+      [
+        ["overview", t("recruitment:postingsIntake.postingDetail.tabs.overview")],
+        ["applicants", t("recruitment:postingsIntake.postingDetail.tabs.applicants")],
+        ["kanban", t("recruitment:postingsIntake.postingDetail.tabs.kanban")],
+        ["activity", t("recruitment:postingsIntake.postingDetail.tabs.activity")],
+      ] as const,
+    [t],
+  )
 
   const [query, setQuery] = useQueryParamState<string>(QUERY_PARAMS.SEARCH, {
     defaultValue: "",
@@ -130,18 +138,19 @@ export function useJobPostingDetail() {
 
   const handleArchive = useCallback(async () => {
     const confirmed = await confirm({
-      title: "Lưu trữ bài đăng",
-      description: "Ứng viên và lịch sử sẽ được giữ lại.",
+      title: t("recruitment:postingsIntake.postingDetail.archiveConfirm.title"),
+      description: t("recruitment:postingsIntake.postingDetail.archiveConfirm.description"),
       variant: "destructive",
     })
     if (confirmed) {
       archive.mutate(id)
     }
-  }, [archive, confirm, id])
+  }, [archive, confirm, id, t])
 
   return {
     id,
     activeTab,
+    tabs,
     posting,
     isLoading,
     isError,

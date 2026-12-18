@@ -1,63 +1,157 @@
+import { i18n } from "@/i18n"
+
 /**
  * Centralized user-facing recruitment copy and notification messages.
- * Keeps toast alerts, confirmation prompts, and validation strings uniform.
+ * Keeps toast alerts, confirmation prompts, and validation strings uniform and locale-reactive.
  */
 export const RECRUITMENT_MESSAGES = {
   ERRORS: {
-    FILE_FORMAT_UNSUPPORTED: "Chỉ hỗ trợ file CSV, XLSX hoặc XLS",
-    FILE_SIZE_EXCEEDED: (sizeLabel: string) => `File vượt quá giới hạn ${sizeLabel}`,
-    NO_ROUND_SELECTED: "Chưa chọn vòng phỏng vấn",
-    OAUTH_NAME_REQUIRED: "Vui lòng nhập tên nhận diện cho tài khoản này",
-    GOOGLE_OAUTH_URL_INVALID: "Đường dẫn đăng nhập Google không hợp lệ",
-    GOOGLE_OAUTH_URL_MISSING: "Không lấy được đường dẫn đăng nhập Google",
-    GOOGLE_OAUTH_CONNECT_FAILED: "Lỗi khi kết nối dịch vụ Google OAuth",
-    OAUTH_NOT_SUPPORTED_FOR_CHANNEL: (channel: string) =>
-      `Kênh ${channel} hiện chưa hỗ trợ OAuth tự động`,
-    SAVE_FORM_CONFIG_FAILED: "Không thể lưu cấu hình Google Form",
-    CHANNEL_CONFIG_MISSING: "Kênh chưa được cấu hình hoặc chưa có đường dẫn",
-    MOVE_APPLICATION_FAILED: "Lỗi khi di chuyển",
-    CREATE_INTERVIEW_FAILED: "Lỗi khi tạo lịch phỏng vấn",
-    UPDATE_INTERVIEW_FAILED: "Lỗi khi cập nhật",
-    COMPLETE_INTERVIEW_FAILED: "Lỗi khi hoàn thành phỏng vấn",
-    CREATE_FEEDBACK_FAILED: "Lỗi khi tạo đánh giá",
-    UPDATE_FEEDBACK_FAILED: "Lỗi khi cập nhật đánh giá",
-    CREATE_OFFER_FAILED: "Lỗi khi tạo offer",
-    SEND_OFFER_FAILED: "Lỗi khi gửi offer",
-    RESPOND_OFFER_FAILED: "Lỗi khi phản hồi offer",
-    CREATE_BG_CHECK_FAILED: "Lỗi khi tạo kiểm tra",
-    START_BG_CHECK_FAILED: "Lỗi khi bắt đầu kiểm tra",
-    COMPLETE_BG_CHECK_FAILED: "Lỗi khi hoàn thành kiểm tra",
-    SAVE_OAUTH_CONFIG_FAILED: "Lỗi khi lưu cấu hình OAuth",
-    DELETE_OAUTH_CONFIG_FAILED: "Lỗi khi xóa cấu hình OAuth",
+    get FILE_FORMAT_UNSUPPORTED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.fileFormatUnsupported")
+    },
+    FILE_SIZE_EXCEEDED: (sizeLabel: string): string =>
+      i18n.t("recruitment:coreDashboard.messages.errors.fileSizeExceeded", { sizeLabel }),
+    get NO_ROUND_SELECTED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.noRoundSelected")
+    },
+    get OAUTH_NAME_REQUIRED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.oauthNameRequired")
+    },
+    get GOOGLE_OAUTH_URL_INVALID(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.googleOauthUrlInvalid")
+    },
+    get GOOGLE_OAUTH_URL_MISSING(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.googleOauthUrlMissing")
+    },
+    get GOOGLE_OAUTH_CONNECT_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.googleOauthConnectFailed")
+    },
+    OAUTH_NOT_SUPPORTED_FOR_CHANNEL: (channel: string): string =>
+      i18n.t("recruitment:coreDashboard.messages.errors.oauthNotSupportedForChannel", { channel }),
+    get SAVE_FORM_CONFIG_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.saveFormConfigFailed")
+    },
+    get CHANNEL_CONFIG_MISSING(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.channelConfigMissing")
+    },
+    get MOVE_APPLICATION_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.moveApplicationFailed")
+    },
+    get CREATE_INTERVIEW_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.createInterviewFailed")
+    },
+    get UPDATE_INTERVIEW_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.updateInterviewFailed")
+    },
+    get COMPLETE_INTERVIEW_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.completeInterviewFailed")
+    },
+    get CREATE_FEEDBACK_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.createFeedbackFailed")
+    },
+    get UPDATE_FEEDBACK_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.updateFeedbackFailed")
+    },
+    get CREATE_OFFER_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.createOfferFailed")
+    },
+    get SEND_OFFER_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.sendOfferFailed")
+    },
+    get RESPOND_OFFER_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.respondOfferFailed")
+    },
+    get CREATE_BG_CHECK_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.createBgCheckFailed")
+    },
+    get START_BG_CHECK_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.startBgCheckFailed")
+    },
+    get COMPLETE_BG_CHECK_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.completeBgCheckFailed")
+    },
+    get SAVE_OAUTH_CONFIG_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.saveOauthConfigFailed")
+    },
+    get DELETE_OAUTH_CONFIG_FAILED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.errors.deleteOauthConfigFailed")
+    },
   },
   SUCCESS: {
-    NOTE_ADDED: "Đã thêm ghi chú",
-    STATUS_UPDATED: "Cập nhật trạng thái thành công",
-    ASSIGNEE_UPDATED: "Đã phân công người phụ trách",
-    INTERVIEW_CREATED: "Đã tạo lịch phỏng vấn thành công",
-    INTERVIEW_UPDATED: "Đã cập nhật thông tin vòng phỏng vấn thành công",
-    INTERVIEW_COMPLETED: "Đã hoàn thành phỏng vấn",
-    FEEDBACK_CREATED: "Đã tạo đánh giá",
-    FEEDBACK_UPDATED: "Đã cập nhật đánh giá",
-    OFFER_CREATED: "Đã tạo offer",
-    OFFER_SENT: "Đã gửi offer",
-    OFFER_RESPONDED: "Đã phản hồi offer",
-    BG_CHECK_CREATED: "Đã tạo kiểm tra background",
-    BG_CHECK_STARTED: "Đã bắt đầu kiểm tra background",
-    BG_CHECK_COMPLETED: "Đã hoàn thành kiểm tra background",
-    GOOGLE_FORM_SAVED: "Đã lưu cấu hình Google Form",
-    GOOGLE_FORM_PUBLISHED: "Đã tạo và public Google Form",
-    POSTING_RECORDED: "Đã ghi nhận bài đăng",
-    SYNC_APPLICATIONS_SUCCESS: (count: number) => `Đã đồng bộ ${count} lượt ứng tuyển`,
-    GOOGLE_OAUTH_CONNECTED: "Kết nối tài khoản Google thành công!",
-    OAUTH_CONFIG_SAVED: "Đã lưu cấu hình OAuth",
-    OAUTH_CONFIG_DELETED: "Đã xóa cấu hình OAuth",
+    get NOTE_ADDED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.noteAdded")
+    },
+    get STATUS_UPDATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.statusUpdated")
+    },
+    get ASSIGNEE_UPDATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.assigneeUpdated")
+    },
+    get INTERVIEW_CREATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.interviewCreated")
+    },
+    get INTERVIEW_UPDATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.interviewUpdated")
+    },
+    get INTERVIEW_COMPLETED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.interviewCompleted")
+    },
+    get FEEDBACK_CREATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.feedbackCreated")
+    },
+    get FEEDBACK_UPDATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.feedbackUpdated")
+    },
+    get OFFER_CREATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.offerCreated")
+    },
+    get OFFER_SENT(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.offerSent")
+    },
+    get OFFER_RESPONDED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.offerResponded")
+    },
+    get BG_CHECK_CREATED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.bgCheckCreated")
+    },
+    get BG_CHECK_STARTED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.bgCheckStarted")
+    },
+    get BG_CHECK_COMPLETED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.bgCheckCompleted")
+    },
+    get GOOGLE_FORM_SAVED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.googleFormSaved")
+    },
+    get GOOGLE_FORM_PUBLISHED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.googleFormPublished")
+    },
+    get POSTING_RECORDED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.postingRecorded")
+    },
+    SYNC_APPLICATIONS_SUCCESS: (count: number): string =>
+      i18n.t("recruitment:coreDashboard.messages.success.syncApplicationsSuccess", { count }),
+    get GOOGLE_OAUTH_CONNECTED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.googleOauthConnected")
+    },
+    get OAUTH_CONFIG_SAVED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.oauthConfigSaved")
+    },
+    get OAUTH_CONFIG_DELETED(): string {
+      return i18n.t("recruitment:coreDashboard.messages.success.oauthConfigDeleted")
+    },
   },
   CONFIRM: {
-    UNLINK_OAUTH_TITLE: "Hủy liên kết tài khoản",
-    UNLINK_OAUTH_DESC: (name: string) =>
-      `Bạn có chắc muốn hủy liên kết tài khoản "${name}"? Các biểu mẫu hay tác vụ đồng bộ liên quan có thể bị ảnh hưởng.`,
-    UNLINK_CONFIRM: "Hủy liên kết",
-    UNLINK_CANCEL: "Giữ lại",
+    get UNLINK_OAUTH_TITLE(): string {
+      return i18n.t("recruitment:coreDashboard.messages.confirm.unlinkOauthTitle")
+    },
+    UNLINK_OAUTH_DESC: (name: string): string =>
+      i18n.t("recruitment:coreDashboard.messages.confirm.unlinkOauthDesc", { name }),
+    get UNLINK_CONFIRM(): string {
+      return i18n.t("recruitment:coreDashboard.messages.confirm.unlinkConfirm")
+    },
+    get UNLINK_CANCEL(): string {
+      return i18n.t("recruitment:coreDashboard.messages.confirm.unlinkCancel")
+    },
   },
 } as const

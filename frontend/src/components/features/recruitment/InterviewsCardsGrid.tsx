@@ -1,5 +1,6 @@
 import { EmptyState, QueryState } from "@/components/common"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { Calendar } from "lucide-react"
@@ -23,6 +24,8 @@ export function InterviewsCardsGrid({
   hasFilter,
   onViewDetails,
 }: IInterviewsCardsGridProps) {
+  const { t } = useLocale()
+
   return (
     <QueryState
       data={interviews}
@@ -39,8 +42,8 @@ export function InterviewsCardsGrid({
           icon={Calendar}
           title={
             hasFilter
-              ? "Không tìm thấy lịch phỏng vấn phù hợp với bộ lọc"
-              : "Chưa có lịch phỏng vấn nào"
+              ? t("recruitment:interviewsOffers.interviewsPage.empty.filteredTitle")
+              : t("recruitment:interviewsOffers.interviewsPage.empty.defaultTitle")
           }
         />
       }

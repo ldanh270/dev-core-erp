@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { ExternalLink } from "lucide-react"
@@ -16,13 +17,20 @@ export interface IInterviewCandidateHeaderProps {
  * @param props - Interview round entity containing candidate and requisition details.
  */
 export function InterviewCandidateHeader({ interview }: IInterviewCandidateHeaderProps) {
+  const { t } = useLocale()
+
   return (
     <SheetHeader className="border-b border-border/40 px-6 py-4">
       <div className="flex items-center justify-between">
         <div>
-          <SheetTitle className="text-lg font-bold">Đánh giá phỏng vấn</SheetTitle>
+          <SheetTitle className="text-lg font-bold">
+            {t("recruitment:interviewsOffers.feedback.sheetTitle")}
+          </SheetTitle>
           <p className="text-sm text-muted-foreground">
-            {interview.title} - Vòng {interview.roundNumber}
+            {t("recruitment:interviewsOffers.feedback.roundSubtitle", {
+              title: interview.title,
+              round: interview.roundNumber,
+            })}
           </p>
         </div>
         <Button
@@ -33,7 +41,7 @@ export function InterviewCandidateHeader({ interview }: IInterviewCandidateHeade
         >
           <Link to={`/recruitment/applications/${interview.applicationId}`}>
             <ExternalLink className="mr-1.5 size-3" />
-            Chi tiết
+            {t("recruitment:interviewsOffers.feedback.detailsButton")}
           </Link>
         </Button>
       </div>
@@ -43,7 +51,10 @@ export function InterviewCandidateHeader({ interview }: IInterviewCandidateHeade
           {interview.application?.candidate?.avatarUrl ? (
             <img
               src={interview.application.candidate.avatarUrl}
-              alt={interview.application.candidate.fullName ?? "Ứng viên"}
+              alt={
+                interview.application.candidate.fullName ??
+                t("recruitment:interviewsOffers.common.candidateFallback")
+              }
               className="size-full object-cover"
             />
           ) : (

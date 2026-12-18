@@ -1,7 +1,9 @@
 import { Badge } from "@/components/ui/badge"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 
 import { format, isToday, isTomorrow, parseISO } from "date-fns"
-import { vi } from "date-fns/locale"
+import { enUS, vi } from "date-fns/locale"
 import { Calendar } from "lucide-react"
 
 /** Props accepted by `InterviewItem`. */
@@ -19,12 +21,23 @@ export function InterviewItem({
   scheduledAt,
   roundNumber,
 }: IInterviewItemProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? enUS : vi
+
   const formatDate = (dateStr: string) => {
     try {
       const date = parseISO(dateStr)
-      if (isToday(date)) return `Hôm nay, ${format(date, "HH:mm")}`
-      if (isTomorrow(date)) return `Ngày mai, ${format(date, "HH:mm")}`
-      return format(date, "EEEE, dd/MM - HH:mm", { locale: vi })
+      if (isToday(date)) {
+        return t("recruitment:interviewsOffers.interviewItem.todayAt", {
+          time: format(date, "HH:mm"),
+        })
+      }
+      if (isTomorrow(date)) {
+        return t("recruitment:interviewsOffers.interviewItem.tomorrowAt", {
+          time: format(date, "HH:mm"),
+        })
+      }
+      return format(date, "EEEE, dd/MM - HH:mm", { locale: dateLocale })
     } catch {
       return dateStr
     }
@@ -38,7 +51,7 @@ export function InterviewItem({
       </div>
       <div className="flex items-center gap-2">
         <Badge variant="outline" className="text-xs">
-          Vòng {roundNumber}
+          {t("recruitment:interviewsOffers.common.round", { round: roundNumber })}
         </Badge>
         <span className="flex items-center gap-1 text-xs text-muted-foreground">
           <Calendar className="h-3 w-3" />

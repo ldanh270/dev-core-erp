@@ -1,5 +1,6 @@
 // RECRUITMENT CONFIG — Source of truth for all enum values (frontend)
 // Values MUST match Prisma schema enums exactly
+import { i18n } from "@/i18n"
 
 // Requisition
 
@@ -54,18 +55,63 @@ export const POSTING_STATUSES = [
 ] as const
 
 export const POSTING_CHANNELS = [
-  { value: "LINKEDIN", label: "LinkedIn" },
-  { value: "FACEBOOK", label: "Facebook" },
-  { value: "GOOGLE_FORM", label: "Google Form" },
-  { value: "COMPANY_WEBSITE", label: "Website công ty" },
-  { value: "AGENCY", label: "Headhunter / Agency" },
-  { value: "REFERRAL", label: "Referral nội bộ" },
-  { value: "OTHER", label: "Kênh khác" },
+  {
+    value: "LINKEDIN",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.linkedin")
+    },
+  },
+  {
+    value: "FACEBOOK",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.facebook")
+    },
+  },
+  {
+    value: "GOOGLE_FORM",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.googleForm")
+    },
+  },
+  {
+    value: "COMPANY_WEBSITE",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.companyWebsite")
+    },
+  },
+  {
+    value: "AGENCY",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.agency")
+    },
+  },
+  {
+    value: "REFERRAL",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.referral")
+    },
+  },
+  {
+    value: "OTHER",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.postingChannels.other")
+    },
+  },
 ] as const
 
 export const RECRUITMENT_FORM_FIELD_TYPES = [
-  { value: "SHORT_TEXT", label: "Câu trả lời ngắn" },
-  { value: "PARAGRAPH", label: "Đoạn văn" },
+  {
+    value: "SHORT_TEXT",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.formFieldTypes.shortText")
+    },
+  },
+  {
+    value: "PARAGRAPH",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.config.formFieldTypes.paragraph")
+    },
+  },
 ] as const
 
 // Recruitment Application
@@ -259,21 +305,32 @@ export const CURRENCY = {
   EUR: "EUR",
 } as const
 
-// Labels
+// Labels (reactive getters backed by i18next)
 
 export const REQUISITION_STATUS_LABELS: Record<string, string> = {
-  [REQUISITION_STATUS.DRAFT]: "Nháp",
-  [REQUISITION_STATUS.PENDING_APPROVAL]: "Chờ phê duyệt",
-  [REQUISITION_STATUS.APPROVED]: "Đã phê duyệt",
-  [REQUISITION_STATUS.REJECTED]: "Từ chối",
-  [REQUISITION_STATUS.CLOSED]: "Đã đóng",
-  [REQUISITION_STATUS.FILLED]: "Đã tuyển đủ",
+  get [REQUISITION_STATUS.DRAFT](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.draft")
+  },
+  get [REQUISITION_STATUS.PENDING_APPROVAL](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.pendingApproval")
+  },
+  get [REQUISITION_STATUS.APPROVED](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.approved")
+  },
+  get [REQUISITION_STATUS.REJECTED](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.rejected")
+  },
+  get [REQUISITION_STATUS.CLOSED](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.closed")
+  },
+  get [REQUISITION_STATUS.FILLED](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionStatus.filled")
+  },
 }
 
-export const REQUISITION_STATUS_VARIANTS: Record<
-  string,
-  "success" | "warning" | "danger" | "info" | "neutral"
-> = {
+export type StatusPillVariant = "success" | "warning" | "danger" | "info" | "neutral"
+
+export const REQUISITION_STATUS_VARIANTS: Record<string, StatusPillVariant> = {
   [REQUISITION_STATUS.DRAFT]: "neutral",
   [REQUISITION_STATUS.PENDING_APPROVAL]: "warning",
   [REQUISITION_STATUS.APPROVED]: "success",
@@ -283,27 +340,81 @@ export const REQUISITION_STATUS_VARIANTS: Record<
 }
 
 export const REQUISITION_PRIORITY_LABELS: Record<string, string> = {
-  [REQUISITION_PRIORITY.LOW]: "Thấp",
-  [REQUISITION_PRIORITY.MEDIUM]: "Trung bình",
-  [REQUISITION_PRIORITY.HIGH]: "Cao",
-  [REQUISITION_PRIORITY.URGENT]: "Khẩn cấp",
+  get [REQUISITION_PRIORITY.LOW](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionPriority.low")
+  },
+  get [REQUISITION_PRIORITY.MEDIUM](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionPriority.medium")
+  },
+  get [REQUISITION_PRIORITY.HIGH](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionPriority.high")
+  },
+  get [REQUISITION_PRIORITY.URGENT](): string {
+    return i18n.t("recruitment:coreDashboard.config.requisitionPriority.urgent")
+  },
+}
+
+export const POSTING_STATUS_LABELS: Record<string, string> = {
+  get [POSTING_STATUS.DRAFT](): string {
+    return i18n.t("recruitment:coreDashboard.config.postingStatus.draft")
+  },
+  get [POSTING_STATUS.OPEN](): string {
+    return i18n.t("recruitment:coreDashboard.config.postingStatus.open")
+  },
+  get [POSTING_STATUS.PAUSED](): string {
+    return i18n.t("recruitment:coreDashboard.config.postingStatus.paused")
+  },
+  get [POSTING_STATUS.CLOSED](): string {
+    return i18n.t("recruitment:coreDashboard.config.postingStatus.closed")
+  },
+  get [POSTING_STATUS.ARCHIVED](): string {
+    return i18n.t("recruitment:coreDashboard.config.postingStatus.archived")
+  },
 }
 
 export const APPLICATION_STATUS_LABELS: Record<string, string> = {
-  [RECRUITMENT_APPLICATION_STATUS.NEW]: "Mới",
-  [RECRUITMENT_APPLICATION_STATUS.REVIEWING]: "Đang xem xét",
-  [RECRUITMENT_APPLICATION_STATUS.SHORTLISTED]: "Danh sách ngắn",
-  [RECRUITMENT_APPLICATION_STATUS.INTERVIEWING]: "Đang phỏng vấn",
-  [RECRUITMENT_APPLICATION_STATUS.FINAL_REVIEW]: "Xem xét cuối cùng",
-  [RECRUITMENT_APPLICATION_STATUS.OFFER_SENT]: "Đã gửi offer",
-  [RECRUITMENT_APPLICATION_STATUS.OFFER_ACCEPTED]: "Offer đã chấp nhận",
-  [RECRUITMENT_APPLICATION_STATUS.OFFER_DECLINED]: "Offer bị từ chối",
-  [RECRUITMENT_APPLICATION_STATUS.OFFER_RESCINDED]: "Offer bị thu hồi",
-  [RECRUITMENT_APPLICATION_STATUS.BACKGROUND_CHECK]: "Kiểm tra background",
-  [RECRUITMENT_APPLICATION_STATUS.PENDING_ONBOARDING]: "Chờ onboarding",
-  [RECRUITMENT_APPLICATION_STATUS.HIRED]: "Đã tuyển",
-  [RECRUITMENT_APPLICATION_STATUS.REJECTED]: "Từ chối",
-  [RECRUITMENT_APPLICATION_STATUS.CANDIDATE_WITHDREW]: "Ứng viên rút lui",
+  get [RECRUITMENT_APPLICATION_STATUS.NEW](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.new")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.REVIEWING](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.reviewing")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.SHORTLISTED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.shortlisted")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.INTERVIEWING](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.interviewing")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.FINAL_REVIEW](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.finalReview")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.OFFER_SENT](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.offerSent")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.OFFER_ACCEPTED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.offerAccepted")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.OFFER_DECLINED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.offerDeclined")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.OFFER_RESCINDED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.offerRescinded")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.BACKGROUND_CHECK](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.backgroundCheck")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.PENDING_ONBOARDING](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.pendingOnboarding")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.HIRED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.hired")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.REJECTED](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.rejected")
+  },
+  get [RECRUITMENT_APPLICATION_STATUS.CANDIDATE_WITHDREW](): string {
+    return i18n.t("recruitment:coreDashboard.config.applicationStatus.candidateWithdrew")
+  },
 }
 
 export const APPLICATION_STATUS_VARIANTS: Record<
@@ -327,28 +438,60 @@ export const APPLICATION_STATUS_VARIANTS: Record<
 }
 
 export const RECRUITMENT_SOURCE_LABELS: Record<string, string> = {
-  [RECRUITMENT_SOURCE.WEBSITE]: "Website",
-  [RECRUITMENT_SOURCE.LINKEDIN]: "LinkedIn",
-  [RECRUITMENT_SOURCE.REFERRAL]: "Giới thiệu",
-  [RECRUITMENT_SOURCE.FACEBOOK]: "Facebook",
-  [RECRUITMENT_SOURCE.RECRUITMENT_AGENCY]: "Đại lý tuyển dụng",
-  [RECRUITMENT_SOURCE.GOOGLE_FORM]: "Google Form",
-  [RECRUITMENT_SOURCE.COMPANY_WEBSITE]: "Website công ty",
-  [RECRUITMENT_SOURCE.AGENCY]: "Headhunter / Agency",
-  [RECRUITMENT_SOURCE.OTHER]: "Khác",
+  get [RECRUITMENT_SOURCE.WEBSITE](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.website")
+  },
+  get [RECRUITMENT_SOURCE.LINKEDIN](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.linkedin")
+  },
+  get [RECRUITMENT_SOURCE.REFERRAL](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.referral")
+  },
+  get [RECRUITMENT_SOURCE.FACEBOOK](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.facebook")
+  },
+  get [RECRUITMENT_SOURCE.RECRUITMENT_AGENCY](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.recruitmentAgency")
+  },
+  get [RECRUITMENT_SOURCE.GOOGLE_FORM](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.googleForm")
+  },
+  get [RECRUITMENT_SOURCE.COMPANY_WEBSITE](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.companyWebsite")
+  },
+  get [RECRUITMENT_SOURCE.AGENCY](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.agency")
+  },
+  get [RECRUITMENT_SOURCE.OTHER](): string {
+    return i18n.t("recruitment:coreDashboard.config.recruitmentSource.other")
+  },
 }
 
 export const BGC_GROUP_LABELS: Record<string, string> = {
-  [BGC_GROUP.A]: "Nhóm A - Nhân sự cấp cao",
-  [BGC_GROUP.B]: "Nhóm B - Quản lý",
-  [BGC_GROUP.C]: "Nhóm C - Nhân viên",
-  [BGC_GROUP.D]: "Nhóm D - Thực tập sinh",
+  get [BGC_GROUP.A](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcGroup.a")
+  },
+  get [BGC_GROUP.B](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcGroup.b")
+  },
+  get [BGC_GROUP.C](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcGroup.c")
+  },
+  get [BGC_GROUP.D](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcGroup.d")
+  },
 }
 
 export const INTERVIEW_FORMAT_LABELS: Record<string, string> = {
-  [INTERVIEW_FORMAT.IN_PERSON]: "Trực tiếp",
-  [INTERVIEW_FORMAT.VIDEO_CALL]: "Video call",
-  [INTERVIEW_FORMAT.PHONE]: "Điện thoại",
+  get [INTERVIEW_FORMAT.IN_PERSON](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewFormat.inPerson")
+  },
+  get [INTERVIEW_FORMAT.VIDEO_CALL](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewFormat.videoCall")
+  },
+  get [INTERVIEW_FORMAT.PHONE](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewFormat.phone")
+  },
 }
 
 export const INTERVIEW_TYPE = {
@@ -361,25 +504,57 @@ export const INTERVIEW_TYPE = {
 } as const
 
 export const INTERVIEW_TYPE_LABELS: Record<string, string> = {
-  [INTERVIEW_TYPE.SCREENING]: "Sàng lọc",
-  [INTERVIEW_TYPE.TECHNICAL]: "Kỹ thuật",
-  [INTERVIEW_TYPE.HR]: "HR",
-  [INTERVIEW_TYPE.CULTURAL_FIT]: "Văn hóa",
-  [INTERVIEW_TYPE.FINAL]: "Cuối cùng",
-  [INTERVIEW_TYPE.OTHER]: "Khác",
+  get [INTERVIEW_TYPE.SCREENING](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.screening")
+  },
+  get [INTERVIEW_TYPE.TECHNICAL](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.technical")
+  },
+  get [INTERVIEW_TYPE.HR](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.hr")
+  },
+  get [INTERVIEW_TYPE.CULTURAL_FIT](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.culturalFit")
+  },
+  get [INTERVIEW_TYPE.FINAL](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.final")
+  },
+  get [INTERVIEW_TYPE.OTHER](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewType.other")
+  },
+}
+
+export const INTERVIEW_ROUND_STATUS_LABELS: Record<string, string> = {
+  get [INTERVIEW_ROUND_STATUS.SCHEDULED](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewRoundStatus.scheduled")
+  },
+  get [INTERVIEW_ROUND_STATUS.COMPLETED](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewRoundStatus.completed")
+  },
+  get [INTERVIEW_ROUND_STATUS.CANCELLED](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewRoundStatus.cancelled")
+  },
+  get [INTERVIEW_ROUND_STATUS.NO_SHOW](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewRoundStatus.noShow")
+  },
 }
 
 export const INTERVIEW_RESULT_LABELS: Record<string, string> = {
-  [INTERVIEW_RESULT.PASS]: "Đạt",
-  [INTERVIEW_RESULT.FAIL]: "Không đạt",
-  [INTERVIEW_RESULT.PENDING]: "Chờ kết quả",
-  [INTERVIEW_RESULT.NO_SHOW]: "Vắng mặt",
+  get [INTERVIEW_RESULT.PASS](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewResult.pass")
+  },
+  get [INTERVIEW_RESULT.FAIL](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewResult.fail")
+  },
+  get [INTERVIEW_RESULT.PENDING](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewResult.pending")
+  },
+  get [INTERVIEW_RESULT.NO_SHOW](): string {
+    return i18n.t("recruitment:coreDashboard.config.interviewResult.noShow")
+  },
 }
 
-export const INTERVIEW_RESULT_VARIANTS: Record<
-  string,
-  "success" | "warning" | "danger" | "info" | "neutral"
-> = {
+export const INTERVIEW_RESULT_VARIANTS: Record<string, StatusPillVariant> = {
   [INTERVIEW_RESULT.PASS]: "success",
   [INTERVIEW_RESULT.FAIL]: "danger",
   [INTERVIEW_RESULT.PENDING]: "warning",
@@ -387,17 +562,24 @@ export const INTERVIEW_RESULT_VARIANTS: Record<
 }
 
 export const BGC_STATUS_LABELS: Record<string, string> = {
-  [BGC_STATUS.PENDING]: "Chờ xử lý",
-  [BGC_STATUS.IN_PROGRESS]: "Đang kiểm tra",
-  [BGC_STATUS.COMPLETED]: "Hoàn thành",
-  [BGC_STATUS.PASSED]: "Đạt",
-  [BGC_STATUS.FAILED]: "Không đạt",
+  get [BGC_STATUS.PENDING](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcStatus.pending")
+  },
+  get [BGC_STATUS.IN_PROGRESS](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcStatus.inProgress")
+  },
+  get [BGC_STATUS.COMPLETED](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcStatus.completed")
+  },
+  get [BGC_STATUS.PASSED](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcStatus.passed")
+  },
+  get [BGC_STATUS.FAILED](): string {
+    return i18n.t("recruitment:coreDashboard.config.bgcStatus.failed")
+  },
 }
 
-export const BGC_STATUS_VARIANTS: Record<
-  string,
-  "success" | "warning" | "danger" | "info" | "neutral"
-> = {
+export const BGC_STATUS_VARIANTS: Record<string, StatusPillVariant> = {
   [BGC_STATUS.PENDING]: "warning",
   [BGC_STATUS.IN_PROGRESS]: "info",
   [BGC_STATUS.COMPLETED]: "info",
@@ -406,18 +588,27 @@ export const BGC_STATUS_VARIANTS: Record<
 }
 
 export const OFFER_STATUS_LABELS: Record<string, string> = {
-  [RECRUITMENT_OFFER_STATUS.DRAFT]: "Nháp",
-  [RECRUITMENT_OFFER_STATUS.SENT]: "Đã gửi",
-  [RECRUITMENT_OFFER_STATUS.ACCEPTED]: "Đã chấp nhận",
-  [RECRUITMENT_OFFER_STATUS.DECLINED]: "Từ chối",
-  [RECRUITMENT_OFFER_STATUS.RESCINDED]: "Bị thu hồi",
-  [RECRUITMENT_OFFER_STATUS.EXPIRED]: "Hết hạn",
+  get [RECRUITMENT_OFFER_STATUS.DRAFT](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.draft")
+  },
+  get [RECRUITMENT_OFFER_STATUS.SENT](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.sent")
+  },
+  get [RECRUITMENT_OFFER_STATUS.ACCEPTED](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.accepted")
+  },
+  get [RECRUITMENT_OFFER_STATUS.DECLINED](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.declined")
+  },
+  get [RECRUITMENT_OFFER_STATUS.RESCINDED](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.rescinded")
+  },
+  get [RECRUITMENT_OFFER_STATUS.EXPIRED](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerStatus.expired")
+  },
 }
 
-export const OFFER_STATUS_VARIANTS: Record<
-  string,
-  "success" | "warning" | "danger" | "info" | "neutral"
-> = {
+export const OFFER_STATUS_VARIANTS: Record<string, StatusPillVariant> = {
   [RECRUITMENT_OFFER_STATUS.DRAFT]: "neutral",
   [RECRUITMENT_OFFER_STATUS.SENT]: "info",
   [RECRUITMENT_OFFER_STATUS.ACCEPTED]: "success",
@@ -427,15 +618,18 @@ export const OFFER_STATUS_VARIANTS: Record<
 }
 
 export const OFFER_RESPONSE_LABELS: Record<string, string> = {
-  [OFFER_RESPONSE.ACCEPT]: "Chấp nhận",
-  [OFFER_RESPONSE.DECLINE]: "Từ chối",
-  [OFFER_RESPONSE.NEGOTIATE]: "Đàm phán",
+  get [OFFER_RESPONSE.ACCEPT](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerResponse.accept")
+  },
+  get [OFFER_RESPONSE.DECLINE](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerResponse.decline")
+  },
+  get [OFFER_RESPONSE.NEGOTIATE](): string {
+    return i18n.t("recruitment:coreDashboard.config.offerResponse.negotiate")
+  },
 }
 
-export const OFFER_RESPONSE_VARIANTS: Record<
-  string,
-  "success" | "warning" | "danger" | "info" | "neutral"
-> = {
+export const OFFER_RESPONSE_VARIANTS: Record<string, StatusPillVariant> = {
   [OFFER_RESPONSE.ACCEPT]: "success",
   [OFFER_RESPONSE.DECLINE]: "danger",
   [OFFER_RESPONSE.NEGOTIATE]: "warning",
@@ -454,11 +648,240 @@ export interface IKanbanColumn {
 }
 
 export const KANBAN_COLUMNS: IKanbanColumn[] = [
-  { id: RECRUITMENT_APPLICATION_STATUS.NEW, title: "Mới", color: "blue" },
-  { id: RECRUITMENT_APPLICATION_STATUS.REVIEWING, title: "Đang xem xét", color: "indigo" },
-  { id: RECRUITMENT_APPLICATION_STATUS.SHORTLISTED, title: "Danh sách ngắn", color: "purple" },
-  { id: RECRUITMENT_APPLICATION_STATUS.INTERVIEWING, title: "Phỏng vấn", color: "amber" },
-  { id: RECRUITMENT_APPLICATION_STATUS.FINAL_REVIEW, title: "Xem xét cuối", color: "orange" },
-  { id: RECRUITMENT_APPLICATION_STATUS.OFFER_SENT, title: "Đã gửi Offer", color: "teal" },
-  { id: RECRUITMENT_APPLICATION_STATUS.OFFER_ACCEPTED, title: "Chấp nhận Offer", color: "green" },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.NEW,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.new")
+    },
+    color: "blue",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.REVIEWING,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.reviewing")
+    },
+    color: "indigo",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.SHORTLISTED,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.shortlisted")
+    },
+    color: "purple",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.INTERVIEWING,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.interviewing")
+    },
+    color: "amber",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.FINAL_REVIEW,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.finalReview")
+    },
+    color: "orange",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.OFFER_SENT,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.offerSent")
+    },
+    color: "teal",
+  },
+  {
+    id: RECRUITMENT_APPLICATION_STATUS.OFFER_ACCEPTED,
+    get title(): string {
+      return i18n.t("recruitment:coreDashboard.config.kanbanColumns.offerAccepted")
+    },
+    color: "green",
+  },
 ]
+
+// Safe reactive lookup helpers (avoid dynamic bracket object indexing)
+
+export function getRequisitionStatusLabel(status: string): string {
+  switch (status) {
+    case REQUISITION_STATUS.DRAFT:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.DRAFT]
+    case REQUISITION_STATUS.PENDING_APPROVAL:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.PENDING_APPROVAL]
+    case REQUISITION_STATUS.APPROVED:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.APPROVED]
+    case REQUISITION_STATUS.REJECTED:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.REJECTED]
+    case REQUISITION_STATUS.CLOSED:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.CLOSED]
+    case REQUISITION_STATUS.FILLED:
+      return REQUISITION_STATUS_LABELS[REQUISITION_STATUS.FILLED]
+    default:
+      return status
+  }
+}
+
+export function getRequisitionStatusVariant(status: string): StatusPillVariant {
+  switch (status) {
+    case REQUISITION_STATUS.DRAFT:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.DRAFT]
+    case REQUISITION_STATUS.PENDING_APPROVAL:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.PENDING_APPROVAL]
+    case REQUISITION_STATUS.APPROVED:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.APPROVED]
+    case REQUISITION_STATUS.REJECTED:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.REJECTED]
+    case REQUISITION_STATUS.CLOSED:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.CLOSED]
+    case REQUISITION_STATUS.FILLED:
+      return REQUISITION_STATUS_VARIANTS[REQUISITION_STATUS.FILLED]
+    default:
+      return "neutral"
+  }
+}
+
+export function getRequisitionPriorityLabel(priority: string): string {
+  switch (priority) {
+    case REQUISITION_PRIORITY.LOW:
+      return REQUISITION_PRIORITY_LABELS[REQUISITION_PRIORITY.LOW]
+    case REQUISITION_PRIORITY.MEDIUM:
+      return REQUISITION_PRIORITY_LABELS[REQUISITION_PRIORITY.MEDIUM]
+    case REQUISITION_PRIORITY.HIGH:
+      return REQUISITION_PRIORITY_LABELS[REQUISITION_PRIORITY.HIGH]
+    case REQUISITION_PRIORITY.URGENT:
+      return REQUISITION_PRIORITY_LABELS[REQUISITION_PRIORITY.URGENT]
+    default:
+      return priority
+  }
+}
+
+export function getRequisitionPriorityBadgeVariant(
+  priority: string,
+): "destructive" | "secondary" | "outline" {
+  switch (priority) {
+    case REQUISITION_PRIORITY.URGENT:
+      return "destructive"
+    case REQUISITION_PRIORITY.HIGH:
+      return "secondary"
+    default:
+      return "outline"
+  }
+}
+
+export function getPostingStatusLabel(status: string): string {
+  switch (status) {
+    case POSTING_STATUS.DRAFT:
+      return POSTING_STATUS_LABELS[POSTING_STATUS.DRAFT]
+    case POSTING_STATUS.OPEN:
+      return POSTING_STATUS_LABELS[POSTING_STATUS.OPEN]
+    case POSTING_STATUS.PAUSED:
+      return POSTING_STATUS_LABELS[POSTING_STATUS.PAUSED]
+    case POSTING_STATUS.CLOSED:
+      return POSTING_STATUS_LABELS[POSTING_STATUS.CLOSED]
+    case POSTING_STATUS.ARCHIVED:
+      return POSTING_STATUS_LABELS[POSTING_STATUS.ARCHIVED]
+    default:
+      return status
+  }
+}
+
+export function getInterviewRoundStatusLabel(status: string): string {
+  switch (status) {
+    case INTERVIEW_ROUND_STATUS.SCHEDULED:
+      return INTERVIEW_ROUND_STATUS_LABELS[INTERVIEW_ROUND_STATUS.SCHEDULED]
+    case INTERVIEW_ROUND_STATUS.COMPLETED:
+      return INTERVIEW_ROUND_STATUS_LABELS[INTERVIEW_ROUND_STATUS.COMPLETED]
+    case INTERVIEW_ROUND_STATUS.CANCELLED:
+      return INTERVIEW_ROUND_STATUS_LABELS[INTERVIEW_ROUND_STATUS.CANCELLED]
+    case INTERVIEW_ROUND_STATUS.NO_SHOW:
+      return INTERVIEW_ROUND_STATUS_LABELS[INTERVIEW_ROUND_STATUS.NO_SHOW]
+    default:
+      return status
+  }
+}
+
+export function getOfferStatusLabel(status: string): string {
+  switch (status) {
+    case RECRUITMENT_OFFER_STATUS.DRAFT:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.DRAFT]
+    case RECRUITMENT_OFFER_STATUS.SENT:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.SENT]
+    case RECRUITMENT_OFFER_STATUS.ACCEPTED:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.ACCEPTED]
+    case RECRUITMENT_OFFER_STATUS.DECLINED:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.DECLINED]
+    case RECRUITMENT_OFFER_STATUS.RESCINDED:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.RESCINDED]
+    case RECRUITMENT_OFFER_STATUS.EXPIRED:
+      return OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.EXPIRED]
+    default:
+      return status
+  }
+}
+
+export function getOfferStatusVariant(status: string): StatusPillVariant {
+  switch (status) {
+    case RECRUITMENT_OFFER_STATUS.DRAFT:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.DRAFT]
+    case RECRUITMENT_OFFER_STATUS.SENT:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.SENT]
+    case RECRUITMENT_OFFER_STATUS.ACCEPTED:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.ACCEPTED]
+    case RECRUITMENT_OFFER_STATUS.DECLINED:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.DECLINED]
+    case RECRUITMENT_OFFER_STATUS.RESCINDED:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.RESCINDED]
+    case RECRUITMENT_OFFER_STATUS.EXPIRED:
+      return OFFER_STATUS_VARIANTS[RECRUITMENT_OFFER_STATUS.EXPIRED]
+    default:
+      return "info"
+  }
+}
+
+export function getBgcStatusLabel(status: string): string {
+  switch (status) {
+    case BGC_STATUS.PENDING:
+      return BGC_STATUS_LABELS[BGC_STATUS.PENDING]
+    case BGC_STATUS.IN_PROGRESS:
+      return BGC_STATUS_LABELS[BGC_STATUS.IN_PROGRESS]
+    case BGC_STATUS.COMPLETED:
+      return BGC_STATUS_LABELS[BGC_STATUS.COMPLETED]
+    case BGC_STATUS.PASSED:
+      return BGC_STATUS_LABELS[BGC_STATUS.PASSED]
+    case BGC_STATUS.FAILED:
+      return BGC_STATUS_LABELS[BGC_STATUS.FAILED]
+    default:
+      return status
+  }
+}
+
+export function getBgcStatusVariant(status: string): StatusPillVariant {
+  switch (status) {
+    case BGC_STATUS.PENDING:
+      return BGC_STATUS_VARIANTS[BGC_STATUS.PENDING]
+    case BGC_STATUS.IN_PROGRESS:
+      return BGC_STATUS_VARIANTS[BGC_STATUS.IN_PROGRESS]
+    case BGC_STATUS.COMPLETED:
+      return BGC_STATUS_VARIANTS[BGC_STATUS.COMPLETED]
+    case BGC_STATUS.PASSED:
+      return BGC_STATUS_VARIANTS[BGC_STATUS.PASSED]
+    case BGC_STATUS.FAILED:
+      return BGC_STATUS_VARIANTS[BGC_STATUS.FAILED]
+    default:
+      return "info"
+  }
+}
+
+export function getBgcGroupLabel(group: string): string {
+  switch (group) {
+    case BGC_GROUP.A:
+      return BGC_GROUP_LABELS[BGC_GROUP.A]
+    case BGC_GROUP.B:
+      return BGC_GROUP_LABELS[BGC_GROUP.B]
+    case BGC_GROUP.C:
+      return BGC_GROUP_LABELS[BGC_GROUP.C]
+    case BGC_GROUP.D:
+      return BGC_GROUP_LABELS[BGC_GROUP.D]
+    default:
+      return group
+  }
+}

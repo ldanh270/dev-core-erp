@@ -5,6 +5,7 @@ import {
   type InterviewRecommendation,
   useInterviewFeedbackForm,
 } from "@/hooks/recruitment/use-interview-feedback-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { InterviewCandidateHeader } from "./InterviewCandidateHeader"
@@ -30,6 +31,7 @@ export function InterviewFeedbackPanel({
   open,
   onOpenChange,
 }: IInterviewFeedbackPanelProps) {
+  const { t } = useLocale()
   const {
     existingScorecard,
     rating,
@@ -64,14 +66,18 @@ export function InterviewFeedbackPanel({
 
         <SheetFooter className="border-t border-border/40 p-4">
           <Button variant="outline" onClick={() => onOpenChange(false)} className="rounded-full">
-            Hủy
+            {t("recruitment:interviewsOffers.common.cancel")}
           </Button>
           <Button
             onClick={handleSubmit}
             disabled={rating === 0 || isPending}
             className="rounded-full"
           >
-            {isPending ? "Đang lưu..." : existingScorecard ? "Cập nhật đánh giá" : "Gửi đánh giá"}
+            {isPending
+              ? t("recruitment:interviewsOffers.common.saving")
+              : existingScorecard
+                ? t("recruitment:interviewsOffers.feedback.updateAction")
+                : t("recruitment:interviewsOffers.feedback.submitAction")}
           </Button>
         </SheetFooter>
       </SheetContent>

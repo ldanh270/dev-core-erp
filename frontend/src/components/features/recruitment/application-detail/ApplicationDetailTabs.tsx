@@ -3,6 +3,7 @@ import { ApplicationNotesTab } from "@/components/features/recruitment/applicati
 import { ApplicationOffersTab } from "@/components/features/recruitment/application-detail/ApplicationOffersTab"
 import { ApplicationOverviewTab } from "@/components/features/recruitment/application-detail/ApplicationOverviewTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 import type {
   IApplicationNote,
@@ -51,6 +52,8 @@ export function ApplicationDetailTabs({
   onAddNote,
   isAddingNote,
 }: IApplicationDetailTabsProps) {
+  const { t } = useLocale()
+
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
       <TabsList className="inline-flex max-w-full overflow-x-auto rounded-full border border-border/40 bg-secondary p-1">
@@ -58,25 +61,29 @@ export function ApplicationDetailTabs({
           value="overview"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Tổng quan
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.overview")}
         </TabsTrigger>
         <TabsTrigger
           value="interviews"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Vòng phỏng vấn ({interviews.length})
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.interviews", {
+            count: interviews.length,
+          })}
         </TabsTrigger>
         <TabsTrigger
           value="offers"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Offer
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.offers")}
         </TabsTrigger>
         <TabsTrigger
           value="notes"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Ghi chú ({notes.length})
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.notes", {
+            count: notes.length,
+          })}
         </TabsTrigger>
       </TabsList>
 

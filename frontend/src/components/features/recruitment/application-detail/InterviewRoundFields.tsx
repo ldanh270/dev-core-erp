@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
@@ -56,21 +57,29 @@ function InterviewStageSelectField({
   setTitle: (v: string) => void
   dynamicStages: IRecruitmentPipelineStage[]
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5">
       <Label className="flex items-center justify-between text-xs font-bold text-foreground">
         <div className="flex items-center gap-1.5">
           <Layers className="size-3.5 text-primary" />
-          <span>Vòng phỏng vấn (Cột Kanban)</span>
+          <span>
+            {t("recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.stageLabel")}
+          </span>
         </div>
         <span className="text-[10px] font-normal text-muted-foreground">
-          Tự động gắn vào Kanban
+          {t("recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.stageHint")}
         </span>
       </Label>
       {dynamicStages.length > 0 ? (
         <Select value={title} onValueChange={setTitle}>
           <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold transition-colors hover:border-primary/50">
-            <SelectValue placeholder="-- Chọn giai đoạn phỏng vấn từ Cột Kanban --" />
+            <SelectValue
+              placeholder={t(
+                "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.stagePlaceholder",
+              )}
+            />
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border bg-popover shadow-lg">
             {dynamicStages.map((stg) => (
@@ -93,7 +102,9 @@ function InterviewStageSelectField({
           onChange={(e) => {
             setTitle(e.target.value)
           }}
-          placeholder="Ví dụ: Phỏng vấn vòng 1, Phỏng vấn vòng 2"
+          placeholder={t(
+            "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.stageInputPlaceholder",
+          )}
           className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold"
         />
       )}
@@ -116,12 +127,18 @@ function InterviewSchedulePicker({
   scheduledAt: string
   setScheduledAt: (v: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="grid grid-cols-3 gap-3">
       <div className="space-y-1.5">
         <Label className="flex items-center gap-1 text-xs font-bold text-foreground">
           <Video className="size-3 text-blue-500" />
-          <span>Hình thức</span>
+          <span>
+            {t(
+              "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.formatLabel",
+            )}
+          </span>
         </Label>
         <Select value={formatVal} onValueChange={setFormatVal}>
           <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold transition-colors hover:border-primary/50">
@@ -134,7 +151,11 @@ function InterviewSchedulePicker({
             >
               <div className="flex items-center gap-1.5">
                 <Video className="size-3 text-blue-500" />
-                <span>Online</span>
+                <span>
+                  {t(
+                    "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.formatOnline",
+                  )}
+                </span>
               </div>
             </SelectItem>
             <SelectItem
@@ -143,7 +164,11 @@ function InterviewSchedulePicker({
             >
               <div className="flex items-center gap-1.5">
                 <MapPin className="size-3 text-emerald-500" />
-                <span>Trực tiếp</span>
+                <span>
+                  {t(
+                    "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.formatInPerson",
+                  )}
+                </span>
               </div>
             </SelectItem>
             <SelectItem
@@ -152,7 +177,11 @@ function InterviewSchedulePicker({
             >
               <div className="flex items-center gap-1.5">
                 <Phone className="size-3 text-purple-500" />
-                <span>Điện thoại</span>
+                <span>
+                  {t(
+                    "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.formatPhone",
+                  )}
+                </span>
               </div>
             </SelectItem>
           </SelectContent>
@@ -162,28 +191,25 @@ function InterviewSchedulePicker({
       <div className="space-y-1.5">
         <Label className="flex items-center gap-1 text-xs font-bold text-foreground">
           <Clock className="size-3 text-amber-500" />
-          <span>Thời lượng</span>
+          <span>
+            {t(
+              "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.durationLabel",
+            )}
+          </span>
         </Label>
         <Select value={String(duration)} onValueChange={setDuration}>
           <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold transition-colors hover:border-primary/50">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border bg-popover shadow-lg">
-            <SelectItem value="30" className="text-xs font-medium">
-              30 phút
-            </SelectItem>
-            <SelectItem value="45" className="text-xs font-medium">
-              45 phút
-            </SelectItem>
-            <SelectItem value="60" className="text-xs font-medium">
-              60 phút
-            </SelectItem>
-            <SelectItem value="90" className="text-xs font-medium">
-              90 phút
-            </SelectItem>
-            <SelectItem value="120" className="text-xs font-medium">
-              120 phút
-            </SelectItem>
+            {["30", "45", "60", "90", "120"].map((minutes) => (
+              <SelectItem key={minutes} value={minutes} className="text-xs font-medium">
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.durationMinutes",
+                  { minutes },
+                )}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -191,7 +217,9 @@ function InterviewSchedulePicker({
       <div className="space-y-1.5">
         <Label className="flex items-center gap-1 text-xs font-bold text-foreground">
           <CalendarClock className="size-3 text-emerald-500" />
-          <span>Thời gian</span>
+          <span>
+            {t("recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.timeLabel")}
+          </span>
         </Label>
         <Popover>
           <PopoverTrigger asChild>
@@ -202,7 +230,11 @@ function InterviewSchedulePicker({
             >
               <Calendar className="mr-1.5 size-3.5 shrink-0 text-emerald-500" />
               <span className="truncate">
-                {scheduledAt ? format(new Date(scheduledAt), "HH:mm, dd/MM") : "Chọn ngày & giờ"}
+                {scheduledAt
+                  ? format(new Date(scheduledAt), "HH:mm, dd/MM")
+                  : t(
+                      "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.selectDateTime",
+                    )}
               </span>
             </Button>
           </PopoverTrigger>
@@ -211,7 +243,11 @@ function InterviewSchedulePicker({
             className="w-64 space-y-3 rounded-xl border border-border bg-popover p-3 shadow-xl"
           >
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold text-muted-foreground">Chọn ngày</Label>
+              <Label className="text-[11px] font-bold text-muted-foreground">
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.selectDateLabel",
+                )}
+              </Label>
               <DatePicker
                 value={scheduledAt ? scheduledAt.split("T")[0] : null}
                 onChange={(val) => {
@@ -219,12 +255,16 @@ function InterviewSchedulePicker({
                   setScheduledAt(val ? `${val}T${timeVal}` : "")
                 }}
                 size="sm"
-                placeholder="Chọn ngày..."
+                placeholder={t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.selectDatePlaceholder",
+                )}
               />
             </div>
             <div className="space-y-1">
               <Label className="text-[11px] font-bold text-muted-foreground">
-                Chọn giờ phỏng vấn
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.selectTimeLabel",
+                )}
               </Label>
               <Select
                 value={scheduledAt.split("T")[1]?.substring(0, 5) || "09:00"}
@@ -236,12 +276,16 @@ function InterviewSchedulePicker({
                 }}
               >
                 <SelectTrigger className="h-9 rounded-full border-border/70 text-xs font-semibold">
-                  <SelectValue placeholder="Chọn giờ" />
+                  <SelectValue
+                    placeholder={t(
+                      "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.selectTimePlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent className="max-h-48 rounded-xl">
-                  {TIME_SLOTS.map((t) => (
-                    <SelectItem key={t} value={t} className="text-xs font-medium">
-                      {t}
+                  {TIME_SLOTS.map((slot) => (
+                    <SelectItem key={slot} value={slot} className="text-xs font-medium">
+                      {slot}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -263,15 +307,25 @@ function InterviewInterviewerSelectField({
   setInterviewerId: (v: string) => void
   employees: IEmployee[]
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5">
       <Label className="flex items-center gap-1.5 text-xs font-bold text-foreground">
         <UserCheck className="size-3.5 text-purple-500" />
-        <span>Người phỏng vấn chính (Interviewer)</span>
+        <span>
+          {t(
+            "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.interviewerLabel",
+          )}
+        </span>
       </Label>
       <Select value={interviewerId} onValueChange={setInterviewerId}>
         <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold transition-colors hover:border-primary/50">
-          <SelectValue placeholder="-- Chọn người phỏng vấn phụ trách --" />
+          <SelectValue
+            placeholder={t(
+              "recruitment:candidatesKanban.applicationDetail.interviewDialogs.fields.interviewerPlaceholder",
+            )}
+          />
         </SelectTrigger>
         <SelectContent className="max-h-56 rounded-xl border-border bg-popover shadow-lg">
           {employees.map((emp) => (

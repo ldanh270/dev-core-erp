@@ -8,7 +8,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   INTERVIEW_FORMAT_LABELS,
   INTERVIEW_RESULT_LABELS,
+  RECRUITMENT_SOURCE_LABELS,
+  getOfferStatusLabel,
 } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { applicationApi, interviewApi } from "@/lib/api/recruitment.api"
 import type {
@@ -27,6 +30,11 @@ import { Calendar, ExternalLink, MapPin, Plus, Video } from "lucide-react"
 import { Link } from "react-router-dom"
 
 function ApplicationPanelHeader({ application }: { application: IRecruitmentApplication }) {
+  const { t } = useLocale()
+  const sourceLabel =
+    (Reflect.get(RECRUITMENT_SOURCE_LABELS, application.source) as string | undefined) ??
+    application.source
+
   return (
     <SheetHeader className="border-b border-border/40 px-6 py-4">
       <div className="flex items-start justify-between">
@@ -64,15 +72,21 @@ function ApplicationPanelHeader({ application }: { application: IRecruitmentAppl
           >
             <Link to={`/recruitment/applications/${application.id}`}>
               <ExternalLink className="mr-1.5 size-3" />
-              Xem chi tiết
+              {t("recruitment:candidatesKanban.applicationPanel.header.viewDetails")}
             </Link>
           </Button>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <StatusPill label={application.pipelineStage?.name ?? "Nộp CV"} variant="info" />
+        <StatusPill
+          label={
+            application.pipelineStage?.name ??
+            t("recruitment:candidatesKanban.applicationPanel.header.defaultStage")
+          }
+          variant="info"
+        />
         <Badge variant="outline" className="rounded-full bg-secondary/50 font-medium">
-          {application.source}
+          {sourceLabel}
         </Badge>
       </div>
     </SheetHeader>
@@ -80,12 +94,18 @@ function ApplicationPanelHeader({ application }: { application: IRecruitmentAppl
 }
 
 function ApplicationPanelOverviewTab({ application }: { application: IRecruitmentApplication }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold">Thông tin ứng tuyển</h3>
+      <h3 className="text-sm font-semibold">
+        {t("recruitment:candidatesKanban.applicationPanel.overview.title")}
+      </h3>
       <div className="grid gap-4 rounded-xl border border-border/50 bg-secondary/20 p-4 sm:grid-cols-2">
         <div>
-          <span className="text-xs text-muted-foreground">Vị trí</span>
+          <span className="text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.overview.position")}
+          </span>
           <p className="mt-0.5 text-sm font-medium">
             {application.requisition?.position?.name ??
               application.requisition?.positionLevel ??
@@ -93,15 +113,21 @@ function ApplicationPanelOverviewTab({ application }: { application: IRecruitmen
           </p>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground">Yêu cầu tuyển dụng</span>
+          <span className="text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.overview.requisition")}
+          </span>
           <p className="mt-0.5 text-sm font-medium">{application.requisition?.title ?? "—"}</p>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground">Người phụ trách</span>
+          <span className="text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.overview.assignee")}
+          </span>
           <p className="mt-0.5 text-sm font-medium">{application.assignedTo?.fullName ?? "—"}</p>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground">CV / Hồ sơ</span>
+          <span className="text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.overview.cvLabel")}
+          </span>
           <div className="mt-0.5">
             {application.candidate.cvUrl ? (
               <a
@@ -110,10 +136,12 @@ function ApplicationPanelOverviewTab({ application }: { application: IRecruitmen
                 rel="noreferrer"
                 className="text-sm font-medium text-primary hover:underline"
               >
-                Xem CV
+                {t("recruitment:candidatesKanban.applicationPanel.overview.viewCv")}
               </a>
             ) : (
-              <span className="text-sm text-muted-foreground">Không có CV</span>
+              <span className="text-sm text-muted-foreground">
+                {t("recruitment:candidatesKanban.applicationPanel.overview.noCv")}
+              </span>
             )}
           </div>
         </div>
@@ -133,10 +161,14 @@ function ApplicationPanelInterviewsTab({
   isLoading: boolean
   canManageInterviews?: boolean
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Các vòng phỏng vấn</h3>
+        <h3 className="text-sm font-semibold">
+          {t("recruitment:candidatesKanban.applicationPanel.interviews.title")}
+        </h3>
         {canManageInterviews && (
           <Button
             size="sm"
@@ -148,75 +180,101 @@ function ApplicationPanelInterviewsTab({
               to={`/recruitment/applications/${applicationId}?tab=interviews&createInterview=1`}
             >
               <Plus className="mr-1.5 size-3" />
-              Thêm vòng
+              {t("recruitment:candidatesKanban.applicationPanel.interviews.addRound")}
             </Link>
           </Button>
         )}
       </div>
 
       {isLoading ? (
-        <span className="text-sm text-muted-foreground">Đang tải...</span>
+        <span className="text-sm text-muted-foreground">
+          {t("recruitment:candidatesKanban.applicationPanel.interviews.loading")}
+        </span>
       ) : interviews.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border/50 py-8 text-center">
-          <p className="text-sm text-muted-foreground">Chưa có vòng phỏng vấn nào.</p>
+          <p className="text-sm text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.interviews.empty")}
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
-          {interviews.map((interview) => (
-            <div
-              key={interview.id}
-              className="rounded-xl border border-border/60 bg-card p-4 transition-colors hover:border-primary/40"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="rounded-full bg-secondary/50">
-                      Vòng {interview.roundNumber}
-                    </Badge>
-                    <h4 className="font-semibold">{interview.title}</h4>
-                  </div>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Calendar className="size-3.5" />
-                      <span>
-                        {interview.scheduledAt
-                          ? format(new Date(interview.scheduledAt), "HH:mm, dd/MM/yyyy")
-                          : "Chưa xếp lịch"}
-                      </span>
+          {interviews.map((interview) => {
+            const formatLabel =
+              (Reflect.get(INTERVIEW_FORMAT_LABELS, interview.format) as string | undefined) ??
+              interview.format
+            const resultLabel = interview.result
+              ? (Reflect.get(INTERVIEW_RESULT_LABELS, interview.result) as string | undefined)
+              : undefined
+
+            return (
+              <div
+                key={interview.id}
+                className="rounded-xl border border-border/60 bg-card p-4 transition-colors hover:border-primary/40"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="rounded-full bg-secondary/50">
+                        {t("recruitment:candidatesKanban.applicationPanel.interviews.roundBadge", {
+                          number: interview.roundNumber,
+                        })}
+                      </Badge>
+                      <h4 className="font-semibold">{interview.title}</h4>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {interview.format === "VIDEO_CALL" ? (
-                        <Video className="size-3.5" />
-                      ) : (
-                        <MapPin className="size-3.5" />
-                      )}
-                      <span>{INTERVIEW_FORMAT_LABELS[interview.format] ?? interview.format}</span>
+                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Calendar className="size-3.5" />
+                        <span>
+                          {interview.scheduledAt
+                            ? format(new Date(interview.scheduledAt), "HH:mm, dd/MM/yyyy")
+                            : t(
+                                "recruitment:candidatesKanban.applicationPanel.interviews.unscheduled",
+                              )}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {interview.format === "VIDEO_CALL" ? (
+                          <Video className="size-3.5" />
+                        ) : (
+                          <MapPin className="size-3.5" />
+                        )}
+                        <span>{formatLabel}</span>
+                      </div>
                     </div>
                   </div>
+                  <StatusPill
+                    label={
+                      interview.status === "COMPLETED"
+                        ? (resultLabel ??
+                          t(
+                            "recruitment:candidatesKanban.applicationPanel.interviews.status.completedFallback",
+                          ))
+                        : interview.status === "SCHEDULED"
+                          ? t(
+                              "recruitment:candidatesKanban.applicationPanel.interviews.status.scheduled",
+                            )
+                          : interview.status === "CANCELLED"
+                            ? t(
+                                "recruitment:candidatesKanban.applicationPanel.interviews.status.cancelled",
+                              )
+                            : t(
+                                "recruitment:candidatesKanban.applicationPanel.interviews.status.noShow",
+                              )
+                    }
+                    variant={
+                      interview.result === "PASS"
+                        ? "success"
+                        : interview.result === "FAIL" ||
+                            interview.status === "CANCELLED" ||
+                            interview.status === "NO_SHOW"
+                          ? "danger"
+                          : "neutral"
+                    }
+                  />
                 </div>
-                <StatusPill
-                  label={
-                    interview.status === "COMPLETED"
-                      ? (INTERVIEW_RESULT_LABELS[interview.result as string] ?? "Đã xong")
-                      : interview.status === "SCHEDULED"
-                        ? "Đã lên lịch"
-                        : interview.status === "CANCELLED"
-                          ? "Đã hủy"
-                          : "Chưa đến"
-                  }
-                  variant={
-                    interview.result === "PASS"
-                      ? "success"
-                      : interview.result === "FAIL" ||
-                          interview.status === "CANCELLED" ||
-                          interview.status === "NO_SHOW"
-                        ? "danger"
-                        : "neutral"
-                  }
-                />
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>
@@ -232,10 +290,15 @@ function ApplicationPanelOffersTab({
   canManageInterviews?: boolean
   onOpenCreateOffer: () => void
 }) {
+  const { t, locale } = useLocale()
+  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Thông tin Offer</h3>
+        <h3 className="text-sm font-semibold">
+          {t("recruitment:candidatesKanban.applicationPanel.offers.title")}
+        </h3>
         {canManageInterviews && (
           <Button
             size="sm"
@@ -244,7 +307,7 @@ function ApplicationPanelOffersTab({
             onClick={onOpenCreateOffer}
           >
             <Plus className="mr-1.5 size-3" />
-            Tạo Offer
+            {t("recruitment:candidatesKanban.applicationPanel.offers.createButton")}
           </Button>
         )}
       </div>
@@ -257,25 +320,34 @@ function ApplicationPanelOffersTab({
               className="rounded-xl border border-border/60 bg-card p-4 space-y-1.5"
             >
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-sm">{offer.jobTitle ?? "Offer"}</span>
+                <span className="font-semibold text-sm">
+                  {offer.jobTitle ??
+                    t("recruitment:candidatesKanban.applicationPanel.offers.offerFallback")}
+                </span>
                 <StatusPill
-                  label={offer.status}
+                  label={getOfferStatusLabel(offer.status)}
                   variant={offer.status === "ACCEPTED" ? "success" : "neutral"}
                 />
               </div>
               <p className="text-xs font-semibold text-primary">
-                Lương: {Number(offer.offeredSalary).toLocaleString()} {offer.currency}
+                {t("recruitment:candidatesKanban.applicationPanel.offers.salary", {
+                  amount: Number(offer.offeredSalary).toLocaleString(intlLocale),
+                  currency: offer.currency,
+                })}
               </p>
               <p className="text-xs text-muted-foreground">
-                Ngày bắt đầu:{" "}
-                {offer.startDate ? format(new Date(offer.startDate), "dd/MM/yyyy") : "—"}
+                {t("recruitment:candidatesKanban.applicationPanel.offers.startDate", {
+                  date: offer.startDate ? format(new Date(offer.startDate), "dd/MM/yyyy") : "—",
+                })}
               </p>
             </div>
           ))}
         </div>
       ) : (
         <div className="rounded-xl border border-dashed border-border/50 py-8 text-center space-y-2">
-          <p className="text-sm text-muted-foreground">Chưa có offer nào được tạo.</p>
+          <p className="text-sm text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationPanel.offers.empty")}
+          </p>
           {canManageInterviews && (
             <Button
               size="sm"
@@ -284,7 +356,7 @@ function ApplicationPanelOffersTab({
               onClick={onOpenCreateOffer}
             >
               <Plus className="mr-1.5 size-3" />
-              Tạo Offer ngay
+              {t("recruitment:candidatesKanban.applicationPanel.offers.createNowButton")}
             </Button>
           )}
         </div>
@@ -294,13 +366,19 @@ function ApplicationPanelOffersTab({
 }
 
 function ApplicationPanelNotesTab({ notes }: { notes: IApplicationNote[] }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold">Ghi chú</h3>
+        <h3 className="text-sm font-semibold">
+          {t("recruitment:candidatesKanban.applicationPanel.notes.title")}
+        </h3>
       </div>
       {notes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Chưa có ghi chú nào.</p>
+        <p className="text-sm text-muted-foreground">
+          {t("recruitment:candidatesKanban.applicationPanel.notes.empty")}
+        </p>
       ) : (
         <div className="space-y-3">
           {notes.map((note) => (
@@ -335,6 +413,7 @@ export function ApplicationDetailPanel({
   open,
   onOpenChange,
 }: IApplicationDetailPanelProps) {
+  const { t } = useLocale()
   const { hasPermission } = usePermission()
   const canManageInterviews = hasPermission("recruitment.create")
 
@@ -373,7 +452,9 @@ export function ApplicationDetailPanel({
       <SheetContent className="flex w-full flex-col p-0 sm:max-w-xl md:max-w-2xl">
         {!application ? (
           <div className="flex h-full items-center justify-center">
-            <span className="text-sm text-muted-foreground">Đang tải...</span>
+            <span className="text-sm text-muted-foreground">
+              {t("recruitment:candidatesKanban.applicationPanel.loading")}
+            </span>
           </div>
         ) : (
           <>
@@ -386,25 +467,31 @@ export function ApplicationDetailPanel({
                     value="overview"
                     className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
-                    Tổng quan
+                    {t("recruitment:candidatesKanban.applicationPanel.tabs.overview")}
                   </TabsTrigger>
                   <TabsTrigger
                     value="interviews"
                     className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
-                    Phỏng vấn ({interviews.length})
+                    {t("recruitment:candidatesKanban.applicationPanel.tabs.interviews", {
+                      count: interviews.length,
+                    })}
                   </TabsTrigger>
                   <TabsTrigger
                     value="offers"
                     className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
-                    Offer ({application.offers?.length ?? 0})
+                    {t("recruitment:candidatesKanban.applicationPanel.tabs.offers", {
+                      count: application.offers?.length ?? 0,
+                    })}
                   </TabsTrigger>
                   <TabsTrigger
                     value="notes"
                     className="rounded-none border-b-2 border-transparent px-4 py-3 text-xs font-semibold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                   >
-                    Ghi chú ({notes.length})
+                    {t("recruitment:candidatesKanban.applicationPanel.tabs.notes", {
+                      count: notes.length,
+                    })}
                   </TabsTrigger>
                 </TabsList>
               </div>

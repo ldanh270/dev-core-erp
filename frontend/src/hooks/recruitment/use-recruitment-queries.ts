@@ -1,3 +1,5 @@
+import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
+import { i18n } from "@/i18n"
 import {
   applicantIntakeApi,
   applicationApi,
@@ -55,10 +57,12 @@ export function useCreateJobPosting() {
     mutationFn: jobPostingApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "job-postings"] })
-      toast.success("Đã lưu cấu hình Google Form")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.GOOGLE_FORM_SAVED)
     },
     onError: (error: IRecruitmentApiError) => {
-      toast.error(getRecruitmentErrorMessage(error, "Không thể lưu cấu hình Google Form"))
+      toast.error(
+        getRecruitmentErrorMessage(error, RECRUITMENT_MESSAGES.ERRORS.SAVE_FORM_CONFIG_FAILED),
+      )
     },
   })
 }
@@ -70,13 +74,15 @@ export function usePublishJobPosting() {
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "job-postings"] })
       toast.success(
-        variables.mode === "connector" ? "Đã tạo và public Google Form" : "Đã ghi nhận bài đăng",
+        variables.mode === "connector"
+          ? RECRUITMENT_MESSAGES.SUCCESS.GOOGLE_FORM_PUBLISHED
+          : RECRUITMENT_MESSAGES.SUCCESS.POSTING_RECORDED,
       )
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
       toast.error(
         error.response?.data?.error?.message ??
-          "Kênh chưa được cấu hình hoặc chưa có đường dẫn bài đăng",
+          i18n.t("recruitment:coreDashboard.queries.publishPostingFailed"),
       )
     },
   })
@@ -88,10 +94,15 @@ export function useArchiveJobPosting() {
     mutationFn: jobPostingApi.archive,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "job-postings"] })
-      toast.success("Đã lưu trữ bài đăng, ứng viên và lịch sử vẫn được giữ lại")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.archivePostingSuccess"))
     },
     onError: (error: IRecruitmentApiError) =>
-      toast.error(getRecruitmentErrorMessage(error, "Không thể lưu trữ bài đăng")),
+      toast.error(
+        getRecruitmentErrorMessage(
+          error,
+          i18n.t("recruitment:coreDashboard.queries.archivePostingFailed"),
+        ),
+      ),
   })
 }
 
@@ -102,7 +113,12 @@ export function useImportApplicants() {
     onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "candidates"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
-      toast.success(`Đã tạo ${result.applicationsCreated}/${result.total} lượt ứng tuyển`)
+      toast.success(
+        i18n.t("recruitment:coreDashboard.queries.importApplicantsSuccess", {
+          created: result.applicationsCreated,
+          total: result.total,
+        }),
+      )
     },
   })
 }
@@ -116,11 +132,17 @@ export function useSyncJobPosting() {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "candidates"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
       toast.success(
-        `Đã đồng bộ ${result.applicationsCreated}/${result.total} lượt ứng tuyển từ Google Form`,
+        i18n.t("recruitment:coreDashboard.queries.syncPostingSuccess", {
+          created: result.applicationsCreated,
+          total: result.total,
+        }),
       )
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Không thể đồng bộ kênh tuyển dụng")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.syncPostingFailed"),
+      )
     },
   })
 }
@@ -166,10 +188,13 @@ export function useCreateRequisition() {
     mutationFn: requisitionApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions"] })
-      toast.success("Đã tạo yêu cầu tuyển dụng")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.createRequisitionSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo yêu cầu tuyển dụng")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.createRequisitionFailed"),
+      )
     },
   })
 }
@@ -182,10 +207,13 @@ export function useUpdateRequisition() {
     onSuccess: (_, { id }) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions", id] })
-      toast.success("Đã cập nhật yêu cầu tuyển dụng")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.updateRequisitionSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi cập nhật")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.updateRequisitionFailed"),
+      )
     },
   })
 }
@@ -196,10 +224,13 @@ export function useSubmitRequisitionForApproval() {
     mutationFn: requisitionApi.submitForApproval,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions"] })
-      toast.success("Đã gửi yêu cầu phê duyệt")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.submitRequisitionSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi gửi phê duyệt")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.submitRequisitionFailed"),
+      )
     },
   })
 }
@@ -211,10 +242,13 @@ export function useApproveRequisition() {
       requisitionApi.approve(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions"] })
-      toast.success("Đã phê duyệt yêu cầu tuyển dụng")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.approveRequisitionSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi phê duyệt")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.approveRequisitionFailed"),
+      )
     },
   })
 }
@@ -225,10 +259,13 @@ export function useCloseRequisition() {
     mutationFn: requisitionApi.close,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "requisitions"] })
-      toast.success("Đã đóng yêu cầu tuyển dụng")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.closeRequisitionSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi đóng yêu cầu")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.closeRequisitionFailed"),
+      )
     },
   })
 }
@@ -262,10 +299,13 @@ export function useCreateCandidate() {
     mutationFn: candidateApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "candidates"] })
-      toast.success("Đã thêm ứng viên")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.createCandidateSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi thêm ứng viên")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.createCandidateFailed"),
+      )
     },
   })
 }
@@ -278,10 +318,13 @@ export function useUpdateCandidate() {
     onSuccess: (_, { id }) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "candidates"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "candidates", id] })
-      toast.success("Đã cập nhật ứng viên")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.updateCandidateSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi cập nhật")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.updateCandidateFailed"),
+      )
     },
   })
 }
@@ -323,10 +366,13 @@ export function useCreateApplication() {
     mutationFn: applicationApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
-      toast.success("Đã tạo đơn ứng tuyển")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.createApplicationSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo đơn")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.createApplicationFailed"),
+      )
     },
   })
 }
@@ -344,10 +390,13 @@ export function useUpdateApplicationStatus() {
     onSuccess: (_, { id }) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications", id] })
-      toast.success("Đã cập nhật trạng thái")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.updateApplicationStatusSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi cập nhật trạng thái")
+      toast.error(
+        error.response?.data?.error?.message ??
+          i18n.t("recruitment:coreDashboard.queries.updateApplicationStatusFailed"),
+      )
     },
   })
 }
@@ -376,7 +425,9 @@ export function useMoveKanban() {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi di chuyển")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.MOVE_APPLICATION_FAILED,
+      )
     },
   })
 }
@@ -414,10 +465,12 @@ export function useCreateInterview() {
       void queryClient.invalidateQueries({
         queryKey: ["recruitment", "interviews", data.applicationId],
       })
-      toast.success("Đã tạo lịch phỏng vấn")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.createInterviewSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo lịch phỏng vấn")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.CREATE_INTERVIEW_FAILED,
+      )
     },
   })
 }
@@ -429,10 +482,12 @@ export function useUpdateInterview() {
       interviewApi.update(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "interviews"] })
-      toast.success("Đã cập nhật lịch phỏng vấn")
+      toast.success(i18n.t("recruitment:coreDashboard.queries.updateInterviewSuccess"))
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi cập nhật")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.UPDATE_INTERVIEW_FAILED,
+      )
     },
   })
 }
@@ -444,10 +499,13 @@ export function useCompleteInterview() {
       interviewApi.complete(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "interviews"] })
-      toast.success("Đã hoàn thành phỏng vấn")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.INTERVIEW_COMPLETED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi hoàn thành phỏng vấn")
+      toast.error(
+        error.response?.data?.error?.message ??
+          RECRUITMENT_MESSAGES.ERRORS.COMPLETE_INTERVIEW_FAILED,
+      )
     },
   })
 }
@@ -470,10 +528,12 @@ export function useCreateScorecard() {
       void queryClient.invalidateQueries({
         queryKey: ["recruitment", "scorecards", data.interviewId],
       })
-      toast.success("Đã tạo đánh giá")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.FEEDBACK_CREATED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo đánh giá")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.CREATE_FEEDBACK_FAILED,
+      )
     },
   })
 }
@@ -485,10 +545,12 @@ export function useUpdateScorecard() {
       scorecardApi.update(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "scorecards"] })
-      toast.success("Đã cập nhật đánh giá")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.FEEDBACK_UPDATED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi cập nhật đánh giá")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.UPDATE_FEEDBACK_FAILED,
+      )
     },
   })
 }
@@ -523,10 +585,12 @@ export function useCreateOffer() {
     mutationFn: offerApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "offers"] })
-      toast.success("Đã tạo offer")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.OFFER_CREATED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo offer")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.CREATE_OFFER_FAILED,
+      )
     },
   })
 }
@@ -538,10 +602,12 @@ export function useSendOffer() {
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "offers"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "offers", id] })
-      toast.success("Đã gửi offer")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.OFFER_SENT)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi gửi offer")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.SEND_OFFER_FAILED,
+      )
     },
   })
 }
@@ -552,10 +618,12 @@ export function useRespondToOffer() {
     mutationFn: offerApi.respond,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "offers"] })
-      toast.success("Đã phản hồi offer")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.OFFER_RESPONDED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi phản hồi offer")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.RESPOND_OFFER_FAILED,
+      )
     },
   })
 }
@@ -598,10 +666,12 @@ export function useCreateBackgroundCheck() {
     mutationFn: backgroundCheckApi.create,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "background-checks"] })
-      toast.success("Đã tạo kiểm tra background")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.BG_CHECK_CREATED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi tạo kiểm tra")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.CREATE_BG_CHECK_FAILED,
+      )
     },
   })
 }
@@ -613,10 +683,12 @@ export function useStartBackgroundCheck() {
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "background-checks"] })
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "background-checks", id] })
-      toast.success("Đã bắt đầu kiểm tra background")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.BG_CHECK_STARTED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi bắt đầu kiểm tra")
+      toast.error(
+        error.response?.data?.error?.message ?? RECRUITMENT_MESSAGES.ERRORS.START_BG_CHECK_FAILED,
+      )
     },
   })
 }
@@ -628,10 +700,13 @@ export function useCompleteBackgroundCheck() {
       backgroundCheckApi.complete(id, data),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "background-checks"] })
-      toast.success("Đã hoàn thành kiểm tra background")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.BG_CHECK_COMPLETED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi hoàn thành kiểm tra")
+      toast.error(
+        error.response?.data?.error?.message ??
+          RECRUITMENT_MESSAGES.ERRORS.COMPLETE_BG_CHECK_FAILED,
+      )
     },
   })
 }
@@ -651,10 +726,13 @@ export function useUpsertOAuthAccount() {
     mutationFn: oauthAccountApi.upsert,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "oauth-accounts"] })
-      toast.success("Đã lưu cấu hình OAuth")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.OAUTH_CONFIG_SAVED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi lưu cấu hình OAuth")
+      toast.error(
+        error.response?.data?.error?.message ??
+          RECRUITMENT_MESSAGES.ERRORS.SAVE_OAUTH_CONFIG_FAILED,
+      )
     },
   })
 }
@@ -665,10 +743,13 @@ export function useDeleteOAuthAccount() {
     mutationFn: oauthAccountApi.delete,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "oauth-accounts"] })
-      toast.success("Đã xóa cấu hình OAuth")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.OAUTH_CONFIG_DELETED)
     },
     onError: (error: { response?: { data?: { error?: { message?: string } } } }) => {
-      toast.error(error.response?.data?.error?.message ?? "Lỗi khi xóa cấu hình OAuth")
+      toast.error(
+        error.response?.data?.error?.message ??
+          RECRUITMENT_MESSAGES.ERRORS.DELETE_OAUTH_CONFIG_FAILED,
+      )
     },
   })
 }

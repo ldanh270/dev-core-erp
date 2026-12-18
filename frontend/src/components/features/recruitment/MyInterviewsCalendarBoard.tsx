@@ -9,22 +9,40 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { INTERVIEW_FORMAT_LABELS } from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format, isSameDay, isToday } from "date-fns"
 import { ChevronLeft, ChevronRight, Clock, MapPin, Search, Video } from "lucide-react"
 
-const WEEKDAY_NAMES = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ Nhật"]
+const WEEKDAY_KEYS = [
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.mon",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.tue",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.wed",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.thu",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.fri",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.sat",
+  "recruitment:interviewsOffers.myInterviews.calendar.weekdays.sun",
+] as const
 
 function getStatusPillInfo(status: string) {
   if (status === "COMPLETED") {
-    return { label: "Đã xong", variant: "success" as const }
+    return {
+      labelKey: "recruitment:interviewsOffers.myInterviews.calendar.statusDone" as const,
+      variant: "success" as const,
+    }
   }
   if (status === "CANCELLED") {
-    return { label: "Hủy", variant: "danger" as const }
+    return {
+      labelKey: "recruitment:interviewsOffers.myInterviews.calendar.statusCancelled" as const,
+      variant: "danger" as const,
+    }
   }
-  return { label: "Chờ", variant: "info" as const }
+  return {
+    labelKey: "recruitment:interviewsOffers.myInterviews.calendar.statusPending" as const,
+    variant: "info" as const,
+  }
 }
 
 function MyInterviewCalendarCard({
@@ -34,6 +52,7 @@ function MyInterviewCalendarCard({
   interview: IInterviewRound
   onSelect: (interview: IInterviewRound) => void
 }) {
+  const { t } = useLocale()
   const pill = getStatusPillInfo(interview.status)
 
   return (
@@ -91,7 +110,7 @@ function MyInterviewCalendarCard({
               interview.format}
           </span>
         </div>
-        <StatusPill label={pill.label} variant={pill.variant} />
+        <StatusPill label={t(pill.labelKey)} variant={pill.variant} />
       </div>
     </BoardCard>
   )
@@ -110,12 +129,14 @@ function MyInterviewCalendarColumn({
   isLoading: boolean
   onSelectInterview: (interview: IInterviewRound) => void
 }) {
+  const { t } = useLocale()
   const dayIsToday = isToday(day)
   const dayInterviews = interviews.filter(
     (i) => i.scheduledAt && isSameDay(new Date(i.scheduledAt), day),
   )
 
-  const dayLabel = WEEKDAY_NAMES.at(dayIndex % WEEKDAY_NAMES.length) ?? ""
+  const dayKey = WEEKDAY_KEYS.at(dayIndex % WEEKDAY_KEYS.length)
+  const dayLabel = dayKey ? t(dayKey) : ""
 
   return (
     <BoardColumn
@@ -138,10 +159,12 @@ function MyInterviewCalendarColumn({
         />
       }
       isEmpty={!isLoading && dayInterviews.length === 0}
-      emptyState={<span>Không có lịch</span>}
+      emptyState={<span>{t("recruitment:interviewsOffers.myInterviews.calendar.emptyDay")}</span>}
     >
       {isLoading ? (
-        <div className="py-4 text-center text-xs text-muted-foreground">Tải...</div>
+        <div className="py-4 text-center text-xs text-muted-foreground">
+          {t("recruitment:interviewsOffers.common.loadingShort")}
+        </div>
       ) : (
         dayInterviews.map((interview) => (
           <MyInterviewCalendarCard
@@ -182,6 +205,7 @@ export function MyInterviewsCalendarBoard({
   onCurrentWeek,
   onSelectInterview,
 }: IMyInterviewsCalendarBoardProps) {
+  const { t } = useLocale()
   const startDay = weekDays.at(0)
   const endDay = weekDays.at(6)
 
@@ -196,7 +220,7 @@ export function MyInterviewsCalendarBoard({
             size="sm"
             onClick={onPrevWeek}
             className="size-8 rounded-full p-0 transition-colors hover:bg-secondary"
-            aria-label="Tuần trước"
+            aria-label={t("recruitment:interviewsOffers.myInterviews.calendar.prevWeekAria")}
           >
             <ChevronLeft className="size-4" />
           </Button>
@@ -207,7 +231,7 @@ export function MyInterviewsCalendarBoard({
             onClick={onCurrentWeek}
             className="h-8 rounded-full px-3 text-xs font-bold border-border/80 hover:bg-secondary"
           >
-            Hôm nay
+            {t("recruitment:interviewsOffers.myInterviews.calendar.todayButton")}
           </Button>
 
           <Button
@@ -215,14 +239,17 @@ export function MyInterviewsCalendarBoard({
             size="sm"
             onClick={onNextWeek}
             className="size-8 rounded-full p-0 transition-colors hover:bg-secondary"
-            aria-label="Tuần sau"
+            aria-label={t("recruitment:interviewsOffers.myInterviews.calendar.nextWeekAria")}
           >
             <ChevronRight className="size-4" />
           </Button>
 
           {startDay && endDay && (
             <span className="text-sm font-bold text-foreground">
-              Tuần: {format(startDay, "dd/MM/yyyy")} — {format(endDay, "dd/MM/yyyy")}
+              {t("recruitment:interviewsOffers.myInterviews.calendar.weekRange", {
+                start: format(startDay, "dd/MM/yyyy"),
+                end: format(endDay, "dd/MM/yyyy"),
+              })}
             </span>
           )}
         </>
@@ -231,7 +258,7 @@ export function MyInterviewsCalendarBoard({
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Lọc ứng viên..."
+            placeholder={t("recruitment:interviewsOffers.myInterviews.calendar.searchPlaceholder")}
             className="h-8 rounded-full pl-8 text-xs"
             value={searchQuery}
             onChange={(e) => {
@@ -242,22 +269,24 @@ export function MyInterviewsCalendarBoard({
       }
       legend={
         <>
-          <span className="font-bold text-foreground">Ghi chú:</span>
+          <span className="font-bold text-foreground">
+            {t("recruitment:interviewsOffers.myInterviews.calendar.legendLabel")}
+          </span>
           <div className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-info" />
-            <span>Sắp diễn ra</span>
+            <span>{t("recruitment:interviewsOffers.myInterviews.calendar.legendUpcoming")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-success" />
-            <span>Đã hoàn thành</span>
+            <span>{t("recruitment:interviewsOffers.myInterviews.calendar.legendCompleted")}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-full bg-destructive" />
-            <span>Đã hủy</span>
+            <span>{t("recruitment:interviewsOffers.myInterviews.calendar.legendCancelled")}</span>
           </div>
         </>
       }
-      footerText="Bấm vào bất kỳ thẻ phỏng vấn nào để mở phiếu đánh giá ứng viên"
+      footerText={t("recruitment:interviewsOffers.myInterviews.calendar.footerHint")}
     >
       {weekDays.map((day, idx) => (
         <MyInterviewCalendarColumn

@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import type { IApplicantImportRow } from "@/types/recruitment.types"
 
 const APPLICANT_FIELDS = ["fullName", "email", "phone", "cvUrl", "notes"] as const
@@ -88,13 +90,37 @@ export function parseApplicantCsv(value: string): IApplicantImportRow[] {
 
 export function validateApplicantRows(
   rows: IApplicantImportRow[],
+  locale?: SupportedLocale,
 ): Array<{ row: number; message: string }> {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
   const errors: Array<{ row: number; message: string }> = []
   rows.forEach((row, index) => {
-    if (!row.fullName?.trim()) errors.push({ row: index + 2, message: "Thiếu họ tên" })
-    if (!row.email?.trim()) errors.push({ row: index + 2, message: "Thiếu email" })
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email))
-      errors.push({ row: index + 2, message: "Email không hợp lệ" })
+    if (!row.fullName?.trim()) {
+      errors.push({
+        row: index + 2,
+        message: i18n.t(
+          "recruitment:postingsIntake.applicantIntake.validation.missingFullName",
+          lngOptions,
+        ),
+      })
+    }
+    if (!row.email?.trim()) {
+      errors.push({
+        row: index + 2,
+        message: i18n.t(
+          "recruitment:postingsIntake.applicantIntake.validation.missingEmail",
+          lngOptions,
+        ),
+      })
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) {
+      errors.push({
+        row: index + 2,
+        message: i18n.t(
+          "recruitment:postingsIntake.applicantIntake.validation.invalidEmail",
+          lngOptions,
+        ),
+      })
+    }
   })
   return errors
 }

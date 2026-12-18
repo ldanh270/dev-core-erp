@@ -1,4 +1,6 @@
 import { PageCard } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type {
   IJobPosting,
   IRecruitmentApplication,
@@ -32,29 +34,37 @@ export function JobPostingOverviewTab({
   stages,
   candidates,
 }: IJobPostingOverviewTabProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
   const applicationTotal = overview?.applicationTotal ?? candidates.length
   const syncDateLabel = posting.lastSyncedAt
-    ? new Date(posting.lastSyncedAt).toLocaleDateString("vi-VN")
-    : "Chưa có"
+    ? new Date(posting.lastSyncedAt).toLocaleDateString(dateLocale)
+    : t("recruitment:postingsIntake.postingDetail.overview.neverSynced")
 
   return (
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-3">
-        <MetricCard icon={<Users className="size-5" />} label="Ứng viên" value={applicationTotal} />
+        <MetricCard
+          icon={<Users className="size-5" />}
+          label={t("recruitment:postingsIntake.postingDetail.overview.applicantsLabel")}
+          value={applicationTotal}
+        />
         <MetricCard
           icon={<FileSpreadsheet className="size-5" />}
-          label="Giai đoạn pipeline"
+          label={t("recruitment:postingsIntake.postingDetail.overview.stagesLabel")}
           value={stages.length}
         />
         <MetricCard
           icon={<RefreshCw className="size-5" />}
-          label="Lần đồng bộ"
+          label={t("recruitment:postingsIntake.postingDetail.overview.lastSyncLabel")}
           value={syncDateLabel}
         />
       </div>
 
       <PageCard>
-        <h2 className="mb-4 font-semibold text-foreground">Tiến độ tuyển dụng</h2>
+        <h2 className="mb-4 font-semibold text-foreground">
+          {t("recruitment:postingsIntake.postingDetail.overview.progressTitle")}
+        </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {stages.map((stage) => {
             const stageCount =

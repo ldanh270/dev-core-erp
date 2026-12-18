@@ -5,6 +5,7 @@ import { KanbanContent } from "@/components/features/recruitment/KanbanContent"
 import { KanbanEmptySelectionState } from "@/components/features/recruitment/KanbanEmptySelectionState"
 import { KanbanErrorState } from "@/components/features/recruitment/KanbanErrorState"
 import { useKanbanManagement } from "@/hooks/recruitment/use-kanban-management"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Props for {@link KanbanPage} component.
@@ -27,6 +28,7 @@ export default function KanbanPage({
   requisitionId = "",
   embedded = false,
 }: IKanbanPageProps) {
+  const { t } = useLocale()
   const { hasTarget, selectedApplicationId, setSelectedApplicationId, board, handleOpenAddColumn } =
     useKanbanManagement({ givenPostingId, requisitionId })
 
@@ -52,8 +54,8 @@ export default function KanbanPage({
     content
   ) : (
     <BoardPageLayout
-      title="Kanban Board"
-      description="Kéo thả để cập nhật tiến độ ứng viên theo từng giai đoạn tuyển dụng"
+      title={t("recruitment:candidatesKanban.kanban.page.title")}
+      description={t("recruitment:candidatesKanban.kanban.page.description")}
       actions={
         board.canManageStages ? <KanbanAddColumnButton onClick={handleOpenAddColumn} /> : undefined
       }

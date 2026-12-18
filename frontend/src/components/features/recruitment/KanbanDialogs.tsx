@@ -1,6 +1,7 @@
 import { ApplicationDetailPanel } from "@/components/features/recruitment/ApplicationDetailPanel"
 import { DeleteColumnDialog } from "@/components/features/recruitment/DeleteColumnDialog"
 import { StageDialog } from "@/components/features/recruitment/StageDialog"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 interface IKanbanDialogsProps {
@@ -64,13 +65,15 @@ export function KanbanDialogs({
   isUpdating,
   isDeleting,
 }: IKanbanDialogsProps) {
+  const { t } = useLocale()
+
   return (
     <>
       <StageDialog
         open={isAddColumnOpen}
         onOpenChange={setIsAddColumnOpen}
-        title="Tạo cột trạng thái"
-        submitLabel="Tạo cột"
+        title={t("recruitment:candidatesKanban.kanban.stageDialog.createTitle")}
+        submitLabel={t("recruitment:candidatesKanban.kanban.stageDialog.createSubmit")}
         onSubmit={(event) => {
           event.preventDefault()
           if (columnName.trim()) onCreateStatus()
@@ -88,8 +91,8 @@ export function KanbanDialogs({
       <StageDialog
         open={isEditColumnOpen}
         onOpenChange={setIsEditColumnOpen}
-        title="Cấu hình cột trạng thái"
-        submitLabel="Lưu cấu hình"
+        title={t("recruitment:candidatesKanban.kanban.stageDialog.editTitle")}
+        submitLabel={t("recruitment:candidatesKanban.kanban.stageDialog.editSubmit")}
         onSubmit={(event) => {
           event.preventDefault()
           if (selectedColumn && columnName.trim()) onUpdateStatus()

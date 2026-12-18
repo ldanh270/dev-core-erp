@@ -7,6 +7,7 @@ import {
   REQUISITION_DETAIL_TABS,
   useRequisitionDetail,
 } from "@/hooks/recruitment/use-requisition-detail"
+import { useLocale } from "@/hooks/use-locale"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useNavigate } from "react-router-dom"
@@ -17,6 +18,7 @@ import { useNavigate } from "react-router-dom"
  */
 export default function RequisitionDetailPage() {
   const navigate = useNavigate()
+  const { t } = useLocale()
 
   const {
     id,
@@ -55,8 +57,12 @@ export default function RequisitionDetailPage() {
     <RecruitmentWorkspaceSkeleton />
   ) : error || !workspace || !requisition ? (
     <DetailNotFound
-      title="Không tải được yêu cầu tuyển dụng"
-      description={error ? extractErrorMessage(error) : "Dữ liệu workspace trống hoặc đã bị xóa."}
+      title={t("recruitment:coreDashboard.requisitionDetail.notFoundTitle")}
+      description={
+        error
+          ? extractErrorMessage(error)
+          : t("recruitment:coreDashboard.requisitionDetail.notFoundDescription")
+      }
       onBack={() => navigate(-1)}
     />
   ) : (
@@ -65,7 +71,7 @@ export default function RequisitionDetailPage() {
         title={requisition.title}
         subtitle={requisitionSubtitle}
         backHref="/recruitment/requisitions"
-        backLabel="Yêu cầu tuyển dụng"
+        backLabel={t("recruitment:coreDashboard.requisitionDetail.backLabel")}
         statusBadge={
           <StatusPill label={requisitionStatusLabel} variant={requisitionStatusVariant} />
         }
@@ -76,7 +82,7 @@ export default function RequisitionDetailPage() {
           />
         }
         tabs={{
-          items: REQUISITION_DETAIL_TABS.map((t) => ({ id: t.id, label: t.label })),
+          items: REQUISITION_DETAIL_TABS.map((item) => ({ id: item.id, label: item.label })),
           activeTab,
           onTabChange: handleTabChange,
         }}

@@ -11,6 +11,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IApplicantImportRow } from "@/types/recruitment.types"
 
@@ -39,12 +40,16 @@ export function ApplicantIntakePreviewCard({
   onSubmit,
   canManageIntake,
 }: IApplicantIntakePreviewCardProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="sm" className="overflow-hidden p-0">
       <div className="border-b border-border p-4">
         <SectionHeader
-          title={`Dữ liệu xem trước (${rows.length} hồ sơ)`}
-          description="Có thể dán trực tiếp dữ liệu CSV vào ô bên dưới."
+          title={t("recruitment:postingsIntake.applicantIntake.preview.title", {
+            count: rows.length,
+          })}
+          description={t("recruitment:postingsIntake.applicantIntake.preview.description")}
           className="mb-0 border-b-0 pb-0"
         />
       </div>
@@ -65,25 +70,25 @@ export function ApplicantIntakePreviewCard({
                 className={cn("h-10 px-4 py-2", TYPOGRAPHY.TABLE_HEADER)}
                 style={{ width: getTableColWidthPx("TITLE") }}
               >
-                Họ tên
+                {t("recruitment:postingsIntake.applicantIntake.preview.columns.fullName")}
               </TableHead>
               <TableHead
                 className={cn("h-10 px-4 py-2", TYPOGRAPHY.TABLE_HEADER)}
                 style={{ width: getTableColWidthPx("CONTACT") }}
               >
-                Email
+                {t("recruitment:postingsIntake.applicantIntake.preview.columns.email")}
               </TableHead>
               <TableHead
                 className={cn("h-10 px-4 py-2", TYPOGRAPHY.TABLE_HEADER)}
                 style={{ width: getTableColWidthPx("CONTACT") }}
               >
-                Điện thoại
+                {t("recruitment:postingsIntake.applicantIntake.preview.columns.phone")}
               </TableHead>
               <TableHead
                 className={cn("h-10 px-4 py-2", TYPOGRAPHY.TABLE_HEADER)}
                 style={{ width: getTableColWidthPx("TITLE") }}
               >
-                CV URL
+                {t("recruitment:postingsIntake.applicantIntake.preview.columns.cvUrl")}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -92,7 +97,7 @@ export function ApplicantIntakePreviewCard({
               <TableRow>
                 <TableCell colSpan={4} className="h-32 text-center text-xs text-muted-foreground">
                   <Inbox className="mx-auto mb-2 h-6 w-6 opacity-40" />
-                  Chưa có dữ liệu hợp lệ để hiển thị
+                  {t("recruitment:postingsIntake.applicantIntake.preview.empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -127,12 +132,17 @@ export function ApplicantIntakePreviewCard({
       {validationErrors.length > 0 && (
         <div className="border-t border-border bg-destructive/5 p-4">
           <p className="text-sm font-medium text-destructive">
-            Cần sửa {validationErrors.length} lỗi trước khi import
+            {t("recruitment:postingsIntake.applicantIntake.preview.fixErrors", {
+              count: validationErrors.length,
+            })}
           </p>
           <ul className="mt-2 max-h-28 overflow-auto text-xs text-destructive">
             {validationErrors.map((error) => (
               <li key={`${error.row}-${error.message}`}>
-                Dòng {error.row}: {error.message}
+                {t("recruitment:postingsIntake.applicantIntake.preview.rowError", {
+                  row: error.row,
+                  message: error.message,
+                })}
               </li>
             ))}
           </ul>
@@ -140,7 +150,7 @@ export function ApplicantIntakePreviewCard({
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4">
         <p className="text-sm text-muted-foreground">
-          Mỗi dòng tạo một Candidate/Application mới trong bài đăng đã chọn; email được phép trùng.
+          {t("recruitment:postingsIntake.applicantIntake.preview.footerNote")}
         </p>
         {canManageIntake && (
           <Button
@@ -150,7 +160,11 @@ export function ApplicantIntakePreviewCard({
             disabled={!canSubmit}
           >
             <Upload className="mr-2 h-4 w-4" />
-            {isPending ? "Đang tiếp nhận..." : `Tiếp nhận ${rows.length} hồ sơ`}
+            {isPending
+              ? t("recruitment:postingsIntake.applicantIntake.preview.submitting")
+              : t("recruitment:postingsIntake.applicantIntake.preview.submitButton", {
+                  count: rows.length,
+                })}
           </Button>
         )}
       </div>

@@ -18,6 +18,8 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { useCreateJobPostingDialog } from "@/hooks/recruitment/use-create-job-posting-dialog"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { FileSpreadsheet, KeyRound } from "lucide-react"
@@ -45,6 +47,7 @@ export function CreateJobPostingDialog({
   jobRequisitions,
   initialRequisitionId,
 }: ICreateJobPostingDialogProps) {
+  const { t, locale } = useLocale()
   const {
     requisitions,
     isLoadingRequisitions,
@@ -72,18 +75,17 @@ export function CreateJobPostingDialog({
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-primary shrink-0" />
-            Tạo bài đăng tuyển dụng
+            {t("recruitment:postingsIntake.createPostingDialog.title")}
           </DialogTitle>
           <DialogDescription>
-            Chọn Yêu cầu tuyển dụng, Kênh đăng tuyển và Tài khoản OAuth kết nối để tạo bài đăng tự
-            động.
+            {t("recruitment:postingsIntake.createPostingDialog.description")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-5 py-2">
           <div className="grid gap-2">
             <Label className="text-sm font-medium text-foreground">
-              Yêu cầu tuyển dụng (Requisition APPROVED){" "}
+              {t("recruitment:postingsIntake.createPostingDialog.requisitionLabel")}{" "}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
@@ -93,7 +95,11 @@ export function CreateJobPostingDialog({
             ) : (
               <Select value={requisitionId} onValueChange={setRequisitionId}>
                 <SelectTrigger className="h-10 w-full rounded-full border-border bg-background px-4 text-sm">
-                  <SelectValue placeholder="Chọn Yêu cầu tuyển dụng..." />
+                  <SelectValue
+                    placeholder={t(
+                      "recruitment:postingsIntake.createPostingDialog.requisitionPlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-border">
                   {requisitions.map((req) => (
@@ -113,14 +119,18 @@ export function CreateJobPostingDialog({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="grid gap-2">
               <Label className="text-sm font-medium text-foreground">
-                Kênh đăng tuyển{" "}
+                {t("recruitment:postingsIntake.createPostingDialog.channelLabel")}{" "}
                 <span className="text-destructive" aria-hidden="true">
                   *
                 </span>
               </Label>
               <Select value={channel} onValueChange={setChannel}>
                 <SelectTrigger className="h-10 w-full rounded-full border-border bg-background px-4 text-sm">
-                  <SelectValue placeholder="Chọn Kênh đăng tuyển" />
+                  <SelectValue
+                    placeholder={t(
+                      "recruitment:postingsIntake.createPostingDialog.channelPlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl border-border">
                   {POSTING_CHANNELS.map((ch) => (
@@ -130,9 +140,11 @@ export function CreateJobPostingDialog({
                       disabled={ch.value !== "GOOGLE_FORM"}
                     >
                       <div className="flex items-center justify-between w-full gap-2">
-                        <span>{ch.label}</span>
+                        <span>{getPostingChannelLabel(ch.value, locale)}</span>
                         {ch.value !== "GOOGLE_FORM" && (
-                          <span className="text-[10px] text-muted-foreground">(Sắp hỗ trợ)</span>
+                          <span className="text-[10px] text-muted-foreground">
+                            {t("recruitment:postingsIntake.createPostingDialog.comingSoon")}
+                          </span>
                         )}
                       </div>
                     </SelectItem>
@@ -143,7 +155,7 @@ export function CreateJobPostingDialog({
 
             <div className="grid gap-2">
               <Label className="text-sm font-medium text-foreground">
-                Tài khoản kết nối (OAuth)
+                {t("recruitment:postingsIntake.createPostingDialog.oauthAccountLabel")}
               </Label>
               {isLoadingOAuthAccounts ? (
                 <Skeleton className="h-10 w-full rounded-full" />
@@ -153,8 +165,12 @@ export function CreateJobPostingDialog({
                     <SelectValue
                       placeholder={
                         filteredOAuthAccounts.length > 0
-                          ? "Chọn tài khoản kết nối..."
-                          : "Chưa kết nối tài khoản"
+                          ? t(
+                              "recruitment:postingsIntake.createPostingDialog.oauthAccountPlaceholder",
+                            )
+                          : t(
+                              "recruitment:postingsIntake.createPostingDialog.noOAuthAccountPlaceholder",
+                            )
                       }
                     />
                   </SelectTrigger>
@@ -189,14 +205,16 @@ export function CreateJobPostingDialog({
             className="rounded-full border-border text-foreground hover:bg-muted"
             onClick={() => onOpenChange(false)}
           >
-            Hủy
+            {t("recruitment:postingsIntake.createPostingDialog.cancel")}
           </Button>
           <Button
             className="rounded-full"
             onClick={handleSubmit}
             disabled={!requisitionId || Boolean(fieldError) || isPending}
           >
-            {isPending ? "Đang lưu..." : "Lưu cấu hình"}
+            {isPending
+              ? t("recruitment:postingsIntake.createPostingDialog.saving")
+              : t("recruitment:postingsIntake.createPostingDialog.save")}
           </Button>
         </DialogFooter>
       </DialogContent>

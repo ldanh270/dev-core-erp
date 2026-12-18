@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { jobPostingApi } from "@/lib/api/recruitment.api"
 import { toast } from "@/lib/toast"
 import { extractErrorMessage } from "@/utils/error-helper"
@@ -30,6 +31,7 @@ export function useCreateCandidateDialog({
   postingId,
   onOpenChange,
 }: IUseCreateCandidateDialogOptions) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const [fullName, setFullName] = useState("")
   const [email, setEmail] = useState("")
@@ -62,7 +64,7 @@ export function useCreateCandidateDialog({
       void queryClient.invalidateQueries({
         queryKey: RECRUITMENT_INVALIDATION_KEYS.POSTING_OVERVIEW(postingId),
       })
-      toast.success("Đã thêm ứng viên vào giai đoạn mặc định")
+      toast.success(t("recruitment:postingsIntake.createCandidateDialog.toasts.created"))
       onOpenChange(false)
       resetForm()
     },

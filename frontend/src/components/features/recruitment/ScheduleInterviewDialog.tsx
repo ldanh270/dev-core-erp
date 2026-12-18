@@ -19,6 +19,8 @@ import {
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useCreateInterview } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IKanbanApplication } from "@/types/recruitment.types"
 
 import { useState } from "react"
@@ -34,12 +36,17 @@ import {
   Video,
 } from "lucide-react"
 
-const DEFAULT_APP_STAGES = [
-  { id: "pv1", name: "Phỏng vấn vòng 1" },
-  { id: "pv2", name: "Phỏng vấn vòng 2" },
-  { id: "pv_hr", name: "Phỏng vấn HR" },
-  { id: "pv_tech", name: "Phỏng vấn Chuyên môn" },
-]
+const DEFAULT_APP_STAGE_KEYS = [
+  { id: "pv1", labelKey: "recruitment:interviewsOffers.scheduleDialog.defaultStages.round1" },
+  { id: "pv2", labelKey: "recruitment:interviewsOffers.scheduleDialog.defaultStages.round2" },
+  { id: "pv_hr", labelKey: "recruitment:interviewsOffers.scheduleDialog.defaultStages.hr" },
+  {
+    id: "pv_tech",
+    labelKey: "recruitment:interviewsOffers.scheduleDialog.defaultStages.technical",
+  },
+] as const
+
+const DURATION_OPTIONS = [30, 45, 60, 90, 120] as const
 
 const TIME_OPTIONS = [
   "08:00",
@@ -91,12 +98,15 @@ function ScheduleInterviewTimingFields({
   scheduledAt,
   setScheduledAt,
 }: IScheduleInterviewTimingFieldsProps) {
+  const { t, locale } = useLocale()
+  const intlLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return (
     <div className="grid grid-cols-3 gap-3">
       <div className="space-y-1.5">
         <Label className="text-xs font-bold text-foreground flex items-center gap-1">
           <Video className="size-3 text-blue-500" />
-          <span>Hình thức</span>
+          <span>{t("recruitment:interviewsOffers.scheduleDialog.formatLabel")}</span>
         </Label>
         <Select value={format} onValueChange={setFormat}>
           <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold hover:border-primary/50 transition-colors">
@@ -109,7 +119,7 @@ function ScheduleInterviewTimingFields({
             >
               <div className="flex items-center gap-1.5">
                 <Video className="size-3 text-blue-500" />
-                <span>Online</span>
+                <span>{t("recruitment:interviewsOffers.scheduleDialog.formats.online")}</span>
               </div>
             </SelectItem>
             <SelectItem
@@ -118,7 +128,7 @@ function ScheduleInterviewTimingFields({
             >
               <div className="flex items-center gap-1.5">
                 <MapPin className="size-3 text-emerald-500" />
-                <span>Trực tiếp</span>
+                <span>{t("recruitment:interviewsOffers.scheduleDialog.formats.inPerson")}</span>
               </div>
             </SelectItem>
             <SelectItem
@@ -127,7 +137,7 @@ function ScheduleInterviewTimingFields({
             >
               <div className="flex items-center gap-1.5">
                 <Phone className="size-3 text-purple-500" />
-                <span>Điện thoại</span>
+                <span>{t("recruitment:interviewsOffers.scheduleDialog.formats.phone")}</span>
               </div>
             </SelectItem>
           </SelectContent>
@@ -137,28 +147,18 @@ function ScheduleInterviewTimingFields({
       <div className="space-y-1.5">
         <Label className="text-xs font-bold text-foreground flex items-center gap-1">
           <Clock className="size-3 text-amber-500" />
-          <span>Thời lượng</span>
+          <span>{t("recruitment:interviewsOffers.scheduleDialog.durationLabel")}</span>
         </Label>
         <Select value={String(durationMinutes)} onValueChange={setDurationMinutes}>
           <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold hover:border-primary/50 transition-colors">
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="rounded-xl border-border bg-popover shadow-lg">
-            <SelectItem value="30" className="text-xs font-medium">
-              30 phút
-            </SelectItem>
-            <SelectItem value="45" className="text-xs font-medium">
-              45 phút
-            </SelectItem>
-            <SelectItem value="60" className="text-xs font-medium">
-              60 phút
-            </SelectItem>
-            <SelectItem value="90" className="text-xs font-medium">
-              90 phút
-            </SelectItem>
-            <SelectItem value="120" className="text-xs font-medium">
-              120 phút
-            </SelectItem>
+            {DURATION_OPTIONS.map((minutes) => (
+              <SelectItem key={minutes} value={String(minutes)} className="text-xs font-medium">
+                {t("recruitment:interviewsOffers.common.durationMinutes", { minutes })}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
@@ -166,7 +166,7 @@ function ScheduleInterviewTimingFields({
       <div className="space-y-1.5">
         <Label className="text-xs font-bold text-foreground flex items-center gap-1">
           <CalendarClock className="size-3 text-emerald-500" />
-          <span>Thời gian</span>
+          <span>{t("recruitment:interviewsOffers.scheduleDialog.timeLabel")}</span>
         </Label>
         <Popover>
           <PopoverTrigger asChild>
@@ -178,11 +178,11 @@ function ScheduleInterviewTimingFields({
               <Calendar className="mr-1.5 size-3.5 text-emerald-500 shrink-0" />
               <span className="truncate">
                 {scheduledAt
-                  ? new Date(scheduledAt).toLocaleString("vi-VN", {
+                  ? new Date(scheduledAt).toLocaleString(intlLocale, {
                       dateStyle: "short",
                       timeStyle: "short",
                     })
-                  : "Chọn ngày & giờ"}
+                  : t("recruitment:interviewsOffers.scheduleDialog.selectDateTimePlaceholder")}
               </span>
             </Button>
           </PopoverTrigger>
@@ -191,7 +191,9 @@ function ScheduleInterviewTimingFields({
             className="w-64 p-3 rounded-2xl space-y-3 bg-popover border border-border shadow-xl"
           >
             <div className="space-y-1">
-              <Label className="text-[11px] font-bold text-muted-foreground">Chọn ngày</Label>
+              <Label className="text-[11px] font-bold text-muted-foreground">
+                {t("recruitment:interviewsOffers.scheduleDialog.selectDateLabel")}
+              </Label>
               <DatePicker
                 value={scheduledAt ? scheduledAt.split("T")[0] : null}
                 onChange={(val) => {
@@ -199,12 +201,12 @@ function ScheduleInterviewTimingFields({
                   setScheduledAt(val ? `${val}T${timeVal}` : "")
                 }}
                 size="sm"
-                placeholder="Chọn ngày phỏng vấn..."
+                placeholder={t("recruitment:interviewsOffers.scheduleDialog.selectDatePlaceholder")}
               />
             </div>
             <div className="space-y-1">
               <Label className="text-[11px] font-bold text-muted-foreground">
-                Chọn giờ phỏng vấn
+                {t("recruitment:interviewsOffers.scheduleDialog.selectTimeLabel")}
               </Label>
               <Select
                 value={scheduledAt.split("T")[1]?.substring(0, 5) || "09:00"}
@@ -215,12 +217,16 @@ function ScheduleInterviewTimingFields({
                 }}
               >
                 <SelectTrigger className="h-9 rounded-full border-border/70 text-xs font-semibold">
-                  <SelectValue placeholder="Chọn giờ" />
+                  <SelectValue
+                    placeholder={t(
+                      "recruitment:interviewsOffers.scheduleDialog.selectTimePlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent className="max-h-48 rounded-xl">
-                  {TIME_OPTIONS.map((t) => (
-                    <SelectItem key={t} value={t} className="text-xs font-medium">
-                      {t}
+                  {TIME_OPTIONS.map((timeOption) => (
+                    <SelectItem key={timeOption} value={timeOption} className="text-xs font-medium">
+                      {timeOption}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -350,6 +356,7 @@ export function ScheduleInterviewDialog({
   onOpenChange,
   onCreated,
 }: IScheduleInterviewDialogProps) {
+  const { t } = useLocale()
   const {
     applicationId,
     setApplicationId,
@@ -380,10 +387,10 @@ export function ScheduleInterviewDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-foreground">
-                Tạo lịch phỏng vấn mới
+                {t("recruitment:interviewsOffers.scheduleDialog.title")}
               </DialogTitle>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Chọn ứng viên, vòng phỏng vấn & thời gian hẹn
+                {t("recruitment:interviewsOffers.scheduleDialog.subtitle")}
               </p>
             </div>
           </div>
@@ -391,10 +398,16 @@ export function ScheduleInterviewDialog({
 
         <div className="space-y-4 py-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-foreground">Ứng viên</Label>
+            <Label className="text-xs font-bold text-foreground">
+              {t("recruitment:interviewsOffers.scheduleDialog.candidateLabel")}
+            </Label>
             <Select value={applicationId} onValueChange={setApplicationId}>
               <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="-- Chọn ứng viên cần lên lịch --" />
+                <SelectValue
+                  placeholder={t(
+                    "recruitment:interviewsOffers.scheduleDialog.candidatePlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover shadow-lg max-h-56">
                 {applications.map((application) => (
@@ -421,25 +434,30 @@ export function ScheduleInterviewDialog({
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Layers className="size-3.5 text-primary" />
-              <span>Vòng phỏng vấn (Cột Kanban)</span>
+              <span>{t("recruitment:interviewsOffers.scheduleDialog.roundLabel")}</span>
             </Label>
             <Select value={title} onValueChange={setTitle}>
               <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="-- Chọn vòng phỏng vấn theo Cột Kanban --" />
+                <SelectValue
+                  placeholder={t("recruitment:interviewsOffers.scheduleDialog.roundPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover shadow-lg">
-                {DEFAULT_APP_STAGES.map((stage) => (
-                  <SelectItem
-                    key={stage.id}
-                    value={stage.name}
-                    className="text-xs font-medium py-2 rounded-xl cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="size-2 rounded-full bg-primary" />
-                      <span className="font-semibold">{stage.name}</span>
-                    </div>
-                  </SelectItem>
-                ))}
+                {DEFAULT_APP_STAGE_KEYS.map((stage) => {
+                  const stageName = t(stage.labelKey)
+                  return (
+                    <SelectItem
+                      key={stage.id}
+                      value={stageName}
+                      className="text-xs font-medium py-2 rounded-xl cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="size-2 rounded-full bg-primary" />
+                        <span className="font-semibold">{stageName}</span>
+                      </div>
+                    </SelectItem>
+                  )
+                })}
               </SelectContent>
             </Select>
           </div>
@@ -456,11 +474,15 @@ export function ScheduleInterviewDialog({
           <div className="space-y-1.5">
             <Label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <UserCheck className="size-3.5 text-purple-500" />
-              <span>Người phỏng vấn chính</span>
+              <span>{t("recruitment:interviewsOffers.scheduleDialog.interviewerLabel")}</span>
             </Label>
             <Select value={interviewerId} onValueChange={setInterviewerId}>
               <SelectTrigger className="h-10 rounded-full border-border/70 bg-background text-xs font-semibold hover:border-primary/50 transition-colors">
-                <SelectValue placeholder="-- Chọn nhân viên phỏng vấn --" />
+                <SelectValue
+                  placeholder={t(
+                    "recruitment:interviewsOffers.scheduleDialog.interviewerPlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover shadow-lg max-h-56">
                 {employees.map((employee) => (
@@ -491,7 +513,7 @@ export function ScheduleInterviewDialog({
             }}
             className="h-9 rounded-full px-5 text-xs font-bold border-border/80 hover:bg-secondary"
           >
-            Hủy
+            {t("recruitment:interviewsOffers.common.cancel")}
           </Button>
           <Button
             type="button"
@@ -499,7 +521,9 @@ export function ScheduleInterviewDialog({
             disabled={!canSubmit}
             className="h-9 rounded-full px-6 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
           >
-            {isPending ? "Đang tạo..." : "Xác nhận tạo lịch"}
+            {isPending
+              ? t("recruitment:interviewsOffers.common.creating")
+              : t("recruitment:interviewsOffers.scheduleDialog.confirmAction")}
           </Button>
         </DialogFooter>
       </DialogContent>

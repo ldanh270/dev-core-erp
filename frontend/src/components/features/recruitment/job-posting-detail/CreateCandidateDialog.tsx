@@ -9,6 +9,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useCreateCandidateDialog } from "@/hooks/recruitment/use-create-candidate-dialog"
+import { useLocale } from "@/hooks/use-locale"
 
 /** Props accepted by `CreateCandidateDialog`. */
 export interface ICreateCandidateDialogProps {
@@ -28,6 +29,7 @@ export function CreateCandidateDialog({
   open,
   onOpenChange,
 }: ICreateCandidateDialogProps) {
+  const { t } = useLocale()
   const {
     fullName,
     setFullName,
@@ -47,12 +49,12 @@ export function CreateCandidateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Thêm ứng viên</DialogTitle>
+          <DialogTitle>{t("recruitment:postingsIntake.createCandidateDialog.title")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <Label>
-              Họ và tên{" "}
+              {t("recruitment:postingsIntake.createCandidateDialog.fullNameLabel")}{" "}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
@@ -68,7 +70,7 @@ export function CreateCandidateDialog({
           </div>
           <div>
             <Label>
-              Email{" "}
+              {t("recruitment:postingsIntake.createCandidateDialog.emailLabel")}{" "}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
@@ -84,7 +86,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Số điện thoại</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.phoneLabel")}</Label>
             <Input
               value={phone}
               onChange={(event) => {
@@ -94,7 +96,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Link CV</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.cvUrlLabel")}</Label>
             <Input
               type="url"
               value={cvUrl}
@@ -105,7 +107,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Ghi chú</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.notesLabel")}</Label>
             <Input
               value={notes}
               onChange={(event) => {
@@ -123,10 +125,10 @@ export function CreateCandidateDialog({
                 onOpenChange(false)
               }}
             >
-              Hủy
+              {t("recruitment:postingsIntake.createCandidateDialog.cancel")}
             </Button>
             <Button type="submit" isLoading={isPending} className="rounded-full">
-              Tạo ứng viên
+              {t("recruitment:postingsIntake.createCandidateDialog.submit")}
             </Button>
           </DialogFooter>
         </form>

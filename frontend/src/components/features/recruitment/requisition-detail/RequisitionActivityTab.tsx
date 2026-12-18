@@ -1,4 +1,5 @@
 import { PageCard } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import { formatDateTime } from "@/utils/formatters"
 
 interface IActivityItem {
@@ -29,11 +30,15 @@ function getMetadataMessage(metadata: Record<string, unknown> | null | undefined
  * for a specific job requisition across candidate moves, rounds, and postings.
  */
 export function RequisitionActivityTab({ activities }: IRequisitionActivityTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard>
-      <h2 className="font-semibold text-foreground">Hoạt động yêu cầu tuyển dụng</h2>
+      <h2 className="font-semibold text-foreground">
+        {t("recruitment:coreDashboard.requisitionDetail.activity.title")}
+      </h2>
       <p className="mt-1 text-xs text-muted-foreground">
-        Lịch sử pipeline, ứng viên và đồng bộ từ tất cả bài đăng.
+        {t("recruitment:coreDashboard.requisitionDetail.activity.description")}
       </p>
       <div className="mt-5 space-y-3">
         {activities.map((activity) => {
@@ -41,7 +46,9 @@ export function RequisitionActivityTab({ activities }: IRequisitionActivityTabPr
           return (
             <div key={activity.id} className="border-b border-border pb-3 text-sm last:border-0">
               <p className="font-medium text-foreground">
-                {activity.actor?.fullName ?? "Hệ thống"} · {activity.type.replaceAll("_", " ")}
+                {activity.actor?.fullName ??
+                  t("recruitment:coreDashboard.requisitionDetail.activity.systemActor")}{" "}
+                · {activity.type.replaceAll("_", " ")}
               </p>
               {metaMsg && <p className="mt-1 text-xs text-muted-foreground">{metaMsg}</p>}
               <p className="mt-1 text-xs text-muted-foreground">
@@ -51,7 +58,9 @@ export function RequisitionActivityTab({ activities }: IRequisitionActivityTabPr
           )
         })}
         {activities.length === 0 && (
-          <p className="text-sm text-muted-foreground">Chưa có hoạt động.</p>
+          <p className="text-sm text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.activity.empty")}
+          </p>
         )}
       </div>
     </PageCard>

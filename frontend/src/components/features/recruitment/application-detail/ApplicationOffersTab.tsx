@@ -1,5 +1,7 @@
 import { PageCard, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { getOfferStatusLabel } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
@@ -20,10 +22,15 @@ export function ApplicationOffersTab({
   canManage,
   onCreateOffer,
 }: IApplicationOffersTabProps) {
+  const { t, locale } = useLocale()
+  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+
   return (
     <PageCard className="border border-border/60 p-6">
       <div className="mb-4 flex items-center justify-between border-b border-border pb-2">
-        <h3 className="text-base font-bold text-foreground">Thông tin Offer & Lời mời làm việc</h3>
+        <h3 className="text-base font-bold text-foreground">
+          {t("recruitment:candidatesKanban.applicationDetail.offers.title")}
+        </h3>
         {canManage && (
           <Button
             size="sm"
@@ -31,7 +38,7 @@ export function ApplicationOffersTab({
             className="rounded-full text-xs font-semibold shadow-xs"
           >
             <Plus className="mr-1.5 size-3.5" />
-            Tạo Offer
+            {t("recruitment:candidatesKanban.applicationDetail.offers.createButton")}
           </Button>
         )}
       </div>
@@ -44,18 +51,25 @@ export function ApplicationOffersTab({
               className="space-y-2 rounded-2xl border border-border/60 bg-card p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
             >
               <div className="flex items-center justify-between">
-                <span className="text-base font-bold">{offer.jobTitle ?? "Offer"}</span>
+                <span className="text-base font-bold">
+                  {offer.jobTitle ??
+                    t("recruitment:candidatesKanban.applicationDetail.offers.offerFallback")}
+                </span>
                 <StatusPill
-                  label={offer.status}
+                  label={getOfferStatusLabel(offer.status)}
                   variant={offer.status === "ACCEPTED" ? "success" : "neutral"}
                 />
               </div>
               <p className="text-sm font-semibold text-primary">
-                Lương: {Number(offer.offeredSalary).toLocaleString()} {offer.currency}
+                {t("recruitment:candidatesKanban.applicationDetail.offers.salary", {
+                  amount: Number(offer.offeredSalary).toLocaleString(intlLocale),
+                  currency: offer.currency,
+                })}
               </p>
               <p className="text-xs text-muted-foreground">
-                Ngày bắt đầu dự kiến:{" "}
-                {offer.startDate ? format(new Date(offer.startDate), "dd/MM/yyyy") : "—"}
+                {t("recruitment:candidatesKanban.applicationDetail.offers.expectedStartDate", {
+                  date: offer.startDate ? format(new Date(offer.startDate), "dd/MM/yyyy") : "—",
+                })}
               </p>
             </div>
           ))}
@@ -63,7 +77,7 @@ export function ApplicationOffersTab({
       ) : (
         <div className="space-y-3 py-8 text-center">
           <p className="text-sm text-muted-foreground">
-            Chưa có offer nào được tạo cho ứng viên này.
+            {t("recruitment:candidatesKanban.applicationDetail.offers.empty")}
           </p>
           {canManage && (
             <Button
@@ -73,7 +87,7 @@ export function ApplicationOffersTab({
               className="rounded-full text-xs font-semibold"
             >
               <Plus className="mr-1.5 size-3.5" />
-              Tạo Offer ngay
+              {t("recruitment:candidatesKanban.applicationDetail.offers.createNowButton")}
             </Button>
           )}
         </div>

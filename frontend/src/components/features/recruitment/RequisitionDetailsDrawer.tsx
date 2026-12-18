@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import {
-  REQUISITION_PRIORITY,
-  REQUISITION_PRIORITY_LABELS,
-  REQUISITION_STATUS_LABELS,
-  REQUISITION_STATUS_VARIANTS,
+  getRequisitionPriorityBadgeVariant,
+  getRequisitionPriorityLabel,
+  getRequisitionStatusLabel,
+  getRequisitionStatusVariant,
 } from "@/config/entities/recruitment.config"
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
 import {
@@ -16,7 +16,9 @@ import {
   useRequisition,
   useSubmitRequisitionForApproval,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IJobRequisition } from "@/types/recruitment.types"
 import { formatCurrency } from "@/utils/formatters"
@@ -42,23 +44,27 @@ import {
   XCircle,
 } from "lucide-react"
 
-const priorityVariantMap: Record<string, "destructive" | "secondary" | "outline"> = {
-  [REQUISITION_PRIORITY.URGENT]: "destructive",
-  [REQUISITION_PRIORITY.HIGH]: "secondary",
-  [REQUISITION_PRIORITY.MEDIUM]: "outline",
-  [REQUISITION_PRIORITY.LOW]: "outline",
-}
-
-const statusVariantMap = REQUISITION_STATUS_VARIANTS
-
-function formatCurrencyRange(salaryMin: number | null, salaryMax: number | null) {
+function formatCurrencyRange(
+  salaryMin: number | null,
+  salaryMax: number | null,
+  t: ReturnType<typeof useLocale>["t"],
+): string {
   if (salaryMin && salaryMax) return `${formatCurrency(salaryMin)} – ${formatCurrency(salaryMax)}`
-  return salaryMin ? `Từ ${formatCurrency(salaryMin)}` : "Chưa xác định"
+  return salaryMin
+    ? t("recruitment:coreDashboard.requisitions.salaryFrom", {
+        amount: formatCurrency(salaryMin),
+      })
+    : t("recruitment:coreDashboard.requisitions.salaryUnspecified")
 }
 
-function formatDate(value?: string | null) {
-  if (!value) return "Chưa cập nhật"
-  return new Intl.DateTimeFormat("vi-VN", {
+function formatLocalizedDate(
+  value: string | null | undefined,
+  locale: SupportedLocale,
+  t: ReturnType<typeof useLocale>["t"],
+): string {
+  if (!value) return t("recruitment:coreDashboard.requisitions.notUpdated")
+  const intlLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  return new Intl.DateTimeFormat(intlLocale, {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -94,6 +100,8 @@ function RequisitionDrawerHeader({
   onOpenReject,
   onClose,
 }: IRequisitionDrawerHeaderProps) {
+  const { t } = useLocale()
+
   return (
     <div className="px-8 pt-14 pb-6 bg-muted/20 border-b border-border">
       <div className="flex flex-col gap-3">
@@ -103,23 +111,28 @@ function RequisitionDrawerHeader({
               {requisition.code}
             </span>
             <Badge
-              variant={priorityVariantMap[requisition.priority]}
+              variant={getRequisitionPriorityBadgeVariant(requisition.priority)}
               className="rounded-full px-2.5 py-0.5 text-xs"
             >
-              {REQUISITION_PRIORITY_LABELS[requisition.priority]}
+              {getRequisitionPriorityLabel(requisition.priority)}
             </Badge>
           </div>
           <StatusPill
-            label={REQUISITION_STATUS_LABELS[requisition.status]}
-            variant={statusVariantMap[requisition.status]}
+            label={getRequisitionStatusLabel(requisition.status)}
+            variant={getRequisitionStatusVariant(requisition.status)}
           />
         </div>
 
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">{requisition.title}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            {requisition.department || "Chưa chọn phòng ban"}{" "}
-            {requisition.positionLevel ? `• Cấp bậc: ${requisition.positionLevel}` : ""}
+            {requisition.department ||
+              t("recruitment:coreDashboard.requisitionDrawer.noDepartmentSelected")}{" "}
+            {requisition.positionLevel
+              ? t("recruitment:coreDashboard.requisitionDrawer.levelBullet", {
+                  level: requisition.positionLevel,
+                })
+              : ""}
           </p>
         </div>
 
@@ -137,10 +150,13 @@ function RequisitionDrawerHeader({
                     onEdit(requisition)
                   }}
                 >
-                  <Pencil size={14} className="text-primary" /> Chỉnh sửa
+                  <Pencil size={14} className="text-primary" />{" "}
+                  {t("recruitment:coreDashboard.requisitionDrawer.actions.edit")}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Chỉnh sửa thông tin yêu cầu tuyển dụng</TooltipContent>
+              <TooltipContent>
+                {t("recruitment:coreDashboard.requisitionDrawer.actions.editTooltip")}
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -154,10 +170,13 @@ function RequisitionDrawerHeader({
                   disabled={isSubmitPending}
                   onClick={onSubmit}
                 >
-                  <Send size={14} /> Gửi phê duyệt
+                  <Send size={14} />{" "}
+                  {t("recruitment:coreDashboard.requisitionDrawer.actions.submit")}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Gửi yêu cầu này cho người quản lý phê duyệt</TooltipContent>
+              <TooltipContent>
+                {t("recruitment:coreDashboard.requisitionDrawer.actions.submitTooltip")}
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -172,10 +191,13 @@ function RequisitionDrawerHeader({
                     disabled={isApprovePending}
                     onClick={onApprove}
                   >
-                    <Check size={14} /> Chấp nhận
+                    <Check size={14} />{" "}
+                    {t("recruitment:coreDashboard.requisitionDrawer.actions.approve")}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Phê duyệt yêu cầu tuyển dụng này</TooltipContent>
+                <TooltipContent>
+                  {t("recruitment:coreDashboard.requisitionDrawer.actions.approveTooltip")}
+                </TooltipContent>
               </Tooltip>
 
               <Tooltip>
@@ -187,10 +209,13 @@ function RequisitionDrawerHeader({
                     disabled={isApprovePending}
                     onClick={onOpenReject}
                   >
-                    <X size={14} /> Từ chối
+                    <X size={14} />{" "}
+                    {t("recruitment:coreDashboard.requisitionDrawer.actions.reject")}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Từ chối yêu cầu tuyển dụng này</TooltipContent>
+                <TooltipContent>
+                  {t("recruitment:coreDashboard.requisitionDrawer.actions.rejectTooltip")}
+                </TooltipContent>
               </Tooltip>
             </>
           )}
@@ -209,10 +234,13 @@ function RequisitionDrawerHeader({
                     )
                   }}
                 >
-                  <FilePlus2 size={14} /> Tạo bài đăng tuyển dụng
+                  <FilePlus2 size={14} />{" "}
+                  {t("recruitment:coreDashboard.requisitionDrawer.actions.createPosting")}
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Tạo bài đăng tuyển dụng trực tiếp cho yêu cầu này</TooltipContent>
+              <TooltipContent>
+                {t("recruitment:coreDashboard.requisitionDrawer.actions.createPostingTooltip")}
+              </TooltipContent>
             </Tooltip>
           )}
         </div>
@@ -222,18 +250,22 @@ function RequisitionDrawerHeader({
 }
 
 function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }) {
+  const { t, locale } = useLocale()
+
   return (
     <div className="p-8 space-y-8">
       {/* Bento Grid Metrics */}
       <section>
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Thông tin vị trí & Ngân sách
+          {t("recruitment:coreDashboard.requisitionDrawer.sections.positionAndBudget")}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="border border-border rounded-xl p-4 bg-card">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Briefcase size={14} />
-              <span className="text-xs font-medium">Vị trí tuyển dụng</span>
+              <span className="text-xs font-medium">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.positionTitle")}
+              </span>
             </div>
             <div className="text-sm font-semibold text-foreground pl-6">{requisition.title}</div>
           </div>
@@ -241,7 +273,9 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
           <div className="border border-border rounded-xl p-4 bg-card">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Building size={14} />
-              <span className="text-xs font-medium">Phòng ban</span>
+              <span className="text-xs font-medium">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.department")}
+              </span>
             </div>
             <div className="text-sm font-semibold text-foreground pl-6">
               {requisition.department || "—"}
@@ -251,20 +285,26 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
           <div className="border border-border rounded-xl p-4 bg-card">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <Users size={14} />
-              <span className="text-xs font-medium">Số lượng cần tuyển</span>
+              <span className="text-xs font-medium">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.targetHeadcount")}
+              </span>
             </div>
             <div className="text-sm font-semibold text-foreground pl-6">
-              {requisition.headcount} người
+              {t("recruitment:coreDashboard.requisitionDrawer.sections.headcountPeople", {
+                count: requisition.headcount,
+              })}
             </div>
           </div>
 
           <div className="border border-border rounded-xl p-4 bg-card">
             <div className="flex items-center gap-2 text-muted-foreground mb-1">
               <DollarSign size={14} />
-              <span className="text-xs font-medium">Ngân sách dự kiến</span>
+              <span className="text-xs font-medium">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.estimatedBudget")}
+              </span>
             </div>
             <div className="text-sm font-semibold text-foreground pl-6">
-              {formatCurrencyRange(requisition.salaryMin, requisition.salaryMax)}
+              {formatCurrencyRange(requisition.salaryMin, requisition.salaryMax, t)}
             </div>
           </div>
         </div>
@@ -273,13 +313,15 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {/* Progress & Approver Info */}
       <section>
         <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-          Tiến độ & Phê duyệt
+          {t("recruitment:coreDashboard.requisitionDrawer.sections.timelineAndApproval")}
         </h3>
         <div className="border border-border rounded-xl bg-card overflow-hidden divide-y divide-border">
           <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <UserCheck size={16} />
-              <span className="text-xs">Người yêu cầu</span>
+              <span className="text-xs">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.requestedBy")}
+              </span>
             </div>
             <span className="text-sm font-medium">{requisition.requestedBy?.fullName ?? "—"}</span>
           </div>
@@ -287,11 +329,14 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
           <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <UserCheck size={16} />
-              <span className="text-xs">Người phê duyệt</span>
+              <span className="text-xs">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.approver")}
+              </span>
             </div>
             <div className="text-right">
               <span className="text-sm font-medium block">
-                {requisition.approver?.fullName ?? "Chưa chỉ định"}
+                {requisition.approver?.fullName ??
+                  t("recruitment:coreDashboard.requisitions.unassigned")}
               </span>
               {requisition.approver?.position && (
                 <span className="text-xs text-muted-foreground">
@@ -304,18 +349,26 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
           <div className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5 text-muted-foreground">
               <Calendar size={16} />
-              <span className="text-xs">Hạn tuyển dụng mong muốn</span>
+              <span className="text-xs">
+                {t("recruitment:coreDashboard.requisitionDrawer.sections.targetHireDate")}
+              </span>
             </div>
-            <span className="text-sm font-medium">{formatDate(requisition.targetHireDate)}</span>
+            <span className="text-sm font-medium">
+              {formatLocalizedDate(requisition.targetHireDate, locale, t)}
+            </span>
           </div>
 
           {requisition.targetCloseDate && (
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5 text-muted-foreground">
                 <Calendar size={16} />
-                <span className="text-xs">Hạn đóng yêu cầu</span>
+                <span className="text-xs">
+                  {t("recruitment:coreDashboard.requisitionDrawer.sections.targetCloseDate")}
+                </span>
               </div>
-              <span className="text-sm font-medium">{formatDate(requisition.targetCloseDate)}</span>
+              <span className="text-sm font-medium">
+                {formatLocalizedDate(requisition.targetCloseDate, locale, t)}
+              </span>
             </div>
           )}
         </div>
@@ -325,7 +378,8 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.rejectionReason && (
         <section className="bg-destructive/10 border border-destructive/20 rounded-xl p-4 text-destructive">
           <div className="flex items-center gap-2 font-semibold text-sm mb-1">
-            <XCircle size={16} /> Lý do từ chối
+            <XCircle size={16} />{" "}
+            {t("recruitment:coreDashboard.requisitionDrawer.sections.rejectionReason")}
           </div>
           <p className="text-xs leading-relaxed pl-6">{requisition.rejectionReason}</p>
         </section>
@@ -334,8 +388,15 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.approvedAt && (
         <section className="bg-success/10 border border-success/20 rounded-xl p-4 text-success">
           <div className="flex items-center gap-2 font-semibold text-sm">
-            <CheckCircle2 size={16} /> Phê duyệt lúc: {formatDate(requisition.approvedAt)}
-            {requisition.approvedBy?.fullName && ` bởi ${requisition.approvedBy.fullName}`}
+            <CheckCircle2 size={16} />{" "}
+            {requisition.approvedBy?.fullName
+              ? t("recruitment:coreDashboard.requisitionDrawer.sections.approvedAtBy", {
+                  date: formatLocalizedDate(requisition.approvedAt, locale, t),
+                  name: requisition.approvedBy.fullName,
+                })
+              : t("recruitment:coreDashboard.requisitionDrawer.sections.approvedAt", {
+                  date: formatLocalizedDate(requisition.approvedAt, locale, t),
+                })}
           </div>
         </section>
       )}
@@ -344,7 +405,8 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.reason && (
         <section>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-            <FileText size={15} /> Lý do tuyển dụng
+            <FileText size={15} />{" "}
+            {t("recruitment:coreDashboard.requisitionDrawer.sections.hiringReason")}
           </h3>
           <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
             {requisition.reason}
@@ -355,7 +417,8 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.description && (
         <section>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-            <FileText size={15} /> Mô tả công việc
+            <FileText size={15} />{" "}
+            {t("recruitment:coreDashboard.requisitionDrawer.sections.jobDescription")}
           </h3>
           <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
             {requisition.description}
@@ -366,7 +429,8 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.requirements && (
         <section>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-            <ListChecks size={15} /> Yêu cầu ứng viên
+            <ListChecks size={15} />{" "}
+            {t("recruitment:coreDashboard.requisitionDrawer.sections.candidateRequirements")}
           </h3>
           <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
             {requisition.requirements}
@@ -377,7 +441,7 @@ function RequisitionDrawerBody({ requisition }: { requisition: IJobRequisition }
       {requisition.benefits && (
         <section>
           <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-2">
-            <Gift size={15} /> Quyền lợi & Đãi ngộ
+            <Gift size={15} /> {t("recruitment:coreDashboard.requisitionDrawer.sections.benefits")}
           </h3>
           <div className="border border-border rounded-xl p-4 bg-card text-sm text-foreground whitespace-pre-wrap leading-relaxed">
             {requisition.benefits}
@@ -403,6 +467,7 @@ export function RequisitionDetailsDrawer({
   onClose,
   onEdit,
 }: IRequisitionDetailsDrawerProps) {
+  const { t } = useLocale()
   const { data: requisition, isLoading, error } = useRequisition(requisitionId || "")
   const { hasPermission } = usePermission()
   const employeeId = usePersonalEmployeeId()
@@ -448,12 +513,14 @@ export function RequisitionDetailsDrawer({
 
         {!isLoading && (error || (!requisition && requisitionId)) && (
           <div className="p-8 flex flex-col items-center justify-center text-center h-full min-h-[400px]">
-            <h2 className="text-lg font-medium text-destructive mb-1">Không tìm thấy thông tin</h2>
+            <h2 className="text-lg font-medium text-destructive mb-1">
+              {t("recruitment:coreDashboard.requisitionDrawer.notFound.title")}
+            </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Yêu cầu tuyển dụng không tồn tại hoặc đã bị xóa.
+              {t("recruitment:coreDashboard.requisitionDrawer.notFound.description")}
             </p>
             <Button onClick={onClose} variant="outline" size="sm" className="rounded-full">
-              Đóng
+              {t("recruitment:coreDashboard.requisitionDrawer.notFound.close")}
             </Button>
           </div>
         )}

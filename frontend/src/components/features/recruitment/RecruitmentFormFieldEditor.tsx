@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { RECRUITMENT_FORM_FIELD_TYPES } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentFormField, RecruitmentFormFieldType } from "@/types/recruitment.types"
 
 import { LockKeyhole, Plus, Trash2 } from "lucide-react"
@@ -22,6 +23,13 @@ interface IRecruitmentFormFieldEditorProps {
 }
 
 export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFormFieldEditorProps) {
+  const { t } = useLocale()
+
+  const getFieldTypeLabel = (type: string) =>
+    type === "PARAGRAPH"
+      ? t("recruitment:postingsIntake.fieldTypes.PARAGRAPH")
+      : t("recruitment:postingsIntake.fieldTypes.SHORT_TEXT")
+
   const updateField = (index: number, patch: Partial<IRecruitmentFormField>) => {
     onChange(
       fields.map((field, fieldIndex) => (fieldIndex === index ? { ...field, ...patch } : field)),
@@ -45,14 +53,14 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
     <div className="grid gap-3">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <Label>Các trường ứng viên cần điền</Label>
+          <Label>{t("recruitment:postingsIntake.formFieldEditor.title")}</Label>
           <p className="mt-1 text-xs text-muted-foreground">
-            Mã field dùng để nối đúng dữ liệu khi đồng bộ từ Google Forms.
+            {t("recruitment:postingsIntake.formFieldEditor.description")}
           </p>
         </div>
         <Button type="button" size="sm" variant="outline" onClick={addField}>
           <Plus className="mr-2 h-4 w-4" />
-          Thêm field
+          {t("recruitment:postingsIntake.formFieldEditor.addField")}
         </Button>
       </div>
 
@@ -67,7 +75,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
             >
               <div className="grid gap-2">
                 <Label htmlFor={`field-label-${index}`}>
-                  Nhãn hiển thị{" "}
+                  {t("recruitment:postingsIntake.formFieldEditor.labelField")}{" "}
                   <span className="text-destructive" aria-hidden="true">
                     *
                   </span>
@@ -79,12 +87,12 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                   onChange={(event) => {
                     updateField(index, { label: event.target.value })
                   }}
-                  placeholder="Ví dụ: Kinh nghiệm nổi bật"
+                  placeholder={t("recruitment:postingsIntake.formFieldEditor.labelPlaceholder")}
                 />
               </div>
               <div className="grid gap-2">
                 <Label htmlFor={`field-key-${index}`}>
-                  Mã field{" "}
+                  {t("recruitment:postingsIntake.formFieldEditor.keyField")}{" "}
                   <span className="text-destructive" aria-hidden="true">
                     *
                   </span>
@@ -96,7 +104,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                   onChange={(event) => {
                     updateField(index, { key: event.target.value.toLowerCase() })
                   }}
-                  placeholder="kinh_nghiem_noi_bat"
+                  placeholder={t("recruitment:postingsIntake.formFieldEditor.keyPlaceholder")}
                   className="font-mono"
                 />
               </div>
@@ -104,7 +112,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                 {isLocked ? (
                   <span className="flex h-12 items-center gap-2 text-xs font-medium text-muted-foreground">
                     <LockKeyhole className="h-4 w-4" />
-                    Bắt buộc
+                    {t("recruitment:postingsIntake.formFieldEditor.required")}
                   </span>
                 ) : (
                   <div className="flex h-12 items-center gap-2">
@@ -116,7 +124,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                       }}
                     />
                     <Label htmlFor={`field-required-${index}`} className="text-xs">
-                      Bắt buộc
+                      {t("recruitment:postingsIntake.formFieldEditor.required")}
                     </Label>
                   </div>
                 )}
@@ -128,7 +136,9 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                     onClick={() => {
                       removeField(index)
                     }}
-                    aria-label={`Xóa field ${field.label || field.key}`}
+                    aria-label={t("recruitment:postingsIntake.formFieldEditor.removeFieldAria", {
+                      name: field.label || field.key,
+                    })}
                   >
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
@@ -136,7 +146,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
               </div>
               {!isSystemField && (
                 <div className="grid gap-2 sm:col-span-2">
-                  <Label>Kiểu câu trả lời</Label>
+                  <Label>{t("recruitment:postingsIntake.formFieldEditor.answerTypeLabel")}</Label>
                   <Select
                     value={field.type}
                     onValueChange={(type) => {
@@ -149,7 +159,7 @@ export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFor
                     <SelectContent>
                       {RECRUITMENT_FORM_FIELD_TYPES.map((item) => (
                         <SelectItem key={item.value} value={item.value}>
-                          {item.label}
+                          {getFieldTypeLabel(item.value)}
                         </SelectItem>
                       ))}
                     </SelectContent>

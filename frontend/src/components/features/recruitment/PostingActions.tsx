@@ -4,6 +4,7 @@ import {
   usePublishJobPosting,
   useSyncJobPosting,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import type { IJobPosting } from "@/types/recruitment.types"
 
@@ -17,6 +18,7 @@ export interface IPostingActionsProps {
 
 /** Action buttons in job-posting table rows for publishing, syncing, and opening workspaces. */
 export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProps) {
+  const { t } = useLocale()
   const publish = usePublishJobPosting()
   const sync = useSyncJobPosting()
   const { hasPermission } = usePermission()
@@ -45,14 +47,18 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
           <Button
             size="sm"
             variant="ghost"
-            aria-label={`Mở workspace ${posting.requisition?.title ?? posting.sourceCode}`}
+            aria-label={t("recruitment:postingsIntake.postingActions.openWorkspaceAria", {
+              target: posting.requisition?.title ?? posting.sourceCode,
+            })}
             onClick={onOpenWorkspace}
             className="h-8 w-8 rounded-full p-0 hover:bg-muted"
           >
             <Eye className="size-3.5" />
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Xem chi tiết bài đăng</TooltipContent>
+        <TooltipContent>
+          {t("recruitment:postingsIntake.postingActions.viewDetailsTooltip")}
+        </TooltipContent>
       </Tooltip>
       {posting.postingUrl && (
         <Tooltip>
@@ -64,10 +70,12 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
               className="inline-flex h-8 items-center gap-1 rounded-full border border-border px-3 text-xs font-medium text-primary hover:bg-muted"
             >
               <ExternalLink className="size-3.5" />
-              Mở form
+              {t("recruitment:postingsIntake.postingActions.openForm")}
             </a>
           </TooltipTrigger>
-          <TooltipContent>Xem form ứng tuyển công khai</TooltipContent>
+          <TooltipContent>
+            {t("recruitment:postingsIntake.postingActions.openFormTooltip")}
+          </TooltipContent>
         </Tooltip>
       )}
       {canPublish && (
@@ -81,7 +89,7 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
           className="h-8 gap-1.5 rounded-full text-xs"
         >
           <FileSpreadsheet className="size-3.5" />
-          Public
+          {t("recruitment:postingsIntake.postingActions.publish")}
         </Button>
       )}
       {canSync && (
@@ -99,7 +107,9 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
               <RefreshCw className="size-3.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Đồng bộ dữ liệu ứng viên</TooltipContent>
+          <TooltipContent>
+            {t("recruitment:postingsIntake.postingActions.syncTooltip")}
+          </TooltipContent>
         </Tooltip>
       )}
     </div>

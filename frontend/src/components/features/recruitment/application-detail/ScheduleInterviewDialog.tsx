@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
@@ -72,6 +73,8 @@ export function ScheduleInterviewDialog({
   onSubmit,
   isPending,
 }: IScheduleInterviewDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg rounded-3xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">
@@ -82,10 +85,14 @@ export function ScheduleInterviewDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-foreground">
-                Lên lịch phỏng vấn mới
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.title",
+                )}
               </DialogTitle>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Chọn vòng phỏng vấn (Cột Kanban), thời gian & người phụ trách
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.description",
+                )}
               </p>
             </div>
           </div>
@@ -115,7 +122,7 @@ export function ScheduleInterviewDialog({
             }}
             className="h-9 rounded-full border-border/80 px-5 text-xs font-bold hover:bg-secondary"
           >
-            Hủy
+            {t("recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.cancel")}
           </Button>
           <Button
             type="button"
@@ -123,7 +130,13 @@ export function ScheduleInterviewDialog({
             disabled={!roundTitle.trim() || !roundScheduledAt || isPending}
             className="h-9 rounded-full bg-primary px-6 text-xs font-bold text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90"
           >
-            {isPending ? "Đang tạo..." : "Xác nhận tạo lịch"}
+            {isPending
+              ? t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.creating",
+                )
+              : t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.submit",
+                )}
           </Button>
         </DialogFooter>
       </DialogContent>

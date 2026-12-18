@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   BGC_GROUP_LABELS,
-  BGC_STATUS_LABELS,
-  BGC_STATUS_VARIANTS,
+  getBgcStatusLabel,
+  getBgcStatusVariant,
 } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { ShieldCheck, UserCheck } from "lucide-react"
@@ -23,20 +24,27 @@ export function BackgroundCheckDetailTitle({
 }: {
   backgroundCheck: IBackgroundCheck
 }) {
+  const { t } = useLocale()
+  const groupLabel =
+    (Reflect.get(BGC_GROUP_LABELS, backgroundCheck.group) as string | undefined) ||
+    t("recruitment:candidatesKanban.backgroundChecks.detail.groupFallback", {
+      group: backgroundCheck.group,
+    })
+
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="outline" className="rounded-control border-primary text-primary">
-          {BGC_GROUP_LABELS[backgroundCheck.group] || `Nhóm ${backgroundCheck.group}`}
+          {groupLabel}
         </Badge>
         <StatusPill
-          label={BGC_STATUS_LABELS[backgroundCheck.status] || backgroundCheck.status}
-          variant={BGC_STATUS_VARIANTS[backgroundCheck.status] ?? "neutral"}
+          label={getBgcStatusLabel(backgroundCheck.status)}
+          variant={getBgcStatusVariant(backgroundCheck.status)}
         />
       </div>
       <div className="text-lg font-bold text-foreground flex items-center gap-2">
         <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-        <span>Kiểm tra thông tin (Background Check)</span>
+        <span>{t("recruitment:candidatesKanban.backgroundChecks.detail.title")}</span>
       </div>
     </div>
   )
@@ -48,29 +56,37 @@ export function BackgroundCheckDetailContent({
 }: {
   backgroundCheck: IBackgroundCheck
 }) {
+  const { t, locale } = useLocale()
+  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+
   return (
     <div className="grid gap-4 text-sm">
       <div className="rounded-lg bg-muted/30 p-4 border border-border space-y-3">
         <div>
-          <span className="text-xs text-muted-foreground block font-medium">Ứng viên</span>
+          <span className="text-xs text-muted-foreground block font-medium">
+            {t("recruitment:candidatesKanban.backgroundChecks.detail.candidate")}
+          </span>
           <span className="text-sm font-semibold text-foreground">
             {backgroundCheck.candidateName}
           </span>
         </div>
         <div>
-          <span className="text-xs text-muted-foreground block font-medium">Vị trí tuyển dụng</span>
+          <span className="text-xs text-muted-foreground block font-medium">
+            {t("recruitment:candidatesKanban.backgroundChecks.detail.position")}
+          </span>
           <span className="text-sm font-medium text-foreground">
             {backgroundCheck.positionTitle}
           </span>
         </div>
         <div>
           <span className="text-xs text-muted-foreground block font-medium">
-            Người thẩm định / kiểm tra
+            {t("recruitment:candidatesKanban.backgroundChecks.detail.verifier")}
           </span>
           <div className="flex items-center gap-1.5 mt-0.5">
             <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="text-sm font-medium text-foreground">
-              {backgroundCheck.verifiedByName || "Chưa phân công"}
+              {backgroundCheck.verifiedByName ||
+                t("recruitment:candidatesKanban.backgroundChecks.detail.unassigned")}
             </span>
           </div>
         </div>
@@ -79,7 +95,7 @@ export function BackgroundCheckDetailContent({
       {backgroundCheck.remarks && (
         <div className="space-y-1.5">
           <span className="text-xs text-muted-foreground block font-medium">
-            Ghi chú / Kết quả thẩm định
+            {t("recruitment:candidatesKanban.backgroundChecks.detail.remarks")}
           </span>
           <div className="rounded-lg bg-muted/20 p-3 border border-border text-xs text-foreground whitespace-pre-wrap">
             {backgroundCheck.remarks}
@@ -89,19 +105,19 @@ export function BackgroundCheckDetailContent({
 
       <div className="grid grid-cols-2 gap-4 text-xs text-muted-foreground pt-2 border-t border-border">
         <div>
-          <span>Ngày bắt đầu: </span>
+          <span>{t("recruitment:candidatesKanban.backgroundChecks.detail.startDate")}</span>
           <span className="font-medium text-foreground">
             {backgroundCheck.createdAt
-              ? new Date(backgroundCheck.createdAt).toLocaleDateString("vi-VN")
+              ? new Date(backgroundCheck.createdAt).toLocaleDateString(intlLocale)
               : "—"}
           </span>
         </div>
         <div>
-          <span>Hoàn thành: </span>
+          <span>{t("recruitment:candidatesKanban.backgroundChecks.detail.completedDate")}</span>
           <span className="font-medium text-foreground">
             {backgroundCheck.completedAt
-              ? new Date(backgroundCheck.completedAt).toLocaleDateString("vi-VN")
-              : "Chưa xong"}
+              ? new Date(backgroundCheck.completedAt).toLocaleDateString(intlLocale)
+              : t("recruitment:candidatesKanban.backgroundChecks.detail.notCompleted")}
           </span>
         </div>
       </div>
@@ -115,6 +131,8 @@ export function ViewBackgroundCheckDialog({
   onOpenChange,
   backgroundCheck,
 }: IViewBackgroundCheckDialogProps) {
+  const { t } = useLocale()
+
   return !backgroundCheck ? null : (
     <AppDrawer
       isOpen={open}
@@ -131,7 +149,7 @@ export function ViewBackgroundCheckDialog({
             onOpenChange(false)
           }}
         >
-          Đóng
+          {t("recruitment:candidatesKanban.backgroundChecks.detail.close")}
         </Button>
       }
     >

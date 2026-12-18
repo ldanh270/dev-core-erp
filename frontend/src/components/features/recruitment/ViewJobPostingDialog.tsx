@@ -8,12 +8,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import {
+  getPostingChannelLabel,
+  getPostingStatusLabel,
+} from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { toast } from "@/lib/toast"
 import type { IJobPosting, IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
 import { formatCurrency, formatDateTime } from "@/utils/formatters"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import {
   Briefcase,
@@ -33,27 +38,8 @@ import {
   Wallet,
 } from "lucide-react"
 
-const DEFAULT_POSTING_FIELDS: IRecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "SHORT_TEXT", required: true },
-  { key: "email", label: "Email", type: "SHORT_TEXT", required: true },
-  { key: "phone", label: "Số điện thoại", type: "SHORT_TEXT", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "SHORT_TEXT", required: false },
-]
-
-const channelLabel = (value: string) =>
-  POSTING_CHANNELS.find((item) => item.value === value)?.label ?? value
-
-const EMPLOYMENT_TYPE_LABELS = new Map<string, string>([
-  ["full_time", "Toàn thời gian"],
-  ["part_time", "Bán thời gian"],
-  ["contractor", "Hợp đồng"],
-  ["intern", "Thực tập"],
-])
-
-const formatEmploymentType = (type?: string) =>
-  type ? (EMPLOYMENT_TYPE_LABELS.get(type) ?? type) : "—"
-
 function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
+  const { t, locale } = useLocale()
   const isGoogleForm = posting.channel === "GOOGLE_FORM"
 
   return (
@@ -65,16 +51,10 @@ function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
             className="rounded-full px-3 py-1 bg-primary/10 text-primary border-primary/20 text-xs font-semibold"
           >
             <Globe className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-            {channelLabel(posting.channel)}
+            {getPostingChannelLabel(posting.channel, locale)}
           </Badge>
           <StatusPill
-            label={
-              posting.status === "OPEN"
-                ? "Đang mở"
-                : posting.status === "CLOSED"
-                  ? "Đã đóng"
-                  : "Nháp"
-            }
+            label={getPostingStatusLabel(posting.status, locale)}
             variant={
               posting.status === "OPEN"
                 ? "success"
@@ -86,13 +66,22 @@ function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
         </div>
         {isGoogleForm && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span>Kết nối:</span>
+            <span>{t("recruitment:postingsIntake.viewPostingDialog.connectorLabel")}</span>
             {posting.connectorStatus === "READY" ? (
-              <StatusPill label="Sẵn sàng" variant="success" />
+              <StatusPill
+                label={t("recruitment:postingsIntake.connectorStatuses.READY")}
+                variant="success"
+              />
             ) : posting.connectorStatus === "ERROR" ? (
-              <StatusPill label="Lỗi kết nối" variant="danger" />
+              <StatusPill
+                label={t("recruitment:postingsIntake.connectorStatuses.ERROR")}
+                variant="danger"
+              />
             ) : (
-              <StatusPill label="Chưa cấu hình" variant="warning" />
+              <StatusPill
+                label={t("recruitment:postingsIntake.connectorStatuses.NOT_CONFIGURED")}
+                variant="warning"
+              />
             )}
           </div>
         )}
@@ -100,27 +89,45 @@ function JobPostingHeaderSection({ posting }: { posting: IJobPosting }) {
 
       <DialogTitle className="text-xl font-bold text-foreground flex items-center gap-2">
         <Briefcase className="h-5 w-5 text-primary shrink-0" />
-        Chi tiết Bài đăng tuyển dụng
+        {t("recruitment:postingsIntake.viewPostingDialog.title")}
       </DialogTitle>
     </DialogHeader>
   )
 }
 
 function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisition | null }) {
+  const { t } = useLocale()
+  const negotiableLabel = t("recruitment:postingsIntake.viewPostingDialog.negotiable")
   const salaryDisplay =
     requisition?.salaryMin || requisition?.salaryMax
-      ? `${formatCurrency(requisition.salaryMin) ?? "0 ₫"} - ${formatCurrency(requisition.salaryMax) ?? "Thỏa thuận"}`
-      : "Thỏa thuận"
+      ? `${formatCurrency(requisition.salaryMin) ?? "0 ₫"} - ${formatCurrency(requisition.salaryMax) ?? negotiableLabel}`
+      : negotiableLabel
+
+  const formatEmploymentType = (type?: string) => {
+    switch (type) {
+      case "full_time":
+        return t("recruitment:postingsIntake.employmentTypes.full_time")
+      case "part_time":
+        return t("recruitment:postingsIntake.employmentTypes.part_time")
+      case "contractor":
+        return t("recruitment:postingsIntake.employmentTypes.contractor")
+      case "intern":
+        return t("recruitment:postingsIntake.employmentTypes.intern")
+      default:
+        return type || "—"
+    }
+  }
 
   return (
     <div className="rounded-xl bg-card p-4 border border-border space-y-3 shadow-xs">
       <div className="flex items-start justify-between gap-3">
         <div>
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Vị trí tuyển dụng
+            {t("recruitment:postingsIntake.viewPostingDialog.requisitionLabel")}
           </span>
           <h3 className="text-lg font-bold text-foreground mt-0.5">
-            {requisition?.title ?? "Chưa rõ vị trí"}
+            {requisition?.title ??
+              t("recruitment:postingsIntake.viewPostingDialog.unknownPosition")}
           </h3>
         </div>
         {requisition?.code && (
@@ -136,19 +143,22 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-border/60 text-xs">
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Building2 className="h-3.5 w-3.5 text-muted-foreground" /> Phòng ban
+            <Building2 className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            {t("recruitment:postingsIntake.viewPostingDialog.department")}
           </span>
           <p className="font-semibold text-foreground">{requisition?.department || "—"}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Layers className="h-3.5 w-3.5 text-muted-foreground" /> Cấp bậc
+            <Layers className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            {t("recruitment:postingsIntake.viewPostingDialog.level")}
           </span>
           <p className="font-semibold text-foreground">{requisition?.positionLevel || "—"}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground" /> Hình thức
+            <Clock className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            {t("recruitment:postingsIntake.viewPostingDialog.employmentType")}
           </span>
           <p className="font-semibold text-foreground">
             {formatEmploymentType(requisition?.employmentType)}
@@ -156,20 +166,27 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Wallet className="h-3.5 w-3.5 text-muted-foreground" /> Mức lương
+            <Wallet className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            {t("recruitment:postingsIntake.viewPostingDialog.salary")}
           </span>
           <p className="font-semibold text-primary">{salaryDisplay}</p>
         </div>
         <div className="space-y-1">
           <span className="text-muted-foreground flex items-center gap-1">
-            <Users className="h-3.5 w-3.5 text-muted-foreground" /> Số lượng tuyển
+            <Users className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+            {t("recruitment:postingsIntake.viewPostingDialog.headcount")}
           </span>
-          <p className="font-semibold text-foreground">{requisition?.headcount ?? 1} ứng viên</p>
+          <p className="font-semibold text-foreground">
+            {t("recruitment:postingsIntake.viewPostingDialog.candidatesCount", {
+              count: requisition?.headcount ?? 1,
+            })}
+          </p>
         </div>
         {requisition?.requestedBy?.fullName && (
           <div className="space-y-1">
             <span className="text-muted-foreground flex items-center gap-1">
-              <UserCheck className="h-3.5 w-3.5 text-muted-foreground" /> Người tạo
+              <UserCheck className="h-3.5 w-3.5 text-muted-foreground" />{" "}
+              {t("recruitment:postingsIntake.viewPostingDialog.createdBy")}
             </span>
             <p className="font-semibold text-foreground">{requisition.requestedBy.fullName}</p>
           </div>
@@ -180,13 +197,14 @@ function JobPostingRequisitionCard({ requisition }: { requisition?: IJobRequisit
 }
 
 function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null }) {
+  const { t } = useLocale()
   const [copiedLink, setCopiedLink] = useState(false)
 
   const handleCopyLink = () => {
     if (!postingUrl) return
     void navigator.clipboard.writeText(postingUrl)
     setCopiedLink(true)
-    toast.success("Đã sao chép đường dẫn ứng tuyển!")
+    toast.success(t("recruitment:postingsIntake.viewPostingDialog.copiedLinkToast"))
     setTimeout(() => {
       setCopiedLink(false)
     }, 2000)
@@ -194,10 +212,13 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
 
   return !postingUrl ? (
     <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-300">
-      <p className="font-semibold">Chưa phát hành đường dẫn công khai</p>
+      <p className="font-semibold">
+        {t("recruitment:postingsIntake.viewPostingDialog.unpublishedTitle")}
+      </p>
       <p className="mt-0.5 text-amber-700/80 dark:text-amber-400/80">
-        Nhấn nút <strong>Public</strong> ở trang danh sách bài đăng để tự động tạo Google Form và
-        phát hành link cho ứng viên.
+        {t("recruitment:postingsIntake.viewPostingDialog.unpublishedDescriptionBefore")}{" "}
+        <strong>{t("recruitment:postingsIntake.postingActions.publish")}</strong>{" "}
+        {t("recruitment:postingsIntake.viewPostingDialog.unpublishedDescriptionAfter")}
       </p>
     </div>
   ) : (
@@ -205,7 +226,7 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
       <div className="flex items-center gap-2">
         <Link2 className="h-4 w-4 text-primary shrink-0" />
         <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-          Đường dẫn ứng tuyển công khai (Google Form)
+          {t("recruitment:postingsIntake.viewPostingDialog.publicLinkTitle")}
         </span>
       </div>
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-background rounded-lg p-3 border border-border">
@@ -222,12 +243,14 @@ function JobPostingPublicLinkBanner({ postingUrl }: { postingUrl?: string | null
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
-            {copiedLink ? "Đã chép" : "Sao chép"}
+            {copiedLink
+              ? t("recruitment:postingsIntake.viewPostingDialog.copied")
+              : t("recruitment:postingsIntake.viewPostingDialog.copy")}
           </Button>
           <a href={postingUrl} target="_blank" rel="noreferrer">
             <Button size="sm" className="rounded-full text-xs gap-1.5 h-8">
               <ExternalLink className="h-3.5 w-3.5" />
-              Mở form
+              {t("recruitment:postingsIntake.postingActions.openForm")}
             </Button>
           </a>
         </div>
@@ -243,12 +266,13 @@ function JobPostingConnectorFields({
   sourceCode: string
   fields: IRecruitmentFormField[]
 }) {
+  const { t } = useLocale()
   const [copiedCode, setCopiedCode] = useState(false)
 
   const handleCopyCode = () => {
     void navigator.clipboard.writeText(sourceCode)
     setCopiedCode(true)
-    toast.success("Đã sao chép mã nguồn!")
+    toast.success(t("recruitment:postingsIntake.viewPostingDialog.copiedCodeToast"))
     setTimeout(() => {
       setCopiedCode(false)
     }, 2000)
@@ -259,7 +283,7 @@ function JobPostingConnectorFields({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl bg-card p-3.5 border border-border space-y-1.5">
           <span className="text-xs font-medium text-muted-foreground block">
-            Mã nguồn (Source Code)
+            {t("recruitment:postingsIntake.viewPostingDialog.sourceCodeLabel")}
           </span>
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-xs font-mono font-medium text-foreground truncate">
@@ -271,7 +295,7 @@ function JobPostingConnectorFields({
               variant="ghost"
               onClick={handleCopyCode}
               className="h-7 w-7 p-0 rounded-full shrink-0"
-              title="Sao chép Mã nguồn"
+              title={t("recruitment:postingsIntake.viewPostingDialog.copySourceCodeTitle")}
             >
               {copiedCode ? (
                 <Check className="h-3.5 w-3.5 text-emerald-500" />
@@ -284,7 +308,7 @@ function JobPostingConnectorFields({
 
         <div className="rounded-xl bg-card p-3.5 border border-border space-y-1.5">
           <span className="text-xs font-medium text-muted-foreground block">
-            Mã biểu mẫu Google (External Form ID)
+            {t("recruitment:postingsIntake.viewPostingDialog.externalFormIdLabel")}
           </span>
           <p className="text-xs font-mono font-semibold text-foreground truncate">
             {sourceCode.replace(/^GFORM_/, "") || "—"}
@@ -296,7 +320,9 @@ function JobPostingConnectorFields({
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-primary shrink-0" />
           <span className="text-xs font-bold text-foreground uppercase tracking-wider">
-            Các trường thu thập thông tin ({fields.length})
+            {t("recruitment:postingsIntake.viewPostingDialog.fieldsTitle", {
+              count: fields.length,
+            })}
           </span>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -308,7 +334,9 @@ function JobPostingConnectorFields({
               <span>{field.label}</span>
               {field.required && <span className="text-destructive font-bold">*</span>}
               <span className="text-[10px] text-muted-foreground bg-background px-1.5 py-0.5 rounded-full border border-border">
-                {field.type === "PARAGRAPH" ? "Đoạn văn" : "Văn bản ngắn"}
+                {field.type === "PARAGRAPH"
+                  ? t("recruitment:postingsIntake.fieldTypes.PARAGRAPH")
+                  : t("recruitment:postingsIntake.fieldTypes.SHORT_TEXT_BADGE")}
               </span>
             </div>
           ))}
@@ -325,7 +353,40 @@ export interface IViewJobPostingDialogProps {
 }
 
 export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPostingDialogProps) {
-  const fields = posting?.fields ?? DEFAULT_POSTING_FIELDS
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
+  const defaultPostingFields = useMemo<IRecruitmentFormField[]>(
+    () => [
+      {
+        key: "full_name",
+        label: t("recruitment:postingsIntake.defaultFields.fullName"),
+        type: "SHORT_TEXT",
+        required: true,
+      },
+      {
+        key: "email",
+        label: t("recruitment:postingsIntake.defaultFields.email"),
+        type: "SHORT_TEXT",
+        required: true,
+      },
+      {
+        key: "phone",
+        label: t("recruitment:postingsIntake.defaultFields.phone"),
+        type: "SHORT_TEXT",
+        required: false,
+      },
+      {
+        key: "cv_url",
+        label: t("recruitment:postingsIntake.defaultFields.cvUrl"),
+        type: "SHORT_TEXT",
+        required: false,
+      },
+    ],
+    [t],
+  )
+
+  const fields = posting?.fields ?? defaultPostingFields
 
   return !posting ? null : (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -343,10 +404,10 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
             <div className="flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
               <span>
-                Ngày tạo:{" "}
+                {t("recruitment:postingsIntake.viewPostingDialog.createdAt")}{" "}
                 <strong>
                   {posting.createdAt
-                    ? new Date(posting.createdAt).toLocaleDateString("vi-VN")
+                    ? new Date(posting.createdAt).toLocaleDateString(dateLocale)
                     : "—"}
                 </strong>
               </span>
@@ -355,8 +416,8 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
               <div className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-500" />
                 <span>
-                  Phát hành:{" "}
-                  <strong>{new Date(posting.publishedAt).toLocaleDateString("vi-VN")}</strong>
+                  {t("recruitment:postingsIntake.viewPostingDialog.publishedAt")}{" "}
+                  <strong>{new Date(posting.publishedAt).toLocaleDateString(dateLocale)}</strong>
                 </span>
               </div>
             )}
@@ -364,7 +425,8 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
               <div className="flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-primary" />
                 <span>
-                  Đồng bộ gần nhất: <strong>{formatDateTime(posting.lastSyncedAt)}</strong>
+                  {t("recruitment:postingsIntake.viewPostingDialog.lastSyncedAt")}{" "}
+                  <strong>{formatDateTime(posting.lastSyncedAt)}</strong>
                 </span>
               </div>
             )}
@@ -379,7 +441,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
               onOpenChange(false)
             }}
           >
-            Đóng
+            {t("common:actions.close")}
           </Button>
         </DialogFooter>
       </DialogContent>

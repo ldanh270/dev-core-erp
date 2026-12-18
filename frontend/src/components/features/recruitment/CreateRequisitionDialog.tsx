@@ -20,12 +20,13 @@ import {
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { EMPLOYEE_TYPES, EMPLOYEE_TYPE_LABELS } from "@/config/entities/employee.config"
+import { EMPLOYEE_TYPES, getEmployeeTypeLabel } from "@/config/entities/employee.config"
 import {
   REQUISITION_PRIORITIES,
-  REQUISITION_PRIORITY_LABELS,
+  getRequisitionPriorityLabel,
 } from "@/config/entities/recruitment.config"
 import { useRequisitionForm } from "@/hooks/recruitment/use-requisition-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRequisitionApprover } from "@/lib/api/recruitment.api"
 import { cn } from "@/lib/utils"
 import type { RequisitionFormValues } from "@/schemas/recruitment.schema"
@@ -34,9 +35,6 @@ import type { IJobRequisition } from "@/types/recruitment.types"
 import type { ReactNode } from "react"
 
 import type { UseFormReturn } from "react-hook-form"
-
-const EMPLOYEE_TYPE_MAP = new Map(Object.entries(EMPLOYEE_TYPE_LABELS))
-const PRIORITY_LABEL_MAP = new Map(Object.entries(REQUISITION_PRIORITY_LABELS))
 
 /**
  * Presentational wrapper rendering an accessible form field label, error text, and children.
@@ -81,10 +79,15 @@ function RequisitionApproverField({
   approvers: IRequisitionApprover[]
   isLoadingApprovers: boolean
 }) {
+  const { t } = useLocale()
   const error = form.formState.errors.approverId?.message
 
   return (
-    <RequisitionFieldWrapper label="Người duyệt" required error={error}>
+    <RequisitionFieldWrapper
+      label={t("recruitment:coreDashboard.createRequisitionDialog.fields.approver")}
+      required
+      error={error}
+    >
       {isLoadingApprovers ? (
         <Skeleton className="h-10 w-full rounded-full" />
       ) : (
@@ -96,7 +99,11 @@ function RequisitionApproverField({
           disabled={approvers.length === 0}
         >
           <SelectTrigger className="w-full">
-            <SelectValue placeholder="Chọn người có quyền duyệt" />
+            <SelectValue
+              placeholder={t(
+                "recruitment:coreDashboard.createRequisitionDialog.fields.approverPlaceholder",
+              )}
+            />
           </SelectTrigger>
           <SelectContent>
             {approvers.map((approver) => (
@@ -110,7 +117,7 @@ function RequisitionApproverField({
       )}
       {!isLoadingApprovers && approvers.length === 0 && (
         <p className="text-sm text-destructive">
-          Chưa có nhân viên nào được cấp quyền recruitment.requisition.approve.
+          {t("recruitment:coreDashboard.createRequisitionDialog.fields.noApproversError")}
         </p>
       )}
     </RequisitionFieldWrapper>
@@ -136,21 +143,27 @@ function RequisitionFormFields({
   approvers: IRequisitionApprover[]
   isLoadingApprovers: boolean
 }) {
+  const { t } = useLocale()
   const errors = form.formState.errors
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <RequisitionFieldWrapper
-        label="Vị trí cần tuyển"
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.title")}
         required
         error={errors.title?.message}
         className="sm:col-span-2"
       >
-        <Input placeholder="Ví dụ: Frontend Developer" {...form.register("title")} />
+        <Input
+          placeholder={t(
+            "recruitment:coreDashboard.createRequisitionDialog.fields.titlePlaceholder",
+          )}
+          {...form.register("title")}
+        />
       </RequisitionFieldWrapper>
 
       <RequisitionFieldWrapper
-        label="Loại hình làm việc"
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.employmentType")}
         required
         error={errors.employmentType?.message}
       >
@@ -168,14 +181,18 @@ function RequisitionFormFields({
           <SelectContent>
             {EMPLOYEE_TYPES.map((type) => (
               <SelectItem key={type} value={type}>
-                {EMPLOYEE_TYPE_MAP.get(type) || type}
+                {getEmployeeTypeLabel(type)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Số lượng" required error={errors.headcount?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.headcount")}
+        required
+        error={errors.headcount?.message}
+      >
         <Input
           type="number"
           inputMode="numeric"
@@ -185,15 +202,34 @@ function RequisitionFormFields({
         />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Phòng ban" error={errors.department?.message}>
-        <Input placeholder="Ví dụ: Công nghệ" {...form.register("department")} />
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.department")}
+        error={errors.department?.message}
+      >
+        <Input
+          placeholder={t(
+            "recruitment:coreDashboard.createRequisitionDialog.fields.departmentPlaceholder",
+          )}
+          {...form.register("department")}
+        />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Cấp bậc" error={errors.positionLevel?.message}>
-        <Input placeholder="Ví dụ: Junior, Senior" {...form.register("positionLevel")} />
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.positionLevel")}
+        error={errors.positionLevel?.message}
+      >
+        <Input
+          placeholder={t(
+            "recruitment:coreDashboard.createRequisitionDialog.fields.positionLevelPlaceholder",
+          )}
+          {...form.register("positionLevel")}
+        />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Mức lương tối thiểu" error={errors.salaryMin?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.salaryMin")}
+        error={errors.salaryMin?.message}
+      >
         <Input
           type="number"
           inputMode="numeric"
@@ -204,7 +240,10 @@ function RequisitionFormFields({
         />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Mức lương tối đa" error={errors.salaryMax?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.salaryMax")}
+        error={errors.salaryMax?.message}
+      >
         <Input
           type="number"
           inputMode="numeric"
@@ -215,7 +254,11 @@ function RequisitionFormFields({
         />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Ưu tiên" required error={errors.priority?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.priority")}
+        required
+        error={errors.priority?.message}
+      >
         <Select
           value={priority}
           onValueChange={(value) => {
@@ -230,7 +273,7 @@ function RequisitionFormFields({
           <SelectContent>
             {REQUISITION_PRIORITIES.map((p) => (
               <SelectItem key={p} value={p}>
-                {PRIORITY_LABEL_MAP.get(p) ?? p}
+                {getRequisitionPriorityLabel(p)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -244,7 +287,10 @@ function RequisitionFormFields({
         isLoadingApprovers={isLoadingApprovers}
       />
 
-      <RequisitionFieldWrapper label="Ngày dự kiến tuyển" error={errors.targetHireDate?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.targetHireDate")}
+        error={errors.targetHireDate?.message}
+      >
         <DatePicker
           value={targetHireDate || null}
           size="sm"
@@ -257,7 +303,10 @@ function RequisitionFormFields({
         />
       </RequisitionFieldWrapper>
 
-      <RequisitionFieldWrapper label="Ngày dự kiến đóng" error={errors.targetCloseDate?.message}>
+      <RequisitionFieldWrapper
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.targetCloseDate")}
+        error={errors.targetCloseDate?.message}
+      >
         <DatePicker
           value={targetCloseDate || null}
           size="sm"
@@ -271,12 +320,14 @@ function RequisitionFormFields({
       </RequisitionFieldWrapper>
 
       <RequisitionFieldWrapper
-        label="Lý do tuyển dụng"
+        label={t("recruitment:coreDashboard.createRequisitionDialog.fields.reason")}
         error={errors.reason?.message}
         className="sm:col-span-2"
       >
         <Textarea
-          placeholder="Bổ sung nhân sự, thay thế, mở rộng đội ngũ..."
+          placeholder={t(
+            "recruitment:coreDashboard.createRequisitionDialog.fields.reasonPlaceholder",
+          )}
           {...form.register("reason")}
         />
       </RequisitionFieldWrapper>
@@ -299,6 +350,7 @@ export function CreateRequisitionDialog({
   onOpenChange,
   requisition,
 }: ICreateRequisitionDialogProps) {
+  const { t } = useLocale()
   const {
     form,
     employmentType,
@@ -322,12 +374,14 @@ export function CreateRequisitionDialog({
         <form className="grid gap-6" noValidate onSubmit={form.handleSubmit(onSubmit)}>
           <DialogHeader>
             <DialogTitle className="text-lg font-bold">
-              {isEdit ? "Chỉnh sửa yêu cầu tuyển dụng" : "Tạo yêu cầu tuyển dụng"}
+              {isEdit
+                ? t("recruitment:coreDashboard.createRequisitionDialog.editTitle")
+                : t("recruitment:coreDashboard.createRequisitionDialog.createTitle")}
             </DialogTitle>
             <DialogDescription>
               {isEdit
-                ? "Chỉnh sửa các trường của yêu cầu tuyển dụng."
-                : "Tạo bản nháp để gửi duyệt trước khi đăng tuyển."}
+                ? t("recruitment:coreDashboard.createRequisitionDialog.editDescription")
+                : t("recruitment:coreDashboard.createRequisitionDialog.createDescription")}
             </DialogDescription>
           </DialogHeader>
 
@@ -348,16 +402,16 @@ export function CreateRequisitionDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={close} disabled={isPending}>
-              Hủy
+              {t("recruitment:coreDashboard.createRequisitionDialog.cancel")}
             </Button>
             <Button type="submit" disabled={isPending}>
               {isPending
                 ? isEdit
-                  ? "Đang lưu..."
-                  : "Đang tạo..."
+                  ? t("recruitment:coreDashboard.createRequisitionDialog.saving")
+                  : t("recruitment:coreDashboard.createRequisitionDialog.creating")
                 : isEdit
-                  ? "Lưu thay đổi"
-                  : "Tạo yêu cầu"}
+                  ? t("recruitment:coreDashboard.createRequisitionDialog.saveChanges")
+                  : t("recruitment:coreDashboard.createRequisitionDialog.createSubmit")}
             </Button>
           </DialogFooter>
         </form>

@@ -17,6 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useCreateOffer } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import type { IKanbanApplication } from "@/types/recruitment.types"
 
 import { useEffect, useState } from "react"
@@ -30,10 +31,10 @@ interface ICreateOfferDialogProps {
 }
 
 const EMPLOYMENT_TYPES = [
-  ["full_time", "Toàn thời gian"],
-  ["part_time", "Bán thời gian"],
-  ["contractor", "Hợp đồng"],
-  ["intern", "Thực tập"],
+  ["full_time", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.fullTime"],
+  ["part_time", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.partTime"],
+  ["contractor", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.contractor"],
+  ["intern", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.intern"],
 ] as const
 
 export function CreateOfferDialog({
@@ -43,6 +44,7 @@ export function CreateOfferDialog({
   onOpenChange,
   onCreated,
 }: ICreateOfferDialogProps) {
+  const { t } = useLocale()
   const [applicationId, setApplicationId] = useState("")
   const [salary, setSalary] = useState("")
   const [startDate, setStartDate] = useState("")
@@ -101,25 +103,29 @@ export function CreateOfferDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-lg rounded-xl border-border bg-popover">
         <DialogHeader>
-          <DialogTitle>Tạo offer nháp</DialogTitle>
+          <DialogTitle>{t("recruitment:interviewsOffers.createOfferDialog.title")}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label>Ứng viên</Label>
+            <Label>{t("recruitment:interviewsOffers.createOfferDialog.candidateLabel")}</Label>
             {applications.length === 1 || defaultApplicationId ? (
               <Input
                 readOnly
                 value={
                   application
                     ? `${application.candidate.fullName} · ${application.requisition.title}`
-                    : "Đang chọn..."
+                    : t("recruitment:interviewsOffers.createOfferDialog.selectingFallback")
                 }
                 className="rounded-full bg-muted font-medium text-foreground cursor-not-allowed"
               />
             ) : (
               <Select value={applicationId} onValueChange={setApplicationId}>
                 <SelectTrigger className="rounded-full">
-                  <SelectValue placeholder="Chọn ứng viên" />
+                  <SelectValue
+                    placeholder={t(
+                      "recruitment:interviewsOffers.createOfferDialog.candidatePlaceholder",
+                    )}
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {applications.map((item) => (
@@ -133,7 +139,7 @@ export function CreateOfferDialog({
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             <div className="grid gap-2">
-              <Label>Mức lương (VND)</Label>
+              <Label>{t("recruitment:interviewsOffers.createOfferDialog.salaryLabel")}</Label>
               <Input
                 type="number"
                 min="1"
@@ -145,26 +151,28 @@ export function CreateOfferDialog({
               />
             </div>
             <div className="grid gap-2">
-              <Label>Ngày bắt đầu</Label>
+              <Label>{t("recruitment:interviewsOffers.createOfferDialog.startDateLabel")}</Label>
               <DatePicker
                 value={startDate || null}
                 onChange={(val) => {
                   setStartDate(val || "")
                 }}
-                placeholder="Chọn ngày bắt đầu..."
+                placeholder={t(
+                  "recruitment:interviewsOffers.createOfferDialog.startDatePlaceholder",
+                )}
               />
             </div>
           </div>
           <div className="grid gap-2">
-            <Label>Loại hợp đồng</Label>
+            <Label>{t("recruitment:interviewsOffers.createOfferDialog.employmentTypeLabel")}</Label>
             <Select value={employmentType} onValueChange={setEmploymentType}>
               <SelectTrigger className="rounded-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {EMPLOYMENT_TYPES.map(([value, label]) => (
+                {EMPLOYMENT_TYPES.map(([value, labelKey]) => (
                   <SelectItem key={value} value={value}>
-                    {label}
+                    {t(labelKey)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -180,7 +188,7 @@ export function CreateOfferDialog({
               close(false)
             }}
           >
-            Hủy
+            {t("recruitment:interviewsOffers.common.cancel")}
           </Button>
           <Button
             type="button"
@@ -188,7 +196,9 @@ export function CreateOfferDialog({
             onClick={submit}
             disabled={!application || !salary || !startDate || createOffer.isPending}
           >
-            {createOffer.isPending ? "Đang tạo..." : "Tạo offer nháp"}
+            {createOffer.isPending
+              ? t("recruitment:interviewsOffers.common.creating")
+              : t("recruitment:interviewsOffers.createOfferDialog.submitAction")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -6,7 +6,12 @@ import {
 } from "@/components/common"
 import { ConnectorStatus } from "@/components/features/recruitment/ConnectorStatus"
 import { PostingActions } from "@/components/features/recruitment/PostingActions"
-import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import {
+  getPostingChannelLabel,
+  getPostingStatusLabel,
+} from "@/hooks/recruitment/use-job-postings-management"
+import { i18n } from "@/i18n"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
 import type { IJobPosting } from "@/types/recruitment.types"
 
 /**
@@ -14,18 +19,26 @@ import type { IJobPosting } from "@/types/recruitment.types"
  */
 export function getJobPostingsColumns(
   onOpenWorkspace: (posting: IJobPosting) => void,
+  locale?: SupportedLocale,
 ): IDataTableColumn<IJobPosting>[] {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return [
     {
       id: "requisition",
-      header: "Vị trí tuyển dụng",
+      header: i18n.t("recruitment:postingsIntake.postingsList.columns.requisition", lngOptions),
       width: getTableColWidthPx("TITLE"),
       minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
       sticky: true,
       cell: (posting) => (
         <div className="flex flex-col gap-0.5">
           <span className="font-semibold text-foreground text-sm">
-            {posting.requisition?.title ?? "Chưa liên kết YCTD"}
+            {posting.requisition?.title ??
+              i18n.t(
+                "recruitment:postingsIntake.postingsList.columns.unlinkedRequisition",
+                lngOptions,
+              )}
           </span>
           <span className="text-xs text-muted-foreground font-mono">
             {posting.requisition?.code ?? "—"}
@@ -35,18 +48,18 @@ export function getJobPostingsColumns(
     },
     {
       id: "channel",
-      header: "Kênh đăng tin",
+      header: i18n.t("recruitment:postingsIntake.postingsList.columns.channel", lngOptions),
       width: getTableColWidthPx("TYPE"),
       minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
       cell: (posting) => (
         <span className="font-medium text-sm text-foreground">
-          {getPostingChannelLabel(posting.channel)}
+          {getPostingChannelLabel(posting.channel, locale)}
         </span>
       ),
     },
     {
       id: "connector",
-      header: "Kết nối Form",
+      header: i18n.t("recruitment:postingsIntake.postingsList.columns.connector", lngOptions),
       width: getTableColWidthPx("STATUS"),
       minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
       align: "center",
@@ -54,15 +67,13 @@ export function getJobPostingsColumns(
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("recruitment:postingsIntake.postingsList.columns.status", lngOptions),
       width: getTableColWidthPx("STATUS"),
       minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
       align: "center",
       cell: (posting) => (
         <StatusPill
-          label={
-            posting.status === "OPEN" ? "Đang mở" : posting.status === "CLOSED" ? "Đã đóng" : "Nháp"
-          }
+          label={getPostingStatusLabel(posting.status, locale)}
           variant={
             posting.status === "OPEN"
               ? "success"
@@ -75,14 +86,14 @@ export function getJobPostingsColumns(
     },
     {
       id: "dates",
-      header: "Thời gian đăng",
+      header: i18n.t("recruitment:postingsIntake.postingsList.columns.publishedAt", lngOptions),
       width: getTableColWidthPx("DATE"),
       minWidth: `${TABLE_COL_WIDTH.DATE}px`,
       cell: (posting) => {
         if (!posting.publishedAt) return <span className="text-xs text-muted-foreground">—</span>
         return (
           <div className="text-xs flex flex-col gap-0.5">
-            <span>{new Date(posting.publishedAt).toLocaleDateString("vi-VN")}</span>
+            <span>{new Date(posting.publishedAt).toLocaleDateString(dateLocale)}</span>
           </div>
         )
       },

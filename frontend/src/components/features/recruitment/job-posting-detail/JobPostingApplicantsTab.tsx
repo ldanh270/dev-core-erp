@@ -3,6 +3,7 @@ import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { Plus, Search } from "lucide-react"
@@ -24,6 +25,8 @@ export function JobPostingApplicantsTab({
   onSearchChange,
   onAddCandidate,
 }: IJobPostingApplicantsTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -35,12 +38,12 @@ export function JobPostingApplicantsTab({
               onSearchChange(event.target.value)
             }}
             className="h-9 rounded-full pl-9 text-xs"
-            placeholder="Tìm theo ứng viên, email, giai đoạn..."
+            placeholder={t("recruitment:postingsIntake.postingDetail.applicants.searchPlaceholder")}
           />
         </div>
         <Button className="rounded-full text-xs font-bold" onClick={onAddCandidate}>
           <Plus className="mr-1.5 size-3.5" />
-          Thêm ứng viên
+          {t("recruitment:postingsIntake.postingDetail.applicants.addButton")}
         </Button>
       </div>
 
@@ -49,16 +52,16 @@ export function JobPostingApplicantsTab({
           <thead className="border-b border-border text-left text-muted-foreground">
             <tr>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.TITLE}px` }}>
-                Ứng viên
+                {t("recruitment:postingsIntake.postingDetail.applicants.columns.candidate")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.CONTACT}px` }}>
-                Liên hệ
+                {t("recruitment:postingsIntake.postingDetail.applicants.columns.contact")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.STATUS}px` }}>
-                Giai đoạn
+                {t("recruitment:postingsIntake.postingDetail.applicants.columns.stage")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.EMPLOYEE}px` }}>
-                Người phụ trách
+                {t("recruitment:postingsIntake.postingDetail.applicants.columns.assignee")}
               </th>
             </tr>
           </thead>
@@ -76,17 +79,24 @@ export function JobPostingApplicantsTab({
                   <p className="mt-0.5 text-xs">{application.candidate.phone ?? ""}</p>
                 </td>
                 <td className="p-3">
-                  <StatusPill label={application.pipelineStage?.name ?? "Nộp đơn"} variant="info" />
+                  <StatusPill
+                    label={
+                      application.pipelineStage?.name ??
+                      t("recruitment:postingsIntake.postingDetail.applicants.defaultStage")
+                    }
+                    variant="info"
+                  />
                 </td>
                 <td className="p-3 text-muted-foreground">
-                  {application.assignedTo?.fullName ?? "Chưa phân công"}
+                  {application.assignedTo?.fullName ??
+                    t("recruitment:postingsIntake.postingDetail.applicants.unassigned")}
                 </td>
               </tr>
             ))}
             {candidates.length === 0 && (
               <tr>
                 <td colSpan={4} className="p-10 text-center text-muted-foreground">
-                  Chưa có ứng viên. Thêm thủ công hoặc đồng bộ từ Google Form.
+                  {t("recruitment:postingsIntake.postingDetail.applicants.empty")}
                 </td>
               </tr>
             )}

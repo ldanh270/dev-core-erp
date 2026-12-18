@@ -1,22 +1,63 @@
-import { POSTING_CHANNELS, POSTING_STATUS } from "@/config/entities/recruitment.config"
+import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { useNavigate, useSearchParams } from "react-router-dom"
 
-export const JOB_POSTINGS_TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: POSTING_STATUS.OPEN, label: "Đang mở" },
-  { id: POSTING_STATUS.CLOSED, label: "Đã đóng" },
-  { id: POSTING_STATUS.DRAFT, label: "Nháp" },
-]
+export const JOB_POSTING_TAB_IDS = [
+  "all",
+  POSTING_STATUS.OPEN,
+  POSTING_STATUS.CLOSED,
+  POSTING_STATUS.DRAFT,
+] as const
 
-export const getPostingChannelLabel = (value: string) =>
-  POSTING_CHANNELS.find((item) => item.value === value)?.label ?? value
+export type JobPostingTabId = (typeof JOB_POSTING_TAB_IDS)[number]
+
+/** Returns the localized display label for a recruitment posting channel key. */
+export function getPostingChannelLabel(value: string, locale?: SupportedLocale): string {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  switch (value.toUpperCase()) {
+    case "LINKEDIN":
+      return i18n.t("recruitment:postingsIntake.channels.LINKEDIN", lngOptions)
+    case "FACEBOOK":
+      return i18n.t("recruitment:postingsIntake.channels.FACEBOOK", lngOptions)
+    case "GOOGLE_FORM":
+      return i18n.t("recruitment:postingsIntake.channels.GOOGLE_FORM", lngOptions)
+    case "COMPANY_WEBSITE":
+      return i18n.t("recruitment:postingsIntake.channels.COMPANY_WEBSITE", lngOptions)
+    case "AGENCY":
+      return i18n.t("recruitment:postingsIntake.channels.AGENCY", lngOptions)
+    case "REFERRAL":
+      return i18n.t("recruitment:postingsIntake.channels.REFERRAL", lngOptions)
+    case "OTHER":
+      return i18n.t("recruitment:postingsIntake.channels.OTHER", lngOptions)
+    default:
+      return value
+  }
+}
+
+/** Returns the localized display label for a job posting status value. */
+export function getPostingStatusLabel(status: string, locale?: SupportedLocale): string {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  switch (status) {
+    case POSTING_STATUS.OPEN:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.OPEN", lngOptions)
+    case POSTING_STATUS.CLOSED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.CLOSED", lngOptions)
+    case POSTING_STATUS.PAUSED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.PAUSED", lngOptions)
+    case POSTING_STATUS.ARCHIVED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.ARCHIVED", lngOptions)
+    default:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.DRAFT", lngOptions)
+  }
+}
 
 /**
  * Custom hook to encapsulate JobPostingsPage state, search, tabs, permissions, and modals.

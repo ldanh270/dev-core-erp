@@ -1,4 +1,5 @@
 import { KanbanColumn } from "@/components/features/recruitment/KanbanColumn"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
@@ -61,6 +62,8 @@ export function KanbanBoardArea({
   setDragOverInfo,
   onAddColumnClick,
 }: IKanbanBoardAreaProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex min-h-[500px] select-none items-start gap-5 overflow-x-auto pb-6">
       {statuses.map((stage) => (
@@ -100,7 +103,9 @@ export function KanbanBoardArea({
           className="group flex h-[150px] w-[290px] shrink-0 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/80 text-muted-foreground transition-all hover:border-primary/60 hover:bg-secondary/10 hover:text-primary"
         >
           <Plus className="mb-2 size-6 text-muted-foreground/60 transition-colors group-hover:text-primary" />
-          <span className="text-xs font-bold">Thêm cột trạng thái</span>
+          <span className="text-xs font-bold">
+            {t("recruitment:candidatesKanban.kanban.addColumnButton")}
+          </span>
         </div>
       )}
     </div>

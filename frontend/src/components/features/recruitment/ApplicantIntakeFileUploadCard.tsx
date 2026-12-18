@@ -1,6 +1,7 @@
 import { PageCard, SectionHeader } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { RefObject } from "react"
 
@@ -17,11 +18,13 @@ export function ApplicantIntakeFileUploadCard({
   fileRef,
   onFileSelect,
 }: IApplicantIntakeFileUploadCardProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard>
       <SectionHeader
-        title="Import Excel / CSV"
-        description="Đọc sheet đầu tiên, dòng đầu là tiêu đề cột."
+        title={t("recruitment:postingsIntake.applicantIntake.fileUpload.title")}
+        description={t("recruitment:postingsIntake.applicantIntake.fileUpload.description")}
       />
       <input
         ref={fileRef}
@@ -38,11 +41,14 @@ export function ApplicantIntakeFileUploadCard({
         onClick={() => fileRef.current?.click()}
       >
         <FileSpreadsheet className="mr-2 h-4 w-4" />
-        Chọn file Excel / CSV
+        {t("recruitment:postingsIntake.applicantIntake.fileUpload.selectButton")}
       </Button>
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Hỗ trợ CSV, XLSX, XLS tối đa {APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL}. Cột bắt buộc:{" "}
-        <span className="font-mono">fullName, email</span>. Tùy chọn:{" "}
+        {t("recruitment:postingsIntake.applicantIntake.fileUpload.helperPrefix", {
+          maxSize: APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL,
+        })}{" "}
+        <span className="font-mono">fullName, email</span>.{" "}
+        {t("recruitment:postingsIntake.applicantIntake.fileUpload.helperOptional")}{" "}
         <span className="font-mono">phone, cvUrl, notes</span>.
       </p>
     </PageCard>

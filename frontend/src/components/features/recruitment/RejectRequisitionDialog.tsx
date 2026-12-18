@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useState } from "react"
 
@@ -29,6 +30,7 @@ export function RejectRequisitionDialog({
   onOpenChange,
   onConfirm,
 }: IRejectRequisitionDialogProps) {
+  const { t } = useLocale()
   const [reason, setReason] = useState("")
 
   const close = (nextOpen: boolean) => {
@@ -40,17 +42,23 @@ export function RejectRequisitionDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="max-w-md rounded-xl border-border bg-popover">
         <DialogHeader>
-          <DialogTitle>Từ chối yêu cầu {requisitionCode}</DialogTitle>
+          <DialogTitle>
+            {t("recruitment:coreDashboard.rejectRequisitionDialog.title", {
+              code: requisitionCode,
+            })}
+          </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="rejection-reason">Lý do từ chối</Label>
+          <Label htmlFor="rejection-reason">
+            {t("recruitment:coreDashboard.rejectRequisitionDialog.reasonLabel")}
+          </Label>
           <Textarea
             id="rejection-reason"
             value={reason}
             onChange={(event) => {
               setReason(event.target.value)
             }}
-            placeholder="Nêu rõ lý do để người tạo có thể xử lý..."
+            placeholder={t("recruitment:coreDashboard.rejectRequisitionDialog.reasonPlaceholder")}
             className="min-h-28 rounded-xl"
             maxLength={500}
           />
@@ -64,7 +72,7 @@ export function RejectRequisitionDialog({
               close(false)
             }}
           >
-            Hủy
+            {t("recruitment:coreDashboard.rejectRequisitionDialog.cancel")}
           </Button>
           <Button
             type="button"
@@ -75,7 +83,9 @@ export function RejectRequisitionDialog({
               onConfirm(reason.trim())
             }}
           >
-            {pending ? "Đang từ chối..." : "Xác nhận từ chối"}
+            {pending
+              ? t("recruitment:coreDashboard.rejectRequisitionDialog.rejecting")
+              : t("recruitment:coreDashboard.rejectRequisitionDialog.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

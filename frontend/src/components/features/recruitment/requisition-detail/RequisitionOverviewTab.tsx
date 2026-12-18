@@ -9,7 +9,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { getEmployeeTypeLabel } from "@/config/entities/employee.config"
+import { getRequisitionPriorityLabel } from "@/config/entities/recruitment.config"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import { isEmployeeType } from "@/schemas/recruitment.schema"
 import type {
   IJobRequisition,
   IKanbanApplication,
@@ -69,11 +74,13 @@ function RequisitionHiringProgressCard({
   completionRate: number
   circumference: number
 }) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="col-span-12 flex flex-col items-center justify-center overflow-hidden border border-border/60 bg-gradient-to-br from-card to-card/50 p-6 text-center transition-all hover:shadow-md lg:col-span-4 relative">
       <div className="absolute left-4 top-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <TrendingUp className="size-3.5 text-emerald-500" />
-        Tiến độ Tuyển dụng
+        {t("recruitment:coreDashboard.requisitionDetail.overview.hiringProgress")}
       </div>
       <div className="relative my-6 flex items-center justify-center">
         <svg className="size-32 -rotate-90 transform">
@@ -99,12 +106,17 @@ function RequisitionHiringProgressCard({
         </svg>
         <div className="absolute flex flex-col items-center justify-center">
           <span className="text-2xl font-black text-foreground">{completionRate}%</span>
-          <span className="text-[10px] font-medium text-muted-foreground">Chỉ tiêu</span>
+          <span className="text-[10px] font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.target")}
+          </span>
         </div>
       </div>
       <div className="text-xs font-semibold text-muted-foreground">
-        Đã tuyển <span className="font-bold text-emerald-500">{hiredCount}</span> / Chỉ tiêu{" "}
-        <span className="font-bold text-foreground">{headcount}</span> nhân sự
+        {t("recruitment:coreDashboard.requisitionDetail.overview.hiredLabel")}{" "}
+        <span className="font-bold text-emerald-500">{hiredCount}</span> /{" "}
+        {t("recruitment:coreDashboard.requisitionDetail.overview.targetLabel")}{" "}
+        <span className="font-bold text-foreground">{headcount}</span>{" "}
+        {t("recruitment:coreDashboard.requisitionDetail.overview.headcountUnit")}
       </div>
     </PageCard>
   )
@@ -119,6 +131,7 @@ function RequisitionPipelineDistributionCard({
   totalApplications: number
   circumference: number
 }) {
+  const { t } = useLocale()
   const totalAppsCount = totalApplications || 1
 
   const donutSegments = useMemo(
@@ -130,7 +143,7 @@ function RequisitionPipelineDistributionCard({
     <PageCard className="col-span-12 flex flex-col items-center gap-8 overflow-hidden border border-border/60 bg-gradient-to-br from-card to-card/50 p-6 transition-all hover:shadow-md md:flex-row lg:col-span-8 relative">
       <div className="absolute left-4 top-3 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         <BarChart3 className="size-3.5 text-blue-500" />
-        Phân bổ Pipeline
+        {t("recruitment:coreDashboard.requisitionDetail.overview.pipelineDistribution")}
       </div>
 
       <div className="relative mt-4 flex size-36 shrink-0 items-center justify-center md:mt-0">
@@ -152,7 +165,9 @@ function RequisitionPipelineDistributionCard({
         </svg>
         <div className="absolute flex flex-col items-center justify-center">
           <span className="text-2xl font-black text-foreground">{totalApplications}</span>
-          <span className="text-[10px] font-medium text-muted-foreground">Ứng viên</span>
+          <span className="text-[10px] font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.candidates")}
+          </span>
         </div>
       </div>
 
@@ -192,37 +207,38 @@ function RequisitionStageBreakdownCard({
   stageCounts: IStageWithCount[]
   totalApplications: number
 }) {
+  const { t } = useLocale()
   const totalApps = totalApplications || 1
 
   return (
     <PageCard className="border border-border/60 p-6">
       <h3 className="mb-4 border-b border-border pb-2 text-base font-bold text-foreground">
-        Chi tiết các giai đoạn Tuyển dụng
+        {t("recruitment:coreDashboard.requisitionDetail.overview.stageBreakdownTitle")}
       </h3>
       <div className="relative overflow-x-auto rounded-xl border border-border/60">
         <Table>
           <TableHeader className="bg-muted/50">
             <TableRow className="h-10">
               <TableHead className="text-xs font-semibold uppercase text-muted-foreground">
-                Tên giai đoạn
+                {t("recruitment:coreDashboard.requisitionDetail.overview.stageNameCol")}
               </TableHead>
               <TableHead
                 className="text-center text-xs font-semibold uppercase text-muted-foreground"
                 style={{ width: `${TABLE_COL_WIDTH.PRIORITY}px` }}
               >
-                Ứng viên
+                {t("recruitment:coreDashboard.requisitionDetail.overview.candidatesCol")}
               </TableHead>
               <TableHead
                 className="text-center text-xs font-semibold uppercase text-muted-foreground"
                 style={{ width: `${TABLE_COL_WIDTH.TIME}px` }}
               >
-                Tỷ lệ (%)
+                {t("recruitment:coreDashboard.requisitionDetail.overview.ratioCol")}
               </TableHead>
               <TableHead
                 className="text-right text-xs font-semibold uppercase text-muted-foreground"
                 style={{ width: `${TABLE_COL_WIDTH.STATUS}px` }}
               >
-                Trạng thái
+                {t("recruitment:coreDashboard.requisitionDetail.overview.statusCol")}
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -257,7 +273,13 @@ function RequisitionStageBreakdownCard({
                   </TableCell>
                   <TableCell className="text-right">
                     <StatusPill
-                      label={stage.isCompleted ? "Hoàn thành" : "Đang xử lý"}
+                      label={
+                        stage.isCompleted
+                          ? t("recruitment:coreDashboard.requisitionDetail.overview.stageCompleted")
+                          : t(
+                              "recruitment:coreDashboard.requisitionDetail.overview.stageInProgress",
+                            )
+                      }
                       variant={stage.isCompleted ? "success" : "info"}
                     />
                   </TableCell>
@@ -272,38 +294,56 @@ function RequisitionStageBreakdownCard({
 }
 
 function RequisitionMetaInfoCard({ requisition }: { requisition: IJobRequisition }) {
+  const { t, locale } = useLocale()
+  const numberLocale = locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
+  const negotiableLabel = t("recruitment:coreDashboard.requisitionDetail.overview.negotiable")
+  const employmentTypeLabel = isEmployeeType(requisition.employmentType)
+    ? getEmployeeTypeLabel(requisition.employmentType)
+    : requisition.employmentType
+
   return (
     <PageCard className="border border-border/60 p-6">
       <h3 className="mb-4 border-b border-border pb-2 text-base font-bold text-foreground">
-        Thông tin Yêu cầu tuyển dụng
+        {t("recruitment:coreDashboard.requisitionDetail.overview.metaInfoTitle")}
       </h3>
       <div className="space-y-3 text-xs">
         <div className="flex justify-between border-b border-border/40 pb-2">
-          <span className="font-medium text-muted-foreground">Mã yêu cầu:</span>
+          <span className="font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.codeLabel")}
+          </span>
           <span className="font-mono font-bold text-foreground">{requisition.code}</span>
         </div>
         <div className="flex justify-between border-b border-border/40 pb-2">
-          <span className="font-medium text-muted-foreground">Phòng ban:</span>
+          <span className="font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.departmentLabel")}
+          </span>
           <span className="font-semibold text-foreground">
-            {requisition.department || "Chưa có"}
+            {requisition.department ||
+              t("recruitment:coreDashboard.requisitionDetail.overview.noDepartment")}
           </span>
         </div>
         <div className="flex justify-between border-b border-border/40 pb-2">
-          <span className="font-medium text-muted-foreground">Hình thức làm việc:</span>
-          <span className="font-semibold text-foreground">{requisition.employmentType}</span>
+          <span className="font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.employmentTypeLabel")}
+          </span>
+          <span className="font-semibold text-foreground">{employmentTypeLabel}</span>
         </div>
         <div className="flex justify-between border-b border-border/40 pb-2">
-          <span className="font-medium text-muted-foreground">Độ ưu tiên:</span>
+          <span className="font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.priorityLabel")}
+          </span>
           <Badge variant="outline" className="rounded-full text-[10px] font-bold uppercase">
-            {requisition.priority}
+            {getRequisitionPriorityLabel(requisition.priority)}
           </Badge>
         </div>
         <div className="flex justify-between border-b border-border/40 pb-2">
-          <span className="font-medium text-muted-foreground">Mức lương dự kiến:</span>
+          <span className="font-medium text-muted-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.overview.estimatedSalaryLabel")}
+          </span>
           <span className="font-semibold text-foreground">
             {requisition.salaryMin
-              ? `${requisition.salaryMin.toLocaleString()} - ${requisition.salaryMax?.toLocaleString() ?? "Thỏa thuận"}`
-              : "Thỏa thuận"}
+              ? `${requisition.salaryMin.toLocaleString(numberLocale)} - ${requisition.salaryMax?.toLocaleString(numberLocale) ?? negotiableLabel}`
+              : negotiableLabel}
           </span>
         </div>
       </div>

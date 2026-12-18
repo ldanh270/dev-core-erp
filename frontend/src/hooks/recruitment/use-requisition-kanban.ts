@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { requisitionApi } from "@/lib/api/recruitment.api"
 import { toast } from "@/lib/toast"
 import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
@@ -15,6 +16,7 @@ import { useRecruitmentKanbanDnd } from "./use-recruitment-kanban-dnd"
  * for Requisition-level Kanban boards.
  */
 export function useRequisitionKanban(requisitionId: string, canManageStages: boolean) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const [isAddColumnOpen, setIsAddColumnOpen] = useState(false)
   const [isEditColumnOpen, setIsEditColumnOpen] = useState(false)
@@ -70,7 +72,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
       }),
     onSuccess: () => {
       refresh()
-      toast.success("Đã tạo cột trạng thái mới")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageCreated"))
       setIsAddColumnOpen(false)
       resetForm()
     },
@@ -87,7 +89,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
       }),
     onSuccess: () => {
       refresh()
-      toast.success("Đã cập nhật trạng thái")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageUpdated"))
       setIsEditColumnOpen(false)
       resetForm()
     },
@@ -99,7 +101,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
       requisitionApi.deleteStage(requisitionId, selectedColumn?.id ?? "", fallbackColumnId),
     onSuccess: () => {
       refresh()
-      toast.success("Đã xóa cột trạng thái")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageDeleted"))
       setIsDeleteConfirmOpen(false)
       resetForm()
     },
@@ -134,7 +136,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
       if (context?.previousData) queryClient.setQueryData(applicationsKey, context.previousData)
       toast.error(extractErrorMessage(error))
     },
-    onSuccess: () => toast.success("Đã di chuyển ứng viên"),
+    onSuccess: () => toast.success(t("recruitment:candidatesKanban.kanban.toasts.candidateMoved")),
     onSettled: refresh,
   })
 
@@ -153,7 +155,7 @@ export function useRequisitionKanban(requisitionId: string, canManageStages: boo
         requisitionId,
         updated.map((stage) => stage.id),
       )
-      toast.success("Đã cập nhật thứ tự các cột")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.columnsReordered"))
     } catch (error) {
       if (previous) queryClient.setQueryData(stagesKey, previous)
       toast.error(extractErrorMessage(error))

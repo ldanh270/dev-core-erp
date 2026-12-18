@@ -1,6 +1,8 @@
 import { PageCard } from "@/components/common"
 import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
+import { getPostingStatusLabel } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobPosting } from "@/types/recruitment.types"
 
 import { ExternalLink, FileSpreadsheet, RefreshCw } from "lucide-react"
@@ -30,25 +32,28 @@ export function RequisitionPostingsTab({
   canSync,
   onOpen,
 }: IRequisitionPostingsTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <h2 className="font-semibold text-foreground">Các bài đăng thuộc yêu cầu</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("recruitment:coreDashboard.requisitionDetail.postings.title")}
+          </h2>
           <p className="text-xs text-muted-foreground">
-            Mỗi bài đăng là một nguồn tiếp nhận ứng viên.
+            {t("recruitment:coreDashboard.requisitionDetail.postings.description")}
           </p>
         </div>
-        <span className="text-xs text-muted-foreground">{postings.length} bài đăng</span>
+        <span className="text-xs text-muted-foreground">
+          {t("recruitment:coreDashboard.requisitionDetail.postings.count", {
+            count: postings.length,
+          })}
+        </span>
       </div>
       <div className="space-y-3">
         {postings.map((posting) => {
-          const statusLabel =
-            posting.status === "OPEN"
-              ? "Đang mở"
-              : posting.status === "ARCHIVED"
-                ? "Đã lưu trữ"
-                : "Nháp"
+          const statusLabel = getPostingStatusLabel(posting.status)
           const statusVariant = posting.status === "OPEN" ? "success" : "neutral"
 
           return (
@@ -72,7 +77,7 @@ export function RequisitionPostingsTab({
                   }}
                 >
                   <ExternalLink className="mr-2 size-4" />
-                  Chi tiết
+                  {t("recruitment:coreDashboard.requisitionDetail.postings.details")}
                 </Button>
                 {posting.status === "DRAFT" && posting.channel === "GOOGLE_FORM" && canPublish && (
                   <Button
@@ -84,13 +89,15 @@ export function RequisitionPostingsTab({
                     disabled={publishing}
                   >
                     <FileSpreadsheet className="mr-2 size-4" />
-                    {publishing ? "Đang xuất bản" : "Xuất bản Form"}
+                    {publishing
+                      ? t("recruitment:coreDashboard.requisitionDetail.postings.publishing")
+                      : t("recruitment:coreDashboard.requisitionDetail.postings.publishForm")}
                   </Button>
                 )}
                 {posting.postingUrl && (
                   <Button variant="outline" className="rounded-full" asChild>
                     <a href={posting.postingUrl} target="_blank" rel="noreferrer">
-                      Mở form
+                      {t("recruitment:coreDashboard.requisitionDetail.postings.openForm")}
                     </a>
                   </Button>
                 )}
@@ -103,7 +110,7 @@ export function RequisitionPostingsTab({
                     disabled={syncing}
                   >
                     <RefreshCw className={`mr-2 size-4 ${syncing ? "animate-spin" : ""}`} />
-                    Đồng bộ
+                    {t("recruitment:coreDashboard.requisitionDetail.postings.sync")}
                   </Button>
                 )}
               </div>
@@ -112,7 +119,7 @@ export function RequisitionPostingsTab({
         })}
         {postings.length === 0 && (
           <p className="p-10 text-center text-sm text-muted-foreground">
-            Chưa có bài đăng. Tạo bài đăng để bắt đầu nhận ứng viên.
+            {t("recruitment:coreDashboard.requisitionDetail.postings.empty")}
           </p>
         )}
       </div>

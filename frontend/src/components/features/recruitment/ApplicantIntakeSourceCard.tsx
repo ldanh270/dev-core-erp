@@ -8,9 +8,13 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import { SOURCE_OPTIONS } from "@/hooks/recruitment/use-applicant-intake"
+import {
+  SOURCE_OPTION_KEYS,
+  getApplicantSourceLabel,
+} from "@/hooks/recruitment/use-applicant-intake"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobPosting, IJobRequisition } from "@/types/recruitment.types"
 
 /** Props accepted by `ApplicantIntakeSourceCard`. */
@@ -40,21 +44,29 @@ export function ApplicantIntakeSourceCard({
   onPostingChange,
   onSourceChange,
 }: IApplicantIntakeSourceCardProps) {
+  const { t, locale } = useLocale()
+
   return (
     <PageCard className="min-w-0">
       <SectionHeader
-        title="Nguồn hồ sơ"
-        description="Chọn Yêu cầu tuyển dụng trước, sau đó chọn bài đăng để tự nhận diện nguồn."
+        title={t("recruitment:postingsIntake.applicantIntake.sourceCard.title")}
+        description={t("recruitment:postingsIntake.applicantIntake.sourceCard.description")}
       />
       <div className="grid gap-5 md:grid-cols-2">
         <div className="grid gap-2">
-          <Label className={TYPOGRAPHY.FORM_LABEL}>Yêu cầu tuyển dụng</Label>
+          <Label className={TYPOGRAPHY.FORM_LABEL}>
+            {t("recruitment:postingsIntake.applicantIntake.sourceCard.requisitionLabel")}
+          </Label>
           {isLoadingRequisitions ? (
             <Skeleton className="h-10 w-full rounded-full" />
           ) : (
             <Select value={requisitionId} onValueChange={onRequisitionChange}>
               <SelectTrigger className="w-full rounded-full">
-                <SelectValue placeholder="Chọn yêu cầu tuyển dụng" />
+                <SelectValue
+                  placeholder={t(
+                    "recruitment:postingsIntake.applicantIntake.sourceCard.requisitionPlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {requisitions.map((req) => (
@@ -67,19 +79,24 @@ export function ApplicantIntakeSourceCard({
           )}
         </div>
         <div className="grid gap-2">
-          <Label className={TYPOGRAPHY.FORM_LABEL}>Điểm đăng tuyển</Label>
+          <Label className={TYPOGRAPHY.FORM_LABEL}>
+            {t("recruitment:postingsIntake.applicantIntake.sourceCard.postingLabel")}
+          </Label>
           {isLoadingPostings ? (
             <Skeleton className="h-10 w-full rounded-full" />
           ) : (
             <Select value={postingId} onValueChange={onPostingChange}>
               <SelectTrigger className="w-full rounded-full">
-                <SelectValue placeholder="Không có / nhập thủ công" />
+                <SelectValue
+                  placeholder={t(
+                    "recruitment:postingsIntake.applicantIntake.sourceCard.postingPlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {postings.map((posting) => (
                   <SelectItem key={posting.id} value={posting.id}>
-                    {POSTING_CHANNELS.find((item) => item.value === posting.channel)?.label} ·{" "}
-                    {posting.sourceCode}
+                    {getPostingChannelLabel(posting.channel, locale)} · {posting.sourceCode}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -87,21 +104,27 @@ export function ApplicantIntakeSourceCard({
           )}
         </div>
         <div className="grid gap-2 md:col-span-2">
-          <Label className={TYPOGRAPHY.FORM_LABEL}>Nguồn Application</Label>
+          <Label className={TYPOGRAPHY.FORM_LABEL}>
+            {t("recruitment:postingsIntake.applicantIntake.sourceCard.sourceLabel")}
+          </Label>
           <Select value={source} onValueChange={onSourceChange} disabled={Boolean(postingId)}>
             <SelectTrigger className="w-full rounded-full">
-              <SelectValue placeholder="Chọn nguồn" />
+              <SelectValue
+                placeholder={t(
+                  "recruitment:postingsIntake.applicantIntake.sourceCard.sourcePlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
-              {SOURCE_OPTIONS.map(([value, label]) => (
+              {SOURCE_OPTION_KEYS.map((value) => (
                 <SelectItem key={value} value={value}>
-                  {label}
+                  {getApplicantSourceLabel(value, locale)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           <p className={TYPOGRAPHY.FORM_HELPER}>
-            Khi chọn điểm đăng, nguồn được lấy từ kênh và không thể đổi thủ công.
+            {t("recruitment:postingsIntake.applicantIntake.sourceCard.sourceHelper")}
           </p>
         </div>
       </div>

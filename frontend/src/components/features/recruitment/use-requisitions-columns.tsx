@@ -2,13 +2,14 @@ import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import {
-  REQUISITION_PRIORITY,
-  REQUISITION_PRIORITY_LABELS,
-  REQUISITION_STATUS_LABELS,
-  REQUISITION_STATUS_VARIANTS,
+  getRequisitionPriorityBadgeVariant,
+  getRequisitionPriorityLabel,
+  getRequisitionStatusLabel,
+  getRequisitionStatusVariant,
 } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import type { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import { cn } from "@/lib/utils"
 import type { IJobRequisition } from "@/types/recruitment.types"
@@ -16,20 +17,19 @@ import { formatCurrency, formatDate as formatDateUtil } from "@/utils/formatters
 
 import { RequisitionRowActions } from "./RequisitionRowActions"
 
-const priorityVariantMap: Record<string, "destructive" | "secondary" | "outline"> = {
-  [REQUISITION_PRIORITY.URGENT]: "destructive",
-  [REQUISITION_PRIORITY.HIGH]: "secondary",
-  [REQUISITION_PRIORITY.MEDIUM]: "outline",
-  [REQUISITION_PRIORITY.LOW]: "outline",
-}
+type TranslateFn = ReturnType<typeof useLocale>["t"]
 
-function formatCurrencyRange(requisition: IJobRequisition) {
+function formatCurrencyRange(requisition: IJobRequisition, t: TranslateFn): string {
   if (requisition.salaryMin && requisition.salaryMax)
     return `${formatCurrency(requisition.salaryMin)} – ${formatCurrency(requisition.salaryMax)}`
-  return requisition.salaryMin ? `Từ ${formatCurrency(requisition.salaryMin)}` : "Chưa xác định"
+  return requisition.salaryMin
+    ? t("recruitment:coreDashboard.requisitions.salaryFrom", {
+        amount: formatCurrency(requisition.salaryMin),
+      })
+    : t("recruitment:coreDashboard.requisitions.salaryUnspecified")
 }
 
-function formatDate(value?: string | null) {
+function formatDate(value?: string | null): string {
   return value ? formatDateUtil(value) : "—"
 }
 
@@ -38,6 +38,7 @@ export interface IRequisitionsColumnsOptions {
   employeeId?: string | null
   onViewDetails: (id: string) => void
   onEdit: (requisition: IJobRequisition) => void
+  t: TranslateFn
 }
 
 /**
@@ -48,11 +49,12 @@ export function getRequisitionsColumns({
   employeeId,
   onViewDetails,
   onEdit,
+  t,
 }: IRequisitionsColumnsOptions): IDataTableColumn<IJobRequisition>[] {
   return [
     {
       id: "code",
-      header: "Mã YC",
+      header: t("recruitment:coreDashboard.requisitions.columns.code"),
       width: getTableColWidthPx("CODE"),
       minWidth: getTableColWidthPx("CODE"),
       sticky: true,
@@ -72,7 +74,7 @@ export function getRequisitionsColumns({
     },
     {
       id: "title",
-      header: "Vị trí tuyển",
+      header: t("recruitment:coreDashboard.requisitions.columns.title"),
       width: getTableColWidthPx("TITLE"),
       minWidth: getTableColWidthPx("TITLE"),
       sticky: true,
@@ -91,7 +93,9 @@ export function getRequisitionsColumns({
             {requisition.title}
           </button>
           <div className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-1 flex items-center gap-1.5")}>
-            <span className="truncate">{requisition.department || "Chưa có phòng ban"}</span>
+            <span className="truncate">
+              {requisition.department || t("recruitment:coreDashboard.requisitions.noDepartment")}
+            </span>
             {requisition.positionLevel && (
               <>
                 <span aria-hidden className="shrink-0">
@@ -101,10 +105,10 @@ export function getRequisitionsColumns({
               </>
             )}
             <Badge
-              variant={priorityVariantMap[requisition.priority]}
+              variant={getRequisitionPriorityBadgeVariant(requisition.priority)}
               className="rounded-full px-2 py-0 text-[10px] shrink-0"
             >
-              {REQUISITION_PRIORITY_LABELS[requisition.priority]}
+              {getRequisitionPriorityLabel(requisition.priority)}
             </Badge>
           </div>
         </div>
@@ -112,17 +116,17 @@ export function getRequisitionsColumns({
     },
     {
       id: "salary",
-      header: "Ngân sách",
+      header: t("recruitment:coreDashboard.requisitions.columns.salary"),
       width: getTableColWidthPx("SCHEDULE"),
       minWidth: getTableColWidthPx("SCHEDULE"),
       hideBelow: "lg",
       cell: (requisition) => (
-        <span className={TYPOGRAPHY.CELL_CURRENCY}>{formatCurrencyRange(requisition)}</span>
+        <span className={TYPOGRAPHY.CELL_CURRENCY}>{formatCurrencyRange(requisition, t)}</span>
       ),
     },
     {
       id: "targetHireDate",
-      header: "Hạn tuyển",
+      header: t("recruitment:coreDashboard.requisitions.columns.targetHireDate"),
       width: getTableColWidthPx("DATE"),
       minWidth: getTableColWidthPx("DATE"),
       hideBelow: "xl",
@@ -132,14 +136,15 @@ export function getRequisitionsColumns({
     },
     {
       id: "approver",
-      header: "Người duyệt",
+      header: t("recruitment:coreDashboard.requisitions.columns.approver"),
       width: getTableColWidthPx("EMPLOYEE"),
       minWidth: getTableColWidthPx("EMPLOYEE"),
       hideBelow: "md",
       cell: (requisition) => (
         <div className="min-w-0 truncate">
           <p className={TYPOGRAPHY.CELL_PRIMARY}>
-            {requisition.approver?.fullName ?? "Chưa chỉ định"}
+            {requisition.approver?.fullName ??
+              t("recruitment:coreDashboard.requisitions.unassigned")}
           </p>
           <p className={TYPOGRAPHY.CELL_SECONDARY}>{requisition.approver?.position ?? ""}</p>
         </div>
@@ -147,13 +152,13 @@ export function getRequisitionsColumns({
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: t("recruitment:coreDashboard.requisitions.columns.status"),
       width: getTableColWidthPx("STATUS"),
       minWidth: getTableColWidthPx("STATUS"),
       cell: (requisition) => (
         <StatusPill
-          label={REQUISITION_STATUS_LABELS[requisition.status]}
-          variant={REQUISITION_STATUS_VARIANTS[requisition.status] || "neutral"}
+          label={getRequisitionStatusLabel(requisition.status)}
+          variant={getRequisitionStatusVariant(requisition.status)}
         />
       ),
     },

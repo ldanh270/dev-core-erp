@@ -1,6 +1,7 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { useLocale } from "@/hooks/use-locale"
 import type { IApplicationNote } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
@@ -26,10 +27,12 @@ export function ApplicationNotesTab({
   onAddNote,
   isPending,
 }: IApplicationNotesTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="space-y-4 border border-border/60 p-6">
       <h3 className="border-b border-border pb-2 text-base font-bold text-foreground">
-        Ghi chú & Thảo luận nội bộ
+        {t("recruitment:candidatesKanban.applicationDetail.notes.title")}
       </h3>
 
       <div className="space-y-3">
@@ -38,7 +41,7 @@ export function ApplicationNotesTab({
           onChange={(e) => {
             setNoteText(e.target.value)
           }}
-          placeholder="Nhập ghi chú hoặc thảo luận về ứng viên này..."
+          placeholder={t("recruitment:candidatesKanban.applicationDetail.notes.placeholder")}
           className="min-h-[90px] rounded-xl text-xs transition-all focus:border-primary/60"
         />
         <div className="flex justify-end">
@@ -51,16 +54,20 @@ export function ApplicationNotesTab({
             className="rounded-full px-4 text-xs shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
           >
             <Send className="mr-1.5 size-3.5" />
-            Gửi ghi chú
+            {t("recruitment:candidatesKanban.applicationDetail.notes.submit")}
           </Button>
         </div>
       </div>
 
       <div className="space-y-3 border-t border-border/40 pt-4">
         {isLoadingNotes ? (
-          <span className="text-xs text-muted-foreground">Đang tải ghi chú...</span>
+          <span className="text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationDetail.notes.loading")}
+          </span>
         ) : notes.length === 0 ? (
-          <p className="py-4 text-center text-xs text-muted-foreground">Chưa có ghi chú nào.</p>
+          <p className="py-4 text-center text-xs text-muted-foreground">
+            {t("recruitment:candidatesKanban.applicationDetail.notes.empty")}
+          </p>
         ) : (
           notes.map((note: IApplicationNote) => (
             <div

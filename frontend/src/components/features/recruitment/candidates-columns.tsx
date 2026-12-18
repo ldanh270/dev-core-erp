@@ -5,6 +5,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { cn } from "@/lib/utils"
 import type { ICandidate } from "@/types/recruitment.types"
 
@@ -12,6 +14,7 @@ import { Eye, Mail, Phone } from "lucide-react"
 
 export interface ICandidatesColumnsOptions {
   onViewDetails: (candidate: ICandidate) => void
+  lng?: SupportedLocale
 }
 
 /**
@@ -19,11 +22,14 @@ export interface ICandidatesColumnsOptions {
  */
 export function getCandidatesColumns({
   onViewDetails,
+  lng,
 }: ICandidatesColumnsOptions): IDataTableColumn<ICandidate>[] {
+  const tOpts = lng ? { lng } : {}
+
   return [
     {
       id: "candidate",
-      header: "Ứng viên",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.candidate", tOpts),
       width: getTableColWidthPx("EMPLOYEE"),
       minWidth: getTableColWidthPx("EMPLOYEE"),
       sticky: true,
@@ -59,7 +65,7 @@ export function getCandidatesColumns({
     },
     {
       id: "email",
-      header: "Email",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.email", tOpts),
       width: getTableColWidthPx("CONTACT"),
       minWidth: getTableColWidthPx("SCHEDULE"),
       cell: (candidate) => (
@@ -73,7 +79,7 @@ export function getCandidatesColumns({
     },
     {
       id: "phone",
-      header: "Điện thoại",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.phone", tOpts),
       width: getTableColWidthPx("STATUS"),
       minWidth: getTableColWidthPx("STATUS"),
       hideBelow: "md",
@@ -89,30 +95,38 @@ export function getCandidatesColumns({
     },
     {
       id: "source",
-      header: "Nguồn",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.source", tOpts),
       width: getTableColWidthPx("TYPE"),
       minWidth: getTableColWidthPx("DATE"),
       cell: (candidate) => (
         <Badge variant="outline" className="rounded-full text-[11px] font-normal">
-          {RECRUITMENT_SOURCE_LABELS[candidate.source] || candidate.source}
+          {(Reflect.get(RECRUITMENT_SOURCE_LABELS, candidate.source) as string | undefined) ||
+            candidate.source}
         </Badge>
       ),
     },
     {
       id: "experience",
-      header: "Kinh nghiệm",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.experience", tOpts),
       width: getTableColWidthPx("TIME"),
       minWidth: getTableColWidthPx("TIME"),
       hideBelow: "lg",
       cell: (candidate) => (
         <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal")}>
-          {candidate.yearsOfExperience ? `${candidate.yearsOfExperience} năm` : "—"}
+          {candidate.yearsOfExperience
+            ? i18n.t(
+                "recruitment:candidatesKanban.candidates.columns.yearsOfExperience",
+                lng
+                  ? { count: candidate.yearsOfExperience, lng }
+                  : { count: candidate.yearsOfExperience },
+              )
+            : "—"}
         </span>
       ),
     },
     {
       id: "skills",
-      header: "Kỹ năng",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.skills", tOpts),
       width: getTableColWidthPx("TITLE"),
       minWidth: getTableColWidthPx("SCHEDULE"),
       hideBelow: "lg",
@@ -151,7 +165,9 @@ export function getCandidatesColumns({
               <Eye className="h-4 w-4" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Xem chi tiết ứng viên</TooltipContent>
+          <TooltipContent>
+            {i18n.t("recruitment:candidatesKanban.candidates.columns.viewCandidateTooltip", tOpts)}
+          </TooltipContent>
         </Tooltip>
       ),
     },

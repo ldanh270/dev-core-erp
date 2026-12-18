@@ -1,3 +1,4 @@
+import { useLocale } from "@/hooks/use-locale"
 import { interviewApi, scorecardApi } from "@/lib/api/recruitment.api"
 import { toast } from "@/lib/toast"
 import type { IInterviewRound, IScorecard } from "@/types/recruitment.types"
@@ -28,6 +29,7 @@ export function useInterviewFeedbackForm({
   open,
   onOpenChange,
 }: IUseInterviewFeedbackFormOptions) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const [existingScorecard, setExistingScorecard] = useState<IScorecard | null>(null)
   const [rating, setRating] = useState<number>(0)
@@ -84,11 +86,15 @@ export function useInterviewFeedbackForm({
       const result = recommendation.includes("no") ? "fail" : "pass"
       await interviewApi.complete(interview.id, {
         result,
-        feedback: "Đã cập nhật đánh giá từ Interviewer",
+        feedback: t("recruitment:interviewsOffers.feedback.defaultCompleteFeedback"),
       })
     },
     onSuccess: () => {
-      toast.success(existingScorecard ? "Cập nhật đánh giá thành công" : "Gửi đánh giá thành công")
+      toast.success(
+        existingScorecard
+          ? t("recruitment:interviewsOffers.feedback.updateSuccess")
+          : t("recruitment:interviewsOffers.feedback.submitSuccess"),
+      )
       void queryClient.invalidateQueries({ queryKey: ["recruitment", "upcoming-interviews"] })
       void queryClient.invalidateQueries({
         queryKey: ["recruitment", "interview-scorecards", interview?.id],

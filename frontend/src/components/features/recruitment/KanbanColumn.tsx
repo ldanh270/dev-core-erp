@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useLocale } from "@/hooks/use-locale"
 import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { MoreHorizontal, Sparkles } from "lucide-react"
@@ -75,6 +76,8 @@ export function KanbanColumn({
   onApplicationClick,
   setDragOverInfo,
 }: IKanbanColumnProps) {
+  const { t } = useLocale()
+
   return (
     <div
       onDragOver={(event) => {
@@ -133,7 +136,7 @@ export function KanbanColumn({
                 }}
                 className="cursor-pointer rounded-lg text-xs font-semibold"
               >
-                Cấu hình cột
+                {t("recruitment:candidatesKanban.kanban.column.configure")}
               </DropdownMenuItem>
               {!stage.isDefault && statuses.length > 1 && (
                 <DropdownMenuItem
@@ -142,7 +145,7 @@ export function KanbanColumn({
                   }}
                   className="cursor-pointer rounded-lg text-xs font-semibold text-destructive"
                 >
-                  Xóa cột
+                  {t("recruitment:candidatesKanban.kanban.column.delete")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -162,7 +165,9 @@ export function KanbanColumn({
         {applications.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/40 py-10 text-center">
             <Sparkles className="mb-1 size-5 text-muted-foreground/30" />
-            <p className="text-[10px] font-medium text-muted-foreground/60">Không có ứng viên</p>
+            <p className="text-[10px] font-medium text-muted-foreground/60">
+              {t("recruitment:candidatesKanban.kanban.column.empty")}
+            </p>
           </div>
         ) : (
           applications.map((application) => (

@@ -1,10 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton"
+import { useLocale } from "@/hooks/use-locale"
 
 export function RecruitmentWorkspaceSkeleton() {
+  const { t } = useLocale()
+
   return (
     <div
       className="container space-y-6 px-3 py-4 sm:px-6 sm:py-6"
-      aria-label="Đang tải dữ liệu tuyển dụng"
+      aria-label={t("recruitment:coreDashboard.workspaceSkeleton.loadingAria")}
       aria-busy="true"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">

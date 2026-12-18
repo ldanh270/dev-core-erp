@@ -18,6 +18,8 @@ import {
 } from "@/components/ui/select"
 import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Link2, RefreshCw } from "lucide-react"
 
@@ -57,28 +59,37 @@ export function ConnectOAuthModal({
   isConnecting,
   onStartOAuth,
 }: IConnectOAuthModalProps) {
+  const { t, locale } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md rounded-xl">
         <DialogHeader>
-          <DialogTitle className={TYPOGRAPHY.MODAL_TITLE}>Kết nối tài khoản kênh mới</DialogTitle>
+          <DialogTitle className={TYPOGRAPHY.MODAL_TITLE}>
+            {t("recruitment:postingsIntake.oauthAccounts.modal.title")}
+          </DialogTitle>
           <DialogDescription className={TYPOGRAPHY.MODAL_DESCRIPTION}>
-            Đăng nhập ủy quyền qua OAuth2 để hệ thống tự động xuất bản tin hoặc đồng bộ hồ sơ ứng
-            viên.
+            {t("recruitment:postingsIntake.oauthAccounts.modal.description")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label className={TYPOGRAPHY.FORM_LABEL}>Kênh ứng tuyển</Label>
+            <Label className={TYPOGRAPHY.FORM_LABEL}>
+              {t("recruitment:postingsIntake.oauthAccounts.modal.channelLabel")}
+            </Label>
             <Select value={selectedChannel} onValueChange={onChannelChange}>
               <SelectTrigger className="w-full h-10 text-xs rounded-full">
-                <SelectValue placeholder="Chọn kênh" />
+                <SelectValue
+                  placeholder={t(
+                    "recruitment:postingsIntake.oauthAccounts.modal.channelPlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {POSTING_CHANNELS.map((ch) => (
                   <SelectItem key={ch.value} value={ch.value}>
-                    {ch.label}
+                    {getPostingChannelLabel(ch.value, locale)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -87,10 +98,13 @@ export function ConnectOAuthModal({
 
           <div className="space-y-1.5">
             <Label className={TYPOGRAPHY.FORM_LABEL}>
-              Tên nhận diện tài khoản <span className="text-destructive">*</span>
+              {t("recruitment:postingsIntake.oauthAccounts.modal.accountNameLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
-              placeholder="Ví dụ: Google HR Team, LinkedIn Tuyển dụng..."
+              placeholder={t(
+                "recruitment:postingsIntake.oauthAccounts.modal.accountNamePlaceholder",
+              )}
               value={accountName}
               onChange={(e) => {
                 onAccountNameChange(e.target.value)
@@ -98,7 +112,7 @@ export function ConnectOAuthModal({
               className="h-10 text-xs rounded-full"
             />
             <p className={TYPOGRAPHY.FORM_HELPER}>
-              Đặt tên giúp bạn phân biệt nếu liên kết nhiều tài khoản trong cùng một kênh.
+              {t("recruitment:postingsIntake.oauthAccounts.modal.accountNameHelper")}
             </p>
           </div>
         </div>
@@ -112,7 +126,7 @@ export function ConnectOAuthModal({
             disabled={isConnecting}
             className="rounded-full h-9 text-xs"
           >
-            Hủy
+            {t("recruitment:postingsIntake.oauthAccounts.modal.cancel")}
           </Button>
           <Button
             onClick={onStartOAuth}
@@ -122,12 +136,12 @@ export function ConnectOAuthModal({
             {isConnecting ? (
               <>
                 <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                Đang chuyển hướng...
+                {t("recruitment:postingsIntake.oauthAccounts.modal.connecting")}
               </>
             ) : (
               <>
                 <Link2 className="h-3.5 w-3.5" />
-                Tiếp tục đăng nhập
+                {t("recruitment:postingsIntake.oauthAccounts.modal.continue")}
               </>
             )}
           </Button>

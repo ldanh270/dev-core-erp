@@ -11,6 +11,7 @@ import type {
   IDataTableTabItem,
 } from "@/components/common/data-table.types"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import type { ReactNode } from "react"
@@ -56,6 +57,7 @@ export function InterviewsCardsView({
   onViewDetails,
   pagination,
 }: IInterviewsCardsViewProps) {
+  const { t } = useLocale()
   const renderedAction =
     primaryAction && typeof primaryAction === "object" && "label" in primaryAction ? (
       <Button
@@ -78,7 +80,7 @@ export function InterviewsCardsView({
       <PageCard padding="sm" className="p-0 overflow-hidden flex-1 min-h-0 flex flex-col">
         {tabs && (
           <nav
-            aria-label="Lọc theo kết quả phỏng vấn"
+            aria-label={t("recruitment:interviewsOffers.interviewsPage.filterTabsAriaLabel")}
             className="flex items-center gap-6 overflow-x-auto border-b border-border px-6 hide-scrollbar bg-background shrink-0"
           >
             {tabs.items.map((tab) => {

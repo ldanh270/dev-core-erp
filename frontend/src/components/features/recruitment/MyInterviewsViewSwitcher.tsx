@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Grid, List } from "lucide-react"
 
@@ -19,6 +20,8 @@ export function MyInterviewsViewSwitcher({
   viewMode,
   onViewModeChange,
 }: IMyInterviewsViewSwitcherProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card p-1 shadow-2xs">
       <Button
@@ -30,7 +33,7 @@ export function MyInterviewsViewSwitcher({
         className="h-8 rounded-full px-4 text-xs font-bold transition-all cursor-pointer"
       >
         <Grid className="mr-1.5 size-3.5" />
-        Lịch tuần
+        {t("recruitment:interviewsOffers.myInterviews.viewSwitcher.calendar")}
       </Button>
       <Button
         size="sm"
@@ -41,7 +44,7 @@ export function MyInterviewsViewSwitcher({
         className="h-8 rounded-full px-4 text-xs font-bold transition-all cursor-pointer"
       >
         <List className="mr-1.5 size-3.5" />
-        Danh sách
+        {t("recruitment:interviewsOffers.myInterviews.viewSwitcher.list")}
       </Button>
     </div>
   )

@@ -1,19 +1,32 @@
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import type { InterviewRecommendation } from "@/hooks/recruitment/use-interview-feedback-form"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Star } from "lucide-react"
 
 const RATING_VALUES = [1, 2, 3, 4, 5] as const
 
 const RECOMMENDATION_OPTIONS = [
-  { value: "strong_hire", label: "Rất nên tuyển", desc: "Xuất sắc, vượt kỳ vọng" },
-  { value: "hire", label: "Nên tuyển", desc: "Đạt yêu cầu chung" },
-  { value: "no_hire", label: "Không nên tuyển", desc: "Chưa phù hợp" },
+  {
+    value: "strong_hire",
+    labelKey: "recruitment:interviewsOffers.feedback.recommendations.strongHireLabel",
+    descKey: "recruitment:interviewsOffers.feedback.recommendations.strongHireDesc",
+  },
+  {
+    value: "hire",
+    labelKey: "recruitment:interviewsOffers.feedback.recommendations.hireLabel",
+    descKey: "recruitment:interviewsOffers.feedback.recommendations.hireDesc",
+  },
+  {
+    value: "no_hire",
+    labelKey: "recruitment:interviewsOffers.feedback.recommendations.noHireLabel",
+    descKey: "recruitment:interviewsOffers.feedback.recommendations.noHireDesc",
+  },
   {
     value: "strong_no_hire",
-    label: "Tuyệt đối không",
-    desc: "Thiếu nhiều kỹ năng cốt lõi",
+    labelKey: "recruitment:interviewsOffers.feedback.recommendations.strongNoHireLabel",
+    descKey: "recruitment:interviewsOffers.feedback.recommendations.strongNoHireDesc",
   },
 ] as const
 
@@ -44,11 +57,14 @@ export function InterviewFeedbackFields({
   recommendation,
   setRecommendation,
 }: IInterviewFeedbackFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="p-6 space-y-6">
       <div className="space-y-3">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Đánh giá tổng quan <span className="text-destructive">*</span>
+          {t("recruitment:interviewsOffers.feedback.overallRatingLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <div className="flex gap-2">
           {RATING_VALUES.map((value) => (
@@ -72,10 +88,10 @@ export function InterviewFeedbackFields({
 
       <div className="space-y-3">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Điểm mạnh
+          {t("recruitment:interviewsOffers.feedback.strengthsLabel")}
         </Label>
         <Textarea
-          placeholder="Ghi nhận điểm mạnh của ứng viên..."
+          placeholder={t("recruitment:interviewsOffers.feedback.strengthsPlaceholder")}
           className="min-h-[100px] resize-none rounded-xl"
           value={strengths}
           onChange={(event) => setStrengths(event.target.value)}
@@ -84,10 +100,10 @@ export function InterviewFeedbackFields({
 
       <div className="space-y-3">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Điểm yếu / Cần cải thiện
+          {t("recruitment:interviewsOffers.feedback.weaknessesLabel")}
         </Label>
         <Textarea
-          placeholder="Ghi nhận những điểm cần khắc phục..."
+          placeholder={t("recruitment:interviewsOffers.feedback.weaknessesPlaceholder")}
           className="min-h-[100px] resize-none rounded-xl"
           value={weaknesses}
           onChange={(event) => setWeaknesses(event.target.value)}
@@ -96,7 +112,7 @@ export function InterviewFeedbackFields({
 
       <div className="space-y-3">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Đề xuất
+          {t("recruitment:interviewsOffers.feedback.recommendationLabel")}
         </Label>
         <div className="grid gap-3 sm:grid-cols-2">
           {RECOMMENDATION_OPTIONS.map((option) => {
@@ -112,8 +128,8 @@ export function InterviewFeedbackFields({
                     : "border-border/50 bg-card hover:bg-secondary/30"
                 }`}
               >
-                <span className="font-semibold text-sm">{option.label}</span>
-                <span className="mt-1 text-[10px] text-muted-foreground">{option.desc}</span>
+                <span className="font-semibold text-sm">{t(option.labelKey)}</span>
+                <span className="mt-1 text-[10px] text-muted-foreground">{t(option.descKey)}</span>
               </button>
             )
           })}

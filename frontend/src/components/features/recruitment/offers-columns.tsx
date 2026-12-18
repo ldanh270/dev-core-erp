@@ -5,11 +5,13 @@ import {
   CURRENCY,
   OFFER_RESPONSE,
   OFFER_RESPONSE_LABELS,
-  OFFER_STATUS_LABELS,
   RECRUITMENT_OFFER_STATUS,
+  getOfferStatusLabel,
 } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { getCurrentLocale, i18n } from "@/i18n"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
 import { cn } from "@/lib/utils"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
 import { formatCurrency as formatCurrencyUtil } from "@/utils/formatters"
@@ -31,11 +33,15 @@ const responseVariantMap = new Map<string, "success" | "warning" | "danger" | "n
   [OFFER_RESPONSE.NEGOTIATE, "warning"],
 ])
 
-const formatCurrency = (amount: number, currency: string = CURRENCY.VND) => {
+const formatCurrency = (
+  amount: number,
+  currency: string = CURRENCY.VND,
+  intlLocale: string = "vi-VN",
+) => {
   if (currency === CURRENCY.VND) {
     return formatCurrencyUtil(amount)
   }
-  return `${amount.toLocaleString()} ${currency}`
+  return `${amount.toLocaleString(intlLocale)} ${currency}`
 }
 
 const getCandidateName = (offer: IRecruitmentOffer) => {
@@ -51,6 +57,7 @@ export interface IGetOffersColumnsOptions {
   onSendOffer: (id: string) => void
   canManage: boolean
   isSending: boolean
+  lng?: SupportedLocale
 }
 
 export function getOffersColumns({
@@ -58,11 +65,17 @@ export function getOffersColumns({
   onSendOffer,
   canManage,
   isSending,
+  lng,
 }: IGetOffersColumnsOptions): IDataTableColumn<IRecruitmentOffer>[] {
+  const activeLocale = lng ?? getCurrentLocale()
+  const lngOpt = lng ? { lng } : {}
+  const intlLocale = activeLocale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
+  const offerResponseLabels = new Map(Object.entries(OFFER_RESPONSE_LABELS))
+
   return [
     {
       id: "candidate",
-      header: "Ứng viên",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.candidate", lngOpt),
       width: getTableColWidthPx("EMPLOYEE"),
       minWidth: getTableColWidthPx("EMPLOYEE"),
       sticky: true,
@@ -94,7 +107,7 @@ export function getOffersColumns({
     },
     {
       id: "job",
-      header: "Vị trí & Phòng ban",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.jobAndDepartment", lngOpt),
       minWidth: getTableColWidthPx("SCHEDULE"),
       cell: (offer) => (
         <div className="min-w-0">
@@ -105,45 +118,51 @@ export function getOffersColumns({
     },
     {
       id: "salary",
-      header: "Lương đề xuất",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.offeredSalary", lngOpt),
       width: getTableColWidthPx("CURRENCY"),
       minWidth: getTableColWidthPx("CURRENCY"),
       cell: (offer) => (
         <span className={TYPOGRAPHY.CELL_CURRENCY}>
-          {formatCurrency(offer.offeredSalary, offer.currency)}
+          {formatCurrency(offer.offeredSalary, offer.currency, intlLocale)}
         </span>
       ),
     },
     {
       id: "dates",
-      header: "Ngày bắt đầu / Hạn chót",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.dates", lngOpt),
       minWidth: getTableColWidthPx("SCHEDULE"),
       cell: (offer) => (
         <div className="space-y-0.5">
           <p className={TYPOGRAPHY.CELL_DATE}>
-            Bắt đầu: {offer.startDate ? formatDisplayDate(offer.startDate) : "—"}
+            {i18n.t("recruitment:interviewsOffers.offersPage.columns.startDatePrefix", {
+              date: offer.startDate ? formatDisplayDate(offer.startDate) : "—",
+              ...lngOpt,
+            })}
           </p>
           <p className={TYPOGRAPHY.CELL_TIME}>
-            Hạn chót: {offer.expirationDate ? formatDisplayDate(offer.expirationDate) : "—"}
+            {i18n.t("recruitment:interviewsOffers.offersPage.columns.expirationDatePrefix", {
+              date: offer.expirationDate ? formatDisplayDate(offer.expirationDate) : "—",
+              ...lngOpt,
+            })}
           </p>
         </div>
       ),
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.status", lngOpt),
       width: getTableColWidthPx("STATUS"),
       minWidth: getTableColWidthPx("STATUS"),
       cell: (offer) => (
         <StatusPill
           variant={statusVariantMap.get(offer.status) ?? "neutral"}
-          label={OFFER_STATUS_LABELS[offer.status] || offer.status}
+          label={getOfferStatusLabel(offer.status)}
         />
       ),
     },
     {
       id: "candidateResponse",
-      header: "Phản hồi",
+      header: i18n.t("recruitment:interviewsOffers.offersPage.columns.response", lngOpt),
       width: getTableColWidthPx("STATUS"),
       minWidth: getTableColWidthPx("DATE"),
       cell: (offer) => {
@@ -153,7 +172,7 @@ export function getOffersColumns({
         return (
           <StatusPill
             variant={responseVariantMap.get(offer.response) ?? "neutral"}
-            label={OFFER_RESPONSE_LABELS[offer.response] || offer.response}
+            label={offerResponseLabels.get(offer.response) ?? offer.response}
           />
         )
       },
@@ -186,7 +205,9 @@ export function getOffersColumns({
                   <Send className="h-3.5 w-3.5" />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Gửi offer cho ứng viên</TooltipContent>
+              <TooltipContent>
+                {i18n.t("recruitment:interviewsOffers.offersPage.columns.sendOfferTooltip", lngOpt)}
+              </TooltipContent>
             </Tooltip>
           )}
 
@@ -203,7 +224,9 @@ export function getOffersColumns({
                 <Eye className="h-3.5 w-3.5" />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Xem chi tiết offer</TooltipContent>
+            <TooltipContent>
+              {i18n.t("recruitment:interviewsOffers.offersPage.columns.viewDetailsTooltip", lngOpt)}
+            </TooltipContent>
           </Tooltip>
         </div>
       ),

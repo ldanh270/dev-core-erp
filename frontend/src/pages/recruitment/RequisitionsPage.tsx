@@ -4,6 +4,7 @@ import { RequisitionDetailsDrawer } from "@/components/features/recruitment/Requ
 import { RequisitionsPriorityFilter } from "@/components/features/recruitment/RequisitionsPriorityFilter"
 import { getRequisitionsColumns } from "@/components/features/recruitment/use-requisitions-columns"
 import { useRequisitionsManagement } from "@/hooks/recruitment/use-requisitions-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
@@ -15,6 +16,7 @@ import { FileSearch, Plus } from "lucide-react"
  * Coordinates list filtering, priority queries, detail drawers, and create dialogs.
  */
 export default function RequisitionsPage() {
+  const { t } = useLocale()
   const {
     page,
     setPage,
@@ -51,15 +53,16 @@ export default function RequisitionsPage() {
         employeeId,
         onViewDetails: handleViewDetails,
         onEdit: handleOpenEdit,
+        t,
       }),
-    [hasPermission, employeeId, handleViewDetails, handleOpenEdit],
+    [hasPermission, employeeId, handleViewDetails, handleOpenEdit, t],
   )
 
   return (
     <>
       <DataTablePage<IJobRequisition>
-        title="Yêu cầu tuyển dụng"
-        description="Theo dõi nhu cầu tuyển dụng, người duyệt và tiến độ mở vị trí."
+        title={t("recruitment:coreDashboard.requisitions.title")}
+        description={t("recruitment:coreDashboard.requisitions.description")}
         variant="viewport"
         data={paginatedRequisitions}
         columns={columns}
@@ -69,7 +72,7 @@ export default function RequisitionsPage() {
         search={{
           value: keyword,
           onSearch: handleSearch,
-          placeholder: "Tìm theo mã, vị trí, phòng ban, người duyệt...",
+          placeholder: t("recruitment:coreDashboard.requisitions.searchPlaceholder"),
         }}
         filters={
           <RequisitionsPriorityFilter
@@ -82,7 +85,7 @@ export default function RequisitionsPage() {
         primaryAction={
           hasPermission("recruitment.create")
             ? {
-                label: "Tạo yêu cầu mới",
+                label: t("recruitment:coreDashboard.requisitions.createButton"),
                 icon: Plus,
                 onClick: handleOpenCreate,
               }
@@ -91,11 +94,11 @@ export default function RequisitionsPage() {
         emptyState={{
           icon: FileSearch,
           title: hasActiveFilters
-            ? "Không tìm thấy yêu cầu phù hợp"
-            : "Chưa có yêu cầu tuyển dụng nào",
+            ? t("recruitment:coreDashboard.requisitions.emptyState.filteredTitle")
+            : t("recruitment:coreDashboard.requisitions.emptyState.defaultTitle"),
           description: hasActiveFilters
-            ? "Không có yêu cầu tuyển dụng nào khớp với bộ lọc hoặc từ khóa tìm kiếm."
-            : "Hiện tại chưa có yêu cầu tuyển dụng nào được tạo. Hãy bấm 'Tạo yêu cầu mới' để bắt đầu.",
+            ? t("recruitment:coreDashboard.requisitions.emptyState.filteredDescription")
+            : t("recruitment:coreDashboard.requisitions.emptyState.defaultDescription"),
         }}
         pagination={{
           currentPage: page,
