@@ -14,19 +14,20 @@ export interface ISidebarNavGroupProps {
 
 /**
  * Renders an expanded-mode subsystem entry in the sidebar.
- * Multi-item subsystems render as a collapsible tree with curved branch connectors;
- * single-item subsystems render as a direct top-level link.
+ * Multi-route subsystems always render as a collapsible tree with curved branch connectors
+ * (even when permission filtering leaves a single visible item); inherently single-route
+ * subsystems (e.g. Chat) render as a direct top-level link.
  *
  * @param props - Subsystem view-model, toggle handler, and link click callback (`ISidebarNavGroupProps`).
  */
 export default function SidebarNavGroup({ group, onToggle, onNavClick }: ISidebarNavGroupProps) {
   const Icon = group.icon
   const isHighlighted = group.isActive || group.isOpen
-  const singleItem = group.items.length === 1 ? group.items[0] : null
+  const directItem = !group.isCollapsible && group.items.length === 1 ? group.items[0] : null
 
-  return singleItem ? (
+  return directItem ? (
     <Link
-      to={singleItem.path}
+      to={directItem.path}
       onClick={onNavClick}
       className={cn(
         "group/nav flex h-10 w-full items-center gap-3 rounded-item px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99] motion-reduce:transition-none motion-reduce:active:scale-100",

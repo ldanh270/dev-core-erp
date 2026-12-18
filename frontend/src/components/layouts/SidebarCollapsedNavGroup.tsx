@@ -20,7 +20,8 @@ export interface ISidebarCollapsedNavGroupProps {
 
 /**
  * Renders a subsystem icon button for collapsed/tablet sidebar mode.
- * Single-route groups navigate directly with a tooltip; multi-route groups open a right-side flyout menu.
+ * Inherently single-route groups navigate directly with a tooltip; multi-route groups open
+ * a right-side flyout menu even when permission filtering leaves a single visible item.
  *
  * @param props - Subsystem view-model and navigation click callback (`ISidebarCollapsedNavGroupProps`).
  */
@@ -36,13 +37,13 @@ export default function SidebarCollapsedNavGroup({
       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
   )
 
-  const singleItem = group.items.length === 1 ? group.items[0] : null
+  const directItem = !group.isCollapsible && group.items.length === 1 ? group.items[0] : null
 
-  return singleItem ? (
+  return directItem ? (
     <Tooltip>
       <TooltipTrigger asChild>
         <Link
-          to={singleItem.path}
+          to={directItem.path}
           onClick={onNavClick}
           aria-label={group.label}
           className={triggerClassName}

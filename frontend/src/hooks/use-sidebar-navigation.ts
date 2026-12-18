@@ -32,6 +32,8 @@ export interface ISidebarNavGroupView {
   icon: ISubsystemConfig["icon"]
   isActive: boolean
   isOpen: boolean
+  /** True for multi-route subsystems that should keep their dropdown even when permissions leave 1 visible item. */
+  isCollapsible: boolean
   items: ISidebarNavChildView[]
 }
 
@@ -162,6 +164,7 @@ export function useSidebarNavigation({
         icon: config.icon,
         isActive,
         isOpen: expandedGroupId === config.id,
+        isCollapsible: config.sidebarItems.length > 1,
         items: childViews,
       }
     })
