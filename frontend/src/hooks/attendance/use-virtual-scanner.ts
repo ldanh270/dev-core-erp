@@ -5,6 +5,7 @@ import { attendanceApi, schedulesApi } from "@/lib/api/attendance.api"
 import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import type { User } from "@/store/auth-store"
+import type { IAttendanceRecord } from "@/types/attendance.types"
 import { addDays } from "@/utils/attendance/add-days"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 import { getWeekStart } from "@/utils/attendance/get-week-start"
@@ -35,6 +36,7 @@ export function useVirtualScanner(): {
   nextAction: ScanAction
   nextActionLabel: string
   todayShift: ITodayShiftInfo | null
+  todayRecord: IAttendanceRecord | null
   canScan: boolean
   scanDisabledLabel: string | null
   isShiftLoading: boolean
@@ -81,6 +83,10 @@ export function useVirtualScanner(): {
     const scheduleDay = resolveScheduleDay(schedule, currentTime)
     return buildTodayShiftInfo(scheduleDay?.shift)
   }, [currentTime, locale, plannedWeek, schedule])
+  const todayRecord = useMemo(
+    () => records?.find((record) => record.date.slice(0, 10) === today) ?? null,
+    [records, today],
+  )
   const nextAction = resolveNextScanAction(records)
   const nextActionLabel =
     nextAction === "check_in"
@@ -160,6 +166,7 @@ export function useVirtualScanner(): {
     nextAction,
     nextActionLabel,
     todayShift,
+    todayRecord,
     canScan,
     scanDisabledLabel,
     isShiftLoading: isPlannedWeekLoading || isScheduleLoading || isRecordsLoading,

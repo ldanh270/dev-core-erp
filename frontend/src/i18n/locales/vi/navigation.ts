@@ -3,6 +3,10 @@ import type { DeepStringRecord } from "./common"
 /** Vietnamese navigation, sidebar, subsystem switcher, user menu, and header strings. */
 export const viNavigation = {
   subsystems: {
+    dashboard: {
+      name: "Tổng quan",
+      description: "Bảng điều khiển cá nhân: chấm công, đơn từ, công việc và lịch tuần",
+    },
     hrm: {
       name: "Nhân sự",
       description: "Quản lý hồ sơ, hợp đồng, bảo hiểm, công việc...",
@@ -37,6 +41,7 @@ export const viNavigation = {
     },
   },
   items: {
+    dashboardOverview: "Tổng quan",
     hrmEmployees: "Hồ sơ nhân sự",
     hrmContracts: "Hợp đồng lao động",
     hrmInsurance: "Bảo hiểm",

@@ -19,6 +19,7 @@ import {
   CircleDollarSign,
   FilePlus2,
   FileText,
+  LayoutDashboard,
   MessageSquare,
   Settings,
   Settings2,
@@ -30,6 +31,7 @@ import {
 import type { LucideIcon } from "lucide-react"
 
 export type SubsystemId =
+  | "dashboard"
   | "hrm"
   | "application"
   | "attendance"
@@ -75,6 +77,26 @@ export const PAYROLL_SUBSYSTEM_PERMISSION = "payroll.read"
 export const ATTENDANCE_SUBSYSTEM_PERMISSION = "attendance.read"
 
 export const SUBSYSTEMS: ISubsystemConfig[] = [
+  {
+    id: "dashboard",
+    get name(): string {
+      return i18n.t("navigation:subsystems.dashboard.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.dashboard.description")
+    },
+    icon: LayoutDashboard,
+    routePrefix: ROUTES.DASHBOARD,
+    sidebarItems: [
+      {
+        get name(): string {
+          return i18n.t("navigation:items.dashboardOverview")
+        },
+        path: ROUTES.DASHBOARD,
+        icon: LayoutDashboard,
+      },
+    ],
+  },
   {
     id: "hrm",
     get name(): string {

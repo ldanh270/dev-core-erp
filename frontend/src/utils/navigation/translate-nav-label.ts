@@ -3,6 +3,7 @@ import type { INavItem, ISubsystemConfig, SubsystemId } from "@/config/subsystem
 import { i18n } from "@/i18n"
 
 const SUBSYSTEM_NAME_KEY_MAP = new Map<SubsystemId, string>([
+  ["dashboard", "navigation:subsystems.dashboard.name"],
   ["hrm", "navigation:subsystems.hrm.name"],
   ["application", "navigation:subsystems.application.name"],
   ["attendance", "navigation:subsystems.attendance.name"],
@@ -14,6 +15,7 @@ const SUBSYSTEM_NAME_KEY_MAP = new Map<SubsystemId, string>([
 ])
 
 const NAV_PATH_KEY_MAP = new Map<string, string>([
+  [ROUTES.DASHBOARD, "navigation:items.dashboardOverview"],
   [ROUTES.HRM.EMPLOYEES, "navigation:items.hrmEmployees"],
   [ROUTES.HRM.CONTRACTS, "navigation:items.hrmContracts"],
   [ROUTES.HRM.INSURANCE, "navigation:items.hrmInsurance"],

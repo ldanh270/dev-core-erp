@@ -3,6 +3,10 @@ import type { NavigationDictionary } from "../vi/navigation"
 /** English navigation, sidebar, subsystem switcher, user menu, and header strings. */
 export const enNavigation: NavigationDictionary = {
   subsystems: {
+    dashboard: {
+      name: "Overview",
+      description: "Personal hub for attendance, approvals, tasks, and weekly schedule",
+    },
     hrm: {
       name: "Employee",
       description: "Manage employee profiles, contracts, insurance, and records...",
@@ -37,6 +41,7 @@ export const enNavigation: NavigationDictionary = {
     },
   },
   items: {
+    dashboardOverview: "Overview",
     hrmEmployees: "Employee Directory",
     hrmContracts: "Labor Contracts",
     hrmInsurance: "Insurance",

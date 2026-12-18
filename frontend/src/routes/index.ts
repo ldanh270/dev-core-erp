@@ -48,6 +48,12 @@ export const openRoutes: IRouteConfig[] = [
 ]
 
 export const privateRoutes: IRouteConfig[] = [
+  // Personal Overview Dashboard
+  {
+    path: ROUTES.DASHBOARD,
+    component: lazy(() => import("@/pages/OverviewDashboard.tsx")),
+    layout: MainLayout,
+  },
   // HRM
   {
     path: ROUTES.HRM.EMPLOYEES,

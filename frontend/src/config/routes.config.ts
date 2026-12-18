@@ -1,4 +1,5 @@
 export const ROUTES = {
+  DASHBOARD: "/dashboard",
   AUTH: {
     LOGIN: "/login",
     FORGOT_PASSWORD: "/forgot-password",
