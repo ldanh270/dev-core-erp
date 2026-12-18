@@ -1,4 +1,5 @@
 import { IconBox, PageCard } from "@/components/common"
+import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes.config"
 import { useManageApplications } from "@/hooks/application/use-manage-applications"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
@@ -9,10 +10,11 @@ import { getMonthRange } from "@/utils/attendance/get-month-range"
 
 import { useQuery } from "@tanstack/react-query"
 import {
-  ArrowUpRight,
   CalendarCheck,
   CalendarDays,
+  CalendarPlus,
   CheckSquare,
+  ChevronRight,
   FolderKanban,
   type LucideIcon,
 } from "lucide-react"
@@ -22,7 +24,12 @@ const ANNUAL_LEAVE_ALLOWANCE = 7
 const ANNUAL_LEAVE_USED = 0
 const OVERVIEW_TASKS_LIMIT = 5
 
-interface IKpiItem {
+/** Props accepted by `OverviewKpiStrip`. */
+export interface IOverviewKpiStripProps {
+  onCreateLeaveApplication: () => void
+}
+
+interface ISummaryMetric {
   id: string
   label: string
   value: string | number
@@ -33,10 +40,10 @@ interface IKpiItem {
 }
 
 /**
- * 4-column KPI strip matching the native DevCore ERP dashboard pattern
- * (`RecruitmentStatsGrid`, `AttendanceSummaryContent`, `SecurityStatsRow`).
+ * Compact single-bar secondary summary strip combining attendance, leave balance,
+ * pending approvals, and task counters without stealing primary viewport focus.
  */
-export function OverviewKpiStrip() {
+export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStripProps) {
   const { t } = useLocale()
   const now = new Date()
   const { startDate, endDate } = getMonthRange(now.getFullYear(), now.getMonth())
@@ -79,7 +86,7 @@ export function OverviewKpiStrip() {
       new Date(task.dueDate as string) < today,
   ).length
 
-  const kpis: IKpiItem[] = [
+  const metrics: ISummaryMetric[] = [
     {
       id: "attendance",
       label: t("common:overview.actualWorkDays"),
@@ -95,7 +102,7 @@ export function OverviewKpiStrip() {
       value: t("common:overview.leaveDaysUnit", {
         count: ANNUAL_LEAVE_ALLOWANCE - ANNUAL_LEAVE_USED,
       }),
-      subtitle: `${t("common:overview.leaveUsedLabel")}: ${ANNUAL_LEAVE_USED} / ${ANNUAL_LEAVE_ALLOWANCE}`,
+      subtitle: `${t("common:overview.leaveUsedLabel")}: ${ANNUAL_LEAVE_USED}/${ANNUAL_LEAVE_ALLOWANCE}`,
       to: ROUTES.APPLICATION.LEAVES,
       icon: CalendarDays,
       colorClass: "bg-primary/10 text-primary",
@@ -116,37 +123,55 @@ export function OverviewKpiStrip() {
       subtitle: t("common:overview.overdueTasksCount", { count: overdueTasks }),
       to: ROUTES.PROJECT.MY_PROJECTS,
       icon: FolderKanban,
-      colorClass: "bg-info/10 text-info",
+      colorClass: "bg-primary/10 text-primary",
     },
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      {kpis.map((kpi) => (
-        <Link key={kpi.id} to={kpi.to} className="group block">
-          <PageCard
-            padding="sm"
-            className="flex h-full flex-col justify-between gap-3 transition-colors hover:border-primary/40 hover:bg-muted/20"
+    <PageCard padding="none" className="overflow-hidden">
+      <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        {metrics.map((metric) => (
+          <div
+            key={metric.id}
+            className="group flex items-center justify-between gap-2 px-4 py-3 transition-colors hover:bg-muted/30"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <IconBox icon={kpi.icon} colorClass={kpi.colorClass} size="md" />
-                <span className="text-xs font-medium text-muted-foreground">{kpi.label}</span>
+            <Link to={metric.to} className="flex min-w-0 flex-1 items-center gap-3">
+              <IconBox icon={metric.icon} colorClass={metric.colorClass} size="sm" />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="truncate text-xs font-medium text-muted-foreground">
+                    {metric.label}
+                  </span>
+                  <span className="shrink-0 text-sm font-bold text-foreground tabular-nums">
+                    {metric.value}
+                  </span>
+                </div>
+                <p
+                  className="mt-0.5 truncate text-[11px] text-muted-foreground"
+                  title={metric.subtitle}
+                >
+                  {metric.subtitle}
+                </p>
               </div>
-              <ArrowUpRight className="size-4 shrink-0 text-muted-foreground/60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
-            </div>
+              <ChevronRight className="size-3.5 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+            </Link>
 
-            <div>
-              <p className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
-                {kpi.value}
-              </p>
-              <p className="mt-1 truncate text-xs text-muted-foreground" title={kpi.subtitle}>
-                {kpi.subtitle}
-              </p>
-            </div>
-          </PageCard>
-        </Link>
-      ))}
-    </div>
+            {metric.id === "leave" ? (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={onCreateLeaveApplication}
+                title={t("common:overview.createLeaveApplication")}
+                aria-label={t("common:overview.createLeaveApplication")}
+                className="size-7 shrink-0 text-muted-foreground hover:text-primary"
+              >
+                <CalendarPlus className="size-3.5" />
+              </Button>
+            ) : null}
+          </div>
+        ))}
+      </div>
+    </PageCard>
   )
 }
