@@ -1,8 +1,4 @@
-import {
-  DataTablePage,
-  type IDataTableColumn,
-  type IDataTablePageProps,
-} from "@/components/common"
+import { DataTablePage, type IDataTableColumn, type IDataTablePageProps } from "@/components/common"
 import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Inbox } from "lucide-react"

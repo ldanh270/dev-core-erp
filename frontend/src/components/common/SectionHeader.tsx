@@ -35,7 +35,9 @@ export function SectionHeader({
     >
       <div className="flex min-w-0 items-center gap-2.5">
         {Icon ? (
-          <div className={cn("shrink-0 rounded-full bg-primary/10 p-2 text-primary", iconClassName)}>
+          <div
+            className={cn("shrink-0 rounded-full bg-primary/10 p-2 text-primary", iconClassName)}
+          >
             <Icon className="size-4" />
           </div>
         ) : null}

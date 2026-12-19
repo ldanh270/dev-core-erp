@@ -13,5 +13,13 @@ export interface IStatCardProps {
 
 /** Metric summary card rendered on the recruitment dashboard via shared `StatCard`. */
 export function StatCard({ title, value, description, icon, onClick }: IStatCardProps) {
-  return <SharedStatCard label={title} value={value} description={description} icon={icon} onClick={onClick} />
+  return (
+    <SharedStatCard
+      label={title}
+      value={value}
+      description={description}
+      icon={icon}
+      onClick={onClick}
+    />
+  )
 }

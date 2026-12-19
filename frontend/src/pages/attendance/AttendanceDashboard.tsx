@@ -24,11 +24,7 @@ export default function AttendanceDashboard() {
   const { hasPermission, hasRole } = usePermission()
   const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
 
-  return !isAuthorized ? (
-    <Navigate to={ROUTES.DASHBOARD} replace />
-  ) : (
-    <AdminAttendanceDashboard />
-  )
+  return !isAuthorized ? <Navigate to={ROUTES.DASHBOARD} replace /> : <AdminAttendanceDashboard />
 }
 
 /**

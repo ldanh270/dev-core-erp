@@ -1,9 +1,6 @@
 import { StatusPill } from "@/components/common"
 import { TableCell } from "@/components/ui/table"
-import {
-  getTaskPriorityVariant,
-  getTaskTrackerVariant,
-} from "@/config/entities/project.config"
+import { getTaskPriorityVariant, getTaskTrackerVariant } from "@/config/entities/project.config"
 import { getCurrentLocale, i18n } from "@/i18n"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { ITask } from "@/types/task.types"
