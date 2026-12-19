@@ -1,3 +1,4 @@
+import type { ICalendarHourRange } from "@/config/rules/calendar.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn, minutesToTime } from "@/lib/utils"
 import type { IAttendanceRecord, IScheduleDay } from "@/types/attendance.types"
@@ -8,12 +9,14 @@ import { isActualShiftMatched } from "@/utils/attendance/is-actual-shift-matched
 interface IActualWorkBlockProps {
   record: IAttendanceRecord
   scheduleDay?: IScheduleDay
+  hourRange?: ICalendarHourRange
   labelPlacement?: "default" | "top" | "bottom"
 }
 
 export function ActualWorkBlock({
   record,
   scheduleDay,
+  hourRange,
   labelPlacement = "default",
 }: IActualWorkBlockProps) {
   const { t } = useLocale()
@@ -21,7 +24,7 @@ export function ActualWorkBlock({
   const actualEnd = getMinutesFromDateTime(record.checkOutAt)
   const actualStyle =
     actualStart !== undefined && actualEnd !== undefined
-      ? getCalendarRangeStyle(actualStart, actualEnd)
+      ? getCalendarRangeStyle(actualStart, actualEnd, hourRange)
       : undefined
   const isMatched = record.realShift?.isMatched ?? isActualShiftMatched(record, scheduleDay)
   const overlaysPlanned = labelPlacement === "bottom"

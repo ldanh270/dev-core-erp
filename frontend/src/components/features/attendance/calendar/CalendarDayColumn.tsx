@@ -2,7 +2,12 @@ import { ActualWorkBlock } from "@/components/features/attendance/calendar/Actua
 import { HolidayBlock } from "@/components/features/attendance/calendar/HolidayBlock"
 import { PlannedShiftBlock } from "@/components/features/attendance/calendar/PlannedShiftBlock"
 import { ShiftOptionBlock } from "@/components/features/attendance/calendar/ShiftOptionBlock"
-import { CALENDAR_HOURS, type CalendarTab } from "@/config/rules/calendar.config"
+import {
+  type CalendarTab,
+  DEFAULT_CALENDAR_HOUR_RANGE,
+  type ICalendarHourRange,
+  buildCalendarHours,
+} from "@/config/rules/calendar.config"
 import { cn } from "@/lib/utils"
 import type {
   IAttendanceRecord,
@@ -18,6 +23,7 @@ interface ICalendarDayColumnProps {
   todayDayOfWeek: number
   activeTab: CalendarTab
   showAllShifts: boolean
+  hourRange?: ICalendarHourRange
   scheduleDay?: IScheduleDay
   record?: IAttendanceRecord
   holiday?: IHoliday
@@ -29,11 +35,13 @@ export function CalendarDayColumn({
   todayDayOfWeek,
   activeTab,
   showAllShifts,
+  hourRange = DEFAULT_CALENDAR_HOUR_RANGE,
   scheduleDay,
   record,
   holiday,
   activeShifts,
 }: ICalendarDayColumnProps) {
+  const hours = buildCalendarHours(hourRange.startHour, hourRange.endHour)
   const hasCompleteActual =
     activeTab === "actual" &&
     Boolean(record?.checkInAt && record?.checkOutAt) &&
@@ -55,7 +63,7 @@ export function CalendarDayColumn({
         day.dayOfWeek === todayDayOfWeek && "bg-primary/5",
       )}
     >
-      {CALENDAR_HOURS.map((hour) => (
+      {hours.map((hour) => (
         <div key={hour} className="h-9" />
       ))}
       {holiday ? <HolidayBlock holiday={holiday} /> : null}
@@ -64,6 +72,7 @@ export function CalendarDayColumn({
             <ShiftOptionBlock
               key={shift.id}
               shift={shift}
+              hourRange={hourRange}
               isAssigned={shift.id === scheduleDay?.shiftId}
             />
           ))
@@ -71,6 +80,7 @@ export function CalendarDayColumn({
       {showPlannedShift && scheduleDay ? (
         <PlannedShiftBlock
           scheduleDay={scheduleDay}
+          hourRange={hourRange}
           isMuted={activeTab === "actual"}
           labelPlacement={overlaysPlannedAndActual ? "top" : "default"}
         />
@@ -79,6 +89,7 @@ export function CalendarDayColumn({
         <ActualWorkBlock
           record={record}
           scheduleDay={scheduleDay}
+          hourRange={hourRange}
           labelPlacement={overlaysPlannedAndActual ? "bottom" : "default"}
         />
       ) : null}

@@ -1,3 +1,4 @@
+import type { ICalendarHourRange } from "@/config/rules/calendar.config"
 import { cn, minutesToTime } from "@/lib/utils"
 import type { IWorkingShift } from "@/types/attendance.types"
 import { getCalendarRangeStyle } from "@/utils/attendance/get-calendar-range-style"
@@ -5,10 +6,11 @@ import { getCalendarRangeStyle } from "@/utils/attendance/get-calendar-range-sty
 interface IShiftOptionBlockProps {
   shift: IWorkingShift
   isAssigned: boolean
+  hourRange?: ICalendarHourRange
 }
 
-export function ShiftOptionBlock({ shift, isAssigned }: IShiftOptionBlockProps) {
-  const shiftStyle = getCalendarRangeStyle(shift.startTime, shift.endTime)
+export function ShiftOptionBlock({ shift, isAssigned, hourRange }: IShiftOptionBlockProps) {
+  const shiftStyle = getCalendarRangeStyle(shift.startTime, shift.endTime, hourRange)
 
   return !shiftStyle ? null : (
     <div

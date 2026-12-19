@@ -1,6 +1,10 @@
 import { EmptyState } from "@/components/common"
 import { CalendarDayColumn } from "@/components/features/attendance/calendar/CalendarDayColumn"
-import { CALENDAR_HOURS, type CalendarTab } from "@/config/rules/calendar.config"
+import {
+  type CalendarTab,
+  type ICalendarHourRange,
+  buildCalendarHours,
+} from "@/config/rules/calendar.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type {
@@ -9,6 +13,7 @@ import type {
   IScheduleDay,
   IWorkingShift,
 } from "@/types/attendance.types"
+import { resolveCalendarHourRange } from "@/utils/attendance/get-calendar-range-style"
 import type { IWeekDay } from "@/utils/attendance/get-week-dates"
 
 import { Loader2 } from "lucide-react"
@@ -18,6 +23,7 @@ interface ICalendarGridSegmentProps {
   todayDayOfWeek: number
   activeTab: CalendarTab
   showAllShifts: boolean
+  hourRange: ICalendarHourRange
   scheduleDaysByDay: Map<number, IScheduleDay>
   recordsByDate: Map<string, IAttendanceRecord>
   holidaysByDate: Map<string, IHoliday>
@@ -30,6 +36,7 @@ function CalendarGridSegment({
   todayDayOfWeek,
   activeTab,
   showAllShifts,
+  hourRange,
   scheduleDaysByDay,
   recordsByDate,
   holidaysByDate,
@@ -37,6 +44,7 @@ function CalendarGridSegment({
   fillHeight = false,
 }: ICalendarGridSegmentProps) {
   const { t } = useLocale()
+  const hours = buildCalendarHours(hourRange.startHour, hourRange.endHour)
   const dayColumnCount = weekDays.length
   const gridTemplate = fillHeight
     ? `4.25rem repeat(${dayColumnCount}, minmax(0, 1fr))`
@@ -74,7 +82,7 @@ function CalendarGridSegment({
         <div className={cn(fillHeight && "min-h-0 flex-1 overflow-y-auto")}>
           <div className="relative grid bg-card" style={{ gridTemplateColumns: gridTemplate }}>
             <div className="divide-y divide-border/40 border-r border-border/60">
-              {CALENDAR_HOURS.map((hour) => (
+              {hours.map((hour) => (
                 <div
                   key={hour}
                   className="flex h-9 items-start px-2.5 py-1 text-xs font-medium text-muted-foreground tabular-nums"
@@ -91,6 +99,7 @@ function CalendarGridSegment({
                 todayDayOfWeek={todayDayOfWeek}
                 activeTab={activeTab}
                 showAllShifts={showAllShifts}
+                hourRange={hourRange}
                 scheduleDay={scheduleDaysByDay.get(day.dayOfWeek)}
                 record={recordsByDate.get(day.dateKey)}
                 holiday={holidaysByDate.get(day.dateKey)}
@@ -133,10 +142,18 @@ export function CalendarGrid({
   activeShifts,
 }: ICalendarGridProps) {
   const { t } = useLocale()
+  const hourRange = resolveCalendarHourRange({
+    activeTab,
+    showAllShifts,
+    scheduleDaysByDay,
+    recordsByDate,
+    activeShifts,
+  })
   const segmentProps = {
     todayDayOfWeek,
     activeTab,
     showAllShifts,
+    hourRange,
     scheduleDaysByDay,
     recordsByDate,
     holidaysByDate,

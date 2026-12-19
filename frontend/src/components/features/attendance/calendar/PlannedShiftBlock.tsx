@@ -1,20 +1,25 @@
+import type { ICalendarHourRange } from "@/config/rules/calendar.config"
 import { cn, minutesToTime } from "@/lib/utils"
 import type { IScheduleDay } from "@/types/attendance.types"
 import { getCalendarRangeStyle } from "@/utils/attendance/get-calendar-range-style"
 
 interface IPlannedShiftBlockProps {
   scheduleDay: IScheduleDay
+  hourRange?: ICalendarHourRange
   isMuted?: boolean
   labelPlacement?: "default" | "top" | "bottom" | "hidden"
 }
 
 export function PlannedShiftBlock({
   scheduleDay,
+  hourRange,
   isMuted = false,
   labelPlacement = "default",
 }: IPlannedShiftBlockProps) {
   const shift = scheduleDay.shift
-  const shiftStyle = shift ? getCalendarRangeStyle(shift.startTime, shift.endTime) : undefined
+  const shiftStyle = shift
+    ? getCalendarRangeStyle(shift.startTime, shift.endTime, hourRange)
+    : undefined
 
   return !shift || !shiftStyle ? null : (
     <div
