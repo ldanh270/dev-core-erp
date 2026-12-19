@@ -150,35 +150,29 @@ export function CalendarGrid({
       ) : null}
 
       {isEmpty && !isLoading ? (
-        <EmptyState
-          className="shrink-0 py-3"
-          message={
-            activeTab === "planned"
-              ? t("attendance:scannerCalendar.calendar.emptyPlanned")
-              : t("attendance:scannerCalendar.calendar.emptyActual")
-          }
-        />
-      ) : null}
+        <div className="flex min-h-40 items-center justify-center rounded-lg border border-dashed border-border/80 bg-muted/20 px-4 py-8">
+          <EmptyState
+            className="py-0"
+            message={
+              activeTab === "planned"
+                ? t("attendance:scannerCalendar.calendar.emptyPlanned")
+                : t("attendance:scannerCalendar.calendar.emptyActual")
+            }
+          />
+        </div>
+      ) : (
+        <>
+          <div className="hidden min-h-0 flex-1 flex-col xl:flex">
+            <CalendarGridSegment weekDays={weekDays} fillHeight {...segmentProps} />
+          </div>
 
-      <div
-        className={cn(
-          "hidden min-h-0 flex-1 flex-col xl:flex",
-          isEmpty && !isLoading && "opacity-60",
-        )}
-      >
-        <CalendarGridSegment weekDays={weekDays} fillHeight {...segmentProps} />
-      </div>
-
-      <div
-        className={cn(
-          "min-h-0 flex-1 space-y-4 overflow-y-auto xl:hidden",
-          isEmpty && !isLoading && "opacity-60",
-        )}
-      >
-        {compactSegments.map((segmentDays, index) => (
-          <CalendarGridSegment key={index} weekDays={segmentDays} {...segmentProps} />
-        ))}
-      </div>
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto xl:hidden">
+            {compactSegments.map((segmentDays, index) => (
+              <CalendarGridSegment key={index} weekDays={segmentDays} {...segmentProps} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   )
 }

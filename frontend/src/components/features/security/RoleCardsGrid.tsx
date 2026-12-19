@@ -5,6 +5,7 @@ import type { IRole } from "@/types/security.types"
 import { RefreshCw } from "lucide-react"
 
 import { RoleCard } from "./RoleCard"
+import type { RoleDetailTab } from "./RoleDetailDrawer"
 
 /** Props for the role cards grid presenter. */
 export interface IRoleCardsGridProps {
@@ -12,7 +13,7 @@ export interface IRoleCardsGridProps {
   isLoading: boolean
   isError: boolean
   onRetry: () => void
-  onOpenDetail: (role: IRole) => void
+  onOpenDetail: (role: IRole, tab?: RoleDetailTab) => void
   onOpenEdit: (role: IRole) => void
   onDeleteRole: (roleId: string) => void
 }

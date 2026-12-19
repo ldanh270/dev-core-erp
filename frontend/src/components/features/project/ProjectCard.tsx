@@ -64,43 +64,43 @@ export function ProjectCard({
     <EntityCard
       title={project.name}
       status={
-        <StatusPill
-          label={formatProjectStatus(project.status)}
-          variant={getProjectStatusVariant(project.status)}
-        />
+        <div className="flex items-center gap-1.5">
+          <Badge
+            variant="outline"
+            className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", roleBadgeColor)}
+          >
+            {memberRole}
+          </Badge>
+          <StatusPill
+            label={formatProjectStatus(project.status)}
+            variant={getProjectStatusVariant(project.status)}
+          />
+        </div>
       }
       description={project.description || t("project:coreDashboard.card.noDescription")}
       meta={
         <span
-          className="text-muted-foreground font-medium flex items-center gap-1 min-w-0"
+          className="flex min-w-0 items-center gap-1.5 text-muted-foreground font-medium"
           title={t("project:coreDashboard.card.leaderTooltip", { name: leaderName })}
         >
           <User className="size-3.5 shrink-0" />
-          <span className="truncate max-w-30 sm:max-w-35 text-xs">{leaderName}</span>
+          <span className="truncate text-xs">{leaderName}</span>
         </span>
       }
       actions={
-        <>
-          {canCreateInProj && (
-            <Link
-              to={`/project/${project.id}/task/new`}
-              onClick={(e) => {
-                e.stopPropagation()
-                sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, project.id)
-              }}
-              className="rounded-full bg-primary/10 hover:bg-primary/20 text-primary px-2.5 py-0.5 font-semibold text-xs flex items-center gap-1 transition-all duration-200 cursor-pointer"
-            >
-              <Plus className="size-3" />
-              {t("project:coreDashboard.card.createTaskShort")}
-            </Link>
-          )}
-          <Badge
-            variant="outline"
-            className={cn("rounded-full text-xs font-semibold px-2 py-0.5", roleBadgeColor)}
+        canCreateInProj ? (
+          <Link
+            to={`/project/${project.id}/task/new`}
+            onClick={(e) => {
+              e.stopPropagation()
+              sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, project.id)
+            }}
+            className="flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/20 cursor-pointer"
           >
-            {memberRole}
-          </Badge>
-        </>
+            <Plus className="size-3" />
+            {t("project:coreDashboard.card.createTaskShort")}
+          </Link>
+        ) : undefined
       }
       onClick={() => {
         onSelectProject(project.id)

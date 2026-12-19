@@ -1,14 +1,14 @@
 import { PageContainer, PageHeader } from "@/components/common"
 import { RoleCardsGrid } from "@/components/features/security/RoleCardsGrid"
+import { RoleDetailDrawer } from "@/components/features/security/RoleDetailDrawer"
 import { RoleFormDialog } from "@/components/features/security/RoleFormDialog"
-import { RoleMembersDrawer } from "@/components/features/security/RoleMembersDrawer"
 import { RolesHeaderActions } from "@/components/features/security/RolesHeaderActions"
 import { useRolesManagement } from "@/hooks/security/use-roles-management"
 import { useLocale } from "@/hooks/use-locale"
 
 /**
  * RolesManagement page component.
- * Pure orchestrator managing role listings, creation, edits, and member roster inspection.
+ * Unified orchestrator managing role definitions, permission configuration, and member rosters.
  */
 export default function RolesManagement() {
   const { t } = useLocale()
@@ -18,10 +18,15 @@ export default function RolesManagement() {
     isErrorRoles,
     refetchRoles,
     selectedRole,
+    activeDrawerTab,
+    setActiveDrawerTab,
     drawerPage,
     setDrawerPage,
     totalDrawerPages,
     roleMembers,
+    allPermissions,
+    rolePermissions,
+    isLoadingRolePerms,
     isLoadingUsers,
     isErrorUsers,
     refetchUsers,
@@ -62,19 +67,24 @@ export default function RolesManagement() {
         onDeleteRole={handleDeleteRole}
       />
 
-      <RoleMembersDrawer
+      <RoleDetailDrawer
         selectedRole={selectedRole}
+        activeTab={activeDrawerTab}
+        onTabChange={setActiveDrawerTab}
         onClose={handleCloseDrawer}
         members={roleMembers}
-        isLoading={isLoadingUsers}
-        isPlaceholderData={isPlaceholderData}
-        isError={isErrorUsers}
-        onRetry={() => {
+        isLoadingMembers={isLoadingUsers}
+        isPlaceholderMembers={isPlaceholderData}
+        isErrorMembers={isErrorUsers}
+        onRetryMembers={() => {
           void refetchUsers()
         }}
         currentPage={drawerPage}
         totalPages={totalDrawerPages}
         onPageChange={setDrawerPage}
+        rolePermissions={rolePermissions}
+        allPermissions={allPermissions}
+        isLoadingRolePerms={isLoadingRolePerms}
       />
 
       <RoleFormDialog

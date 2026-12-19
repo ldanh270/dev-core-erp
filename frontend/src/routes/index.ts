@@ -159,11 +159,6 @@ export const privateRoutes: IRouteConfig[] = [
     layout: MainLayout,
   },
   {
-    path: ROUTES.ATTENDANCE.MY_SCHEDULE,
-    component: lazy(() => import("@/pages/attendance/MySchedule.tsx")),
-    layout: MainLayout,
-  },
-  {
     path: ROUTES.ATTENDANCE.MY_AVAILABILITY,
     component: lazy(() => import("@/pages/personal/MyPartTimeAvailability.tsx")),
     layout: MainLayout,
@@ -339,12 +334,6 @@ export const privateRoutes: IRouteConfig[] = [
     permissions: ["role.read"],
   },
   {
-    path: ROUTES.SETTINGS.ROLE_PERMISSIONS,
-    component: lazy(() => import("@/pages/security/RolePermissions.tsx")),
-    layout: MainLayout,
-    permissions: ["role.read"],
-  },
-  {
     path: ROUTES.HRM.ACTIVITY_LOGS,
     component: lazy(() => import("@/pages/security/ActivityLogs.tsx")),
     layout: MainLayout,
@@ -358,11 +347,6 @@ export const privateRoutes: IRouteConfig[] = [
   },
 
   // Project
-  {
-    path: ROUTES.PROJECT.MY_PROJECTS,
-    component: lazy(() => import("@/pages/project/ProjectDashboard.tsx")),
-    layout: MainLayout,
-  },
   {
     path: ROUTES.PROJECT.LIST,
     component: lazy(() => import("@/pages/project/ProjectList.tsx")),

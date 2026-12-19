@@ -15,7 +15,7 @@ export default function MyPartTimeAvailability() {
   const { data: profile, isLoading } = useProfile()
 
   return !isLoading && (!profile || !isPartTimeWorkSchedule(profile)) ? (
-    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+    <Navigate to={ROUTES.DASHBOARD} replace />
   ) : (
     <PageContainer variant="default">
       {isLoading ? (

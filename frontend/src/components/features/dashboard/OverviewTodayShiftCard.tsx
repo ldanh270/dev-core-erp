@@ -6,7 +6,23 @@ import { useLocale } from "@/hooks/use-locale"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { formatHours } from "@/utils/attendance/format-hours"
 
-import { CheckCircle2, Clock, Fingerprint, Loader2, MapPin, Plus } from "lucide-react"
+import { AlertCircle, CheckCircle2, Clock, Fingerprint, Loader2, MapPin, Plus } from "lucide-react"
+
+interface IShiftInfoRowProps {
+  label: string
+  value: string
+}
+
+function ShiftInfoRow({ label, value }: IShiftInfoRowProps) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 text-xs">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="min-w-0 truncate text-right font-medium text-foreground" title={value}>
+        {value}
+      </span>
+    </div>
+  )
+}
 
 /** Props accepted by `OverviewTodayShiftCard`. */
 export interface IOverviewTodayShiftCardProps {
@@ -78,10 +94,24 @@ export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodaySh
             {todayShift ? todayShift.name : ATTENDANCE_MESSAGES.SCANNER.NO_SHIFT_TODAY}
           </p>
           {todayShift ? (
-            <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-              <MapPin className="size-3.5 shrink-0 text-primary" />
-              <span className="truncate">{todayShift.gpsLabel}</span>
-            </p>
+            <div className="mt-2 space-y-1.5 border-t border-border/50 pt-2">
+              <ShiftInfoRow
+                label={ATTENDANCE_MESSAGES.SCANNER.WORK_WINDOW}
+                value={todayShift.workWindow}
+              />
+              <ShiftInfoRow
+                label={ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_WINDOW}
+                value={todayShift.checkInWindow}
+              />
+              <ShiftInfoRow
+                label={ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_WINDOW}
+                value={todayShift.checkOutWindow}
+              />
+              <p className="flex items-center gap-1.5 pt-0.5 text-xs text-muted-foreground">
+                <MapPin className="size-3.5 shrink-0 text-primary" />
+                <span className="truncate">{todayShift.gpsLabel}</span>
+              </p>
+            </div>
           ) : null}
         </div>
 
@@ -136,6 +166,12 @@ export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodaySh
               style={{ width: `${progressPercent}%` }}
             />
           </div>
+          {!location && !locating ? (
+            <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-muted/40 p-2 text-xs text-muted-foreground">
+              <AlertCircle className="mt-0.5 size-3.5 shrink-0 text-warning" />
+              <p>{ATTENDANCE_MESSAGES.SCANNER.GEO_PERMISSION_HINT}</p>
+            </div>
+          ) : null}
         </div>
       </div>
 

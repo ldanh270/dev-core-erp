@@ -265,8 +265,8 @@ export const enSecurityAccessLogs: SecurityAccessLogsDictionary = {
     },
   },
   roles: {
-    title: "Roles Management",
-    description: "View, create, and manage system roles.",
+    title: "Roles & Permissions",
+    description: "View and create roles, inspect members, and configure detailed permissions.",
     addRole: "Add role",
     loading: "Loading roles...",
     errorDescription: "Unable to load role information. Please try again later.",
@@ -277,8 +277,14 @@ export const enSecurityAccessLogs: SecurityAccessLogsDictionary = {
     },
     card: {
       membersLabel: "Members",
+      permissionsLabel: "Permissions",
+      manageAction: "Configure",
       editAria: "Edit role {{name}}",
       deleteAria: "Delete role {{name}}",
+    },
+    tabs: {
+      permissions: "Permissions",
+      members: "Members",
     },
     form: {
       editTitle: "Edit role",

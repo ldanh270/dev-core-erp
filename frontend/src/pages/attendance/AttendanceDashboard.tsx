@@ -25,7 +25,7 @@ export default function AttendanceDashboard() {
   const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
 
   return !isAuthorized ? (
-    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+    <Navigate to={ROUTES.DASHBOARD} replace />
   ) : (
     <AdminAttendanceDashboard />
   )

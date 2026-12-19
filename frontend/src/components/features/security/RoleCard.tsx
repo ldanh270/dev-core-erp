@@ -1,14 +1,16 @@
 import { EntityCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IRole } from "@/types/security.types"
+import { resolveRoleTitle } from "@/utils/security/resolve-role-title"
 
 import { Edit2, Shield, ShieldAlert, ShieldCheck, Trash2, User, Users } from "lucide-react"
 
+import type { RoleDetailTab } from "./RoleDetailDrawer"
+
 export interface IRoleCardProps {
   role: IRole
-  onOpenDetail: (role: IRole) => void
+  onOpenDetail: (role: IRole, tab?: RoleDetailTab) => void
   onOpenEdit: (role: IRole) => void
   onDeleteRole: (roleId: string) => void
 }
@@ -30,11 +32,6 @@ function renderRoleIcon(roleName: string) {
   }
 }
 
-function resolveRoleTitle(roleName: string): string {
-  const localized = Reflect.get(ROLE_LABELS, roleName)
-  return typeof localized === "string" ? localized : roleName
-}
-
 export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRoleCardProps) {
   const { t } = useLocale()
   const isSystem = role.isSystem
@@ -53,10 +50,40 @@ export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRole
         isSystem && { label: t("security:accessLogs.roles.badges.system"), variant: "info" },
       ]}
       description={role.description}
-      meta={{
-        label: t("security:accessLogs.roles.card.membersLabel"),
-        value: role.employeesCount ?? 0,
-      }}
+      meta={
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            className="flex flex-col text-left transition-colors hover:text-primary cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation()
+              onOpenDetail(role, "permissions")
+            }}
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              {t("security:accessLogs.roles.card.permissionsLabel")}
+            </span>
+            <span className="text-lg/tight font-extrabold text-foreground tabular-nums">
+              {role.permissionsCount ?? 0}
+            </span>
+          </button>
+          <button
+            type="button"
+            className="flex flex-col text-left transition-colors hover:text-primary cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation()
+              onOpenDetail(role, "members")
+            }}
+          >
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground whitespace-nowrap">
+              {t("security:accessLogs.roles.card.membersLabel")}
+            </span>
+            <span className="text-lg/tight font-extrabold text-foreground tabular-nums">
+              {role.employeesCount ?? 0}
+            </span>
+          </button>
+        </div>
+      }
       actions={
         <>
           {!isSystem && (
@@ -89,8 +116,9 @@ export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRole
           )}
         </>
       }
+      detailLabel={t("security:accessLogs.roles.card.manageAction")}
       onDetail={() => {
-        onOpenDetail(role)
+        onOpenDetail(role, "permissions")
       }}
     />
   )

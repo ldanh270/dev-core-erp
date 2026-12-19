@@ -211,13 +211,6 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
     sidebarItems: [
       {
         get name(): string {
-          return PERSONAL_TAB_LABELS[PERSONAL_TAB.SCHEDULE]
-        },
-        path: ROUTES.ATTENDANCE.MY_SCHEDULE,
-        icon: CalendarClock,
-      },
-      {
-        get name(): string {
           return PERSONAL_TAB_LABELS[PERSONAL_TAB.AVAILABILITY]
         },
         path: ROUTES.ATTENDANCE.MY_AVAILABILITY,
@@ -451,20 +444,13 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
     icon: Briefcase,
     routePrefix: ROUTES.PROJECT.BASE,
     sidebarItems: [
-      {
-        get name(): string {
-          return PERSONAL_TAB_LABELS[PERSONAL_TAB.PROJECTS]
-        },
-        path: ROUTES.PROJECT.MY_PROJECTS,
-        icon: Briefcase,
-      },
+      // Accessible to every authenticated employee; API scopes results to membership or project.update.
       {
         get name(): string {
           return i18n.t("navigation:items.projectList")
         },
         path: ROUTES.PROJECT.LIST,
         icon: Briefcase,
-        permissions: ["project.read"],
       },
       // Admin/PM-only board for weekly Capacity Copilot shortage/surplus overview.
       {
@@ -493,14 +479,6 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
           return i18n.t("navigation:items.settingsRoles")
         },
         path: ROUTES.SETTINGS.ROLES,
-        icon: ShieldCheck,
-        permissions: ["role.read"],
-      },
-      {
-        get name(): string {
-          return i18n.t("navigation:items.settingsRolePermissions")
-        },
-        path: ROUTES.SETTINGS.ROLE_PERMISSIONS,
         icon: ShieldCheck,
         permissions: ["role.read"],
       },

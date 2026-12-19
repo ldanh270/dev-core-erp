@@ -1,4 +1,8 @@
-import { DataTablePage, type IDataTableColumn } from "@/components/common"
+import {
+  DataTablePage,
+  type IDataTableColumn,
+  type IDataTablePageProps,
+} from "@/components/common"
 import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Inbox } from "lucide-react"
@@ -7,6 +11,8 @@ export interface IDashboardTaskTableProps {
   title: string
   description: string
   cardIconClassName?: string
+  className?: string
+  tabs?: IDataTablePageProps<ITask>["tabs"]
   columns: IDataTableColumn<ITask>[]
   data: ITask[]
   isLoading: boolean
@@ -27,6 +33,8 @@ export function DashboardTaskTable({
   title,
   description,
   cardIconClassName,
+  className,
+  tabs,
   columns,
   data,
   isLoading,
@@ -44,11 +52,12 @@ export function DashboardTaskTable({
   return (
     <DataTablePage<ITask>
       variant="card"
-      className="h-full"
+      className={className ?? "h-full"}
       cardIcon={ClipboardList}
       cardIconClassName={cardIconClassName}
       title={title}
       description={description}
+      tabs={tabs}
       columns={columns}
       data={data}
       isLoading={isLoading}

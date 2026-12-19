@@ -79,7 +79,7 @@ export const viNavigation = {
     projectMyProjects: "Dự án của tôi",
     projectList: "Danh sách dự án",
     projectCapacityBoard: "Dự báo capacity",
-    settingsRoles: "Vai trò",
+    settingsRoles: "Vai trò & Phân quyền",
     settingsRolePermissions: "Cấu hình quyền",
     settingsPermissions: "Phân quyền",
     chatInbox: "Hộp thoại",

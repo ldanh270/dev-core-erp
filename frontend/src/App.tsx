@@ -38,18 +38,21 @@ const SubsystemRootRedirect = ({ subsystem }: { subsystem: ISubsystemConfig }) =
     user?.roles,
   )
 
-  const firstPath = subsystem.sidebarItems[0]?.path ?? ROUTES.PERSONAL.SCHEDULE
+  const firstPath = subsystem.sidebarItems[0]?.path ?? ROUTES.DASHBOARD
   return <Navigate to={destination !== subsystem.routePrefix ? destination : firstPath} replace />
 }
 
 const LEGACY_REDIRECTS = [
-  { path: "/personal/schedule", to: ROUTES.ATTENDANCE.MY_SCHEDULE },
+  { path: "/personal/schedule", to: ROUTES.DASHBOARD },
   { path: "/personal/availability", to: ROUTES.ATTENDANCE.MY_AVAILABILITY },
   { path: "/personal/payslips", to: ROUTES.PAYROLL.MY_PAYSLIPS },
-  { path: "/personal/projects", to: ROUTES.PROJECT.MY_PROJECTS },
+  { path: "/personal/projects", to: ROUTES.DASHBOARD },
   { path: "/personal/applications", to: ROUTES.APPLICATION.MY_APPLICATIONS },
-  { path: "/personal", to: ROUTES.ATTENDANCE.MY_SCHEDULE },
-  { path: ROUTES.PROJECT.DASHBOARD, to: ROUTES.PROJECT.MY_PROJECTS },
+  { path: "/personal", to: ROUTES.DASHBOARD },
+  { path: ROUTES.ATTENDANCE.MY_SCHEDULE, to: ROUTES.DASHBOARD },
+  { path: ROUTES.PROJECT.DASHBOARD, to: ROUTES.DASHBOARD },
+  { path: ROUTES.PROJECT.MY_PROJECTS, to: ROUTES.DASHBOARD },
+  { path: ROUTES.SETTINGS.ROLE_PERMISSIONS, to: ROUTES.SETTINGS.ROLES },
 ]
 
 export default function App() {

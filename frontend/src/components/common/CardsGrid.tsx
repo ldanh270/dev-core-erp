@@ -15,6 +15,8 @@ export interface ICardsGridProps<T> {
   minItemWidth?: number
   maxHeight?: string
   gapClassName?: string
+  /** Optional Tailwind grid-cols class override (disables auto-fill inline style). */
+  gridColsClassName?: string
   emptyState?: {
     icon?: LucideIcon
     title: string
@@ -38,16 +40,19 @@ export function CardsGrid<T>({
   minItemWidth = 280,
   maxHeight,
   gapClassName = "gap-section",
+  gridColsClassName,
   emptyState,
   className,
 }: ICardsGridProps<T>) {
   const gridStyle: CSSProperties = {
-    gridTemplateColumns: `repeat(auto-fill, minmax(${minItemWidth}px, 1fr))`,
+    ...(gridColsClassName
+      ? {}
+      : { gridTemplateColumns: `repeat(auto-fill, minmax(${minItemWidth}px, 1fr))` }),
     ...(maxHeight ? { maxHeight } : {}),
   }
 
   return isLoading ? (
-    <div className={cn("grid", gapClassName, className)} style={gridStyle}>
+    <div className={cn("grid", gridColsClassName, gapClassName, className)} style={gridStyle}>
       {Array.from({ length: loadingCount }).map((_, idx) => (
         <Skeleton key={`skeleton-${idx}`} className="h-44 w-full rounded-card" />
       ))}
@@ -63,12 +68,22 @@ export function CardsGrid<T>({
     </div>
   ) : (
     <div
-      className={cn("grid", gapClassName, maxHeight && "overflow-y-auto pr-1", className)}
+      className={cn(
+        "grid",
+        gridColsClassName,
+        gapClassName,
+        maxHeight && "overflow-y-auto p-1 -m-1",
+        className,
+      )}
       style={gridStyle}
     >
       {items.map((item, idx) => {
         const key = keyExtractor ? keyExtractor(item, idx) : idx
-        return <div key={key}>{renderItem(item, idx)}</div>
+        return (
+          <div key={key} className="min-w-0">
+            {renderItem(item, idx)}
+          </div>
+        )
       })}
     </div>
   )

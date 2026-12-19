@@ -79,7 +79,7 @@ export const enNavigation: NavigationDictionary = {
     projectMyProjects: "My Projects",
     projectList: "All Projects",
     projectCapacityBoard: "Capacity Forecast",
-    settingsRoles: "Roles",
+    settingsRoles: "Roles & Permissions",
     settingsRolePermissions: "Role Permissions",
     settingsPermissions: "Permissions Matrix",
     chatInbox: "Conversations",

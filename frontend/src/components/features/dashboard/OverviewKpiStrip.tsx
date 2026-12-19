@@ -22,6 +22,8 @@ import { Link } from "react-router-dom"
 /** Props accepted by `OverviewKpiStrip`. */
 export interface IOverviewKpiStripProps {
   onCreateLeaveApplication: () => void
+  /** Layout variant: `"bar"` renders a 4-column horizontal strip; `"grid"` renders a balanced 2×2 card grid. */
+  variant?: "bar" | "grid"
 }
 
 interface ISummaryMetric {
@@ -38,7 +40,10 @@ interface ISummaryMetric {
  * Compact single-bar secondary summary strip combining attendance, leave balance,
  * pending approvals, and task counters without stealing primary viewport focus.
  */
-export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStripProps) {
+export function OverviewKpiStrip({
+  onCreateLeaveApplication,
+  variant = "bar",
+}: IOverviewKpiStripProps) {
   const { t } = useLocale()
   const now = new Date()
   const { startDate, endDate } = getMonthRange(now.getFullYear(), now.getMonth())
@@ -92,13 +97,62 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
       label: t("common:overview.myTasksTitle"),
       value: openCount,
       subtitle: t("common:overview.overdueTasksCount", { count: overdueCount }),
-      to: ROUTES.PROJECT.MY_PROJECTS,
+      to: ROUTES.PROJECT.LIST,
       icon: FolderKanban,
       colorClass: "bg-primary/10 text-primary",
     },
   ]
 
-  return (
+  return variant === "grid" ? (
+    <div className="grid h-full grid-cols-1 gap-4 sm:grid-cols-2">
+      {metrics.map((metric) => (
+        <PageCard
+          key={metric.id}
+          padding="sm"
+          className="group flex flex-col justify-between gap-3 transition-colors hover:border-primary/40 hover:bg-muted/20"
+        >
+          <div className="flex items-start justify-between gap-2">
+            <Link to={metric.to} className="flex min-w-0 flex-1 items-center gap-3">
+              <IconBox icon={metric.icon} colorClass={metric.colorClass} size="md" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium text-muted-foreground">{metric.label}</p>
+                <p className="mt-0.5 text-xl font-bold tracking-tight text-foreground tabular-nums">
+                  {metric.value}
+                </p>
+              </div>
+            </Link>
+            <Link
+              to={metric.to}
+              aria-label={metric.label}
+              className="mt-1 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+            >
+              <ChevronRight className="size-4" />
+            </Link>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-2.5">
+            <Link
+              to={metric.to}
+              className="min-w-0 truncate text-xs text-muted-foreground transition-colors group-hover:text-foreground"
+              title={metric.subtitle}
+            >
+              {metric.subtitle}
+            </Link>
+            {metric.id === "leave" ? (
+              <button
+                type="button"
+                onClick={onCreateLeaveApplication}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/20"
+              >
+                <CalendarPlus className="size-3" />
+                <span>{t("common:overview.createLeaveApplication")}</span>
+              </button>
+            ) : null}
+          </div>
+        </PageCard>
+      ))}
+    </div>
+  ) : (
     <PageCard padding="none" className="overflow-hidden">
       <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
         {metrics.map((metric) => (
@@ -131,11 +185,11 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
               <Button
                 type="button"
                 size="icon"
-                variant="ghost"
+                variant="outline"
                 onClick={onCreateLeaveApplication}
                 title={t("common:overview.createLeaveApplication")}
                 aria-label={t("common:overview.createLeaveApplication")}
-                className="size-7 shrink-0 text-muted-foreground hover:text-primary"
+                className="size-7 shrink-0 rounded-full border-border/70 text-muted-foreground hover:border-primary/40 hover:bg-primary/5 hover:text-primary"
               >
                 <CalendarPlus className="size-3.5" />
               </Button>

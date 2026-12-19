@@ -263,8 +263,8 @@ export const viSecurityAccessLogs = {
     },
   },
   roles: {
-    title: "Quản lý Vai trò",
-    description: "Xem, tạo mới và quản lý các vai trò trong hệ thống.",
+    title: "Quản lý Vai trò & Phân quyền",
+    description: "Xem, tạo mới vai trò, quản lý nhân sự và cấu hình chi tiết quyền hạn.",
     addRole: "Thêm vai trò",
     loading: "Đang tải danh sách vai trò...",
     errorDescription: "Không thể tải thông tin vai trò. Vui lòng thử lại sau.",
@@ -275,8 +275,14 @@ export const viSecurityAccessLogs = {
     },
     card: {
       membersLabel: "Nhân sự",
+      permissionsLabel: "Quyền hạn",
+      manageAction: "Cấu hình",
       editAria: "Chỉnh sửa vai trò {{name}}",
       deleteAria: "Xóa vai trò {{name}}",
+    },
+    tabs: {
+      permissions: "Phân quyền",
+      members: "Nhân sự",
     },
     form: {
       editTitle: "Chỉnh sửa vai trò",

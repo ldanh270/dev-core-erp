@@ -27,13 +27,13 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       {
         id: "id",
         header: t("project:tasksKanban.tableColumns.id"),
-        width: getTableColWidthPx("INDEX"),
+        width: "84px",
         cell: (task) => <span className={TYPOGRAPHY.CELL_CODE}>#{task.id.substring(0, 5)}</span>,
       },
       {
         id: "project",
         header: t("project:tasksKanban.tableColumns.project"),
-        width: getTableColWidthPx("DATE"),
+        width: "200px",
         truncate: true,
         cell: (task) => (
           <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "truncate")}>
