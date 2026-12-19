@@ -140,6 +140,9 @@ model Employee {
   partTimeWeeklyAvailabilities   PartTimeWeeklyAvailability[] @relation("PartTimeAvailabilityEmployee")
   partTimeAvailabilitiesReviewed PartTimeWeeklyAvailability[] @relation("PartTimeAvailabilityReviewer")
   leaveBalances                  EmployeeLeaveBalance[]
+  leavePolicyUpdates             LeavePolicySettings[]        @relation("LeavePolicyUpdater")
+  leaveAdjustments               LeaveBalanceAdjustment[]     @relation("LeaveAdjustmentEmployee")
+  leaveAdjustmentsCreated        LeaveBalanceAdjustment[]     @relation("LeaveAdjustmentCreator")
   regimeCategoriesCreated        RegimeCategory[]
   contracts                      EmployeeContract[]           @relation("EmployeeContracts")
   contractsCreated               EmployeeContract[]           @relation("ContractCreator")
@@ -284,6 +287,7 @@ model WorkingShift {
   breakStartTime     Int?
   breakEndTime       Int?
   gracePeriodMinutes Int      @default(15)
+  workDayValue       Decimal  @default(1.0) @db.Decimal(4, 2)
   gpsLat             Float?
   gpsLng             Float?
   gpsRadiusMeters    Float    @default(100)
@@ -538,6 +542,8 @@ model RealShift {
   actualEndTime      Int?
   isMatched          Boolean          @default(false)
   isPaidLeave        Boolean          @default(false)
+  isUnpaidLeave      Boolean          @default(false)
+  leaveWorkDayValue  Decimal?         @db.Decimal(4, 2)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -572,15 +578,20 @@ enum ApplicationStatus {
   CANCELLED
 }
 
-/// Leave categories recorded in employee leave request details.
-enum LeaveType {
-  ANNUAL_LEAVE
-  SICK_LEAVE
-  MATERNITY_LEAVE
-  BEREAVEMENT_LEAVE
-  MARRIAGE_LEAVE
-  UNPAID_LEAVE
-  OTHER
+/// Session scope for a leave request (supports half-day deductions on full-day shifts).
+enum LeaveSession {
+  FULL_DAY
+  MORNING
+  AFTERNOON
+}
+
+/// Reason classification for manual HR/Admin leave balance ledger entries.
+enum LeaveAdjustmentType {
+  OPENING_BALANCE
+  BONUS
+  COMP_OFF
+  CORRECTION
+  ENCASHMENT
 }
 
 /// Paid or unpaid treatment recorded for a leave request.
@@ -618,6 +629,7 @@ model Application {
   updatedAt DateTime @updatedAt
 
   leaveDetail                ApplicationLeaveDetail?
+  leaveAllocations           ApplicationLeaveAllocation[]
   shiftSwapDetail            ApplicationShiftSwapDetail?
   overtimeDetail             ApplicationOvertimeDetail?
   regimeDetail               ApplicationRegimeDetail?
@@ -639,20 +651,78 @@ model Application {
   @@index([assignedToId, status, createdAt(sort: Desc)])
 }
 
+/// Company-wide leave policy settings evaluated dynamically via FormulaEngine. Singleton id defaults to GLOBAL.
+model LeavePolicySettings {
+  id                       String         @id @default("GLOBAL")
+  annualQuotaDays          Decimal        @default(12) @db.Decimal(5, 2)
+  quotaFormula             String         @default("IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + FLOOR(seniorityYears / 5)")
+  carryOverEnabled         Boolean        @default(true)
+  maxCarryOverDays         Decimal?       @default(5) @db.Decimal(5, 2)
+  carryOverFormula         String         @default("MIN(prevRemaining, maxCarryOver)")
+  carryOverExpiryMonth     Int?
+  eligibleEmployeeTypes    EmployeeType[] @default([FULL_TIME])
+  allowBackdatedLeave      Boolean        @default(true)
+  maxBackdateDays          Int            @default(3)
+  cutoffMinutesBeforeShift Int            @default(0)
+  updatedById              String
+  updatedBy                Employee       @relation("LeavePolicyUpdater", fields: [updatedById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedById])
+}
+
 /// Annual leave allocation and usage for an employee. A unique employee/year pair prevents duplicate annual balance records.
 model EmployeeLeaveBalance {
-  id         String   @id @default(cuid())
-  employeeId String
-  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  year       Int
-  totalDays  Decimal  @db.Decimal(5, 2)
-  usedDays   Decimal  @default(0) @db.Decimal(5, 2)
+  id             String   @id @default(cuid())
+  employeeId     String
+  employee       Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  year           Int
+  baseQuotaDays  Decimal  @default(0) @db.Decimal(5, 2)
+  carryOverDays  Decimal  @default(0) @db.Decimal(5, 2)
+  adjustmentDays Decimal  @default(0) @db.Decimal(5, 2)
+  totalDays      Decimal  @db.Decimal(5, 2)
+  usedDays       Decimal  @default(0) @db.Decimal(5, 2)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@unique([employeeId, year])
   @@index([employeeId, year])
+}
+
+/// Immutable audit ledger entry for HR/Admin leave balance adjustments and payroll encashment.
+model LeaveBalanceAdjustment {
+  id           String              @id @default(cuid())
+  employeeId   String
+  employee     Employee            @relation("LeaveAdjustmentEmployee", fields: [employeeId], references: [id], onDelete: Cascade)
+  year         Int
+  days         Decimal             @db.Decimal(5, 2)
+  type         LeaveAdjustmentType
+  reason       String
+  payrollYear  Int?
+  payrollMonth Int?
+  createdById  String
+  createdBy    Employee            @relation("LeaveAdjustmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@index([employeeId, year])
+  @@index([type, payrollYear, payrollMonth])
+  @@index([createdById])
+}
+
+/// Per-year leave day allocation rows allowing cross-year leave requests to split accurately across annual balances.
+model ApplicationLeaveAllocation {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  year          Int
+  days          Decimal     @db.Decimal(5, 2)
+
+  @@unique([applicationId, year])
+  @@index([year])
 }
 
 /// Reusable attendance allowance category with late-arrival and early-departure limits. Referenced by regime request details.
@@ -674,12 +744,12 @@ model RegimeCategory {
   @@index([isDefault])
 }
 
-/// One-to-one leave request details containing leave category, pay treatment, and an optional supporting document.
+/// One-to-one leave request details containing pay treatment, session scope, and an optional supporting document.
 model ApplicationLeaveDetail {
-  applicationId String      @id
-  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
-  leaveType     LeaveType
+  applicationId String       @id
+  application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   regimeType    RegimeType
+  session       LeaveSession @default(FULL_DAY)
   documentUrl   String?
 }
 
@@ -1017,8 +1087,8 @@ model Payslip {
   totalAdditions  Decimal @default(0) @db.Decimal(15, 2)
   totalDeductions Decimal @default(0) @db.Decimal(15, 2)
   netSalary       Decimal @db.Decimal(15, 2)
-  workingDays     Int     @default(0)
-  absentDays      Int     @default(0)
+  workingDays     Decimal @default(0) @db.Decimal(5, 2)
+  absentDays      Decimal @default(0) @db.Decimal(5, 2)
   overtimeMinutes Int     @default(0)
 
   createdAt DateTime @default(now())
