@@ -83,7 +83,7 @@ export function AttendanceRecordsTableRow({
           </span>
         )}
         {record.overtimeMinutes > 0 && (
-          <span className="text-info-foreground">
+          <span className="text-info">
             {t("attendance:recordsSummary.recordsTableRow.overtimeMinutes", {
               minutes: record.overtimeMinutes,
             })}
