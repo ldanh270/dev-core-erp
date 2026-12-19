@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { ROUTES } from "@/config/routes.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { ITask } from "@/types/task.types"
+import { formatShortId } from "@/utils/formatters"
 
 import { Edit, Folder, Plus, Trash2 } from "lucide-react"
 import { Link } from "react-router-dom"
@@ -65,7 +66,7 @@ export function TaskDetailHeader({
                   t("project:tasksKanban.taskDetailHeader.projectDetailFallback")}
               </Link>
               <span>/</span>
-              <span className="font-mono text-muted-foreground">#{task.id.substring(0, 5)}</span>
+              <span className="font-mono text-muted-foreground">{formatShortId(task.id)}</span>
             </div>
 
             {siblingTasksLength > 1 && (

@@ -4,6 +4,7 @@ import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { ITask } from "@/types/task.types"
+import { formatShortId } from "@/utils/formatters"
 
 import { Link } from "react-router-dom"
 
@@ -111,7 +112,7 @@ export function ProjectKanbanCard({
         </Link>
 
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/40 text-xs">
-          <span className={TYPOGRAPHY.CELL_CODE}>#{task.id.substring(0, 5)}</span>
+          <span className={TYPOGRAPHY.CELL_CODE}>{formatShortId(task.id)}</span>
 
           <div className="flex items-center gap-1.5 max-w-37.5">
             {task.assignee ? (

@@ -55,6 +55,13 @@ export function formatDate(date?: string | Date | null): string {
 export const formatDateVN = formatDate
 
 /**
+ * Formats a CUID/UUID entity ID as a short uppercase suffix (`#XXXXXX`) so rows remain distinguishable.
+ */
+export function formatShortId(id: string, length = 6): string {
+  return `#${id.slice(-length).toUpperCase()}`
+}
+
+/**
  * Formats a date string into a localized datetime string.
  */
 export function formatDateTime(date?: string | Date | null): string {

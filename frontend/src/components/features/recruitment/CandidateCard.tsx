@@ -12,6 +12,7 @@ import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
+import { formatShortId } from "@/utils/formatters"
 
 import type { DragEventHandler } from "react"
 
@@ -189,7 +190,7 @@ export function CandidateCard({
 
       <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-2 text-[10px]">
         <span className="font-mono font-semibold text-muted-foreground/80">
-          #{application.id.substring(0, 5)}
+          {formatShortId(application.id)}
         </span>
         <span className="truncate font-semibold text-foreground">
           {application.assignedTo?.fullName ??

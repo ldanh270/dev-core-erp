@@ -162,6 +162,51 @@ export const TASK_TRACKERS = [
   TASK_TRACKER.MANAGEMENT,
 ] as const
 
+/** Semantic `StatusPill` variant for task lifecycle status codes. */
+export function getTaskStatusVariant(status: string): ProjectStatusVariant {
+  switch (status.toUpperCase()) {
+    case TASK_STATUS.DONE:
+      return "success"
+    case TASK_STATUS.IN_PROGRESS:
+      return "warning"
+    case TASK_STATUS.IN_REVIEW:
+    case TASK_STATUS.REOPENED:
+      return "info"
+    case TASK_STATUS.CANCELLED:
+      return "danger"
+    default:
+      return "neutral"
+  }
+}
+
+/** Semantic `StatusPill` variant for task priority levels. */
+export function getTaskPriorityVariant(priority: string): ProjectStatusVariant {
+  switch (priority.toUpperCase()) {
+    case TASK_PRIORITY.URGENT:
+      return "danger"
+    case TASK_PRIORITY.HIGH:
+      return "warning"
+    case TASK_PRIORITY.MEDIUM:
+      return "info"
+    default:
+      return "neutral"
+  }
+}
+
+/** Semantic `StatusPill` variant for task tracker types. */
+export function getTaskTrackerVariant(tracker: string): ProjectStatusVariant {
+  switch (tracker.toLowerCase()) {
+    case TASK_TRACKER.BUG:
+      return "danger"
+    case TASK_TRACKER.FEATURE:
+      return "success"
+    case TASK_TRACKER.SUPPORT:
+      return "info"
+    default:
+      return "neutral"
+  }
+}
+
 /**
  * Spent time activity types
  */

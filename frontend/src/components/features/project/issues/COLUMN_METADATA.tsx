@@ -1,9 +1,13 @@
 import { StatusPill } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
 import { TableCell } from "@/components/ui/table"
+import {
+  getTaskPriorityVariant,
+  getTaskTrackerVariant,
+} from "@/config/entities/project.config"
 import { getCurrentLocale, i18n } from "@/i18n"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { ITask } from "@/types/task.types"
+import { formatShortId } from "@/utils/formatters"
 
 import React from "react"
 
@@ -175,8 +179,8 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-16 font-semibold text-xs",
     render: (task: ITask) => (
-      <TableCell className="font-mono text-[10px] font-semibold text-muted-foreground">
-        #{task.id.substring(0, 5)}
+      <TableCell className="font-mono text-xs font-semibold text-muted-foreground">
+        {formatShortId(task.id)}
       </TableCell>
     ),
   },
@@ -185,27 +189,14 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.tracker")
     },
     className: "w-24 font-semibold text-xs",
-    render: (task: ITask) => {
-      let trackerColor = "bg-secondary text-secondary-foreground border-border"
-      if (task.tracker === "bug") {
-        trackerColor = "bg-destructive/10 text-destructive border-destructive/20"
-      } else if (task.tracker === "feature") {
-        trackerColor =
-          "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400"
-      } else if (task.tracker === "support") {
-        trackerColor = "bg-sky-500/10 text-sky-600 border-sky-500/20 dark:text-sky-400"
-      }
-      return (
-        <TableCell>
-          <Badge
-            variant="outline"
-            className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${trackerColor}`}
-          >
-            {formatTracker(task.tracker)}
-          </Badge>
-        </TableCell>
-      )
-    },
+    render: (task: ITask) => (
+      <TableCell>
+        <StatusPill
+          label={formatTracker(task.tracker)}
+          variant={getTaskTrackerVariant(task.tracker)}
+        />
+      </TableCell>
+    ),
   },
   title: {
     get label(): string {
@@ -268,23 +259,14 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.priority")
     },
     className: "w-24 font-semibold text-xs",
-    render: (task: ITask) => {
-      let priorityColor = "bg-secondary text-secondary-foreground"
-      if (task.priority === "URGENT") {
-        priorityColor = "bg-destructive/10 text-destructive border-destructive/20"
-      } else if (task.priority === "HIGH") {
-        priorityColor = "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-500"
-      } else if (task.priority === "MEDIUM") {
-        priorityColor = "bg-blue-500/10 text-blue-600 border-blue-500/20 dark:text-blue-400"
-      }
-      return (
-        <TableCell>
-          <Badge variant="outline" className={`rounded-full text-[9px] ${priorityColor}`}>
-            {formatPriority(task.priority)}
-          </Badge>
-        </TableCell>
-      )
-    },
+    render: (task: ITask) => (
+      <TableCell>
+        <StatusPill
+          label={formatPriority(task.priority)}
+          variant={getTaskPriorityVariant(task.priority)}
+        />
+      </TableCell>
+    ),
   },
   progress: {
     get label(): string {

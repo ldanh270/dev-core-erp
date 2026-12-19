@@ -1,11 +1,16 @@
 import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
-import { Badge } from "@/components/ui/badge"
+import {
+  getTaskPriorityVariant,
+  getTaskStatusVariant,
+  getTaskTrackerVariant,
+} from "@/config/entities/project.config"
 import { TABLE_COL_WIDTH, getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { ITask } from "@/types/task.types"
+import { formatShortId } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -18,6 +23,7 @@ export interface IUseTaskTableColumnsOptions {
 
 /**
  * Generates table column definitions for the task dashboard and task lists.
+ * Reuses shared `StatusPill`, `formatShortId`, and semantic variant helpers from `project.config`.
  */
 export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOptions) {
   const { t } = useLocale()
@@ -27,8 +33,8 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       {
         id: "id",
         header: t("project:tasksKanban.tableColumns.id"),
-        width: "84px",
-        cell: (task) => <span className={TYPOGRAPHY.CELL_CODE}>#{task.id.substring(0, 5)}</span>,
+        width: "92px",
+        cell: (task) => <span className={TYPOGRAPHY.CELL_CODE}>{formatShortId(task.id)}</span>,
       },
       {
         id: "project",
@@ -44,30 +50,13 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
       {
         id: "tracker",
         header: t("project:tasksKanban.tableColumns.tracker"),
-        width: "90px",
-        cell: (task) => {
-          let trackerColor = "bg-secondary text-secondary-foreground"
-          if (task.tracker === "bug") {
-            trackerColor = "bg-destructive/10 text-destructive border-destructive/20"
-          } else if (task.tracker === "feature") {
-            trackerColor =
-              "bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:text-emerald-400"
-          } else if (task.tracker === "support") {
-            trackerColor = "bg-sky-500/10 text-sky-600 border-sky-500/20 dark:text-sky-400"
-          }
-
-          return (
-            <Badge
-              variant="outline"
-              className={cn(
-                "rounded-full px-2 py-0.5 text-xs font-semibold uppercase",
-                trackerColor,
-              )}
-            >
-              {task.tracker}
-            </Badge>
-          )
-        },
+        width: "100px",
+        cell: (task) => (
+          <StatusPill
+            label={task.tracker.toUpperCase()}
+            variant={getTaskTrackerVariant(task.tracker)}
+          />
+        ),
       },
       {
         id: "title",
@@ -106,17 +95,7 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
                         ? t("project:tasksKanban.status.done")
                         : t("project:tasksKanban.status.cancelled")
             }
-            variant={
-              task.status === "DONE"
-                ? "success"
-                : task.status === "IN_PROGRESS"
-                  ? "warning"
-                  : task.status === "REOPENED" || task.status === "IN_REVIEW"
-                    ? "info"
-                    : task.status === "CANCELLED"
-                      ? "danger"
-                      : "neutral"
-            }
+            variant={getTaskStatusVariant(task.status)}
           />
         ),
       },
@@ -124,31 +103,20 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
         id: "priority",
         header: t("project:tasksKanban.tableColumns.priority"),
         width: `${TABLE_COL_WIDTH.ACTIONS}px`,
-        cell: (task) => {
-          let priorityColor = "bg-secondary text-secondary-foreground"
-          if (task.priority === "URGENT") {
-            priorityColor = "bg-destructive/10 text-destructive border-destructive/20"
-          } else if (task.priority === "HIGH") {
-            priorityColor = "bg-warning/10 text-warning border-warning/20"
-          } else if (task.priority === "MEDIUM") {
-            priorityColor = "bg-info/10 text-info border-info/20"
-          }
-
-          return (
-            <Badge
-              variant="outline"
-              className={cn("rounded-full text-xs font-semibold px-2 py-0.5", priorityColor)}
-            >
-              {task.priority === "URGENT"
+        cell: (task) => (
+          <StatusPill
+            label={
+              task.priority === "URGENT"
                 ? t("project:tasksKanban.priority.urgent")
                 : task.priority === "HIGH"
                   ? t("project:tasksKanban.priority.high")
                   : task.priority === "MEDIUM"
                     ? t("project:tasksKanban.priority.medium")
-                    : t("project:tasksKanban.priority.low")}
-            </Badge>
-          )
-        },
+                    : t("project:tasksKanban.priority.low")
+            }
+            variant={getTaskPriorityVariant(task.priority)}
+          />
+        ),
       },
       {
         id: "progress",
