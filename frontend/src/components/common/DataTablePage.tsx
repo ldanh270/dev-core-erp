@@ -3,6 +3,7 @@ import { AppPagination } from "@/components/common/AppPagination"
 import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
 import { SearchInput } from "@/components/common/SearchInput"
+import { SectionHeader } from "@/components/common/SectionHeader"
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/use-locale"
 import { translateUiLabel } from "@/i18n/translate-ui-label"
@@ -43,20 +44,14 @@ function DataTableHeaderCard({
   headerActions,
 }: IDataTableHeaderCardProps) {
   return (
-    <div className="flex items-center justify-between border-b border-border px-5 py-3.5 bg-card shrink-0">
-      <div className="flex items-center gap-2.5">
-        {CardIcon && (
-          <div className={cn("rounded-full p-2 text-primary bg-primary/10", cardIconClassName)}>
-            <CardIcon className="size-4" />
-          </div>
-        )}
-        <div>
-          <h3 className="font-bold text-sm text-foreground">{title}</h3>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-      </div>
-      {headerActions}
-    </div>
+    <SectionHeader
+      title={title ?? ""}
+      description={description}
+      icon={CardIcon}
+      iconClassName={cardIconClassName}
+      action={headerActions}
+      className="mb-0 shrink-0 border-b border-border bg-card px-5 py-3.5"
+    />
   )
 }
 

@@ -1,4 +1,4 @@
-import { EmptyState, PageCard } from "@/components/common"
+import { EmptyState, PageCard, SectionHeader } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useProjectCapacityBoard } from "@/hooks/project/use-project-capacity-board"
@@ -40,26 +40,25 @@ export function ProjectCapacityBoard() {
   return !canForecast ? null : (
     <PageCard className="p-6 flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between shrink-0">
-        <div className="flex items-start gap-3">
-          <div className="rounded-full bg-primary/10 p-2 text-primary">
-            <BrainCircuit className="size-5" />
-          </div>
-          <div>
-            <h3 className="font-bold text-base text-foreground">
-              {t("project:coreDashboard.capacityCopilot.boardTitle")}
-            </h3>
-            <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-              {t("project:coreDashboard.capacityCopilot.boardDescription")}
-            </p>
-            {generatedAt && (
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t("project:coreDashboard.capacityCopilot.lastUpdated", {
-                  time: formatDateTime(generatedAt),
-                })}
+        <SectionHeader
+          hideDivider
+          icon={BrainCircuit}
+          title={t("project:coreDashboard.capacityCopilot.boardTitle")}
+          description={
+            <>
+              <p className="max-w-2xl text-sm text-muted-foreground">
+                {t("project:coreDashboard.capacityCopilot.boardDescription")}
               </p>
-            )}
-          </div>
-        </div>
+              {generatedAt ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t("project:coreDashboard.capacityCopilot.lastUpdated", {
+                    time: formatDateTime(generatedAt),
+                  })}
+                </p>
+              ) : null}
+            </>
+          }
+        />
 
         <div className="flex flex-wrap items-center gap-2">
           <Button

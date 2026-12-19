@@ -1,4 +1,4 @@
-﻿import { BoardAddColumnCard, BoardView, QueryState } from "@/components/common"
+﻿import { BoardAddColumnCard, BoardView, QueryState, SectionHeader } from "@/components/common"
 import { ProjectKanbanColumn } from "@/components/features/project/kanban/ProjectKanbanColumn"
 import { ProjectKanbanDialogs } from "@/components/features/project/kanban/ProjectKanbanDialogs"
 import { groupTasksByStatus } from "@/components/features/project/kanban/project-kanban-utils"
@@ -107,19 +107,12 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
           layout="fixed"
           className="h-full min-h-0 flex-1"
           toolbarLeft={
-            <div className="flex items-center gap-2">
-              <div className="rounded-full bg-primary/10 p-2 text-primary">
-                <FolderKanban className="size-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-base text-foreground">
-                  {t("project:tasksKanban.kanban.board.title")}
-                </h3>
-                <p className="text-xs text-muted-foreground">
-                  {t("project:tasksKanban.kanban.board.subtitle")}
-                </p>
-              </div>
-            </div>
+            <SectionHeader
+              hideDivider
+              icon={FolderKanban}
+              title={t("project:tasksKanban.kanban.board.title")}
+              description={t("project:tasksKanban.kanban.board.subtitle")}
+            />
           }
           toolbarRight={
             canManageStatuses ? (

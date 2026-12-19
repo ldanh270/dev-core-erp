@@ -1,4 +1,4 @@
-import { CardsGrid } from "@/components/common"
+import { CardsGrid, SectionHeader } from "@/components/common"
 import { useLocale } from "@/hooks/use-locale"
 import type { IProject } from "@/types/project.types"
 
@@ -39,22 +39,13 @@ export function ProjectGridCards({
 
   return (
     <div className={className ? `shrink-0 space-y-3 ${className}` : "shrink-0 space-y-3"}>
-      <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-2.5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <div className="rounded-full bg-primary/10 p-2 text-primary">
-            <Folder className="size-4" />
-          </div>
-          <div className="min-w-0">
-            <h3 className="truncate font-bold text-sm text-foreground">
-              {t("project:coreDashboard.dashboard.myProjectsTitle", { count: projects.length })}
-            </h3>
-            <p className="truncate text-xs text-muted-foreground">
-              {t("project:coreDashboard.dashboard.myProjectsDescription")}
-            </p>
-          </div>
-        </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
-      </div>
+      <SectionHeader
+        icon={Folder}
+        title={t("project:coreDashboard.dashboard.myProjectsTitle", { count: projects.length })}
+        description={t("project:coreDashboard.dashboard.myProjectsDescription")}
+        action={action}
+        className="mb-0"
+      />
 
       <CardsGrid<IProject>
         items={visibleProjects}
