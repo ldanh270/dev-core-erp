@@ -7,7 +7,7 @@ import { i18n } from "@/i18n"
 import { cn } from "@/lib/utils"
 import type { IProject } from "@/types/project.types"
 
-import { Plus, User } from "lucide-react"
+import { FolderKanban, Plus, User } from "lucide-react"
 import { Link } from "react-router-dom"
 
 export interface IProjectCardProps {
@@ -62,6 +62,7 @@ export function ProjectCard({
 
   return (
     <EntityCard
+      icon={<FolderKanban size={18} />}
       title={project.name}
       status={
         <div className="flex items-center gap-1.5">
