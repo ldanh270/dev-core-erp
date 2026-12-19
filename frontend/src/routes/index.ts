@@ -5,20 +5,20 @@ import { type ComponentType, lazy } from "react"
 
 const MainLayout = lazy(() => import("@/layouts/MainLayout.tsx"))
 
-export interface RouteConfig {
+export interface IRouteConfig {
   path: string
   component?: ComponentType
   layout?: ComponentType | null
   permissions?: string[]
   roles?: string[]
-  children?: RouteConfig[]
+  children?: IRouteConfig[]
 }
 
 /**
  * Public routes (guest-only: e.g. login, forgot password).
  * Authenticated users are redirected away to their dashboard.
  */
-export const publicRoutes: RouteConfig[] = [
+export const publicRoutes: IRouteConfig[] = [
   {
     path: ROUTES.AUTH.LOGIN,
     component: lazy(() => import("@/pages/auth/Login.tsx")),
@@ -34,7 +34,7 @@ export const publicRoutes: RouteConfig[] = [
 /**
  * Open routes (unrestricted: anyone can access with zero authentication).
  */
-export const openRoutes: RouteConfig[] = [
+export const openRoutes: IRouteConfig[] = [
   {
     path: "/database",
     component: lazy(() => import("@/pages/system/DatabaseReference.tsx")),
@@ -47,7 +47,13 @@ export const openRoutes: RouteConfig[] = [
   },
 ]
 
-export const privateRoutes: RouteConfig[] = [
+export const privateRoutes: IRouteConfig[] = [
+  // Personal Overview Dashboard
+  {
+    path: ROUTES.DASHBOARD,
+    component: lazy(() => import("@/pages/OverviewDashboard.tsx")),
+    layout: MainLayout,
+  },
   // HRM
   {
     path: ROUTES.HRM.EMPLOYEES,
@@ -136,13 +142,20 @@ export const privateRoutes: RouteConfig[] = [
     permissions: ["attendance.update"],
   },
   {
-    path: ROUTES.ATTENDANCE.HOLIDAYS,
-    component: lazy(() => import("@/pages/attendance/Holidays.tsx")),
+    path: ROUTES.ATTENDANCE.LEAVE_POLICY,
+    component: lazy(() => import("@/pages/attendance/LeavePolicySettings.tsx")),
     layout: MainLayout,
+    permissions: ["attendance.update"],
   },
   {
-    path: ROUTES.ATTENDANCE.MY_SCHEDULE,
-    component: lazy(() => import("@/pages/attendance/MySchedule.tsx")),
+    path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
+    component: lazy(() => import("@/pages/attendance/LeaveBalancesManagement.tsx")),
+    layout: MainLayout,
+    permissions: ["attendance.read"],
+  },
+  {
+    path: ROUTES.ATTENDANCE.HOLIDAYS,
+    component: lazy(() => import("@/pages/attendance/Holidays.tsx")),
     layout: MainLayout,
   },
   {
@@ -170,6 +183,11 @@ export const privateRoutes: RouteConfig[] = [
   },
   {
     path: ROUTES.APPLICATION.MY_APPLICATIONS,
+    component: lazy(() => import("@/pages/application/ApplicationDashboard.tsx")),
+    layout: MainLayout,
+  },
+  {
+    path: ROUTES.APPLICATION.LEAVES,
     component: lazy(() => import("@/pages/application/ApplicationDashboard.tsx")),
     layout: MainLayout,
   },
@@ -316,12 +334,6 @@ export const privateRoutes: RouteConfig[] = [
     permissions: ["role.read"],
   },
   {
-    path: ROUTES.SETTINGS.ROLE_PERMISSIONS,
-    component: lazy(() => import("@/pages/security/RolePermissions.tsx")),
-    layout: MainLayout,
-    permissions: ["role.read"],
-  },
-  {
     path: ROUTES.HRM.ACTIVITY_LOGS,
     component: lazy(() => import("@/pages/security/ActivityLogs.tsx")),
     layout: MainLayout,
@@ -335,11 +347,6 @@ export const privateRoutes: RouteConfig[] = [
   },
 
   // Project
-  {
-    path: ROUTES.PROJECT.MY_PROJECTS,
-    component: lazy(() => import("@/pages/project/ProjectDashboard.tsx")),
-    layout: MainLayout,
-  },
   {
     path: ROUTES.PROJECT.LIST,
     component: lazy(() => import("@/pages/project/ProjectList.tsx")),
@@ -384,12 +391,12 @@ export const privateRoutes: RouteConfig[] = [
   // Both entry points render the same page; ChatPage reads the optional route ID as active state.
   {
     path: ROUTES.CHAT.BASE,
-    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
+    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
     layout: MainLayout,
   },
   {
     path: ROUTES.CHAT.CONVERSATION,
-    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
+    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
     layout: MainLayout,
   },
 ]

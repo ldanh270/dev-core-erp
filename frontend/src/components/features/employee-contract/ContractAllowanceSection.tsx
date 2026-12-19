@@ -15,8 +15,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/hooks/use-locale"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { ChevronDown, ChevronUp, PlusCircle, Trash2 } from "lucide-react"
 
@@ -28,18 +29,9 @@ export interface IAllowanceRow {
   value: number
 }
 
-const DEFAULT_ALLOWANCE_OPTIONS = [
-  "Phụ cấp xăng xe",
-  "Phụ cấp ăn nhậu",
-  "Phụ cấp gửi xe",
-  "Phụ cấp ăn trưa",
-  "Phụ cấp điện thoại",
-  "Phụ cấp trang phục",
-]
-
 const ADD_NEW_ALLOWANCE_SENTINEL = "__ADD_NEW__"
 
-export interface ContractAllowanceSectionProps {
+export interface IContractAllowanceSectionProps {
   allowanceRows: IAllowanceRow[]
   onAddRow: () => void
   onUpdateRow: (id: string, field: "type" | "value", val: string | number) => void
@@ -51,14 +43,27 @@ export function ContractAllowanceSection({
   onAddRow,
   onUpdateRow,
   onRemoveRow,
-}: ContractAllowanceSectionProps) {
+}: IContractAllowanceSectionProps) {
+  const { t } = useLocale()
   const [isOpen, setIsOpen] = useState(true)
-  const [allowanceOptions, setAllowanceOptions] = useState<string[]>(DEFAULT_ALLOWANCE_OPTIONS)
+  const [customAllowanceOptions, setCustomAllowanceOptions] = useState<string[]>([])
   const [isCustomModalOpen, setIsCustomModalOpen] = useState(false)
+
+  const allowanceOptions = useMemo(() => {
+    const defaultOptions = [
+      t("employees:contractsInsurance.allowanceSection.defaults.fuel"),
+      t("employees:contractsInsurance.allowanceSection.defaults.entertainment"),
+      t("employees:contractsInsurance.allowanceSection.defaults.parking"),
+      t("employees:contractsInsurance.allowanceSection.defaults.lunch"),
+      t("employees:contractsInsurance.allowanceSection.defaults.phone"),
+      t("employees:contractsInsurance.allowanceSection.defaults.uniform"),
+    ]
+    return Array.from(new Set([...defaultOptions, ...customAllowanceOptions]))
+  }, [customAllowanceOptions, t])
 
   const handleAddAllowanceOption = (name: string) => {
     if (!allowanceOptions.includes(name)) {
-      setAllowanceOptions((prev) => [...prev, name])
+      setCustomAllowanceOptions((prev) => [...prev, name])
     }
   }
 
@@ -75,7 +80,9 @@ export function ContractAllowanceSection({
           <span className="text-muted-foreground">
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Phụ cấp & Thưởng cố định</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:contractsInsurance.allowanceSection.title")}
+          </h2>
         </button>
         <Button
           type="button"
@@ -84,7 +91,7 @@ export function ContractAllowanceSection({
           onClick={onAddRow}
           className="text-primary hover:text-primary/90 text-xs font-semibold gap-1 rounded-full"
         >
-          <PlusCircle size={15} /> Thêm dòng
+          <PlusCircle size={15} /> {t("employees:contractsInsurance.allowanceSection.addRow")}
         </Button>
       </div>
 
@@ -93,17 +100,25 @@ export function ContractAllowanceSection({
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead className="w-12 text-center text-xs font-medium">STT</TableHead>
-                <TableHead className="text-xs font-medium">Loại phụ cấp</TableHead>
-                <TableHead className="w-48 text-xs font-medium">Số tiền (VNĐ)</TableHead>
-                <TableHead className="w-16 text-center text-xs font-medium">Thao tác</TableHead>
+                <TableHead className="w-12 text-center text-xs font-medium">
+                  {t("employees:contractsInsurance.allowanceSection.columns.index")}
+                </TableHead>
+                <TableHead className="text-xs font-medium">
+                  {t("employees:contractsInsurance.allowanceSection.columns.type")}
+                </TableHead>
+                <TableHead className="w-48 text-xs font-medium">
+                  {t("employees:contractsInsurance.allowanceSection.columns.amount")}
+                </TableHead>
+                <TableHead className="w-16 text-center text-xs font-medium">
+                  {t("employees:contractsInsurance.allowanceSection.columns.actions")}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {allowanceRows.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center py-6 text-xs text-muted-foreground">
-                    Chưa có khoản phụ cấp nào được thêm. Bấm &quot;+ Thêm dòng&quot; để thêm mới.
+                    {t("employees:contractsInsurance.allowanceSection.emptyMessage")}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -150,6 +165,12 @@ function AllowanceTableRow({
   onUpdateRow: (id: string, field: "type" | "value", val: string | number) => void
   onRemoveRow: (id: string) => void
 }) {
+  const { t } = useLocale()
+  const rowOptions =
+    row.type && !allowanceOptions.includes(row.type)
+      ? [row.type, ...allowanceOptions]
+      : allowanceOptions
+
   return (
     <TableRow>
       <TableCell className="text-center text-xs font-mono font-medium text-muted-foreground">
@@ -167,10 +188,12 @@ function AllowanceTableRow({
           }}
         >
           <SelectTrigger className="rounded-full">
-            <SelectValue placeholder="Khoản phụ cấp" />
+            <SelectValue
+              placeholder={t("employees:contractsInsurance.allowanceSection.typePlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent className="max-h-60 rounded-xl">
-            {allowanceOptions.map((opt) => (
+            {rowOptions.map((opt) => (
               <SelectItem key={opt} value={opt}>
                 {opt}
               </SelectItem>
@@ -185,7 +208,8 @@ function AllowanceTableRow({
                 }}
                 className="w-full text-left px-2 py-1.5 text-xs text-primary font-medium hover:bg-muted rounded-lg flex items-center gap-1.5"
               >
-                <PlusCircle size={13} /> Thêm phụ cấp mới...
+                <PlusCircle size={13} />{" "}
+                {t("employees:contractsInsurance.allowanceSection.addCustomOption")}
               </button>
             </div>
           </SelectContent>
@@ -210,7 +234,7 @@ function AllowanceTableRow({
           onClick={() => {
             onRemoveRow(row.id)
           }}
-          className="text-destructive hover:bg-destructive/10 h-8 w-8 p-0 rounded-full"
+          className="text-destructive hover:bg-destructive/10 size-8  p-0 rounded-full"
         >
           <Trash2 size={15} />
         </Button>

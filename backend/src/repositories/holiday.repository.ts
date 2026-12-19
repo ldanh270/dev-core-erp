@@ -1,4 +1,5 @@
 import { EMPLOYEE_SHIFT_STATUS, HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
+import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import {
   ICreateHolidayDTO,
   IHolidayCalendarDTO,
@@ -81,7 +82,7 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
         // Global dates retain the legacy one-row-per-date behavior through an upsert-like update.
         if (scope === HOLIDAY_SCOPE.ALL) {
           const existing = await tx.holidayCalendar.findFirst({
-            where: { date: day, scope: HolidayScope.all },
+            where: { date: day, scope: HolidayScope.ALL },
           })
           if (existing) {
             const updated = await tx.holidayCalendar.update({
@@ -163,7 +164,7 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
   async checkIsHoliday(date: string | Date): Promise<boolean> {
     const checkDate = this.normalizeDate(date)
     const holiday = await this.prisma.holidayCalendar.findFirst({
-      where: { date: checkDate, scope: HolidayScope.all },
+      where: { date: checkDate, scope: HolidayScope.ALL },
       select: { id: true },
     })
     return !!holiday
@@ -192,9 +193,29 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
       where: {
         ...employeeFilter,
         assignedDate: { gte: options.start, lte: options.end },
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
       },
       data: { status: EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as ShiftStatus },
+    })
+  }
+
+  /** Checks whether an active (non-deleted) position exists by ID. */
+  async positionExists(positionId: string): Promise<boolean> {
+    const position = await this.prisma.position.findFirst({
+      where: { id: positionId, deletedAt: null },
+      select: { id: true },
+    })
+    return position !== null
+  }
+
+  /** Counts active/on-leave employees matching the provided unique IDs. */
+  async countAssignableEmployees(employeeIds: string[]): Promise<number> {
+    return this.prisma.employee.count({
+      where: {
+        id: { in: employeeIds },
+        deletedAt: null,
+        status: { in: [EMPLOYEE_STATUS.ACTIVE, EMPLOYEE_STATUS.ON_LEAVE] },
+      },
     })
   }
 

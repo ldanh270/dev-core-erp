@@ -6,6 +6,7 @@ import { usePayslipTemplatesColumns } from "@/components/features/payroll/use-pa
 import { FORM_VIEW_MODE } from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePayslipTemplatesManagement } from "@/hooks/payroll/use-payslip-templates-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { Inbox, Plus } from "lucide-react"
@@ -16,6 +17,7 @@ import { Inbox, Plus } from "lucide-react"
  * sticky header, standardized column widths, and pinned pagination footer.
  */
 export default function PayslipTemplates() {
+  const { t } = useLocale()
   const {
     view,
     setView,
@@ -51,49 +53,50 @@ export default function PayslipTemplates() {
     onDelete: setTemplateToDelete,
   })
 
-  if (view !== FORM_VIEW_MODE.LIST) {
-    return (
-      <CreatePayslipTemplateForm
-        initialData={selectedTemplate}
-        isReadOnly={view === FORM_VIEW_MODE.VIEW}
-        onSuccess={handleCloseForm}
-        onCancel={handleCloseForm}
-        onEdit={() => {
-          if (selectedTemplate) {
-            setView(FORM_VIEW_MODE.EDIT)
-          }
-        }}
-      />
-    )
-  }
-
-  return (
+  return view !== FORM_VIEW_MODE.LIST ? (
+    <CreatePayslipTemplateForm
+      initialData={selectedTemplate}
+      isReadOnly={view === FORM_VIEW_MODE.VIEW}
+      onSuccess={handleCloseForm}
+      onCancel={handleCloseForm}
+      onEdit={() => {
+        if (selectedTemplate) {
+          setView(FORM_VIEW_MODE.EDIT)
+        }
+      }}
+    />
+  ) : (
     <>
       <DataTablePage<IPayslipTemplate>
-        title="Mẫu phiếu lương"
-        description="Quản lý mẫu phiếu lương và gán nhanh cho nhiều nhân viên."
+        title={t("payroll:salaryTemplates.payslipTemplates.page.title")}
+        description={t("payroll:salaryTemplates.payslipTemplates.page.description")}
         variant="viewport"
         data={paginatedTemplates}
         columns={columns}
         isLoading={isLoading}
         keyExtractor={(template) => template.id}
+        onRowClick={handleOpenView}
         search={{
           value: searchTerm,
           debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
           onSearch: handleSearch,
-          placeholder: "Tìm kiếm mã mẫu, tên mẫu...",
+          placeholder: t("payroll:salaryTemplates.payslipTemplates.page.searchPlaceholder"),
         }}
         primaryAction={{
-          label: "Tạo mới mẫu phiếu lương",
+          label: t("payroll:salaryTemplates.payslipTemplates.page.createAction"),
           icon: Plus,
           onClick: handleOpenCreate,
         }}
         emptyState={{
           icon: Inbox,
-          title: searchTerm.trim() ? "Không tìm thấy mẫu phiếu lương" : "Chưa có mẫu phiếu lương",
+          title: searchTerm.trim()
+            ? t("payroll:salaryTemplates.payslipTemplates.page.emptySearchTitle")
+            : t("payroll:salaryTemplates.payslipTemplates.page.emptyTitle"),
           description: searchTerm.trim()
-            ? `Không có mẫu phiếu lương nào khớp với từ khóa "${searchTerm}".`
-            : "Tạo mẫu phiếu lương đầu tiên để gán cho các nhân sự trong tổ chức.",
+            ? t("payroll:salaryTemplates.payslipTemplates.page.emptySearchDescription", {
+                keyword: searchTerm,
+              })
+            : t("payroll:salaryTemplates.payslipTemplates.page.emptyDescription"),
         }}
         pagination={{
           currentPage: page,

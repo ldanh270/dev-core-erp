@@ -1,18 +1,18 @@
 import { PageContainer, PageHeader } from "@/components/common"
-import {
-  ApplicantIntakeFileUploadCard,
-  ApplicantIntakePreviewCard,
-  ApplicantIntakeResultCard,
-  ApplicantIntakeSourceCard,
-} from "@/components/features/recruitment/ApplicantIntakeCards"
+import { ApplicantIntakeFileUploadCard } from "@/components/features/recruitment/ApplicantIntakeFileUploadCard"
+import { ApplicantIntakePreviewCard } from "@/components/features/recruitment/ApplicantIntakePreviewCard"
+import { ApplicantIntakeResultCard } from "@/components/features/recruitment/ApplicantIntakeResultCard"
+import { ApplicantIntakeSourceCard } from "@/components/features/recruitment/ApplicantIntakeSourceCard"
 import { ROUTES } from "@/config/routes.config"
 import { useApplicantIntake } from "@/hooks/recruitment/use-applicant-intake"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Tier 2 Page Orchestrator for candidate CSV intake and source binding.
  * Connects useApplicantIntake workflow hook with preview and source configuration cards.
  */
 export default function ApplicantIntakePage() {
+  const { t } = useLocale()
   const {
     fileRef,
     requisitionId,
@@ -44,8 +44,8 @@ export default function ApplicantIntakePage() {
     <PageContainer variant="default" className="flex flex-col gap-6">
       <PageHeader
         backHref={ROUTES.RECRUITMENT.CANDIDATES}
-        title="Tiếp nhận ứng viên"
-        description="Import hồ sơ vào đúng Yêu cầu tuyển dụng và khóa nguồn tuyển ngay khi tạo Application."
+        title={t("recruitment:postingsIntake.applicantIntake.page.title")}
+        description={t("recruitment:postingsIntake.applicantIntake.page.description")}
       />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">

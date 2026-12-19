@@ -1,12 +1,12 @@
 import { ErrorCode, ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   CreateRoleSchemaType,
   ListRolesQuerySchemaType,
   UpdateRoleSchemaType,
 } from "@/schemas/role.schema.ts"
-import { ApiResponse, AppRole, IRoleService, PaginatedRolesDto } from "@/types"
+import { IApiResponse, IAppRole, IPaginatedRolesDto, IRoleService } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
@@ -25,7 +25,7 @@ export class RoleController {
    * HTTP GET /roles
    * Retrieves a paginated list of roles based on query parameters.
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedRolesDto>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedRolesDto>>) => {
     const query = req.query as unknown as ListRolesQuerySchemaType
     const paginated = await this.service.listRoles(query)
     res.status(HttpStatusCode.OK).json({ data: paginated, error: null })
@@ -35,7 +35,7 @@ export class RoleController {
    * HTTP GET /roles/:id
    * Retrieves a single role by ID.
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<AppRole>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<IAppRole>>) => {
     const role = await this.service.getRole(String(req.params.id))
     if (!role) {
       return res.status(HttpStatusCode.NOT_FOUND).json({
@@ -50,7 +50,7 @@ export class RoleController {
    * HTTP POST /roles
    * Creates a new role record.
    */
-  create = async (req: AuthRequest, res: Response<ApiResponse<AppRole>>) => {
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IAppRole>>) => {
     const data = req.body as CreateRoleSchemaType
     const actorId = req.user?.empId
     if (!actorId) {
@@ -72,7 +72,7 @@ export class RoleController {
    * HTTP PUT /roles/:id
    * Updates an existing role record.
    */
-  update = async (req: AuthRequest, res: Response<ApiResponse<AppRole>>) => {
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IAppRole>>) => {
     const data = req.body as UpdateRoleSchemaType
     const actorId = req.user?.empId
     if (!actorId) {
@@ -100,7 +100,7 @@ export class RoleController {
    * HTTP DELETE /roles/:id
    * Soft deletes an existing role record.
    */
-  delete = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     const actorId = req.user?.empId
     if (!actorId) {
       throw new AppError(

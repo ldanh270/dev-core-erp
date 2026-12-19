@@ -1,13 +1,13 @@
 import { Request } from "express"
 
-export interface AuthenticatedRequest extends Request {
+export interface IAuthenticatedRequest extends Request {
   user: {
     empId: string
     username: string
   }
 }
 
-export interface JwtPayload {
+export interface IJwtPayload {
   empId: string
   username: string
   version?: number
@@ -17,7 +17,7 @@ export interface JwtPayload {
 /**
  * Data Transfer Object for Login request
  */
-export interface LoginDto {
+export interface ILoginDto {
   username: string
   password: string
 }
@@ -25,14 +25,14 @@ export interface LoginDto {
 /**
  * Data Transfer Object for Forgot Password request
  */
-export interface ForgotPasswordDto {
+export interface IForgotPasswordDto {
   email: string
 }
 
 /**
  * Data Transfer Object for Change Password request
  */
-export interface ChangePasswordDto {
+export interface IChangePasswordDto {
   oldPassword: string
   newPassword: string
 }
@@ -40,7 +40,7 @@ export interface ChangePasswordDto {
 /**
  * Data Transfer Object for Reset Password request
  */
-export interface ResetPasswordDto {
+export interface IResetPasswordDto {
   token: string
   newPassword: string
 }
@@ -48,14 +48,14 @@ export interface ResetPasswordDto {
 /**
  * Data Transfer Object for Token Validation request
  */
-export interface ValidateResetTokenDto {
+export interface IValidateResetTokenDto {
   token: string
 }
 
 /**
  * Data Transfer Object for successful authentication response
  */
-export interface AuthResponseDto {
+export interface IAuthResponseDto {
   employee: {
     id: string
     username: string
@@ -72,7 +72,7 @@ export interface AuthResponseDto {
   }
 }
 
-export interface RefreshTokenDocument {
+export interface IRefreshTokenDocument {
   id: string
   employeeId: string
   tokenHash: string
@@ -81,28 +81,28 @@ export interface RefreshTokenDocument {
   revokedAt: Date | null
 }
 
-export interface RefreshResultDto {
-  employee: AuthResponseDto["employee"]
+export interface IRefreshResultDto {
+  employee: IAuthResponseDto["employee"]
 }
 
 /**
  * Data Transfer Object for logout response
  */
-export interface LogoutResponseDto {
+export interface ILogoutResponseDto {
   message: string
 }
 
 /**
  * Data Transfer Object for generic authentication message response
  */
-export interface GenericAuthResponseDto {
+export interface IGenericAuthResponseDto {
   message: string
 }
 
 /**
  * Data Transfer Object for token validation response
  */
-export interface TokenValidationResponseDto {
+export interface ITokenValidationResponseDto {
   isValid: boolean
   message?: string
 }
@@ -110,7 +110,7 @@ export interface TokenValidationResponseDto {
 /**
  * Interface for Activity Log item
  */
-export interface ActivityLogItem {
+export interface IActivityLogItem {
   id: string
   employeeId?: string | null
   employeeName?: string | null
@@ -124,7 +124,7 @@ export interface ActivityLogItem {
 /**
  * Filter for Activity Logs
  */
-export interface ActivityLogQuery {
+export interface IActivityLogQuery {
   employeeId?: string
   category?: string
   actionType?: string
@@ -137,8 +137,8 @@ export interface ActivityLogQuery {
 /**
  * Paginated response for Activity Logs
  */
-export interface PaginatedActivityLogsDto {
-  data: ActivityLogItem[]
+export interface IPaginatedActivityLogsDto {
+  data: IActivityLogItem[]
   meta: {
     total: number
     page: number
@@ -150,7 +150,7 @@ export interface PaginatedActivityLogsDto {
 /**
  * Interface for Locked Account item
  */
-export interface LockedAccountItem {
+export interface ILockedAccountItem {
   employeeId: string
   employeeName: string
   email: string
@@ -163,18 +163,18 @@ export interface LockedAccountItem {
  */
 export type SecurityTimeRange = "today" | "7days" | "30days" | "all"
 
-export interface SecuritySummaryDto {
+export interface ISecuritySummaryDto {
   lockedAccountsCount: number
   failedLoginsToday: number
   successfulLoginsToday: number
-  recentSecurityEvents: ActivityLogItem[]
-  recentRoleEvents: ActivityLogItem[]
+  recentSecurityEvents: IActivityLogItem[]
+  recentRoleEvents: IActivityLogItem[]
 }
 
 /**
  * Internal interface for Employee document used in auth logic
  */
-export interface AuthEmployeeDocument {
+export interface IAuthEmployeeDocument {
   id: string
   username: string
   email: string
@@ -193,17 +193,17 @@ export interface IAuthRepository {
   /**
    * Finds an employee by ID, including the password hash
    */
-  findById(id: string): Promise<AuthEmployeeDocument | null>
+  findById(id: string): Promise<IAuthEmployeeDocument | null>
 
   /**
    * Finds an employee by identifier (username or email), including the password hash
    */
-  findAuthByIdentifier(identifier: string): Promise<AuthEmployeeDocument | null>
+  findAuthByIdentifier(identifier: string): Promise<IAuthEmployeeDocument | null>
 
   /**
    * Finds an employee by email
    */
-  findAuthByEmail(email: string): Promise<AuthEmployeeDocument | null>
+  findAuthByEmail(email: string): Promise<IAuthEmployeeDocument | null>
 
   /**
    * Finds a pending password reset request by employee ID
@@ -242,7 +242,7 @@ export interface IAuthRepository {
   /**
    * Finds a refresh token by hash
    */
-  findRefreshTokenByHash(tokenHash: string): Promise<RefreshTokenDocument | null>
+  findRefreshTokenByHash(tokenHash: string): Promise<IRefreshTokenDocument | null>
 
   /**
    * Revokes a specific refresh token
@@ -257,23 +257,23 @@ export interface IAuthRepository {
   /**
    * Updates employee authentication fields
    */
-  updateAuthEmployee(empId: string, data: Partial<AuthEmployeeDocument>): Promise<void>
+  updateAuthEmployee(empId: string, data: Partial<IAuthEmployeeDocument>): Promise<void>
 
   /**
    * Logs an activity to the database
    */
   logActivity(data: {
     empId?: string
-    category: "auth" | "role" | "security"
+    category: "AUTH" | "ROLE" | "SECURITY"
     actionType:
-      | "login"
-      | "logout"
-      | "failed_login"
-      | "role_assigned"
-      | "role_revoked"
-      | "account_locked"
-      | "account_unlocked"
-      | "token_reuse_detected"
+      | "LOGIN"
+      | "LOGOUT"
+      | "FAILED_LOGIN"
+      | "ROLE_ASSIGNED"
+      | "ROLE_REVOKED"
+      | "ACCOUNT_LOCKED"
+      | "ACCOUNT_UNLOCKED"
+      | "TOKEN_REUSE_DETECTED"
     ipAddress?: string
     timestamp: Date
     details?: string
@@ -282,22 +282,22 @@ export interface IAuthRepository {
   /**
    * Lists activity logs with pagination and filters
    */
-  listActivityLogs(query: ActivityLogQuery): Promise<PaginatedActivityLogsDto>
+  listActivityLogs(query: IActivityLogQuery): Promise<IPaginatedActivityLogsDto>
 
   /**
    * Gets a single activity log by ID
    */
-  getActivityLogById(id: string): Promise<ActivityLogItem | null>
+  getActivityLogById(id: string): Promise<IActivityLogItem | null>
 
   /**
    * Gets a single activity log by ID scoped to one employee
    */
-  getActivityLogByIdForEmployee(id: string, employeeId: string): Promise<ActivityLogItem | null>
+  getActivityLogByIdForEmployee(id: string, employeeId: string): Promise<IActivityLogItem | null>
 
   /**
    * Gets all currently locked employees
    */
-  getLockedEmployees(): Promise<LockedAccountItem[]>
+  getLockedEmployees(): Promise<ILockedAccountItem[]>
 
   /**
    * Unlocks an employee account
@@ -308,7 +308,7 @@ export interface IAuthRepository {
    * Counts logs by type within a time range
    */
   countActivityLogs(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     actionType: string,
     timeRange?: SecurityTimeRange,
   ): Promise<number>
@@ -317,9 +317,9 @@ export interface IAuthRepository {
    * Gets recent activity logs by category
    */
   getRecentLogsByCategory(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     limit: number,
-  ): Promise<ActivityLogItem[]>
+  ): Promise<IActivityLogItem[]>
 }
 
 /**
@@ -330,10 +330,10 @@ export interface IAuthService {
    * Authenticates a user and returns a token
    */
   login(
-    data: LoginDto,
+    data: ILoginDto,
     ipAddress?: string,
   ): Promise<
-    AuthResponseDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
+    IAuthResponseDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
   >
 
   /**
@@ -342,68 +342,68 @@ export interface IAuthService {
   refresh(
     rawRefreshToken: string,
   ): Promise<
-    RefreshResultDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
+    IRefreshResultDto & { accessToken: string; refreshToken: string; refreshExpiresAt: Date }
   >
 
   /**
    * Gets the currently authenticated user's information
    */
-  getMe(empId: string): Promise<AuthResponseDto["employee"]>
+  getMe(empId: string): Promise<IAuthResponseDto["employee"]>
 
   /**
    * Processes a logout for a user
    */
-  logout(empId: string, rawRefreshToken?: string, ipAddress?: string): Promise<LogoutResponseDto>
+  logout(empId: string, rawRefreshToken?: string, ipAddress?: string): Promise<ILogoutResponseDto>
 
   /**
    * Processes a forgot password request
    */
-  forgotPassword(data: ForgotPasswordDto): Promise<GenericAuthResponseDto>
+  forgotPassword(data: IForgotPasswordDto): Promise<IGenericAuthResponseDto>
 
   /**
    * Validates a password reset token
    */
-  validateResetToken(data: ValidateResetTokenDto): Promise<TokenValidationResponseDto>
+  validateResetToken(data: IValidateResetTokenDto): Promise<ITokenValidationResponseDto>
 
   /**
    * Resets a user's password using a token
    */
-  resetPassword(data: ResetPasswordDto): Promise<GenericAuthResponseDto>
+  resetPassword(data: IResetPasswordDto): Promise<IGenericAuthResponseDto>
 
   /**
    * Changes a user's password (requires current password)
    */
-  changePassword(empId: string, data: ChangePasswordDto): Promise<GenericAuthResponseDto>
+  changePassword(empId: string, data: IChangePasswordDto): Promise<IGenericAuthResponseDto>
 
   /**
    * Gets activity logs
    */
-  getActivityLogs(query: ActivityLogQuery): Promise<PaginatedActivityLogsDto>
+  getActivityLogs(query: IActivityLogQuery): Promise<IPaginatedActivityLogsDto>
 
   /**
    * Gets activity logs of current user
    */
-  getMyActivityLogs(empId: string, query: ActivityLogQuery): Promise<PaginatedActivityLogsDto>
+  getMyActivityLogs(empId: string, query: IActivityLogQuery): Promise<IPaginatedActivityLogsDto>
 
   /**
    * Gets activity log detail
    */
-  getActivityLogDetail(id: string): Promise<ActivityLogItem | null>
+  getActivityLogDetail(id: string): Promise<IActivityLogItem | null>
 
   /**
    * Gets activity log detail for current user only
    */
-  getMyActivityLogDetail(empId: string, id: string): Promise<ActivityLogItem | null>
+  getMyActivityLogDetail(empId: string, id: string): Promise<IActivityLogItem | null>
 
   /**
    * Gets security dashboard summary
    */
-  getSecuritySummary(timeRange?: SecurityTimeRange): Promise<SecuritySummaryDto>
+  getSecuritySummary(timeRange?: SecurityTimeRange): Promise<ISecuritySummaryDto>
 
   /**
    * Gets locked accounts
    */
-  getLockedAccounts(): Promise<LockedAccountItem[]>
+  getLockedAccounts(): Promise<ILockedAccountItem[]>
 
   /**
    * Unlocks an account

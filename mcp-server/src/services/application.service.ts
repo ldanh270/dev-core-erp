@@ -5,21 +5,9 @@ import type {
   RejectApplicationInput,
 } from "../schemas/application.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ApplicationService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ApplicationService extends BaseApiService {
 
   async createApplication(session: SessionData, data: CreateApplicationPayload) {
     try {
@@ -28,7 +16,7 @@ export class ApplicationService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create application")
     }
   }
@@ -39,7 +27,7 @@ export class ApplicationService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch my applications")
     }
   }
@@ -48,7 +36,7 @@ export class ApplicationService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.APPLICATION.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch application")
     }
   }
@@ -62,7 +50,7 @@ export class ApplicationService {
         },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to cancel application")
     }
   }
@@ -73,7 +61,7 @@ export class ApplicationService {
         params,
       })
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list applications")
     }
   }
@@ -89,7 +77,7 @@ export class ApplicationService {
         { params },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee applications")
     }
   }
@@ -98,10 +86,10 @@ export class ApplicationService {
     try {
       const res = await this.client(session).patch(
         DEVCORE_API_CONSTANTS.ENDPOINTS.APPLICATION.APPROVE(id),
-        { status: "approved" },
+        { status: "APPROVED" },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to approve application")
     }
   }
@@ -115,7 +103,7 @@ export class ApplicationService {
         },
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to reject application")
     }
   }

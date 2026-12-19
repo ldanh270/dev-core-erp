@@ -3,7 +3,7 @@ import { HOLIDAY_SCOPE } from "@/config/entities/attendance.config"
 import type { IHoliday } from "@/types/attendance.types"
 import { formatDateParam } from "@/utils/attendance/format-date-param"
 
-interface HolidayEmployeeRef {
+interface IHolidayEmployeeRef {
   id: string
   positionId?: string | null
 }
@@ -13,7 +13,7 @@ interface HolidayEmployeeRef {
  */
 export function doesHolidayApplyToEmployee(
   holiday: IHoliday,
-  employee: HolidayEmployeeRef,
+  employee: IHolidayEmployeeRef,
 ): boolean {
   const scope = holiday.scope ?? HOLIDAY_SCOPE.ALL
   if (scope === HOLIDAY_SCOPE.ALL) return true
@@ -28,7 +28,7 @@ export function doesHolidayApplyToEmployee(
  */
 export function pickHolidayForEmployee(
   holidaysOnDate: IHoliday[] | undefined,
-  employee: HolidayEmployeeRef,
+  employee: IHolidayEmployeeRef,
 ): IHoliday | undefined {
   if (!holidaysOnDate?.length) return undefined
   return holidaysOnDate.find((h) => doesHolidayApplyToEmployee(h, employee))

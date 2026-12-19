@@ -1,4 +1,4 @@
-export interface ProjectTaskStatus {
+export interface IProjectTaskStatus {
   id: string
   projectId: string
   name: string
@@ -10,7 +10,7 @@ export interface ProjectTaskStatus {
   updatedAt: Date
 }
 
-export interface CreateProjectTaskStatusDto {
+export interface ICreateProjectTaskStatusDto {
   projectId: string
   name: string
   color?: string
@@ -19,7 +19,7 @@ export interface CreateProjectTaskStatusDto {
   isCompleted?: boolean
 }
 
-export interface UpdateProjectTaskStatusDto {
+export interface IUpdateProjectTaskStatusDto {
   name?: string
   color?: string
   order?: number
@@ -28,26 +28,26 @@ export interface UpdateProjectTaskStatusDto {
 }
 
 export interface IProjectTaskStatusRepository {
-  findById(id: string): Promise<ProjectTaskStatus | null>
-  findByProjectAndName(projectId: string, name: string): Promise<ProjectTaskStatus | null>
-  listByProjectId(projectId: string): Promise<ProjectTaskStatus[]>
-  create(data: CreateProjectTaskStatusDto): Promise<ProjectTaskStatus>
-  update(id: string, data: UpdateProjectTaskStatusDto): Promise<ProjectTaskStatus | null>
+  findById(id: string): Promise<IProjectTaskStatus | null>
+  findByProjectAndName(projectId: string, name: string): Promise<IProjectTaskStatus | null>
+  listByProjectId(projectId: string): Promise<IProjectTaskStatus[]>
+  create(data: ICreateProjectTaskStatusDto): Promise<IProjectTaskStatus>
+  update(id: string, data: IUpdateProjectTaskStatusDto): Promise<IProjectTaskStatus | null>
   delete(id: string): Promise<boolean>
-  findDefaultStatus(projectId: string): Promise<ProjectTaskStatus | null>
+  findDefaultStatus(projectId: string): Promise<IProjectTaskStatus | null>
   clearDefaultStatus(projectId: string): Promise<void>
   getMaxOrder(projectId: string): Promise<number>
 }
 
 export interface IProjectTaskStatusService {
-  getStatus(id: string, userId: string): Promise<ProjectTaskStatus | null>
-  listStatuses(projectId: string, userId: string): Promise<ProjectTaskStatus[]>
-  createStatus(data: CreateProjectTaskStatusDto, userId: string): Promise<ProjectTaskStatus>
+  getStatus(id: string, userId: string): Promise<IProjectTaskStatus | null>
+  listStatuses(projectId: string, userId: string): Promise<IProjectTaskStatus[]>
+  createStatus(data: ICreateProjectTaskStatusDto, userId: string): Promise<IProjectTaskStatus>
   updateStatus(
     id: string,
-    data: UpdateProjectTaskStatusDto,
+    data: IUpdateProjectTaskStatusDto,
     userId: string,
-  ): Promise<ProjectTaskStatus | null>
+  ): Promise<IProjectTaskStatus | null>
   deleteStatus(id: string, fallbackStatusId: string | undefined, userId: string): Promise<boolean>
-  createDefaultStatuses(projectId: string): Promise<ProjectTaskStatus[]>
+  createDefaultStatuses(projectId: string): Promise<IProjectTaskStatus[]>
 }

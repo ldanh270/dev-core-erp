@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router-dom"
 import { usePostingKanban } from "./use-posting-kanban"
 import { useRequisitionKanban } from "./use-requisition-kanban"
 
-export interface UseKanbanManagementOptions {
+export interface IUseKanbanManagementOptions {
   givenPostingId?: string
   requisitionId?: string
 }
@@ -19,7 +19,7 @@ export interface UseKanbanManagementOptions {
 export function useKanbanManagement({
   givenPostingId,
   requisitionId = "",
-}: UseKanbanManagementOptions = {}) {
+}: IUseKanbanManagementOptions = {}) {
   const [searchParams] = useSearchParams()
   const postingId = givenPostingId ?? searchParams.get("postingId") ?? ""
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null)

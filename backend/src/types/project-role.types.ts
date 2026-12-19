@@ -1,7 +1,7 @@
 /**
  * ProjectRole domain entity.
  */
-export interface ProjectRole {
+export interface IProjectRole {
   id: string
   projectId: string
   name: string
@@ -14,7 +14,7 @@ export interface ProjectRole {
 /**
  * DTO for creating a project role.
  */
-export interface CreateProjectRoleDto {
+export interface ICreateProjectRoleDto {
   name: string
   allowedTaskTrackers?: string[]
 }
@@ -22,7 +22,7 @@ export interface CreateProjectRoleDto {
 /**
  * DTO for updating a project role.
  */
-export interface UpdateProjectRoleDto {
+export interface IUpdateProjectRoleDto {
   name?: string
   allowedTaskTrackers?: string[]
 }
@@ -31,11 +31,11 @@ export interface UpdateProjectRoleDto {
  * Repository interface for project role operations.
  */
 export interface IProjectRoleRepository {
-  list(projectId: string): Promise<ProjectRole[]>
-  findById(id: string): Promise<ProjectRole | null>
-  findByCode(projectId: string, code: string): Promise<ProjectRole | null>
-  create(projectId: string, data: CreateProjectRoleDto & { code: string }): Promise<ProjectRole>
-  update(id: string, data: UpdateProjectRoleDto & { code?: string }): Promise<ProjectRole | null>
+  list(projectId: string): Promise<IProjectRole[]>
+  findById(id: string): Promise<IProjectRole | null>
+  findByCode(projectId: string, code: string): Promise<IProjectRole | null>
+  create(projectId: string, data: ICreateProjectRoleDto & { code: string }): Promise<IProjectRole>
+  update(id: string, data: IUpdateProjectRoleDto & { code?: string }): Promise<IProjectRole | null>
   delete(id: string): Promise<void>
   createMany(
     projectId: string,
@@ -47,8 +47,8 @@ export interface IProjectRoleRepository {
  * Service interface for project role business logic.
  */
 export interface IProjectRoleService {
-  list(projectId: string): Promise<ProjectRole[]>
-  create(projectId: string, data: CreateProjectRoleDto): Promise<ProjectRole>
-  update(projectId: string, id: string, data: UpdateProjectRoleDto): Promise<ProjectRole | null>
+  list(projectId: string): Promise<IProjectRole[]>
+  create(projectId: string, data: ICreateProjectRoleDto): Promise<IProjectRole>
+  update(projectId: string, id: string, data: IUpdateProjectRoleDto): Promise<IProjectRole | null>
   delete(projectId: string, id: string): Promise<void>
 }

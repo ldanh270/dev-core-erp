@@ -4,7 +4,7 @@ import {
   NOTIFICATION_TYPE,
 } from "../../configs/entities/notification.config"
 import { NotificationService } from "../../services/notification.service"
-import type { Notification } from "../../types/notification.types"
+import type { INotification } from "../../types/notification.types"
 import { AppError } from "../../utils/error.util"
 import { InMemoryNotificationRepository } from "../helpers/in-memory-notification.repository"
 
@@ -36,7 +36,7 @@ describe("NotificationService", () => {
   describe("createNotification & real-time delivery", () => {
     it("UTCID01 - successfully creates a notification and pushes it to subscriber", async () => {
       const empId = "emp-001"
-      const received: Notification[] = []
+      const received: INotification[] = []
 
       const unsubscribe = service.subscribeToStream(empId, (notif) => {
         received.push(notif)
@@ -63,8 +63,8 @@ describe("NotificationService", () => {
     })
 
     it("UTCID02 - broadcasts notification to all employees when employeeId is 'all'", async () => {
-      const receivedEmp1: Notification[] = []
-      const receivedEmp2: Notification[] = []
+      const receivedEmp1: INotification[] = []
+      const receivedEmp2: INotification[] = []
 
       const unsub1 = service.subscribeToStream("emp-001", (n) => receivedEmp1.push(n))
       const unsub2 = service.subscribeToStream("emp-002", (n) => receivedEmp2.push(n))

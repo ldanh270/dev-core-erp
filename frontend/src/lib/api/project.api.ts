@@ -1,15 +1,15 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateProjectDto,
-  GanttData,
-  PaginatedProjectsDto,
-  Project,
-  ProjectListQuery,
-  ProjectMember,
-  UpdateProjectDto,
+  ICreateProjectDto,
+  IGanttData,
+  IPaginatedProjectsDto,
+  IProject,
+  IProjectListQuery,
+  IProjectMember,
+  IUpdateProjectDto,
 } from "@/types/project.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -25,8 +25,8 @@ export const projectApi = {
    * @param query - Optional filtering, searching, and pagination options
    * @returns Paginated projects result
    */
-  list: async (query?: ProjectListQuery): Promise<PaginatedProjectsDto> => {
-    const response = await apiClient.get<ApiResponse<PaginatedProjectsDto>>("/projects", {
+  list: async (query?: IProjectListQuery): Promise<IPaginatedProjectsDto> => {
+    const response = await apiClient.get<IApiResponse<IPaginatedProjectsDto>>("/projects", {
       params: query,
     })
     return response.data.data
@@ -38,8 +38,8 @@ export const projectApi = {
    * @param id - Project unique identifier
    * @returns Project entity
    */
-  getOne: async (id: string): Promise<Project> => {
-    const response = await apiClient.get<ApiResponse<Project>>(`/projects/${id}`)
+  getOne: async (id: string): Promise<IProject> => {
+    const response = await apiClient.get<IApiResponse<IProject>>(`/projects/${id}`)
     return response.data.data
   },
 
@@ -49,8 +49,8 @@ export const projectApi = {
    * @param data - Project creation parameters
    * @returns Newly created project entity
    */
-  create: async (data: CreateProjectDto): Promise<Project> => {
-    const response = await apiClient.post<ApiResponse<Project>>("/projects", data)
+  create: async (data: ICreateProjectDto): Promise<IProject> => {
+    const response = await apiClient.post<IApiResponse<IProject>>("/projects", data)
     return response.data.data
   },
 
@@ -61,8 +61,8 @@ export const projectApi = {
    * @param data - Project update parameters
    * @returns Updated project entity
    */
-  update: async (id: string, data: UpdateProjectDto): Promise<Project> => {
-    const response = await apiClient.patch<ApiResponse<Project>>(`/projects/${id}`, data)
+  update: async (id: string, data: IUpdateProjectDto): Promise<IProject> => {
+    const response = await apiClient.patch<IApiResponse<IProject>>(`/projects/${id}`, data)
     return response.data.data
   },
 
@@ -73,7 +73,7 @@ export const projectApi = {
    * @returns Resolves when project is deleted
    */
   delete: async (id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/projects/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/projects/${id}`)
   },
 
   /**
@@ -82,8 +82,8 @@ export const projectApi = {
    * @param projectId - Project unique identifier
    * @returns Array of project members
    */
-  getMembers: async (projectId: string): Promise<ProjectMember[]> => {
-    const response = await apiClient.get<ApiResponse<ProjectMember[]>>(
+  getMembers: async (projectId: string): Promise<IProjectMember[]> => {
+    const response = await apiClient.get<IApiResponse<IProjectMember[]>>(
       `/projects/${projectId}/members`,
     )
     return response.data.data
@@ -105,7 +105,7 @@ export const projectApi = {
       roleId?: string | null
     },
   ): Promise<void> => {
-    await apiClient.post<ApiResponse<null>>(`/projects/${projectId}/members`, data)
+    await apiClient.post<IApiResponse<null>>(`/projects/${projectId}/members`, data)
   },
 
   /**
@@ -121,7 +121,7 @@ export const projectApi = {
     employeeId: string,
     data: { hourlyRate?: number | null; workMode?: string; roleId?: string | null },
   ): Promise<void> => {
-    await apiClient.patch<ApiResponse<null>>(`/projects/${projectId}/members/${employeeId}`, data)
+    await apiClient.patch<IApiResponse<null>>(`/projects/${projectId}/members/${employeeId}`, data)
   },
 
   /**
@@ -132,7 +132,7 @@ export const projectApi = {
    * @returns Resolves when member is removed
    */
   removeMember: async (projectId: string, employeeId: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/projects/${projectId}/members/${employeeId}`)
+    await apiClient.delete<IApiResponse<null>>(`/projects/${projectId}/members/${employeeId}`)
   },
 
   /**
@@ -141,8 +141,8 @@ export const projectApi = {
    * @param projectId - Project unique identifier
    * @returns Gantt data structure
    */
-  getGanttData: async (projectId: string): Promise<GanttData> => {
-    const response = await apiClient.get<ApiResponse<GanttData>>(`/projects/${projectId}/gantt`)
+  getGanttData: async (projectId: string): Promise<IGanttData> => {
+    const response = await apiClient.get<IApiResponse<IGanttData>>(`/projects/${projectId}/gantt`)
     return response.data.data
   },
 }

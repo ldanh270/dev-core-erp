@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { FileDown } from "lucide-react"
 
-export interface EmployeeExportButtonProps {
+export interface IEmployeeExportButtonProps {
   onExport?: () => void
   disabled?: boolean
 }
@@ -10,7 +11,9 @@ export interface EmployeeExportButtonProps {
 /**
  * Presentational export button for triggering employee Excel export workflows.
  */
-export function EmployeeExportButton({ onExport, disabled }: EmployeeExportButtonProps) {
+export function EmployeeExportButton({ onExport, disabled }: IEmployeeExportButtonProps) {
+  const { t } = useLocale()
+
   return (
     <Button
       type="button"
@@ -20,7 +23,7 @@ export function EmployeeExportButton({ onExport, disabled }: EmployeeExportButto
       disabled={disabled}
     >
       <FileDown className="size-4" />
-      Xuất Excel
+      {t("employees:directoryWizard.list.exportExcel")}
     </Button>
   )
 }

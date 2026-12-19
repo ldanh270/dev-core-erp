@@ -1,10 +1,10 @@
 import { useMemo } from "react"
 
-import type { IncomingRelation, OutgoingRelation } from "../database-reference.types"
+import type { IIncomingRelation, IOutgoingRelation } from "../database-reference.types"
 
-export interface UseTableSheetColumnsParams {
-  incomingRelations: IncomingRelation[]
-  outgoingRelations: OutgoingRelation[]
+export interface IUseTableSheetColumnsParams {
+  incomingRelations: IIncomingRelation[]
+  outgoingRelations: IOutgoingRelation[]
 }
 
 /**
@@ -13,10 +13,10 @@ export interface UseTableSheetColumnsParams {
 export function useTableSheetColumns({
   incomingRelations,
   outgoingRelations,
-}: UseTableSheetColumnsParams) {
+}: IUseTableSheetColumnsParams) {
   // Map incoming relations by target column name for fast lookup per table row.
   const incomingByTargetCol = useMemo(() => {
-    const map = new Map<string, IncomingRelation[]>()
+    const map = new Map<string, IIncomingRelation[]>()
     for (const rel of incomingRelations) {
       const list = map.get(rel.targetColumn) ?? []
       list.push(rel)
@@ -27,7 +27,7 @@ export function useTableSheetColumns({
 
   // Map outgoing relations by source column name for fast lookup per table row.
   const outgoingBySourceCol = useMemo(() => {
-    const map = new Map<string, OutgoingRelation[]>()
+    const map = new Map<string, IOutgoingRelation[]>()
     for (const rel of outgoingRelations) {
       const list = map.get(rel.sourceColumn) ?? []
       list.push(rel)

@@ -1,6 +1,6 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { AUTH_ERROR_CODES, AUTH_ERROR_MESSAGES } from "@/constants/auth.constants.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   activityLogQuerySchema,
   changePasswordSchema,
@@ -13,7 +13,6 @@ import { IAuthService } from "@/types/auth.types.ts"
 import { CookieUtil } from "@/utils/cookie.util.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * AuthController handles HTTP requests related to authentication
@@ -29,44 +28,30 @@ export class AuthController {
    * Handles the login request: validates input and delegates to the service
    */
   login = async (req: Request, res: Response) => {
-    try {
-      // Validate request body using Zod schema
-      const validatedData = loginSchema.parse(req.body)
+    // Validate request body using Zod schema
+    const validatedData = loginSchema.parse(req.body)
 
-      // Delegate to service
-      const result = await this.service.login(validatedData, req.ip)
-      const { accessToken, refreshToken, refreshExpiresAt, ...authData } = result
+    // Delegate to service
+    const result = await this.service.login(validatedData, req.ip)
+    const { accessToken, refreshToken, refreshExpiresAt, ...authData } = result
 
-      CookieUtil.setAccessToken(res, accessToken)
-      CookieUtil.setRefreshToken(res, refreshToken, refreshExpiresAt)
+    CookieUtil.setAccessToken(res, accessToken)
+    CookieUtil.setRefreshToken(res, refreshToken, refreshExpiresAt)
 
-      // Return successful response
-      res.status(HttpStatusCode.OK).json({
-        data: {
-          ...authData,
-          accessToken,
-        },
-        error: null,
-      })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.INVALID_CREDENTIALS,
-            code: AUTH_ERROR_CODES.INVALID_CREDENTIALS,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    // Return successful response
+    res.status(HttpStatusCode.OK).json({
+      data: {
+        ...authData,
+        accessToken,
+      },
+      error: null,
+    })
   }
 
   /**
    * Handles the logout request: extracts user info from AuthRequest and delegates to service
    */
-  logout = async (req: AuthRequest, res: Response) => {
+  logout = async (req: IAuthRequest, res: Response) => {
     // Security guard: req.user should be populated by authenticate middleware
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -98,14 +83,6 @@ export class AuthController {
   refresh = async (req: Request, res: Response) => {
     try {
       const rawRefreshToken = req.cookies["refresh_token"]
-
-      // Temporary diagnostics for checking refresh-cookie delivery.
-      console.log("[REFRESH DEBUG] cookies received:", Object.keys(req.cookies))
-      console.log("[REFRESH DEBUG] refresh_token present:", !!rawRefreshToken)
-      console.log(
-        "[REFRESH DEBUG] refresh_token value (first 20 chars):",
-        rawRefreshToken?.slice(0, 20),
-      )
       if (!rawRefreshToken) {
         CookieUtil.clearTokens(res)
         return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -131,7 +108,6 @@ export class AuthController {
         error: null,
       })
     } catch (error) {
-      console.log("[REFRESH DEBUG] error:", (error as Error).message)
       CookieUtil.clearTokens(res)
       throw error
     }
@@ -140,7 +116,7 @@ export class AuthController {
   /**
    * Gets the currently authenticated user's information
    */
-  getMe = async (req: AuthRequest, res: Response) => {
+  getMe = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -165,178 +141,108 @@ export class AuthController {
    * Handles the forgot password request
    */
   forgotPassword = async (req: Request, res: Response) => {
-    try {
-      // Validate request body
-      const validatedData = forgotPasswordSchema.parse(req.body)
+    // Validate request body
+    const validatedData = forgotPasswordSchema.parse(req.body)
 
-      // Delegate to service
-      const result = await this.service.forgotPassword(validatedData)
+    // Delegate to service
+    const result = await this.service.forgotPassword(validatedData)
 
-      // Return successful response
-      res.status(HttpStatusCode.OK).json({
-        data: { message: result.message },
-        error: null,
-      })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    // Return successful response
+    res.status(HttpStatusCode.OK).json({
+      data: { message: result.message },
+      error: null,
+    })
   }
 
   /**
    * Handles password change for authenticated users
    */
-  changePassword = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.UNAUTHORIZED,
-            code: AUTH_ERROR_CODES.UNAUTHORIZED,
-          },
-        })
-      }
-
-      const validatedData = changePasswordSchema.parse(req.body)
-      const result = await this.service.changePassword(req.user.empId, validatedData)
-
-      res.status(HttpStatusCode.OK).json({
-        data: { message: result.message },
-        error: null,
+  changePassword = async (req: IAuthRequest, res: Response) => {
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: {
+          message: AUTH_ERROR_MESSAGES.UNAUTHORIZED,
+          code: AUTH_ERROR_CODES.UNAUTHORIZED,
+        },
       })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
     }
+
+    const validatedData = changePasswordSchema.parse(req.body)
+    const result = await this.service.changePassword(req.user.empId, validatedData)
+
+    res.status(HttpStatusCode.OK).json({
+      data: { message: result.message },
+      error: null,
+    })
   }
 
   /**
    * Validates a password reset token
    */
   validateResetToken = async (req: Request, res: Response) => {
-    try {
-      const validatedData = validateResetTokenSchema.parse(req.body)
-      const result = await this.service.validateResetToken(validatedData)
+    const validatedData = validateResetTokenSchema.parse(req.body)
+    const result = await this.service.validateResetToken(validatedData)
 
-      if (!result.isValid) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: result.message || AUTH_ERROR_MESSAGES.INVALID_TOKEN,
-            code: AUTH_ERROR_CODES.INVALID_TOKEN,
-          },
-        })
-      }
-
-      res.status(HttpStatusCode.OK).json({
-        data: result,
-        error: null,
+    if (!result.isValid) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        data: null,
+        error: {
+          message: result.message || AUTH_ERROR_MESSAGES.INVALID_TOKEN,
+          code: AUTH_ERROR_CODES.INVALID_TOKEN,
+        },
       })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
     }
+
+    res.status(HttpStatusCode.OK).json({
+      data: result,
+      error: null,
+    })
   }
 
   /**
    * Handles password reset using a token
    */
   resetPassword = async (req: Request, res: Response) => {
-    try {
-      const validatedData = resetPasswordSchema.parse(req.body)
-      const result = await this.service.resetPassword(validatedData)
+    const validatedData = resetPasswordSchema.parse(req.body)
+    const result = await this.service.resetPassword(validatedData)
 
-      res.status(HttpStatusCode.OK).json({
-        data: { message: result.message },
-        error: null,
-      })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    res.status(HttpStatusCode.OK).json({
+      data: { message: result.message },
+      error: null,
+    })
   }
 
   /**
    * Lists activity logs for the authenticated user (Personal History)
    */
-  listMyActivityLogs = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.UNAUTHORIZED,
-            code: AUTH_ERROR_CODES.UNAUTHORIZED,
-          },
-        })
-      }
-
-      // Validate request query using shared activity log schema
-      const validatedQuery = activityLogQuerySchema.parse(req.query)
-
-      // Delegate to service with empId from token
-      const result = await this.service.getMyActivityLogs(req.user.empId, validatedQuery)
-
-      res.status(HttpStatusCode.OK).json({
-        data: result,
-        error: null,
+  listMyActivityLogs = async (req: IAuthRequest, res: Response) => {
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: {
+          message: AUTH_ERROR_MESSAGES.UNAUTHORIZED,
+          code: AUTH_ERROR_CODES.UNAUTHORIZED,
+        },
       })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
     }
+
+    // Validate request query using shared activity log schema
+    const validatedQuery = activityLogQuerySchema.parse(req.query)
+
+    // Delegate to service with empId from token
+    const result = await this.service.getMyActivityLogs(req.user.empId, validatedQuery)
+
+    res.status(HttpStatusCode.OK).json({
+      data: result,
+      error: null,
+    })
   }
 
   /**
    * Gets a single activity log detail for the authenticated user
    */
-  getMyActivityLogDetail = async (req: AuthRequest, res: Response) => {
+  getMyActivityLogDetail = async (req: IAuthRequest, res: Response) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
         data: null,
@@ -368,34 +274,20 @@ export class AuthController {
   /**
    * Lists activity logs with filters
    */
-  listActivityLogs = async (req: AuthRequest, res: Response) => {
-    try {
-      const validatedQuery = activityLogQuerySchema.parse(req.query)
-      const result = await this.service.getActivityLogs(validatedQuery)
+  listActivityLogs = async (req: IAuthRequest, res: Response) => {
+    const validatedQuery = activityLogQuerySchema.parse(req.query)
+    const result = await this.service.getActivityLogs(validatedQuery)
 
-      res.status(HttpStatusCode.OK).json({
-        data: result,
-        error: null,
-      })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: AUTH_ERROR_MESSAGES.VALIDATION_ERROR,
-            code: AUTH_ERROR_CODES.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+    res.status(HttpStatusCode.OK).json({
+      data: result,
+      error: null,
+    })
   }
 
   /**
    * Gets a single activity log detail
    */
-  getActivityLogDetail = async (req: AuthRequest, res: Response) => {
+  getActivityLogDetail = async (req: IAuthRequest, res: Response) => {
     const result = await this.service.getActivityLogDetail(String(req.params.id))
 
     if (!result) {

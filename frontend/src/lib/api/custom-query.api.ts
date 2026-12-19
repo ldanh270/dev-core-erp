@@ -1,11 +1,11 @@
 import apiClient from "@/lib/api-client"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
 }
 
-export interface CustomQuery {
+export interface ICustomQuery {
   id: string
   name: string
   type: string
@@ -17,8 +17,8 @@ export interface CustomQuery {
 }
 
 export const customQueryApi = {
-  list: async (projectId?: string, type: string = "gantt"): Promise<CustomQuery[]> => {
-    const response = await apiClient.get<ApiResponse<CustomQuery[]>>("/custom-queries", {
+  list: async (projectId?: string, type: string = "gantt"): Promise<ICustomQuery[]> => {
+    const response = await apiClient.get<IApiResponse<ICustomQuery[]>>("/custom-queries", {
       params: { projectId, type },
     })
     return response.data.data
@@ -29,12 +29,12 @@ export const customQueryApi = {
     type?: string
     projectId?: string | null
     queryData: string
-  }): Promise<CustomQuery> => {
-    const response = await apiClient.post<ApiResponse<CustomQuery>>("/custom-queries", data)
+  }): Promise<ICustomQuery> => {
+    const response = await apiClient.post<IApiResponse<ICustomQuery>>("/custom-queries", data)
     return response.data.data
   },
 
   delete: async (id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/custom-queries/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/custom-queries/${id}`)
   },
 }

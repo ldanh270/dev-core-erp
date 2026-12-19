@@ -1,14 +1,14 @@
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ITask } from "@/types/task.types"
 
 /**
  * Utility functions for grouping tasks and computing status badges in Kanban boards.
  */
 export function groupTasksByStatus(
-  statuses: ProjectTaskStatus[],
-  tasks: Task[],
-): Record<string, Task[]> {
-  const tasksByStatus: Record<string, Task[]> = {}
+  statuses: IProjectTaskStatus[],
+  tasks: ITask[],
+): Record<string, ITask[]> {
+  const tasksByStatus: Record<string, ITask[]> = {}
   statuses.forEach((status) => {
     tasksByStatus[status.id] = []
   })

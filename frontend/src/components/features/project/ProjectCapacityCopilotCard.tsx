@@ -1,203 +1,56 @@
-/**
- * Per-project forecast card driven by the immutable deal target and a selected Monday week.
- * Historical weeks support backtesting; current/future weeks support staffing decisions.
- */
 import { DatePicker, PageCard } from "@/components/common"
-import {
-  CAPACITY_CONFIDENCE_LEVEL,
-  CAPACITY_COPILOT_RULES,
-  CAPACITY_RISK_LEVEL,
-  CAPACITY_WEEK_MODE,
-  type CapacityConfidenceLevel,
-  type CapacityWeekMode,
-} from "@/config/rules/capacity-copilot.config"
-import { usePermission } from "@/hooks/use-permission"
-import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
-import type { CapacityForecastResult } from "@/types/capacity-copilot.types"
-import type { ProjectMember } from "@/types/project.types"
-import { formatDateParam } from "@/utils/attendance/format-date-param"
-import { extractErrorMessage } from "@/utils/error-helper"
+import { useProjectCapacityCopilot } from "@/hooks/project/use-project-capacity-copilot"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProjectMember } from "@/types/project.types"
 
-import { useMemo, useState } from "react"
+import { Brain, RefreshCw } from "lucide-react"
 
-import { useQuery } from "@tanstack/react-query"
-import { AlertTriangle, Brain, CheckCircle2, RefreshCw } from "lucide-react"
+import { ProjectCapacityMetricsGrid } from "./ProjectCapacityMetricsGrid"
 
-const getWeekStartDateKey = (value: Date): string => {
-  const date = new Date(value)
-  const day = date.getDay()
-  const diff = day === 0 ? -CAPACITY_COPILOT_RULES.DAYS_PER_WEEK + 1 : 1 - day
-  date.setDate(date.getDate() + diff)
-  date.setHours(0, 0, 0, 0)
-  return formatDateParam(date)
-}
-
-const getCurrentWeekStart = (): string => {
-  const date = new Date()
-  return getWeekStartDateKey(date)
-}
-
-const getNextWeekStart = (): string => {
-  const currentWeekStart = new Date(`${getCurrentWeekStart()}T00:00:00`)
-  currentWeekStart.setDate(currentWeekStart.getDate() + CAPACITY_COPILOT_RULES.DAYS_PER_WEEK)
-  return formatDateParam(currentWeekStart)
-}
-
-const formatDisplayDate = (value: Date): string =>
-  formatDateParam(value).split("-").reverse().join("/")
-
-const getForecastWeekLabel = (weekStart: string): string => {
-  const start = new Date(`${weekStart}T00:00:00`)
-  const end = new Date(start)
-  end.setDate(start.getDate() + CAPACITY_COPILOT_RULES.DAYS_PER_WEEK - 1)
-  return `${formatDisplayDate(start)} – ${formatDisplayDate(end)}`
-}
-
-const getConfidenceLabel = (confidenceLevel: CapacityConfidenceLevel): string => {
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.HIGH) return "Cao"
-  if (confidenceLevel === CAPACITY_CONFIDENCE_LEVEL.MEDIUM) return "Vừa"
-  return "Thấp"
-}
-
-const getWeekMode = (weekStart: string): CapacityWeekMode => {
-  const currentWeekStart = getCurrentWeekStart()
-  if (weekStart < currentWeekStart) return CAPACITY_WEEK_MODE.HISTORY
-  if (weekStart === currentWeekStart) return CAPACITY_WEEK_MODE.CURRENT
-  return CAPACITY_WEEK_MODE.FORECAST
-}
-
-function ProjectCapacityMetricsGrid({ forecast }: { forecast: CapacityForecastResult }) {
-  const riskIcon =
-    forecast.riskLevel === CAPACITY_RISK_LEVEL.LOW ? (
-      <CheckCircle2 className="size-4 text-primary" />
-    ) : (
-      <AlertTriangle className="size-4 text-destructive" />
-    )
-
-  return (
-    <>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Cam kết (Target)</span>
-          <div className="text-lg font-black">{forecast.targetPercent}%</div>
-        </div>
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Dự đoán (Predicted)</span>
-          <div className="text-lg font-black">{forecast.predictedPercent}%</div>
-        </div>
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground flex items-center gap-1">
-            {riskIcon}
-            Chênh lệch (Gap)
-          </span>
-          <div className="text-lg font-black">{forecast.percentGap}%</div>
-        </div>
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-xs text-muted-foreground">Độ tin cậy (Confidence)</span>
-          <div className="text-lg font-black">{getConfidenceLabel(forecast.confidenceLevel)}</div>
-        </div>
-      </div>
-
-      {forecast.confidenceReasons.length > 0 ? (
-        <div className="rounded-lg border border-border bg-muted/20 px-3 py-2 text-xs text-muted-foreground">
-          {forecast.confidenceReasons.join(" ")}
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Capacity tuần được chọn (Selected week)</span>
-          <div className="text-base font-black">{forecast.totalEffectiveHours} effective hours</div>
-        </div>
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Năng suất lịch sử (Productivity)</span>
-          <div className="text-base font-black">{forecast.productivityRate}% / hour</div>
-        </div>
-        <div className="rounded-lg border border-border p-3 bg-muted/20">
-          <span className="text-muted-foreground">Cần thêm (Needed)</span>
-          <div className="text-base font-black">
-            {forecast.productivityRate > 0
-              ? `${forecast.neededEffectiveHours} effective hours`
-              : "Chưa đủ dữ liệu"}
-          </div>
-        </div>
-      </div>
-    </>
-  )
-}
-
-interface ProjectCapacityCopilotCardProps {
+/** Props for the per-project capacity forecast card. */
+export interface IProjectCapacityCopilotCardProps {
   projectId: string
-  members: ProjectMember[]
+  members: IProjectMember[]
   dealTargetPercent: number | null
 }
 
 /**
- * Per-project forecast card presenter component driven by deal target and staffing predictions.
+ * Renders the Part-time Capacity Copilot forecast card.
+ * UI only; week math and query logic live in `useProjectCapacityCopilot`.
+ *
+ * @param props - Project ID, assigned members, and optional deal target percentage.
  */
 export function ProjectCapacityCopilotCard({
   projectId,
   members,
   dealTargetPercent,
-}: ProjectCapacityCopilotCardProps) {
-  const { hasPermission } = usePermission()
-  const canForecastCapacity = hasPermission("project.update")
-  const hasDealTargetPercent = dealTargetPercent != null
+}: IProjectCapacityCopilotCardProps) {
+  const { t } = useLocale()
+  const {
+    canForecastCapacity,
+    hasDealTargetPercent,
+    weekStart,
+    forecastWeekLabel,
+    weekModeTitle,
+    weekModeDescription,
+    forecast,
+    isLoading,
+    isFetching,
+    errorMessage,
+    handleWeekChange,
+  } = useProjectCapacityCopilot({ projectId, members, dealTargetPercent })
 
-  const roleOptions = useMemo(() => {
-    const roleByCode = new Map<string, string>()
-    for (const member of members) {
-      const code = member.role?.code || CAPACITY_COPILOT_RULES.UNKNOWN_ROLE_CODE
-      const name = member.role?.name || CAPACITY_COPILOT_RULES.UNKNOWN_ROLE_NAME
-      roleByCode.set(code, name)
-    }
-    return Array.from(roleByCode.entries()).map(([roleCode, roleName]) => ({ roleCode, roleName }))
-  }, [members])
-
-  const [weekStart, setWeekStart] = useState(getNextWeekStart)
-  const forecastWeekLabel = useMemo(() => getForecastWeekLabel(weekStart), [weekStart])
-  const weekMode = useMemo(() => getWeekMode(weekStart), [weekStart])
-  const weekModeTitle =
-    weekMode === CAPACITY_WEEK_MODE.HISTORY
-      ? "Tuần đối chiếu (Backtest week)"
-      : weekMode === CAPACITY_WEEK_MODE.CURRENT
-        ? "Tuần hiện tại (Current week)"
-        : "Tuần dự đoán (Forecast week)"
-  const weekModeDescription =
-    weekMode === CAPACITY_WEEK_MODE.HISTORY
-      ? "Đang xem tuần cũ để đối chiếu dữ liệu lịch sử, không dùng để deal tuần tới."
-      : weekMode === CAPACITY_WEEK_MODE.CURRENT
-        ? "Đang xem tuần hiện tại để theo dõi rủi ro capacity đang diễn ra."
-        : "Đang dự đoán tuần kế tiếp/tương lai để Admin/PM deal timeline với khách hàng."
-
-  const forecastQuery = useQuery({
-    queryKey: ["capacity-copilot", "project", projectId, weekStart],
-    queryFn: () =>
-      capacityCopilotApi.forecastProject(projectId, {
-        weekStart,
-        lookbackWeeks: CAPACITY_COPILOT_RULES.DEFAULT_LOOKBACK_WEEKS,
-      }),
-    enabled: canForecastCapacity && roleOptions.length > 0 && hasDealTargetPercent,
-  })
-
-  const forecast = forecastQuery.data ?? null
-
-  if (!canForecastCapacity) {
-    return null
-  }
-
-  return (
+  return !canForecastCapacity ? null : (
     <PageCard className="p-6">
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h3 className="font-bold text-base text-foreground flex items-center gap-1.5">
               <Brain className="size-4 text-primary" />
-              Part-time Capacity Copilot
+              {t("project:coreDashboard.capacityCopilot.cardTitle")}
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
-              Dự đoán % hoàn thành tuần được chọn từ lịch sử delivery, lịch rảnh (availability),
-              hiệu suất (velocity) và giờ đã log (spent time).
+              {t("project:coreDashboard.capacityCopilot.cardDescription")}
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
@@ -206,9 +59,7 @@ export function ProjectCapacityCopilotCard({
             </span>
             <DatePicker
               value={weekStart}
-              onChange={(val) => {
-                if (val) setWeekStart(getWeekStartDateKey(new Date(`${val}T00:00:00`)))
-              }}
+              onChange={handleWeekChange}
               size="sm"
               triggerClassName="w-40"
             />
@@ -220,37 +71,33 @@ export function ProjectCapacityCopilotCard({
         </div>
 
         <div className="rounded-lg border border-border p-3 bg-muted/20 max-w-sm text-xs text-muted-foreground">
-          Mục tiêu tuần được chọn (Target milestone %) được lấy từ deal khi tạo/chỉnh sửa dự án.
+          {t("project:coreDashboard.capacityCopilot.targetInfoBanner")}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-muted/20 px-3 py-2">
-            <RefreshCw
-              className={`size-4 text-primary ${forecastQuery.isFetching ? "animate-spin" : ""}`}
-            />
-            Cronjob chạy ngầm hằng tuần; màn hình tự tải dự báo mới nhất
+            <RefreshCw className={`size-4 text-primary ${isFetching ? "animate-spin" : ""}`} />
+            {t("project:coreDashboard.capacityCopilot.cronBanner")}
           </span>
           {!hasDealTargetPercent && (
             <span className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive">
-              Project chưa có target % trong deal. Hãy bấm Chỉnh sửa dự án để nhập target trước khi
-              dự báo.
+              {t("project:coreDashboard.capacityCopilot.missingTargetWarning")}
             </span>
           )}
-          {hasDealTargetPercent && forecastQuery.error && (
+          {hasDealTargetPercent && errorMessage && (
             <span className="rounded-full border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive">
-              {extractErrorMessage(forecastQuery.error)}
+              {errorMessage}
             </span>
           )}
         </div>
 
         {!hasDealTargetPercent ? (
           <div className="rounded-lg border border-border bg-muted/20 p-4 text-xs text-muted-foreground">
-            Capacity Copilot cần cam kết tuần/milestone từ deal để biết nên so sánh dự báo với mức
-            nào.
+            {t("project:coreDashboard.capacityCopilot.missingTargetPlaceholder")}
           </div>
-        ) : forecastQuery.isLoading ? (
+        ) : isLoading ? (
           <div className="rounded-lg border border-border bg-muted/20 p-4 text-xs text-muted-foreground">
-            Đang tự động dự đoán capacity...
+            {t("project:coreDashboard.capacityCopilot.autoForecastLoading")}
           </div>
         ) : (
           forecast && (
@@ -263,7 +110,11 @@ export function ProjectCapacityCopilotCard({
                     className="grid grid-cols-2 gap-2 px-3 py-2 border-b border-border last:border-b-0 text-xs"
                   >
                     <span className="font-semibold text-foreground">{role.roleName}</span>
-                    <span>Dự đoán năng lực (Role forecast) {role.effectiveHours}h</span>
+                    <span>
+                      {t("project:coreDashboard.capacityCopilot.roleForecastHours", {
+                        hours: role.effectiveHours,
+                      })}
+                    </span>
                   </div>
                 ))}
               </div>

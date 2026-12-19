@@ -12,7 +12,7 @@ export type KanbanBoardHandle =
 /**
  * Props for {@link KanbanContent} component.
  */
-export interface KanbanContentProps {
+export interface IKanbanContentProps {
   /** Unified board controller handle from usePostingKanban or useRequisitionKanban. */
   board: KanbanBoardHandle
   /** Currently selected candidate application ID for detail drawer view. */
@@ -32,7 +32,7 @@ export function KanbanContent({
   selectedApplicationId,
   setSelectedApplicationId,
   embedded = false,
-}: KanbanContentProps) {
+}: IKanbanContentProps) {
   const {
     canManageStages,
     statuses,
@@ -160,9 +160,5 @@ export function KanbanContent({
     </>
   )
 
-  if (embedded) {
-    return <div className="space-y-6">{content}</div>
-  }
-
-  return content
+  return embedded ? <div className="space-y-6">{content}</div> : content
 }

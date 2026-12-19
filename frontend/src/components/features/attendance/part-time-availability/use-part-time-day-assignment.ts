@@ -2,6 +2,7 @@ import {
   PART_TIME_AVAILABILITY_ASSIGN_VALIDATION,
   PART_TIME_AVAILABILITY_RULES,
 } from "@/config/entities/part-time-availability.config"
+import { toast } from "@/lib/toast"
 import type { IPartTimeAvailabilityDay } from "@/types/part-time-availability.types"
 import type { IPartTimeAssignmentDayForm } from "@/utils/attendance/part-time-availability.util"
 import {
@@ -10,9 +11,7 @@ import {
   validatePartTimeAssignmentSlot,
 } from "@/utils/attendance/part-time-availability.util"
 
-import { toast } from "sonner"
-
-interface UsePartTimeDayAssignmentProps {
+interface IUsePartTimeDayAssignmentProps {
   dayLabel: string
   availabilityDay?: IPartTimeAvailabilityDay
   assignment: IPartTimeAssignmentDayForm
@@ -24,7 +23,7 @@ export function usePartTimeDayAssignment({
   availabilityDay,
   assignment,
   onChange,
-}: UsePartTimeDayAssignmentProps) {
+}: IUsePartTimeDayAssignmentProps) {
   const isBusyDay = Boolean(availabilityDay?.isBusyAllDay)
   const canAddSlot = assignment.slots.length < PART_TIME_AVAILABILITY_RULES.MAX_SLOTS_PER_DAY
 

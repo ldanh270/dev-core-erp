@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Input } from "@/components/ui/input"
 import { CHAT_BUTTON_SIZE, CONVERSATION_TYPE } from "@/config/entities/chat.config"
 import { useNewChatModal } from "@/hooks/chat/use-new-chat-modal"
+import { useLocale } from "@/hooks/use-locale"
 
 import React from "react"
 
@@ -15,7 +16,7 @@ import { NewChatTabs } from "./NewChatTabs"
 /**
  * Props for the NewChatModal component.
  */
-export interface NewChatModalProps {
+export interface INewChatModalProps {
   /** Controls open visibility state of the modal dialog. */
   isOpen: boolean
   /** Callback fired to close the modal. */
@@ -34,7 +35,8 @@ export const NewChatModal = React.memo(function NewChatModal({
   onClose,
   onCreateDirect,
   onCreateGroup,
-}: NewChatModalProps) {
+}: INewChatModalProps) {
+  const { t } = useLocale()
   const {
     tab,
     setTab,
@@ -52,13 +54,11 @@ export const NewChatModal = React.memo(function NewChatModal({
     canCreateGroup,
   } = useNewChatModal({ isOpen, onClose, onCreateDirect, onCreateGroup })
 
-  if (!isOpen) return null
-
-  return (
+  return !isOpen ? null : (
     <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
       <DialogContent showCloseButton className="max-h-[85vh] max-w-md gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b border-border p-4">
-          <DialogTitle>Tạo cuộc trò chuyện mới</DialogTitle>
+          <DialogTitle>{t("chat:newChat.modalTitle")}</DialogTitle>
         </DialogHeader>
 
         <NewChatTabs tab={tab} onTabChange={setTab} />
@@ -74,14 +74,14 @@ export const NewChatModal = React.memo(function NewChatModal({
 
         <div className="border-b border-border p-3">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 size-4  -translate-y-1/2 text-muted-foreground" />
             <Input
               type="text"
               value={searchQuery}
               onChange={(event) => {
                 setSearchQuery(event.target.value)
               }}
-              placeholder="Tìm theo tên hoặc tên đăng nhập..."
+              placeholder={t("chat:newChat.searchPlaceholder")}
               className="rounded-full border-border bg-muted/60 pl-9 text-xs"
             />
           </div>
@@ -100,7 +100,9 @@ export const NewChatModal = React.memo(function NewChatModal({
         {tab === CONVERSATION_TYPE.GROUP && (
           <div className="flex items-center justify-between border-t border-border bg-muted/20 p-3">
             <span className="text-xs text-muted-foreground">
-              Đã chọn: {selectedMembers.length} thành viên
+              {selectedMembers.length === 1
+                ? t("chat:newChat.selectedCountOne", { count: selectedMembers.length })
+                : t("chat:newChat.selectedCount", { count: selectedMembers.length })}
             </span>
             <Button
               type="button"
@@ -108,7 +110,7 @@ export const NewChatModal = React.memo(function NewChatModal({
               onClick={createGroupFromClick}
               disabled={!canCreateGroup}
             >
-              Tạo nhóm
+              {t("chat:newChat.createGroupButton")}
             </Button>
           </div>
         )}

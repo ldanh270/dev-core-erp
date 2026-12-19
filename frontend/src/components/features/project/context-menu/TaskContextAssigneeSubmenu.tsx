@@ -1,19 +1,20 @@
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
+import type { ITask } from "@/types/task.types"
 
 import { Eye, User } from "lucide-react"
-import { toast } from "sonner"
 
 import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 
-interface ProjectMember {
+interface IProjectMember {
   id: string
   employeeId: string
   employee?: { fullName: string; email: string }
 }
 
-interface TaskContextAssigneeSubmenuProps {
-  task: Task
-  projectMembers: ProjectMember[]
+interface ITaskContextAssigneeSubmenuProps {
+  task: ITask
+  projectMembers: IProjectMember[]
   flipLeft?: boolean
   flipUp?: boolean
   onUpdateTask: (data: Record<string, unknown>) => void
@@ -28,12 +29,14 @@ export function TaskContextAssigneeSubmenu({
   flipUp,
   onUpdateTask,
   onClose,
-}: TaskContextAssigneeSubmenuProps) {
+}: ITaskContextAssigneeSubmenuProps) {
+  const { t } = useLocale()
+
   return (
     <>
       {/* Submenu: Assignee */}
       <TaskContextMenuSubmenu
-        label="Người thực hiện"
+        label={t("project:tasksKanban.contextMenu.assignee")}
         icon={<User size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={flipLeft}
         flipUp={flipUp}
@@ -47,7 +50,7 @@ export function TaskContextAssigneeSubmenu({
           }}
           className="w-full text-left px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg text-xs transition-colors font-medium text-foreground cursor-pointer flex items-center justify-between border-b border-border/40 pb-1"
         >
-          <span>Chưa phân công</span>
+          <span>{t("project:tasksKanban.common.unassigned")}</span>
           {!task.assigneeId && <span className="text-[10px] font-bold text-primary">✓</span>}
         </button>
         {projectMembers.map((m) => (
@@ -60,7 +63,9 @@ export function TaskContextAssigneeSubmenu({
             }}
             className="w-full text-left px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg text-xs transition-colors font-medium text-foreground cursor-pointer flex items-center justify-between"
           >
-            <span className="truncate">{m.employee?.fullName || "Chưa rõ"}</span>
+            <span className="truncate">
+              {m.employee?.fullName || t("project:tasksKanban.common.unknown")}
+            </span>
             {task.assigneeId === m.employeeId && (
               <span className="text-[10px] font-bold text-primary">✓</span>
             )}
@@ -70,7 +75,7 @@ export function TaskContextAssigneeSubmenu({
 
       {/* Submenu: Watchers */}
       <TaskContextMenuSubmenu
-        label="Người theo dõi"
+        label={t("project:tasksKanban.contextMenu.watchers")}
         icon={<Eye size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={flipLeft}
         flipUp={flipUp}
@@ -82,12 +87,16 @@ export function TaskContextAssigneeSubmenu({
             key={m.id}
             onClick={() => {
               if (m.employee?.fullName) {
-                toast.success(`Đang theo dõi bởi: ${m.employee.fullName}`)
+                toast.success(
+                  t("project:tasksKanban.contextMenu.watchingByToast", {
+                    name: m.employee.fullName,
+                  }),
+                )
               }
             }}
             className="w-full text-left px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg text-xs transition-colors font-medium text-foreground cursor-pointer truncate"
           >
-            {m.employee?.fullName || "Chưa rõ"}
+            {m.employee?.fullName || t("project:tasksKanban.common.unknown")}
           </button>
         ))}
       </TaskContextMenuSubmenu>

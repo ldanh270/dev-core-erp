@@ -3,10 +3,11 @@ import { cn } from "@/lib/utils"
 import * as React from "react"
 
 import { type VariantProps, cva } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 import { Slot } from "radix-ui"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-full border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all duration-200 ease-in-out cursor-pointer outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 hover:scale-[1.02] active:scale-[0.97] active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all duration-200 ease-in-out cursor-pointer outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 hover:scale-[1.02] active:scale-[0.97] active:not-aria-[haspopup]:translate-y-px motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:active:scale-100 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -22,20 +23,20 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        xs: "min-h-6 gap-1 px-2.5 py-1 text-xs font-semibold leading-4 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
-        sm: "min-h-8 gap-1.5 px-3 py-1.5 text-xs font-semibold leading-4 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
+        xs: "h-control-xs gap-1 px-2.5 py-0 text-xs font-semibold leading-none has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-control-sm gap-1.5 px-3 py-0 text-xs font-semibold leading-none has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5",
         default:
-          "min-h-10 gap-2 px-4 py-[0.5625rem] text-sm font-semibold leading-5 has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
-        lg: "min-h-12 gap-2.5 px-6 py-[0.6875rem] text-base font-semibold leading-6 has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
-        icon: "min-h-8 min-w-8 p-1.5 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+          "h-control gap-2 px-4 py-0 text-sm font-semibold leading-none has-data-[icon=inline-end]:pr-3 has-data-[icon=inline-start]:pl-3",
+        lg: "h-control-lg gap-2.5 px-6 py-0 text-base font-semibold leading-none has-data-[icon=inline-end]:pr-4 has-data-[icon=inline-start]:pl-4",
+        icon: "size-control-sm  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         "icon-xs":
-          "min-h-6 min-w-6 p-1 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3",
+          "size-6  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":
-          "min-h-7 min-w-7 p-1.5 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
+          "size-control-xs  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-3.5",
         "icon-md":
-          "min-h-10 min-w-10 p-2.5 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+          "size-control  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         "icon-lg":
-          "min-h-12 min-w-12 p-3 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-5",
+          "size-control-lg  p-0 aspect-square flex items-center justify-center [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: {
@@ -45,26 +46,51 @@ const buttonVariants = cva(
   },
 )
 
+/** Props accepted by the shared `Button` primitive. */
+export interface IButtonProps
+  extends React.ComponentProps<"button">, VariantProps<typeof buttonVariants> {
+  asChild?: boolean
+  isLoading?: boolean
+}
+
+/**
+ * Shared interactive button primitive implementing hover, active, focus-visible,
+ * disabled, loading (`aria-busy` + double-submit guard), and reduced-motion states.
+ *
+ * @param props - Button variant, size, loading state, and native button attributes (`IButtonProps`).
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
   asChild = false,
+  isLoading = false,
+  disabled,
+  children,
   ...props
-}: React.ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & {
-    asChild?: boolean
-  }) {
+}: IButtonProps) {
   const Comp = asChild ? Slot.Root : "button"
+  const isDisabled = Boolean(disabled || isLoading)
 
   return (
     <Comp
       data-slot="button"
       data-variant={variant}
       data-size={size}
+      aria-busy={isLoading || undefined}
+      disabled={asChild ? undefined : isDisabled}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {asChild ? (
+        children
+      ) : (
+        <>
+          {isLoading && <Loader2 className="animate-spin" aria-hidden="true" />}
+          {children}
+        </>
+      )}
+    </Comp>
   )
 }
 

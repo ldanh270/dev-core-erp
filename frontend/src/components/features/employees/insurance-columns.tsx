@@ -1,12 +1,13 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
 } from "@/components/common"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn, formatCurrency } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo } from "react"
 
@@ -18,12 +19,14 @@ import { User } from "lucide-react"
  *
  * @returns Array of data table columns for employee insurance view
  */
-export function useInsuranceColumns(): DataTableColumn<Employee>[] {
+export function useInsuranceColumns(): IDataTableColumn<IEmployee>[] {
+  const { t } = useLocale()
+
   return useMemo(
     () => [
       {
         id: "employee",
-        header: "Nhân sự",
+        header: t("employees:contractsInsurance.insuranceTable.columns.employee"),
         width: getTableColWidthPx("EMPLOYEE"),
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         sticky: true,
@@ -51,7 +54,7 @@ export function useInsuranceColumns(): DataTableColumn<Employee>[] {
       },
       {
         id: "code",
-        header: "Mã NV",
+        header: t("employees:contractsInsurance.insuranceTable.columns.code"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         sticky: true,
@@ -63,7 +66,7 @@ export function useInsuranceColumns(): DataTableColumn<Employee>[] {
       },
       {
         id: "socialInsurance",
-        header: "Số sổ BHXH",
+        header: t("employees:contractsInsurance.insuranceTable.columns.socialInsurance"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (employee) => (
@@ -74,7 +77,7 @@ export function useInsuranceColumns(): DataTableColumn<Employee>[] {
       },
       {
         id: "healthInsurance",
-        header: "Mã BHYT",
+        header: t("employees:contractsInsurance.insuranceTable.columns.healthInsurance"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (employee) => (
@@ -85,7 +88,7 @@ export function useInsuranceColumns(): DataTableColumn<Employee>[] {
       },
       {
         id: "salary",
-        header: "Lương đóng BH",
+        header: t("employees:contractsInsurance.insuranceTable.columns.salary"),
         align: "right",
         width: getTableColWidthPx("CURRENCY"),
         minWidth: `${TABLE_COL_WIDTH.CURRENCY}px`,
@@ -97,12 +100,17 @@ export function useInsuranceColumns(): DataTableColumn<Employee>[] {
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("employees:contractsInsurance.insuranceTable.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
-        cell: () => <StatusPill label="Đang đóng BHXH" variant="success" />,
+        cell: () => (
+          <StatusPill
+            label={t("employees:contractsInsurance.insuranceTable.activeStatus")}
+            variant="success"
+          />
+        ),
       },
     ],
-    [],
+    [t],
   )
 }

@@ -10,13 +10,14 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { useLocale } from "@/hooks/use-locale"
 
 import { CheckSquare } from "lucide-react"
 
 /**
  * Props for PositionFormDialog component.
  */
-export interface PositionFormDialogProps {
+export interface IPositionFormDialogProps {
   open: boolean
   editingId: string | null
   name: string
@@ -49,16 +50,20 @@ export function PositionFormDialog({
   onDescriptionChange,
   onToggleTracker,
   onSubmit,
-}: PositionFormDialogProps) {
+}: IPositionFormDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto rounded-xl">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">
-            {editingId ? "Chỉnh sửa chức vụ" : "Thêm chức vụ mới"}
+            {editingId
+              ? t("security:accessLogs.positions.form.editTitle")
+              : t("security:accessLogs.positions.form.createTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Thiết lập tên, mã và cấu hình chi tiết các giới hạn mặc định cho chức vụ này.
+            {t("security:accessLogs.positions.form.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -71,7 +76,7 @@ export function PositionFormDialog({
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="name" className="text-xs font-bold">
-                Tên chức vụ *
+                {t("security:accessLogs.positions.form.nameLabel")}
               </Label>
               <Input
                 id="name"
@@ -79,14 +84,14 @@ export function PositionFormDialog({
                 onChange={(e) => {
                   onNameChange(e.target.value)
                 }}
-                placeholder="Ví dụ: Lập trình viên"
+                placeholder={t("security:accessLogs.positions.form.namePlaceholder")}
                 className="rounded-full h-10 text-sm"
                 required
               />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="code" className="text-xs font-bold">
-                Mã chức vụ (Duy nhất) *
+                {t("security:accessLogs.positions.form.codeLabel")}
               </Label>
               <Input
                 id="code"
@@ -94,7 +99,7 @@ export function PositionFormDialog({
                 onChange={(e) => {
                   onCodeChange(e.target.value)
                 }}
-                placeholder="Ví dụ: developer"
+                placeholder={t("security:accessLogs.positions.form.codePlaceholder")}
                 className="rounded-full h-10 text-sm font-mono"
                 disabled={!!editingId}
                 required
@@ -104,7 +109,7 @@ export function PositionFormDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="desc" className="text-xs font-bold">
-              Mô tả chức vụ
+              {t("security:accessLogs.positions.form.descriptionLabel")}
             </Label>
             <Textarea
               id="desc"
@@ -112,19 +117,18 @@ export function PositionFormDialog({
               onChange={(e) => {
                 onDescriptionChange(e.target.value)
               }}
-              placeholder="Nhập mô tả ngắn gọn về vai trò/chức năng của chức vụ này..."
-              className="rounded-xl min-h-[60px] text-sm"
+              placeholder={t("security:accessLogs.positions.form.descriptionPlaceholder")}
+              className="rounded-xl min-h-15 text-sm"
             />
           </div>
 
           <div className="space-y-3 border-t border-border/40 pt-4">
             <div>
               <Label className="text-xs font-black uppercase text-foreground">
-                1. Cấu hình loại công việc được tạo (Mặc định)
+                {t("security:accessLogs.positions.form.trackersSectionTitle")}
               </Label>
               <p className="text-[10px] text-muted-foreground mt-0.5 mb-3">
-                Chọn các loại công việc mà chức vụ này được phép tạo (để trống nếu cho phép tạo tất
-                cả).
+                {t("security:accessLogs.positions.form.trackersSectionHint")}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {Object.entries(trackerLabels).map(([key, label]) => {
@@ -145,9 +149,7 @@ export function PositionFormDialog({
                       <CheckSquare
                         className={`size-4 shrink-0 ${isChecked ? "text-primary fill-primary/10" : "text-muted-foreground"}`}
                       />
-                      <span className="text-xs font-semibold leading-tight line-clamp-1">
-                        {label}
-                      </span>
+                      <span className="text-xs/tight font-semibold  line-clamp-1">{label}</span>
                     </button>
                   )
                 })}
@@ -164,13 +166,15 @@ export function PositionFormDialog({
               }}
               className="rounded-full text-xs h-9"
             >
-              Hủy bỏ
+              {t("security:accessLogs.common.cancelAction")}
             </Button>
             <Button
               type="submit"
               className="rounded-full text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/95"
             >
-              {editingId ? "Cập nhật thay đổi" : "Tạo chức vụ"}
+              {editingId
+                ? t("security:accessLogs.positions.form.submitEdit")
+                : t("security:accessLogs.positions.form.submitCreate")}
             </Button>
           </DialogFooter>
         </form>

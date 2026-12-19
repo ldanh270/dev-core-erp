@@ -1,26 +1,30 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
-import { CreateOfferDialog } from "@/components/features/recruitment/create-offer-dialog"
+import { StatusPill } from "@/components/common/StatusPill"
+import { CreateOfferDialog } from "@/components/features/recruitment/CreateOfferDialog"
 import { Button } from "@/components/ui/button"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import { getOfferStatusLabel, getOfferStatusVariant } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 import { formatCurrency } from "@/utils/formatters"
 
 import { useState } from "react"
 
 import { Plus } from "lucide-react"
 
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionOffersTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionOffersTabProps {
+  applications: IKanbanApplication[]
   canCreate: boolean
   onCreated: () => void
 }
 
-const formatMoney = (value: number | string, currency: string) =>
+const formatMoney = (value: number | string, currency: string, locale: SupportedLocale): string =>
   currency === "VND"
     ? formatCurrency(Number(value))
-    : `${Number(value).toLocaleString("vi-VN")} ${currency}`
+    : `${Number(value).toLocaleString(locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN")} ${currency}`
 
 /**
  * Pure UI presentational tab presenting candidate offers, compensation details,
@@ -30,7 +34,8 @@ export function RequisitionOffersTab({
   applications,
   canCreate,
   onCreated,
-}: RequisitionOffersTabProps) {
+}: IRequisitionOffersTabProps) {
+  const { t, locale } = useLocale()
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const offers = applications.flatMap((application) =>
     (application.offers ?? []).map((offer) => ({ application, offer })),
@@ -40,8 +45,8 @@ export function RequisitionOffersTab({
     <PageCard padding="sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <WorkspaceHeader
-          title="Offer"
-          description="Offer của ứng viên trong yêu cầu tuyển dụng này."
+          title={t("recruitment:coreDashboard.requisitionDetail.offers.title")}
+          description={t("recruitment:coreDashboard.requisitionDetail.offers.description")}
           count={offers.length}
         />
         {canCreate && (
@@ -52,7 +57,7 @@ export function RequisitionOffersTab({
             }}
           >
             <Plus className="mr-2 size-4" />
-            Tạo offer
+            {t("recruitment:coreDashboard.requisitionDetail.offers.createButton")}
           </Button>
         )}
       </div>
@@ -60,10 +65,18 @@ export function RequisitionOffersTab({
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground">
             <tr>
-              <th className="p-3">Ứng viên</th>
-              <th className="p-3">Vị trí</th>
-              <th className="p-3">Mức offer</th>
-              <th className="p-3">Trạng thái</th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.offers.candidateCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.offers.positionCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.offers.salaryCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.offers.statusCol")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -75,14 +88,20 @@ export function RequisitionOffersTab({
                 </td>
                 <td className="p-3">{offer.jobTitle ?? application.requisition.title}</td>
                 <td className="p-3 font-medium">
-                  {formatMoney(offer.offeredSalary, offer.currency)}
+                  {formatMoney(offer.offeredSalary, offer.currency, locale)}
                 </td>
                 <td className="p-3">
-                  <StatusPill label={offer.status} variant="info" />
+                  <StatusPill
+                    label={getOfferStatusLabel(offer.status)}
+                    variant={getOfferStatusVariant(offer.status)}
+                  />
                 </td>
               </tr>
             ))}
-            <EmptyRow visible={offers.length === 0} message="Chưa có offer trong yêu cầu này." />
+            <EmptyRow
+              visible={offers.length === 0}
+              message={t("recruitment:coreDashboard.requisitionDetail.offers.empty")}
+            />
           </tbody>
         </table>
       </div>

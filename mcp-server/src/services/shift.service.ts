@@ -1,27 +1,15 @@
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import type { CreateShiftInput, UpdateShiftInput } from "../schemas/shift.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ShiftService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ShiftService extends BaseApiService {
 
   async list(session: SessionData) {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BASE)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to list shifts")
     }
   }
@@ -30,7 +18,7 @@ export class ShiftService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch shift")
     }
   }
@@ -39,7 +27,7 @@ export class ShiftService {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BASE, data)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create shift")
     }
   }
@@ -51,7 +39,7 @@ export class ShiftService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update shift")
     }
   }
@@ -60,7 +48,7 @@ export class ShiftService {
     try {
       const res = await this.client(session).delete(DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.BY_ID(id))
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete shift")
     }
   }

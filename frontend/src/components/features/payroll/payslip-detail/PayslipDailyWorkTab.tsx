@@ -8,32 +8,32 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipDailyWorkLog } from "@/types/payroll.types"
 
 import { MessageSquare } from "lucide-react"
 
-const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
-  on_time: "Đúng giờ",
-  late: "Đi muộn",
-  early_leave: "Về sớm",
-  absent: "Vắng",
-  overtime: "Tăng ca",
-  no_record: "Chưa có dữ liệu",
+/** Helper mapping attendance status code to localized label without dynamic object indexing. */
+function getAttendanceStatusLabel(status: string, t: ReturnType<typeof useLocale>["t"]): string {
+  switch (status) {
+    case "on_time":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.onTime")
+    case "late":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.late")
+    case "early_leave":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.earlyLeave")
+    case "absent":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.absent")
+    case "overtime":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.overtime")
+    case "no_record":
+      return t("payroll:managementPayslips.payslipDetail.dailyWork.status.noRecord")
+    default:
+      return status
+  }
 }
 
-const ATTENDANCE_STATUS_LABEL_MAP = new Map(Object.entries(ATTENDANCE_STATUS_LABELS))
-
-/** Helper formatter for human-readable work duration hours string. */
-function formatWorkHours(hours: number) {
-  return `${Math.max(0, hours).toFixed(2).replace(/\.00$/, "")} giờ`
-}
-
-/** Helper mapping attendance status code to localized label. */
-function getAttendanceStatusLabel(status: string) {
-  return ATTENDANCE_STATUS_LABEL_MAP.get(status) || status
-}
-
-interface PayslipDailyWorkTabProps {
+interface IPayslipDailyWorkTabProps {
   dailyWorkLogs: IPayslipDailyWorkLog[]
   canFeedback?: boolean
   onOpenFeedback: (date: string) => void
@@ -46,18 +46,37 @@ export function PayslipDailyWorkTab({
   dailyWorkLogs,
   canFeedback,
   onOpenFeedback,
-}: PayslipDailyWorkTabProps) {
+}: IPayslipDailyWorkTabProps) {
+  const { t } = useLocale()
+
+  const formatWorkHours = (hours: number) =>
+    t("payroll:managementPayslips.payslipDetail.dailyWork.hoursUnit", {
+      hours: Math.max(0, hours).toFixed(2).replace(/\.00$/, ""),
+    })
+
   return (
-    <div className="max-h-[380px] overflow-auto">
+    <div className="max-h-95 overflow-auto">
       <Table>
         <TableHeader className="sticky top-0 z-10 bg-muted/40">
           <TableRow>
-            <TableHead>Ngày</TableHead>
-            <TableHead>Ca</TableHead>
-            <TableHead>Trạng thái</TableHead>
-            <TableHead className="text-right">Giờ làm</TableHead>
-            <TableHead className="text-right">Tăng ca</TableHead>
-            <TableHead className="text-right">Muộn/Sớm</TableHead>
+            <TableHead>
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.date")}
+            </TableHead>
+            <TableHead>
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.shift")}
+            </TableHead>
+            <TableHead>
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.status")}
+            </TableHead>
+            <TableHead className="text-right">
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.workHours")}
+            </TableHead>
+            <TableHead className="text-right">
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.overtime")}
+            </TableHead>
+            <TableHead className="text-right">
+              {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.lateEarly")}
+            </TableHead>
             <TableHead className="w-12" />
           </TableRow>
         </TableHeader>
@@ -65,31 +84,40 @@ export function PayslipDailyWorkTab({
           {dailyWorkLogs.map((day) => (
             <TableRow key={day.date}>
               <TableCell className="font-medium">
-                Ngày {day.dayOfMonth}
+                {t("payroll:managementPayslips.payslipDetail.dailyWork.dayLabel", {
+                  day: day.dayOfMonth,
+                })}
                 <div className="text-xs text-muted-foreground">{day.date}</div>
               </TableCell>
               <TableCell>{day.shiftName || "-"}</TableCell>
               <TableCell>
                 <Badge variant="outline" className="rounded-full shadow-none">
-                  {getAttendanceStatusLabel(day.status)}
+                  {getAttendanceStatusLabel(day.status, t)}
                 </Badge>
               </TableCell>
               <TableCell className="text-right">{formatWorkHours(day.workHours)}</TableCell>
-              <TableCell className="text-right">{day.overtimeMinutes} phút</TableCell>
               <TableCell className="text-right">
-                {day.lateMinutes + day.earlyLeaveMinutes} phút
+                {t("payroll:managementPayslips.payslipDetail.dailyWork.minutesUnit", {
+                  minutes: day.overtimeMinutes,
+                })}
+              </TableCell>
+              <TableCell className="text-right">
+                {t("payroll:managementPayslips.payslipDetail.dailyWork.minutesUnit", {
+                  minutes: day.lateMinutes + day.earlyLeaveMinutes,
+                })}
               </TableCell>
               <TableCell className="text-right">
                 {canFeedback ? (
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 rounded-full"
+                    className="size-8  rounded-full"
+                    aria-label={t("payroll:managementPayslips.payslipDetail.reportDiscrepancy")}
                     onClick={() => {
                       onOpenFeedback(day.date)
                     }}
                   >
-                    <MessageSquare className="h-4 w-4" />
+                    <MessageSquare className="size-4 " />
                   </Button>
                 ) : null}
               </TableCell>
@@ -98,7 +126,7 @@ export function PayslipDailyWorkTab({
           {dailyWorkLogs.length === 0 ? (
             <TableRow>
               <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
-                Chưa có dữ liệu công theo ngày.
+                {t("payroll:managementPayslips.payslipDetail.dailyWork.empty")}
               </TableCell>
             </TableRow>
           ) : null}

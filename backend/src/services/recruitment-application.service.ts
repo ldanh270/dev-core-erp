@@ -5,24 +5,24 @@ import { jobPostingRepository } from "@/repositories/job-posting.repository"
 import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import type {
-  CreateApplicationInput,
-  ListApplicationsQuery,
-  UpdateApplicationStatusInput,
+  ICreateApplicationInput,
+  IListApplicationsQuery,
+  IUpdateApplicationStatusInput,
 } from "@/types/recruitment.types"
-import { AppError } from "@/utils/error.util"
+import { AppError, ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 const LAYER = "RecruitmentApplicationService"
 
 export class RecruitmentApplicationService {
-  async create(input: CreateApplicationInput) {
+  async create(input: ICreateApplicationInput) {
     let normalizedInput = input
     // Check if requisition exists and is approved
     const requisition = await jobRequisitionRepository.findById(input.requisitionId)
     if (!requisition) {
-      throw new Error("Job requisition not found")
+      throw new NotFoundError("Job requisition not found")
     }
-    if (requisition.status !== "approved") {
-      throw new Error("Cannot apply to unapproved requisitions")
+    if (requisition.status !== "APPROVED") {
+      throw new ValidationError("Cannot apply to unapproved requisitions")
     }
 
     const posting = await jobPostingRepository.findById(input.postingId)
@@ -62,25 +62,27 @@ export class RecruitmentApplicationService {
   async findById(id: string) {
     const application = await recruitmentApplicationRepository.findById(id)
     if (!application) {
-      throw new Error("Application not found")
+      throw new NotFoundError("Application not found")
     }
     return application
   }
 
-  async list(query: ListApplicationsQuery) {
+  async list(query: IListApplicationsQuery) {
     return recruitmentApplicationRepository.list(query)
   }
 
-  async listKanban(query: ListApplicationsQuery) {
+  async listKanban(query: IListApplicationsQuery) {
     return recruitmentApplicationRepository.listKanban(query)
   }
 
-  async updateStatus(id: string, input: UpdateApplicationStatusInput) {
+  async updateStatus(id: string, input: IUpdateApplicationStatusInput) {
     const application = await this.findById(id)
 
     // Validate status transition
     if (!canTransitionApplicationStatus(application.status, input.status)) {
-      throw new Error(`Invalid status transition from '${application.status}' to '${input.status}'`)
+      throw new ConflictError(
+        `Invalid status transition from '${application.status}' to '${input.status}'`,
+      )
     }
 
     try {
@@ -162,9 +164,8 @@ export class RecruitmentApplicationService {
     const application = await this.findById(id)
 
     // Only allow deletion of terminal applications
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (!TERMINAL_APPLICATION_STATUSES.includes(application.status as any)) {
-      throw new Error("Only terminal applications can be deleted")
+    if (!(TERMINAL_APPLICATION_STATUSES as readonly string[]).includes(application.status)) {
+      throw new ConflictError("Only terminal applications can be deleted")
     }
 
     return recruitmentApplicationRepository.delete(id)

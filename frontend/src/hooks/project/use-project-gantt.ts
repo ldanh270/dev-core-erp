@@ -1,4 +1,4 @@
-﻿import { TASK_PRIORITY, TASK_TRACKER } from "@/config/entities/project.config"
+import { TASK_PRIORITY, TASK_TRACKER } from "@/config/entities/project.config"
 import {
   GANTT_FILTER_KEY,
   GANTT_FILTER_OPERATOR,
@@ -6,12 +6,14 @@ import {
   QUICK_QUERY_TYPE,
 } from "@/constants/gantt.constants"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
-import type { Project } from "@/types/project.types"
-import type { Task, UpdateTaskDto } from "@/types/task.types"
+import type { IProject } from "@/types/project.types"
+import type { ITask, IUpdateTaskDto } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 import {
   buildGanttTaskTree,
@@ -25,26 +27,25 @@ import { useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { addDays, format } from "date-fns"
-import { toast } from "sonner"
 
 import { useGanttCustomQueries } from "./use-gantt-custom-queries"
 import { useGanttTimelineRange } from "./use-gantt-timeline-range"
 
-interface UseProjectGanttProps {
+interface IUseProjectGanttProps {
   projectId: string
-  project: Project
+  project: IProject
 }
 
 /**
  * Hook coordinating data loading, timeline intervals, quick filters, custom queries,
  * and task status updates for the project Gantt chart workspace.
  */
-export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
+export function useProjectGantt({ projectId, project }: IUseProjectGanttProps) {
   const queryClient = useQueryClient()
   const { user } = useAuthStore()
   const { hasAnyPermission } = usePermission()
 
-  const [selectedTaskForReview, setSelectedTaskForReview] = useState<Task | null>(null)
+  const [selectedTaskForReview, setSelectedTaskForReview] = useState<ITask | null>(null)
   const [isOptionsExpanded, setIsOptionsExpanded] = useState(false)
   const [showEstTime, setShowEstTime] = useState(true)
   const [showAssignee, setShowAssignee] = useState(true)
@@ -132,7 +133,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
   })
 
   const updateTaskMutation = useMutation({
-    mutationFn: async ({ taskId, data }: { taskId: string; data: UpdateTaskDto }) => {
+    mutationFn: async ({ taskId, data }: { taskId: string; data: IUpdateTaskDto }) => {
       return taskApi.update(taskId, data)
     },
     onSuccess: () => {
@@ -140,7 +141,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
       void queryClient.invalidateQueries({
         queryKey: [PROJECT_QUERY_KEY.TASKS, PROJECT_QUERY_KEY.OVERVIEW, projectId],
       })
-      toast.success("Đã cập nhật công việc")
+      toast.success(i18n.t("project:hooks.gantt.updateTaskSuccess"))
     },
     onError: (err) => {
       toast.error(extractErrorMessage(err))
@@ -155,7 +156,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     return buildGanttTaskTree(filteredTasks)
   }, [filteredTasks])
 
-  const getTaskGridStyleFn = (task: Task) => {
+  const getTaskGridStyleFn = (task: ITask) => {
     return getGanttTaskGridStyle(
       task,
       tasks,
@@ -165,41 +166,51 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     )
   }
 
-  const shiftTaskDates = (task: Task, days: number) => {
+  const shiftTaskDates = (task: ITask, days: number) => {
     if (!task.startDate || !task.dueDate) return
     const newStart = addDays(new Date(task.startDate), days)
     const newDue = addDays(new Date(task.dueDate), days)
 
     if (task.parentTaskId) {
-      const parent = tasks.find((t: Task) => t.id === task.parentTaskId)
+      const parent = tasks.find((t: ITask) => t.id === task.parentTaskId)
       if (parent) {
         if (parent.startDate && newStart < new Date(parent.startDate)) {
           toast.warning(
-            `Ngày bắt đầu của công việc con không được trước ngày bắt đầu của công việc cha (${format(new Date(parent.startDate), "dd/MM/yyyy")})`,
+            i18n.t("project:hooks.gantt.childStartBeforeParent", {
+              date: format(new Date(parent.startDate), "dd/MM/yyyy"),
+            }),
           )
           return
         }
         if (parent.dueDate && newDue > new Date(parent.dueDate)) {
           toast.warning(
-            `Hạn hoàn thành của công việc con không được sau hạn hoàn thành của công việc cha (${format(new Date(parent.dueDate), "dd/MM/yyyy")})`,
+            i18n.t("project:hooks.gantt.childDueAfterParent", {
+              date: format(new Date(parent.dueDate), "dd/MM/yyyy"),
+            }),
           )
           return
         }
       }
     }
 
-    const children = tasks.filter((t: Task) => t.parentTaskId === task.id)
+    const children = tasks.filter((t: ITask) => t.parentTaskId === task.id)
     if (children.length > 0) {
       for (const child of children) {
         if (child.startDate && newStart > new Date(child.startDate)) {
           toast.warning(
-            `Khoảng thời gian công việc cha phải bao trùm công việc con "${child.title}" (bắt đầu ${format(new Date(child.startDate), "dd/MM/yyyy")})`,
+            i18n.t("project:hooks.gantt.parentMustCoverChildStart", {
+              title: child.title,
+              date: format(new Date(child.startDate), "dd/MM/yyyy"),
+            }),
           )
           return
         }
         if (child.dueDate && newDue < new Date(child.dueDate)) {
           toast.warning(
-            `Khoảng thời gian công việc cha phải bao trùm công việc con "${child.title}" (hạn hoàn thành ${format(new Date(child.dueDate), "dd/MM/yyyy")})`,
+            i18n.t("project:hooks.gantt.parentMustCoverChildDue", {
+              title: child.title,
+              date: format(new Date(child.dueDate), "dd/MM/yyyy"),
+            }),
           )
           return
         }
@@ -225,7 +236,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     setAppliedFilterKeys([...activeFilterKeys])
     setAppliedFilterStates(JSON.parse(JSON.stringify(filterStates)))
     customQueries.clearUrlQueryId()
-    toast.success("Đã áp dụng bộ lọc và dòng thời gian")
+    toast.success(i18n.t("project:hooks.gantt.filtersApplied"))
   }
 
   const handleClearFilters = () => {
@@ -241,7 +252,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
     setAppliedFilterKeys(["status"])
     setAppliedFilterStates(defaultStates)
     customQueries.clearUrlQueryId()
-    toast.info("Đã khôi phục bộ lọc mặc định")
+    toast.info(i18n.t("project:hooks.gantt.filtersReset"))
   }
 
   const handleQuickQuery = (type: string) => {
@@ -262,7 +273,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
       setFilterStates(states)
       setAppliedFilterKeys([GANTT_FILTER_KEY.STATUS, GANTT_FILTER_KEY.ASSIGNEE])
       setAppliedFilterStates(states)
-      toast.success("Đã áp dụng: Công việc phân công cho tôi")
+      toast.success(i18n.t("project:hooks.gantt.quickAssignedToMe"))
     } else if (type === QUICK_QUERY_TYPE.REPORTED_ISSUES) {
       setActiveFilterKeys([GANTT_FILTER_KEY.STATUS])
       const states = {
@@ -281,7 +292,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
         ...states,
         [GANTT_FILTER_KEY.QUICK_REPORTED]: { enabled: true, operator: "is", value: user?.id || "" },
       })
-      toast.success("Đã áp dụng: Công việc do tôi tạo")
+      toast.success(i18n.t("project:hooks.gantt.quickReported"))
     } else if (type === QUICK_QUERY_TYPE.UPDATED_ISSUES) {
       setActiveFilterKeys([GANTT_FILTER_KEY.STATUS])
       const states = {
@@ -300,7 +311,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
         ...states,
         [GANTT_FILTER_KEY.QUICK_UPDATED]: { enabled: true, operator: "is", value: "" },
       })
-      toast.success("Đã áp dụng: Công việc được cập nhật gần đây")
+      toast.success(i18n.t("project:hooks.gantt.quickUpdated"))
     } else if (type === QUICK_QUERY_TYPE.WATCHED_ISSUES) {
       setActiveFilterKeys([GANTT_FILTER_KEY.STATUS])
       const states = {
@@ -319,7 +330,7 @@ export function useProjectGantt({ projectId, project }: UseProjectGanttProps) {
         ...states,
         [GANTT_FILTER_KEY.QUICK_WATCHED]: { enabled: true, operator: "is", value: user?.id || "" },
       })
-      toast.success("Đã áp dụng: Công việc tôi quan tâm")
+      toast.success(i18n.t("project:hooks.gantt.quickWatched"))
     }
   }
 

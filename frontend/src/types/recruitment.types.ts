@@ -1,6 +1,4 @@
-// ═══════════════════════════════════════════════════════════════════════════════
 // RECRUITMENT TYPES — Frontend type definitions
-// ═══════════════════════════════════════════════════════════════════════════════
 import type {
   BGC_GROUPS,
   BGC_STATUSES,
@@ -14,12 +12,12 @@ import type {
   REQUISITION_STATUSES,
 } from "@/config/entities/recruitment.config"
 
-// ── Requisition ──────────────────────────────────────────────────────────────
+// Requisition
 
 export type RequisitionStatus = (typeof REQUISITION_STATUSES)[number]
 export type RequisitionPriority = (typeof REQUISITION_PRIORITIES)[number]
 
-export interface JobRequisition {
+export interface IJobRequisition {
   id: string
   code: string
   title: string
@@ -52,19 +50,19 @@ export interface JobRequisition {
   targetCloseDate: string | null
   createdAt: string
   updatedAt: string
-  candidateFields?: RecruitmentFormField[]
-  postings?: JobPosting[]
+  candidateFields?: IRecruitmentFormField[]
+  postings?: IJobPosting[]
   _count?: { applications: number }
 }
 
 export type PostingChannel =
-  "linkedin" | "facebook" | "google_form" | "company_website" | "agency" | "referral" | "other"
+  "LINKEDIN" | "FACEBOOK" | "GOOGLE_FORM" | "COMPANY_WEBSITE" | "AGENCY" | "REFERRAL" | "OTHER"
 
-export type ConnectorStatus = "not_configured" | "ready" | "error"
+export type ConnectorStatus = "NOT_CONFIGURED" | "READY" | "ERROR"
 
-export type RecruitmentFormFieldType = "short_text" | "paragraph"
+export type RecruitmentFormFieldType = "SHORT_TEXT" | "PARAGRAPH"
 
-export interface RecruitmentFormField {
+export interface IRecruitmentFormField {
   id?: string
   key: string
   label: string
@@ -73,10 +71,10 @@ export interface RecruitmentFormField {
   position?: number
 }
 
-export interface JobDescription {
+export interface IJobDescription {
   id: string
   requisitionId: string
-  requisition?: JobRequisition
+  requisition?: IJobRequisition
   title: string
   summary: string | null
   responsibilities: string | null
@@ -84,30 +82,30 @@ export interface JobDescription {
   benefits: string | null
   salaryMin: number | null
   salaryMax: number | null
-  postings?: JobPosting[]
+  postings?: IJobPosting[]
   createdAt: string
   updatedAt: string
 }
 
-export interface JobPosting {
+export interface IJobPosting {
   id: string
   requisitionId: string
-  requisition?: JobRequisition | null
+  requisition?: IJobRequisition | null
   oauthAccountId?: string | null
   channel: PostingChannel
   source: string
   sourceCode: string
   postingUrl: string | null
-  status: "draft" | "open" | "paused" | "closed" | "archived"
+  status: "DRAFT" | "OPEN" | "PAUSED" | "CLOSED" | "ARCHIVED"
   connectorStatus: ConnectorStatus
-  fields?: RecruitmentFormField[]
+  fields?: IRecruitmentFormField[]
   publishedAt: string | null
   lastSyncedAt: string | null
   createdAt: string
   updatedAt: string
 }
 
-export interface RecruitmentPostingActivity {
+export interface IRecruitmentPostingActivity {
   id: string
   type: string
   metadata: Record<string, unknown> | null
@@ -116,7 +114,7 @@ export interface RecruitmentPostingActivity {
   application: { id: string; candidate: { id: string; fullName: string } } | null
 }
 
-export interface RecruitmentPipelineStage {
+export interface IRecruitmentPipelineStage {
   id: string
   requisitionId?: string | null
   postingId?: string | null
@@ -127,7 +125,7 @@ export interface RecruitmentPipelineStage {
   isCompleted: boolean
 }
 
-export interface ApplicantImportRow {
+export interface IApplicantImportRow {
   fullName: string
   email: string
   phone?: string
@@ -135,7 +133,7 @@ export interface ApplicantImportRow {
   notes?: string
 }
 
-export interface ApplicantImportResult {
+export interface IApplicantImportResult {
   total: number
   created: number
   matched: number
@@ -146,9 +144,9 @@ export interface ApplicantImportResult {
   errors: Array<{ row: number; message: string }>
 }
 
-// ── Candidate ────────────────────────────────────────────────────────────────
+// Candidate
 
-export interface Candidate {
+export interface ICandidate {
   id: string
   fullName: string
   email: string
@@ -175,11 +173,11 @@ export interface Candidate {
   updatedAt: string
 }
 
-// ── Application ─────────────────────────────────────────────────────────────
+// Application
 
 export type ApplicationStatus = (typeof RECRUITMENT_APPLICATION_STATUSES)[number]
 
-export interface RecruitmentApplication {
+export interface IRecruitmentApplication {
   id: string
   requisitionId: string
   postingId: string
@@ -209,14 +207,14 @@ export interface RecruitmentApplication {
   assignedTo: { id: string; fullName: string } | null
   rejectReason: string | null
   withdrawReason: string | null
-  interviewRounds?: InterviewRound[]
-  offers?: RecruitmentOffer[]
+  interviewRounds?: IInterviewRound[]
+  offers?: IRecruitmentOffer[]
   createdAt: string
   updatedAt: string
-  pipelineStage?: RecruitmentPipelineStage | null
+  pipelineStage?: IRecruitmentPipelineStage | null
 }
 
-export interface ApplicationNote {
+export interface IApplicationNote {
   id: string
   applicationId: string
   note: string
@@ -225,7 +223,7 @@ export interface ApplicationNote {
   createdAt: string
 }
 
-export interface KanbanApplication {
+export interface IKanbanApplication {
   id: string
   requisitionId: string
   postingId: string
@@ -234,7 +232,7 @@ export interface KanbanApplication {
   source: (typeof RECRUITMENT_SOURCES)[number]
   createdAt: string
   updatedAt: string
-  pipelineStage?: RecruitmentPipelineStage | null
+  pipelineStage?: IRecruitmentPipelineStage | null
   assignedTo?: { id: string; fullName: string } | null
   // Nested relations
   candidate: {
@@ -285,13 +283,13 @@ export interface KanbanApplication {
   }[]
 }
 
-// ── Interview ────────────────────────────────────────────────────────────────
+// Interview
 
 export type InterviewFormat = (typeof INTERVIEW_FORMATS)[number]
 export type InterviewRoundStatus = (typeof INTERVIEW_ROUND_STATUSES)[number]
 export type InterviewResult = (typeof INTERVIEW_RESULTS)[number]
 
-export interface InterviewRound {
+export interface IInterviewRound {
   id: string
   applicationId: string
   roundNumber: number
@@ -307,7 +305,7 @@ export interface InterviewRound {
   status: InterviewRoundStatus
   result: InterviewResult | null
   feedback: string | null
-  scorecards?: Scorecard[]
+  scorecards?: IScorecard[]
   notes?: string
   // Computed & nested fields for convenience
   candidateName?: string
@@ -321,9 +319,9 @@ export interface InterviewRound {
   updatedAt: string
 }
 
-// ── Scorecard ────────────────────────────────────────────────────────────────
+// Scorecard
 
-export interface Scorecard {
+export interface IScorecard {
   id: string
   interviewId: string
   evaluatorId: string
@@ -338,11 +336,11 @@ export interface Scorecard {
   updatedAt: string
 }
 
-// ── Offer ─────────────────────────────────────────────────────────────────────
+// Offer
 
 export type OfferStatus = (typeof RECRUITMENT_OFFER_STATUSES)[number]
 
-export interface RecruitmentOffer {
+export interface IRecruitmentOffer {
   id: string
   applicationId: string
   candidateId: string
@@ -371,14 +369,14 @@ export interface RecruitmentOffer {
   response: string | null
   candidateResponseNote: string | null
   currentVersion: number
-  versions?: OfferVersion[]
-  backgroundCheck?: BackgroundCheck
+  versions?: IOfferVersion[]
+  backgroundCheck?: IBackgroundCheck
   createdBy: { id: string; fullName: string }
   createdAt: string
   updatedAt: string
 }
 
-export interface OfferVersion {
+export interface IOfferVersion {
   id: string
   offerId: string
   version: number
@@ -393,12 +391,12 @@ export interface OfferVersion {
   createdAt: string
 }
 
-// ── Background Check ─────────────────────────────────────────────────────────
+// Background Check
 
 export type BgcGroup = (typeof BGC_GROUPS)[number]
 export type BgcStatus = (typeof BGC_STATUSES)[number]
 
-export interface BackgroundCheck {
+export interface IBackgroundCheck {
   id: string
   offerId: string
   candidateId: string
@@ -428,15 +426,15 @@ export interface BackgroundCheck {
   updatedAt: string
 }
 
-// ── Stats ─────────────────────────────────────────────────────────────────────
+// Stats
 
-export interface RequisitionStats {
+export interface IRequisitionStats {
   total: number
   byStatus: Record<string, number>
   pending: number
 }
 
-export interface ApplicationStats {
+export interface IApplicationStats {
   total: number
   byStatus: Record<string, number>
   bySource: Record<string, number>
@@ -444,22 +442,22 @@ export interface ApplicationStats {
   rejected: number
 }
 
-export interface OfferStats {
+export interface IOfferStats {
   total: number
   byStatus: Record<string, number>
   pending: number
 }
 
-export interface BackgroundCheckStats {
+export interface IBackgroundCheckStats {
   total: number
   byStatus: Record<string, number>
   pending: number
   inProgress: number
 }
 
-// ── API Response ──────────────────────────────────────────────────────────────
+// API Response
 
-export interface PaginatedResponse<T> {
+export interface IPaginatedResponse<T> {
   data: T[]
   error: null
   meta?: {
@@ -469,7 +467,7 @@ export interface PaginatedResponse<T> {
   }
 }
 
-export interface SingleResponse<T> {
+export interface ISingleResponse<T> {
   data: T
   error: null
 }

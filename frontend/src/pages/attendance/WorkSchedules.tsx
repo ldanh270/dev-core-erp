@@ -1,4 +1,4 @@
-import { CompanyWorkSchedulesView } from "@/components/features/attendance/company-work-schedules-view"
+import { CompanyWorkSchedulesView } from "@/components/features/attendance/CompanyWorkSchedulesView"
 
 /**
  * Standardized Company Work Schedules page.

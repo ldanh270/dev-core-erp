@@ -7,9 +7,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
-interface DeletePayslipTemplateDialogProps {
+interface IDeletePayslipTemplateDialogProps {
   template: IPayslipTemplate | null
   onClose: () => void
   onConfirm: () => void
@@ -24,16 +25,20 @@ export function DeletePayslipTemplateDialog({
   onClose,
   onConfirm,
   isDeleting,
-}: DeletePayslipTemplateDialogProps) {
+}: IDeletePayslipTemplateDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={Boolean(template)} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md rounded-xl border border-border">
         <DialogHeader>
-          <DialogTitle className="text-foreground text-xl">Xác nhận xoá</DialogTitle>
+          <DialogTitle className="text-foreground text-xl">
+            {t("payroll:salaryTemplates.common.confirmDeleteTitle")}
+          </DialogTitle>
           <DialogDescription className="text-muted-foreground mt-4 text-base">
-            Bạn có chắc chắn muốn xoá mẫu phiếu lương{" "}
-            <span className="font-semibold text-foreground">{template?.name}</span>? Hành động này
-            không thể hoàn tác.
+            {t("payroll:salaryTemplates.payslipTemplates.deleteDialog.descriptionPrefix")}{" "}
+            <span className="font-semibold text-foreground">{template?.name}</span>
+            {t("payroll:salaryTemplates.common.deleteWarningSuffix")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="mt-6 flex items-center justify-end gap-3">
@@ -43,7 +48,7 @@ export function DeletePayslipTemplateDialog({
             onClick={onClose}
             disabled={isDeleting}
           >
-            Huỷ
+            {t("actions.cancel")}
           </Button>
           <Button
             variant="destructive"
@@ -51,7 +56,7 @@ export function DeletePayslipTemplateDialog({
             onClick={onConfirm}
             disabled={isDeleting}
           >
-            {isDeleting ? "Đang xoá..." : "Xoá"}
+            {isDeleting ? t("payroll:salaryTemplates.common.deleting") : t("actions.delete")}
           </Button>
         </DialogFooter>
       </DialogContent>

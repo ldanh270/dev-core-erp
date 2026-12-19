@@ -5,6 +5,7 @@ import {
   TASK_TRACKERS,
 } from "@/configs/entities/project.config.ts"
 import { CAPACITY_COPILOT_RULES } from "@/configs/rules/capacity-copilot.config.ts"
+import { PAGINATION_CONFIG, SORT_ORDER_VALUES } from "@/configs/system/db.config.ts"
 
 import { z } from "zod"
 
@@ -100,12 +101,24 @@ export const updateProjectSchema = z
 export type UpdateProjectSchemaType = z.infer<typeof updateProjectSchema>
 
 export const listProjectsQuerySchema = z.object({
-  page: z.string().regex(/^\d+$/).transform(Number).optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .refine((val) => val >= 1, { message: "Page must be at least 1" })
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .refine((val) => val >= 1 && val <= PAGINATION_CONFIG.MAX_BULK_LIMIT, {
+      message: `Limit must be between 1 and ${PAGINATION_CONFIG.MAX_BULK_LIMIT}`,
+    })
+    .optional(),
   search: z.string().optional(),
   status: z.enum(PROJECT_STATUSES).optional(),
   sortBy: z.string().optional(),
-  sortOrder: z.enum(["asc", "desc"]).optional(),
+  sortOrder: z.enum(SORT_ORDER_VALUES).optional(),
 })
 
 export type ListProjectsQuerySchemaType = z.infer<typeof listProjectsQuerySchema>

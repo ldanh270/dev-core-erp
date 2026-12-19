@@ -3,18 +3,17 @@ import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ATTENDANCE_ERROR_CODES } from "@/constants/attendance.constants.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   assignShiftScheduleSchema,
   generateShiftsSchema,
   overrideEmployeeShiftSchema,
 } from "@/schemas/shift.schema.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import { IPlannedWeek, IScheduleService } from "@/types/shift.types.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
 
 import { Request, Response } from "express"
-import { z } from "zod"
 
 /**
  * Controller for handling schedule-related requests.
@@ -31,25 +30,11 @@ export class ScheduleController {
    * @param req - Authenticated request with schedule data in body.
    * @param res - API response with the created schedule.
    */
-  assignSchedule = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const reqData = assignShiftScheduleSchema.parse(req.body)
-      const data = { ...reqData, createdById: req.user?.empId || "system" }
-      const schedule = await this.service.assignSchedule(data)
-      res.status(HttpStatusCode.CREATED).json({ data: schedule, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+  assignSchedule = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    const reqData = assignShiftScheduleSchema.parse(req.body)
+    const data = { ...reqData, createdById: req.user?.empId || "system" }
+    const schedule = await this.service.assignSchedule(data)
+    res.status(HttpStatusCode.CREATED).json({ data: schedule, error: null })
   }
 
   /**
@@ -57,7 +42,7 @@ export class ScheduleController {
    * @param req - Authenticated request.
    * @param res - API response with the employee's schedule.
    */
-  getEmployeeSchedule = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
+  getEmployeeSchedule = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -81,7 +66,7 @@ export class ScheduleController {
    * @param req - Authenticated request.
    * @param res - API response with a list of schedules.
    */
-  listEmployeeSchedules = async (req: AuthRequest, res: Response<ApiResponse<unknown[]>>) => {
+  listEmployeeSchedules = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -98,7 +83,7 @@ export class ScheduleController {
   }
 
   /** Planned week — merges EmployeeShift overrides with template for calendar display. */
-  getEmployeePlannedWeek = async (req: AuthRequest, res: Response<ApiResponse<IPlannedWeek>>) => {
+  getEmployeePlannedWeek = async (req: IAuthRequest, res: Response<IApiResponse<IPlannedWeek>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -129,7 +114,7 @@ export class ScheduleController {
   /**
    * Gets specific employee shifts within a date range for the current user.
    */
-  getMyShifts = async (req: AuthRequest, res: Response<ApiResponse<unknown[]>>) => {
+  getMyShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -169,7 +154,7 @@ export class ScheduleController {
    */
   getEmployeeScheduleById = async (
     req: Request<{ employeeId: string }>,
-    res: Response<ApiResponse<unknown>>,
+    res: Response<IApiResponse<unknown>>,
   ) => {
     const { employeeId } = req.params
     const dateQuery = req.query.date as string | undefined
@@ -184,7 +169,7 @@ export class ScheduleController {
    */
   getShiftsByEmployee = async (
     req: Request<{ employeeId: string }>,
-    res: Response<ApiResponse<unknown[]>>,
+    res: Response<IApiResponse<unknown[]>>,
   ) => {
     const { employeeId } = req.params
     const startDateQuery = req.query.startDate as string | undefined
@@ -212,7 +197,7 @@ export class ScheduleController {
    */
   listEmployeeSchedulesById = async (
     req: Request<{ employeeId: string }>,
-    res: Response<ApiResponse<unknown[]>>,
+    res: Response<IApiResponse<unknown[]>>,
   ) => {
     const { employeeId } = req.params
     const schedules = await this.service.listSchedulesForEmployee(employeeId)
@@ -223,7 +208,7 @@ export class ScheduleController {
   /** Admin: planned week for one employee (PT assign form + roster summary). */
   getEmployeePlannedWeekById = async (
     req: Request<{ employeeId: string }>,
-    res: Response<ApiResponse<IPlannedWeek>>,
+    res: Response<IApiResponse<IPlannedWeek>>,
   ) => {
     const weekStart = String(req.query.weekStart ?? "")
     if (!weekStart) {
@@ -248,66 +233,24 @@ export class ScheduleController {
    * @param req - Authenticated request with override data in body.
    * @param res - API response with the created override.
    */
-  overrideShift = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const data = overrideEmployeeShiftSchema.parse(req.body)
-      const override = await this.service.overrideEmployeeShift(data)
-      res.status(HttpStatusCode.CREATED).json({ data: override, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+  overrideShift = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    const data = overrideEmployeeShiftSchema.parse(req.body)
+    const override = await this.service.overrideEmployeeShift(data)
+    res.status(HttpStatusCode.CREATED).json({ data: override, error: null })
   }
 
-  previewGeneratedShifts = async (req: AuthRequest, res: Response<ApiResponse<unknown[]>>) => {
-    try {
-      const data = generateShiftsSchema.parse(req.body)
-      const preview = await this.service.previewGeneratedShifts(data)
-      res.status(HttpStatusCode.OK).json({ data: preview, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+  previewGeneratedShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
+    const data = generateShiftsSchema.parse(req.body)
+    const preview = await this.service.previewGeneratedShifts(data)
+    res.status(HttpStatusCode.OK).json({ data: preview, error: null })
   }
 
-  generateShifts = async (req: AuthRequest, res: Response<ApiResponse<unknown>>) => {
-    try {
-      const data = generateShiftsSchema.parse(req.body)
-      const result = await this.service.generateShifts({
-        ...data,
-        createdById: req.user?.empId || "system",
-      })
-      res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: {
-            message: "Validation error",
-            code: ErrorCode.VALIDATION_ERROR,
-            meta: error.issues,
-          },
-        })
-      }
-      throw error
-    }
+  generateShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    const data = generateShiftsSchema.parse(req.body)
+    const result = await this.service.generateShifts({
+      ...data,
+      createdById: req.user?.empId || "system",
+    })
+    res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
   }
 }

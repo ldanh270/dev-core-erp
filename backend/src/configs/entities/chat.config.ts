@@ -5,8 +5,8 @@
 
 /** Supported conversation categories persisted by the chat subsystem. */
 export const CONVERSATION_TYPE = {
-  DIRECT: "direct",
-  GROUP: "group",
+  DIRECT: "DIRECT",
+  GROUP: "GROUP",
 } as const
 
 /** Runtime values accepted for a conversation type; kept in sync with Prisma's ConversationType. */
@@ -17,9 +17,9 @@ export type IConversationType = (typeof CONVERSATION_TYPES)[number]
 
 /** Message payload kinds. Attachments use file metadata while text remains in `content`. */
 export const CHAT_MESSAGE_TYPE = {
-  TEXT: "text",
-  IMAGE: "image",
-  FILE: "file",
+  TEXT: "TEXT",
+  IMAGE: "IMAGE",
+  FILE: "FILE",
 } as const
 
 /** Runtime values accepted for a message payload type. */
@@ -37,9 +37,9 @@ export type IChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
  * The matching trigger characters are defined separately in `MENTION_PREFIX`.
  */
 export const MENTION_TYPE = {
-  EMPLOYEE: "employee",
-  PROJECT: "project",
-  TASK: "task",
+  EMPLOYEE: "EMPLOYEE",
+  PROJECT: "PROJECT",
+  TASK: "TASK",
 } as const
 
 /** Runtime values accepted for a structured message mention. */
@@ -70,7 +70,7 @@ export type IMentionTokenEntity = (typeof MENTION_TOKEN_ENTITY)[keyof typeof MEN
 
 /** Filter categories for conversation list view: all, direct, or group. */
 export const CHAT_CONVERSATION_FILTER = {
-  ALL: "all",
+  ALL: "ALL",
   DIRECT: CONVERSATION_TYPE.DIRECT,
   GROUP: CONVERSATION_TYPE.GROUP,
 } as const

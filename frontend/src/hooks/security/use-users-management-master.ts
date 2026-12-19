@@ -1,13 +1,13 @@
 import { type IUsersManagementTab, USERS_MANAGEMENT_TABS } from "@/config/entities/security.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLockedAccounts, useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useDebounce } from "@/hooks/use-debounce"
-import type { EmployeeListQuery } from "@/types/employee.types"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
+import type { IEmployeeListQuery } from "@/types/employee.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Master hook for the Users Management dashboard page.
@@ -15,11 +15,12 @@ import { toast } from "sonner"
  * unlocking accounts, handling tabs, and client/server-side pagination.
  */
 export function useUsersManagementMaster() {
+  const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<IUsersManagementTab>(USERS_MANAGEMENT_TABS.ALL)
   const [search, setSearch] = useState("")
   const debouncedSearch = useDebounce(search, 400)
 
-  const [query, setQuery] = useState<EmployeeListQuery>({
+  const [query, setQuery] = useState<IEmployeeListQuery>({
     page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
     limit: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
   })
@@ -49,12 +50,12 @@ export function useUsersManagementMaster() {
     async (id: string) => {
       try {
         await unlockMutation.mutateAsync(id)
-        toast.success("Đã mở khóa tài khoản thành công")
+        toast.success(t("security:accessLogs.usersManagement.toasts.unlockSuccess"))
       } catch {
-        toast.error("Không thể mở khóa tài khoản")
+        toast.error(t("security:accessLogs.usersManagement.toasts.unlockError"))
       }
     },
-    [unlockMutation],
+    [unlockMutation, t],
   )
 
   // Filters locked users based on search

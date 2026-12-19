@@ -1,23 +1,24 @@
+import { CreateApplicationRecruitmentSection } from "@/components/features/application/CreateApplicationRecruitmentSection"
 import { CreateApplicationTimeSection } from "@/components/features/application/CreateApplicationTimeSection"
-import { CreateApplicationRecruitmentSection } from "@/components/features/application/create-application-recruitment-section"
 import { Button } from "@/components/ui/button"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
-import type { ApplicationFormState } from "@/hooks/application/application-form.types"
-import type { Employee } from "@/types/employee.types"
+import type { IApplicationFormState } from "@/hooks/application/application-form.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Plus } from "lucide-react"
 
-interface CreateApplicationFormsListProps {
+interface ICreateApplicationFormsListProps {
   type: string
   typeLabel: string
-  forms: ApplicationFormState[]
-  employees: Employee[]
+  forms: IApplicationFormState[]
+  employees: IEmployee[]
   onAddForm: () => void
   onRemoveForm: (index: number) => void
-  onUpdateForm: <K extends keyof ApplicationFormState>(
+  onUpdateForm: <K extends keyof IApplicationFormState>(
     index: number,
     key: K,
-    value: ApplicationFormState[K],
+    value: IApplicationFormState[K],
   ) => void
 }
 
@@ -33,12 +34,10 @@ export function CreateApplicationFormsList({
   onAddForm,
   onRemoveForm,
   onUpdateForm,
-}: CreateApplicationFormsListProps) {
-  if (type === APPLICATION_TYPES.RESIGNATION.LABEL) {
-    return null
-  }
+}: ICreateApplicationFormsListProps) {
+  const { t } = useLocale()
 
-  return (
+  return type === APPLICATION_TYPES.RESIGNATION.LABEL ? null : (
     <div className="space-y-6">
       {forms.map((form, index) =>
         type === APPLICATION_TYPES.RECRUITMENT.LABEL ? (
@@ -85,7 +84,8 @@ export function CreateApplicationFormsList({
           onClick={onAddForm}
           className="rounded-full border-dashed border-primary px-6 text-xs font-semibold text-primary hover:bg-primary/5 shadow-none gap-2 cursor-pointer"
         >
-          <Plus className="size-4" /> Thêm {typeLabel.toLowerCase()}
+          <Plus className="size-4" />{" "}
+          {t("application:createPage.addForm", { typeLabel: typeLabel.toLowerCase() })}
         </Button>
       </div>
     </div>

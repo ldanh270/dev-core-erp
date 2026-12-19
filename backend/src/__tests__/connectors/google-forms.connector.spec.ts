@@ -6,7 +6,7 @@ describe("GoogleFormsConnector", () => {
     const postingRepository = {
       findById: jest.fn().mockResolvedValue({
         id: "posting-1",
-        channel: "google_form",
+        channel: "GOOGLE_FORM",
         externalId: "form-1",
         formFields: null,
         oauthAccountId: "oauth-1",
@@ -19,21 +19,21 @@ describe("GoogleFormsConnector", () => {
           {
             fieldKey: "full_name",
             label: "Họ và tên",
-            type: "short_text",
+            type: "SHORT_TEXT",
             required: true,
             externalQuestionId: "question-name",
           },
           {
             fieldKey: "email",
             label: "Email",
-            type: "short_text",
+            type: "SHORT_TEXT",
             required: true,
             externalQuestionId: "question-email",
           },
           {
             fieldKey: "portfolio",
             label: "Portfolio",
-            type: "short_text",
+            type: "SHORT_TEXT",
             required: false,
             externalQuestionId: "question-portfolio",
           },
@@ -104,7 +104,7 @@ describe("GoogleFormsConnector", () => {
     const postingRepository = {
       findById: jest.fn().mockResolvedValue({
         id: "posting-without-account",
-        channel: "google_form",
+        channel: "GOOGLE_FORM",
         externalId: "form-1",
         formFields: null,
         oauthAccountId: null,

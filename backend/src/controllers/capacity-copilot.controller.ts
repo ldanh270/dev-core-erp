@@ -4,17 +4,17 @@
  */
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   forecastCapacityBoardQuerySchema,
   forecastProjectCapacitySchema,
 } from "@/schemas/capacity-copilot.schema.ts"
 import {
-  CapacityBoardForecastResult,
   CapacityCopilotService,
+  ICapacityBoardForecastResult,
 } from "@/services/capacity-copilot.service.ts"
-import { ApiResponse } from "@/types"
-import { CapacityForecastResult } from "@/utils/project-capacity-copilot.util.ts"
+import { IApiResponse } from "@/types"
+import { ICapacityForecastResult } from "@/utils/project-capacity-copilot.util.ts"
 
 import { Response } from "express"
 
@@ -26,8 +26,8 @@ export class CapacityCopilotController {
    * The service may reuse snapshots refreshed by availability update jobs.
    */
   forecastCapacityBoard = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<CapacityBoardForecastResult>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<ICapacityBoardForecastResult>>,
   ) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -50,8 +50,8 @@ export class CapacityCopilotController {
    * This is advisory only: Admin/PM still decides staffing changes.
    */
   forecastProjectCapacity = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<CapacityForecastResult>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<ICapacityForecastResult>>,
   ) => {
     if (!req.user) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({

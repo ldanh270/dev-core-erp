@@ -2,53 +2,21 @@ import { DataTablePage } from "@/components/common"
 import { DatabaseDiagramView } from "@/components/features/system/database-reference/components/DatabaseDiagramView"
 import { DatabaseReferenceHeaderActions } from "@/components/features/system/database-reference/components/DatabaseReferenceHeaderActions"
 import { DatabaseTableSheet } from "@/components/features/system/database-reference/components/DatabaseTableSheet"
-import type {
-  DbSchemaData,
-  DbSchemaSummary,
-  TableDef,
-} from "@/components/features/system/database-reference/database-reference.types"
+import type { ITableDef } from "@/components/features/system/database-reference/database-reference.types"
 import { useDatabaseCategoryTabs } from "@/components/features/system/database-reference/hooks/use-database-category-tabs"
 import { useDatabaseReference } from "@/components/features/system/database-reference/hooks/use-database-reference"
 import { useDatabaseTableColumns } from "@/components/features/system/database-reference/hooks/use-database-table-columns"
-import { SYSTEM_CONFIG } from "@/config/system.config"
-import schemaSummaryRaw from "@/data/schema-summary.json"
-
-import { useMemo } from "react"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Database } from "lucide-react"
 
 /**
- * Extracted schema summary and individual table metadata JSON records generated from prisma schema.
- */
-const schemaSummary: DbSchemaSummary = schemaSummaryRaw
-const tableFiles = import.meta.glob<TableDef>("@/data/tables/*.json", {
-  eager: true,
-  import: "default",
-})
-const allTables = Object.values(tableFiles)
-const dbSchema: DbSchemaData = {
-  metadata: schemaSummary.metadata,
-  modules: schemaSummary.modules,
-  tables: Object.fromEntries(allTables.map((table) => [table.name, table])),
-  enums: schemaSummary.enums,
-}
-const DEFAULT_PAGE_SIZE = SYSTEM_CONFIG.PAGINATION.DEFAULT_LIMIT
-
-/**
- * Page size selector options including full 210-table view.
- */
-const DATABASE_PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 210]
-
-/**
  * Main coordinator page for Database Schema Reference & Interactive ERD Viewer.
- * Powered by DataTablePage master component for unified ERP tables layout.
+ * Pure dumb UI; schema loading, filtering, pagination, and actions live in `useDatabaseReference`.
  */
 export default function DatabaseReference() {
-  const { state, actions } = useDatabaseReference({
-    allTables,
-    dbSchema,
-    pageSize: DEFAULT_PAGE_SIZE,
-  })
+  const { t } = useLocale()
+  const { allTables, dbSchema, state, actions } = useDatabaseReference()
 
   const categoryTabs = useDatabaseCategoryTabs({
     modules: dbSchema.modules,
@@ -60,16 +28,6 @@ export default function DatabaseReference() {
     onSelectTable: actions.handleSelectTable,
     onSelectTableByName: actions.handleSelectTableByName,
   })
-
-  const totalPages = Math.ceil(state.filteredTables.length / state.pageSize)
-  const visibleTables = useMemo(
-    () =>
-      state.filteredTables.slice(
-        (state.currentPage - 1) * state.pageSize,
-        state.currentPage * state.pageSize,
-      ),
-    [state.filteredTables, state.currentPage, state.pageSize],
-  )
 
   const headerActions = (
     <DatabaseReferenceHeaderActions
@@ -86,36 +44,30 @@ export default function DatabaseReference() {
     <DatabaseTableSheet
       table={state.selectedTable}
       schema={dbSchema}
-      onClose={() => {
-        actions.setSelectedTable(null)
-      }}
+      onClose={actions.handleCloseDetailSheet}
       onSelectTable={actions.handleSelectTableByName}
       onViewErd={actions.handleViewErd}
-      copied={state.selectedTable !== null && state.copiedTableName === state.selectedTable.name}
+      copied={state.isSelectedTableCopied}
       onCopy={actions.handleCopyMetadata}
     />
   )
 
-  if (state.activeTab === "diagram") {
-    return (
-      <DatabaseDiagramView
-        headerActions={headerActions}
-        detailSheet={detailSheet}
-        filteredTables={state.filteredTables}
-        allTables={allTables}
-        modules={dbSchema.modules}
-        selectedModule={state.selectedModule}
-        onModuleChange={actions.handleModuleChange}
-        selectedTableName={state.selectedTable?.name ?? null}
-        onSelectTable={actions.handleSelectTable}
-      />
-    )
-  }
-
-  return (
-    <DataTablePage<TableDef>
-      title="Database Schema Reference"
-      description="Tra cứu lược đồ cơ sở dữ liệu và sơ đồ quan hệ thực thể (ERD)."
+  return state.activeTab === "diagram" ? (
+    <DatabaseDiagramView
+      headerActions={headerActions}
+      detailSheet={detailSheet}
+      filteredTables={state.filteredTables}
+      allTables={allTables}
+      modules={dbSchema.modules}
+      selectedModule={state.selectedModule}
+      onModuleChange={actions.handleModuleChange}
+      selectedTableName={state.selectedTable?.name ?? null}
+      onSelectTable={actions.handleSelectTable}
+    />
+  ) : (
+    <DataTablePage<ITableDef>
+      title={t("security:databaseReference.page.title")}
+      description={t("security:databaseReference.page.description")}
       variant="viewport"
       containerClassName="h-dvh p-3 md:px-5 md:py-3 gap-2"
       headerActions={headerActions}
@@ -125,34 +77,21 @@ export default function DatabaseReference() {
         onTabChange: actions.handleModuleChange,
       }}
       search={{
-        placeholder: "Tìm tên bảng, cột, mô tả...",
+        placeholder: t("security:databaseReference.page.searchPlaceholder"),
         value: state.searchQuery,
         onSearch: actions.handleSearchChange,
       }}
       columns={columns}
-      data={visibleTables}
+      data={state.visibleTables}
       keyExtractor={(table) => table.name}
       onRowClick={actions.handleSelectTable}
-      rowClassName={(table) =>
-        state.selectedTable?.name === table.name ? "bg-primary/10 hover:bg-primary/15" : undefined
-      }
+      activeRowKey={state.selectedTable?.name ?? null}
       emptyState={{
         icon: Database,
-        title: "Không tìm thấy bảng",
-        description: "Thử từ khóa khác hoặc bỏ bộ lọc phân hệ.",
+        title: t("security:databaseReference.page.emptyTitle"),
+        description: t("security:databaseReference.page.emptyDescription"),
       }}
-      pagination={{
-        currentPage: state.currentPage,
-        totalPages,
-        totalItems: state.filteredTables.length,
-        itemsPerPage: state.pageSize,
-        onPageChange: actions.setCurrentPage,
-        onItemsPerPageChange: (limit) => {
-          actions.setPageSize(limit)
-          actions.setCurrentPage(1)
-        },
-        pageSizeOptions: DATABASE_PAGE_SIZE_OPTIONS,
-      }}
+      pagination={state.paginationConfig}
       extraContent={detailSheet}
     />
   )

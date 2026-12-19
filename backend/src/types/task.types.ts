@@ -18,7 +18,7 @@ export type TaskStatus = (typeof TASK_STATUSES)[number]
 /**
  * Domain model representing a Task associated with a Project
  */
-export interface Task {
+export interface ITask {
   id: string
   projectId: string
   title: string
@@ -70,7 +70,7 @@ export interface Task {
 /**
  * Data Transfer Object for creating a new Task
  */
-export interface CreateTaskDto {
+export interface ICreateTaskDto {
   projectId: string
   title: string
   description?: string | null
@@ -89,7 +89,7 @@ export interface CreateTaskDto {
 /**
  * Data Transfer Object for updating an existing Task
  */
-export interface UpdateTaskDto {
+export interface IUpdateTaskDto {
   title?: string
   description?: string | null
   tracker?: TaskTracker
@@ -111,7 +111,7 @@ export interface UpdateTaskDto {
 /**
  * Query parameters for filtering and paginating a list of tasks
  */
-export interface TaskListQuery {
+export interface ITaskListQuery {
   projectId?: string
   page?: number
   limit?: number
@@ -129,8 +129,8 @@ export interface TaskListQuery {
 /**
  * Standard Paginated Response envelope for Task list requests
  */
-export interface PaginatedTasksDto {
-  data: Task[]
+export interface IPaginatedTasksDto {
+  data: ITask[]
   meta: {
     total: number
     page: number
@@ -139,7 +139,7 @@ export interface PaginatedTasksDto {
   }
 }
 
-export interface CompletedTaskSuggestionRow {
+export interface ICompletedTaskSuggestionRow {
   id: string
   title: string
   estimatedTime: number | null
@@ -149,15 +149,15 @@ export interface CompletedTaskSuggestionRow {
  * Repository interface for managing Task database transactions
  */
 export interface ITaskRepository {
-  findById(id: string): Promise<Task | null>
-  listTasks(query: TaskListQuery): Promise<PaginatedTasksDto>
+  findById(id: string): Promise<ITask | null>
+  listTasks(query: ITaskListQuery): Promise<IPaginatedTasksDto>
   countActiveByAssignees?(assigneeIds: string[]): Promise<Map<string, number>>
   listRecentCompletedByAssignees?(
     assigneeIds: string[],
     perAssigneeLimit?: number,
-  ): Promise<Map<string, CompletedTaskSuggestionRow[]>>
-  createTask(data: CreateTaskDto & { createdById: string }): Promise<Task>
-  updateTask(id: string, data: UpdateTaskDto): Promise<Task | null>
+  ): Promise<Map<string, ICompletedTaskSuggestionRow[]>>
+  createTask(data: ICreateTaskDto & { createdById: string }): Promise<ITask>
+  updateTask(id: string, data: IUpdateTaskDto): Promise<ITask | null>
   deleteTask(id: string): Promise<boolean>
   updateTasksStatusId(
     projectId: string,
@@ -171,9 +171,9 @@ export interface ITaskRepository {
  * Service interface implementing Task management business logic
  */
 export interface ITaskService {
-  getTask(id: string, userId: string): Promise<Task | null>
-  listTasks(query: TaskListQuery, userId: string): Promise<PaginatedTasksDto>
-  createTask(data: CreateTaskDto, userId: string): Promise<Task>
-  updateTask(id: string, data: UpdateTaskDto, userId: string): Promise<Task | null>
+  getTask(id: string, userId: string): Promise<ITask | null>
+  listTasks(query: ITaskListQuery, userId: string): Promise<IPaginatedTasksDto>
+  createTask(data: ICreateTaskDto, userId: string): Promise<ITask>
+  updateTask(id: string, data: IUpdateTaskDto, userId: string): Promise<ITask | null>
   deleteTask(id: string, userId: string): Promise<boolean>
 }

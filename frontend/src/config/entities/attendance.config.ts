@@ -1,23 +1,52 @@
+import { i18n } from "@/i18n"
+
+/**
+ * Map whose lookups resolve dynamically through i18next so switching locales
+ * immediately returns localized labels without mutating exported references.
+ */
+class LocalizedLabelMap<K> extends Map<K, string> {
+  private readonly resolvers: Map<K, () => string>
+
+  constructor(entries: ReadonlyArray<readonly [K, () => string]>) {
+    super(entries.map(([key]) => [key, ""]))
+    this.resolvers = new Map(entries)
+  }
+
+  override get(key: K): string | undefined {
+    const resolve = this.resolvers.get(key)
+    return resolve ? resolve() : super.get(key)
+  }
+
+  override forEach(
+    callbackfn: (value: string, key: K, map: Map<K, string>) => void,
+    thisArg?: unknown,
+  ): void {
+    for (const key of this.keys()) {
+      callbackfn.call(thisArg, this.get(key) ?? "", key, this)
+    }
+  }
+}
+
 export const EMPLOYEE_SHIFT_STATUSES = [
-  "scheduled",
-  "holiday_pending",
-  "confirmed",
-  "cancelled",
+  "SCHEDULED",
+  "HOLIDAY_PENDING",
+  "CONFIRMED",
+  "CANCELLED",
 ] as const
 export type IEmployeeShiftStatus = (typeof EMPLOYEE_SHIFT_STATUSES)[number]
 
 export const HOLIDAY_TYPE = {
-  NATIONAL: "national",
-  COMPANY: "company",
+  NATIONAL: "NATIONAL",
+  COMPANY: "COMPANY",
 } as const
 export const HOLIDAY_TYPES = [HOLIDAY_TYPE.NATIONAL, HOLIDAY_TYPE.COMPANY] as const
 export type IHolidayType = (typeof HOLIDAY_TYPES)[number]
 
 /** Who the holiday applies to. */
 export const HOLIDAY_SCOPE = {
-  ALL: "all",
-  POSITION: "position",
-  EMPLOYEES: "employees",
+  ALL: "ALL",
+  POSITION: "POSITION",
+  EMPLOYEES: "EMPLOYEES",
 } as const
 
 export const HOLIDAY_SCOPE_VALUES = [
@@ -29,9 +58,15 @@ export const HOLIDAY_SCOPE_VALUES = [
 export type IHolidayScope = (typeof HOLIDAY_SCOPE_VALUES)[number]
 
 export const HOLIDAY_SCOPE_LABELS: Record<IHolidayScope, string> = {
-  [HOLIDAY_SCOPE.ALL]: "Toàn công ty",
-  [HOLIDAY_SCOPE.POSITION]: "Theo chức danh",
-  [HOLIDAY_SCOPE.EMPLOYEES]: "Nhóm nhân viên",
+  get [HOLIDAY_SCOPE.ALL](): string {
+    return i18n.t("attendance:scannerCalendar.holidayScope.all")
+  },
+  get [HOLIDAY_SCOPE.POSITION](): string {
+    return i18n.t("attendance:scannerCalendar.holidayScope.position")
+  },
+  get [HOLIDAY_SCOPE.EMPLOYEES](): string {
+    return i18n.t("attendance:scannerCalendar.holidayScope.employees")
+  },
 }
 
 export const ATTENDANCE_QUERY_KEYS = {
@@ -46,7 +81,7 @@ export const ATTENDANCE_QUERY_KEYS = {
 
 export const ATTENDANCE_EMPLOYEE_PICKER_LIMIT = 200
 
-export const ATTENDANCE_STATUSES = ["on_time", "late", "early_leave", "absent", "overtime"] as const
+export const ATTENDANCE_STATUSES = ["ON_TIME", "LATE", "EARLY_LEAVE", "ABSENT", "OVERTIME"] as const
 export type IAttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 
 /** Mirrored from the backend attendance matrix contract. */
@@ -64,10 +99,10 @@ export type IAttendanceMatrixView = (typeof ATTENDANCE_MATRIX_VIEW_VALUES)[numbe
 
 /** Mirrored check-in variance values returned by the matrix API. */
 export const CHECK_IN_VARIANCE_STATUS = {
-  EARLY: "early",
-  ON_TIME: "on_time",
-  LATE: "late",
-  UNAVAILABLE: "unavailable",
+  EARLY: "EARLY",
+  ON_TIME: "ON_TIME",
+  LATE: "LATE",
+  UNAVAILABLE: "UNAVAILABLE",
 } as const
 
 export const CHECK_IN_VARIANCE_STATUS_VALUES = [
@@ -80,16 +115,61 @@ export const CHECK_IN_VARIANCE_STATUS_VALUES = [
 export type ICheckInVarianceStatus = (typeof CHECK_IN_VARIANCE_STATUS_VALUES)[number]
 
 export const APPLICATION_TYPES = {
-  LEAVE: { LABEL: "leave", DESCRIPTION: "Xin nghỉ phép" },
-  OVERTIME: { LABEL: "overtime", DESCRIPTION: "Tăng ca (OT)" },
-  WORK_FROM_HOME: { LABEL: "work_from_home", DESCRIPTION: "Làm việc từ xa (WFH)" },
-  SHIFT_SWAP: { LABEL: "shift_swap", DESCRIPTION: "Đổi ca làm việc" },
-  LATE_EARLY: { LABEL: "late_early", DESCRIPTION: "Đi muộn/về sớm" },
-  RESIGNATION: { LABEL: "resignation", DESCRIPTION: "Thôi việc" },
-  FORGOT_CARD: { LABEL: "forgot_card", DESCRIPTION: "Quên chấm công" },
-  REGIME: { LABEL: "regime", DESCRIPTION: "Đơn chế độ" },
-  RECRUITMENT: { LABEL: "recruitment", DESCRIPTION: "Đề xuất tuyển dụng" },
-} as const
+  LEAVE: {
+    LABEL: "LEAVE" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.leave")
+    },
+  },
+  OVERTIME: {
+    LABEL: "OVERTIME" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.overtime")
+    },
+  },
+  WORK_FROM_HOME: {
+    LABEL: "WORK_FROM_HOME" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.workFromHome")
+    },
+  },
+  SHIFT_SWAP: {
+    LABEL: "SHIFT_SWAP" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.shiftSwap")
+    },
+  },
+  LATE_EARLY: {
+    LABEL: "LATE_EARLY" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.lateEarly")
+    },
+  },
+  RESIGNATION: {
+    LABEL: "RESIGNATION" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.resignation")
+    },
+  },
+  FORGOT_CARD: {
+    LABEL: "FORGOT_CARD" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.forgotCard")
+    },
+  },
+  REGIME: {
+    LABEL: "REGIME" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.regime")
+    },
+  },
+  RECRUITMENT: {
+    LABEL: "RECRUITMENT" as const,
+    get DESCRIPTION(): string {
+      return i18n.t("attendance:scannerCalendar.applicationTypeDescriptions.recruitment")
+    },
+  },
+}
 export type IApplicationType = (typeof APPLICATION_TYPES)[keyof typeof APPLICATION_TYPES]["LABEL"]
 
 export const APPLICATION_TYPE_VALUES = [
@@ -105,11 +185,11 @@ export const APPLICATION_TYPE_VALUES = [
 ] as const
 
 export const APPLICATION_STATUS = {
-  PENDING: "pending",
-  PARTNER_PENDING: "partner_pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  CANCELLED: "cancelled",
+  PENDING: "PENDING",
+  PARTNER_PENDING: "PARTNER_PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
 } as const
 
 export const APPLICATION_STATUSES = [
@@ -123,83 +203,115 @@ export type IApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 export type IApplicationFilterStatus = IApplicationStatus | "all"
 
 export const APPLICATION_FILTER = {
-  ALL: "all",
+  ALL: "ALL",
 } as const
 
 export const APPLICATION_VIEW_MODE = {
-  MINE: "mine",
-  MANAGE: "manage",
+  MINE: "MINE",
+  MANAGE: "MANAGE",
 } as const
 
 export const REGIME_TYPE = {
-  PAID: "paid",
-  UNPAID: "unpaid",
+  PAID: "PAID",
+  UNPAID: "UNPAID",
 } as const
 
 export const REGIME_TYPES = [REGIME_TYPE.PAID, REGIME_TYPE.UNPAID] as const
 export type IRegimeType = (typeof REGIME_TYPES)[number]
 
-export const LEAVE_TYPE = {
-  ANNUAL_LEAVE: "annual_leave",
-  SICK_LEAVE: "sick_leave",
-  MATERNITY_LEAVE: "maternity_leave",
-  BEREAVEMENT_LEAVE: "bereavement_leave",
-  MARRIAGE_LEAVE: "marriage_leave",
-  UNPAID_LEAVE: "unpaid_leave",
-  OTHER: "other",
+export const LEAVE_SESSION = {
+  FULL_DAY: "FULL_DAY",
+  MORNING: "MORNING",
+  AFTERNOON: "AFTERNOON",
 } as const
 
-export const LEAVE_TYPE_VALUES = [
-  LEAVE_TYPE.ANNUAL_LEAVE,
-  LEAVE_TYPE.SICK_LEAVE,
-  LEAVE_TYPE.MATERNITY_LEAVE,
-  LEAVE_TYPE.BEREAVEMENT_LEAVE,
-  LEAVE_TYPE.MARRIAGE_LEAVE,
-  LEAVE_TYPE.UNPAID_LEAVE,
-  LEAVE_TYPE.OTHER,
+export const LEAVE_SESSION_VALUES = [
+  LEAVE_SESSION.FULL_DAY,
+  LEAVE_SESSION.MORNING,
+  LEAVE_SESSION.AFTERNOON,
 ] as const
-export type ILeaveType = (typeof LEAVE_TYPE_VALUES)[number]
+export type ILeaveSession = (typeof LEAVE_SESSION_VALUES)[number]
 
-// ─── Label Maps ───────────────────────────────────────────────
+// Label Maps
 
 export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
-  on_time: "Đúng giờ",
-  late: "Đi muộn",
-  early_leave: "Về sớm",
-  absent: "Vắng mặt",
-  overtime: "Tăng ca",
+  get ON_TIME(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.onTime")
+  },
+  get LATE(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.late")
+  },
+  get EARLY_LEAVE(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.earlyLeave")
+  },
+  get ABSENT(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.absent")
+  },
+  get OVERTIME(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.overtime")
+  },
 }
 
 export const ATTENDANCE_STATUS_VARIANTS: Record<
   string,
   "success" | "warning" | "danger" | "info" | "neutral"
 > = {
-  on_time: "success",
-  late: "warning",
-  early_leave: "warning",
-  absent: "danger",
-  overtime: "info",
+  ON_TIME: "success",
+  LATE: "warning",
+  EARLY_LEAVE: "warning",
+  ABSENT: "danger",
+  OVERTIME: "info",
 }
 
 export const APPLICATION_TYPE_LABELS: Record<string, string> = {
-  leave: "Nghỉ phép",
-  overtime: "Tăng ca",
-  work_from_home: "Làm từ xa",
-  shift_swap: "Đổi ca",
-  business_trip: "Công tác",
-  late_early: "Đi muộn/Về sớm",
-  regime: "Chế độ",
-  resignation: "Thôi việc",
-  forgot_card: "Quên chấm công",
-  recruitment: "Đề xuất tuyển dụng",
+  get LEAVE(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.leave")
+  },
+  get OVERTIME(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.overtime")
+  },
+  get WORK_FROM_HOME(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.workFromHome")
+  },
+  get SHIFT_SWAP(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.shiftSwap")
+  },
+  get BUSINESS_TRIP(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.businessTrip")
+  },
+  get LATE_EARLY(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.lateEarly")
+  },
+  get REGIME(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.regime")
+  },
+  get RESIGNATION(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.resignation")
+  },
+  get FORGOT_CARD(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.forgotCard")
+  },
+  get RECRUITMENT(): string {
+    return i18n.t("attendance:scannerCalendar.applicationTypeLabels.recruitment")
+  },
 }
 
 export const APPLICATION_STATUS_LABELS: Record<string, string> = {
-  [APPLICATION_STATUS.PENDING]: "Đang duyệt",
-  [APPLICATION_STATUS.PARTNER_PENDING]: "Chờ xác nhận đổi ca",
-  [APPLICATION_STATUS.APPROVED]: "Đã duyệt",
-  [APPLICATION_STATUS.REJECTED]: "Không duyệt",
-  [APPLICATION_STATUS.CANCELLED]: "Đã hủy",
+  get [APPLICATION_STATUS.PENDING](): string {
+    return i18n.t("attendance:scannerCalendar.applicationStatus.pending")
+  },
+  get [APPLICATION_STATUS.PARTNER_PENDING](): string {
+    return i18n.t("attendance:scannerCalendar.applicationStatus.partnerPending")
+  },
+  get [APPLICATION_STATUS.APPROVED](): string {
+    return i18n.t("attendance:scannerCalendar.applicationStatus.approved")
+  },
+  get [APPLICATION_STATUS.REJECTED](): string {
+    return i18n.t("attendance:scannerCalendar.applicationStatus.rejected")
+  },
+  get [APPLICATION_STATUS.CANCELLED](): string {
+    return i18n.t("attendance:scannerCalendar.applicationStatus.cancelled")
+  },
 }
 
 export const APPLICATION_STATUS_VARIANTS: Record<
@@ -213,53 +325,53 @@ export const APPLICATION_STATUS_VARIANTS: Record<
   [APPLICATION_STATUS.CANCELLED]: "neutral",
 }
 
-/** Vietnamese display labels for holiday type enums. */
-export const HOLIDAY_TYPE_LABELS = new Map<IHolidayType, string>([
-  [HOLIDAY_TYPE.NATIONAL, "Ngày lễ quốc gia"],
-  [HOLIDAY_TYPE.COMPANY, "Ngày nghỉ công ty"],
+/** Localized display labels for holiday type enums. */
+export const HOLIDAY_TYPE_LABELS: Map<IHolidayType, string> = new LocalizedLabelMap<IHolidayType>([
+  [HOLIDAY_TYPE.NATIONAL, () => i18n.t("attendance:scannerCalendar.holidayType.national")],
+  [HOLIDAY_TYPE.COMPANY, () => i18n.t("attendance:scannerCalendar.holidayType.company")],
 ])
 
-export const UNKNOWN_HOLIDAY_TYPE_LABEL = "Ngày nghỉ"
+export const UNKNOWN_HOLIDAY_TYPE_LABEL = i18n.t("attendance:scannerCalendar.holidayType.unknown")
 
-/** Vietnamese display labels keyed by zero-based month index. */
-export const MONTH_LABELS = new Map<number, string>([
-  [0, "Tháng 1"],
-  [1, "Tháng 2"],
-  [2, "Tháng 3"],
-  [3, "Tháng 4"],
-  [4, "Tháng 5"],
-  [5, "Tháng 6"],
-  [6, "Tháng 7"],
-  [7, "Tháng 8"],
-  [8, "Tháng 9"],
-  [9, "Tháng 10"],
-  [10, "Tháng 11"],
-  [11, "Tháng 12"],
+/** Localized display labels keyed by zero-based month index. */
+export const MONTH_LABELS: Map<number, string> = new LocalizedLabelMap<number>([
+  [0, () => i18n.t("common:calendar.months.m0")],
+  [1, () => i18n.t("common:calendar.months.m1")],
+  [2, () => i18n.t("common:calendar.months.m2")],
+  [3, () => i18n.t("common:calendar.months.m3")],
+  [4, () => i18n.t("common:calendar.months.m4")],
+  [5, () => i18n.t("common:calendar.months.m5")],
+  [6, () => i18n.t("common:calendar.months.m6")],
+  [7, () => i18n.t("common:calendar.months.m7")],
+  [8, () => i18n.t("common:calendar.months.m8")],
+  [9, () => i18n.t("common:calendar.months.m9")],
+  [10, () => i18n.t("common:calendar.months.m10")],
+  [11, () => i18n.t("common:calendar.months.m11")],
 ])
 
-export const UNKNOWN_MONTH_LABEL = "Tháng không hợp lệ"
+export const UNKNOWN_MONTH_LABEL = i18n.t("common:calendar.unknownMonth")
 
-export const DAY_OF_WEEK_LABELS = new Map<number, string>([
-  [0, "CN"],
-  [1, "T2"],
-  [2, "T3"],
-  [3, "T4"],
-  [4, "T5"],
-  [5, "T6"],
-  [6, "T7"],
+export const DAY_OF_WEEK_LABELS: Map<number, string> = new LocalizedLabelMap<number>([
+  [0, () => i18n.t("common:calendar.weekdaysShort.sun")],
+  [1, () => i18n.t("common:calendar.weekdaysShort.mon")],
+  [2, () => i18n.t("common:calendar.weekdaysShort.tue")],
+  [3, () => i18n.t("common:calendar.weekdaysShort.wed")],
+  [4, () => i18n.t("common:calendar.weekdaysShort.thu")],
+  [5, () => i18n.t("common:calendar.weekdaysShort.fri")],
+  [6, () => i18n.t("common:calendar.weekdaysShort.sat")],
 ])
 
-export const DAY_OF_WEEK_FULL_LABELS = new Map<number, string>([
-  [0, "Chủ Nhật"],
-  [1, "Thứ Hai"],
-  [2, "Thứ Ba"],
-  [3, "Thứ Tư"],
-  [4, "Thứ Năm"],
-  [5, "Thứ Sáu"],
-  [6, "Thứ Bảy"],
+export const DAY_OF_WEEK_FULL_LABELS: Map<number, string> = new LocalizedLabelMap<number>([
+  [0, () => i18n.t("common:calendar.weekdaysFull.sun")],
+  [1, () => i18n.t("common:calendar.weekdaysFull.mon")],
+  [2, () => i18n.t("common:calendar.weekdaysFull.tue")],
+  [3, () => i18n.t("common:calendar.weekdaysFull.wed")],
+  [4, () => i18n.t("common:calendar.weekdaysFull.thu")],
+  [5, () => i18n.t("common:calendar.weekdaysFull.fri")],
+  [6, () => i18n.t("common:calendar.weekdaysFull.sat")],
 ])
 
-export const UNKNOWN_DAY_OF_WEEK_LABEL = "Không xác định"
+export const UNKNOWN_DAY_OF_WEEK_LABEL = i18n.t("common:calendar.unknownWeekday")
 
 /** 0 = Sunday … 6 = Saturday (matches JS Date#getDay). */
 export const DAY_OF_WEEK_VALUES = [0, 1, 2, 3, 4, 5, 6] as const
@@ -284,6 +396,6 @@ export const WEEKLY_SCHEDULE_SETTINGS_FIELDS = [
   "triggerMinute",
 ] as const
 
-export function getDayOfWeekFullLabel(dayOfWeek: number) {
-  return DAY_OF_WEEK_FULL_LABELS.get(dayOfWeek) ?? UNKNOWN_DAY_OF_WEEK_LABEL
+export function getDayOfWeekFullLabel(dayOfWeek: number): string {
+  return DAY_OF_WEEK_FULL_LABELS.get(dayOfWeek) ?? i18n.t("common:calendar.unknownWeekday")
 }

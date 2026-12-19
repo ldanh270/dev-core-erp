@@ -1,19 +1,20 @@
 import { EXPORT_STATUS, type IExportStatus } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { securityApi } from "@/lib/api/security.api"
-import type { ActivityLogItem, ActivityLogQuery } from "@/types/security.types"
+import { toast } from "@/lib/toast"
+import type { IActivityLogItem, IActivityLogQuery } from "@/types/security.types"
 import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
+import { normalizeApiError } from "@/utils/error-helper"
 import { formatDateTime } from "@/utils/formatters"
 
 import { useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 // Safety constants
 const MAX_EXPORT_ROWS = 50000
 const EXPORT_BATCH_SIZE = 500
 
-interface ExportProgress {
+interface IExportProgress {
   status: IExportStatus
   totalRows: number
   fetchedRows: number
@@ -27,8 +28,11 @@ interface ExportProgress {
  * @param baseQuery The filter and sorting query to base the export on.
  * @returns State and methods to control the export progress.
  */
-export function useActivityExport(baseQuery: ActivityLogQuery) {
-  const [progress, setProgress] = useState<ExportProgress>({
+export function useActivityExport(baseQuery: IActivityLogQuery) {
+  const { t, locale } = useLocale()
+  const numberLocale = locale === "en" ? "en-US" : "vi-VN"
+
+  const [progress, setProgress] = useState<IExportProgress>({
     status: EXPORT_STATUS.IDLE,
     totalRows: 0,
     fetchedRows: 0,
@@ -40,26 +44,32 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
 
   const columns = [
     {
-      header: "Thời gian",
-      accessor: (log: ActivityLogItem) => formatDateTime(log.createdAt),
+      header: t("security:accessLogs.export.csvHeaders.time"),
+      accessor: (log: IActivityLogItem) => formatDateTime(log.createdAt),
     },
     {
-      header: "Mã Nhân Viên",
-      accessor: (log: ActivityLogItem) => log.employeeId || COMMON_TEXTS.NOT_AVAILABLE,
+      header: t("security:accessLogs.export.csvHeaders.employeeId"),
+      accessor: (log: IActivityLogItem) => log.employeeId || COMMON_TEXTS.NOT_AVAILABLE,
     },
     {
-      header: "Họ Tên",
-      accessor: (log: ActivityLogItem) => log.employeeName || COMMON_TEXTS.SYSTEM,
-    },
-    { header: "Danh mục", accessor: (log: ActivityLogItem) => log.category },
-    { header: "Hành động", accessor: (log: ActivityLogItem) => log.actionType },
-    {
-      header: "Địa chỉ IP",
-      accessor: (log: ActivityLogItem) => log.ipAddress || COMMON_TEXTS.NOT_AVAILABLE,
+      header: t("security:accessLogs.export.csvHeaders.fullName"),
+      accessor: (log: IActivityLogItem) => log.employeeName || COMMON_TEXTS.SYSTEM,
     },
     {
-      header: "Chi tiết JSON",
-      accessor: (log: ActivityLogItem) => {
+      header: t("security:accessLogs.export.csvHeaders.category"),
+      accessor: (log: IActivityLogItem) => log.category,
+    },
+    {
+      header: t("security:accessLogs.export.csvHeaders.action"),
+      accessor: (log: IActivityLogItem) => log.actionType,
+    },
+    {
+      header: t("security:accessLogs.export.csvHeaders.ipAddress"),
+      accessor: (log: IActivityLogItem) => log.ipAddress || COMMON_TEXTS.NOT_AVAILABLE,
+    },
+    {
+      header: t("security:accessLogs.export.csvHeaders.detailsJson"),
+      accessor: (log: IActivityLogItem) => {
         if (!log.details) return ""
         try {
           const parsed = typeof log.details === "string" ? JSON.parse(log.details) : log.details
@@ -81,7 +91,7 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
 
   const startExport = async () => {
     if (!baseQuery.fromDate || !baseQuery.toDate) {
-      toast.error("Vui lòng chọn khoảng thời gian (Từ ngày - Đến ngày) để xuất báo cáo.")
+      toast.error(t("security:accessLogs.export.toasts.missingDateRange"))
       return
     }
 
@@ -100,13 +110,16 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
       const total = countResponse.meta.total
 
       if (total === 0) {
-        toast.info("Không có dữ liệu nào khớp với bộ lọc hiện tại.")
+        toast.info(t("security:accessLogs.export.toasts.noData"))
         setProgress({ status: EXPORT_STATUS.IDLE, totalRows: 0, fetchedRows: 0, errorMsg: null })
         return
       }
 
       if (total > MAX_EXPORT_ROWS) {
-        const errorMsg = `Dữ liệu quá lớn (${total.toLocaleString()} dòng). Giới hạn xuất tối đa là ${MAX_EXPORT_ROWS.toLocaleString()} dòng. Vui lòng thu hẹp khoảng thời gian hoặc thêm bộ lọc.`
+        const errorMsg = t("security:accessLogs.export.errors.tooManyRows", {
+          total: total.toLocaleString(numberLocale),
+          max: MAX_EXPORT_ROWS.toLocaleString(numberLocale),
+        })
         setProgress({ status: EXPORT_STATUS.ERROR, totalRows: total, fetchedRows: 0, errorMsg })
         return
       }
@@ -165,7 +178,11 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
         fetchedRows: total,
         errorMsg: null,
       })
-      toast.success(`Đã xuất thành công ${total.toLocaleString()} dòng dữ liệu.`)
+      toast.success(
+        t("security:accessLogs.export.toasts.success", {
+          total: total.toLocaleString(numberLocale),
+        }),
+      )
 
       // Auto reset after 3s
       setTimeout(() => {
@@ -174,16 +191,15 @@ export function useActivityExport(baseQuery: ActivityLogQuery) {
         }
       }, 3000)
     } catch (error: unknown) {
-      const err = error as { message?: string; code?: string }
-      if (err.message === "canceled" || err.code === "ERR_CANCELED" || controller.signal.aborted) {
-        toast.info("Đã hủy xuất báo cáo.")
+      const apiError = normalizeApiError(error)
+      if (apiError.isCanceled || controller.signal.aborted) {
+        toast.info(t("security:accessLogs.export.toasts.cancelled"))
       } else {
-        console.error("Export error:", error)
-        toast.error("Có lỗi xảy ra khi xuất báo cáo.")
+        toast.error(t("security:accessLogs.export.toasts.error"))
         setProgress((prev) => ({
           ...prev,
           status: EXPORT_STATUS.ERROR,
-          errorMsg: "Có lỗi xảy ra trong quá trình tải dữ liệu.",
+          errorMsg: t("security:accessLogs.export.errors.fetchFailed"),
         }))
       }
     } finally {

@@ -28,7 +28,7 @@ const availability = (
   rejectReason: null,
   createdAt: "",
   updatedAt: "",
-  employee: { id: employeeId, fullName: employeeId, email: "", employeeType: "part_time" },
+  employee: { id: employeeId, fullName: employeeId, email: "", employeeType: "PART_TIME" },
   days: [
     {
       dayOfWeek: 1,

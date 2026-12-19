@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { GANTT_AVAILABLE_COLUMNS } from "@/constants/gantt.constants"
+import { useLocale } from "@/hooks/use-locale"
 
 import { ArrowLeft, ArrowRight, ChevronsDown, ChevronsUp } from "lucide-react"
 
-interface GanttSaveQueryColumnsTransferProps {
+interface IGanttSaveQueryColumnsTransferProps {
   newQuerySelectedCols: string[]
   setNewQuerySelectedCols: React.Dispatch<React.SetStateAction<string[]>>
   availSelectedKey: string | null
@@ -20,7 +21,8 @@ export function GanttSaveQueryColumnsTransfer({
   setAvailSelectedKey,
   selSelectedKey,
   setSelSelectedKey,
-}: GanttSaveQueryColumnsTransferProps) {
+}: IGanttSaveQueryColumnsTransferProps) {
+  const { t } = useLocale()
   const isFirstSelected = !selSelectedKey || newQuerySelectedCols.indexOf(selSelectedKey) === 0
   const isLastSelected =
     !selSelectedKey ||
@@ -39,11 +41,13 @@ export function GanttSaveQueryColumnsTransfer({
 
   return (
     <div className="space-y-2 border-t border-border pt-3">
-      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Cột</span>
+      <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        {t("project:ganttIssues.columnsTransfer.heading")}
+      </span>
       <div className="grid grid-cols-12 gap-3 items-center">
         <div className="col-span-5 flex flex-col gap-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Các cột có sẵn
+            {t("project:ganttIssues.columnsTransfer.available")}
           </label>
           <select
             multiple
@@ -99,7 +103,7 @@ export function GanttSaveQueryColumnsTransfer({
 
         <div className="col-span-4 flex flex-col gap-1">
           <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
-            Các cột được lựa chọn
+            {t("project:ganttIssues.columnsTransfer.selected")}
           </label>
           <select
             multiple
@@ -135,7 +139,7 @@ export function GanttSaveQueryColumnsTransfer({
                 })
               }
             }}
-            title="Đưa lên đầu"
+            title={t("project:ganttIssues.columnsTransfer.moveToTop")}
             className="rounded-full"
           >
             <ChevronsUp className="size-3.5" />
@@ -146,7 +150,7 @@ export function GanttSaveQueryColumnsTransfer({
             size="icon-xs"
             disabled={isLastSelected}
             onClick={handleMoveDown}
-            title="Đưa xuống dưới"
+            title={t("project:ganttIssues.columnsTransfer.moveDownSimple")}
             className="rounded-full"
           >
             <ChevronsDown className="size-3.5" />

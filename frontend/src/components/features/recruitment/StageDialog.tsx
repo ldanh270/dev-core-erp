@@ -9,12 +9,13 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { POSTING_STAGE_COLORS } from "@/hooks/recruitment/use-posting-kanban"
+import { useLocale } from "@/hooks/use-locale"
 
 import type { FormEventHandler } from "react"
 
 import { Check, Sparkles } from "lucide-react"
 
-export interface StageDialogProps {
+export interface IStageDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
@@ -52,7 +53,9 @@ export function StageDialog({
   setDefault,
   defaultDisabled,
   pending,
-}: StageDialogProps) {
+}: IStageDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm rounded-2xl border-border bg-popover">
@@ -64,19 +67,23 @@ export function StageDialog({
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-foreground">Tên cột trạng thái</Label>
+            <Label className="text-xs font-bold text-foreground">
+              {t("recruitment:candidatesKanban.kanban.stageDialog.nameLabel")}
+            </Label>
             <Input
               value={name}
               onChange={(event) => {
                 setName(event.target.value)
               }}
-              placeholder="Ví dụ: Đang đợi, QC, Hoàn tất..."
+              placeholder={t("recruitment:candidatesKanban.kanban.stageDialog.namePlaceholder")}
               required
               className="h-9 rounded-lg border-border text-xs"
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-foreground">Màu cột sắc đại diện</Label>
+            <Label className="text-xs font-bold text-foreground">
+              {t("recruitment:candidatesKanban.kanban.stageDialog.colorLabel")}
+            </Label>
             <div className="flex flex-wrap gap-2.5">
               {POSTING_STAGE_COLORS.map((c) => (
                 <button
@@ -109,7 +116,7 @@ export function StageDialog({
                 }}
                 className="size-4 rounded border-border text-primary"
               />
-              Đánh dấu là cột hoàn thành (isCompleted)
+              {t("recruitment:candidatesKanban.kanban.stageDialog.isCompletedLabel")}
             </label>
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
               <input
@@ -121,7 +128,7 @@ export function StageDialog({
                 disabled={defaultDisabled}
                 className="size-4 rounded border-border text-primary disabled:opacity-40"
               />
-              Trạng thái mặc định khi tạo ứng viên (isDefault)
+              {t("recruitment:candidatesKanban.kanban.stageDialog.isDefaultLabel")}
             </label>
           </div>
           <DialogFooter className="pt-2">
@@ -133,7 +140,7 @@ export function StageDialog({
               }}
               className="h-9 rounded-full text-xs"
             >
-              Hủy
+              {t("recruitment:candidatesKanban.kanban.stageDialog.cancel")}
             </Button>
             <Button
               type="submit"

@@ -2,10 +2,10 @@ import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 /**
- * cn — Utility for merging Tailwind CSS classes with clsx and tailwind-merge.
- * Handles conditional classes and ensures the latest utility wins.
- * @param {...ClassValue[]} inputs — Array of class values or conditional objects.
- * @returns {string} Merged class string.
+ * Merges Tailwind CSS classes with `clsx` and `tailwind-merge` so later utilities override conflicts.
+ *
+ * @param inputs - Class values or conditional class maps to combine.
+ * @returns Merged Tailwind class string.
  */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -14,9 +14,10 @@ export function cn(...inputs: ClassValue[]) {
 export { formatCurrency } from "@/utils/formatters"
 
 /**
- * minutesToTime — Converts a numeric "minutes since midnight" value into an HH:MM string.
- * @param {number} minutes — Total minutes (e.g., 480).
- * @returns {string} Formatted time string (e.g., "08:00").
+ * Converts a numeric minutes-since-midnight offset into a zero-padded `HH:MM` string.
+ *
+ * @param minutes - Non-negative minutes elapsed since `00:00` (e.g. `480` -> `"08:00"`).
+ * @returns Formatted `HH:MM` time string.
  */
 export function minutesToTime(minutes: number): string {
   const h = Math.floor(minutes / 60)
@@ -25,9 +26,10 @@ export function minutesToTime(minutes: number): string {
 }
 
 /**
- * timeToMinutes — Converts an HH:MM time string into numeric minutes since midnight.
- * @param {string} time — Time string (e.g., "08:00").
- * @returns {number} Total minutes since 00:00.
+ * Parses an `HH:MM` wall-clock string into numeric minutes since midnight.
+ *
+ * @param time - Time string in `HH:MM` 24-hour format (e.g. `"08:00"`).
+ * @returns Total minutes elapsed since `00:00`.
  */
 export function timeToMinutes(time: string): number {
   const [h, m] = time.split(":").map(Number)
@@ -35,9 +37,10 @@ export function timeToMinutes(time: string): number {
 }
 
 /**
- * formatTime — Formats an ISO datetime string into a local HH:MM time string.
- * @param {string | null} iso — ISO datetime string.
- * @returns {string} Localized time string or placeholder.
+ * Formats an ISO-8601 datetime string into a localized `HH:MM` string (`vi-VN`).
+ *
+ * @param iso - ISO datetime string, or `null`/`undefined` when unset.
+ * @returns Localized time string, or `"—"` when input is empty.
  */
 export function formatTime(iso?: string | null): string {
   if (!iso) return "—"
@@ -45,9 +48,10 @@ export function formatTime(iso?: string | null): string {
 }
 
 /**
- * formatDate — Formats an ISO datetime string into a local DD/MM/YYYY date string.
- * @param {string | null} iso — ISO datetime string.
- * @returns {string} Localized date string or placeholder.
+ * Formats an ISO-8601 datetime string into a localized `DD/MM/YYYY` date string (`vi-VN`).
+ *
+ * @param iso - ISO datetime string, or `null`/`undefined` when unset.
+ * @returns Localized date string, or `"—"` when input is empty.
  */
 export function formatDate(iso?: string | null): string {
   if (!iso) return "—"

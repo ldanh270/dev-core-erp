@@ -1,40 +1,23 @@
-import type { DataTableTabItem } from "@/components/common"
-import { OFFER_STATUS_LABELS, RECRUITMENT_OFFER_STATUS } from "@/config/entities/recruitment.config"
+import type { IDataTableTabItem } from "@/components/common"
+import { RECRUITMENT_OFFER_STATUS, getOfferStatusLabel } from "@/config/entities/recruitment.config"
 import { useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-const OFFER_TAB_DEFINITIONS = [
-  { id: "all", label: "Tất cả" },
-  {
-    id: RECRUITMENT_OFFER_STATUS.DRAFT,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.DRAFT],
-  },
-  {
-    id: RECRUITMENT_OFFER_STATUS.SENT,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.SENT],
-  },
-  {
-    id: RECRUITMENT_OFFER_STATUS.ACCEPTED,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.ACCEPTED],
-  },
-  {
-    id: RECRUITMENT_OFFER_STATUS.DECLINED,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.DECLINED],
-  },
-  {
-    id: RECRUITMENT_OFFER_STATUS.RESCINDED,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.RESCINDED],
-  },
-  {
-    id: RECRUITMENT_OFFER_STATUS.EXPIRED,
-    label: OFFER_STATUS_LABELS[RECRUITMENT_OFFER_STATUS.EXPIRED],
-  },
+const OFFER_TAB_IDS = [
+  "all",
+  RECRUITMENT_OFFER_STATUS.DRAFT,
+  RECRUITMENT_OFFER_STATUS.SENT,
+  RECRUITMENT_OFFER_STATUS.ACCEPTED,
+  RECRUITMENT_OFFER_STATUS.DECLINED,
+  RECRUITMENT_OFFER_STATUS.RESCINDED,
+  RECRUITMENT_OFFER_STATUS.EXPIRED,
 ] as const
 
-export interface UseOffersManagementReturn {
+export interface IUseOffersManagementReturn {
   page: number
   setPage: (page: number) => void
   pageSize: number
@@ -44,15 +27,15 @@ export interface UseOffersManagementReturn {
   activeTab: string
   hasActiveFilters: boolean
   tabsConfig: {
-    items: DataTableTabItem[]
+    items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
   }
-  selectedOffer: RecruitmentOffer | null
+  selectedOffer: IRecruitmentOffer | null
   viewOfferOpen: boolean
   setViewOfferOpen: (open: boolean) => void
-  handleViewDetails: (offer: RecruitmentOffer) => void
-  filteredOffers: RecruitmentOffer[]
+  handleViewDetails: (offer: IRecruitmentOffer) => void
+  filteredOffers: IRecruitmentOffer[]
   isLoading: boolean
   totalItems: number
   totalPages: number
@@ -64,16 +47,17 @@ export interface UseOffersManagementReturn {
  * Custom hook managing state, pagination, tab filtering, and view modals for OffersPage.
  * Decouples state from UI presentation per Tier 1 orchestration rules.
  */
-export function useOffersManagement(): UseOffersManagementReturn {
+export function useOffersManagement(): IUseOffersManagementReturn {
+  const { t } = useLocale()
   const { hasPermission } = usePermission()
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [keyword, setKeyword] = useState("")
   const [activeTab, setActiveTab] = useState("all")
-  const [selectedOffer, setSelectedOffer] = useState<RecruitmentOffer | null>(null)
+  const [selectedOffer, setSelectedOffer] = useState<IRecruitmentOffer | null>(null)
   const [viewOfferOpen, setViewOfferOpen] = useState(false)
 
-  const handleViewDetails = useCallback((offer: RecruitmentOffer) => {
+  const handleViewDetails = useCallback((offer: IRecruitmentOffer) => {
     setSelectedOffer(offer)
     setViewOfferOpen(true)
   }, [])
@@ -100,24 +84,27 @@ export function useOffersManagement(): UseOffersManagementReturn {
   const meta = data?.meta
 
   const tabCounts = useMemo(() => {
-    const counts: Record<string, number | undefined> = { all: offers.length }
+    const counts = new Map<string, number>([["all", offers.length]])
     for (const offer of offers) {
-      counts[offer.status] = (counts[offer.status] || 0) + 1
+      counts.set(offer.status, (counts.get(offer.status) ?? 0) + 1)
     }
     return counts
   }, [offers])
 
   const tabsConfig = useMemo(
     () => ({
-      items: OFFER_TAB_DEFINITIONS.map((tab) => ({
-        id: tab.id,
-        label: tab.label,
-        count: tabCounts[tab.id] ?? 0,
+      items: OFFER_TAB_IDS.map((tabId) => ({
+        id: tabId,
+        label:
+          tabId === "all"
+            ? t("recruitment:interviewsOffers.offersPage.tabs.all")
+            : getOfferStatusLabel(tabId),
+        count: tabCounts.get(tabId) ?? 0,
       })),
       activeTab,
       onTabChange: handleTabChange,
     }),
-    [activeTab, tabCounts, handleTabChange],
+    [activeTab, tabCounts, handleTabChange, t],
   )
 
   const filteredOffers = useMemo(() => {

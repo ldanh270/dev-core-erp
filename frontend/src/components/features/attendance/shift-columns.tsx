@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -13,16 +13,19 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { cn, minutesToTime } from "@/lib/utils"
 import type { IWorkingShift } from "@/types/attendance.types"
 
 import { Clock, MapPin, MoreHorizontal } from "lucide-react"
 
-interface ShiftColumnsProps {
+interface IShiftColumnsProps {
   currentPage: number
   pageSize: number
   onEdit: (shift: IWorkingShift) => void
   onDelete: (id: string) => void
+  locale?: SupportedLocale
 }
 
 /**
@@ -34,7 +37,10 @@ export function getShiftColumns({
   pageSize,
   onEdit,
   onDelete,
-}: ShiftColumnsProps): DataTableColumn<IWorkingShift>[] {
+  locale,
+}: IShiftColumnsProps): IDataTableColumn<IWorkingShift>[] {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+
   return [
     {
       id: "index",
@@ -49,7 +55,7 @@ export function getShiftColumns({
     },
     {
       id: "name",
-      header: "Tên ca",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.name", lngOptions),
       width: getTableColWidthPx("TITLE"),
       minWidth: `${TABLE_COL_WIDTH.SCHEDULE}px`,
       sticky: true,
@@ -70,7 +76,7 @@ export function getShiftColumns({
     },
     {
       id: "workingHours",
-      header: "Giờ làm",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.workingHours", lngOptions),
       width: getTableColWidthPx("TYPE"),
       minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
       cell: (shift) => (
@@ -84,7 +90,7 @@ export function getShiftColumns({
     },
     {
       id: "breakHours",
-      header: "Giờ nghỉ",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.breakHours", lngOptions),
       width: getTableColWidthPx("TYPE"),
       minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
       cell: (shift) => (
@@ -97,18 +103,21 @@ export function getShiftColumns({
     },
     {
       id: "gracePeriod",
-      header: "Ân hạn",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.gracePeriod", lngOptions),
       width: getTableColWidthPx("CODE"),
       minWidth: `${TABLE_COL_WIDTH.CODE}px`,
       cell: (shift) => (
         <span className={cn("whitespace-nowrap", TYPOGRAPHY.CELL_SECONDARY)}>
-          {shift.gracePeriodMinutes} phút
+          {i18n.t("attendance:holidaysShifts.shifts.columns.graceMinutes", {
+            ...lngOptions,
+            minutes: shift.gracePeriodMinutes,
+          })}
         </span>
       ),
     },
     {
       id: "gps",
-      header: "GPS",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.gps", lngOptions),
       width: getTableColWidthPx("CODE"),
       minWidth: `${TABLE_COL_WIDTH.CODE}px`,
       cell: (shift) =>
@@ -128,13 +137,17 @@ export function getShiftColumns({
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.status", lngOptions),
       width: getTableColWidthPx("STATUS"),
       minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
       align: "center",
       cell: (shift) => (
         <StatusPill
-          label={shift.isActive ? "Đang áp dụng" : "Ngừng dùng"}
+          label={
+            shift.isActive
+              ? i18n.t("attendance:holidaysShifts.shifts.columns.statusActive", lngOptions)
+              : i18n.t("attendance:holidaysShifts.shifts.columns.statusInactive", lngOptions)
+          }
           variant={shift.isActive ? "success" : "neutral"}
         />
       ),
@@ -153,7 +166,7 @@ export function getShiftColumns({
               variant="ghost"
               size="icon"
               className="size-8 rounded-full hover:bg-muted/60 transition-colors cursor-pointer"
-              aria-label="Thao tác"
+              aria-label={i18n.t("actions.actions", lngOptions)}
             >
               <MoreHorizontal className="size-4 text-muted-foreground" />
             </Button>
@@ -165,7 +178,7 @@ export function getShiftColumns({
               }}
               className="cursor-pointer text-xs font-medium"
             >
-              Chỉnh sửa
+              {i18n.t("actions.edit", lngOptions)}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -174,7 +187,7 @@ export function getShiftColumns({
               }}
               className="cursor-pointer text-xs font-medium text-destructive focus:text-destructive focus:bg-destructive/10"
             >
-              Xóa ca
+              {i18n.t("attendance:holidaysShifts.shifts.columns.deleteShift", lngOptions)}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

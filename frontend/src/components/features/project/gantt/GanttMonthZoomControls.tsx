@@ -6,10 +6,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Check, ChevronLeft, ChevronRight, RotateCcw, Save, ZoomIn, ZoomOut } from "lucide-react"
 
-interface GanttMonthZoomControlsProps {
+interface IGanttMonthZoomControlsProps {
   monthsInput: string
   setMonthsInput: (val: string) => void
   monthInput: number
@@ -42,7 +43,9 @@ export function GanttMonthZoomControls({
   handleZoomOut,
   shiftTimelineByMonth,
   getMonthOffsetLabel,
-}: GanttMonthZoomControlsProps) {
+}: IGanttMonthZoomControlsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs pt-1 border-t border-border/5">
       <div className="flex flex-wrap items-center gap-2">
@@ -56,7 +59,9 @@ export function GanttMonthZoomControls({
           min="1"
           max="12"
         />
-        <span className="text-muted-foreground font-medium">tháng từ</span>
+        <span className="text-muted-foreground font-medium">
+          {t("project:ganttIssues.gantt.zoom.monthsFrom")}
+        </span>
         <Select
           value={String(monthInput)}
           onValueChange={(val) => {
@@ -67,18 +72,18 @@ export function GanttMonthZoomControls({
             <SelectValue />
           </SelectTrigger>
           <SelectContent className="rounded-xl">
-            <SelectItem value="0">Tháng một</SelectItem>
-            <SelectItem value="1">Tháng hai</SelectItem>
-            <SelectItem value="2">Tháng ba</SelectItem>
-            <SelectItem value="3">Tháng tư</SelectItem>
-            <SelectItem value="4">Tháng năm</SelectItem>
-            <SelectItem value="5">Tháng sáu</SelectItem>
-            <SelectItem value="6">Tháng bảy</SelectItem>
-            <SelectItem value="7">Tháng tám</SelectItem>
-            <SelectItem value="8">Tháng chín</SelectItem>
-            <SelectItem value="9">Tháng mười</SelectItem>
-            <SelectItem value="10">Tháng mười một</SelectItem>
-            <SelectItem value="11">Tháng mười hai</SelectItem>
+            <SelectItem value="0">{t("project:ganttIssues.months.m0")}</SelectItem>
+            <SelectItem value="1">{t("project:ganttIssues.months.m1")}</SelectItem>
+            <SelectItem value="2">{t("project:ganttIssues.months.m2")}</SelectItem>
+            <SelectItem value="3">{t("project:ganttIssues.months.m3")}</SelectItem>
+            <SelectItem value="4">{t("project:ganttIssues.months.m4")}</SelectItem>
+            <SelectItem value="5">{t("project:ganttIssues.months.m5")}</SelectItem>
+            <SelectItem value="6">{t("project:ganttIssues.months.m6")}</SelectItem>
+            <SelectItem value="7">{t("project:ganttIssues.months.m7")}</SelectItem>
+            <SelectItem value="8">{t("project:ganttIssues.months.m8")}</SelectItem>
+            <SelectItem value="9">{t("project:ganttIssues.months.m9")}</SelectItem>
+            <SelectItem value="10">{t("project:ganttIssues.months.m10")}</SelectItem>
+            <SelectItem value="11">{t("project:ganttIssues.months.m11")}</SelectItem>
           </SelectContent>
         </Select>
         <Select
@@ -104,7 +109,7 @@ export function GanttMonthZoomControls({
           className="h-8 px-3 rounded-full text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/95 flex items-center gap-1.5 cursor-pointer"
         >
           <Check className="size-3.5" />
-          Áp dụng
+          {t("project:ganttIssues.common.apply")}
         </Button>
         <Button
           variant="outline"
@@ -112,7 +117,7 @@ export function GanttMonthZoomControls({
           className="h-8 px-3 rounded-full text-xs font-bold flex items-center gap-1.5 cursor-pointer"
         >
           <RotateCcw className="size-3.5" />
-          Xóa
+          {t("project:ganttIssues.common.clear")}
         </Button>
         <Button
           variant="ghost"
@@ -120,7 +125,7 @@ export function GanttMonthZoomControls({
           className="h-8 px-3 rounded-full text-xs font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1.5 border border-dashed border-border/40 cursor-pointer"
         >
           <Save className="size-3.5" />
-          Save truy vấn riêng
+          {t("project:ganttIssues.gantt.zoom.saveCustomQuery")}
         </Button>
       </div>
 
@@ -130,19 +135,19 @@ export function GanttMonthZoomControls({
           <button
             onClick={handleZoomIn}
             className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            title="Phóng to ngày"
+            title={t("project:ganttIssues.gantt.zoom.zoomInTitle")}
           >
             <ZoomIn className="size-3.5" />
-            <span>Phóng to</span>
+            <span>{t("project:ganttIssues.gantt.zoom.zoomIn")}</span>
           </button>
           <span className="text-muted-foreground/30">|</span>
           <button
             onClick={handleZoomOut}
             className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-            title="Thu nhỏ ngày"
+            title={t("project:ganttIssues.gantt.zoom.zoomOutTitle")}
           >
             <ZoomOut className="size-3.5" />
-            <span>Thu nhỏ</span>
+            <span>{t("project:ganttIssues.gantt.zoom.zoomOut")}</span>
           </button>
         </div>
 

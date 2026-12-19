@@ -2,9 +2,9 @@ import {
   APPLICATION_STATUS,
   ATTENDANCE_STATUS,
   EMPLOYEE_SHIFT_STATUS,
-  PAID_LEAVE_TYPES,
 } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { LEAVE_ADJUSTMENT_TYPE } from "@/configs/entities/leave.config.ts"
 import {
   PART_TIME_PROJECT_PAY_COMPONENT,
   PAYROLL_STATUS,
@@ -31,9 +31,11 @@ import {
   PayrollWithPayslips,
   PayslipWithDetails,
 } from "@/types/payroll.types.ts"
-import { ApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
+import { IApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { evaluateFormula } from "@/utils/formula-engine.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 import {
   pickPartTimePayrollContext,
   resolvePartTimePayrollVariables,
@@ -49,7 +51,6 @@ import {
   Prisma,
   PrismaClient,
 } from "@prisma/client"
-import * as math from "mathjs"
 
 const PAYROLL_TX_MAX_WAIT_MS = 10_000
 const PAYROLL_TX_TIMEOUT_MS = 30_000
@@ -173,6 +174,7 @@ export class PayrollService implements IPayrollService {
       configsByEmployeeId,
       allAttendanceRecords,
       spentTimeByEmployeeId,
+      encashedLeaveDaysByEmployeeId,
     ] = await Promise.all([
       this.prisma.salaryVariable.findMany({
         where: { isActive: true },
@@ -182,7 +184,7 @@ export class PayrollService implements IPayrollService {
             where: {
               employeeId: { in: ftEmployeeIds },
               status: APPLICATION_STATUS.APPROVED,
-              type: { in: [ApplicationType.leave, ApplicationType.late_early] },
+              type: { in: [ApplicationType.LEAVE, ApplicationType.LATE_EARLY] },
               startDate: { lte: periodEnd },
               endDate: { gte: periodStart },
             },
@@ -198,6 +200,7 @@ export class PayrollService implements IPayrollService {
           })
         : Promise.resolve([]),
       this.loadApprovedSpentTimeMap(ptEmployeeIds, periodStart, periodEnd),
+      this.loadEncashedLeaveDaysMap(ftEmployeeIds, year, month),
     ])
 
     const variablesContext: Record<string, number> = Object.fromEntries(
@@ -225,7 +228,7 @@ export class PayrollService implements IPayrollService {
     for (const employee of employees) {
       const config = configsByEmployeeId.get(employee.id)
       if (!config) {
-        console.warn(`[PayrollService] No active config for employee ${employee.id}`)
+        logger.warn(`[PayrollService] No active config for employee ${employee.id}`)
         continue
       }
 
@@ -249,6 +252,7 @@ export class PayrollService implements IPayrollService {
         attendanceByEmployeeId.get(employee.id) ?? [],
         appsByEmployeeId.get(employee.id) ?? [],
         variablesContext,
+        encashedLeaveDaysByEmployeeId.get(employee.id) ?? 0,
       )
       payslipDrafts.push(ftDraft)
       totalAmount = totalAmount.add(new Prisma.Decimal(ftDraft.netSalary))
@@ -409,7 +413,7 @@ export class PayrollService implements IPayrollService {
     employeeIds: string[],
     startDate: Date,
     endDate: Date,
-  ): Promise<Map<string, ApprovedSpentTimePayrollRow[]>> {
+  ): Promise<Map<string, IApprovedSpentTimePayrollRow[]>> {
     if (employeeIds.length === 0) return new Map()
     if (this.spentTimeRepo.listApprovedForPayrollByEmployees) {
       return this.spentTimeRepo.listApprovedForPayrollByEmployees(employeeIds, startDate, endDate)
@@ -424,6 +428,27 @@ export class PayrollService implements IPayrollService {
     return new Map(entries)
   }
 
+  private async loadEncashedLeaveDaysMap(
+    employeeIds: string[],
+    year: number,
+    month: number,
+  ): Promise<Map<string, number>> {
+    if (employeeIds.length === 0 || !this.prisma.leaveBalanceAdjustment?.groupBy) {
+      return new Map()
+    }
+    const rows = await this.prisma.leaveBalanceAdjustment.groupBy({
+      by: ["employeeId"],
+      where: {
+        employeeId: { in: employeeIds },
+        type: LEAVE_ADJUSTMENT_TYPE.ENCASHMENT,
+        payrollYear: year,
+        payrollMonth: month,
+      },
+      _sum: { days: true },
+    })
+    return new Map(rows.map((row) => [row.employeeId, Math.abs(Number(row._sum.days ?? 0))]))
+  }
+
   private computeFullTimePayslipDraft(
     employeeId: string,
     config: EmployeeSalaryConfigWithTemplate,
@@ -432,41 +457,15 @@ export class PayrollService implements IPayrollService {
       Application & { lateEarlyDetail: { isLate: boolean; durationMinutes: number } | null }
     >,
     variablesContext: Record<string, number>,
+    encashedLeaveDays = 0,
   ): Extract<ComputedPayslipDraft, { kind: "template" }> {
-    const attendance = {
-      workingDays: 0,
-      absentDays: 0,
-      overtimeMinutes: 0,
-      lateMinutes: 0,
-      earlyLeaveMinutes: 0,
-      totalWorkMinutes: 0,
-      holidayDays: 0,
-    }
-    attendanceRecords.forEach((record) => {
-      if (record.status === ATTENDANCE_STATUS.ON_TIME || record.status === ATTENDANCE_STATUS.LATE)
-        attendance.workingDays += 1
-      if (record.status === ATTENDANCE_STATUS.ABSENT) {
-        if (record.realShift?.isPaidLeave) {
-          attendance.workingDays += 1
-        } else {
-          attendance.absentDays += 1
-        }
-      }
-      if (record.status === ATTENDANCE_STATUS.OVERTIME) attendance.workingDays += 1
-      if (record.status === (EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as string))
-        attendance.holidayDays += 1
-
-      attendance.overtimeMinutes += record.overtimeMinutes || 0
-      attendance.lateMinutes += record.lateMinutes || 0
-      attendance.earlyLeaveMinutes += record.earlyLeaveMinutes || 0
-      attendance.totalWorkMinutes += this.resolveRecordWorkMinutes(record)
-    })
+    const attendance = this.summarizeAttendance(attendanceRecords)
 
     let excusedLateMinutes = 0
     let excusedEarlyMinutes = 0
 
     for (const app of approvedApps) {
-      if (app.type === "late_early" && app.lateEarlyDetail) {
+      if (app.type === "LATE_EARLY" && app.lateEarlyDetail) {
         if (app.lateEarlyDetail.isLate) {
           excusedLateMinutes += app.lateEarlyDetail.durationMinutes
         } else {
@@ -478,19 +477,20 @@ export class PayrollService implements IPayrollService {
     attendance.lateMinutes = Math.max(0, attendance.lateMinutes - excusedLateMinutes)
     attendance.earlyLeaveMinutes = Math.max(0, attendance.earlyLeaveMinutes - excusedEarlyMinutes)
 
-    const context: Record<string, unknown> = {
+    const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
       workingDays: 22,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
+      paidLeaveDays: attendance.paidLeaveDays,
+      unpaidLeaveDays: attendance.unpaidLeaveDays,
+      encashedLeaveDays,
       overtimeMinutes: attendance.overtimeMinutes,
       lateMinutes: attendance.lateMinutes,
       earlyLeaveMinutes: attendance.earlyLeaveMinutes,
       holidayDays: attendance.holidayDays,
       totalWorkMinutes: attendance.totalWorkMinutes,
       totalWorkHours: attendance.totalWorkMinutes / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR,
-      MAX: Math.max,
-      MIN: Math.min,
       ...variablesContext,
     }
 
@@ -505,9 +505,9 @@ export class PayrollService implements IPayrollService {
       const formula = tc.overrideFormula ?? tc.component.formula
       let rawValue = 0
       try {
-        rawValue = math.evaluate(formula, context)
+        rawValue = evaluateFormula(formula, context)
       } catch (err) {
-        console.error("Error evaluating formula:", formula, "Context:", context)
+        logger.error("Error evaluating formula:", formula, "Context:", context)
         throw err
       }
       const value = new Prisma.Decimal(Math.max(0, rawValue))
@@ -545,11 +545,11 @@ export class PayrollService implements IPayrollService {
   private computePartTimePayslipDraft(
     employeeId: string,
     config: EmployeeSalaryConfigWithTemplate,
-    rows: ApprovedSpentTimePayrollRow[],
+    rows: IApprovedSpentTimePayrollRow[],
     variablesContext: Record<string, number>,
   ): Extract<ComputedPayslipDraft, { kind: "part_time_project" }> | null {
     if (rows.length === 0) {
-      console.warn(`[PayrollService] No approved spent time for PT employee ${employeeId}`)
+      logger.warn(`[PayrollService] No approved spent time for PT employee ${employeeId}`)
       return null
     }
 
@@ -568,7 +568,7 @@ export class PayrollService implements IPayrollService {
           : ptVariables.workingDayMultiplier
       const hourlyRate = row.hourlyRate ?? ptVariables.defaultHourlyRate
       if (!hourlyRate || hourlyRate <= 0) {
-        console.warn(
+        logger.warn(
           `[PayrollService] Skip PT line ${row.id}: missing hourlyRate and no partTimeDefaultHourlyRate`,
         )
         continue
@@ -584,7 +584,7 @@ export class PayrollService implements IPayrollService {
     }
 
     if (totalHours === 0) {
-      console.warn(`[PayrollService] No billable PT hours for employee ${employeeId}`)
+      logger.warn(`[PayrollService] No billable PT hours for employee ${employeeId}`)
       return null
     }
 
@@ -908,7 +908,7 @@ export class PayrollService implements IPayrollService {
     return this.prisma.application.create({
       data: {
         employeeId,
-        type: ApplicationType.forgot_card,
+        type: ApplicationType.FORGOT_CARD,
         startDate: day,
         endDate: day,
         reason,
@@ -925,8 +925,8 @@ export class PayrollService implements IPayrollService {
     })
   }
 
-  private resolveReceiptStatus(status?: PayrollStatus | null): "not_received" | "received" {
-    return status === PAYROLL_STATUS.PAID ? "received" : "not_received"
+  private resolveReceiptStatus(status?: PayrollStatus | null): "NOT_RECEIVED" | "RECEIVED" {
+    return status === PAYROLL_STATUS.PAID ? "RECEIVED" : "NOT_RECEIVED"
   }
 
   private async buildCurrentPreviewPayslip(
@@ -966,7 +966,7 @@ export class PayrollService implements IPayrollService {
       periodMonth: month,
       periodYear: year,
       status: PAYROLL_STATUS.PENDING_APPROVAL,
-      receiptStatus: "not_received",
+      receiptStatus: "NOT_RECEIVED",
       isPreview: true,
       canFeedback: true,
       dailyWorkLogs: snapshot.dailyWorkLogs,
@@ -1013,32 +1013,35 @@ export class PayrollService implements IPayrollService {
       )
     }
 
-    const attendanceRecords =
-      (await this.attendanceRepo.queryRecords({
+    const [attendanceRecords, encashedMap] = await Promise.all([
+      this.attendanceRepo.queryRecords({
         employeeId,
         startDate: periodStart.toISOString(),
         endDate: periodEnd.toISOString(),
-      })) ?? []
-    const attendance = this.summarizeAttendance(attendanceRecords)
+      }),
+      this.loadEncashedLeaveDaysMap([employeeId], year, month),
+    ])
+    const attendance = this.summarizeAttendance(attendanceRecords ?? [])
     const details: Array<{
       componentId: string
       name: string
       type: ComponentType
       value: number
     }> = []
-    const context: Record<string, unknown> = {
+    const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
       workingDays: 22,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
+      paidLeaveDays: attendance.paidLeaveDays,
+      unpaidLeaveDays: attendance.unpaidLeaveDays,
+      encashedLeaveDays: encashedMap.get(employeeId) ?? 0,
       overtimeMinutes: attendance.overtimeMinutes,
       lateMinutes: attendance.lateMinutes,
       earlyLeaveMinutes: attendance.earlyLeaveMinutes,
       holidayDays: attendance.holidayDays,
       totalWorkMinutes: attendance.totalWorkMinutes,
       totalWorkHours: attendance.totalWorkMinutes / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR,
-      MAX: Math.max,
-      MIN: Math.min,
       ...variablesContext,
     }
     let totalAdditions = new Prisma.Decimal(0)
@@ -1048,7 +1051,7 @@ export class PayrollService implements IPayrollService {
       context.totalAdditions = Number(totalAdditions)
       context.totalDeductions = Number(totalDeductions)
       const value = new Prisma.Decimal(
-        Math.max(0, math.evaluate(tc.overrideFormula ?? tc.component.formula, context)),
+        Math.max(0, evaluateFormula(tc.overrideFormula ?? tc.component.formula, context)),
       )
       details.push({
         componentId: tc.component.id,
@@ -1161,6 +1164,8 @@ export class PayrollService implements IPayrollService {
     const attendance = {
       workingDays: 0,
       absentDays: 0,
+      paidLeaveDays: 0,
+      unpaidLeaveDays: 0,
       overtimeMinutes: 0,
       lateMinutes: 0,
       earlyLeaveMinutes: 0,
@@ -1171,8 +1176,16 @@ export class PayrollService implements IPayrollService {
       if (record.status === ATTENDANCE_STATUS.ON_TIME || record.status === ATTENDANCE_STATUS.LATE)
         attendance.workingDays += 1
       if (record.status === ATTENDANCE_STATUS.ABSENT) {
-        if (record.realShift?.isPaidLeave) attendance.workingDays += 1
-        else attendance.absentDays += 1
+        const leaveWeight = Number(record.realShift?.leaveWorkDayValue ?? 1)
+        if (record.realShift?.isPaidLeave) {
+          attendance.paidLeaveDays += leaveWeight
+          attendance.workingDays += leaveWeight
+        } else if (record.realShift?.isUnpaidLeave) {
+          // Track approved unpaid leave separately so formulas do not double-deduct or count as unexcused.
+          attendance.unpaidLeaveDays += leaveWeight
+        } else {
+          attendance.absentDays += 1
+        }
       }
       if (record.status === ATTENDANCE_STATUS.OVERTIME) attendance.workingDays += 1
       if (record.status === (EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as string))
@@ -1182,6 +1195,9 @@ export class PayrollService implements IPayrollService {
       attendance.earlyLeaveMinutes += record.earlyLeaveMinutes || 0
       attendance.totalWorkMinutes += this.resolveRecordWorkMinutes(record)
     })
+    attendance.workingDays = Math.round(attendance.workingDays * 100) / 100
+    attendance.paidLeaveDays = Math.round(attendance.paidLeaveDays * 100) / 100
+    attendance.unpaidLeaveDays = Math.round(attendance.unpaidLeaveDays * 100) / 100
     return attendance
   }
 

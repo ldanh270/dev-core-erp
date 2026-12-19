@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { addDays, format } from "date-fns"
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react"
 
-interface GanttHeaderDateNavProps {
+interface IGanttHeaderDateNavProps {
   timelineStart: Date
   timelineDaysLength: number
   resetTimelineToProjectStart: () => void
@@ -16,16 +17,22 @@ export function GanttHeaderDateNav({
   timelineDaysLength,
   resetTimelineToProjectStart,
   shiftTimeline,
-}: GanttHeaderDateNavProps) {
+}: IGanttHeaderDateNavProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border/10 pb-3">
       <div className="flex items-center gap-3">
         <Calendar className="size-5 text-primary" />
         <div>
-          <h4 className="text-sm font-semibold text-foreground">Dòng thời gian dự án</h4>
+          <h4 className="text-sm font-semibold text-foreground">
+            {t("project:ganttIssues.gantt.header.title")}
+          </h4>
           <p className="text-xs text-muted-foreground">
-            Từ {format(timelineStart, "dd/MM/yyyy")} đến{" "}
-            {format(addDays(timelineStart, timelineDaysLength - 1), "dd/MM/yyyy")}
+            {t("project:ganttIssues.gantt.header.range", {
+              start: format(timelineStart, "dd/MM/yyyy"),
+              end: format(addDays(timelineStart, timelineDaysLength - 1), "dd/MM/yyyy"),
+            })}
           </p>
         </div>
       </div>
@@ -38,7 +45,7 @@ export function GanttHeaderDateNav({
           onClick={resetTimelineToProjectStart}
           className="rounded-full text-xs cursor-pointer"
         >
-          Về ngày bắt đầu dự án
+          {t("project:ganttIssues.gantt.header.resetToProjectStart")}
         </Button>
         <div className="flex items-center bg-secondary rounded-full p-0.5 border border-border/40">
           <Button
@@ -51,7 +58,9 @@ export function GanttHeaderDateNav({
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <span className="text-xs font-semibold px-2">Di chuyển</span>
+          <span className="text-xs font-semibold px-2">
+            {t("project:ganttIssues.gantt.header.shift")}
+          </span>
           <Button
             variant="ghost"
             size="icon"

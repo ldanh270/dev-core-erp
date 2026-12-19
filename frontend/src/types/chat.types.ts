@@ -9,7 +9,7 @@ import type {
  * Browser-facing chat DTOs use serialized ISO date strings, unlike backend service DTOs.
  * Keep these shapes aligned with `backend/src/types/chat.types.ts`.
  */
-export interface ChatMessageMention {
+export interface IChatMessageMention {
   /** Entity category associated with the `@`, `#`, or `!` token in message content. */
   type: IMentionType
   id: string
@@ -22,7 +22,7 @@ export interface ChatMessageMention {
 }
 
 /** Participant profile and read watermark returned with a conversation summary. */
-export interface ConversationParticipantDto {
+export interface IConversationParticipantDto {
   /** Membership-row ID, not the employee ID. */
   id: string
   employeeId: string
@@ -34,7 +34,7 @@ export interface ConversationParticipantDto {
 }
 
 /** Serialized chat message returned by REST endpoints and Socket.IO events. */
-export interface ChatMessageDto {
+export interface IChatMessageDto {
   id: string
   conversationId: string
   senderId: string
@@ -46,7 +46,7 @@ export interface ChatMessageDto {
   fileUrl?: string | null
   fileName?: string | null
   fileSize?: number | null
-  mentions?: ChatMessageMention[] | null
+  mentions?: IChatMessageMention[] | null
   /** Recalled messages are rendered as a placeholder with their original payload redacted. */
   isRecalled: boolean
   /** Message pin state is shared with every member of the conversation. */
@@ -60,16 +60,16 @@ export interface ChatMessageDto {
 export type ChatStreamEventType = IChatStreamEventType
 
 /** Event envelope used by the authenticated chat Socket.IO channel. */
-export interface ChatStreamEvent {
+export interface IChatStreamEvent {
   type: ChatStreamEventType
-  message: ChatMessageDto
+  message: IChatMessageDto
 }
 
 /**
  * Conversation list/detail DTO.
  * Preference and unread fields are calculated for the signed-in employee's membership.
  */
-export interface ConversationSummaryDto {
+export interface IConversationSummaryDto {
   id: string
   type: IConversationType
   title: string
@@ -79,55 +79,55 @@ export interface ConversationSummaryDto {
   isPinned?: boolean
   isMuted?: boolean
   isRestricted?: boolean
-  lastMessage?: ChatMessageDto | null
-  participants: ConversationParticipantDto[]
+  lastMessage?: IChatMessageDto | null
+  participants: IConversationParticipantDto[]
   createdAt: string
   updatedAt: string
 }
 
 /** Partial update to the signed-in employee's preferences for one conversation. */
-export interface UpdateParticipantSettingsDto {
+export interface IUpdateParticipantSettingsDto {
   isPinned?: boolean
   isMuted?: boolean
   isRestricted?: boolean
 }
 
 /** Request payload for creating or opening a direct conversation. */
-export interface CreateDirectConversationDto {
+export interface ICreateDirectConversationDto {
   /** Employee to chat with; the signed-in employee is inferred by the backend. */
   partnerId: string
 }
 
 /** Group creation payload; the backend adds the creator as a participant. */
-export interface CreateGroupConversationDto {
+export interface ICreateGroupConversationDto {
   title: string
   participantIds: string[]
   avatarUrl?: string
 }
 
 /** Request payload for adding employees to an existing group conversation. */
-export interface AddChatParticipantsDto {
+export interface IAddChatParticipantsDto {
   /** Employee IDs to add to an existing group. */
   participantIds: string[]
 }
 
 /** Message payload accepted by the chat API; the backend validates content and membership. */
-export interface SendMessageDto {
+export interface ISendMessageDto {
   content: string
   type?: IChatMessageType
   fileUrl?: string
   fileName?: string
   fileSize?: number
-  mentions?: ChatMessageMention[]
+  mentions?: IChatMessageMention[]
 }
 
 /** Existing conversation IDs that should receive a new copy of the source message. */
-export interface ForwardMessageDto {
+export interface IForwardMessageDto {
   conversationIds: string[]
 }
 
 /** Lightweight employee option returned by `@` autocomplete. */
-export interface MentionEmployeeItem {
+export interface IMentionEmployeeItem {
   id: string
   fullName: string
   username: string
@@ -136,7 +136,7 @@ export interface MentionEmployeeItem {
 }
 
 /** Lightweight project option returned by `#` autocomplete. */
-export interface MentionProjectItem {
+export interface IMentionProjectItem {
   id: string
   name: string
   status: string
@@ -144,7 +144,7 @@ export interface MentionProjectItem {
 }
 
 /** Lightweight task option returned by `!` autocomplete. */
-export interface MentionTaskItem {
+export interface IMentionTaskItem {
   id: string
   title: string
   status: string

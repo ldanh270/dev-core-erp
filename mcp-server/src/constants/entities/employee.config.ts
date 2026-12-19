@@ -7,13 +7,13 @@ export const ROLE = {
 } as const
 
 export const EMPLOYEE_STATUS = {
-  ACTIVE: "active",
-  INACTIVE: "inactive",
-  ON_LEAVE: "on_leave",
-  TERMINATED: "terminated",
+  ACTIVE: "ACTIVE",
+  INACTIVE: "INACTIVE",
+  ON_LEAVE: "ON_LEAVE",
+  TERMINATED: "TERMINATED",
 } as const
 
-export const EMPLOYEE_TYPES = ["full_time", "part_time", "contractor", "intern"] as const
+export const EMPLOYEE_TYPES = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"] as const
 export type IEmployeeType = (typeof EMPLOYEE_TYPES)[number]
 
 export const EMPLOYEE_STATUSES = [

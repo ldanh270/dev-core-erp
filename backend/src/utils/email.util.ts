@@ -1,52 +1,50 @@
-import { ENVIRONMENT, ENV_ENVIRONMENT } from "@/configs/system/server.config.ts"
+import { PASSWORD_RESET_TTL } from "@/configs/auth/auth.config.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { Resend } from "resend"
 
+/** Default fallback sender address when EMAIL_FROM is not configured. */
+const DEFAULT_EMAIL_FROM = "noreply@smartpcstore.id.vn"
+/** Default fallback frontend origin when CLIENT_URL is not configured. */
+const DEFAULT_CLIENT_URL = "http://localhost:5173"
+/** Password reset expiry in whole minutes derived from PASSWORD_RESET_TTL. */
+const PASSWORD_RESET_MINUTES = Math.max(1, Math.round(PASSWORD_RESET_TTL / 60_000))
+
 /**
- * EmailUtil provides functionality for sending emails using Resend SDK.
- * Adheres to the requirement of being a simple reusable utility.
+ * Provides transactional email delivery via the Resend SDK without logging sensitive secrets.
+ *
+ * @pattern Adapter
+ * @layer   Infrastructure
  */
 export class EmailUtil {
   /**
-   * Sends a password reset email to the specified user using Resend.
-   * Returns the Resend response for debugging purposes.
+   * Sends a password reset link email to the requested recipient.
+   * Falls back to a safe no-op mock when `RESEND_API_KEY` is unset (never logs raw tokens).
+   *
+   * @param to - Recipient email address.
+   * @param token - One-time hexadecimal password reset token.
+   * @returns Resend SDK delivery response or a mock marker when API key is absent.
    */
-  static async sendResetPasswordEmail(to: string, token: string): Promise<any> {
+  static async sendResetPasswordEmail(to: string, token: string): Promise<unknown> {
     const apiKey = process.env.RESEND_API_KEY
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173"
-    const from = process.env.EMAIL_FROM || "noreply@smartpcstore.id.vn"
-
+    const clientUrl = process.env.CLIENT_URL || DEFAULT_CLIENT_URL
+    const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM
     const resetUrl = `${clientUrl}/reset-password?token=${token}`
 
-    if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-      console.log(`[DEBUG] Email to: ${to}`)
-      console.log(`[DEBUG] Generated Token: ${token}`)
-      console.log(`[DEBUG] Reset URL: ${resetUrl}`)
-    }
-
-    // Fallback: If Resend API key is missing, log reset link to console for development
     if (!apiKey) {
-      const mockResult = {
+      logger.warn("RESEND_API_KEY missing; password reset email skipped in mock mode.")
+      return {
         mocked: true,
-        to,
-        token,
-        resetUrl,
-        message: "RESEND_API_KEY missing, email was mocked to console.",
+        message: "RESEND_API_KEY missing; email delivery skipped.",
       }
-      console.log("--- EMAIL MOCK (RESEND_API_KEY MISSING) ---")
-      console.log(JSON.stringify(mockResult, null, 2))
-      console.log("-----------------------------------------")
-      return mockResult
     }
 
-    try {
-      const resend = new Resend(apiKey)
-
-      const result = await resend.emails.send({
-        from: `DevCore ERP <${from}>`,
-        to,
-        subject: "Password Reset Request",
-        html: `
+    const resend = new Resend(apiKey)
+    return resend.emails.send({
+      from: `DevCore ERP <${from}>`,
+      to,
+      subject: "Password Reset Request",
+      html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
             <h2 style="color: #333;">Password Reset Request</h2>
             <p>You requested a password reset for your <b>DevCore ERP</b> account.</p>
@@ -54,28 +52,22 @@ export class EmailUtil {
             <div style="text-align: center; margin: 30px 0;">
               <a href="${resetUrl}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold;">Reset Password</a>
             </div>
-            <p>This link will expire in <strong>15 minutes</strong>.</p>
+            <p>This link will expire in <strong>${PASSWORD_RESET_MINUTES} minutes</strong>.</p>
             <p style="color: #777; font-size: 14px;">If you did not request this, please ignore this email and your password will remain unchanged.</p>
             <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
             <p style="color: #999; font-size: 12px;">Alternatively, copy and paste this link into your browser:</p>
             <p style="color: #999; font-size: 12px; word-break: break-all;">${resetUrl}</p>
           </div>
         `,
-      })
-
-      if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-        console.log("Resend response:", JSON.stringify(result, null, 2))
-      }
-
-      return result
-    } catch (error) {
-      console.error("Failed to send email via Resend:", error)
-      throw error // Re-throw to be caught in Service layer
-    }
+    })
   }
 
   /**
-   * Sends an account locked notification email.
+   * Sends a security alert when an employee account is temporarily locked after repeated failures.
+   *
+   * @param to - Recipient email address.
+   * @param data - Lockout summary including employee name, unlock timestamp, and failure count.
+   * @returns Resend SDK delivery response or a mock marker when API key is absent.
    */
   static async sendAccountLockedEmail(
     to: string,
@@ -84,32 +76,22 @@ export class EmailUtil {
       lockedUntil: Date
       failedAttempts: number
     },
-  ): Promise<any> {
+  ): Promise<unknown> {
     const apiKey = process.env.RESEND_API_KEY
-    const from = process.env.EMAIL_FROM || "noreply@smartpcstore.id.vn"
-
-    const lockTimeStr = data.lockedUntil.toLocaleTimeString()
-    const lockExpiryStr = data.lockedUntil.toLocaleString()
-
-    if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-      console.log(`[DEBUG] Account Locked Email to: ${to}`)
-      console.log(`[DEBUG] Locked Until: ${lockExpiryStr}`)
-    }
+    const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM
+    const lockExpiryStr = data.lockedUntil.toISOString()
 
     if (!apiKey) {
-      console.log("--- EMAIL MOCK (ACCOUNT LOCKED) ---")
-      console.log(`To: ${to}, Locked Until: ${lockExpiryStr}`)
+      logger.warn("RESEND_API_KEY missing; account locked alert skipped in mock mode.")
       return { mocked: true }
     }
 
-    try {
-      const resend = new Resend(apiKey)
-
-      return await resend.emails.send({
-        from: `DevCore Security <${from}>`,
-        to,
-        subject: "Security Alert: Account Temporarily Locked",
-        html: `
+    const resend = new Resend(apiKey)
+    return resend.emails.send({
+      from: `DevCore Security <${from}>`,
+      to,
+      subject: "Security Alert: Account Temporarily Locked",
+      html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ffcccc; border-radius: 10px;">
             <h2 style="color: #d9534f;">Security Alert</h2>
             <p>Hello <strong>${data.fullName}</strong>,</p>
@@ -123,53 +105,41 @@ export class EmailUtil {
             <p style="color: #999; font-size: 12px;">This is an automated security notification from <b>DevCore ERP</b>.</p>
           </div>
         `,
-      })
-    } catch (error) {
-      console.error("Failed to send account locked email:", error)
-      throw error
-    }
+    })
   }
 
   /**
-   * Sends new account credentials email to the specified user using Resend.
+   * Sends initial onboarding login credentials to a newly provisioned employee.
+   * Never prints plaintext credentials to server logs when API delivery is mocked.
+   *
+   * @param to - Recipient email address.
+   * @param username - Assigned login username.
+   * @param password - Temporary initial password.
+   * @returns Resend SDK delivery response or a mock marker when API key is absent.
    */
   static async sendNewEmployeeCredentialsEmail(
     to: string,
     username: string,
     password: string,
-  ): Promise<any> {
+  ): Promise<unknown> {
     const apiKey = process.env.RESEND_API_KEY
-    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173"
-    const from = process.env.EMAIL_FROM || "noreply@smartpcstore.id.vn"
-
-    if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-      console.log(`[DEBUG] Email to: ${to}`)
-      console.log(`[DEBUG] Generated Username: ${username}`)
-      console.log(`[DEBUG] Generated Password: ${password}`)
-    }
+    const clientUrl = process.env.CLIENT_URL || DEFAULT_CLIENT_URL
+    const from = process.env.EMAIL_FROM || DEFAULT_EMAIL_FROM
 
     if (!apiKey) {
-      const mockResult = {
+      logger.warn("RESEND_API_KEY missing; new employee credentials email skipped in mock mode.")
+      return {
         mocked: true,
-        to,
-        username,
-        password,
-        message: "RESEND_API_KEY missing, email was mocked to console.",
+        message: "RESEND_API_KEY missing; email delivery skipped.",
       }
-      console.log("--- EMAIL MOCK (NEW EMPLOYEE CREDENTIALS) ---")
-      console.log(JSON.stringify(mockResult, null, 2))
-      console.log("---------------------------------------------")
-      return mockResult
     }
 
-    try {
-      const resend = new Resend(apiKey)
-
-      const result = await resend.emails.send({
-        from: `DevCore ERP <${from}>`,
-        to,
-        subject: "Welcome to DevCore ERP - Your Account Credentials",
-        html: `
+    const resend = new Resend(apiKey)
+    return resend.emails.send({
+      from: `DevCore ERP <${from}>`,
+      to,
+      subject: "Welcome to DevCore ERP - Your Account Credentials",
+      html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
             <h2 style="color: #333;">Welcome to DevCore ERP</h2>
             <p>Hello,</p>
@@ -186,16 +156,6 @@ export class EmailUtil {
             <p style="color: #999; font-size: 12px;">This is an automated notification from <b>DevCore ERP</b>.</p>
           </div>
         `,
-      })
-
-      if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
-        console.log("Resend response:", JSON.stringify(result, null, 2))
-      }
-
-      return result
-    } catch (error) {
-      console.error("Failed to send credentials email via Resend:", error)
-      throw error
-    }
+    })
   }
 }

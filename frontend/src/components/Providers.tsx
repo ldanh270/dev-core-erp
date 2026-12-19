@@ -1,8 +1,10 @@
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { i18n } from "@/i18n"
 
 import type { ReactNode } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { I18nextProvider } from "react-i18next"
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,8 +17,10 @@ const queryClient = new QueryClient({
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>{children}</TooltipProvider>
-    </QueryClientProvider>
+    <I18nextProvider i18n={i18n}>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>{children}</TooltipProvider>
+      </QueryClientProvider>
+    </I18nextProvider>
   )
 }

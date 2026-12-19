@@ -1,21 +1,19 @@
-import { LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
-import { APPLICATION_TYPES, REGIME_TYPE } from "@/config/entities/attendance.config"
+import { APPLICATION_TYPES, LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
-import { useSubmitApplication } from "@/hooks/application/useSubmitApplication"
+import { useSubmitApplication } from "@/hooks/application/use-submit-application"
+import { toast } from "@/lib/toast"
 
 import { useState } from "react"
 
-import { toast } from "sonner"
-
 const { VALIDATION } = APPLICATION_MESSAGES
 
-export interface SubmitApplicationFormState {
+export interface ISubmitApplicationFormState {
   startDate: string
   endDate: string
   reason: string
   note: string
-  leaveType: string
-  leaveRegimeType: "paid" | "unpaid"
+  leaveRegimeType: "PAID" | "UNPAID"
+  leaveSession: "FULL_DAY" | "MORNING" | "AFTERNOON"
   employeeShiftId: string
   durationMinutes: number
   isLate: boolean
@@ -24,7 +22,7 @@ export interface SubmitApplicationFormState {
   location: string
 }
 
-interface UseSubmitApplicationFormProps {
+interface IUseSubmitApplicationFormProps {
   selectedType: string
   onSuccess: () => void
   onClose: () => void
@@ -34,16 +32,16 @@ export function useSubmitApplicationForm({
   selectedType,
   onSuccess,
   onClose,
-}: UseSubmitApplicationFormProps) {
+}: IUseSubmitApplicationFormProps) {
   const { isSubmitting, submitApplication } = useSubmitApplication()
 
-  const [form, setForm] = useState<SubmitApplicationFormState>({
+  const [form, setForm] = useState<ISubmitApplicationFormState>({
     startDate: "",
     endDate: "",
     reason: "",
     note: "",
-    leaveType: LEAVE_TYPE_OPTIONS[0].value as string,
-    leaveRegimeType: REGIME_TYPE.PAID as "paid" | "unpaid",
+    leaveRegimeType: REGIME_TYPE.PAID,
+    leaveSession: LEAVE_SESSION.FULL_DAY,
     employeeShiftId: "",
     durationMinutes: 30,
     isLate: true,
@@ -68,8 +66,8 @@ export function useSubmitApplicationForm({
     switch (selectedType) {
       case APPLICATION_TYPES.LEAVE.LABEL:
         detail = {
-          leaveType: form.leaveType,
           regimeType: form.leaveRegimeType,
+          session: form.leaveSession,
         }
         break
 

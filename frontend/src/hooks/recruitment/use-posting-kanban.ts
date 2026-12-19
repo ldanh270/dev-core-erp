@@ -1,12 +1,13 @@
 import { DEFAULT_KANBAN_COLOR, KANBAN_PALETTE_COLORS } from "@/config/entities/project.config"
+import { useLocale } from "@/hooks/use-locale"
 import { applicationApi, jobPostingApi } from "@/lib/api/recruitment.api"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import { toast } from "@/lib/toast"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { useRecruitmentKanbanDnd } from "./use-recruitment-kanban-dnd"
 
@@ -18,6 +19,7 @@ export { colors as POSTING_STAGE_COLORS }
  * for Job Posting-level Kanban boards.
  */
 export function usePostingKanban(postingId: string, canManageStages: boolean) {
+  const { t } = useLocale()
   const queryClient = useQueryClient()
   const [isAddColumnOpen, setIsAddColumnOpen] = useState(false)
   const [isEditColumnOpen, setIsEditColumnOpen] = useState(false)
@@ -26,7 +28,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
   const [columnColor, setColumnColor] = useState<string>(DEFAULT_KANBAN_COLOR)
   const [columnIsCompleted, setColumnIsCompleted] = useState(false)
   const [columnIsDefault, setColumnIsDefault] = useState(false)
-  const [selectedColumn, setSelectedColumn] = useState<RecruitmentPipelineStage | null>(null)
+  const [selectedColumn, setSelectedColumn] = useState<IRecruitmentPipelineStage | null>(null)
   const [fallbackColumnId, setFallbackColumnId] = useState("")
 
   const stagesKey = ["recruitment", "posting-stages", postingId] as const
@@ -46,7 +48,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
 
   const { data: statuses = [], isLoading: isLoadingStatuses } = stagesQuery
   const { data: applicationResult, isLoading: isLoadingTasks } = applicationsQuery
-  const tasks = (applicationResult?.data ?? []) as KanbanApplication[]
+  const tasks = (applicationResult?.data ?? []) as IKanbanApplication[]
 
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: stagesKey })
@@ -73,7 +75,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
       }),
     onSuccess: () => {
       refresh()
-      toast.success("Đã tạo cột trạng thái mới")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageCreated"))
       setIsAddColumnOpen(false)
       resetForm()
     },
@@ -92,7 +94,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
         : Promise.reject(new Error("No column selected")),
     onSuccess: () => {
       refresh()
-      toast.success("Đã cập nhật trạng thái")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageUpdated"))
       setIsEditColumnOpen(false)
       resetForm()
     },
@@ -106,7 +108,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
         : Promise.reject(new Error("No column selected")),
     onSuccess: () => {
       refresh()
-      toast.success("Đã xóa cột trạng thái")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.stageDeleted"))
       setIsDeleteConfirmOpen(false)
       resetForm()
     },
@@ -141,7 +143,7 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
       if (context?.previousData) queryClient.setQueryData(applicationsKey, context.previousData)
       toast.error(extractErrorMessage(error))
     },
-    onSuccess: () => toast.success("Đã di chuyển ứng viên"),
+    onSuccess: () => toast.success(t("recruitment:candidatesKanban.kanban.toasts.candidateMoved")),
     onSettled: refresh,
   })
 
@@ -153,14 +155,14 @@ export function usePostingKanban(postingId: string, canManageStages: boolean) {
     const [removed] = ordered.splice(sourceIndex, 1)
     ordered.splice(targetIndex, 0, removed)
     const updated = ordered.map((stage, position) => ({ ...stage, position }))
-    const previous = queryClient.getQueryData<RecruitmentPipelineStage[]>(stagesKey)
+    const previous = queryClient.getQueryData<IRecruitmentPipelineStage[]>(stagesKey)
     queryClient.setQueryData(stagesKey, updated)
     try {
       await jobPostingApi.reorderStages(
         postingId,
         updated.map((stage) => stage.id),
       )
-      toast.success("Đã cập nhật thứ tự các cột")
+      toast.success(t("recruitment:candidatesKanban.kanban.toasts.columnsReordered"))
     } catch (error) {
       if (previous) queryClient.setQueryData(stagesKey, previous)
       toast.error(extractErrorMessage(error))

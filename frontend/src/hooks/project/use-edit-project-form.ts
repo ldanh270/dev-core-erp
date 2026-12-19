@@ -1,20 +1,21 @@
 import { PROJECT_STATUSES, TASK_CREATION_POLICIES } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import { projectApi } from "@/lib/api/project.api"
-import type { Project } from "@/types/project.types"
+import { toast } from "@/lib/toast"
+import type { IProject } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { startTransition, useEffect, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 export const SELECT_NONE_VALUE = "none"
 
-interface UseEditProjectFormProps {
+interface IUseEditProjectFormProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  project: Project
+  project: IProject
   trackers: { code: string; name: string }[]
 }
 
@@ -27,7 +28,7 @@ export function useEditProjectForm({
   projectId,
   project,
   trackers,
-}: UseEditProjectFormProps) {
+}: IUseEditProjectFormProps) {
   const queryClient = useQueryClient()
 
   const [editProjectName, setEditProjectName] = useState("")
@@ -75,13 +76,13 @@ export function useEditProjectForm({
   const updateProjectMutation = useMutation({
     mutationFn: async () => {
       if (!editProjectName.trim()) {
-        throw new Error("Vui lòng nhập tên dự án")
+        throw new Error(i18n.t("project:hooks.projectForm.nameRequired"))
       }
       if (editProjectStart && editProjectEnd) {
         const start = new Date(editProjectStart)
         const end = new Date(editProjectEnd)
         if (start > end) {
-          throw new Error("Ngày bắt đầu không được lớn hơn ngày kết thúc dự kiến")
+          throw new Error(i18n.t("project:hooks.projectForm.startAfterEnd"))
         }
       }
       return projectApi.update(projectId, {
@@ -100,7 +101,7 @@ export function useEditProjectForm({
       void queryClient.invalidateQueries({ queryKey: ["projects"] })
       onOpenChange(false)
       setEditProjectError(null)
-      toast.success("Cập nhật thông tin dự án thành công")
+      toast.success(i18n.t("project:hooks.projectForm.updateSuccess"))
     },
     onError: (err: unknown) => {
       setEditProjectError(extractErrorMessage(err))
@@ -111,7 +112,7 @@ export function useEditProjectForm({
     e.preventDefault()
     setEditProjectError(null)
     if (editProjectTrackers.length === 0) {
-      setEditProjectError("Vui lòng chọn ít nhất 1 loại yêu cầu.")
+      setEditProjectError(i18n.t("project:hooks.projectForm.trackerRequired"))
       return
     }
     updateProjectMutation.mutate()

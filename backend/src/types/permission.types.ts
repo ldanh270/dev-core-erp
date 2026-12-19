@@ -3,7 +3,7 @@ import { SORT_ORDER } from "@/configs/system/db.config.ts"
 /**
  * Domain interface representing a Permission.
  */
-export interface Permission {
+export interface IPermission {
   id: string
   name: string
   code: string
@@ -21,7 +21,7 @@ export interface Permission {
 /**
  * DTO for creating a new Permission.
  */
-export interface CreatePermissionDto {
+export interface ICreatePermissionDto {
   name: string
   code: string
   module: string
@@ -32,7 +32,7 @@ export interface CreatePermissionDto {
 /**
  * DTO for updating an existing Permission.
  */
-export interface UpdatePermissionDto {
+export interface IUpdatePermissionDto {
   name?: string
   code?: string
   module?: string
@@ -44,7 +44,7 @@ export interface UpdatePermissionDto {
 /**
  * Query parameters structure for listing permissions.
  */
-export interface PermissionListQuery {
+export interface IPermissionListQuery {
   page?: number
   limit?: number
   search?: string
@@ -56,8 +56,8 @@ export interface PermissionListQuery {
 /**
  * DTO for a paginated list of permissions.
  */
-export interface PaginatedPermissionsDto {
-  data: Permission[]
+export interface IPaginatedPermissionsDto {
+  data: IPermission[]
   meta: {
     total: number
     page: number
@@ -70,11 +70,11 @@ export interface PaginatedPermissionsDto {
  * Interface boundary for Permission repository database queries.
  */
 export interface IPermissionRepository {
-  listPermissionsPaginated(query: PermissionListQuery): Promise<PaginatedPermissionsDto>
-  findById(id: string): Promise<Permission | null>
-  findByCode(code: string, includeSoftDeleted?: boolean): Promise<Permission | null>
-  createPermission(data: CreatePermissionDto): Promise<Permission>
-  updatePermission(id: string, data: UpdatePermissionDto): Promise<Permission | null>
+  listPermissionsPaginated(query: IPermissionListQuery): Promise<IPaginatedPermissionsDto>
+  findById(id: string): Promise<IPermission | null>
+  findByCode(code: string, includeSoftDeleted?: boolean): Promise<IPermission | null>
+  createPermission(data: ICreatePermissionDto): Promise<IPermission>
+  updatePermission(id: string, data: IUpdatePermissionDto): Promise<IPermission | null>
   deletePermission(id: string, actorId: string): Promise<boolean>
   countRoleAssignments(id: string): Promise<number>
 }
@@ -83,12 +83,12 @@ export interface IPermissionRepository {
  * Interface boundary for Permission service business logic.
  */
 export interface IPermissionService {
-  listPermissions(query: PermissionListQuery): Promise<PaginatedPermissionsDto>
-  getPermission(id: string): Promise<Permission | null>
-  createPermission(data: CreatePermissionDto & { actorId: string }): Promise<Permission>
+  listPermissions(query: IPermissionListQuery): Promise<IPaginatedPermissionsDto>
+  getPermission(id: string): Promise<IPermission | null>
+  createPermission(data: ICreatePermissionDto & { actorId: string }): Promise<IPermission>
   updatePermission(
     id: string,
-    data: UpdatePermissionDto & { actorId: string },
-  ): Promise<Permission | null>
+    data: IUpdatePermissionDto & { actorId: string },
+  ): Promise<IPermission | null>
   deletePermission(id: string, actorId: string): Promise<boolean>
 }

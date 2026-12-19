@@ -1,9 +1,10 @@
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { useLocale } from "@/hooks/use-locale"
 
 import { LayoutGrid, List } from "lucide-react"
 
-export interface InterviewsViewToggleProps {
+export interface IInterviewsViewToggleProps {
   viewMode: "table" | "cards"
   onViewModeChange: (mode: "table" | "cards") => void
 }
@@ -11,7 +12,9 @@ export interface InterviewsViewToggleProps {
 /**
  * Pure UI presenter rendering a toggle button group between table and card view modes.
  */
-export function InterviewsViewToggle({ viewMode, onViewModeChange }: InterviewsViewToggleProps) {
+export function InterviewsViewToggle({ viewMode, onViewModeChange }: IInterviewsViewToggleProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-1 border border-border rounded-full p-0.5 bg-muted/20">
       <Tooltip>
@@ -24,11 +27,13 @@ export function InterviewsViewToggle({ viewMode, onViewModeChange }: InterviewsV
             }}
             className="h-7 px-3 rounded-full text-xs gap-1.5"
           >
-            <List className="h-3.5 w-3.5" />
-            Bảng
+            <List className="size-3.5 " />
+            {t("recruitment:interviewsOffers.interviewsPage.viewToggle.table")}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Xem dạng bảng</TooltipContent>
+        <TooltipContent>
+          {t("recruitment:interviewsOffers.interviewsPage.viewToggle.tableTooltip")}
+        </TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger asChild>
@@ -40,11 +45,13 @@ export function InterviewsViewToggle({ viewMode, onViewModeChange }: InterviewsV
             }}
             className="h-7 px-3 rounded-full text-xs gap-1.5"
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Thẻ
+            <LayoutGrid className="size-3.5 " />
+            {t("recruitment:interviewsOffers.interviewsPage.viewToggle.cards")}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Xem dạng thẻ</TooltipContent>
+        <TooltipContent>
+          {t("recruitment:interviewsOffers.interviewsPage.viewToggle.cardsTooltip")}
+        </TooltipContent>
       </Tooltip>
     </div>
   )

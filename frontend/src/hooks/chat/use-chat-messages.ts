@@ -1,12 +1,17 @@
 import { CHAT_CONFIG, CHAT_STREAM_EVENT } from "@/config/entities/chat.config"
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
-import type { ConversationSummaryDto, ForwardMessageDto, SendMessageDto } from "@/types/chat.types"
+import type {
+  IConversationSummaryDto,
+  IForwardMessageDto,
+  ISendMessageDto,
+} from "@/types/chat.types"
 
 import { useCallback } from "react"
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { getChatApiErrorMessage } from "./chat-api-error"
 import { applyMessageEvent } from "./chat-message-cache"
@@ -40,7 +45,7 @@ export function useChatMessages(conversationId?: string) {
   const messages = messagesQuery.data?.pages.slice().reverse().flat() ?? []
 
   const sendMutation = useMutation({
-    mutationFn: (dto: SendMessageDto) => {
+    mutationFn: (dto: ISendMessageDto) => {
       if (!conversationId) throw new Error("Conversation ID is required")
       return chatApi.sendMessage(conversationId, dto)
     },
@@ -48,7 +53,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.CREATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể gửi tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.sendMessageError")))
     },
   })
 
@@ -59,7 +64,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.UPDATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể chỉnh sửa tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.editMessageError")))
     },
   })
 
@@ -69,7 +74,7 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.RECALLED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể thu hồi tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.recallMessageError")))
     },
   })
 
@@ -80,21 +85,21 @@ export function useChatMessages(conversationId?: string) {
       applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.UPDATED, message }, user?.id)
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể cập nhật trạng thái ghim"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.pinMessageError")))
     },
   })
 
   const forwardMessageMutation = useMutation({
-    mutationFn: ({ messageId, ...dto }: { messageId: string } & ForwardMessageDto) =>
+    mutationFn: ({ messageId, ...dto }: { messageId: string } & IForwardMessageDto) =>
       chatApi.forwardMessage(messageId, dto),
     onSuccess: (messages) => {
       messages.forEach((message) => {
         applyMessageEvent(queryClient, { type: CHAT_STREAM_EVENT.CREATED, message }, user?.id)
       })
-      toast.success("Đã chuyển tiếp tin nhắn")
+      toast.success(i18n.t("chat:toasts.forwardMessageSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể chuyển tiếp tin nhắn"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.forwardMessageError")))
     },
   })
 
@@ -104,7 +109,7 @@ export function useChatMessages(conversationId?: string) {
       return chatApi.markAsRead(conversationId)
     },
     onSuccess: () => {
-      queryClient.setQueryData<ConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
+      queryClient.setQueryData<IConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
         if (!old) return old
         return old.map((conversation) =>
           conversation.id === conversationId ? { ...conversation, unreadCount: 0 } : conversation,

@@ -4,17 +4,18 @@ import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import type {
+  IProfileDto,
+  IProfileEmployeeDocument,
+  IProfileEmployeeDocumentWithPassword,
   IProfileRepository,
   IProfileService,
-  ProfileDto,
-  ProfileEmployeeDocument,
-  ProfileEmployeeDocumentWithPassword,
-  UpdatePersonalEmployeeLinkDto,
-  UpdateProfileDto,
+  IUpdatePersonalEmployeeLinkDto,
+  IUpdateProfileDto,
 } from "@/types/profile.types.ts"
 import { CloudinaryUtil } from "@/utils/cloudinary.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 const LAYER_NAME = "ProfileService"
 
@@ -24,7 +25,7 @@ const LAYER_NAME = "ProfileService"
  * @param emp - Employee document from repository
  * @returns Clean, structured profile DTO with resolved permissions
  */
-async function toProfileDto(emp: ProfileEmployeeDocument): Promise<ProfileDto> {
+async function toProfileDto(emp: IProfileEmployeeDocument): Promise<IProfileDto> {
   const authContext = await authorizationService.getAuthorizationContext(emp.id)
   const roles = Array.from(authContext.roles)
   const linked = emp.personalEmployee
@@ -78,7 +79,7 @@ export class ProfileService implements IProfileService {
    * @returns Detailed employee profile DTO
    * @throws {AppError} When employee profile is not found
    */
-  async getMyProfile(empId: string): Promise<ProfileDto> {
+  async getMyProfile(empId: string): Promise<IProfileDto> {
     const employee = await this.repo.findById(empId)
 
     if (!employee) {
@@ -96,7 +97,7 @@ export class ProfileService implements IProfileService {
    * @returns Updated employee profile DTO
    * @throws {AppError} When employee profile is not found
    */
-  async updateMyProfile(empId: string, data: UpdateProfileDto): Promise<ProfileDto> {
+  async updateMyProfile(empId: string, data: IUpdateProfileDto): Promise<IProfileDto> {
     const updated = await this.repo.updateProfile(empId, data)
 
     if (!updated) {
@@ -115,7 +116,7 @@ export class ProfileService implements IProfileService {
    * @returns Updated employee profile DTO with new avatar URL
    * @throws {AppError} When Cloudinary is misconfigured or upload fails
    */
-  async uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<ProfileDto> {
+  async uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<IProfileDto> {
     // Check if Cloudinary is configured
     try {
       assertCloudinaryConfigured()
@@ -134,7 +135,7 @@ export class ProfileService implements IProfileService {
     // Delete old Cloudinary asset if it exists
     if (current.avatarId) {
       await cloudinary.uploader.destroy(current.avatarId).catch(() => {
-        console.warn(`[ProfileService] Could not delete old avatar: ${current.avatarId}`)
+        logger.warn(`[ProfileService] Could not delete old avatar: ${current.avatarId}`)
       })
     }
 
@@ -199,8 +200,8 @@ export class ProfileService implements IProfileService {
    */
   async updatePersonalEmployeeLink(
     empId: string,
-    data: UpdatePersonalEmployeeLinkDto,
-  ): Promise<ProfileDto> {
+    data: IUpdatePersonalEmployeeLinkDto,
+  ): Promise<IProfileDto> {
     const account = await this.repo.findById(empId)
     if (!account) {
       throw new AppError("Profile not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)

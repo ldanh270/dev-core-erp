@@ -6,11 +6,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { REQUISITION_PRIORITY } from "@/config/entities/recruitment.config"
+import {
+  REQUISITION_PRIORITY,
+  getRequisitionPriorityLabel,
+} from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Filter, RotateCcw } from "lucide-react"
 
-export interface RequisitionsPriorityFilterProps {
+export interface IRequisitionsPriorityFilterProps {
   priorityFilter: string
   hasActiveFilters: boolean
   onPriorityChange: (value: string) => void
@@ -26,20 +30,34 @@ export function RequisitionsPriorityFilter({
   hasActiveFilters,
   onPriorityChange,
   onResetFilters,
-}: RequisitionsPriorityFilterProps) {
+}: IRequisitionsPriorityFilterProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex items-center gap-2">
-      <Filter className="h-3.5 w-3.5 text-muted-foreground hidden sm:block" />
+      <Filter className="size-3.5  text-muted-foreground hidden sm:block" />
       <Select value={priorityFilter} onValueChange={onPriorityChange}>
-        <SelectTrigger className="w-[150px] text-sm font-semibold bg-background rounded-full">
-          <SelectValue placeholder="Độ ưu tiên" />
+        <SelectTrigger className="w-37.5 text-sm font-semibold bg-background rounded-full">
+          <SelectValue
+            placeholder={t("recruitment:coreDashboard.requisitions.priorityFilter.placeholder")}
+          />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="all">Tất cả ưu tiên</SelectItem>
-          <SelectItem value={REQUISITION_PRIORITY.URGENT}>Khẩn cấp</SelectItem>
-          <SelectItem value={REQUISITION_PRIORITY.HIGH}>Cao</SelectItem>
-          <SelectItem value={REQUISITION_PRIORITY.MEDIUM}>Trung bình</SelectItem>
-          <SelectItem value={REQUISITION_PRIORITY.LOW}>Thấp</SelectItem>
+          <SelectItem value="all">
+            {t("recruitment:coreDashboard.requisitions.priorityFilter.allPriorities")}
+          </SelectItem>
+          <SelectItem value={REQUISITION_PRIORITY.URGENT}>
+            {getRequisitionPriorityLabel(REQUISITION_PRIORITY.URGENT)}
+          </SelectItem>
+          <SelectItem value={REQUISITION_PRIORITY.HIGH}>
+            {getRequisitionPriorityLabel(REQUISITION_PRIORITY.HIGH)}
+          </SelectItem>
+          <SelectItem value={REQUISITION_PRIORITY.MEDIUM}>
+            {getRequisitionPriorityLabel(REQUISITION_PRIORITY.MEDIUM)}
+          </SelectItem>
+          <SelectItem value={REQUISITION_PRIORITY.LOW}>
+            {getRequisitionPriorityLabel(REQUISITION_PRIORITY.LOW)}
+          </SelectItem>
         </SelectContent>
       </Select>
 
@@ -49,8 +67,8 @@ export function RequisitionsPriorityFilter({
           onClick={onResetFilters}
           className="h-10 px-4 text-sm font-semibold gap-1.5 rounded-full text-muted-foreground hover:text-foreground"
         >
-          <RotateCcw className="h-4 w-4" />
-          Xóa lọc
+          <RotateCcw className="size-4 " />
+          {t("recruitment:coreDashboard.requisitions.priorityFilter.clearFilters")}
         </Button>
       )}
     </div>

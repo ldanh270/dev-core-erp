@@ -2,17 +2,17 @@ import { API_ENDPOINTS } from "@/config/api.config"
 import { CHAT_CONFIG, type IChatMessageType } from "@/config/entities/chat.config"
 import apiClient from "@/lib/api-client"
 import type {
-  AddChatParticipantsDto,
-  ChatMessageDto,
-  ConversationSummaryDto,
-  CreateDirectConversationDto,
-  CreateGroupConversationDto,
-  ForwardMessageDto,
-  MentionEmployeeItem,
-  MentionProjectItem,
-  MentionTaskItem,
-  SendMessageDto,
-  UpdateParticipantSettingsDto,
+  IAddChatParticipantsDto,
+  IChatMessageDto,
+  IConversationSummaryDto,
+  ICreateDirectConversationDto,
+  ICreateGroupConversationDto,
+  IForwardMessageDto,
+  IMentionEmployeeItem,
+  IMentionProjectItem,
+  IMentionTaskItem,
+  ISendMessageDto,
+  IUpdateParticipantSettingsDto,
 } from "@/types/chat.types"
 
 /**
@@ -22,16 +22,16 @@ import type {
  */
 export const chatApi = {
   /** Fetch the signed-in employee's visible conversation summaries. */
-  async getConversations(): Promise<ConversationSummaryDto[]> {
-    const res = await apiClient.get<{ data: ConversationSummaryDto[] }>(
+  async getConversations(): Promise<IConversationSummaryDto[]> {
+    const res = await apiClient.get<{ data: IConversationSummaryDto[] }>(
       API_ENDPOINTS.CHAT.CONVERSATIONS,
     )
     return res.data.data || []
   },
 
   /** Fetch a conversation only if the signed-in employee is an active participant. */
-  async getConversationDetail(id: string): Promise<ConversationSummaryDto> {
-    const res = await apiClient.get<{ data: ConversationSummaryDto }>(
+  async getConversationDetail(id: string): Promise<IConversationSummaryDto> {
+    const res = await apiClient.get<{ data: IConversationSummaryDto }>(
       API_ENDPOINTS.CHAT.CONVERSATION_DETAIL(id),
     )
     return res.data.data
@@ -39,9 +39,9 @@ export const chatApi = {
 
   /** Return the existing direct conversation for this pair or create it if absent. */
   async createDirectConversation(
-    dto: CreateDirectConversationDto,
-  ): Promise<ConversationSummaryDto> {
-    const res = await apiClient.post<{ data: ConversationSummaryDto }>(
+    dto: ICreateDirectConversationDto,
+  ): Promise<IConversationSummaryDto> {
+    const res = await apiClient.post<{ data: IConversationSummaryDto }>(
       API_ENDPOINTS.CHAT.DIRECT,
       dto,
     )
@@ -49,8 +49,10 @@ export const chatApi = {
   },
 
   /** Create a group; the server adds the signed-in employee to the supplied member IDs. */
-  async createGroupConversation(dto: CreateGroupConversationDto): Promise<ConversationSummaryDto> {
-    const res = await apiClient.post<{ data: ConversationSummaryDto }>(
+  async createGroupConversation(
+    dto: ICreateGroupConversationDto,
+  ): Promise<IConversationSummaryDto> {
+    const res = await apiClient.post<{ data: IConversationSummaryDto }>(
       API_ENDPOINTS.CHAT.GROUP,
       dto,
     )
@@ -60,9 +62,9 @@ export const chatApi = {
   /** Add employees to a group the signed-in employee can access. */
   async addParticipants(
     conversationId: string,
-    dto: AddChatParticipantsDto,
-  ): Promise<ConversationSummaryDto> {
-    const res = await apiClient.post<{ data: ConversationSummaryDto }>(
+    dto: IAddChatParticipantsDto,
+  ): Promise<IConversationSummaryDto> {
+    const res = await apiClient.post<{ data: IConversationSummaryDto }>(
       API_ENDPOINTS.CHAT.PARTICIPANTS(conversationId),
       dto,
     )
@@ -78,11 +80,11 @@ export const chatApi = {
     conversationId: string,
     limit: number = CHAT_CONFIG.DEFAULT_PAGE_SIZE,
     beforeCursor?: string,
-  ): Promise<ChatMessageDto[]> {
+  ): Promise<IChatMessageDto[]> {
     const params: Record<string, string | number> = { limit }
     if (beforeCursor) params["beforeCursor"] = beforeCursor
 
-    const res = await apiClient.get<{ data: ChatMessageDto[] }>(
+    const res = await apiClient.get<{ data: IChatMessageDto[] }>(
       API_ENDPOINTS.CHAT.MESSAGES(conversationId),
       { params },
     )
@@ -90,8 +92,8 @@ export const chatApi = {
   },
 
   /** Search the authenticated member's conversation history by message text. */
-  async searchMessages(conversationId: string, query: string): Promise<ChatMessageDto[]> {
-    const res = await apiClient.get<{ data: ChatMessageDto[] }>(
+  async searchMessages(conversationId: string, query: string): Promise<IChatMessageDto[]> {
+    const res = await apiClient.get<{ data: IChatMessageDto[] }>(
       API_ENDPOINTS.CHAT.SEARCH_MESSAGES(conversationId),
       { params: { q: query } },
     )
@@ -99,8 +101,8 @@ export const chatApi = {
   },
 
   /** Persist a text, attachment, or mention-token message and return its enriched DTO. */
-  async sendMessage(conversationId: string, dto: SendMessageDto): Promise<ChatMessageDto> {
-    const res = await apiClient.post<{ data: ChatMessageDto }>(
+  async sendMessage(conversationId: string, dto: ISendMessageDto): Promise<IChatMessageDto> {
+    const res = await apiClient.post<{ data: IChatMessageDto }>(
       API_ENDPOINTS.CHAT.MESSAGES(conversationId),
       dto,
     )
@@ -108,8 +110,8 @@ export const chatApi = {
   },
 
   /** Edit the signed-in employee's own message text. */
-  async editMessage(messageId: string, content: string): Promise<ChatMessageDto> {
-    const res = await apiClient.patch<{ data: ChatMessageDto }>(
+  async editMessage(messageId: string, content: string): Promise<IChatMessageDto> {
+    const res = await apiClient.patch<{ data: IChatMessageDto }>(
       API_ENDPOINTS.CHAT.MESSAGE_DETAIL(encodeURIComponent(messageId)),
       { content },
     )
@@ -117,16 +119,16 @@ export const chatApi = {
   },
 
   /** Recall the signed-in employee's own message for all conversation participants. */
-  async recallMessage(messageId: string): Promise<ChatMessageDto> {
-    const res = await apiClient.delete<{ data: ChatMessageDto }>(
+  async recallMessage(messageId: string): Promise<IChatMessageDto> {
+    const res = await apiClient.delete<{ data: IChatMessageDto }>(
       API_ENDPOINTS.CHAT.MESSAGE_DETAIL(encodeURIComponent(messageId)),
     )
     return res.data.data
   },
 
   /** Set the shared pin state of an active message. */
-  async setMessagePinned(messageId: string, isPinned: boolean): Promise<ChatMessageDto> {
-    const res = await apiClient.patch<{ data: ChatMessageDto }>(
+  async setMessagePinned(messageId: string, isPinned: boolean): Promise<IChatMessageDto> {
+    const res = await apiClient.patch<{ data: IChatMessageDto }>(
       API_ENDPOINTS.CHAT.PIN_MESSAGE(encodeURIComponent(messageId)),
       { isPinned },
     )
@@ -134,8 +136,8 @@ export const chatApi = {
   },
 
   /** Forward a message to multiple existing conversations. */
-  async forwardMessage(messageId: string, dto: ForwardMessageDto): Promise<ChatMessageDto[]> {
-    const res = await apiClient.post<{ data: ChatMessageDto[] }>(
+  async forwardMessage(messageId: string, dto: IForwardMessageDto): Promise<IChatMessageDto[]> {
+    const res = await apiClient.post<{ data: IChatMessageDto[] }>(
       API_ENDPOINTS.CHAT.FORWARD_MESSAGE(encodeURIComponent(messageId)),
       dto,
     )
@@ -150,7 +152,7 @@ export const chatApi = {
   /** Update pin, mute, or restriction preferences for this member only. */
   async updateSettings(
     conversationId: string,
-    settings: UpdateParticipantSettingsDto,
+    settings: IUpdateParticipantSettingsDto,
   ): Promise<void> {
     await apiClient.patch(API_ENDPOINTS.CHAT.SETTINGS(conversationId), settings)
   },
@@ -193,8 +195,8 @@ export const chatApi = {
   async searchMentionEmployees(
     q: string,
     limit: number = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionEmployeeItem[]> {
-    const res = await apiClient.get<{ data: MentionEmployeeItem[] }>(
+  ): Promise<IMentionEmployeeItem[]> {
+    const res = await apiClient.get<{ data: IMentionEmployeeItem[] }>(
       API_ENDPOINTS.CHAT.MENTION_EMPLOYEES,
       {
         params: { q, limit },
@@ -207,8 +209,8 @@ export const chatApi = {
   async searchMentionProjects(
     q: string,
     limit: number = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionProjectItem[]> {
-    const res = await apiClient.get<{ data: MentionProjectItem[] }>(
+  ): Promise<IMentionProjectItem[]> {
+    const res = await apiClient.get<{ data: IMentionProjectItem[] }>(
       API_ENDPOINTS.CHAT.MENTION_PROJECTS,
       {
         params: { q, limit },
@@ -222,13 +224,16 @@ export const chatApi = {
     q: string,
     limit: number = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
     projectId?: string,
-  ): Promise<MentionTaskItem[]> {
+  ): Promise<IMentionTaskItem[]> {
     const params: Record<string, string | number> = { q, limit }
     if (projectId) params["projectId"] = projectId
 
-    const res = await apiClient.get<{ data: MentionTaskItem[] }>(API_ENDPOINTS.CHAT.MENTION_TASKS, {
-      params,
-    })
+    const res = await apiClient.get<{ data: IMentionTaskItem[] }>(
+      API_ENDPOINTS.CHAT.MENTION_TASKS,
+      {
+        params,
+      },
+    )
     return res.data.data || []
   },
 }

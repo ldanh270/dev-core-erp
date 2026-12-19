@@ -6,16 +6,16 @@ import {
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import {
-  CreateProjectDto,
-  GanttDataDto,
+  ICreateProjectDto,
   IEmployeeRepository,
+  IGanttDataDto,
+  IPaginatedProjectsDto,
+  IProject,
+  IProjectListQuery,
   IProjectRepository,
   IProjectService,
   IProjectTaskStatusService,
-  PaginatedProjectsDto,
-  Project,
-  ProjectListQuery,
-  UpdateProjectDto,
+  IUpdateProjectDto,
 } from "@/types"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -45,7 +45,7 @@ export class ProjectService implements IProjectService {
   /**
    * Returns one project when the caller is allowed to view it.
    */
-  async getProject(id: string, userId: string): Promise<Project | null> {
+  async getProject(id: string, userId: string): Promise<IProject | null> {
     const project = await this.repository.findById(id)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
@@ -66,7 +66,7 @@ export class ProjectService implements IProjectService {
   /**
    * Lists projects with repository-level filtering based on the caller's visibility scope.
    */
-  async listProjects(query: ProjectListQuery, userId: string): Promise<PaginatedProjectsDto> {
+  async listProjects(query: IProjectListQuery, userId: string): Promise<IPaginatedProjectsDto> {
     const isAdminOrGM = await this.checkIsAdminOrGM(userId)
     return this.repository.listProjects(query, userId, isAdminOrGM)
   }
@@ -74,7 +74,7 @@ export class ProjectService implements IProjectService {
   /**
    * Creates a project and optionally seeds its default task-status columns.
    */
-  async createProject(data: CreateProjectDto, userId: string): Promise<Project> {
+  async createProject(data: ICreateProjectDto, userId: string): Promise<IProject> {
     const isAdminOrGM = await this.checkIsAdminOrGM(userId)
     if (!isAdminOrGM) {
       throw new AppError(
@@ -145,14 +145,18 @@ export class ProjectService implements IProjectService {
         }
       }
 
-      return project as unknown as Project
+      return project as unknown as IProject
     })
   }
 
   /**
    * Updates project metadata after validating ownership, uniqueness, and date constraints.
    */
-  async updateProject(id: string, data: UpdateProjectDto, userId: string): Promise<Project | null> {
+  async updateProject(
+    id: string,
+    data: IUpdateProjectDto,
+    userId: string,
+  ): Promise<IProject | null> {
     const project = await this.repository.findById(id)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
@@ -408,7 +412,7 @@ export class ProjectService implements IProjectService {
   /**
    * Loads the aggregated Gantt payload for a project, including tasks and member data.
    */
-  async getGanttData(projectId: string, userId: string): Promise<GanttDataDto> {
+  async getGanttData(projectId: string, userId: string): Promise<IGanttDataDto> {
     const project = await this.getProject(projectId, userId)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")

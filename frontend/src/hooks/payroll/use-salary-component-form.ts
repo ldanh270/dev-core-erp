@@ -11,13 +11,13 @@ import {
   useCreateSalaryComponent,
   useUpdateSalaryComponent,
 } from "@/hooks/payroll/use-salary-components"
+import { toast } from "@/lib/toast"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useEffect, useMemo, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 const formSchema = z.object({
@@ -34,7 +34,7 @@ const formSchema = z.object({
  */
 export type SalaryComponentFormValues = z.infer<typeof formSchema>
 
-interface UseSalaryComponentFormProps {
+interface IUseSalaryComponentFormProps {
   initialData?: ISalaryComponent | null
   onSuccess?: () => void
 }
@@ -43,7 +43,7 @@ interface UseSalaryComponentFormProps {
 export function useSalaryComponentForm({
   initialData,
   onSuccess,
-}: UseSalaryComponentFormProps = {}) {
+}: IUseSalaryComponentFormProps = {}) {
   const form = useForm<SalaryComponentFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {

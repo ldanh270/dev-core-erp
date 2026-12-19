@@ -1,10 +1,11 @@
 import { DataTablePage } from "@/components/common"
+import { ViewCandidateDialog } from "@/components/features/recruitment/ViewCandidateDialog"
 import { getCandidatesColumns } from "@/components/features/recruitment/candidates-columns"
-import { ViewCandidateDialog } from "@/components/features/recruitment/view-candidate-dialog"
 import { ROUTES } from "@/config/routes.config"
 import { useCandidatesManagement } from "@/hooks/recruitment/use-candidates-management"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Candidate } from "@/types/recruitment.types"
+import type { ICandidate } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -15,6 +16,7 @@ import { Plus, UserX } from "lucide-react"
  * Connects useCandidatesManagement hook with DataTablePage and ViewCandidateDialog.
  */
 export default function CandidatesPage() {
+  const { t, locale } = useLocale()
   const {
     page,
     setPage,
@@ -34,15 +36,15 @@ export default function CandidatesPage() {
   } = useCandidatesManagement()
 
   const columns = useMemo(
-    () => getCandidatesColumns({ onViewDetails: handleViewDetails }),
-    [handleViewDetails],
+    () => getCandidatesColumns({ onViewDetails: handleViewDetails, lng: locale }),
+    [handleViewDetails, locale],
   )
 
   return (
     <>
-      <DataTablePage<Candidate>
-        title="Ứng viên"
-        description="Quản lý danh sách ứng viên và hồ sơ"
+      <DataTablePage<ICandidate>
+        title={t("recruitment:candidatesKanban.candidates.page.title")}
+        description={t("recruitment:candidatesKanban.candidates.page.description")}
         variant="viewport"
         data={candidates}
         columns={columns}
@@ -51,12 +53,12 @@ export default function CandidatesPage() {
         search={{
           value: keyword,
           onSearch: handleSearch,
-          placeholder: "Tìm kiếm theo tên, email...",
+          placeholder: t("recruitment:candidatesKanban.candidates.page.searchPlaceholder"),
         }}
         primaryAction={
           hasPermission("recruitment.intake.manage")
             ? {
-                label: "Tiếp nhận ứng viên",
+                label: t("recruitment:candidatesKanban.candidates.page.intakeAction"),
                 icon: Plus,
                 onClick: () => {
                   routerNavigate(ROUTES.RECRUITMENT.APPLICANT_INTAKE)
@@ -66,10 +68,12 @@ export default function CandidatesPage() {
         }
         emptyState={{
           icon: UserX,
-          title: keyword ? "Không tìm thấy ứng viên phù hợp" : "Chưa có ứng viên nào",
+          title: keyword
+            ? t("recruitment:candidatesKanban.candidates.page.emptySearchTitle")
+            : t("recruitment:candidatesKanban.candidates.page.emptyTitle"),
           description: keyword
-            ? "Không có hồ sơ ứng viên nào khớp với từ khóa tìm kiếm."
-            : "Hiện tại chưa có hồ sơ ứng viên nào được tiếp nhận vào hệ thống.",
+            ? t("recruitment:candidatesKanban.candidates.page.emptySearchDescription")
+            : t("recruitment:candidatesKanban.candidates.page.emptyDescription"),
         }}
         pagination={{
           currentPage: page,

@@ -1,11 +1,11 @@
 import { ConfirmProvider } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
-import { SUBSYSTEMS, type SubsystemConfig } from "@/config/subsystem.config"
+import { type ISubsystemConfig, SUBSYSTEMS } from "@/config/subsystem.config"
 import { setNavigate } from "@/lib/router-navigator"
 import { openRoutes, privateRoutes, publicRoutes } from "@/routes"
 import { ProtectedRoute } from "@/routes/guards/ProtectedRoute"
 import { PublicRoute } from "@/routes/guards/PublicRoute"
-import { renderPrivateRoute } from "@/routes/guards/RouteRenderer"
+import { renderPrivateRoute } from "@/routes/guards/route-renderer"
 import { useAuthStore } from "@/store/auth-store"
 import { resolveSubsystemDestination } from "@/utils/navigation/resolve-subsystem-destination"
 
@@ -26,12 +26,10 @@ const NavigatorInjector = () => {
 
 const RootRedirect = () => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
-  return (
-    <Navigate to={isAuthenticated ? ROUTES.ATTENDANCE.MY_SCHEDULE : ROUTES.AUTH.LOGIN} replace />
-  )
+  return <Navigate to={isAuthenticated ? ROUTES.DASHBOARD : ROUTES.AUTH.LOGIN} replace />
 }
 
-const SubsystemRootRedirect = ({ subsystem }: { subsystem: SubsystemConfig }) => {
+const SubsystemRootRedirect = ({ subsystem }: { subsystem: ISubsystemConfig }) => {
   const user = useAuthStore((state) => state.user)
   const destination = resolveSubsystemDestination(
     subsystem.id,
@@ -40,22 +38,21 @@ const SubsystemRootRedirect = ({ subsystem }: { subsystem: SubsystemConfig }) =>
     user?.roles,
   )
 
-  if (destination !== subsystem.routePrefix) {
-    return <Navigate to={destination} replace />
-  }
-
-  const firstPath = subsystem.sidebarItems[0]?.path ?? ROUTES.PERSONAL.SCHEDULE
-  return <Navigate to={firstPath} replace />
+  const firstPath = subsystem.sidebarItems[0]?.path ?? ROUTES.DASHBOARD
+  return <Navigate to={destination !== subsystem.routePrefix ? destination : firstPath} replace />
 }
 
 const LEGACY_REDIRECTS = [
-  { path: "/personal/schedule", to: ROUTES.ATTENDANCE.MY_SCHEDULE },
+  { path: "/personal/schedule", to: ROUTES.DASHBOARD },
   { path: "/personal/availability", to: ROUTES.ATTENDANCE.MY_AVAILABILITY },
   { path: "/personal/payslips", to: ROUTES.PAYROLL.MY_PAYSLIPS },
-  { path: "/personal/projects", to: ROUTES.PROJECT.MY_PROJECTS },
+  { path: "/personal/projects", to: ROUTES.DASHBOARD },
   { path: "/personal/applications", to: ROUTES.APPLICATION.MY_APPLICATIONS },
-  { path: "/personal", to: ROUTES.ATTENDANCE.MY_SCHEDULE },
-  { path: ROUTES.PROJECT.DASHBOARD, to: ROUTES.PROJECT.MY_PROJECTS },
+  { path: "/personal", to: ROUTES.DASHBOARD },
+  { path: ROUTES.ATTENDANCE.MY_SCHEDULE, to: ROUTES.DASHBOARD },
+  { path: ROUTES.PROJECT.DASHBOARD, to: ROUTES.DASHBOARD },
+  { path: ROUTES.PROJECT.MY_PROJECTS, to: ROUTES.DASHBOARD },
+  { path: ROUTES.SETTINGS.ROLE_PERMISSIONS, to: ROUTES.SETTINGS.ROLES },
 ]
 
 export default function App() {
@@ -67,7 +64,7 @@ export default function App() {
         <Suspense
           fallback={
             <div className="flex h-screen w-full items-center justify-center bg-background">
-              <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <div className="size-12  animate-spin rounded-full border-4 border-primary border-t-transparent" />
             </div>
           }
         >

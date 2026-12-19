@@ -1,17 +1,17 @@
-import type { ChatMessageDto, ConversationSummaryDto, SendMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto, IConversationSummaryDto, ISendMessageDto } from "@/types/chat.types"
 
 /**
  * Data and action handlers required to render the selected conversation window.
  */
-export interface ChatWindowProps {
+export interface IChatWindowProps {
   /** The currently selected conversation summary and metadata, if any. */
-  conversation?: ConversationSummaryDto
+  conversation?: IConversationSummaryDto
   /** Chronological list of chat messages loaded for the current conversation. */
-  messages: ChatMessageDto[]
+  messages: IChatMessageDto[]
   /** List of all conversations available to the user for message forwarding targets. */
-  conversations: ConversationSummaryDto[]
+  conversations: IConversationSummaryDto[]
   /** Handler invoked when sending a new text, image, or attachment message. */
-  onSendMessage: (data: SendMessageDto) => Promise<void>
+  onSendMessage: (data: ISendMessageDto) => Promise<void>
   /** Handler invoked when editing an existing message's text content. */
   onEditMessage: (messageId: string, content: string) => void
   /** Handler invoked when recalling a message sent by the current user. */

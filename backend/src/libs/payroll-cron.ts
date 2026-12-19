@@ -7,6 +7,7 @@ import { PrismaPayslipRepository } from "@/repositories/payslip.repository.ts"
 import { PrismaSpentTimeRepository } from "@/repositories/spent-time.repository.ts"
 import { PayrollNotificationService } from "@/services/payroll-notification.service.ts"
 import { PayrollService } from "@/services/payroll.service.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import cron from "node-cron"
 
@@ -76,9 +77,9 @@ export const initCronJobs = () => {
         // The period/name guard makes the every-minute scheduler idempotent for a month.
         const existing = await payrollRepo.findByPeriod(month, year, name)
         if (!existing) {
-          console.log(`[CRON] Generating Payroll for ${month}/${year}...`)
+          logger.info(`[CRON] Generating Payroll for ${month}/${year}...`)
           await payrollService.generatePayroll(month, year)
-          console.log(`[CRON] Payroll ${month}/${year} generated successfully.`)
+          logger.info(`[CRON] Payroll ${month}/${year} generated successfully.`)
         }
       }
 
@@ -101,17 +102,17 @@ export const initCronJobs = () => {
       // Rejected payrolls require human correction; cron must not silently approve them later.
       if (payroll.status === PAYROLL_STATUS.REJECTED) return
 
-      console.log(`[CRON] Approving Payroll ${month}/${year}...`)
+      logger.info(`[CRON] Approving Payroll ${month}/${year}...`)
       await payrollRepo.updateStatus(payroll.id, {
         status: PAYROLL_STATUS.APPROVED,
         approvedById: "updatedById" in settings ? settings.updatedById : undefined,
         approvedAt: new Date(),
       })
-      console.log(`[CRON] Payroll ${month}/${year} approved successfully.`)
+      logger.info(`[CRON] Payroll ${month}/${year} approved successfully.`)
     } catch (error) {
-      console.error("[CRON] Error processing payroll automation:", error)
+      logger.error("[CRON] Error processing payroll automation:", error)
     }
   })
 
-  console.log("[CRON] Payroll auto-create/approve job scheduled.")
+  logger.info("[CRON] Payroll auto-create/approve job scheduled.")
 }

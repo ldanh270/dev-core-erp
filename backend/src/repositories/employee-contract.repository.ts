@@ -7,14 +7,14 @@ import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  ContractListQuery,
   ContractStatus,
   ContractType,
-  CreateContractDto,
-  EmployeeContract,
-  PaginatedContracts,
-  TerminateContractDto,
-  UpdateContractDto,
+  IContractListQuery,
+  ICreateContractDto,
+  IEmployeeContract,
+  IPaginatedContracts,
+  ITerminateContractDto,
+  IUpdateContractDto,
 } from "@/types/employee-contract.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -24,15 +24,19 @@ import { Prisma, PrismaClient } from "@prisma/client"
  * Repository interface for Employee Contract data access.
  */
 export interface IEmployeeContractRepository {
-  findById(id: string): Promise<EmployeeContract | null>
-  findByEmployeeId(employeeId: string, includeInactive?: boolean): Promise<EmployeeContract[]>
-  findActiveByEmployeeId(employeeId: string): Promise<EmployeeContract | null>
-  findExpiring(days: number): Promise<EmployeeContract[]>
-  list(query: ContractListQuery): Promise<PaginatedContracts>
-  create(data: CreateContractDto, createdById: string): Promise<EmployeeContract>
-  update(id: string, data: UpdateContractDto, updatedById: string): Promise<EmployeeContract | null>
-  terminate(id: string, data: TerminateContractDto): Promise<EmployeeContract | null>
-  renew(id: string, newData: CreateContractDto, createdById: string): Promise<EmployeeContract>
+  findById(id: string): Promise<IEmployeeContract | null>
+  findByEmployeeId(employeeId: string, includeInactive?: boolean): Promise<IEmployeeContract[]>
+  findActiveByEmployeeId(employeeId: string): Promise<IEmployeeContract | null>
+  findExpiring(days: number): Promise<IEmployeeContract[]>
+  list(query: IContractListQuery): Promise<IPaginatedContracts>
+  create(data: ICreateContractDto, createdById: string): Promise<IEmployeeContract>
+  update(
+    id: string,
+    data: IUpdateContractDto,
+    updatedById: string,
+  ): Promise<IEmployeeContract | null>
+  terminate(id: string, data: ITerminateContractDto): Promise<IEmployeeContract | null>
+  renew(id: string, newData: ICreateContractDto, createdById: string): Promise<IEmployeeContract>
   softDelete(id: string): Promise<boolean>
 }
 
@@ -42,7 +46,7 @@ export interface IEmployeeContractRepository {
 export class PrismaEmployeeContractRepository implements IEmployeeContractRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  private mapToDomain(contract: Prisma.EmployeeContractGetPayload<object>): EmployeeContract {
+  private mapToDomain(contract: Prisma.EmployeeContractGetPayload<object>): IEmployeeContract {
     return {
       id: contract.id,
       employeeId: contract.employeeId,
@@ -55,7 +59,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
       trialEndDate: contract.trialEndDate?.toISOString() ?? null,
       salary: Number(contract.salary),
       currency: contract.currency,
-      allowances: (contract.allowances ?? []) as unknown as EmployeeContract["allowances"],
+      allowances: (contract.allowances ?? []) as unknown as IEmployeeContract["allowances"],
       attachments: contract.attachments ?? [],
       status: contract.status as ContractStatus,
       terminationReason: contract.terminationReason,
@@ -73,14 +77,17 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     }
   }
 
-  async findById(id: string): Promise<EmployeeContract | null> {
+  async findById(id: string): Promise<IEmployeeContract | null> {
     const contract = await this.prisma.employeeContract.findFirst({
       where: { id, deletedAt: null },
     })
     return contract ? this.mapToDomain(contract) : null
   }
 
-  async findByEmployeeId(employeeId: string, includeInactive = false): Promise<EmployeeContract[]> {
+  async findByEmployeeId(
+    employeeId: string,
+    includeInactive = false,
+  ): Promise<IEmployeeContract[]> {
     const contracts = await this.prisma.employeeContract.findMany({
       where: {
         employeeId,
@@ -94,7 +101,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     return contracts.map((c) => this.mapToDomain(c))
   }
 
-  async findActiveByEmployeeId(employeeId: string): Promise<EmployeeContract | null> {
+  async findActiveByEmployeeId(employeeId: string): Promise<IEmployeeContract | null> {
     const contract = await this.prisma.employeeContract.findFirst({
       where: {
         employeeId,
@@ -106,7 +113,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     return contract ? this.mapToDomain(contract) : null
   }
 
-  async findExpiring(days: number): Promise<EmployeeContract[]> {
+  async findExpiring(days: number): Promise<IEmployeeContract[]> {
     const now = new Date()
     const future = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
 
@@ -125,7 +132,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     return contracts.map((c) => this.mapToDomain(c))
   }
 
-  async list(query: ContractListQuery): Promise<PaginatedContracts> {
+  async list(query: IContractListQuery): Promise<IPaginatedContracts> {
     const { employeeId, status, type, page = 1, limit = 50 } = query
     const skip = (page - 1) * limit
 
@@ -155,7 +162,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     }
   }
 
-  async create(data: CreateContractDto, createdById: string): Promise<EmployeeContract> {
+  async create(data: ICreateContractDto, createdById: string): Promise<IEmployeeContract> {
     const contract = await this.prisma.employeeContract.create({
       data: {
         employeeId: data.employeeId,
@@ -181,9 +188,9 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
 
   async update(
     id: string,
-    data: UpdateContractDto,
+    data: IUpdateContractDto,
     updatedById: string,
-  ): Promise<EmployeeContract | null> {
+  ): Promise<IEmployeeContract | null> {
     const existing = await this.prisma.employeeContract.findFirst({
       where: { id, deletedAt: null },
       select: { id: true },
@@ -222,7 +229,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
     return this.mapToDomain(contract)
   }
 
-  async terminate(id: string, data: TerminateContractDto): Promise<EmployeeContract | null> {
+  async terminate(id: string, data: ITerminateContractDto): Promise<IEmployeeContract | null> {
     const existing = await this.prisma.employeeContract.findFirst({
       where: { id, deletedAt: null },
       select: { id: true },
@@ -242,9 +249,9 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
 
   async renew(
     _id: string,
-    newData: CreateContractDto,
+    newData: ICreateContractDto,
     createdById: string,
-  ): Promise<EmployeeContract> {
+  ): Promise<IEmployeeContract> {
     return this.prisma.$transaction(async (tx) => {
       const existing = await tx.employeeContract.findFirst({
         where: { id: _id, deletedAt: null },

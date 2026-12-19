@@ -2,12 +2,12 @@ import { SORT_ORDER } from "@/configs/system/db.config.ts"
 
 import { Prisma } from "@prisma/client"
 
-import { Permission } from "./permission.types.ts"
+import { IPermission } from "./permission.types.ts"
 
 /**
  * Domain interface representing an AppRole.
  */
-export interface AppRole {
+export interface IAppRole {
   id: string
   name: string
   description: string | null
@@ -27,7 +27,7 @@ export interface AppRole {
 /**
  * DTO for creating a new Role.
  */
-export interface CreateRoleDto {
+export interface ICreateRoleDto {
   name: string
   description?: string | null
   createdBy?: string
@@ -38,7 +38,7 @@ export interface CreateRoleDto {
 /**
  * DTO for updating an existing Role.
  */
-export interface UpdateRoleDto {
+export interface IUpdateRoleDto {
   name?: string
   description?: string | null
   isActive?: boolean
@@ -50,7 +50,7 @@ export interface UpdateRoleDto {
 /**
  * Query parameters structure for listing roles.
  */
-export interface RoleListQuery {
+export interface IRoleListQuery {
   page?: number
   limit?: number
   search?: string
@@ -62,8 +62,8 @@ export interface RoleListQuery {
 /**
  * DTO for a paginated list of roles.
  */
-export interface PaginatedRolesDto {
-  data: AppRole[]
+export interface IPaginatedRolesDto {
+  data: IAppRole[]
   meta: {
     total: number
     page: number
@@ -76,18 +76,18 @@ export interface PaginatedRolesDto {
  * Interface boundary for Role repository database queries.
  */
 export interface IRoleRepository {
-  listRolesPaginated(query: RoleListQuery): Promise<PaginatedRolesDto>
-  findById(id: string): Promise<AppRole | null>
-  findActiveByIds(ids: string[]): Promise<AppRole[]>
-  findByName(name: string, includeSoftDeleted?: boolean): Promise<AppRole | null>
-  createRole(data: CreateRoleDto): Promise<AppRole>
-  updateRole(id: string, data: UpdateRoleDto): Promise<AppRole | null>
+  listRolesPaginated(query: IRoleListQuery): Promise<IPaginatedRolesDto>
+  findById(id: string): Promise<IAppRole | null>
+  findActiveByIds(ids: string[]): Promise<IAppRole[]>
+  findByName(name: string, includeSoftDeleted?: boolean): Promise<IAppRole | null>
+  createRole(data: ICreateRoleDto): Promise<IAppRole>
+  updateRole(id: string, data: IUpdateRoleDto): Promise<IAppRole | null>
   deleteRole(id: string, actorId: string): Promise<boolean>
   countEmployeeAssignments(id: string): Promise<number>
   countPermissionAssignments(id: string): Promise<number>
   countRemainingAdminUsers(roleId: string, tx?: Prisma.TransactionClient): Promise<number>
   /** Find permissions assigned to a role */
-  findPermissionsByRoleId(roleId: string): Promise<Permission[]>
+  findPermissionsByRoleId(roleId: string): Promise<IPermission[]>
   /** Assign a permission to a role (Idempotent) */
   assignPermission(
     roleId: string,
@@ -104,13 +104,13 @@ export interface IRoleRepository {
  * Interface boundary for Role service business logic.
  */
 export interface IRoleService {
-  listRoles(query: RoleListQuery): Promise<PaginatedRolesDto>
-  getRole(id: string): Promise<AppRole | null>
-  createRole(data: CreateRoleDto & { actorId: string }): Promise<AppRole>
-  updateRole(id: string, data: UpdateRoleDto & { actorId: string }): Promise<AppRole | null>
+  listRoles(query: IRoleListQuery): Promise<IPaginatedRolesDto>
+  getRole(id: string): Promise<IAppRole | null>
+  createRole(data: ICreateRoleDto & { actorId: string }): Promise<IAppRole>
+  updateRole(id: string, data: IUpdateRoleDto & { actorId: string }): Promise<IAppRole | null>
   deleteRole(id: string, actorId: string): Promise<boolean>
   /** Find permissions assigned to a role */
-  getRolePermissions(roleId: string): Promise<Permission[]>
+  getRolePermissions(roleId: string): Promise<IPermission[]>
   /** Assign a permission to a role */
   assignPermission(
     roleId: string,

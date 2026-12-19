@@ -8,12 +8,13 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Sparkles } from "lucide-react"
 
-import { KanbanColorPicker } from "./ProjectKanbanDialogs"
+import { KanbanColorPicker } from "./KanbanColorPicker"
 
-interface KanbanCreateColumnDialogProps {
+interface IKanbanCreateColumnDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   columnName: string
@@ -42,14 +43,16 @@ export function KanbanCreateColumnDialog({
   setColumnIsDefault,
   onSubmit,
   isCreating,
-}: KanbanCreateColumnDialogProps) {
+}: IKanbanCreateColumnDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-popover max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <Sparkles className="size-4 text-primary" />
-            Tạo cột trạng thái
+            {t("project:tasksKanban.kanban.createDialog.title")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 pt-2">
@@ -58,7 +61,7 @@ export function KanbanCreateColumnDialog({
               htmlFor="create-kanban-status-name"
               className="text-xs font-bold text-foreground"
             >
-              Tên cột trạng thái
+              {t("project:tasksKanban.kanban.columnDialog.nameLabel")}
             </Label>
             <Input
               id="create-kanban-status-name"
@@ -66,7 +69,7 @@ export function KanbanCreateColumnDialog({
               onChange={(e) => {
                 setColumnName(e.target.value)
               }}
-              placeholder="Ví dụ: Đang đợi, QC, Hoàn tất..."
+              placeholder={t("project:tasksKanban.kanban.columnDialog.namePlaceholder")}
               required
               className="h-9 text-xs border-border rounded-full"
             />
@@ -84,7 +87,7 @@ export function KanbanCreateColumnDialog({
                 }}
                 className="size-4 text-primary border-border rounded"
               />
-              Đánh dấu là cột hoàn thành (isCompleted)
+              {t("project:tasksKanban.kanban.columnDialog.isCompletedLabel")}
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
@@ -96,7 +99,7 @@ export function KanbanCreateColumnDialog({
                 }}
                 className="size-4 text-primary border-border rounded"
               />
-              Trạng thái mặc định khi tạo issue (isDefault)
+              {t("project:tasksKanban.kanban.columnDialog.isDefaultLabel")}
             </label>
           </div>
 
@@ -109,14 +112,14 @@ export function KanbanCreateColumnDialog({
               }}
               className="h-9 text-xs rounded-full"
             >
-              Hủy
+              {t("project:tasksKanban.common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isCreating}
               className="h-9 text-xs rounded-full font-bold px-4"
             >
-              Tạo cột
+              {t("project:tasksKanban.kanban.createDialog.submit")}
             </Button>
           </DialogFooter>
         </form>

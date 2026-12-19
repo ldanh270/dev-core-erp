@@ -1,13 +1,14 @@
+import { logger } from "@/utils/logger.util.ts"
+
 import { prisma } from "../libs/database.ts"
-import { AuthorizationContext, IAuthorizationService, ICacheService } from "../types/index.ts"
-import { logger } from "../utils/logger.util.ts"
+import { IAuthorizationContext, IAuthorizationService, ICacheService } from "../types/index.ts"
 import { cacheService } from "./cache.service.ts"
 
 /**
  * Authorization service responsible for resolving, caching, and invalidating user access context.
  */
 export class AuthorizationService implements IAuthorizationService {
-  private singleFlightMap = new Map<string, Promise<AuthorizationContext>>()
+  private singleFlightMap = new Map<string, Promise<IAuthorizationContext>>()
   private globalVersion = 1
 
   private metrics = {
@@ -50,7 +51,7 @@ export class AuthorizationService implements IAuthorizationService {
     }
 
     if (process.env.AUTH_DEBUG === "true") {
-      console.log(
+      logger.info(
         JSON.stringify({
           employeeId,
           permission,
@@ -67,12 +68,12 @@ export class AuthorizationService implements IAuthorizationService {
   async getAuthorizationContext(
     employeeId: string,
     options?: { skipCache?: boolean },
-  ): Promise<AuthorizationContext> {
+  ): Promise<IAuthorizationContext> {
     const skipCache = options?.skipCache ?? false
 
     // Fetch user's current authorizationVersion from DB
     const employeeVersionRecord = await prisma.employee.findUnique({
-      where: { id: employeeId, status: "active", deletedAt: null },
+      where: { id: employeeId, status: "ACTIVE", deletedAt: null },
       select: { authorizationVersion: true },
     })
 
@@ -129,12 +130,12 @@ export class AuthorizationService implements IAuthorizationService {
     employeeId: string,
     snapshotVersion: number,
     cacheKey: string,
-  ): Promise<AuthorizationContext> {
+  ): Promise<IAuthorizationContext> {
     const start = performance.now()
 
     // Highly optimized projection query
     const employee = await prisma.employee.findUnique({
-      where: { id: employeeId, status: "active", deletedAt: null },
+      where: { id: employeeId, status: "ACTIVE", deletedAt: null },
       select: {
         employeeRoles: {
           where: {
@@ -211,7 +212,7 @@ export class AuthorizationService implements IAuthorizationService {
       }
     }
 
-    const context: AuthorizationContext = {
+    const context: IAuthorizationContext = {
       isDynamicAdmin,
       roles: rolesSet,
       permissions: permissionsSet,
@@ -261,7 +262,7 @@ export class AuthorizationService implements IAuthorizationService {
     this.globalVersion++
     // Global version invalidation: increment version for all active employees
     await prisma.employee.updateMany({
-      where: { deletedAt: null, status: "active" },
+      where: { deletedAt: null, status: "ACTIVE" },
       data: {
         authorizationVersion: {
           increment: 1,
@@ -279,7 +280,7 @@ export class AuthorizationService implements IAuthorizationService {
         roleId,
         employee: {
           deletedAt: null,
-          status: "active",
+          status: "ACTIVE",
         },
       },
       select: { employeeId: true },
@@ -314,7 +315,7 @@ export class AuthorizationService implements IAuthorizationService {
           roleId: { in: roleIds },
           employee: {
             deletedAt: null,
-            status: "active",
+            status: "ACTIVE",
           },
         },
         select: { employeeId: true },

@@ -1,13 +1,13 @@
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { ROLE_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
-  AppRole,
-  CreateRoleDto,
+  IAppRole,
+  ICreateRoleDto,
+  IPaginatedRolesDto,
+  IPermission,
+  IRoleListQuery,
   IRoleRepository,
-  PaginatedRolesDto,
-  Permission,
-  RoleListQuery,
-  UpdateRoleDto,
+  IUpdateRoleDto,
 } from "@/types"
 
 import { Prisma, AppRole as PrismaAppRole, PrismaClient } from "@prisma/client"
@@ -40,7 +40,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
         employees: number
       }
     },
-  ): AppRole {
+  ): IAppRole {
     return {
       id: role.id,
       name: role.name,
@@ -65,7 +65,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param query Filtering and pagination parameters.
    * @returns A paginated result containing roles list and metadata.
    */
-  async listRolesPaginated(query: RoleListQuery): Promise<PaginatedRolesDto> {
+  async listRolesPaginated(query: IRoleListQuery): Promise<IPaginatedRolesDto> {
     const {
       page = 1,
       limit = 50,
@@ -133,7 +133,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param id The role ID.
    * @returns The AppRole domain object if found, otherwise null.
    */
-  async findById(id: string): Promise<AppRole | null> {
+  async findById(id: string): Promise<IAppRole | null> {
     const role = await this.prisma.appRole.findFirst({
       where: { id, deletedAt: null },
       include: {
@@ -154,7 +154,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param ids The list of role IDs.
    * @returns List of active roles.
    */
-  async findActiveByIds(ids: string[]): Promise<AppRole[]> {
+  async findActiveByIds(ids: string[]): Promise<IAppRole[]> {
     const roles = await this.prisma.appRole.findMany({
       where: {
         id: { in: ids },
@@ -178,7 +178,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param includeSoftDeleted Flag to indicate if soft-deleted records should be included.
    * @returns The AppRole domain object if found, otherwise null.
    */
-  async findByName(name: string, includeSoftDeleted = false): Promise<AppRole | null> {
+  async findByName(name: string, includeSoftDeleted = false): Promise<IAppRole | null> {
     const where: Prisma.AppRoleWhereInput = {
       name: { equals: name, mode: "insensitive" },
     }
@@ -206,7 +206,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param data DTO containing the role details.
    * @returns The newly created AppRole domain object.
    */
-  async createRole(data: CreateRoleDto): Promise<AppRole> {
+  async createRole(data: ICreateRoleDto): Promise<IAppRole> {
     return this.prisma.$transaction(async (tx) => {
       if (data.isDefault) {
         await tx.appRole.updateMany({
@@ -233,7 +233,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
    * @param data DTO containing partial updates.
    * @returns The updated AppRole domain object, or null if update fails.
    */
-  async updateRole(id: string, data: UpdateRoleDto): Promise<AppRole | null> {
+  async updateRole(id: string, data: IUpdateRoleDto): Promise<IAppRole | null> {
     return this.prisma.$transaction(async (tx) => {
       const record = await tx.appRole.findFirst({
         where: { id, deletedAt: null },
@@ -393,7 +393,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     const client = tx || this.prisma
     return client.employee.count({
       where: {
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {
@@ -412,7 +412,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
   /**
    * Performs operations for mapPermissionToDomain.
    */
-  private mapPermissionToDomain(permission: any): Permission {
+  private mapPermissionToDomain(permission: Prisma.PermissionGetPayload<object>): IPermission {
     return {
       id: permission.id,
       name: permission.name,
@@ -432,7 +432,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
   /**
    * Performs operations for findPermissionsByRoleId.
    */
-  async findPermissionsByRoleId(roleId: string): Promise<Permission[]> {
+  async findPermissionsByRoleId(roleId: string): Promise<IPermission[]> {
     const rolePermissions = await this.prisma.rolePermission.findMany({
       where: {
         roleId,
@@ -512,7 +512,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       // Exclusive lock on the role record to serialize concurrent updates
-      await tx.$queryRawUnsafe('SELECT id FROM "roles" WHERE id = $1 FOR UPDATE', roleId)
+      await tx.$queryRaw`SELECT id FROM "roles" WHERE id = ${roleId} FOR UPDATE`
 
       await tx.rolePermission.deleteMany({
         where: { roleId },

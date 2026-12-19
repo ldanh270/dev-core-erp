@@ -1,21 +1,47 @@
 import { Telegraf } from "telegraf"
 
 import { env } from "../config/env.js"
-import { authMiddleware } from "../middlewares/auth.middleware.js"
-import { rateLimitMiddleware } from "../middlewares/rate-limit.middleware.js"
-import { redisService } from "../services/redis.service.js"
-import { handleAgentMessage } from "./handler.js"
+import { createAuthMiddleware } from "../middlewares/auth.middleware.js"
+import { createRateLimitMiddleware } from "../middlewares/rate-limit.middleware.js"
+import { llmService, type ILlmService } from "../services/llm.service.js"
+import { mcpService, type IMcpService } from "../services/mcp.service.js"
+import { redisService, type IRedisService } from "../services/redis.service.js"
+import { logger, type ILogger } from "../utils/logger.js"
+import { createAgentMessageHandler } from "./handler.js"
 
-// ---------------------------------------------------------------------------
-// Bot factory
-// ---------------------------------------------------------------------------
-export function createBot(): Telegraf {
+const UNSUPPORTED_MEDIA_TYPES = ["photo", "document", "video", "audio", "voice", "sticker"] as const
+
+/** Dependencies injected into the Telegram bot factory. */
+export interface IBotDeps {
+  redisService?: IRedisService
+  mcpService?: IMcpService
+  llmService?: ILlmService
+  logger?: ILogger
+}
+
+/**
+ * Composes and configures the Telegraf bot with injected middleware, commands, and handlers.
+ *
+ * @param deps - Optional service overrides for dependency injection and testing.
+ * @returns Configured `Telegraf` bot instance ready to launch.
+ */
+export function createBot(deps: IBotDeps = {}): Telegraf {
+  const redis = deps.redisService ?? redisService
+  const mcp = deps.mcpService ?? mcpService
+  const llm = deps.llmService ?? llmService
+  const log = deps.logger ?? logger
+
   const bot = new Telegraf(env.TELEGRAM_BOT_TOKEN)
+  const rateLimit = createRateLimitMiddleware(redis)
+  const auth = createAuthMiddleware({ redisService: redis, mcpService: mcp, logger: log })
+  const onAgentMessage = createAgentMessageHandler({
+    redisService: redis,
+    mcpService: mcp,
+    llmService: llm,
+    logger: log,
+  })
 
-  // ----- Global middlewares (order matters) -----
-  bot.use(rateLimitMiddleware)
-
-  // ----- Commands (no auth required) -----
+  bot.use(rateLimit)
 
   bot.command("start", async (ctx) => {
     const name = ctx.from.first_name ?? "bạn"
@@ -30,19 +56,19 @@ export function createBot(): Telegraf {
     )
   })
 
-  bot.command("logout", authMiddleware, async (ctx) => {
+  bot.command("logout", auth, async (ctx) => {
     const userId = String(ctx.from.id)
-    await redisService.deleteSession(userId)
-    await redisService.clearHistory(userId)
+    await redis.deleteSession(userId)
+    await redis.clearHistory(userId)
     await ctx.reply(
       "👋 Đã đăng xuất thành công. Lịch sử trò chuyện đã được xóa.\n" +
         "Nhắn tin bất kỳ để đăng nhập lại.",
     )
   })
 
-  bot.command("clear", authMiddleware, async (ctx) => {
+  bot.command("clear", auth, async (ctx) => {
     const userId = String(ctx.from.id)
-    await redisService.clearHistory(userId)
+    await redis.clearHistory(userId)
     await ctx.reply("🗑 Lịch sử trò chuyện đã được xóa. Bắt đầu cuộc hội thoại mới!")
   })
 
@@ -58,20 +84,16 @@ export function createBot(): Telegraf {
     )
   })
 
-  // ----- Text messages (requires auth) -----
-  bot.on("text", authMiddleware, handleAgentMessage)
+  bot.on("text", auth, onAgentMessage)
 
-  // ----- Non-text media: reject gracefully -----
-  const UNSUPPORTED_TYPES = ["photo", "document", "video", "audio", "voice", "sticker"] as const
-  for (const type of UNSUPPORTED_TYPES) {
+  for (const type of UNSUPPORTED_MEDIA_TYPES) {
     bot.on(type as "photo", async (ctx) => {
       await ctx.reply("📝 Hiện tại tôi chỉ hỗ trợ xử lý tin nhắn văn bản.")
     })
   }
 
-  // ----- Global error handler -----
   bot.catch((err, ctx) => {
-    console.error(`[Bot] Unhandled error for update ${ctx.updateType}:`, err)
+    log.error("Bot", `Unhandled error for update ${ctx.updateType}`, err)
   })
 
   return bot

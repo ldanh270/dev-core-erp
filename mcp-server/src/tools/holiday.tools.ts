@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { holidayService } from "../services/holiday.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerHolidayTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.list(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list holidays", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list holidays", extractErrorMessage(error))
       }
     },
   )
@@ -35,8 +35,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.getOne(session, holidayId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch holiday", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch holiday", extractErrorMessage(error))
       }
     },
   )
@@ -53,8 +53,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.check(session, date)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to check holiday", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to check holiday", extractErrorMessage(error))
       }
     },
   )
@@ -76,8 +76,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.create(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create holiday", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create holiday", extractErrorMessage(error))
       }
     },
   )
@@ -100,8 +100,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.update(session, holidayId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update holiday", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update holiday", extractErrorMessage(error))
       }
     },
   )
@@ -118,8 +118,8 @@ export const registerHolidayTools = () => {
         const session = requireSession(sessionId)
         const data = await holidayService.delete(session, holidayId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete holiday", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete holiday", extractErrorMessage(error))
       }
     },
   )

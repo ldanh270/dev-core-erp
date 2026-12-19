@@ -1,11 +1,12 @@
 import { DataTablePage } from "@/components/common"
 import { UsersManagementStatusLegend } from "@/components/features/security/UsersManagementStatusLegend"
 import {
-  type UserListItem,
+  type IUserListItem,
   useUsersManagementColumns,
 } from "@/components/features/security/use-users-management-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useUsersManagementMaster } from "@/hooks/security/use-users-management-master"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useMemo } from "react"
 
@@ -16,6 +17,7 @@ import { Lock, Users as UsersIcon } from "lucide-react"
  * Pure orchestrator managing user accounts, lockout monitoring, and credential unlock flows.
  */
 export default function UsersManagement() {
+  const { t } = useLocale()
   const {
     setQuery,
     currentPage,
@@ -34,7 +36,7 @@ export default function UsersManagement() {
     totalPages,
   } = useUsersManagementMaster()
 
-  const rows = (displayData ?? []) as UserListItem[]
+  const rows = (displayData ?? []) as IUserListItem[]
 
   const columns = useUsersManagementColumns({
     activeTab,
@@ -48,13 +50,13 @@ export default function UsersManagement() {
       items: [
         {
           id: "all",
-          label: "Tất cả người dùng",
+          label: t("security:accessLogs.usersManagement.tabs.all"),
           count: allUsers?.meta.total || SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT,
           icon: UsersIcon,
         },
         {
           id: "locked",
-          label: "Tài khoản bị khóa",
+          label: t("security:accessLogs.usersManagement.tabs.locked"),
           count: lockedUsers?.length || SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT,
           icon: Lock,
         },
@@ -64,13 +66,13 @@ export default function UsersManagement() {
         handleTabChange(id as "all" | "locked")
       },
     }),
-    [activeTab, allUsers?.meta.total, lockedUsers?.length, handleTabChange],
+    [activeTab, allUsers?.meta.total, lockedUsers?.length, handleTabChange, t],
   )
 
   return (
-    <DataTablePage<UserListItem>
-      title="Quản lý người dùng & Bảo mật"
-      description="Giám sát trạng thái tài khoản, vai trò và xử lý khóa truy cập."
+    <DataTablePage<IUserListItem>
+      title={t("security:accessLogs.usersManagement.title")}
+      description={t("security:accessLogs.usersManagement.description")}
       variant="viewport"
       data={rows}
       columns={columns}
@@ -82,13 +84,13 @@ export default function UsersManagement() {
         onSearch: (val: string) => {
           handleSearch(val)
         },
-        placeholder: "Tìm kiếm người dùng...",
+        placeholder: t("security:accessLogs.usersManagement.searchPlaceholder"),
       }}
       toolbarActions={<UsersManagementStatusLegend />}
       emptyState={{
         icon: UsersIcon,
-        title: "Không có người dùng nào",
-        description: "Không tìm thấy người dùng nào phù hợp với bộ lọc hiện tại.",
+        title: t("security:accessLogs.usersManagement.empty.title"),
+        description: t("security:accessLogs.usersManagement.empty.description"),
       }}
       pagination={
         total > 0

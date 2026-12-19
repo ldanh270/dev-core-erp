@@ -1,11 +1,11 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateProjectRoleDto,
-  ProjectRole,
-  UpdateProjectRoleDto,
+  ICreateProjectRoleDto,
+  IProjectRole,
+  IUpdateProjectRoleDto,
 } from "@/types/project-role.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -18,16 +18,18 @@ export const projectRoleApi = {
   /**
    * Lists all roles configured in a project.
    */
-  list: async (projectId: string): Promise<ProjectRole[]> => {
-    const response = await apiClient.get<ApiResponse<ProjectRole[]>>(`/projects/${projectId}/roles`)
+  list: async (projectId: string): Promise<IProjectRole[]> => {
+    const response = await apiClient.get<IApiResponse<IProjectRole[]>>(
+      `/projects/${projectId}/roles`,
+    )
     return response.data.data
   },
 
   /**
    * Creates a new custom project role.
    */
-  create: async (projectId: string, data: CreateProjectRoleDto): Promise<ProjectRole> => {
-    const response = await apiClient.post<ApiResponse<ProjectRole>>(
+  create: async (projectId: string, data: ICreateProjectRoleDto): Promise<IProjectRole> => {
+    const response = await apiClient.post<IApiResponse<IProjectRole>>(
       `/projects/${projectId}/roles`,
       data,
     )
@@ -40,9 +42,9 @@ export const projectRoleApi = {
   update: async (
     projectId: string,
     id: string,
-    data: UpdateProjectRoleDto,
-  ): Promise<ProjectRole> => {
-    const response = await apiClient.patch<ApiResponse<ProjectRole>>(
+    data: IUpdateProjectRoleDto,
+  ): Promise<IProjectRole> => {
+    const response = await apiClient.patch<IApiResponse<IProjectRole>>(
       `/projects/${projectId}/roles/${id}`,
       data,
     )
@@ -53,6 +55,6 @@ export const projectRoleApi = {
    * Deletes a project role.
    */
   delete: async (projectId: string, id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/projects/${projectId}/roles/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/projects/${projectId}/roles/${id}`)
   },
 }

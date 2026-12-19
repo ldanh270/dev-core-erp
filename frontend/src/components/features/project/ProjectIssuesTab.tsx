@@ -1,17 +1,17 @@
 import LogTimeModal from "@/components/features/project/LogTimeModal"
 import { TaskContextMenu } from "@/components/features/project/context-menu/TaskContextMenu"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import { CreateCustomQueryDialog } from "./issues/CreateCustomQueryDialog"
 import { IssuesFilterToolbar } from "./issues/IssuesFilterToolbar"
 import { IssuesPagination } from "./issues/IssuesPagination"
 import { IssuesSidebarQueries } from "./issues/IssuesSidebarQueries"
 import { IssuesTable } from "./issues/IssuesTable"
-import { useProjectIssuesTab } from "./issues/useProjectIssuesTab"
+import { useProjectIssuesTab } from "./issues/use-project-issues-tab"
 
-export interface ProjectIssuesTabProps {
+export interface IProjectIssuesTabProps {
   projectId: string
-  members: ProjectMember[]
+  members: IProjectMember[]
   teamLeader?: {
     id: string
     fullName: string
@@ -25,7 +25,7 @@ export interface ProjectIssuesTabProps {
 }
 
 /** Main issues management workspace housing query filters, issue table, and pagination. */
-export function ProjectIssuesTab(props: ProjectIssuesTabProps) {
+export function ProjectIssuesTab(props: IProjectIssuesTabProps) {
   const { projectId, members, teamLeader, user } = props
   const tab = useProjectIssuesTab({ projectId, members, teamLeader, user })
 

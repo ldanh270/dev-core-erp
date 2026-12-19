@@ -5,7 +5,7 @@ import { mcpServer } from "../mcp.js"
 import { ApplicationFormSchema } from "../schemas/application.schema.js"
 import { applicationService } from "../services/application.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerApplicationTools = () => {
   mcpServer.tool(
@@ -25,9 +25,7 @@ export const registerApplicationTools = () => {
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — CREATE APPLICATION (7 tools, 1 tool per type)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "application_create_leave",
@@ -60,7 +58,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "leave" as const,
+          type: "LEAVE" as const,
           startDate,
           endDate,
           reason,
@@ -70,8 +68,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create leave application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create leave application", extractErrorMessage(error))
       }
     },
   )
@@ -91,7 +89,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "overtime" as const,
+          type: "OVERTIME" as const,
           startDate,
           reason,
           note,
@@ -100,8 +98,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create overtime application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create overtime application", extractErrorMessage(error))
       }
     },
   )
@@ -122,7 +120,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "work_from_home" as const,
+          type: "WORK_FROM_HOME" as const,
           startDate,
           reason,
           note,
@@ -131,8 +129,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create WFH application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create WFH application", extractErrorMessage(error))
       }
     },
   )
@@ -165,7 +163,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "shift_swap" as const,
+          type: "SHIFT_SWAP" as const,
           startDate,
           reason,
           note,
@@ -179,8 +177,8 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create shift swap application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create shift swap application", extractErrorMessage(error))
       }
     },
   )
@@ -211,7 +209,7 @@ export const registerApplicationTools = () => {
       try {
         const session = requireSession(sessionId)
         const payload = {
-          type: "late_early" as const,
+          type: "LATE_EARLY" as const,
           startDate,
           reason,
           note,
@@ -220,15 +218,13 @@ export const registerApplicationTools = () => {
         }
         const data = await applicationService.createApplication(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create late/early application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create late/early application", extractErrorMessage(error))
       }
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP B — MANAGE APPLICATION (7 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "application_get_mine",
@@ -238,9 +234,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
     },
@@ -252,8 +248,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch my applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch my applications", extractErrorMessage(error))
       }
     },
   )
@@ -270,8 +266,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.getApplication(session, applicationId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch application", extractErrorMessage(error))
       }
     },
   )
@@ -289,8 +285,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.cancelApplication(session, applicationId, reason)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to cancel application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to cancel application", extractErrorMessage(error))
       }
     },
   )
@@ -303,9 +299,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       employeeId: z.string().optional().describe("Filter by specific employee ID"),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
@@ -318,8 +314,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list applications", extractErrorMessage(error))
       }
     },
   )
@@ -333,9 +329,9 @@ export const registerApplicationTools = () => {
       page: z.number().int().positive().optional(),
       pageSize: z.number().int().positive().optional(),
       type: z
-        .enum(["leave", "overtime", "work_from_home", "shift_swap", "late_early", "resignation"])
+        .enum(["LEAVE", "OVERTIME", "WORK_FROM_HOME", "SHIFT_SWAP", "LATE_EARLY", "RESIGNATION"])
         .optional(),
-      status: z.enum(["pending", "approved", "rejected", "cancelled"]).optional(),
+      status: z.enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED"]).optional(),
       startDate: z.string().datetime().optional(),
       endDate: z.string().datetime().optional(),
     },
@@ -348,8 +344,8 @@ export const registerApplicationTools = () => {
           Object.keys(params).length > 0 ? params : undefined,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee applications", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee applications", extractErrorMessage(error))
       }
     },
   )
@@ -366,8 +362,8 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         const data = await applicationService.approveApplication(session, applicationId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to approve application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to approve application", extractErrorMessage(error))
       }
     },
   )
@@ -389,8 +385,8 @@ export const registerApplicationTools = () => {
           rejectReason,
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to reject application", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to reject application", extractErrorMessage(error))
       }
     },
   )

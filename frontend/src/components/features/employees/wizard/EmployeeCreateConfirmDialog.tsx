@@ -7,10 +7,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useLocale } from "@/hooks/use-locale"
 
 import { HelpCircle } from "lucide-react"
 
-export interface EmployeeCreateConfirmDialogProps {
+export interface IEmployeeCreateConfirmDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   isSubmitting: boolean
@@ -25,17 +26,21 @@ export function EmployeeCreateConfirmDialog({
   onOpenChange,
   isSubmitting,
   onConfirm,
-}: EmployeeCreateConfirmDialogProps) {
+}: IEmployeeCreateConfirmDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[420px] rounded-xl text-center">
+      <DialogContent className="sm:max-w-105 rounded-xl text-center">
         <DialogHeader className="items-center">
-          <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
+          <div className="size-12  rounded-full bg-primary/10 text-primary flex items-center justify-center mb-2">
             <HelpCircle size={28} />
           </div>
-          <DialogTitle className="text-center font-bold text-lg">Xác nhận</DialogTitle>
+          <DialogTitle className="text-center font-bold text-lg">
+            {t("employees:directoryWizard.wizard.confirmDialog.title")}
+          </DialogTitle>
           <DialogDescription className="text-center text-sm text-muted-foreground pt-1">
-            Xác nhận tạo mới nhân sự
+            {t("employees:directoryWizard.wizard.confirmDialog.description")}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="flex sm:justify-center gap-3 pt-4">
@@ -48,7 +53,7 @@ export function EmployeeCreateConfirmDialog({
             className="rounded-full min-w-24"
             disabled={isSubmitting}
           >
-            Đóng
+            {t("employees:directoryWizard.wizard.confirmDialog.close")}
           </Button>
           <Button
             type="button"
@@ -56,7 +61,9 @@ export function EmployeeCreateConfirmDialog({
             className="rounded-full min-w-24 bg-primary text-primary-foreground"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Đang xử lý..." : "Đồng ý"}
+            {isSubmitting
+              ? t("employees:directoryWizard.wizard.confirmDialog.processing")
+              : t("employees:directoryWizard.wizard.confirmDialog.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

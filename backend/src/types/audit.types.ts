@@ -18,33 +18,33 @@ export const AUDIT_ACTIONS = [
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
 
-export interface AuthorizationAuditLog {
+export interface IAuthorizationAuditLog {
   id: string
   actorId: string | null
   targetEmployeeId: string | null
   targetRoleId: string | null
   targetPermissionId: string | null
   action: string
-  oldValue: any | null
-  newValue: any | null
-  metadata: any | null
+  oldValue: unknown | null
+  newValue: unknown | null
+  metadata: unknown | null
   createdAt: Date
   actor?: { fullName: string } | null
   targetEmployee?: { fullName: string } | null
 }
 
-export interface CreateAuditLogDto {
+export interface ICreateAuditLogDto {
   actorId?: string | null
   targetEmployeeId?: string | null
   targetRoleId?: string | null
   targetPermissionId?: string | null
   action: AuditAction
-  oldValue?: any | null
-  newValue?: any | null
-  metadata?: any | null
+  oldValue?: unknown | null
+  newValue?: unknown | null
+  metadata?: unknown | null
 }
 
-export interface AuditLogQuery {
+export interface IAuditLogQuery {
   page?: number
   limit?: number
   actorId?: string
@@ -54,8 +54,8 @@ export interface AuditLogQuery {
   category?: string
 }
 
-export interface PaginatedAuditLogsDto {
-  data: AuthorizationAuditLog[]
+export interface IPaginatedAuditLogsDto {
+  data: IAuthorizationAuditLog[]
   meta: {
     total: number
     page: number
@@ -65,29 +65,29 @@ export interface PaginatedAuditLogsDto {
 }
 
 export interface IAuditRepository {
-  createLog(data: CreateAuditLogDto): Promise<AuthorizationAuditLog>
-  findLogById(id: string): Promise<AuthorizationAuditLog | null>
-  listLogsPaginated(query: AuditLogQuery): Promise<PaginatedAuditLogsDto>
+  createLog(data: ICreateAuditLogDto): Promise<IAuthorizationAuditLog>
+  findLogById(id: string): Promise<IAuthorizationAuditLog | null>
+  listLogsPaginated(query: IAuditLogQuery): Promise<IPaginatedAuditLogsDto>
   listLogsByEmployeeId(
     employeeId: string,
-    query: Omit<AuditLogQuery, "targetEmployeeId">,
-  ): Promise<PaginatedAuditLogsDto>
+    query: Omit<IAuditLogQuery, "targetEmployeeId">,
+  ): Promise<IPaginatedAuditLogsDto>
   listLogsByRoleId(
     roleId: string,
-    query: Omit<AuditLogQuery, "targetRoleId">,
-  ): Promise<PaginatedAuditLogsDto>
+    query: Omit<IAuditLogQuery, "targetRoleId">,
+  ): Promise<IPaginatedAuditLogsDto>
 }
 
 export interface IAuditService {
-  log(event: CreateAuditLogDto): Promise<void>
-  getLogById(id: string): Promise<AuthorizationAuditLog | null>
-  listLogs(query: AuditLogQuery): Promise<PaginatedAuditLogsDto>
+  log(event: ICreateAuditLogDto): Promise<void>
+  getLogById(id: string): Promise<IAuthorizationAuditLog | null>
+  listLogs(query: IAuditLogQuery): Promise<IPaginatedAuditLogsDto>
   listLogsByEmployee(
     employeeId: string,
-    query: Omit<AuditLogQuery, "targetEmployeeId">,
-  ): Promise<PaginatedAuditLogsDto>
+    query: Omit<IAuditLogQuery, "targetEmployeeId">,
+  ): Promise<IPaginatedAuditLogsDto>
   listLogsByRole(
     roleId: string,
-    query: Omit<AuditLogQuery, "targetRoleId">,
-  ): Promise<PaginatedAuditLogsDto>
+    query: Omit<IAuditLogQuery, "targetRoleId">,
+  ): Promise<IPaginatedAuditLogsDto>
 }

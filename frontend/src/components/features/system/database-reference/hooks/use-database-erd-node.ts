@@ -1,12 +1,12 @@
 import { useMemo } from "react"
 
 import { getLinkedColumns, isPrimaryErdTable } from "../database-erd-layout"
-import type { ModuleDef, TableDef } from "../database-reference.types"
+import type { IModuleDef, ITableDef } from "../database-reference.types"
 import { getModuleTheme } from "../database-reference.utils"
 
-export interface UseDatabaseErdNodeParams {
-  table: TableDef
-  modules: ModuleDef[]
+export interface IUseDatabaseErdNodeParams {
+  table: ITableDef
+  modules: IModuleDef[]
   selectedModule: string
   selectedTableName: string | null
 }
@@ -19,7 +19,7 @@ export function useDatabaseErdNode({
   modules,
   selectedModule,
   selectedTableName,
-}: UseDatabaseErdNodeParams) {
+}: IUseDatabaseErdNodeParams) {
   const theme = useMemo(() => getModuleTheme(table.module), [table.module])
   const linkedColumns = useMemo(() => getLinkedColumns(table), [table])
   const isSelected = table.name === selectedTableName

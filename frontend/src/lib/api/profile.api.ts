@@ -1,5 +1,5 @@
 import apiClient from "@/lib/api-client.ts"
-import type { ApiResponse, ProfileDto, UpdateProfileDto } from "@/types/profile.types.ts"
+import type { IApiResponse, IProfileDto, IUpdateProfileDto } from "@/types/profile.types.ts"
 
 /**
  * Fetches the authenticated user's profile.
@@ -7,8 +7,8 @@ import type { ApiResponse, ProfileDto, UpdateProfileDto } from "@/types/profile.
  * @returns Authenticated employee profile details
  * @throws {Error} When profile fetch request fails
  */
-export const getMyProfile = async (): Promise<ProfileDto> => {
-  const response = await apiClient.get<ApiResponse<ProfileDto>>("/profile/me")
+export const getMyProfile = async (): Promise<IProfileDto> => {
+  const response = await apiClient.get<IApiResponse<IProfileDto>>("/profile/me")
   if (response.data.status === "error" || !response.data.data) {
     throw new Error(response.data.message || "Failed to fetch profile")
   }
@@ -22,8 +22,8 @@ export const getMyProfile = async (): Promise<ProfileDto> => {
  * @returns Updated profile details
  * @throws {Error} When update request fails
  */
-export const updateMyProfile = async (data: UpdateProfileDto): Promise<ProfileDto> => {
-  const response = await apiClient.patch<ApiResponse<ProfileDto>>("/profile/me", data)
+export const updateMyProfile = async (data: IUpdateProfileDto): Promise<IProfileDto> => {
+  const response = await apiClient.patch<IApiResponse<IProfileDto>>("/profile/me", data)
   if (response.data.status === "error" || !response.data.data) {
     throw new Error(response.data.message || "Failed to update profile")
   }
@@ -37,11 +37,11 @@ export const updateMyProfile = async (data: UpdateProfileDto): Promise<ProfileDt
  * @returns Updated profile containing new avatar URL
  * @throws {Error} When upload request fails
  */
-export const uploadAvatar = async (file: File): Promise<ProfileDto> => {
+export const uploadAvatar = async (file: File): Promise<IProfileDto> => {
   const formData = new FormData()
   formData.append("avatar", file)
 
-  const response = await apiClient.post<ApiResponse<ProfileDto>>("/profile/me/avatar", formData, {
+  const response = await apiClient.post<IApiResponse<IProfileDto>>("/profile/me/avatar", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },
@@ -62,7 +62,7 @@ export const uploadAvatar = async (file: File): Promise<ProfileDto> => {
  * @throws {Error} When password verification or change fails
  */
 export const changePassword = async (oldPassword: string, newPassword: string): Promise<void> => {
-  const response = await apiClient.post<ApiResponse<void>>("/profile/me/change-password", {
+  const response = await apiClient.post<IApiResponse<void>>("/profile/me/change-password", {
     oldPassword,
     newPassword,
   })
@@ -80,10 +80,13 @@ export const changePassword = async (oldPassword: string, newPassword: string): 
  */
 export const updatePersonalEmployeeLink = async (
   personalEmployeeId: string | null,
-): Promise<ProfileDto> => {
-  const response = await apiClient.patch<ApiResponse<ProfileDto>>("/profile/me/personal-employee", {
-    personalEmployeeId,
-  })
+): Promise<IProfileDto> => {
+  const response = await apiClient.patch<IApiResponse<IProfileDto>>(
+    "/profile/me/personal-employee",
+    {
+      personalEmployeeId,
+    },
+  )
   if (response.data.status === "error" || !response.data.data) {
     throw new Error(response.data.message || "Failed to update personal employee link")
   }

@@ -3,7 +3,7 @@ import {
   useRequisitionApprovers,
   useUpdateRequisition,
 } from "@/hooks/recruitment/use-recruitment-queries"
-import type { CreateRequisitionDto } from "@/lib/api/recruitment.api"
+import type { ICreateRequisitionDto } from "@/lib/api/recruitment.api"
 import {
   type RequisitionFormValues,
   defaultCandidateSchema,
@@ -12,29 +12,29 @@ import {
   isRequisitionPriority,
   requisitionFormSchema,
 } from "@/schemas/recruitment.schema"
-import type { JobRequisition, RecruitmentFormField } from "@/types/recruitment.types"
+import type { IJobRequisition, IRecruitmentFormField } from "@/types/recruitment.types"
 
 import { useEffect, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-interface UseRequisitionFormProps {
+interface IUseRequisitionFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  requisition?: JobRequisition | null
+  requisition?: IJobRequisition | null
 }
 
 /**
  * Encapsulates react-hook-form initialization, custom form field schemas,
  * approver hierarchy data, and create/update mutations for job requisitions.
  */
-export function useRequisitionForm({ open, onOpenChange, requisition }: UseRequisitionFormProps) {
+export function useRequisitionForm({ open, onOpenChange, requisition }: IUseRequisitionFormProps) {
   const createRequisition = useCreateRequisition()
   const updateRequisition = useUpdateRequisition()
   const { data: approvers = [], isLoading: isLoadingApprovers } = useRequisitionApprovers()
   const [candidateSchema, setCandidateSchema] =
-    useState<RecruitmentFormField[]>(defaultCandidateSchema)
+    useState<IRecruitmentFormField[]>(defaultCandidateSchema)
 
   const form = useForm<RequisitionFormValues>({
     resolver: zodResolver(requisitionFormSchema),
@@ -96,7 +96,7 @@ export function useRequisitionForm({ open, onOpenChange, requisition }: UseRequi
 
   const onSubmit = (values: RequisitionFormValues) => {
     const parsed = requisitionFormSchema.parse(values)
-    const payload: CreateRequisitionDto = {
+    const payload: ICreateRequisitionDto = {
       ...parsed,
       candidateSchema,
       targetHireDate: parsed.targetHireDate

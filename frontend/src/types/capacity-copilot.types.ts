@@ -7,12 +7,12 @@ import type {
   CapacityRiskLevel,
 } from "@/config/rules/capacity-copilot.config"
 
-export interface ForecastProjectCapacityDto {
+export interface IForecastProjectCapacityDto {
   weekStart: string
   lookbackWeeks?: number
 }
 
-export interface CapacityMemberForecast {
+export interface ICapacityMemberForecast {
   employeeId: string
   fullName: string
   roleCode: string
@@ -23,13 +23,13 @@ export interface CapacityMemberForecast {
   effectiveHours: number
 }
 
-export interface CapacityRoleForecast {
+export interface ICapacityRoleForecast {
   roleCode: string
   roleName: string
   effectiveHours: number
 }
 
-export interface CapacityForecastResult {
+export interface ICapacityForecastResult {
   targetPercent: number
   predictedPercent: number
   percentGap: number
@@ -40,8 +40,8 @@ export interface CapacityForecastResult {
   totalEffectiveHours: number
   neededEffectiveHours: number
   riskLevel: CapacityRiskLevel
-  members: CapacityMemberForecast[]
-  roles: CapacityRoleForecast[]
+  members: ICapacityMemberForecast[]
+  roles: ICapacityRoleForecast[]
   history: Array<{
     weekStart: string
     spentHours: number
@@ -50,16 +50,16 @@ export interface CapacityForecastResult {
   recommendations: string[]
 }
 
-export interface CapacityBoardProjectSnapshot {
+export interface ICapacityBoardProjectSnapshot {
   projectId: string
   projectName: string
-  forecast: CapacityForecastResult | null
+  forecast: ICapacityForecastResult | null
   generatedAt: string
   errorMessage: string | null
 }
 
-export interface CapacityBoardForecastResult {
+export interface ICapacityBoardForecastResult {
   weekStart: string
   generatedAt: string
-  projects: CapacityBoardProjectSnapshot[]
+  projects: ICapacityBoardProjectSnapshot[]
 }

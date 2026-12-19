@@ -24,6 +24,7 @@ import {
   type SettingsFormValues,
   usePayrollCycleForm,
 } from "@/hooks/payroll/use-payroll-cycle-form"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { IPayrollSettings } from "@/types/payroll.types"
 
@@ -36,6 +37,8 @@ const MINUTES_INTERVAL = [0, 15, 30, 45]
 
 /** Presenter sidebar providing contextual explanation of payroll period boundaries. */
 function CycleContextPanel() {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -43,10 +46,12 @@ function CycleContextPanel() {
           <div className="size-8 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center">
             <Settings2 className="size-4 text-primary" strokeWidth={2} />
           </div>
-          <h3 className="text-lg font-medium tracking-tight">Cấu hình hệ thống</h3>
+          <h3 className="text-lg font-medium tracking-tight">
+            {t("payroll:managementPayslips.cycle.context.title")}
+          </h3>
         </div>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Thiết lập ngày tự động tạo bảng lương và ngày tự động duyệt bảng lương hằng tháng.
+        <p className="text-muted-foreground text-sm/relaxed ">
+          {t("payroll:managementPayslips.cycle.context.description")}
         </p>
       </div>
 
@@ -56,22 +61,22 @@ function CycleContextPanel() {
         <CalendarClock className="size-4 text-muted-foreground mt-0.5" strokeWidth={2} />
         <div>
           <div className="flex items-center gap-1.5 mb-1">
-            <h4 className="text-sm font-medium text-foreground">Tự động hóa</h4>
+            <h4 className="text-sm font-medium text-foreground">
+              {t("payroll:managementPayslips.cycle.context.automationTitle")}
+            </h4>
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Info className="size-3.5 text-muted-foreground cursor-help" />
                 </TooltipTrigger>
                 <TooltipContent side="right" className="max-w-xs text-xs">
-                  Quy trình này chạy background job để tạo payroll trước, sau đó tự duyệt theo lịch
-                  phát lương đã cấu hình.
+                  {t("payroll:managementPayslips.cycle.context.automationTooltip")}
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </div>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Payroll được tạo trước để nhân viên xem payslip và gửi feedback, rồi hệ thống duyệt tự
-            động vào ngày phát lương.
+          <p className="text-xs/relaxed text-muted-foreground ">
+            {t("payroll:managementPayslips.cycle.context.automationDescription")}
           </p>
         </div>
       </div>
@@ -91,6 +96,8 @@ function ScheduleDayField({
   label: string
   description?: string
 }) {
+  const { t } = useLocale()
+
   return (
     <FormField
       control={control}
@@ -99,7 +106,7 @@ function ScheduleDayField({
         <FormItem className="space-y-2">
           <FormLabel className="text-sm font-medium">{label}</FormLabel>
           {description && (
-            <FormDescription className="text-xs text-muted-foreground leading-relaxed">
+            <FormDescription className="text-xs/relaxed text-muted-foreground ">
               {description}
             </FormDescription>
           )}
@@ -111,13 +118,15 @@ function ScheduleDayField({
           >
             <FormControl>
               <SelectTrigger className="w-full h-10 rounded-lg">
-                <SelectValue placeholder="Chọn ngày" />
+                <SelectValue
+                  placeholder={t("payroll:managementPayslips.cycle.fields.selectDayPlaceholder")}
+                />
               </SelectTrigger>
             </FormControl>
             <SelectContent className="max-h-56">
               {DAYS_OF_MONTH.map((d) => (
                 <SelectItem key={d} value={String(d)}>
-                  Ngày {d} hàng tháng
+                  {t("payroll:managementPayslips.cycle.fields.dayOfMonthOption", { day: d })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -141,6 +150,8 @@ function ScheduleTimeField({
   minuteName: "triggerMinute" | "approvalMinute"
   label: string
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-2">
       <FormLabel className="text-sm font-medium">{label}</FormLabel>
@@ -158,7 +169,9 @@ function ScheduleTimeField({
               >
                 <FormControl>
                   <SelectTrigger className="w-full h-10 rounded-lg">
-                    <SelectValue placeholder="Giờ" />
+                    <SelectValue
+                      placeholder={t("payroll:managementPayslips.cycle.fields.hourPlaceholder")}
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent className="max-h-56">
@@ -186,13 +199,17 @@ function ScheduleTimeField({
               >
                 <FormControl>
                   <SelectTrigger className="w-full h-10 rounded-lg">
-                    <SelectValue placeholder="Phút" />
+                    <SelectValue
+                      placeholder={t("payroll:managementPayslips.cycle.fields.minutePlaceholder")}
+                    />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {MINUTES_INTERVAL.map((m) => (
                     <SelectItem key={m} value={String(m)}>
-                      {String(m).padStart(2, "0")} phút
+                      {t("payroll:managementPayslips.cycle.fields.minuteOption", {
+                        minute: String(m).padStart(2, "0"),
+                      })}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -208,6 +225,7 @@ function ScheduleTimeField({
 
 /** Visual timeline step diagram depicting monthly cycle calculation sequence. */
 function CycleTimelineIndicator({ control }: { control: Control<SettingsFormValues> }) {
+  const { t } = useLocale()
   const triggerDay = useWatch({ control, name: "triggerDay" })
   const approvalDay = useWatch({ control, name: "approvalDay" })
 
@@ -215,13 +233,14 @@ function CycleTimelineIndicator({ control }: { control: Control<SettingsFormValu
     <div className="flex flex-col gap-2 rounded-xl border border-primary/20 bg-primary/5 p-4 text-xs">
       <div className="flex items-center gap-2 font-medium text-primary">
         <span className="size-2 rounded-full bg-primary animate-pulse" />
-        Dòng thời gian chu kỳ
+        {t("payroll:managementPayslips.cycle.timeline.title")}
       </div>
       <p className="text-muted-foreground leading-relaxed">
-        Hệ thống tạo payroll vào ngày <strong className="text-foreground">{triggerDay}</strong> hàng
-        tháng để nhân viên kiểm tra. Đến ngày{" "}
-        <strong className="text-foreground">{approvalDay}</strong>, hệ thống tự động chốt duyệt và
-        phát hành bảng lương chính thức.
+        {t("payroll:managementPayslips.cycle.timeline.prefix")}
+        <strong className="text-foreground">{triggerDay}</strong>
+        {t("payroll:managementPayslips.cycle.timeline.middle")}
+        <strong className="text-foreground">{approvalDay}</strong>
+        {t("payroll:managementPayslips.cycle.timeline.suffix")}
       </p>
     </div>
   )
@@ -231,6 +250,7 @@ function CycleTimelineIndicator({ control }: { control: Control<SettingsFormValu
  * Form presenter configuring recurring monthly payroll schedule, cutoff dates, and payday.
  */
 export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
+  const { t } = useLocale()
   const { form, isPending, onSubmit } = usePayrollCycleForm({
     initialData: settings,
   })
@@ -251,8 +271,8 @@ export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
 
   return (
     <SettingsPageLayout
-      title="Thiết lập Chu kỳ lương"
-      description="Quản lý lịch trình tự động tổng hợp và xử lý lương của tổ chức."
+      title={t("payroll:managementPayslips.cycle.title")}
+      description={t("payroll:managementPayslips.cycle.description")}
       backHref={ROUTES.PAYROLL.LIST}
       contextPanel={<CycleContextPanel />}
     >
@@ -260,13 +280,15 @@ export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
         <form onSubmit={onSubmit} className="space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-border/60">
             <div>
-              <h3 className="text-base font-semibold text-foreground">Thời gian kích hoạt</h3>
+              <h3 className="text-base font-semibold text-foreground">
+                {t("payroll:managementPayslips.cycle.scheduleHeader.title")}
+              </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Cấu hình mốc thời gian hệ thống tự động xử lý chu kỳ lương hàng tháng
+                {t("payroll:managementPayslips.cycle.scheduleHeader.description")}
               </p>
             </div>
             <Badge variant="outline" className="rounded-full text-xs font-normal">
-              Định kỳ hằng tháng
+              {t("payroll:managementPayslips.cycle.scheduleHeader.badge")}
             </Badge>
           </div>
 
@@ -279,22 +301,26 @@ export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
                   <CalendarClock className="size-4 text-primary" />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm text-foreground">Tự động tạo payroll</h4>
-                  <p className="text-xs text-muted-foreground">Tạo trước để nhân viên kiểm tra</p>
+                  <h4 className="font-semibold text-sm text-foreground">
+                    {t("payroll:managementPayslips.cycle.autoGenerate.title")}
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    {t("payroll:managementPayslips.cycle.autoGenerate.subtitle")}
+                  </p>
                 </div>
               </div>
               <div className="space-y-6">
                 <ScheduleDayField
                   control={form.control}
                   name="triggerDay"
-                  label="Ngày tạo payroll"
-                  description="Ngày hệ thống tự tạo bảng lương nháp từ dữ liệu chấm công."
+                  label={t("payroll:managementPayslips.cycle.autoGenerate.dayLabel")}
+                  description={t("payroll:managementPayslips.cycle.autoGenerate.dayDescription")}
                 />
                 <ScheduleTimeField
                   control={form.control}
                   hourName="triggerHour"
                   minuteName="triggerMinute"
-                  label="Giờ tạo payroll"
+                  label={t("payroll:managementPayslips.cycle.autoGenerate.timeLabel")}
                 />
               </div>
             </div>
@@ -305,22 +331,26 @@ export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
                   <CalendarCheck className="size-4 text-success" />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-sm text-foreground">Tự động duyệt payroll</h4>
-                  <p className="text-xs text-muted-foreground">Tự động duyệt vào ngày phát lương</p>
+                  <h4 className="font-semibold text-sm text-foreground">
+                    {t("payroll:managementPayslips.cycle.autoApprove.title")}
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    {t("payroll:managementPayslips.cycle.autoApprove.subtitle")}
+                  </p>
                 </div>
               </div>
               <div className="space-y-6">
                 <ScheduleDayField
                   control={form.control}
                   name="approvalDay"
-                  label="Ngày duyệt payroll"
-                  description="Ngày hệ thống tự duyệt payroll đã tạo, thường là ngày phát lương."
+                  label={t("payroll:managementPayslips.cycle.autoApprove.dayLabel")}
+                  description={t("payroll:managementPayslips.cycle.autoApprove.dayDescription")}
                 />
                 <ScheduleTimeField
                   control={form.control}
                   hourName="approvalHour"
                   minuteName="approvalMinute"
-                  label="Giờ duyệt payroll"
+                  label={t("payroll:managementPayslips.cycle.autoApprove.timeLabel")}
                 />
               </div>
             </div>
@@ -333,14 +363,16 @@ export function PayrollCycleForm({ settings }: { settings: IPayrollSettings }) {
               className="rounded-full px-6 font-semibold shadow-xs cursor-pointer"
               onClick={handleCancel}
             >
-              Huỷ bỏ
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="rounded-full px-8 font-semibold shadow-xs cursor-pointer"
               disabled={isPending || !isDirty}
             >
-              {isPending ? "Đang xử lý..." : "Lưu thay đổi"}
+              {isPending
+                ? t("common:actions.processing")
+                : t("payroll:managementPayslips.cycle.saveChanges")}
             </Button>
           </div>
         </form>

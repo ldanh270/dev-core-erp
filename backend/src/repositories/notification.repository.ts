@@ -5,11 +5,11 @@ import {
   NOTIFICATION_TYPE,
 } from "@/configs/entities/notification.config.ts"
 import type {
-  CreateNotificationDto,
+  ICreateNotificationDto,
+  INotification,
+  INotificationQuery,
   INotificationRepository,
-  Notification,
-  NotificationQuery,
-  PaginatedNotifications,
+  IPaginatedNotifications,
 } from "@/types/notification.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
@@ -53,7 +53,7 @@ export class PrismaNotificationRepository implements INotificationRepository {
   /**
    * Maps a stored notification and the requesting employee's state into the domain model.
    */
-  private toDomain(row: StoredNotification): Notification {
+  private toDomain(row: StoredNotification): INotification {
     // Queries include only the requesting employee's recipient state.
     // Missing state means the employee has not interacted with the notification.
     const state = row.states.length > 0 ? row.states[0] : undefined
@@ -76,7 +76,7 @@ export class PrismaNotificationRepository implements INotificationRepository {
   /**
    * Finds a notification with recipient state, returning null if missing or personally deleted.
    */
-  async findById(id: string, employeeId: string): Promise<Notification | null> {
+  async findById(id: string, employeeId: string): Promise<INotification | null> {
     // Load the notification with the requesting employee's state.
     // The service verifies audience access before returning the result.
     const row = await this.db.notification.findUnique({
@@ -100,8 +100,8 @@ export class PrismaNotificationRepository implements INotificationRepository {
    */
   async findByEmployeeId(
     employeeId: string,
-    query?: NotificationQuery,
-  ): Promise<PaginatedNotifications> {
+    query?: INotificationQuery,
+  ): Promise<IPaginatedNotifications> {
     // Clamp pagination values to the configured limits.
     const page = Math.max(1, query?.page ?? NOTIFICATION_PAGINATION.DEFAULT_PAGE)
 
@@ -188,7 +188,7 @@ export class PrismaNotificationRepository implements INotificationRepository {
   /**
    * Creates a notification with configured defaults and maps broadcast audiences to null.
    */
-  async create(data: CreateNotificationDto): Promise<Notification> {
+  async create(data: ICreateNotificationDto): Promise<INotification> {
     // Persist before the service publishes SSE delivery events.
     // Store broadcast notifications with a null employeeId.
     const row = await this.db.notification.create({
@@ -213,7 +213,7 @@ export class PrismaNotificationRepository implements INotificationRepository {
   /**
    * Marks a visible notification as read by upserting the employee's recipient state.
    */
-  async markAsRead(id: string, employeeId: string): Promise<Notification | null> {
+  async markAsRead(id: string, employeeId: string): Promise<INotification | null> {
     // Verify visibility before updating recipient-specific state.
     return this.db.$transaction(async (tx) => {
       const row = await tx.notification.findFirst({

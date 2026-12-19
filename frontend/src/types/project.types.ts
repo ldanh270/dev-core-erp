@@ -1,11 +1,11 @@
 import { PROJECT_STATUS, TASK_CREATION_POLICY } from "@/config/entities/project.config"
 
-import type { Task } from "./task.types"
+import type { ITask } from "./task.types"
 
 export type ProjectStatus = (typeof PROJECT_STATUS)[keyof typeof PROJECT_STATUS]
 export type TaskCreationPolicy = (typeof TASK_CREATION_POLICY)[keyof typeof TASK_CREATION_POLICY]
 
-export interface Project {
+export interface IProject {
   id: string
   name: string
   description: string | null
@@ -33,7 +33,7 @@ export interface Project {
   allowedTaskTrackers: string[]
 }
 
-export interface CreateProjectDto {
+export interface ICreateProjectDto {
   name: string
   description?: string | null
   techStack?: string[]
@@ -46,7 +46,7 @@ export interface CreateProjectDto {
   allowedTaskTrackers?: string[]
 }
 
-export interface UpdateProjectDto {
+export interface IUpdateProjectDto {
   name?: string
   description?: string | null
   techStack?: string[]
@@ -60,7 +60,7 @@ export interface UpdateProjectDto {
   allowedTaskTrackers?: string[]
 }
 
-export interface ProjectListQuery {
+export interface IProjectListQuery {
   page?: number
   limit?: number
   search?: string
@@ -69,8 +69,8 @@ export interface ProjectListQuery {
   sortOrder?: "asc" | "desc"
 }
 
-export interface PaginatedProjectsDto {
-  data: Project[]
+export interface IPaginatedProjectsDto {
+  data: IProject[]
   meta: {
     total: number
     page: number
@@ -79,7 +79,7 @@ export interface PaginatedProjectsDto {
   }
 }
 
-export interface ProjectMember {
+export interface IProjectMember {
   id: string
   projectId: string
   employeeId: string
@@ -99,14 +99,14 @@ export interface ProjectMember {
   }
 }
 
-export interface GanttMember {
+export interface IGanttMember {
   id: string
   fullName: string
   email: string
   position: string | null
 }
 
-export interface GanttLeaveDay {
+export interface IGanttLeaveDay {
   id: string
   employeeId: string
   startDate: string | Date
@@ -114,8 +114,8 @@ export interface GanttLeaveDay {
   reason: string | null
 }
 
-export interface GanttData {
-  tasks: Task[]
-  members: GanttMember[]
-  leaveDays: GanttLeaveDay[]
+export interface IGanttData {
+  tasks: ITask[]
+  members: IGanttMember[]
+  leaveDays: IGanttLeaveDay[]
 }

@@ -1,8 +1,8 @@
 import {
-  CreateProjectRoleDto,
+  ICreateProjectRoleDto,
+  IProjectRole,
   IProjectRoleRepository,
-  ProjectRole,
-  UpdateProjectRoleDto,
+  IUpdateProjectRoleDto,
 } from "@/types"
 
 import { PrismaClient, ProjectRole as PrismaProjectRole } from "@prisma/client"
@@ -22,7 +22,7 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    * @param role - Prisma project role record.
    * @returns Domain project role.
    */
-  private mapToDomain(role: PrismaProjectRole): ProjectRole {
+  private mapToDomain(role: PrismaProjectRole): IProjectRole {
     return {
       id: role.id,
       projectId: role.projectId,
@@ -39,7 +39,7 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    * @param projectId - Project ID.
    * @returns Array of roles.
    */
-  async list(projectId: string): Promise<ProjectRole[]> {
+  async list(projectId: string): Promise<IProjectRole[]> {
     const list = await this.prisma.projectRole.findMany({
       where: { projectId },
       orderBy: { createdAt: "asc" },
@@ -52,7 +52,7 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    * @param id - Role ID.
    * @returns The role or null.
    */
-  async findById(id: string): Promise<ProjectRole | null> {
+  async findById(id: string): Promise<IProjectRole | null> {
     const role = await this.prisma.projectRole.findUnique({
       where: { id },
     })
@@ -65,7 +65,7 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    * @param code - Role code string.
    * @returns The role or null.
    */
-  async findByCode(projectId: string, code: string): Promise<ProjectRole | null> {
+  async findByCode(projectId: string, code: string): Promise<IProjectRole | null> {
     const role = await this.prisma.projectRole.findUnique({
       where: {
         projectId_code: {
@@ -85,8 +85,8 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    */
   async create(
     projectId: string,
-    data: CreateProjectRoleDto & { code: string },
-  ): Promise<ProjectRole> {
+    data: ICreateProjectRoleDto & { code: string },
+  ): Promise<IProjectRole> {
     const role = await this.prisma.projectRole.create({
       data: {
         projectId,
@@ -106,8 +106,8 @@ export class ProjectRoleRepository extends BaseRepository implements IProjectRol
    */
   async update(
     id: string,
-    data: UpdateProjectRoleDto & { code?: string },
-  ): Promise<ProjectRole | null> {
+    data: IUpdateProjectRoleDto & { code?: string },
+  ): Promise<IProjectRole | null> {
     const role = await this.prisma.projectRole.update({
       where: { id },
       data: {

@@ -10,17 +10,17 @@ import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { eventBus } from "@/libs/event-bus.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import {
-  CreateTaskDto,
+  ICreateTaskDto,
   IEmployeeRepository,
+  IPaginatedTasksDto,
   IPositionService,
   IProjectRepository,
   IProjectTaskStatusRepository,
+  ITask,
+  ITaskListQuery,
   ITaskRepository,
   ITaskService,
-  PaginatedTasksDto,
-  Task,
-  TaskListQuery,
-  UpdateTaskDto,
+  IUpdateTaskDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 import { mapStatusNameToEnum } from "@/utils/status-mapping.util.ts"
@@ -53,13 +53,13 @@ export class TaskService implements ITaskService {
   /**
    * Queues a realtime alert for an employee after a task change has been saved.
    *
-   * @param {Task} task - Persisted task shown in the notification.
+   * @param {ITask} task - Persisted task shown in the notification.
    * @param {string} employeeId - Employee who should receive the alert.
    * @param {(typeof TASK_NOTIFICATION_TITLE)[keyof typeof TASK_NOTIFICATION_TITLE]} title - Title for the assignment or review event.
    * @returns {void}
    */
   private notifyTaskChange(
-    task: Task,
+    task: ITask,
     employeeId: string,
     title: (typeof TASK_NOTIFICATION_TITLE)[keyof typeof TASK_NOTIFICATION_TITLE],
   ): void {
@@ -89,7 +89,7 @@ export class TaskService implements ITaskService {
    * @param id The task ID
    * @param userId The authenticated user ID
    */
-  async getTask(id: string, userId: string): Promise<Task | null> {
+  async getTask(id: string, userId: string): Promise<ITask | null> {
     const task = await this.repository.findById(id)
     if (!task) {
       throw new AppError("Task not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -126,7 +126,7 @@ export class TaskService implements ITaskService {
    * @param query Task filters and pagination options
    * @param userId The authenticated user ID
    */
-  async listTasks(query: TaskListQuery, userId: string): Promise<PaginatedTasksDto> {
+  async listTasks(query: ITaskListQuery, userId: string): Promise<IPaginatedTasksDto> {
     const isGlobalApprover = await this.isAuthorizedAdminOrGM(userId)
     if (!isGlobalApprover) {
       if (!query.projectId) {
@@ -160,12 +160,12 @@ export class TaskService implements ITaskService {
   /**
    * Creates a task and alerts its initial assignee after saving it.
    *
-   * @param {CreateTaskDto} data - Task details, project, and optional assignee.
+   * @param {ICreateTaskDto} data - Task details, project, and optional assignee.
    * @param {string} userId - Authenticated employee creating the task.
-   * @returns {Promise<Task>} The saved task.
+   * @returns {Promise<ITask>} The saved task.
    * @throws {AppError} If the project, permission, assignee, or task status is invalid.
    */
-  async createTask(data: CreateTaskDto, userId: string): Promise<Task> {
+  async createTask(data: ICreateTaskDto, userId: string): Promise<ITask> {
     const project = await this.projectRepository.findById(data.projectId)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -287,12 +287,12 @@ export class TaskService implements ITaskService {
    * Saves authorized task changes and alerts employees affected by assignment or review.
    *
    * @param {string} id - Task identifier.
-   * @param {UpdateTaskDto} data - Requested changes to the task.
+   * @param {IUpdateTaskDto} data - Requested changes to the task.
    * @param {string} userId - Authenticated employee requesting the update.
-   * @returns {Promise<Task | null>} The saved task, or null when storage returns no update.
+   * @returns {Promise<ITask | null>} The saved task, or null when storage returns no update.
    * @throws {AppError} If the task or project is unavailable, or a requested change is invalid or forbidden.
    */
-  async updateTask(id: string, data: UpdateTaskDto, userId: string): Promise<Task | null> {
+  async updateTask(id: string, data: IUpdateTaskDto, userId: string): Promise<ITask | null> {
     const task = await this.repository.findById(id)
     if (!task) {
       throw new AppError("Task not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)

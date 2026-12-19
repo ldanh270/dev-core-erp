@@ -1,6 +1,6 @@
 import { clusterDisconnectedModules, sortClusterByParentAffinity } from "./database-erd-clustering"
 import { splitLargeLayers } from "./database-erd-ranking"
-import type { TableDef } from "./database-reference.types"
+import type { ITableDef } from "./database-reference.types"
 
 /**
  * Radiates tables outward from central hub: Outer-Left -> Inner-Left -> Center -> Inner-Right -> Outer-Right.
@@ -14,7 +14,7 @@ import type { TableDef } from "./database-reference.types"
  */
 export function centerHubLayers(
   layers: string[][],
-  tables: TableDef[],
+  tables: ITableDef[],
   parents: Map<string, string[]>,
   children: Map<string, string[]>,
   maxNodesPerColumn: number,

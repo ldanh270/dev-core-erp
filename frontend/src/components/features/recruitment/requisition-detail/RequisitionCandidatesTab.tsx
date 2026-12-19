@@ -1,14 +1,15 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Input } from "@/components/ui/input"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
-import type { JobPosting, KanbanApplication } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IJobPosting, IKanbanApplication } from "@/types/recruitment.types"
 
 import { Search } from "lucide-react"
 
-interface RequisitionCandidatesTabProps {
-  applications: KanbanApplication[]
-  postings: JobPosting[]
+interface IRequisitionCandidatesTabProps {
+  applications: IKanbanApplication[]
+  postings: IJobPosting[]
   search: string
   onSearchChange: (value: string) => void
   onSelectCandidate: (id: string) => void
@@ -24,7 +25,9 @@ export function RequisitionCandidatesTab({
   search,
   onSearchChange,
   onSelectCandidate,
-}: RequisitionCandidatesTabProps) {
+}: IRequisitionCandidatesTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard padding="sm">
       <div className="mb-4 flex items-center gap-3">
@@ -36,10 +39,16 @@ export function RequisitionCandidatesTab({
               onSearchChange(event.target.value)
             }}
             className="h-9 rounded-full pl-9 text-xs"
-            placeholder="Tìm ứng viên, email, stage..."
+            placeholder={t(
+              "recruitment:coreDashboard.requisitionDetail.candidates.searchPlaceholder",
+            )}
           />
         </div>
-        <span className="text-xs text-muted-foreground">{applications.length} ứng viên</span>
+        <span className="text-xs text-muted-foreground">
+          {t("recruitment:coreDashboard.requisitionDetail.candidates.count", {
+            count: applications.length,
+          })}
+        </span>
       </div>
 
       <div className="overflow-x-auto">
@@ -47,23 +56,25 @@ export function RequisitionCandidatesTab({
           <thead className="border-b border-border text-left text-muted-foreground">
             <tr>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.TITLE}px` }}>
-                Ứng viên
+                {t("recruitment:coreDashboard.requisitionDetail.candidates.candidateCol")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.CONTACT}px` }}>
-                Liên hệ
+                {t("recruitment:coreDashboard.requisitionDetail.candidates.contactCol")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.TYPE}px` }}>
-                Bài đăng
+                {t("recruitment:coreDashboard.requisitionDetail.candidates.postingCol")}
               </th>
               <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.STATUS}px` }}>
-                Giai đoạn
+                {t("recruitment:coreDashboard.requisitionDetail.candidates.stageCol")}
               </th>
             </tr>
           </thead>
           <tbody>
             {applications.map((application) => {
               const posting = postings.find((p) => p.id === application.postingId)
-              const sourceLabel = posting?.source ?? "Nguồn tuyển dụng"
+              const sourceLabel =
+                posting?.source ??
+                t("recruitment:coreDashboard.requisitionDetail.candidates.defaultSource")
 
               return (
                 <tr
@@ -88,7 +99,10 @@ export function RequisitionCandidatesTab({
                   <td className="p-3 text-xs text-muted-foreground">{sourceLabel}</td>
                   <td className="p-3">
                     <StatusPill
-                      label={application.pipelineStage?.name ?? "Nộp CV"}
+                      label={
+                        application.pipelineStage?.name ??
+                        t("recruitment:coreDashboard.requisitionDetail.candidates.defaultStage")
+                      }
                       variant="info"
                     />
                   </td>
@@ -98,7 +112,7 @@ export function RequisitionCandidatesTab({
             {applications.length === 0 && (
               <tr>
                 <td colSpan={4} className="p-10 text-center text-muted-foreground">
-                  Chưa có ứng viên trong yêu cầu này.
+                  {t("recruitment:coreDashboard.requisitionDetail.candidates.empty")}
                 </td>
               </tr>
             )}

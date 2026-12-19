@@ -61,4 +61,13 @@ export class PrismaSalaryVariableRepository
       where: { id },
     })
   }
+
+  /** Returns formulas of all active salary components for reference checking. */
+  async findActiveComponentFormulas(): Promise<string[]> {
+    const components = await this.prisma.salaryComponent.findMany({
+      where: { isActive: true },
+      select: { formula: true },
+    })
+    return components.map((c) => c.formula)
+  }
 }

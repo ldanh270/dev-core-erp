@@ -1,10 +1,14 @@
 import { DataTablePage } from "@/components/common"
+import {
+  OfferDetailContent,
+  OfferDetailTitle,
+} from "@/components/features/recruitment/ViewOfferDialog"
 import { getOffersColumns } from "@/components/features/recruitment/offers-columns"
-import { ViewOfferDialog } from "@/components/features/recruitment/view-offer-dialog"
 import { ROUTES } from "@/config/routes.config"
 import { useOffersManagement } from "@/hooks/recruitment/use-offers-management"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { RecruitmentOffer } from "@/types/recruitment.types"
+import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
@@ -15,6 +19,7 @@ import { FileCheck, Plus } from "lucide-react"
  * Connects useOffersManagement hook with DataTablePage and ViewOfferDialog.
  */
 export default function OffersPage() {
+  const { t, locale } = useLocale()
   const {
     page,
     setPage,
@@ -47,56 +52,65 @@ export default function OffersPage() {
         },
         canManage,
         isSending: sendOffer.isPending,
+        lng: locale,
       }),
-    [handleViewDetails, sendOffer, canManage],
+    [handleViewDetails, sendOffer, canManage, locale],
   )
 
   return (
-    <>
-      <DataTablePage<RecruitmentOffer>
-        title="Quản lý Offer"
-        description="Tạo và quản lý offer cho ứng viên"
-        variant="viewport"
-        data={filteredOffers}
-        columns={columns}
-        isLoading={isLoading}
-        tabs={tabsConfig}
-        keyExtractor={(offer) => offer.id}
-        onRowClick={handleViewDetails}
-        search={{
-          value: keyword,
-          onSearch: handleSearch,
-          placeholder: "Tìm theo ứng viên, vị trí, phòng ban...",
-        }}
-        primaryAction={
-          canManage
-            ? {
-                label: "Tạo offer mới",
-                icon: Plus,
-                onClick: () => {
-                  routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
-                },
-              }
-            : undefined
-        }
-        emptyState={{
-          icon: FileCheck,
-          title: hasActiveFilters ? "Không tìm thấy offer phù hợp với bộ lọc" : "Chưa có offer nào",
-          description: hasActiveFilters
-            ? "Không có lời mời nhận việc nào khớp với bộ lọc hoặc từ khóa tìm kiếm."
-            : "Hiện tại chưa có lời mời nhận việc nào được tạo trong hệ thống.",
-        }}
-        pagination={{
-          currentPage: page,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setPage,
-          onItemsPerPageChange: handlePageSizeChange,
-        }}
-      />
-
-      <ViewOfferDialog open={viewOfferOpen} onOpenChange={setViewOfferOpen} offer={selectedOffer} />
-    </>
+    <DataTablePage<IRecruitmentOffer>
+      title={t("recruitment:interviewsOffers.offersPage.title")}
+      description={t("recruitment:interviewsOffers.offersPage.description")}
+      variant="viewport"
+      data={filteredOffers}
+      columns={columns}
+      isLoading={isLoading}
+      tabs={tabsConfig}
+      keyExtractor={(offer) => offer.id}
+      onRowClick={handleViewDetails}
+      detailDrawer={{
+        isOpen: viewOfferOpen,
+        selectedItem: selectedOffer,
+        onClose: () => {
+          setViewOfferOpen(false)
+        },
+        title: (offer) => (offer ? <OfferDetailTitle offer={offer} /> : undefined),
+        render: (offer) => (offer ? <OfferDetailContent offer={offer} /> : null),
+        widthClassName: "w-full sm:max-w-lg",
+      }}
+      search={{
+        value: keyword,
+        onSearch: handleSearch,
+        placeholder: t("recruitment:interviewsOffers.offersPage.searchPlaceholder"),
+      }}
+      primaryAction={
+        canManage
+          ? {
+              label: t("recruitment:interviewsOffers.offersPage.createAction"),
+              icon: Plus,
+              onClick: () => {
+                routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
+              },
+            }
+          : undefined
+      }
+      emptyState={{
+        icon: FileCheck,
+        title: hasActiveFilters
+          ? t("recruitment:interviewsOffers.offersPage.empty.filteredTitle")
+          : t("recruitment:interviewsOffers.offersPage.empty.defaultTitle"),
+        description: hasActiveFilters
+          ? t("recruitment:interviewsOffers.offersPage.empty.filteredDescription")
+          : t("recruitment:interviewsOffers.offersPage.empty.defaultDescription"),
+      }}
+      pagination={{
+        currentPage: page,
+        totalPages,
+        totalItems,
+        itemsPerPage: pageSize,
+        onPageChange: setPage,
+        onItemsPerPageChange: handlePageSizeChange,
+      }}
+    />
   )
 }

@@ -33,18 +33,18 @@ describe("RecruitmentApplicationService workflow invariants", () => {
   it("passes the read version into status CAS", async () => {
     jest.mocked(recruitmentApplicationRepository.findById).mockResolvedValue({
       id: "application-1",
-      status: "reviewing",
+      status: "REVIEWING",
       version: 4,
     } as never)
     jest
       .mocked(recruitmentApplicationRepository.updateStatus)
       .mockResolvedValue({ id: "application-1" } as never)
 
-    await service.updateStatus("application-1", { status: "shortlisted" })
+    await service.updateStatus("application-1", { status: "SHORTLISTED" })
 
     expect(recruitmentApplicationRepository.updateStatus).toHaveBeenCalledWith(
       "application-1",
-      { status: "shortlisted" },
+      { status: "SHORTLISTED" },
       4,
     )
   })
@@ -52,7 +52,7 @@ describe("RecruitmentApplicationService workflow invariants", () => {
   it("maps stale workflow writes to HTTP 409", async () => {
     jest.mocked(recruitmentApplicationRepository.findById).mockResolvedValue({
       id: "application-1",
-      status: "reviewing",
+      status: "REVIEWING",
       version: 4,
     } as never)
     jest
@@ -60,7 +60,7 @@ describe("RecruitmentApplicationService workflow invariants", () => {
       .mockRejectedValue(new Error("APPLICATION_VERSION_CONFLICT"))
 
     await expect(
-      service.updateStatus("application-1", { status: "shortlisted" }),
+      service.updateStatus("application-1", { status: "SHORTLISTED" }),
     ).rejects.toMatchObject({ statusCode: 409, errorCode: "APPLICATION_VERSION_CONFLICT" })
   })
 

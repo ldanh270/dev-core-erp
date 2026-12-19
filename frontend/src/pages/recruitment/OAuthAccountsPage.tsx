@@ -3,7 +3,8 @@ import { ConnectOAuthModal } from "@/components/features/recruitment/ConnectOAut
 import { OAuthAccountsChannelFilter } from "@/components/features/recruitment/OAuthAccountsChannelFilter"
 import { getOAuthAccountsColumns } from "@/components/features/recruitment/oauth-accounts-columns"
 import { useOAuthAccountsManagement } from "@/hooks/recruitment/use-oauth-accounts-management"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import { useLocale } from "@/hooks/use-locale"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 
 import { useMemo } from "react"
 
@@ -14,6 +15,7 @@ import { Plus } from "lucide-react"
  * Encapsulates channel filtering, connect modals, and credential management.
  */
 export default function OAuthAccountsPage() {
+  const { t, locale } = useLocale()
   const {
     accounts,
     totalAccounts,
@@ -46,15 +48,16 @@ export default function OAuthAccountsPage() {
       getOAuthAccountsColumns({
         onOpenConnect: handleOpenConnect,
         onDelete: handleDelete,
+        locale,
       }),
-    [handleOpenConnect, handleDelete],
+    [handleOpenConnect, handleDelete, locale],
   )
 
   return (
     <>
-      <DataTablePage<OAuthAccount>
-        title="Tài khoản liên kết OAuth"
-        description="Quản lý và cấp quyền các tài khoản mạng xã hội và Google để tự động hóa tuyển dụng"
+      <DataTablePage<IOAuthAccount>
+        title={t("recruitment:postingsIntake.oauthAccounts.page.title")}
+        description={t("recruitment:postingsIntake.oauthAccounts.page.description")}
         variant="viewport"
         data={accounts}
         columns={columns}
@@ -64,10 +67,10 @@ export default function OAuthAccountsPage() {
         search={{
           value: keyword,
           onSearch: handleSearch,
-          placeholder: "Tìm theo tên tài khoản, loại kênh...",
+          placeholder: t("recruitment:postingsIntake.oauthAccounts.page.searchPlaceholder"),
         }}
         primaryAction={{
-          label: "Kết nối tài khoản",
+          label: t("recruitment:postingsIntake.oauthAccounts.page.connectButton"),
           icon: Plus,
           onClick: () => handleOpenConnect(),
         }}
@@ -81,11 +84,11 @@ export default function OAuthAccountsPage() {
         }
         emptyState={{
           title: hasActiveFilters
-            ? "Không tìm thấy tài khoản OAuth nào phù hợp với bộ lọc"
-            : "Chưa có tài khoản OAuth nào được liên kết",
+            ? t("recruitment:postingsIntake.oauthAccounts.page.emptyFilteredTitle")
+            : t("recruitment:postingsIntake.oauthAccounts.page.emptyTitle"),
           description: hasActiveFilters
-            ? "Thử thay đổi từ khóa tìm kiếm hoặc chọn bộ lọc kênh khác."
-            : "Nhấn nút 'Kết nối tài khoản' phía trên để bắt đầu liên kết.",
+            ? t("recruitment:postingsIntake.oauthAccounts.page.emptyFilteredDescription")
+            : t("recruitment:postingsIntake.oauthAccounts.page.emptyDescription"),
         }}
         pagination={{
           currentPage: page,

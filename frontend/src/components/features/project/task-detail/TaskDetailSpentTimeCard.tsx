@@ -1,15 +1,17 @@
-import { PageCard, StatusPill } from "@/components/common"
+import { PageCard, StatusPill, useConfirm, usePrompt } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { SPENT_TIME_STATUS, getSpentTimeStatusLabel } from "@/config/entities/project.config"
-import { SPENT_TIME_UI, getSpentTimeStatusPillVariant } from "@/config/rules/spent-time.config"
-import type { SpentTime } from "@/types/spent-time.types"
+import { SPENT_TIME_STATUS } from "@/config/entities/project.config"
+import { getSpentTimeStatusPillVariant } from "@/config/rules/spent-time.config"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import type { ISpentTime } from "@/types/spent-time.types"
 
 import { Check, Clock, Edit, History, Trash2, X } from "lucide-react"
 
-interface TaskDetailSpentTimeCardProps {
-  spentTimes?: SpentTime[]
+interface ITaskDetailSpentTimeCardProps {
+  spentTimes?: ISpentTime[]
   isLoadingSpent: boolean
   totalSpentHours: number
   currentUserId?: string
@@ -17,17 +19,38 @@ interface TaskDetailSpentTimeCardProps {
   canApproveSpentTime: boolean
   onApprove: (id: string) => void
   onReject: (id: string, reason: string) => void
-  onEdit: (item: SpentTime) => void
+  onEdit: (item: ISpentTime) => void
   onDelete: (id: string) => void
 }
 
-function formatActivity(act: string) {
-  if (act === "develop") return "Phát triển (Develop)"
-  if (act === "design") return "Thiết kế (Design)"
-  if (act === "test") return "Kiểm thử (Test)"
-  if (act === "manage") return "Quản lý (Manage)"
-  if (act === "other") return "Khác (Other)"
-  return act
+function getActivityLabelKey(act: string) {
+  switch (act.toLowerCase()) {
+    case "develop":
+      return "project:tasksKanban.spentTime.activities.develop" as const
+    case "design":
+      return "project:tasksKanban.spentTime.activities.design" as const
+    case "test":
+      return "project:tasksKanban.spentTime.activities.test" as const
+    case "manage":
+      return "project:tasksKanban.spentTime.activities.manage" as const
+    case "other":
+      return "project:tasksKanban.spentTime.activities.other" as const
+    default:
+      return null
+  }
+}
+
+function getSpentTimeStatusLabelKey(status: string) {
+  switch (status) {
+    case SPENT_TIME_STATUS.PENDING:
+      return "project:tasksKanban.spentTime.status.pending" as const
+    case SPENT_TIME_STATUS.APPROVED:
+      return "project:tasksKanban.spentTime.status.approved" as const
+    case SPENT_TIME_STATUS.REJECTED:
+      return "project:tasksKanban.spentTime.status.rejected" as const
+    default:
+      return null
+  }
 }
 
 /** Summary card displaying logged hours, budget progress, and time logs for a task. */
@@ -42,16 +65,31 @@ export function TaskDetailSpentTimeCard({
   onReject,
   onEdit,
   onDelete,
-}: TaskDetailSpentTimeCardProps) {
+}: ITaskDetailSpentTimeCardProps) {
+  const { t, locale } = useLocale()
+  const confirm = useConfirm()
+  const prompt = usePrompt()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
+  const formatActivity = (act: string) => {
+    const key = getActivityLabelKey(act)
+    return key ? t(key) : act
+  }
+
+  const formatStatus = (status: string) => {
+    const key = getSpentTimeStatusLabelKey(status)
+    return key ? t(key) : status
+  }
+
   return (
     <PageCard className="p-6">
       <h3 className="mb-4 flex items-center justify-between border-b border-border pb-2 text-base font-bold text-foreground">
         <span className="flex items-center gap-1.5">
           <Clock className="size-4 text-muted-foreground" />
-          {SPENT_TIME_UI.TASK_SECTION_TITLE}
+          {t("project:tasksKanban.spentTime.cardTitle")}
         </span>
         <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">
-          {totalSpentHours.toFixed(1)} {SPENT_TIME_UI.TASK_HOURS_SUFFIX}
+          {t("project:tasksKanban.spentTime.hoursTotal", { hours: totalSpentHours.toFixed(1) })}
         </span>
       </h3>
 
@@ -62,10 +100,10 @@ export function TaskDetailSpentTimeCard({
         </div>
       ) : !spentTimes || spentTimes.length === 0 ? (
         <div className="py-8 text-center text-xs italic text-muted-foreground">
-          {SPENT_TIME_UI.TASK_EMPTY_LIST}
+          {t("project:tasksKanban.spentTime.emptyList")}
         </div>
       ) : (
-        <div className="max-h-[350px] space-y-3 overflow-y-auto pr-1">
+        <div className="max-h-87.5 space-y-3 overflow-y-auto pr-1">
           {spentTimes.map((st) => {
             const isLogOwner = st.employeeId === currentUserId
             const isPending = st.status === SPENT_TIME_STATUS.PENDING
@@ -82,7 +120,7 @@ export function TaskDetailSpentTimeCard({
                   <div>
                     <div className="text-xs font-bold text-foreground">{st.employee?.fullName}</div>
                     <div className="text-[10px] text-muted-foreground">
-                      {new Date(st.date).toLocaleDateString("vi-VN")}
+                      {new Date(st.date).toLocaleDateString(dateLocale)}
                     </div>
                   </div>
 
@@ -90,13 +128,13 @@ export function TaskDetailSpentTimeCard({
                     <StatusPill
                       variant={statusVariant}
                       className="px-2 py-0 text-[9px]"
-                      label={getSpentTimeStatusLabel(st.status)}
+                      label={formatStatus(st.status)}
                     />
                     <Badge
                       variant="outline"
                       className="rounded-full border-primary/10 bg-primary/5 text-[9px] font-black text-primary"
                     >
-                      {st.hours} {SPENT_TIME_UI.TASK_HOURS_BADGE_SUFFIX}
+                      {t("project:tasksKanban.spentTime.hoursBadge", { hours: st.hours })}
                     </Badge>
 
                     {canApproveSpentTime && isPending && (
@@ -105,11 +143,11 @@ export function TaskDetailSpentTimeCard({
                           variant="ghost"
                           size="icon-xs"
                           className="size-6 cursor-pointer rounded-full p-0 text-primary hover:bg-primary/10"
-                          title={SPENT_TIME_UI.APPROVE_ACTION_TITLE}
+                          title={t("project:tasksKanban.spentTime.approveTitle")}
                           onClick={() => {
                             onApprove(st.id)
                           }}
-                          aria-label="Phê duyệt nhật ký thời gian"
+                          aria-label={t("project:tasksKanban.spentTime.approveAria")}
                         >
                           <Check className="size-3" />
                         </Button>
@@ -117,12 +155,22 @@ export function TaskDetailSpentTimeCard({
                           variant="ghost"
                           size="icon-xs"
                           className="size-6 cursor-pointer rounded-full p-0 text-destructive hover:bg-destructive/10"
-                          aria-label="Từ chối nhật ký thời gian"
-                          title={SPENT_TIME_UI.REJECT_ACTION_TITLE}
-                          onClick={() => {
-                            const reason = window.prompt(SPENT_TIME_UI.REJECT_REASON_PROMPT)
-                            if (reason?.trim()) {
-                              onReject(st.id, reason.trim())
+                          aria-label={t("project:tasksKanban.spentTime.rejectAria")}
+                          title={t("project:tasksKanban.spentTime.rejectTitle")}
+                          onClick={async () => {
+                            const reason = await prompt({
+                              title: t("project:tasksKanban.spentTime.rejectTitle"),
+                              description: t("project:tasksKanban.spentTime.rejectReasonPrompt"),
+                              placeholder: t(
+                                "project:tasksKanban.spentTime.rejectReasonPlaceholder",
+                              ),
+                              confirmText: t("project:tasksKanban.spentTime.rejectTitle"),
+                              variant: "destructive",
+                              multiline: true,
+                              required: true,
+                            })
+                            if (reason) {
+                              onReject(st.id, reason)
                             }
                           }}
                         >
@@ -139,7 +187,7 @@ export function TaskDetailSpentTimeCard({
                         onClick={() => {
                           onEdit(st)
                         }}
-                        aria-label="Chỉnh sửa nhật ký thời gian"
+                        aria-label={t("project:tasksKanban.spentTime.editAria")}
                       >
                         <Edit className="size-3" />
                       </Button>
@@ -149,12 +197,18 @@ export function TaskDetailSpentTimeCard({
                         variant="ghost"
                         size="icon-xs"
                         className="size-6 cursor-pointer rounded-full p-0 text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          if (window.confirm(SPENT_TIME_UI.TASK_DELETE_CONFIRM)) {
+                        onClick={async () => {
+                          const confirmed = await confirm({
+                            title: t("project:tasksKanban.spentTime.deleteTitle"),
+                            description: t("project:tasksKanban.spentTime.deleteConfirm"),
+                            confirmText: t("common:actions.delete"),
+                            variant: "destructive",
+                          })
+                          if (confirmed) {
                             onDelete(st.id)
                           }
                         }}
-                        aria-label="Xóa nhật ký thời gian"
+                        aria-label={t("project:tasksKanban.spentTime.deleteAria")}
                       >
                         <Trash2 className="size-3" />
                       </Button>
@@ -165,12 +219,16 @@ export function TaskDetailSpentTimeCard({
                 <div className="flex items-center gap-1 text-[10px] font-semibold text-muted-foreground">
                   <History className="size-3 text-muted-foreground" />
                   {formatActivity(st.activity)}
-                  {st.workTimeType === "overtime" ? " · OT" : ""}
+                  {st.workTimeType === "OVERTIME"
+                    ? t("project:tasksKanban.spentTime.otSuffix")
+                    : ""}
                 </div>
 
                 {st.rejectionReason && (
                   <div className="text-[10px] italic text-destructive">
-                    Lý do từ chối: {st.rejectionReason}
+                    {t("project:tasksKanban.spentTime.rejectionReason", {
+                      reason: st.rejectionReason,
+                    })}
                   </div>
                 )}
 

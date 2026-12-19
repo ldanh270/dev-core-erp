@@ -25,9 +25,9 @@ export function useShifts() {
  */
 export function useShiftById(id: string | null) {
   return useQuery({
-    queryKey: ["shifts", id],
-    queryFn: () => shiftsApi.getById(id!),
-    enabled: !!id,
+    queryKey: [...SHIFTS_KEY, id],
+    queryFn: () => shiftsApi.getById(id ?? ""),
+    enabled: Boolean(id),
   })
 }
 

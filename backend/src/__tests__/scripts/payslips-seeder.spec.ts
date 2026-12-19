@@ -33,7 +33,7 @@ it("uses actual attendance for an ordinary employee and skips employees without 
             component: {
               id: "base",
               name: "Base",
-              type: "addition",
+              type: "ADDITION",
               formula: "baseSalary * actualWorkingDays / workingDays",
             },
           },

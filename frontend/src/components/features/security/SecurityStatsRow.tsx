@@ -1,5 +1,6 @@
-import { PageCard } from "@/components/common"
+import { StatCard } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { Lock, ShieldAlert, UserCheck } from "lucide-react"
@@ -7,7 +8,7 @@ import { Lock, ShieldAlert, UserCheck } from "lucide-react"
 /**
  * Props for SecurityStatsRow component.
  */
-export interface SecurityStatsRowProps {
+export interface ISecurityStatsRowProps {
   timeRange: "today" | "7days" | "30days"
   lockedAccountsCount: number
   failedLoginsToday: number
@@ -22,68 +23,57 @@ export function SecurityStatsRow({
   lockedAccountsCount,
   failedLoginsToday,
   successfulLoginsToday,
-}: SecurityStatsRowProps) {
+}: ISecurityStatsRowProps) {
+  const { t } = useLocale()
   const periodLabel =
-    timeRange === "today" ? "Hôm nay" : timeRange === "7days" ? "7 ngày qua" : "30 ngày qua"
+    timeRange === "today"
+      ? t("security:accessLogs.dashboard.timeRanges.today")
+      : timeRange === "7days"
+        ? t("security:accessLogs.dashboard.timeRanges.sevenDays")
+        : t("security:accessLogs.dashboard.timeRanges.thirtyDays")
+
+  const items = [
+    {
+      id: "locked",
+      label: t("security:accessLogs.dashboard.stats.lockedAccounts"),
+      value: lockedAccountsCount,
+      icon: Lock,
+      iconClassName: "bg-destructive/10 text-destructive",
+      query: "category=security&actionType=account_locked",
+    },
+    {
+      id: "failed",
+      label: t("security:accessLogs.dashboard.stats.failedLogins", { period: periodLabel }),
+      value: failedLoginsToday,
+      icon: ShieldAlert,
+      iconClassName: "bg-warning/10 text-warning",
+      query: "category=auth&actionType=failed_login",
+    },
+    {
+      id: "success",
+      label: t("security:accessLogs.dashboard.stats.successfulLogins", { period: periodLabel }),
+      value: successfulLoginsToday,
+      icon: UserCheck,
+      iconClassName: "bg-success/10 text-success",
+      query: "category=auth&actionType=login",
+    },
+  ]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <PageCard
-        className="cursor-pointer hover:border-destructive/40 hover:shadow-md transition-all duration-200"
-        onClick={() => {
-          routerNavigate(`${ROUTES.HRM.ACTIVITY_LOGS}?category=security&actionType=account_locked`)
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center text-destructive shrink-0">
-            <Lock size={24} />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Tài khoản bị khóa
-            </p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{lockedAccountsCount}</p>
-          </div>
-        </div>
-      </PageCard>
-
-      <PageCard
-        className="cursor-pointer hover:border-warning/40 hover:shadow-md transition-all duration-200"
-        onClick={() => {
-          routerNavigate(`${ROUTES.HRM.ACTIVITY_LOGS}?category=auth&actionType=failed_login`)
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-warning/10 flex items-center justify-center text-warning shrink-0">
-            <ShieldAlert size={24} />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Đăng nhập thất bại ({periodLabel})
-            </p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{failedLoginsToday}</p>
-          </div>
-        </div>
-      </PageCard>
-
-      <PageCard
-        className="cursor-pointer hover:border-success/40 hover:shadow-md transition-all duration-200"
-        onClick={() => {
-          routerNavigate(`${ROUTES.HRM.ACTIVITY_LOGS}?category=auth&actionType=login`)
-        }}
-      >
-        <div className="flex items-center gap-4">
-          <div className="h-12 w-12 rounded-full bg-success/10 flex items-center justify-center text-success shrink-0">
-            <UserCheck size={24} />
-          </div>
-          <div>
-            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              Đăng nhập thành công ({periodLabel})
-            </p>
-            <p className="text-2xl font-bold text-foreground mt-0.5">{successfulLoginsToday}</p>
-          </div>
-        </div>
-      </PageCard>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      {items.map((item) => (
+        <StatCard
+          key={item.id}
+          variant="inline"
+          label={item.label}
+          value={item.value}
+          icon={item.icon}
+          iconClassName={item.iconClassName}
+          onClick={() => {
+            routerNavigate(`${ROUTES.HRM.ACTIVITY_LOGS}?${item.query}`)
+          }}
+        />
+      ))}
     </div>
   )
 }

@@ -1,8 +1,9 @@
 import { DataTablePage } from "@/components/common"
 import { getWeeklySchedulesColumns } from "@/components/features/attendance/weekly-schedules-columns"
-import { ApplyWeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/apply-weekly-schedule-template-dialog"
-import { WeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/weekly-schedule-template-dialog"
+import { ApplyWeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/ApplyWeeklyScheduleTemplateDialog"
+import { WeeklyScheduleTemplateDialog } from "@/components/features/attendance/weekly-schedules/WeeklyScheduleTemplateDialog"
 import { useWeeklySchedulesManagement } from "@/hooks/attendance/use-weekly-schedules-management"
+import { useLocale } from "@/hooks/use-locale"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
 import { useMemo } from "react"
@@ -14,15 +15,11 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useWeeklySchedulesManagement, and getWeeklySchedulesColumns.
  */
 export default function WeeklySchedules() {
+  const { t, locale } = useLocale()
   const {
     templates,
     isLoading,
-    totalItems,
-    totalPages,
-    currentPage,
-    setCurrentPage,
-    pageSize,
-    setPageSize,
+    paginationConfig,
     dialogOpen,
     setDialogOpen,
     editing,
@@ -40,37 +37,33 @@ export default function WeeklySchedules() {
         onEdit: handleEdit,
         onDelete: handleDelete,
         onApply: setApplying,
+        locale,
       }),
-    [handleEdit, handleDelete, setApplying],
+    [handleEdit, handleDelete, setApplying, locale],
   )
 
   return (
     <>
       <DataTablePage<IWeeklyScheduleTemplate>
-        title="Template Lịch Tuần"
-        description="Định nghĩa khung lịch làm việc lặp lại theo tuần cho nhân sự"
+        title={t("attendance:holidaysShifts.weeklySchedules.page.title")}
+        description={t("attendance:holidaysShifts.weeklySchedules.page.description")}
         density="compact"
         primaryAction={{
-          label: "Tạo template",
+          label: t("attendance:holidaysShifts.weeklySchedules.page.createTemplate"),
           icon: Plus,
           onClick: handleCreate,
         }}
         search={{
-          placeholder: "Tìm template...",
+          placeholder: t("attendance:holidaysShifts.weeklySchedules.page.searchPlaceholder"),
           onSearch: handleSearch,
         }}
         columns={columns}
         data={templates}
         keyExtractor={(template) => template.id}
+        onRowClick={handleEdit}
+        activeRowKey={dialogOpen ? (editing?.id ?? null) : null}
         isLoading={isLoading}
-        pagination={{
-          currentPage,
-          totalPages,
-          totalItems,
-          itemsPerPage: pageSize,
-          onPageChange: setCurrentPage,
-          onItemsPerPageChange: setPageSize,
-        }}
+        pagination={paginationConfig}
       />
 
       <WeeklyScheduleTemplateDialog

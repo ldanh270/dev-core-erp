@@ -10,15 +10,16 @@ import {
 } from "@/components/ui/select"
 import {
   CONTRACT_TYPES,
-  CONTRACT_TYPE_LABELS,
   type ContractType,
+  getContractTypeLabel,
 } from "@/config/entities/employee-contract.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { Employee } from "@/types/employee.types"
+import type { IEmployee } from "@/types/employee.types"
 
 import { ChevronDown, ChevronUp, Upload } from "lucide-react"
 
-interface ContractInfoSectionProps {
+interface IContractInfoSectionProps {
   isOpen: boolean
   onToggle: () => void
   contractNumber: string
@@ -37,7 +38,7 @@ interface ContractInfoSectionProps {
   onSignedDateChange: (val: string) => void
   attachmentName: string
   onAttachmentNameChange: (val: string) => void
-  employees: Employee[]
+  employees: IEmployee[]
   onBlur: (field: string) => void
   isContractNumberError: boolean
 }
@@ -64,7 +65,9 @@ export function ContractInfoSection({
   employees,
   onBlur,
   isContractNumberError,
-}: ContractInfoSectionProps) {
+}: IContractInfoSectionProps) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <button
@@ -76,7 +79,9 @@ export function ContractInfoSection({
           <span className="text-muted-foreground">
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </span>
-          <h2 className="font-semibold text-foreground">Thông tin hợp đồng</h2>
+          <h2 className="font-semibold text-foreground">
+            {t("employees:contractsInsurance.contractInfoSection.title")}
+          </h2>
         </div>
       </button>
 
@@ -84,7 +89,8 @@ export function ContractInfoSection({
         <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Mã hợp đồng <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.contractInfoSection.contractNumberLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               value={contractNumber}
@@ -102,25 +108,32 @@ export function ContractInfoSection({
               required
             />
             {isContractNumberError && (
-              <p className="text-xs text-destructive font-medium mt-1">Vui lòng nhập mã hợp đồng</p>
+              <p className="text-xs text-destructive font-medium mt-1">
+                {t("employees:contractsInsurance.contractInfoSection.contractNumberRequired")}
+              </p>
             )}
           </div>
 
           <div className="space-y-1.5 md:col-span-2">
-            <Label className="text-xs font-medium">Hợp đồng tham chiếu</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.contractInfoSection.referenceContractLabel")}
+            </Label>
             <Input
               value={referenceContract}
               onChange={(e) => {
                 onReferenceContractChange(e.target.value)
               }}
-              placeholder="Hợp đồng tham chiếu"
+              placeholder={t(
+                "employees:contractsInsurance.contractInfoSection.referenceContractPlaceholder",
+              )}
               className="rounded-full bg-muted/20"
             />
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Loại hợp đồng <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.contractInfoSection.contractTypeLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select
               value={contractType}
@@ -129,12 +142,16 @@ export function ContractInfoSection({
               }}
             >
               <SelectTrigger className="rounded-full">
-                <SelectValue placeholder="Loại hợp đồng" />
+                <SelectValue
+                  placeholder={t(
+                    "employees:contractsInsurance.contractInfoSection.contractTypePlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {CONTRACT_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>
-                    {new Map(Object.entries(CONTRACT_TYPE_LABELS)).get(type) || type}
+                    {getContractTypeLabel(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -143,41 +160,54 @@ export function ContractInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Hiệu lực từ <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.contractInfoSection.startDateLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <DatePicker
               value={startDate || null}
               onChange={(val) => {
                 onStartDateChange(val || "")
               }}
-              placeholder="Chọn ngày bắt đầu..."
+              placeholder={t(
+                "employees:contractsInsurance.contractInfoSection.startDatePlaceholder",
+              )}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Hiệu lực đến</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.contractInfoSection.endDateLabel")}
+            </Label>
             <DatePicker
               value={endDate || null}
               minDate={startDate}
               onChange={(val) => {
                 onEndDateChange(val || "")
               }}
-              placeholder="Chọn ngày kết thúc..."
+              placeholder={t("employees:contractsInsurance.contractInfoSection.endDatePlaceholder")}
             />
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Người đại diện ký <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.contractInfoSection.signerLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Select value={signerId} onValueChange={onSignerIdChange}>
               <SelectTrigger className="rounded-full">
-                <SelectValue placeholder="Chọn nhân sự" />
+                <SelectValue
+                  placeholder={t(
+                    "employees:contractsInsurance.contractInfoSection.signerPlaceholder",
+                  )}
+                />
               </SelectTrigger>
               <SelectContent>
                 {employees.map((emp) => (
                   <SelectItem key={emp.id} value={emp.id}>
-                    {emp.fullName} ({emp.position || "Đại diện công ty"})
+                    {emp.fullName} (
+                    {emp.position ||
+                      t("employees:contractsInsurance.contractInfoSection.defaultSignerPosition")}
+                    )
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -186,26 +216,33 @@ export function ContractInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
-              Ngày ký <span className="text-destructive">*</span>
+              {t("employees:contractsInsurance.contractInfoSection.signedDateLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <DatePicker
               value={signedDate || null}
               onChange={(val) => {
                 onSignedDateChange(val || "")
               }}
-              placeholder="Chọn ngày ký..."
+              placeholder={t(
+                "employees:contractsInsurance.contractInfoSection.signedDatePlaceholder",
+              )}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-medium">Đính kèm</Label>
+            <Label className="text-xs font-medium">
+              {t("employees:contractsInsurance.contractInfoSection.attachmentLabel")}
+            </Label>
             <div className="relative">
               <Input
                 value={attachmentName}
                 onChange={(e) => {
                   onAttachmentNameChange(e.target.value)
                 }}
-                placeholder="Tải lên tệp hợp đồng..."
+                placeholder={t(
+                  "employees:contractsInsurance.contractInfoSection.attachmentPlaceholder",
+                )}
                 className="rounded-full pr-10"
               />
               <Upload

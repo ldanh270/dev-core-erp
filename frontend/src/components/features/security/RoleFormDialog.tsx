@@ -11,20 +11,20 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
-import type { Role } from "@/types/security.types"
+import type { IRole } from "@/types/security.types"
 
 import { useEffect, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Props for RoleFormDialog component.
  */
-export interface RoleFormDialogProps {
+export interface IRoleFormDialogProps {
   open: boolean
   mode: "create" | "edit"
-  role?: Role | null
+  role?: IRole | null
   onOpenChange: (open: boolean) => void
   onSubmit: (data: { name: string; description: string; isDefault: boolean }) => Promise<void>
   isPending: boolean
@@ -40,7 +40,8 @@ export function RoleFormDialog({
   onOpenChange,
   onSubmit,
   isPending,
-}: RoleFormDialogProps) {
+}: IRoleFormDialogProps) {
+  const { t } = useLocale()
   const [roleName, setRoleName] = useState("")
   const [roleDesc, setRoleDesc] = useState("")
   const [isDefault, setIsDefault] = useState(false)
@@ -64,7 +65,7 @@ export function RoleFormDialog({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!roleName.trim()) {
-      toast.error("Vui lòng nhập tên vai trò")
+      toast.error(t("security:accessLogs.roles.form.validationNameRequired"))
       return
     }
     await onSubmit({
@@ -76,7 +77,7 @@ export function RoleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px] rounded-xl">
+      <DialogContent className="sm:max-w-106.25 rounded-xl">
         <form
           onSubmit={(e) => {
             void handleSubmit(e)
@@ -84,12 +85,14 @@ export function RoleFormDialog({
         >
           <DialogHeader>
             <DialogTitle className={cn(TYPOGRAPHY.MODAL_TITLE)}>
-              {isEdit ? "Chỉnh sửa vai trò" : "Thêm vai trò mới"}
+              {isEdit
+                ? t("security:accessLogs.roles.form.editTitle")
+                : t("security:accessLogs.roles.form.createTitle")}
             </DialogTitle>
             <DialogDescription className={cn(TYPOGRAPHY.MODAL_DESCRIPTION)}>
               {isEdit
-                ? "Cập nhật thông tin vai trò truy cập hệ thống."
-                : "Nhập các thông tin cơ bản để tạo vai trò truy cập mới."}
+                ? t("security:accessLogs.roles.form.editDescription")
+                : t("security:accessLogs.roles.form.createDescription")}
             </DialogDescription>
           </DialogHeader>
 
@@ -97,12 +100,14 @@ export function RoleFormDialog({
             <div className="grid gap-2">
               <Label htmlFor="role-form-name" className={cn(TYPOGRAPHY.FORM_LABEL)}>
                 {isEdit
-                  ? "Tên vai trò"
-                  : "Tên vai trò (bằng tiếng Anh, viết liền hoặc dùng dấu gạch dưới)"}
+                  ? t("security:accessLogs.roles.form.nameLabelEdit")
+                  : t("security:accessLogs.roles.form.nameLabelCreate")}
               </Label>
               <Input
                 id="role-form-name"
-                placeholder={isEdit ? undefined : "e.g. hr_assistant, project_viewer"}
+                placeholder={
+                  isEdit ? undefined : t("security:accessLogs.roles.form.namePlaceholder")
+                }
                 value={roleName}
                 onChange={(e) => {
                   setRoleName(e.target.value)
@@ -115,16 +120,16 @@ export function RoleFormDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="role-form-desc" className={cn(TYPOGRAPHY.FORM_LABEL)}>
-                Mô tả
+                {t("security:accessLogs.roles.form.descriptionLabel")}
               </Label>
               <Textarea
                 id="role-form-desc"
-                placeholder="Nhập mô tả chi tiết chức năng của vai trò này..."
+                placeholder={t("security:accessLogs.roles.form.descriptionPlaceholder")}
                 value={roleDesc}
                 onChange={(e) => {
                   setRoleDesc(e.target.value)
                 }}
-                className="text-xs min-h-[80px] rounded-xl"
+                className="text-xs min-h-20 rounded-xl"
               />
             </div>
 
@@ -142,7 +147,7 @@ export function RoleFormDialog({
                 htmlFor="role-form-is-default"
                 className="text-xs font-medium text-foreground cursor-pointer select-none"
               >
-                Đặt làm vai trò mặc định cho nhân sự mới
+                {t("security:accessLogs.roles.form.isDefaultLabel")}
               </Label>
             </div>
           </div>
@@ -156,7 +161,7 @@ export function RoleFormDialog({
               }}
               className="rounded-full text-xs font-semibold"
             >
-              Hủy
+              {t("security:accessLogs.common.cancel")}
             </Button>
             <Button
               type="submit"
@@ -165,11 +170,11 @@ export function RoleFormDialog({
             >
               {isPending
                 ? isEdit
-                  ? "Đang lưu..."
-                  : "Đang tạo..."
+                  ? t("security:accessLogs.common.saving")
+                  : t("security:accessLogs.common.creating")
                 : isEdit
-                  ? "Lưu thay đổi"
-                  : "Tạo vai trò"}
+                  ? t("security:accessLogs.common.saveChanges")
+                  : t("security:accessLogs.roles.form.submitCreate")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,12 +1,12 @@
 import { PROJECT_MEMBER_WORK_MODE } from "@/configs/entities/project.config.ts"
 import {
-  CreateProjectDto,
-  GanttDataDto,
+  ICreateProjectDto,
+  IGanttDataDto,
+  IPaginatedProjectsDto,
+  IProject,
+  IProjectListQuery,
   IProjectRepository,
-  PaginatedProjectsDto,
-  Project,
-  ProjectListQuery,
-  UpdateProjectDto,
+  IUpdateProjectDto,
 } from "@/types"
 
 import { Prisma, PrismaClient } from "@prisma/client"
@@ -37,14 +37,14 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Maps Prisma project data to domain model
    * Transforms database representation to business logic representation
    */
-  protected mapToDomain(project: PrismaProjectWithRelations): Project {
+  protected mapToDomain(project: PrismaProjectWithRelations): IProject {
     return {
       id: project.id,
       name: project.name,
       description: project.description,
       techStack: project.techStack,
-      status: project.status as any,
-      taskCreationPolicy: project.taskCreationPolicy as any,
+      status: project.status,
+      taskCreationPolicy: project.taskCreationPolicy,
       startDate: project.startDate,
       expectedEndDate: project.expectedEndDate,
       actualEndDate: project.actualEndDate,
@@ -54,7 +54,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
       createdById: project.createdById,
       createdAt: project.createdAt,
       updatedAt: project.updatedAt,
-      allowedTaskTrackers: project.allowedTaskTrackers as any,
+      allowedTaskTrackers: project.allowedTaskTrackers as IProject["allowedTaskTrackers"],
       teamLeader: project.teamLeader
         ? {
             id: project.teamLeader.id,
@@ -76,7 +76,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Finds a project by its unique ID
    * Returns null if project does not exist
    */
-  async findById(id: string): Promise<Project | null> {
+  async findById(id: string): Promise<IProject | null> {
     const project = await this.prisma.project.findUnique({
       where: { id },
       include: PROJECT_DEFAULT_INCLUDE,
@@ -88,7 +88,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Finds a project by its name
    * Returns null if no project with that name exists
    */
-  async findByName(name: string): Promise<Project | null> {
+  async findByName(name: string): Promise<IProject | null> {
     const project = await this.prisma.project.findUnique({
       where: { name },
       include: PROJECT_DEFAULT_INCLUDE,
@@ -104,10 +104,10 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Supports filtering by status and search by name/description
    */
   async listProjects(
-    query: ProjectListQuery,
+    query: IProjectListQuery,
     userId: string,
     isAdminOrGM: boolean,
-  ): Promise<PaginatedProjectsDto> {
+  ): Promise<IPaginatedProjectsDto> {
     const { page = 1, limit = 10, search, status, sortBy = "createdAt", sortOrder = "desc" } = query
 
     const skip = (page - 1) * limit
@@ -130,7 +130,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
 
     // Filter by status
     if (status) {
-      where.status = status as any
+      where.status = status as Prisma.EnumProjectStatusFilter | IProject["status"]
     }
 
     // Search by name or description
@@ -169,20 +169,20 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Creates a new project in the database
    * Initializes empty tech stack array if not provided
    */
-  async createProject(data: CreateProjectDto & { createdById: string }): Promise<Project> {
+  async createProject(data: ICreateProjectDto & { createdById: string }): Promise<IProject> {
     const project = await this.prisma.project.create({
       data: {
         name: data.name,
         description: data.description,
         techStack: data.techStack || [],
-        status: data.status as any,
-        taskCreationPolicy: data.taskCreationPolicy as any,
+        status: data.status,
+        taskCreationPolicy: data.taskCreationPolicy,
         startDate: data.startDate ? new Date(data.startDate) : null,
         expectedEndDate: data.expectedEndDate ? new Date(data.expectedEndDate) : null,
         dealTargetPercent: data.dealTargetPercent,
         teamLeaderId: data.teamLeaderId,
         createdById: data.createdById,
-        allowedTaskTrackers: data.allowedTaskTrackers as any,
+        allowedTaskTrackers: data.allowedTaskTrackers as string[] | undefined,
       },
       include: PROJECT_DEFAULT_INCLUDE,
     })
@@ -194,19 +194,19 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Handles null values to allow clearing optional fields
    * Returns updated project or null if not found
    */
-  async updateProject(id: string, data: UpdateProjectDto): Promise<Project | null> {
+  async updateProject(id: string, data: IUpdateProjectDto): Promise<IProject | null> {
     const updateData: Prisma.ProjectUncheckedUpdateInput = {
       name: data.name,
       description: data.description,
       techStack: data.techStack,
-      status: data.status as any,
-      taskCreationPolicy: data.taskCreationPolicy as any,
+      status: data.status,
+      taskCreationPolicy: data.taskCreationPolicy,
       startDate: data.startDate ? new Date(data.startDate) : undefined,
       expectedEndDate: data.expectedEndDate ? new Date(data.expectedEndDate) : undefined,
       actualEndDate: data.actualEndDate ? new Date(data.actualEndDate) : undefined,
       dealTargetPercent: data.dealTargetPercent,
       teamLeaderId: data.teamLeaderId,
-      allowedTaskTrackers: data.allowedTaskTrackers as any,
+      allowedTaskTrackers: data.allowedTaskTrackers as string[] | undefined,
     }
 
     if (data.startDate === null) updateData.startDate = null
@@ -387,7 +387,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
   /**
    * Retrieves tasks, members, and approved leave days for Gantt Chart visualization
    */
-  async getGanttData(projectId: string): Promise<GanttDataDto> {
+  async getGanttData(projectId: string): Promise<IGanttDataDto> {
     const tasks = await this.prisma.task.findMany({
       where: { projectId },
       include: {
@@ -434,8 +434,8 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
     const leaveDays = await this.prisma.application.findMany({
       where: {
         employeeId: { in: employeeIds },
-        status: "approved",
-        type: "leave",
+        status: "APPROVED",
+        type: "LEAVE",
       },
       select: {
         id: true,

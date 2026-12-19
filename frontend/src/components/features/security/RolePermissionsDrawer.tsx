@@ -1,80 +1,75 @@
-import { AppDrawer } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
-import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useUpdateRolePermissions } from "@/hooks/security/queries/use-security-query"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
-import type { Permission, Role } from "@/types/security.types"
+import type { IPermission, IRole } from "@/types/security.types"
 
 import { useMemo, useState } from "react"
 
-import { FolderLock, RefreshCw } from "lucide-react"
-import { toast } from "sonner"
+import { RefreshCw } from "lucide-react"
 
 /**
- * Props for RolePermissionsDrawer component.
+ * Props for RolePermissionsPanel component.
  */
-export interface RolePermissionsDrawerProps {
-  selectedRole: Role | null
+export interface IRolePermissionsPanelProps {
+  selectedRole: IRole
   onClose: () => void
-  rolePermissions?: Permission[]
-  allPermissions?: Permission[]
+  rolePermissions?: IPermission[]
+  allPermissions?: IPermission[]
   isLoadingRolePerms?: boolean
 }
 
 /**
- * Drawer component with permission switches grouped by resource module for configuring role rights.
+ * Reusable panel with permission switches grouped by resource module for configuring role rights.
  */
-export function RolePermissionsDrawer({
+export function RolePermissionsPanel({
   selectedRole,
   onClose,
   rolePermissions = [],
   allPermissions = [],
   isLoadingRolePerms = false,
-}: RolePermissionsDrawerProps) {
-  return (
-    <AppDrawer
-      isOpen={Boolean(selectedRole)}
+}: IRolePermissionsPanelProps) {
+  const { t } = useLocale()
+
+  return isLoadingRolePerms ? (
+    <div className="flex flex-col items-center justify-center py-12">
+      <RefreshCw className="size-7 animate-spin text-muted-foreground" />
+      <p className="mt-3 text-xs text-muted-foreground">
+        {t("security:accessLogs.rolePermissions.drawer.loading")}
+      </p>
+    </div>
+  ) : (
+    <RolePermissionsPanelContent
+      key={selectedRole.id}
+      selectedRole={selectedRole}
       onClose={onClose}
-      widthClassName="w-full sm:max-w-[32rem]"
-    >
-      {selectedRole &&
-        (isLoadingRolePerms ? (
-          <div className="p-6 py-12 flex flex-col items-center justify-center">
-            <RefreshCw className="h-7 w-7 animate-spin text-muted-foreground" />
-            <p className="text-xs text-muted-foreground mt-3">Đang tải cấu hình quyền...</p>
-          </div>
-        ) : (
-          <RolePermissionsDrawerContent
-            key={selectedRole.id}
-            selectedRole={selectedRole}
-            onClose={onClose}
-            rolePermissions={rolePermissions}
-            allPermissions={allPermissions}
-          />
-        ))}
-    </AppDrawer>
+      rolePermissions={rolePermissions}
+      allPermissions={allPermissions}
+    />
   )
 }
 
-interface RolePermissionsDrawerContentProps {
-  selectedRole: Role
+interface IRolePermissionsPanelContentProps {
+  selectedRole: IRole
   onClose: () => void
-  rolePermissions: Permission[]
-  allPermissions: Permission[]
+  rolePermissions: IPermission[]
+  allPermissions: IPermission[]
 }
 
-function RolePermissionsDrawerContent({
+function RolePermissionsPanelContent({
   selectedRole,
   onClose,
   rolePermissions,
   allPermissions,
-}: RolePermissionsDrawerContentProps) {
+}: IRolePermissionsPanelContentProps) {
+  const { t } = useLocale()
   const [selectedPermissionIds, setSelectedPermissionIds] = useState<string[]>(() =>
     rolePermissions.map((rp) => rp.id),
   )
-  const [prevRolePermissions, setPrevRolePermissions] = useState<Permission[]>(rolePermissions)
+  const [prevRolePermissions, setPrevRolePermissions] = useState<IPermission[]>(rolePermissions)
 
   if (rolePermissions !== prevRolePermissions) {
     setPrevRolePermissions(rolePermissions)
@@ -103,15 +98,15 @@ function RolePermissionsDrawerContent({
         roleId: selectedRole.id,
         permissionIds: selectedPermissionIds,
       })
-      toast.success("Cập nhật quyền thành công")
+      toast.success(t("security:accessLogs.rolePermissions.toasts.updateSuccess"))
       onClose()
     } catch {
-      toast.error("Không thể cập nhật quyền")
+      toast.error(t("security:accessLogs.rolePermissions.toasts.updateError"))
     }
   }
 
   const groupedPermissions = useMemo(() => {
-    const map = new Map<string, Permission[]>()
+    const map = new Map<string, IPermission[]>()
     allPermissions.forEach((p) => {
       const mod = p.module || "other"
       const list = map.get(mod) ?? []
@@ -121,88 +116,74 @@ function RolePermissionsDrawerContent({
     return Object.fromEntries(map)
   }, [allPermissions])
 
+  const isSystemAdmin = selectedRole.isSystem && selectedRole.name === "admin"
+
   return (
-    <div className="p-6 h-full flex flex-col justify-between">
-      <div className="flex-1 flex flex-col min-h-0">
-        <div className="mb-6 pt-6">
-          <div className="flex items-center gap-2 mb-1">
-            <FolderLock className="h-5 w-5 text-primary" />
-            <h2 className={cn(TYPOGRAPHY.MODAL_TITLE, "text-foreground")}>
-              Cấu hình quyền: {ROLE_LABELS[selectedRole.name] || selectedRole.name}
-            </h2>
-          </div>
-          <p className={cn(TYPOGRAPHY.MODAL_DESCRIPTION, "mt-1")}>
-            {selectedRole.description || "Không có mô tả."}
-          </p>
-        </div>
-
-        <div className="flex-1 overflow-y-auto min-h-0 focus-visible:outline-none pr-1">
-          <div className="space-y-6">
-            {Object.entries(groupedPermissions).map(([moduleName, perms]) => (
-              <div key={moduleName} className="space-y-2">
-                <h3
-                  className={cn(
-                    TYPOGRAPHY.TABLE_HEADER,
-                    "text-xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border/40 pb-1 font-mono",
-                  )}
-                >
-                  {moduleName}
-                </h3>
-                <div className="space-y-2.5">
-                  {perms.map((p) => {
-                    const isChecked = selectedPermissionIds.includes(p.id)
-                    return (
-                      <div
-                        key={p.id}
-                        className="flex items-center justify-between p-2.5 rounded-lg border border-border/40 bg-muted/5"
-                      >
-                        <div className="flex flex-col pr-4">
-                          <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold leading-snug")}>
-                            {p.name}
-                          </span>
-                          <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-0.5")}>
-                            {p.description || p.code}
-                          </span>
-                        </div>
-                        <Switch
-                          checked={Boolean(isChecked)}
-                          disabled={selectedRole.isSystem && selectedRole.name === "admin"}
-                          onCheckedChange={() => {
-                            handleTogglePermission(p.id, Boolean(isChecked))
-                          }}
-                        />
+    <div className="flex h-full min-h-0 flex-col justify-between">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1 focus-visible:outline-none">
+        <div className="space-y-6">
+          {Object.entries(groupedPermissions).map(([moduleName, perms]) => (
+            <div key={moduleName} className="space-y-2">
+              <h3
+                className={cn(
+                  TYPOGRAPHY.TABLE_HEADER,
+                  "border-b border-border/40 pb-1 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground",
+                )}
+              >
+                {moduleName}
+              </h3>
+              <div className="space-y-2.5">
+                {perms.map((p) => {
+                  const isChecked = selectedPermissionIds.includes(p.id)
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between rounded-lg border border-border/40 bg-muted/5 p-2.5"
+                    >
+                      <div className="flex flex-col pr-4">
+                        <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-bold leading-snug")}>
+                          {p.name}
+                        </span>
+                        <span className={cn(TYPOGRAPHY.CELL_SECONDARY, "mt-0.5")}>
+                          {p.description || p.code}
+                        </span>
                       </div>
-                    )
-                  })}
-                </div>
+                      <Switch
+                        checked={Boolean(isChecked)}
+                        disabled={isSystemAdmin}
+                        onCheckedChange={() => {
+                          handleTogglePermission(p.id, Boolean(isChecked))
+                        }}
+                      />
+                    </div>
+                  )
+                })}
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
+      </div>
 
-        <div className="border-t border-border/60 pt-4 mt-6 flex items-center justify-end gap-2 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onClose}
-            disabled={updateRolePermissionsMutation.isPending}
-            className="rounded-full text-xs font-semibold"
-          >
-            Hủy
-          </Button>
-          <Button
-            size="sm"
-            onClick={handleSavePermissions}
-            disabled={
-              updateRolePermissionsMutation.isPending ||
-              !hasChanges ||
-              (selectedRole.isSystem && selectedRole.name === "admin")
-            }
-            className="rounded-full text-xs font-semibold"
-          >
-            {updateRolePermissionsMutation.isPending ? "Đang lưu..." : "Lưu thay đổi"}
-          </Button>
-        </div>
+      <div className="mt-4 flex shrink-0 items-center justify-end gap-2 border-t border-border/60 pt-4">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={onClose}
+          disabled={updateRolePermissionsMutation.isPending}
+          className="rounded-full text-xs font-semibold"
+        >
+          {t("security:accessLogs.common.cancel")}
+        </Button>
+        <Button
+          size="sm"
+          onClick={handleSavePermissions}
+          disabled={updateRolePermissionsMutation.isPending || !hasChanges || isSystemAdmin}
+          className="rounded-full text-xs font-semibold"
+        >
+          {updateRolePermissionsMutation.isPending
+            ? t("security:accessLogs.common.saving")
+            : t("security:accessLogs.common.saveChanges")}
+        </Button>
       </div>
     </div>
   )

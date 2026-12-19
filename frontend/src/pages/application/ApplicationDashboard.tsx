@@ -1,11 +1,13 @@
-"use client"
-
-import { ApplicationDetail } from "@/components/features/application/ApplicationDetail"
+import {
+  ApplicationDetailContent,
+  ApplicationDetailFooterActions,
+} from "@/components/features/application/ApplicationDetail"
 import { ApplicationList } from "@/components/features/application/ApplicationList"
 import { ApplicationModals } from "@/components/features/application/ApplicationModals"
-import { ApplicationSubHeader } from "@/components/features/application/ApplicationSubHeader"
 import { LeavesSummaryTab } from "@/components/features/application/LeavesSummaryTab"
 import { useApplicationDashboard } from "@/hooks/application/use-application-dashboard"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 
 import { Plus } from "lucide-react"
 
@@ -14,12 +16,13 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by useApplicationDashboard presenter hook.
  */
 export default function ApplicationDashboard() {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   const {
     view,
     selectedApp,
     isDetailLoading,
-    mineSubTab,
-    setMineSubTab,
     showSubmitModal,
     setShowSubmitModal,
     rejectTarget,
@@ -36,14 +39,6 @@ export default function ApplicationDashboard() {
     handleRowClick,
     handleBackToList,
   } = useApplicationDashboard()
-
-  const subHeader = (
-    <ApplicationSubHeader
-      activeTab={activeTab}
-      mineSubTab={mineSubTab}
-      onSubTabChange={setMineSubTab}
-    />
-  )
 
   const modals = (
     <ApplicationModals
@@ -75,66 +70,76 @@ export default function ApplicationDashboard() {
     />
   )
 
-  if (view === "detail") {
-    return (
-      <>
-        <ApplicationDetail
-          application={selectedApp}
-          isLoading={isDetailLoading}
-          mode={activeTab}
-          onBack={handleBackToList}
-          onApprove={async (app) => {
-            await manageApps.handleApprove(app.id)
-            handleBackToList()
-          }}
-          onReject={setRejectTarget}
-          onSwapConfirm={async (app) => {
-            await manageApps.handleSwapConfirm(app.id)
-            handleBackToList()
-          }}
-          onSwapReject={setSwapConfirmTarget}
-        />
-        {modals}
-      </>
-    )
-  }
-
-  if (activeTab === "mine" && mineSubTab === "leaves") {
-    return (
-      <LeavesSummaryTab
-        subHeader={subHeader}
-        onOpenCreate={() => {
-          setShowSubmitModal(true)
-        }}
-        extraContent={modals}
-      />
-    )
-  }
-
-  return (
+  return activeTab === "leaves" ? (
+    <LeavesSummaryTab
+      onOpenCreate={() => {
+        setShowSubmitModal(true)
+      }}
+      extraContent={modals}
+    />
+  ) : (
     <ApplicationList
       key={activeTab}
       mode={activeTab}
       title={
-        activeTab === "manage" ? "Bạn duyệt" : activeTab === "mine" ? "Đơn của tôi" : "Đơn thư"
+        activeTab === "manage"
+          ? t("application:dashboard.manageTitle")
+          : activeTab === "mine"
+            ? t("application:dashboard.mineTitle")
+            : t("application:dashboard.allTitle")
       }
       description={
         activeTab === "manage"
-          ? "Theo dõi và xử lý các đơn đang chờ bạn duyệt."
+          ? t("application:dashboard.manageDescription")
           : activeTab === "mine"
-            ? "Tra cứu, theo dõi và quản lý đơn từ cá nhân."
-            : "Tra cứu, theo dõi và quản lý toàn bộ đơn từ của công ty."
+            ? t("application:dashboard.mineDescription")
+            : t("application:dashboard.allDescription")
       }
       primaryAction={{
-        label: "Tạo đơn",
+        label: t("application:dashboard.createAction"),
         icon: Plus,
         onClick: () => {
           setShowSubmitModal(true)
         },
       }}
-      subHeader={subHeader}
       onRowClick={(app) => {
         void handleRowClick(app)
+      }}
+      activeRowKey={view === "detail" ? (selectedApp?.id ?? null) : null}
+      detailDrawer={{
+        isOpen: view === "detail",
+        onClose: handleBackToList,
+        title: () =>
+          selectedApp
+            ? t("application:detail.titleWithCode", {
+                code: selectedApp.id.slice(0, 8).toUpperCase(),
+              })
+            : t("application:detail.titleFallback"),
+        description: () =>
+          selectedApp
+            ? `${selectedApp.employee?.fullName || t("application:list.notAvailable")} · ${new Date(selectedApp.createdAt).toLocaleDateString(dateLocale)}`
+            : t("application:detail.loadingDescription"),
+        widthClassName: "w-full sm:max-w-2xl",
+        render: () => (
+          <ApplicationDetailContent application={selectedApp} isLoading={isDetailLoading} />
+        ),
+        footer: () => (
+          <ApplicationDetailFooterActions
+            application={selectedApp}
+            mode={activeTab}
+            onClose={handleBackToList}
+            onApprove={async (app) => {
+              await manageApps.handleApprove(app.id)
+              handleBackToList()
+            }}
+            onReject={setRejectTarget}
+            onSwapConfirm={async (app) => {
+              await manageApps.handleSwapConfirm(app.id)
+              handleBackToList()
+            }}
+            onSwapReject={setSwapConfirmTarget}
+          />
+        ),
       }}
       hookState={activeAppHook}
       extraContent={modals}

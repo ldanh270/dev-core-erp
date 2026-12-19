@@ -1,28 +1,56 @@
-import { REQUISITION_STATUS, REQUISITION_STATUS_LABELS } from "@/config/entities/recruitment.config"
+import { REQUISITION_STATUS, getRequisitionStatusLabel } from "@/config/entities/recruitment.config"
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
 import { useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
-import type { JobRequisition } from "@/types/recruitment.types"
+import { i18n } from "@/i18n"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 export const TAB_DEFINITIONS = [
-  { id: "all", label: "Tất cả" },
-  { id: REQUISITION_STATUS.DRAFT, label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.DRAFT] },
+  {
+    id: "all",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitions.tabs.all")
+    },
+  },
+  {
+    id: REQUISITION_STATUS.DRAFT,
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.DRAFT)
+    },
+  },
   {
     id: REQUISITION_STATUS.PENDING_APPROVAL,
-    label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.PENDING_APPROVAL],
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.PENDING_APPROVAL)
+    },
   },
   {
     id: REQUISITION_STATUS.APPROVED,
-    label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.APPROVED],
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.APPROVED)
+    },
   },
   {
     id: REQUISITION_STATUS.REJECTED,
-    label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.REJECTED],
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.REJECTED)
+    },
   },
-  { id: REQUISITION_STATUS.CLOSED, label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.CLOSED] },
-  { id: REQUISITION_STATUS.FILLED, label: REQUISITION_STATUS_LABELS[REQUISITION_STATUS.FILLED] },
+  {
+    id: REQUISITION_STATUS.CLOSED,
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.CLOSED)
+    },
+  },
+  {
+    id: REQUISITION_STATUS.FILLED,
+    get label(): string {
+      return getRequisitionStatusLabel(REQUISITION_STATUS.FILLED)
+    },
+  },
 ]
 
 /**
@@ -37,20 +65,21 @@ export function useRequisitionsManagement() {
   const [priorityFilter, setPriorityFilter] = useState("all")
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
-  const [selectedRequisition, setSelectedRequisition] = useState<JobRequisition | null>(null)
+  const [selectedRequisition, setSelectedRequisition] = useState<IJobRequisition | null>(null)
   const [viewingRequisitionId, setViewingRequisitionId] = useState<string | null>(null)
   const [isEditOpen, setIsEditOpen] = useState(false)
 
   const { hasPermission } = usePermission()
+  const { t } = useLocale()
   const employeeId = usePersonalEmployeeId()
 
   const { data, isLoading } = useRequisitions({ page: 1, pageSize: 100 })
   const allRequisitions = useMemo(() => data?.data ?? [], [data?.data])
 
   const tabCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: allRequisitions.length }
+    const counts = new Map<string, number>([["all", allRequisitions.length]])
     for (const req of allRequisitions) {
-      counts[req.status] = (counts[req.status] || 0) + 1
+      counts.set(req.status, (counts.get(req.status) ?? 0) + 1)
     }
     return counts
   }, [allRequisitions])
@@ -101,7 +130,7 @@ export function useRequisitionsManagement() {
     setIsCreateOpen(true)
   }, [])
 
-  const handleOpenEdit = useCallback((req: JobRequisition) => {
+  const handleOpenEdit = useCallback((req: IJobRequisition) => {
     setSelectedRequisition(req)
     setIsEditOpen(true)
   }, [])
@@ -126,8 +155,11 @@ export function useRequisitionsManagement() {
     () => ({
       items: TAB_DEFINITIONS.map((tab) => ({
         id: tab.id,
-        label: tab.label,
-        count: tabCounts[tab.id] || 0,
+        label:
+          tab.id === "all"
+            ? t("recruitment:coreDashboard.requisitions.tabs.all")
+            : getRequisitionStatusLabel(tab.id),
+        count: tabCounts.get(tab.id) ?? 0,
       })),
       activeTab,
       onTabChange: (id: string) => {
@@ -135,7 +167,7 @@ export function useRequisitionsManagement() {
         setPage(1)
       },
     }),
-    [activeTab, tabCounts],
+    [activeTab, t, tabCounts],
   )
 
   return {

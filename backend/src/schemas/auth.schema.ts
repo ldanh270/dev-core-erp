@@ -1,4 +1,5 @@
 import { REGEX } from "@/configs/auth/auth.config.ts"
+import { PAGINATION_CONFIG } from "@/configs/system/db.config.ts"
 
 import { z } from "zod"
 
@@ -104,11 +105,18 @@ export const activityLogQuerySchema = z.object({
   page: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val) : 1)),
+    .transform((val) => {
+      const parsed = val ? parseInt(val, 10) : PAGINATION_CONFIG.DEFAULT_PAGE
+      return Number.isFinite(parsed) && parsed >= 1 ? parsed : PAGINATION_CONFIG.DEFAULT_PAGE
+    }),
   limit: z
     .string()
     .optional()
-    .transform((val) => (val ? parseInt(val) : 20)),
+    .transform((val) => {
+      const parsed = val ? parseInt(val, 10) : PAGINATION_CONFIG.DEFAULT_LIMIT
+      if (!Number.isFinite(parsed) || parsed < 1) return PAGINATION_CONFIG.DEFAULT_LIMIT
+      return Math.min(parsed, PAGINATION_CONFIG.MAX_LIMIT)
+    }),
 })
 
 export type ActivityLogQuerySchemaType = z.infer<typeof activityLogQuerySchema>

@@ -1,7 +1,8 @@
 import { DataTablePage } from "@/components/common"
 import { useInsuranceColumns } from "@/components/features/employees/insurance-columns"
 import { useInsuranceManagement } from "@/hooks/employees/use-insurance-management"
-import type { Employee } from "@/types/employee.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Plus } from "lucide-react"
 
@@ -10,6 +11,7 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage and useInsuranceManagement hook.
  */
 export default function InsurancePage() {
+  const { t } = useLocale()
   const {
     employees,
     isLoading,
@@ -26,19 +28,19 @@ export default function InsurancePage() {
   const columns = useInsuranceColumns()
 
   return (
-    <DataTablePage<Employee>
-      title="Bảo hiểm xã hội & Y tế"
-      description="Quản lý thông tin số sổ BHXH, thẻ BHYT và mức lương đóng bảo hiểm"
+    <DataTablePage<IEmployee>
+      title={t("employees:contractsInsurance.insurancePage.title")}
+      description={t("employees:contractsInsurance.insurancePage.description")}
       density="compact"
       primaryAction={{
-        label: "Cập nhật dữ liệu BH",
+        label: t("employees:contractsInsurance.insurancePage.updateAction"),
         icon: Plus,
         onClick: () => {
           // Placeholder for batch update modal
         },
       }}
       search={{
-        placeholder: "Tìm theo tên, username, CCCD...",
+        placeholder: t("employees:contractsInsurance.insurancePage.searchPlaceholder"),
         value: searchTerm,
         onSearch: handleSearch,
       }}

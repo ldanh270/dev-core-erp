@@ -1,4 +1,6 @@
-export interface AiMessage {
+import { logger } from "@/utils/logger.util.ts"
+
+export interface IAiMessage {
   role: "system" | "user" | "assistant"
   content: string
 }
@@ -9,10 +11,10 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
     throw new Error("No Gemini API Key available for fallback.")
   }
 
-  console.log("Fallback triggered: Calling Google Gemini API...")
+  logger.info("Fallback triggered: Calling Google Gemini API...")
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiKey}`
 
-  interface GeminiRequestBody {
+  interface IGeminiRequestBody {
     contents: Array<{
       parts: Array<{ text: string }>
     }>
@@ -21,7 +23,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
     }
   }
 
-  const body: GeminiRequestBody = {
+  const body: IGeminiRequestBody = {
     contents: [
       {
         parts: [{ text: prompt }],
@@ -57,7 +59,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
       throw new Error(`Gemini API error! Status: ${response.status}`)
     }
 
-    interface GeminiResponse {
+    interface IGeminiResponse {
       candidates: Array<{
         content: {
           parts: Array<{ text: string }>
@@ -65,7 +67,7 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
       }>
     }
 
-    const data = (await response.json()) as GeminiResponse
+    const data = (await response.json()) as IGeminiResponse
     return data.candidates[0].content.parts[0].text.trim()
   } catch (err) {
     clearTimeout(timeoutId)
@@ -103,7 +105,7 @@ export const aiClient = {
       finalPrompt += "\nReturn valid JSON format."
     }
 
-    const messages: AiMessage[] = []
+    const messages: IAiMessage[] = []
     if (systemPrompt) {
       messages.push({ role: "system", content: systemPrompt })
     }
@@ -118,7 +120,7 @@ export const aiClient = {
     }, 35000)
 
     try {
-      console.log(`Calling AI server at ${baseURL} using model ${model}...`)
+      logger.info(`Calling AI server at ${baseURL} using model ${model}...`)
       const response = await fetch(`${baseURL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -143,7 +145,7 @@ export const aiClient = {
         throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
       }
 
-      interface ChatCompletionResponse {
+      interface IChatCompletionResponse {
         choices: Array<{
           message: {
             content: string
@@ -151,17 +153,17 @@ export const aiClient = {
         }>
       }
 
-      const resData = (await response.json()) as ChatCompletionResponse
+      const resData = (await response.json()) as IChatCompletionResponse
       responseText = resData.choices[0].message.content.trim()
     } catch (err) {
       clearTimeout(timeoutId)
       const error = err as Error
-      console.warn("AI JSON call failed, trying fallback to Google Gemini...", error.message)
+      logger.warn("AI JSON call failed, trying fallback to Google Gemini...", error.message)
       try {
         responseText = await callGeminiFallback(prompt, true)
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
-        console.error("All AI endpoints failed.", fallbackError.message)
+        logger.error("All AI endpoints failed.", fallbackError.message)
         throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
       }
     }
@@ -200,7 +202,7 @@ export const aiClient = {
   generateText: async (prompt: string, systemPrompt?: string): Promise<string> => {
     const { apiKey, baseURL, model } = getAiConfig()
 
-    const messages: AiMessage[] = []
+    const messages: IAiMessage[] = []
     if (systemPrompt) {
       messages.push({ role: "system", content: systemPrompt })
     }
@@ -215,7 +217,7 @@ export const aiClient = {
     }, 35000)
 
     try {
-      console.log(`Calling AI server at ${baseURL} using model ${model}...`)
+      logger.info(`Calling AI server at ${baseURL} using model ${model}...`)
       const response = await fetch(`${baseURL}/chat/completions`, {
         method: "POST",
         headers: {
@@ -239,7 +241,7 @@ export const aiClient = {
         throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
       }
 
-      interface ChatCompletionResponse {
+      interface IChatCompletionResponse {
         choices: Array<{
           message: {
             content: string
@@ -247,17 +249,17 @@ export const aiClient = {
         }>
       }
 
-      const resData = (await response.json()) as ChatCompletionResponse
+      const resData = (await response.json()) as IChatCompletionResponse
       responseText = resData.choices[0].message.content.trim()
     } catch (err) {
       clearTimeout(timeoutId)
       const error = err as Error
-      console.warn("AI text call failed, trying fallback to Google Gemini...", error.message)
+      logger.warn("AI text call failed, trying fallback to Google Gemini...", error.message)
       try {
         responseText = await callGeminiFallback(prompt, false)
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
-        console.error("All AI endpoints failed.", fallbackError.message)
+        logger.error("All AI endpoints failed.", fallbackError.message)
         throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
       }
     }

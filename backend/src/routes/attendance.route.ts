@@ -1,4 +1,5 @@
 import { APP_ROLE } from "@/configs/entities/employee.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { AttendanceController } from "@/controllers/attendance.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
@@ -34,12 +35,16 @@ const controller = new AttendanceController(service)
 
 attendanceRoutes.use(authenticate)
 
-attendanceRoutes.get("/export", requirePermission("attendance.export"), controller.exportReport)
+attendanceRoutes.get(
+  "/export",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_EXPORT),
+  controller.exportReport,
+)
 
 /** Admin-only workforce matrix; employee self-service continues to use the base record route. */
 attendanceRoutes.get(
   "/matrix",
-  requirePermission("attendance.read"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   requireRole(APP_ROLE.ADMIN),
   controller.queryMatrix,
 )

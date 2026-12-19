@@ -1,24 +1,25 @@
-import { type DataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { type IDataTableColumn, TABLE_COL_WIDTH, getTableColWidthPx } from "@/components/common"
+import { MethodBadge } from "@/components/features/security/MethodBadge"
+import { PermissionsListBadge } from "@/components/features/security/PermissionsListBadge"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { RouteManifestEntry } from "@/types/system/route.types"
+import type { IRouteManifestEntry } from "@/types/system/route.types"
 
 import { useMemo } from "react"
 
 import { Lock, Unlock } from "lucide-react"
 
-import { MethodBadge, PermissionsListBadge } from "./PermissionMatrixBadges"
-
-// ---------------------------------------------------------------------------
 // Main Hook
-// ---------------------------------------------------------------------------
 
 export function usePermissionMatrixColumns() {
-  return useMemo<DataTableColumn<RouteManifestEntry>[]>(
+  const { t } = useLocale()
+
+  return useMemo<IDataTableColumn<IRouteManifestEntry>[]>(
     () => [
       {
         id: "name",
-        header: "Tên API",
+        header: t("security:accessLogs.permissionMatrix.columns.apiName"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (row) => (
@@ -36,14 +37,14 @@ export function usePermissionMatrixColumns() {
       },
       {
         id: "method",
-        header: "Phương thức",
+        header: t("security:accessLogs.permissionMatrix.columns.method"),
         width: getTableColWidthPx("PRIORITY"),
         minWidth: `${TABLE_COL_WIDTH.PRIORITY}px`,
         cell: (row) => <MethodBadge method={row.method} />,
       },
       {
         id: "path",
-        header: "Đường dẫn API",
+        header: t("security:accessLogs.permissionMatrix.columns.apiPath"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (row) => (
@@ -54,30 +55,30 @@ export function usePermissionMatrixColumns() {
       },
       {
         id: "access",
-        header: "Mức truy cập",
+        header: t("security:accessLogs.permissionMatrix.columns.accessLevel"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         cell: (row) =>
           !row.authRequired ? (
             <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground font-semibold">
               <Unlock size={14} className="text-muted-foreground/80 shrink-0" />
-              Công khai
+              {t("security:accessLogs.permissionMatrix.access.public")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 text-xs text-warning font-semibold">
               <Lock size={14} className="text-warning shrink-0" />
-              Đăng nhập
+              {t("security:accessLogs.permissionMatrix.access.authenticated")}
             </span>
           ),
       },
       {
         id: "permissions",
-        header: "Quyền hạn yêu cầu",
+        header: t("security:accessLogs.permissionMatrix.columns.requiredPermissions"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (row) => <PermissionsListBadge permissions={row.permissions} />,
       },
     ],
-    [],
+    [t],
   )
 }

@@ -1,7 +1,7 @@
 /**
  * Represents a single API endpoint in the system's route manifest.
  */
-export interface RouteManifestEntry {
+export interface IRouteManifestEntry {
   name: string
   description?: string
   method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH" | "ALL"
@@ -14,7 +14,7 @@ export interface RouteManifestEntry {
  * Centralized Route Manifest containing all API endpoints.
  * This is the Single Source of Truth for system routes and permissions.
  */
-export const ROUTE_MANIFEST: RouteManifestEntry[] = [
+export const ROUTE_MANIFEST: IRouteManifestEntry[] = [
   // Applications
   {
     name: "Danh sách Đơn từ",

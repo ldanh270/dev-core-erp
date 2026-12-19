@@ -16,13 +16,15 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useEmployeePayslipsHistory } from "@/hooks/payroll/use-payrolls"
+import { useLocale } from "@/hooks/use-locale"
 import { formatCurrency } from "@/lib/utils"
 
 import { useState } from "react"
 
 import { FileText, Loader2 } from "lucide-react"
 
-interface Props {
+/** Props accepted by `EmployeePayslipHistoryDialog`. */
+interface IEmployeePayslipHistoryDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   employee: { id: string; fullName: string; position?: string } | null
@@ -31,7 +33,12 @@ interface Props {
 /**
  * Modal dialog displaying the historical list of generated payslips for a specific employee.
  */
-export default function EmployeePayslipHistoryDialog({ open, onOpenChange, employee }: Props) {
+export default function EmployeePayslipHistoryDialog({
+  open,
+  onOpenChange,
+  employee,
+}: IEmployeePayslipHistoryDialogProps) {
+  const { t } = useLocale()
   const { data: payslips, isLoading } = useEmployeePayslipsHistory(
     open ? employee?.id || null : null,
   )
@@ -47,16 +54,22 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
         <DialogContent className="sm:max-w-162.5 max-h-[85vh] flex flex-col rounded-xl overflow-hidden p-0">
           <DialogHeader className="px-6 pt-5 pb-4 border-b bg-muted/20">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
-                <FileText className="h-5 w-5" />
+              <div className="size-10  rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600 shrink-0">
+                <FileText className="size-5 " />
               </div>
               <div>
                 <DialogTitle className="text-base font-bold">
-                  Lịch sử phiếu lương: {employee?.fullName}
+                  {t("payroll:managementPayslips.historyDialog.title", {
+                    name: employee?.fullName ?? "",
+                  })}
                 </DialogTitle>
                 <DialogDescription className="text-xs">
-                  {employee?.position || "Nhân viên"} • ID:{" "}
-                  {employee?.id ? employee.id.slice(-6).toUpperCase() : "—"}
+                  {t("payroll:managementPayslips.historyDialog.subtitle", {
+                    position:
+                      employee?.position ||
+                      t("payroll:managementPayslips.historyDialog.defaultPosition"),
+                    id: employee?.id ? employee.id.slice(-6).toUpperCase() : "—",
+                  })}
                 </DialogDescription>
               </div>
             </div>
@@ -65,12 +78,12 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
           <div className="flex-1 overflow-auto p-0">
             {isLoading ? (
               <div className="flex h-40 items-center justify-center">
-                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                <Loader2 className="size-6  animate-spin text-muted-foreground" />
               </div>
             ) : !payslips || payslips.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-40 text-muted-foreground">
-                <FileText className="h-8 w-8 mb-2 opacity-20" />
-                <p className="text-xs">Nhân sự này chưa có phiếu lương nào được tạo.</p>
+                <FileText className="size-8  mb-2 opacity-20" />
+                <p className="text-xs">{t("payroll:managementPayslips.historyDialog.empty")}</p>
               </div>
             ) : (
               <Table className="text-xs">
@@ -80,16 +93,16 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
                       #
                     </TableHead>
                     <TableHead className="px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap">
-                      Kỳ lương
+                      {t("payroll:managementPayslips.historyDialog.columns.period")}
                     </TableHead>
                     <TableHead className="px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap text-right">
-                      Tổng thu nhập
+                      {t("payroll:managementPayslips.historyDialog.columns.totalAdditions")}
                     </TableHead>
                     <TableHead className="px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap text-right">
-                      Tổng khấu trừ
+                      {t("payroll:managementPayslips.historyDialog.columns.totalDeductions")}
                     </TableHead>
                     <TableHead className="px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap text-right">
-                      Thực nhận
+                      {t("payroll:managementPayslips.historyDialog.columns.netSalary")}
                     </TableHead>
                     <TableHead className="px-4 py-3 font-medium text-xs text-muted-foreground uppercase whitespace-nowrap w-16"></TableHead>
                   </TableRow>
@@ -110,12 +123,12 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
                         {index + 1}
                       </TableCell>
                       <TableCell className="px-4 py-3 font-medium">
-                        {/* Assuming the backend populates payroll.periodMonth and periodYear, if not we fallback */}
-                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                        {(payslip as any).payroll?.periodMonth
-                          ? /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
-                            `Tháng ${(payslip as any).payroll.periodMonth}/${(payslip as any).payroll.periodYear}`
-                          : "Kỳ hiện tại"}
+                        {payslip.payroll?.periodMonth
+                          ? t("payroll:managementPayslips.common.periodMonthYear", {
+                              month: payslip.payroll.periodMonth,
+                              year: payslip.payroll.periodYear,
+                            })
+                          : t("payroll:managementPayslips.historyDialog.currentPeriod")}
                       </TableCell>
                       <TableCell className="px-4 py-3 text-right text-success font-medium">
                         +{formatCurrency(Number(payslip.totalAdditions))}
@@ -127,7 +140,7 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
                         {formatCurrency(Number(payslip.netSalary))}
                       </TableCell>
                       <TableCell className="px-4 py-3 text-center">
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 rounded-full">
+                        <Button variant="ghost" size="sm" className="size-7  p-0 rounded-full">
                           &rarr;
                         </Button>
                       </TableCell>
@@ -147,7 +160,7 @@ export default function EmployeePayslipHistoryDialog({ open, onOpenChange, emplo
                 onOpenChange(false)
               }}
             >
-              Đóng
+              {t("common:actions.close")}
             </Button>
           </div>
         </DialogContent>

@@ -5,23 +5,22 @@ import { EmployeeEditDrawer } from "@/components/features/employees/EmployeeEdit
 import { EmployeeExportButton } from "@/components/features/employees/EmployeeExportButton"
 import { useEmployeeListColumns } from "@/components/features/employees/employee-list-columns"
 import { ROUTES } from "@/config/routes.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useEmployeeMaster } from "@/hooks/employees/useEmployeeMaster"
+import { useEmployeeMaster } from "@/hooks/employees/use-employee-master"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
-
-import { useCallback } from "react"
 
 import { Plus } from "lucide-react"
 
 /**
  * Standardized Employee List view powered by DataTablePage master component.
- * Thin declarative composition shell connecting useEmployeeMaster with presentation layouts.
+ * Pure dumb UI; query, pagination, search, and action handlers live in `useEmployeeMaster`.
  */
 export default function EmployeeList() {
+  const { t } = useLocale()
   const {
     query,
-    setQuery,
     tabsConfig,
+    paginationConfig,
     isCreateModalOpen,
     setIsCreateModalOpen,
     editEmployee,
@@ -31,23 +30,13 @@ export default function EmployeeList() {
     data,
     isLoading,
     isFetching,
-    handleTabChange,
+    handleSearchKeyword,
+    handleResetFilters,
     handleDelete,
     handleReinstate,
     handleUnlock,
     isAdminOrManager,
   } = useEmployeeMaster()
-
-  const currentPage = query.page ?? 1
-  const pageSize = query.limit ?? SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const totalPages = data?.meta.totalPages ?? 0
-
-  const handleSearch = useCallback(
-    (keyword: string) => {
-      setQuery((prev) => ({ ...prev, search: keyword, page: 1 }))
-    },
-    [setQuery],
-  )
 
   const columns = useEmployeeListColumns({
     isAdminOrManager,
@@ -60,73 +49,53 @@ export default function EmployeeList() {
 
   return (
     <DataTablePage
-      title="Nhân sự"
-      description="Quản lý hồ sơ toàn bộ nhân sự công ty."
+      title={t("employees:directoryWizard.list.pageTitle")}
+      description={t("employees:directoryWizard.list.pageDescription")}
       primaryAction={
         isAdminOrManager
           ? {
-              label: "Thêm nhân sự",
+              label: t("employees:directoryWizard.list.addEmployee"),
               icon: Plus,
-              onClick: () => {
-                routerNavigate(ROUTES.HRM.CREATE_EMPLOYEE)
-              },
+              onClick: () => routerNavigate(ROUTES.HRM.CREATE_EMPLOYEE),
             }
           : undefined
       }
       toolbarActions={<EmployeeExportButton />}
       tabs={tabsConfig}
       search={{
-        placeholder: "Tìm kiếm họ tên, email...",
+        placeholder: t("employees:directoryWizard.list.searchPlaceholder"),
         value: query.search || "",
-        onSearch: handleSearch,
+        onSearch: handleSearchKeyword,
       }}
       columns={columns}
       data={data?.data || []}
+      keyExtractor={(employee) => employee.id}
+      onRowClick={(employee) => {
+        setViewingEmployeeId(employee.id)
+      }}
+      activeRowKey={viewingEmployeeId}
       isLoading={isLoading || isFetching}
       emptyState={{
-        title: "Chưa có nhân sự nào",
-        description: "Bắt đầu tạo hồ sơ nhân sự mới cho công ty.",
+        title: t("employees:directoryWizard.list.emptyTitle"),
+        description: t("employees:directoryWizard.list.emptyDescription"),
       }}
-      onResetFilters={() => {
-        setQuery((prev) => ({ ...prev, page: 1, search: "" }))
-        handleTabChange("all")
-      }}
-      pagination={{
-        currentPage,
-        totalPages: totalPages || 1,
-        totalItems: data?.meta.total ?? 0,
-        itemsPerPage: pageSize,
-        onPageChange: (page) => {
-          setQuery((prev) => ({ ...prev, page }))
-        },
-        onItemsPerPageChange: (limit) => {
-          setQuery((prev) => ({ ...prev, limit, page: 1 }))
-        },
-        pageSizeOptions: [10, 20, 50, 100],
-      }}
+      onResetFilters={handleResetFilters}
+      pagination={paginationConfig}
       extraContent={
         <>
           <EmployeeCreateModal
             isOpen={isCreateModalOpen}
-            onClose={() => {
-              setIsCreateModalOpen(false)
-            }}
+            onClose={() => setIsCreateModalOpen(false)}
           />
           <EmployeeEditDrawer
             isOpen={Boolean(editEmployee)}
-            onClose={() => {
-              setEditEmployee(null)
-            }}
+            onClose={() => setEditEmployee(null)}
             employee={editEmployee}
           />
           <EmployeeDetailsDrawer
             employeeId={viewingEmployeeId}
-            onClose={() => {
-              setViewingEmployeeId(null)
-            }}
-            onEdit={(emp) => {
-              setEditEmployee(emp)
-            }}
+            onClose={() => setViewingEmployeeId(null)}
+            onEdit={setEditEmployee}
           />
         </>
       }

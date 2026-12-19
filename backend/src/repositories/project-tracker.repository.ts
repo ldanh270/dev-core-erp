@@ -1,8 +1,8 @@
 import {
-  CreateProjectTrackerDto,
+  ICreateProjectTrackerDto,
+  IProjectTracker,
   IProjectTrackerRepository,
-  ProjectTracker,
-  UpdateProjectTrackerDto,
+  IUpdateProjectTrackerDto,
 } from "@/types"
 
 import { PrismaClient, ProjectTracker as PrismaProjectTracker } from "@prisma/client"
@@ -22,7 +22,7 @@ export class ProjectTrackerRepository extends BaseRepository implements IProject
    * @param tracker - Prisma project tracker record.
    * @returns Domain project tracker.
    */
-  private mapToDomain(tracker: PrismaProjectTracker): ProjectTracker {
+  private mapToDomain(tracker: PrismaProjectTracker): IProjectTracker {
     return {
       id: tracker.id,
       projectId: tracker.projectId,
@@ -39,7 +39,7 @@ export class ProjectTrackerRepository extends BaseRepository implements IProject
    * @param projectId - Project ID.
    * @returns Array of task trackers.
    */
-  async list(projectId: string): Promise<ProjectTracker[]> {
+  async list(projectId: string): Promise<IProjectTracker[]> {
     const list = await this.prisma.projectTracker.findMany({
       where: { projectId },
       orderBy: { createdAt: "asc" },
@@ -52,7 +52,7 @@ export class ProjectTrackerRepository extends BaseRepository implements IProject
    * @param id - Tracker ID.
    * @returns The tracker or null.
    */
-  async findById(id: string): Promise<ProjectTracker | null> {
+  async findById(id: string): Promise<IProjectTracker | null> {
     const tracker = await this.prisma.projectTracker.findUnique({
       where: { id },
     })
@@ -67,8 +67,8 @@ export class ProjectTrackerRepository extends BaseRepository implements IProject
    */
   async create(
     projectId: string,
-    data: CreateProjectTrackerDto & { code: string },
-  ): Promise<ProjectTracker> {
+    data: ICreateProjectTrackerDto & { code: string },
+  ): Promise<IProjectTracker> {
     const tracker = await this.prisma.projectTracker.create({
       data: {
         projectId,
@@ -88,8 +88,8 @@ export class ProjectTrackerRepository extends BaseRepository implements IProject
    */
   async update(
     id: string,
-    data: UpdateProjectTrackerDto & { code?: string },
-  ): Promise<ProjectTracker | null> {
+    data: IUpdateProjectTrackerDto & { code?: string },
+  ): Promise<IProjectTracker | null> {
     const tracker = await this.prisma.projectTracker.update({
       where: { id },
       data: {

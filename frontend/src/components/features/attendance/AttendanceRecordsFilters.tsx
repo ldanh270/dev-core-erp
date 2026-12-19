@@ -1,3 +1,4 @@
+import { getAttendanceStatusLabel } from "@/components/attendance/attendance-ui.meta"
 import { DateRangePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
@@ -7,17 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import {
-  ATTENDANCE_STATUSES,
-  ATTENDANCE_STATUS_LABELS,
-  type IAttendanceStatus,
-} from "@/config/entities/attendance.config"
+import { ATTENDANCE_STATUSES, type IAttendanceStatus } from "@/config/entities/attendance.config"
+import { useLocale } from "@/hooks/use-locale"
 
-const ATTENDANCE_STATUS_LABEL_MAP = new Map<string, string>(
-  Object.entries(ATTENDANCE_STATUS_LABELS),
-)
-
-interface AttendanceRecordsFiltersProps {
+interface IAttendanceRecordsFiltersProps {
   startDate: string
   endDate: string
   statusFilter: IAttendanceStatus | "all"
@@ -37,12 +31,18 @@ export function AttendanceRecordsFilters({
   onDateChange,
   onStatusFilterChange,
   onResetFilters,
-}: AttendanceRecordsFiltersProps) {
+}: IAttendanceRecordsFiltersProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between border-b border-border">
       <div>
-        <p className="text-sm font-semibold text-foreground">Chi tiết bản ghi</p>
-        <p className="text-xs text-muted-foreground">Bấm vào từng nhân sự để xem lịch sử.</p>
+        <p className="text-sm font-semibold text-foreground">
+          {t("attendance:recordsSummary.recordsFilters.title")}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {t("attendance:recordsSummary.recordsFilters.subtitle")}
+        </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -59,14 +59,18 @@ export function AttendanceRecordsFilters({
             onStatusFilterChange(val as IAttendanceStatus | "all")
           }}
         >
-          <SelectTrigger className="h-9 w-36 rounded-full text-xs">
-            <SelectValue placeholder="Trạng thái" />
+          <SelectTrigger size="sm" className="w-36">
+            <SelectValue
+              placeholder={t("attendance:recordsSummary.recordsFilters.statusPlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tất cả</SelectItem>
+            <SelectItem value="all">
+              {t("attendance:recordsSummary.recordsFilters.allStatuses")}
+            </SelectItem>
             {ATTENDANCE_STATUSES.map((status) => (
               <SelectItem key={status} value={status}>
-                {ATTENDANCE_STATUS_LABEL_MAP.get(status) ?? status}
+                {getAttendanceStatusLabel(status)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -77,9 +81,9 @@ export function AttendanceRecordsFilters({
             variant="ghost"
             size="sm"
             onClick={onResetFilters}
-            className="h-9 text-xs text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground"
           >
-            Đặt lại
+            {t("attendance:recordsSummary.recordsFilters.reset")}
           </Button>
         )}
       </div>

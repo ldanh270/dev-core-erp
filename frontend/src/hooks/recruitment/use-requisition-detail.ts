@@ -1,27 +1,70 @@
 import {
-  REQUISITION_STATUS_LABELS,
-  REQUISITION_STATUS_VARIANTS,
+  getRequisitionStatusLabel,
+  getRequisitionStatusVariant,
 } from "@/config/entities/recruitment.config"
+import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { jobPostingApi, requisitionApi } from "@/lib/api/recruitment.api"
-import type { JobPosting } from "@/types/recruitment.types"
+import { toast } from "@/lib/toast"
+import type { IJobPosting } from "@/types/recruitment.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 export const REQUISITION_DETAIL_TABS = [
-  { id: "overview", label: "Tổng quan" },
-  { id: "postings", label: "Bài đăng tuyển dụng" },
-  { id: "candidate", label: "Ứng viên" },
-  { id: "kanban", label: "Bảng Kanban" },
-  { id: "interviews", label: "Phỏng vấn" },
-  { id: "offers", label: "Offer" },
-  { id: "background-checks", label: "Background Check" },
-  { id: "activity", label: "Hoạt động" },
+  {
+    id: "overview",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.overview")
+    },
+  },
+  {
+    id: "postings",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.postings")
+    },
+  },
+  {
+    id: "candidate",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.candidate")
+    },
+  },
+  {
+    id: "kanban",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.kanban")
+    },
+  },
+  {
+    id: "interviews",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.interviews")
+    },
+  },
+  {
+    id: "offers",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.offers")
+    },
+  },
+  {
+    id: "background-checks",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.backgroundChecks")
+    },
+  },
+  {
+    id: "activity",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.requisitionDetail.tabs.activity")
+    },
+  },
 ] as const
 
 export type RequisitionDetailTabId = (typeof REQUISITION_DETAIL_TABS)[number]["id"]
@@ -35,14 +78,15 @@ export function useRequisitionDetail() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { hasPermission } = usePermission()
+  const { t } = useLocale()
   const queryClient = useQueryClient()
 
   const [search, setSearch] = useState("")
   const [isPostingOpen, setIsPostingOpen] = useState(searchParams.get("createPosting") === "1")
-  const [selectedPosting, setSelectedPosting] = useState<JobPosting | null>(null)
+  const [selectedPosting, setSelectedPosting] = useState<IJobPosting | null>(null)
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null)
 
-  const activeTab: RequisitionDetailTabId = REQUISITION_DETAIL_TABS.some((t) => t.id === tab)
+  const activeTab: RequisitionDetailTabId = REQUISITION_DETAIL_TABS.some((item) => item.id === tab)
     ? (tab as RequisitionDetailTabId)
     : "overview"
 
@@ -78,7 +122,7 @@ export function useRequisitionDetail() {
   const publishMutation = useMutation({
     mutationFn: (postingId: string) => jobPostingApi.publish({ id: postingId, mode: "connector" }),
     onSuccess: () => {
-      toast.success("Đã tạo và public Google Form")
+      toast.success(RECRUITMENT_MESSAGES.SUCCESS.GOOGLE_FORM_PUBLISHED)
       void queryClient.invalidateQueries({
         queryKey: ["recruitment", "requisition-workspace", id],
       })
@@ -89,7 +133,9 @@ export function useRequisitionDetail() {
   const syncMutation = useMutation({
     mutationFn: (postingId: string) => jobPostingApi.sync(postingId),
     onSuccess: (result) => {
-      toast.success(`Đã đồng bộ ${result.applicationsCreated} lượt ứng tuyển`)
+      toast.success(
+        RECRUITMENT_MESSAGES.SUCCESS.SYNC_APPLICATIONS_SUCCESS(result.applicationsCreated),
+      )
       void queryClient.invalidateQueries({
         queryKey: ["recruitment", "requisition-workspace", id],
       })
@@ -148,14 +194,12 @@ export function useRequisitionDetail() {
   }, [id, queryClient])
 
   const requisition = workspace?.requisition
-  const requisitionStatusLabel = requisition
-    ? REQUISITION_STATUS_LABELS[requisition.status] || requisition.status
-    : ""
+  const requisitionStatusLabel = requisition ? getRequisitionStatusLabel(requisition.status) : ""
   const requisitionStatusVariant = requisition
-    ? REQUISITION_STATUS_VARIANTS[requisition.status] || "neutral"
+    ? getRequisitionStatusVariant(requisition.status)
     : "neutral"
   const requisitionSubtitle = requisition
-    ? `${requisition.code} · ${requisition.department || "Chưa có phòng ban"} · ${requisition.position?.name ?? requisition.positionLevel}`
+    ? `${requisition.code} · ${requisition.department || t("recruitment:coreDashboard.requisitions.noDepartment")} · ${requisition.position?.name ?? requisition.positionLevel}`
     : ""
 
   return {

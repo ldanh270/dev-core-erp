@@ -1,8 +1,9 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ROLE_LABELS } from "@/config/entities/employee.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { formatDateTime } from "@/utils/formatters"
 
@@ -13,7 +14,7 @@ import { Lock, ShieldCheck, Unlock, User } from "lucide-react"
 /**
  * Data item representing a user in the Users Management table.
  */
-export interface UserListItem {
+export interface IUserListItem {
   id?: string
   employeeId?: string
   fullName?: string
@@ -27,7 +28,7 @@ export interface UserListItem {
 /**
  * Options for useUsersManagementColumns hook.
  */
-export interface UseUsersManagementColumnsOptions {
+export interface IUseUsersManagementColumnsOptions {
   activeTab: "all" | "locked"
   lockedUsers?: Array<{ employeeId?: string }>
   handleUnlock: (id: string) => void
@@ -48,12 +49,14 @@ export function useUsersManagementColumns({
   lockedUsers,
   handleUnlock,
   isUnlockPending,
-}: UseUsersManagementColumnsOptions) {
-  return useMemo<DataTableColumn<UserListItem>[]>(
+}: IUseUsersManagementColumnsOptions) {
+  const { t } = useLocale()
+
+  return useMemo<IDataTableColumn<IUserListItem>[]>(
     () => [
       {
         id: "user",
-        header: "Người dùng",
+        header: t("security:accessLogs.usersManagement.columns.user"),
         minWidth: getTableColWidthPx("EMPLOYEE"),
         sticky: true,
         cell: (user) => {
@@ -64,7 +67,7 @@ export function useUsersManagementColumns({
             <div className="flex items-center gap-3">
               <div
                 className={cn(
-                  "h-9 w-9 rounded-full flex items-center justify-center border transition-all shrink-0",
+                  "size-9  rounded-full flex items-center justify-center border transition-all shrink-0",
                   isLocked
                     ? "bg-destructive/10 border-destructive/30 text-destructive"
                     : "bg-muted border-border text-muted-foreground",
@@ -86,7 +89,7 @@ export function useUsersManagementColumns({
       },
       {
         id: "role",
-        header: "Vai trò",
+        header: t("security:accessLogs.usersManagement.columns.role"),
         minWidth: getTableColWidthPx("POSITION"),
         cell: (user) => (
           <StatusPill label={getRoleLabel(user.role)} variant="neutral" className="font-medium" />
@@ -94,7 +97,7 @@ export function useUsersManagementColumns({
       },
       {
         id: "security",
-        header: "Bảo mật",
+        header: t("security:accessLogs.usersManagement.columns.security"),
         minWidth: getTableColWidthPx("TYPE"),
         cell: (user) => {
           const isLocked =
@@ -104,18 +107,20 @@ export function useUsersManagementColumns({
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-1.5 text-destructive font-bold text-[11px]">
                 <Lock size={12} />
-                ĐÃ KHÓA
+                {t("security:accessLogs.usersManagement.status.locked")}
               </div>
               {user.lockedUntil && (
                 <span className="text-[10px] text-muted-foreground">
-                  Đến: {formatDateTime(user.lockedUntil)}
+                  {t("security:accessLogs.usersManagement.status.lockedUntil", {
+                    time: formatDateTime(user.lockedUntil),
+                  })}
                 </span>
               )}
             </div>
           ) : (
             <div className="flex items-center gap-1.5 text-success font-bold text-[11px]">
               <ShieldCheck size={12} />
-              AN TOÀN
+              {t("security:accessLogs.usersManagement.status.secure")}
             </div>
           )
         },
@@ -143,12 +148,12 @@ export function useUsersManagementColumns({
               disabled={isUnlockPending}
             >
               <Unlock size={13} />
-              Mở khóa
+              {t("security:accessLogs.usersManagement.actions.unlock")}
             </Button>
           )
         },
       },
     ],
-    [activeTab, lockedUsers, handleUnlock, isUnlockPending],
+    [activeTab, lockedUsers, handleUnlock, isUnlockPending, t],
   )
 }

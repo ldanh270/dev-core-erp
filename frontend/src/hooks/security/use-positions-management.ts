@@ -1,33 +1,53 @@
+import { useConfirm } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
 import {
   useCreatePosition,
   useDeletePosition,
   usePositions,
   useUpdatePosition,
 } from "@/hooks/use-position-query"
-import type { Position } from "@/lib/api/position.api"
+import { i18n } from "@/i18n"
+import type { IPosition } from "@/lib/api/position.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useState } from "react"
 
-import { toast } from "sonner"
-
 /**
- * Mapping of tracker keys to localized Vietnamese labels.
+ * Mapping of tracker keys to reactive localized labels.
  */
 export const TRACKER_LABELS: Record<string, string> = {
-  feature: "Feature (Tính năng)",
-  bug: "Bug (Lỗi)",
-  support: "Support (Hỗ trợ)",
-  task: "Task (Công việc)",
-  meeting: "Meeting (Họp)",
-  test: "Test (Kiểm thử)",
-  subtask: "Subtask (Việc con)",
-  management: "Management (Quản lý)",
+  get feature(): string {
+    return i18n.t("security:accessLogs.positions.trackers.feature")
+  },
+  get bug(): string {
+    return i18n.t("security:accessLogs.positions.trackers.bug")
+  },
+  get support(): string {
+    return i18n.t("security:accessLogs.positions.trackers.support")
+  },
+  get task(): string {
+    return i18n.t("security:accessLogs.positions.trackers.task")
+  },
+  get meeting(): string {
+    return i18n.t("security:accessLogs.positions.trackers.meeting")
+  },
+  get test(): string {
+    return i18n.t("security:accessLogs.positions.trackers.test")
+  },
+  get subtask(): string {
+    return i18n.t("security:accessLogs.positions.trackers.subtask")
+  },
+  get management(): string {
+    return i18n.t("security:accessLogs.positions.trackers.management")
+  },
 }
 
 /**
  * Custom hook managing position CRUD operations, tracker selections, and modal state.
  */
 export function usePositionsManagement() {
+  const { t } = useLocale()
+  const confirm = useConfirm()
   const { data: positions = [], isLoading, refetch } = usePositions()
   const createMutation = useCreatePosition()
   const updateMutation = useUpdatePosition()
@@ -49,7 +69,7 @@ export function usePositionsManagement() {
     setIsOpen(true)
   }, [])
 
-  const handleOpenEdit = useCallback((pos: Position) => {
+  const handleOpenEdit = useCallback((pos: IPosition) => {
     setEditingId(pos.id)
     setName(pos.name)
     setCode(pos.code)
@@ -60,7 +80,7 @@ export function usePositionsManagement() {
 
   const handleToggleTracker = useCallback((tracker: string) => {
     setAllowedTrackers((prev) =>
-      prev.includes(tracker) ? prev.filter((t) => t !== tracker) : [...prev, tracker],
+      prev.includes(tracker) ? prev.filter((item) => item !== tracker) : [...prev, tracker],
     )
   }, [])
 
@@ -68,7 +88,7 @@ export function usePositionsManagement() {
     async (e: React.FormEvent) => {
       e.preventDefault()
       if (!name.trim() || !code.trim()) {
-        toast.error("Vui lòng điền đầy đủ tên và mã chức vụ")
+        toast.error(t("security:accessLogs.positions.toasts.missingNameOrCode"))
         return
       }
 
@@ -83,35 +103,51 @@ export function usePositionsManagement() {
       try {
         if (editingId) {
           await updateMutation.mutateAsync({ id: editingId, data: payload })
-          toast.success("Cập nhật chức vụ thành công")
+          toast.success(t("security:accessLogs.positions.toasts.updateSuccess"))
         } else {
           await createMutation.mutateAsync(payload)
-          toast.success("Tạo chức vụ mới thành công")
+          toast.success(t("security:accessLogs.positions.toasts.createSuccess"))
         }
         setIsOpen(false)
         refetch()
       } catch (error: unknown) {
         const err = error as { response?: { data?: { error?: { message?: string } } } }
-        const msg = err.response?.data?.error?.message || "Đã xảy ra lỗi"
+        const msg =
+          err.response?.data?.error?.message || t("security:accessLogs.common.genericError")
         toast.error(msg)
       }
     },
-    [name, code, description, allowedTrackers, editingId, updateMutation, createMutation, refetch],
+    [
+      name,
+      code,
+      description,
+      allowedTrackers,
+      editingId,
+      updateMutation,
+      createMutation,
+      refetch,
+      t,
+    ],
   )
 
   const handleDelete = useCallback(
     async (id: string) => {
-      if (window.confirm("Bạn có chắc chắn muốn xóa chức vụ này?")) {
-        try {
-          await deleteMutation.mutateAsync(id)
-          toast.success("Xóa chức vụ thành công")
-          refetch()
-        } catch {
-          toast.error("Xóa chức vụ thất bại")
-        }
+      const confirmed = await confirm({
+        title: t("security:accessLogs.positions.confirmDelete.title"),
+        description: t("security:accessLogs.positions.confirmDelete.description"),
+        confirmText: t("security:accessLogs.common.delete"),
+        variant: "destructive",
+      })
+      if (!confirmed) return
+      try {
+        await deleteMutation.mutateAsync(id)
+        toast.success(t("security:accessLogs.positions.toasts.deleteSuccess"))
+        refetch()
+      } catch {
+        toast.error(t("security:accessLogs.positions.toasts.deleteError"))
       }
     },
-    [deleteMutation, refetch],
+    [confirm, deleteMutation, refetch, t],
   )
 
   return {

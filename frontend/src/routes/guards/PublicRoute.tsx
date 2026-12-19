@@ -1,5 +1,6 @@
 import { API_BASE_URL, API_ENDPOINTS } from "@/config/api.config"
 import { ROUTES } from "@/config/routes.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useAuthStore } from "@/store/auth-store"
 
 import type { ReactNode } from "react"
@@ -8,15 +9,16 @@ import { useEffect, useState } from "react"
 import axios from "axios"
 import { Navigate } from "react-router-dom"
 
-interface PublicRouteProps {
+/** Props accepted by `PublicRoute`. */
+interface IPublicRouteProps {
   children: ReactNode
 }
 
 /**
- * PublicRoute component (guest-only: e.g. login, reset password).
- * Validates active session and redirects authenticated users to their schedule dashboard.
+ * Guest-only route guard (login, reset password) that validates any persisted session
+ * and redirects authenticated users to their schedule dashboard.
  */
-export const PublicRoute = ({ children }: PublicRouteProps) => {
+export const PublicRoute = ({ children }: IPublicRouteProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
   const setAuth = useAuthStore((state) => state.setAuth)
   const clearAuth = useAuthStore((state) => state.clearAuth)
@@ -45,7 +47,7 @@ export const PublicRoute = ({ children }: PublicRouteProps) => {
       .catch(() => {
         if (!isMounted) return
         clearAuth()
-        localStorage.removeItem("auth-storage")
+        localStorage.removeItem(SYSTEM_CONFIG.STORAGE_KEYS.AUTH_STORAGE)
         setHasValidSession(false)
       })
       .finally(() => {
@@ -57,13 +59,13 @@ export const PublicRoute = ({ children }: PublicRouteProps) => {
     }
   }, [clearAuth, isAuthenticated, setAuth])
 
-  if (isCheckingSession) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    )
-  }
-
-  return hasValidSession ? <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace /> : <>{children}</>
+  return isCheckingSession ? (
+    <div className="flex h-screen w-full items-center justify-center bg-background">
+      <div className="size-12  animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  ) : hasValidSession ? (
+    <Navigate to={ROUTES.DASHBOARD} replace />
+  ) : (
+    <>{children}</>
+  )
 }

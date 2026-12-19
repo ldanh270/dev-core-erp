@@ -1,8 +1,9 @@
 /// <reference types="jest" />
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { AuditService, auditService } from "../../services/audit.service"
-import { AuditLogQuery, CreateAuditLogDto, IAuditRepository } from "../../types"
+import { IAuditLogQuery, IAuditRepository, ICreateAuditLogDto } from "../../types"
 
 jest.mock("@/configs/system/http.config.ts", () => ({
   HttpStatusCode: {
@@ -79,7 +80,7 @@ describe("AuditService", () => {
           cb()
           return {} as NodeJS.Immediate
         })
-      consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+      consoleErrorSpy = jest.spyOn(logger, "error").mockImplementation(() => {})
     })
 
     afterEach(() => {
@@ -97,7 +98,7 @@ describe("AuditService", () => {
       mockRepository.createLog.mockResolvedValue(undefined)
 
       // Act
-      await service.log(event as CreateAuditLogDto)
+      await service.log(event as ICreateAuditLogDto)
 
       // Assert
       expect(setImmediateSpy).toHaveBeenCalled()
@@ -116,7 +117,7 @@ describe("AuditService", () => {
       mockRepository.createLog.mockRejectedValue(dbError)
 
       // Act
-      await service.log(event as CreateAuditLogDto)
+      await service.log(event as ICreateAuditLogDto)
 
       // Assert
       expect(setImmediateSpy).toHaveBeenCalled()
@@ -138,7 +139,7 @@ describe("AuditService", () => {
       mockRepository.createLog.mockRejectedValue(validationError)
 
       // Act
-      await service.log(event as CreateAuditLogDto)
+      await service.log(event as ICreateAuditLogDto)
 
       // Assert
       expect(setImmediateSpy).toHaveBeenCalled()
@@ -208,7 +209,7 @@ describe("AuditService", () => {
       mockRepository.listLogsPaginated.mockResolvedValue(expectedResult)
 
       // Act
-      const result = await service.listLogs(query as AuditLogQuery)
+      const result = await service.listLogs(query as IAuditLogQuery)
 
       // Assert
       expect(mockRepository.listLogsPaginated).toHaveBeenCalledWith(query)
@@ -222,7 +223,7 @@ describe("AuditService", () => {
       mockRepository.listLogsPaginated.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogs(query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogs(query as IAuditLogQuery)).rejects.toThrow(
         "Invalid limit parameter",
       )
       expect(mockRepository.listLogsPaginated).toHaveBeenCalledWith(query)
@@ -235,7 +236,7 @@ describe("AuditService", () => {
       mockRepository.listLogsPaginated.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogs(query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogs(query as IAuditLogQuery)).rejects.toThrow(
         "Database connection failed",
       )
       expect(mockRepository.listLogsPaginated).toHaveBeenCalledWith(query)
@@ -256,7 +257,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByEmployeeId.mockResolvedValue(expectedResult)
 
       // Act
-      const result = await service.listLogsByEmployee(employeeId, query as AuditLogQuery)
+      const result = await service.listLogsByEmployee(employeeId, query as IAuditLogQuery)
 
       // Assert
       expect(mockRepository.listLogsByEmployeeId).toHaveBeenCalledWith(employeeId, query)
@@ -271,7 +272,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByEmployeeId.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogsByEmployee(employeeId, query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogsByEmployee(employeeId, query as IAuditLogQuery)).rejects.toThrow(
         "Invalid employee ID",
       )
       expect(mockRepository.listLogsByEmployeeId).toHaveBeenCalledWith(employeeId, query)
@@ -285,7 +286,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByEmployeeId.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogsByEmployee(employeeId, query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogsByEmployee(employeeId, query as IAuditLogQuery)).rejects.toThrow(
         "Database offline",
       )
       expect(mockRepository.listLogsByEmployeeId).toHaveBeenCalledWith(employeeId, query)
@@ -306,7 +307,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByRoleId.mockResolvedValue(expectedResult)
 
       // Act
-      const result = await service.listLogsByRole(roleId, query as AuditLogQuery)
+      const result = await service.listLogsByRole(roleId, query as IAuditLogQuery)
 
       // Assert
       expect(mockRepository.listLogsByRoleId).toHaveBeenCalledWith(roleId, query)
@@ -321,7 +322,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByRoleId.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogsByRole(roleId, query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogsByRole(roleId, query as IAuditLogQuery)).rejects.toThrow(
         "Invalid role ID",
       )
       expect(mockRepository.listLogsByRoleId).toHaveBeenCalledWith(roleId, query)
@@ -335,7 +336,7 @@ describe("AuditService", () => {
       mockRepository.listLogsByRoleId.mockRejectedValue(dbError)
 
       // Act & Assert
-      await expect(service.listLogsByRole(roleId, query as AuditLogQuery)).rejects.toThrow(
+      await expect(service.listLogsByRole(roleId, query as IAuditLogQuery)).rejects.toThrow(
         "Database query timed out",
       )
       expect(mockRepository.listLogsByRoleId).toHaveBeenCalledWith(roleId, query)

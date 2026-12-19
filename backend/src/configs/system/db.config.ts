@@ -37,6 +37,15 @@ export const PRISMA_INTERACTIVE_TRANSACTION_OPTIONS = {
   timeout: 15_000,
 } as const
 
+/** Bounded pagination defaults and ceiling shared by list query schemas and repositories. */
+export const PAGINATION_CONFIG = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+  /** Upper bound for board/dropdown bulk fetches (e.g. Kanban tasks, employee pickers). */
+  MAX_BULK_LIMIT: 1000,
+} as const
+
 /** PostgreSQL connection pool bounds tuned for pooled/Supabase deployments. */
 export const DB_POOL_CONFIG = {
   MAX: Number(process.env.DB_POOL_MAX) || 10,

@@ -1,7 +1,7 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useActivityLogs } from "@/hooks/security/queries/use-security-query"
 import { useDebounce } from "@/hooks/use-debounce"
-import type { ActivityLogQuery } from "@/types/security.types"
+import type { IActivityLogQuery } from "@/types/security.types"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -21,7 +21,7 @@ export function useActivityLogsMaster() {
   const pageRaw = searchParams.get("page")
   const pageParam = pageRaw ? parseInt(pageRaw, 10) : SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE
 
-  const [query, setQuery] = useState<ActivityLogQuery>({
+  const [query, setQuery] = useState<IActivityLogQuery>({
     page: pageParam,
     limit: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
     category: categoryParam,
@@ -95,7 +95,7 @@ export function useActivityLogsMaster() {
   }, [])
 
   const handleFilterChange = useCallback(
-    (key: keyof ActivityLogQuery, value: ActivityLogQuery[keyof ActivityLogQuery]) => {
+    (key: keyof IActivityLogQuery, value: IActivityLogQuery[keyof IActivityLogQuery]) => {
       setQuery((prev) => ({ ...prev, [key]: value, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
     },
     [],

@@ -18,22 +18,19 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { PROJECT_STATUSES, TASK_CREATION_POLICIES } from "@/config/entities/project.config"
+import {
+  PROJECT_STATUSES,
+  TASK_CREATION_POLICIES,
+  getProjectStatusLabel,
+} from "@/config/entities/project.config"
 import { SELECT_NONE_VALUE, useEditProjectForm } from "@/hooks/project/use-edit-project-form"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
-import type { Employee } from "@/types/employee.types"
-import type { ProjectTracker } from "@/types/project-tracker.types"
-import type { Project } from "@/types/project.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProjectTracker } from "@/types/project-tracker.types"
+import type { IProject } from "@/types/project.types"
 
 import type { Dispatch, SetStateAction } from "react"
-
-const PROJECT_STATUS_LABELS = new Map<string, string>([
-  ["planning", "Lên kế hoạch"],
-  ["active", "Đang hoạt động"],
-  ["on_hold", "Tạm dừng"],
-  ["completed", "Hoàn thành"],
-  ["cancelled", "Đã hủy"],
-])
 
 function EditProjectMetaSection({
   editProjectStatus,
@@ -50,14 +47,16 @@ function EditProjectMetaSection({
   setEditProjectPolicy: (v: string) => void
   editProjectLeader: string
   setEditProjectLeader: (v: string) => void
-  allEmployees: Employee[]
+  allEmployees: IEmployee[]
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="editProjStatus" className="text-xs font-semibold text-muted-foreground">
-            Trạng thái
+            {t("project:coreDashboard.editModal.statusLabel")}
           </Label>
           <Select value={editProjectStatus} onValueChange={setEditProjectStatus}>
             <SelectTrigger
@@ -69,7 +68,7 @@ function EditProjectMetaSection({
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               {PROJECT_STATUSES.map((st) => (
                 <SelectItem key={st} value={st} className="rounded-lg">
-                  {PROJECT_STATUS_LABELS.get(st) || st}
+                  {getProjectStatusLabel(st)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -78,7 +77,7 @@ function EditProjectMetaSection({
 
         <div className="space-y-1.5">
           <Label htmlFor="editProjPolicy" className="text-xs font-semibold text-muted-foreground">
-            Ai được tạo task?
+            {t("project:coreDashboard.editModal.policyLabel")}
           </Label>
           <Select value={editProjectPolicy} onValueChange={setEditProjectPolicy}>
             <SelectTrigger
@@ -90,7 +89,9 @@ function EditProjectMetaSection({
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               {TASK_CREATION_POLICIES.map((p) => (
                 <SelectItem key={p} value={p} className="rounded-lg">
-                  {p === "leader_only" ? "Chỉ trưởng nhóm" : "Tất cả thành viên"}
+                  {p === "LEADER_ONLY"
+                    ? t("project:coreDashboard.policy.leaderOnlyShort")
+                    : t("project:coreDashboard.policy.allMembers")}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -100,7 +101,7 @@ function EditProjectMetaSection({
 
       <div className="space-y-1.5">
         <Label htmlFor="editProjLeader" className="text-xs font-semibold text-muted-foreground">
-          Trưởng dự án (Team Leader)
+          {t("project:coreDashboard.editModal.leaderLabel")}
         </Label>
         <Select value={editProjectLeader} onValueChange={setEditProjectLeader}>
           <SelectTrigger
@@ -111,7 +112,7 @@ function EditProjectMetaSection({
           </SelectTrigger>
           <SelectContent position="popper" className="rounded-xl border-border bg-popover">
             <SelectItem value={SELECT_NONE_VALUE} className="rounded-lg">
-              Chưa phân công
+              {t("project:coreDashboard.editModal.unassignedOption")}
             </SelectItem>
             {allEmployees.map((emp) => (
               <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
@@ -138,11 +139,13 @@ function EditProjectDatesSection({
   editProjectEnd: string
   setEditProjectEnd: (v: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="space-y-1.5">
         <Label htmlFor="editProjDealTarget" className="text-xs font-semibold text-muted-foreground">
-          Cam kết tuần/milestone (Deal target %)
+          {t("project:coreDashboard.editModal.dealTargetLabel")}
         </Label>
         <Input
           id="editProjDealTarget"
@@ -152,14 +155,14 @@ function EditProjectDatesSection({
           className="h-10 cursor-not-allowed rounded-full border-border bg-muted/40 px-4 text-sm text-muted-foreground"
         />
         <p className="text-[10px] text-muted-foreground">
-          Deal đã chốt với khách hàng nên không chỉnh sửa tại đây.
+          {t("project:coreDashboard.editModal.dealTargetReadonlyHint")}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="editProjStart" className="text-xs font-semibold text-muted-foreground">
-            Ngày bắt đầu
+            {t("project:coreDashboard.editModal.startDateLabel")}
           </Label>
           <DatePicker
             id="editProjStart"
@@ -167,13 +170,13 @@ function EditProjectDatesSection({
             onChange={(val) => {
               setEditProjectStart(val || "")
             }}
-            placeholder="Chọn ngày bắt đầu..."
+            placeholder={t("project:coreDashboard.editModal.startDatePlaceholder")}
           />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="editProjEnd" className="text-xs font-semibold text-muted-foreground">
-            Ngày kết thúc dự kiến
+            {t("project:coreDashboard.editModal.endDateLabel")}
           </Label>
           <DatePicker
             id="editProjEnd"
@@ -182,7 +185,7 @@ function EditProjectDatesSection({
             onChange={(val) => {
               setEditProjectEnd(val || "")
             }}
-            placeholder="Chọn ngày kết thúc..."
+            placeholder={t("project:coreDashboard.editModal.endDatePlaceholder")}
           />
         </div>
       </div>
@@ -232,9 +235,9 @@ function EditProjectFields({
   editProjectEnd: string
   setEditProjectEnd: (v: string) => void
   editProjectDealTarget: string
-  allEmployees: Employee[]
+  allEmployees: IEmployee[]
   projectId: string
-  trackers: ProjectTracker[]
+  trackers: IProjectTracker[]
   editProjectTrackers: string[]
   setEditProjectTrackers: (v: string[]) => void
   tempTrackers: string[]
@@ -243,6 +246,8 @@ function EditProjectFields({
   setIsDropdownOpen: (v: boolean) => void
   editProjectError: string | null
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       {editProjectError && (
@@ -253,7 +258,8 @@ function EditProjectFields({
 
       <div className="space-y-1.5">
         <Label htmlFor="editProjName" className="text-xs font-semibold text-muted-foreground">
-          Tên dự án <span className="text-destructive">*</span>
+          {t("project:coreDashboard.editModal.nameLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Input
           id="editProjName"
@@ -268,7 +274,7 @@ function EditProjectFields({
 
       <div className="space-y-1.5">
         <Label htmlFor="editProjDesc" className="text-xs font-semibold text-muted-foreground">
-          Mô tả dự án
+          {t("project:coreDashboard.editModal.descLabel")}
         </Label>
         <Textarea
           id="editProjDesc"
@@ -276,8 +282,8 @@ function EditProjectFields({
           onChange={(e) => {
             setEditProjectDesc(e.target.value)
           }}
-          className="min-h-[80px] rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
-          placeholder="Mô tả ngắn gọn về dự án..."
+          className="min-h-20 rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
+          placeholder={t("project:coreDashboard.editModal.descPlaceholder")}
         />
       </div>
 
@@ -313,12 +319,12 @@ function EditProjectFields({
   )
 }
 
-export interface EditProjectModalProps {
+export interface IEditProjectModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  project: Project
-  allEmployees: Employee[]
+  project: IProject
+  allEmployees: IEmployee[]
 }
 
 /** Modal dialog for editing project configuration, team leader, and trackers. */
@@ -328,7 +334,8 @@ export function EditProjectModal({
   projectId,
   project,
   allEmployees,
-}: EditProjectModalProps) {
+}: IEditProjectModalProps) {
+  const { t } = useLocale()
   const { data: trackers = [] } = useProjectTrackers(projectId)
 
   const {
@@ -373,11 +380,13 @@ export function EditProjectModal({
         else onOpenChange(true)
       }}
     >
-      <DialogContent className="sm:max-w-[550px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-137.5 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg font-bold text-foreground">Chỉnh sửa dự án</DialogTitle>
+          <DialogTitle className="text-lg font-bold text-foreground">
+            {t("project:coreDashboard.editModal.title")}
+          </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Cập nhật thông tin và cấu hình cho dự án này.
+            {t("project:coreDashboard.editModal.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -418,14 +427,16 @@ export function EditProjectModal({
               className="h-10 rounded-full px-5 text-sm"
               disabled={isPending}
             >
-              Hủy
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="h-10 rounded-full px-5 text-sm bg-primary text-primary-foreground hover:bg-primary/95"
               disabled={isPending}
             >
-              {isPending ? "Đang lưu..." : "Lưu thay đổi"}
+              {isPending
+                ? t("project:coreDashboard.editModal.savingButton")
+                : t("project:coreDashboard.editModal.saveButton")}
             </Button>
           </div>
         </form>

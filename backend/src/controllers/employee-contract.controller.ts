@@ -6,16 +6,16 @@ import {
 } from "@/configs/entities/employee-contract.config.ts"
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { IEmployeeContractService } from "@/services/employee-contract.service.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import {
-  CreateContractDto,
-  EmployeeContract,
-  PaginatedContracts,
-  RenewContractDto,
-  TerminateContractDto,
-  UpdateContractDto,
+  ICreateContractDto,
+  IEmployeeContract,
+  IPaginatedContracts,
+  IRenewContractDto,
+  ITerminateContractDto,
+  IUpdateContractDto,
 } from "@/types/employee-contract.types.ts"
 
 import { Response } from "express"
@@ -23,7 +23,7 @@ import { Response } from "express"
 export class EmployeeContractController {
   constructor(private readonly service: IEmployeeContractService) {}
 
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedContracts>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedContracts>>) => {
     const { employeeId, status, type, page, limit } = req.query as Record<string, unknown>
     const result = await this.service.listContracts({
       employeeId: employeeId as string,
@@ -41,12 +41,12 @@ export class EmployeeContractController {
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
-  getById = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract>>) => {
+  getById = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract>>) => {
     const contract = await this.service.getById(String(req.params.id))
     res.status(HttpStatusCode.OK).json({ data: contract, error: null })
   }
 
-  getByEmployeeId = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract[]>>) => {
+  getByEmployeeId = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract[]>>) => {
     const includeInactive = req.query.includeInactive === "true"
     const contracts = await this.service.getByEmployeeId(
       String(req.params.employeeId),
@@ -55,40 +55,40 @@ export class EmployeeContractController {
     res.status(HttpStatusCode.OK).json({ data: contracts, error: null })
   }
 
-  getExpiring = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract[]>>) => {
+  getExpiring = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract[]>>) => {
     const days = Number(req.query.days) || 30
     const contracts = await this.service.getExpiringContracts(days)
     res.status(HttpStatusCode.OK).json({ data: contracts, error: null })
   }
 
-  create = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract>>) => {
-    const data = req.body as CreateContractDto
+  create = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract>>) => {
+    const data = req.body as ICreateContractDto
     const actorId = req.user?.empId as string
     const contract = await this.service.createContract(data, actorId)
     res.status(HttpStatusCode.CREATED).json({ data: contract, error: null })
   }
 
-  update = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract>>) => {
-    const data = req.body as UpdateContractDto
+  update = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract>>) => {
+    const data = req.body as IUpdateContractDto
     const actorId = req.user?.empId as string
     const contract = await this.service.updateContract(String(req.params.id), data, actorId)
     res.status(HttpStatusCode.OK).json({ data: contract, error: null })
   }
 
-  terminate = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract>>) => {
-    const data = req.body as TerminateContractDto
+  terminate = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract>>) => {
+    const data = req.body as ITerminateContractDto
     const contract = await this.service.terminateContract(String(req.params.id), data)
     res.status(HttpStatusCode.OK).json({ data: contract, error: null })
   }
 
-  renew = async (req: AuthRequest, res: Response<ApiResponse<EmployeeContract>>) => {
-    const data = req.body as RenewContractDto
+  renew = async (req: IAuthRequest, res: Response<IApiResponse<IEmployeeContract>>) => {
+    const data = req.body as IRenewContractDto
     const actorId = req.user?.empId as string
     const contract = await this.service.renewContract(String(req.params.id), data, actorId)
     res.status(HttpStatusCode.OK).json({ data: contract, error: null })
   }
 
-  delete = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  delete = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     await this.service.deleteContract(String(req.params.id))
     res.status(HttpStatusCode.OK).json({ data: true, error: null })
   }

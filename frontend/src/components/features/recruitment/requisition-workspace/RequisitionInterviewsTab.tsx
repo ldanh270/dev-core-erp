@@ -1,7 +1,9 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
+import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import { getInterviewRoundStatusLabel } from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 import { formatDateTime } from "@/utils/formatters"
 
 import { useState } from "react"
@@ -9,10 +11,11 @@ import { useState } from "react"
 import { Plus } from "lucide-react"
 
 import { ScheduleInterviewDialog } from "../ScheduleInterviewDialog"
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionInterviewsTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionInterviewsTabProps {
+  applications: IKanbanApplication[]
   canSchedule: boolean
   onCreated: () => void
 }
@@ -25,7 +28,8 @@ export function RequisitionInterviewsTab({
   applications,
   canSchedule,
   onCreated,
-}: RequisitionInterviewsTabProps) {
+}: IRequisitionInterviewsTabProps) {
+  const { t } = useLocale()
   const [isScheduleOpen, setIsScheduleOpen] = useState(false)
   const interviews = applications.flatMap((application) =>
     (application.interviewRounds ?? []).map((interview) => ({ application, interview })),
@@ -35,8 +39,8 @@ export function RequisitionInterviewsTab({
     <PageCard padding="sm">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <WorkspaceHeader
-          title="Lịch phỏng vấn"
-          description="Các vòng phỏng vấn của ứng viên trong yêu cầu tuyển dụng này."
+          title={t("recruitment:coreDashboard.requisitionDetail.interviews.title")}
+          description={t("recruitment:coreDashboard.requisitionDetail.interviews.description")}
           count={interviews.length}
         />
         {canSchedule && (
@@ -47,7 +51,7 @@ export function RequisitionInterviewsTab({
             }}
           >
             <Plus className="mr-2 size-4" />
-            Tạo lịch phỏng vấn
+            {t("recruitment:coreDashboard.requisitionDetail.interviews.scheduleButton")}
           </Button>
         )}
       </div>
@@ -55,10 +59,18 @@ export function RequisitionInterviewsTab({
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground">
             <tr>
-              <th className="p-3">Ứng viên</th>
-              <th className="p-3">Vòng</th>
-              <th className="p-3">Thời gian</th>
-              <th className="p-3">Trạng thái</th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.interviews.candidateCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.interviews.roundCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.interviews.timeCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.interviews.statusCol")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -71,20 +83,26 @@ export function RequisitionInterviewsTab({
                 <td className="p-3">
                   <p className="font-medium">{interview.title}</p>
                   <p className="text-xs text-muted-foreground">
-                    Vòng {interview.roundNumber} · {interview.durationMinutes} phút
+                    {t("recruitment:coreDashboard.requisitionDetail.interviews.roundMeta", {
+                      round: interview.roundNumber,
+                      minutes: interview.durationMinutes,
+                    })}
                   </p>
                 </td>
                 <td className="p-3 text-muted-foreground">
                   {formatDateTime(interview.scheduledAt)}
                 </td>
                 <td className="p-3">
-                  <StatusPill label={interview.status} variant="info" />
+                  <StatusPill
+                    label={getInterviewRoundStatusLabel(interview.status)}
+                    variant="info"
+                  />
                 </td>
               </tr>
             ))}
             <EmptyRow
               visible={interviews.length === 0}
-              message="Chưa có lịch phỏng vấn trong yêu cầu này."
+              message={t("recruitment:coreDashboard.requisitionDetail.interviews.empty")}
             />
           </tbody>
         </table>

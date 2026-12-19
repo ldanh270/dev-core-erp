@@ -1,6 +1,7 @@
 import { EMPLOYEE_TYPES } from "@/config/entities/employee.config"
 import { REQUISITION_PRIORITIES, REQUISITION_PRIORITY } from "@/config/entities/recruitment.config"
-import type { RecruitmentFormField } from "@/types/recruitment.types"
+import { i18n } from "@/i18n"
+import type { IRecruitmentFormField } from "@/types/recruitment.types"
 
 import { z } from "zod"
 
@@ -17,21 +18,30 @@ const optionalPositiveNumber = z.preprocess(
 
 export const requisitionFormSchema = z
   .object({
-    title: z.string().trim().min(1, "Vui lòng nhập vị trí cần tuyển").max(255),
+    title: z
+      .string()
+      .trim()
+      .min(1, { error: () => i18n.t("recruitment:coreDashboard.schema.titleRequired") })
+      .max(255),
     department: optionalText,
     positionLevel: optionalText,
     employmentType: z.enum(EMPLOYEE_TYPES),
-    headcount: z.coerce.number().int().positive("Số lượng phải lớn hơn 0"),
+    headcount: z.coerce
+      .number()
+      .int()
+      .positive({ error: () => i18n.t("recruitment:coreDashboard.schema.headcountPositive") }),
     priority: z.enum(REQUISITION_PRIORITIES),
     salaryMin: optionalPositiveNumber,
     salaryMax: optionalPositiveNumber,
     reason: optionalText,
     targetHireDate: optionalText,
     targetCloseDate: optionalText,
-    approverId: z.string().min(1, "Vui lòng chọn người duyệt"),
+    approverId: z
+      .string()
+      .min(1, { error: () => i18n.t("recruitment:coreDashboard.schema.approverRequired") }),
   })
   .refine(({ salaryMin, salaryMax }) => !salaryMin || !salaryMax || salaryMin <= salaryMax, {
-    message: "Lương tối thiểu không được lớn hơn lương tối đa",
+    error: () => i18n.t("recruitment:coreDashboard.schema.salaryRangeInvalid"),
     path: ["salaryMax"],
   })
 
@@ -52,11 +62,39 @@ export const defaultRequisitionValues: RequisitionFormValues = {
   approverId: "",
 }
 
-export const defaultCandidateSchema: RecruitmentFormField[] = [
-  { key: "full_name", label: "Họ và tên", type: "short_text", required: true },
-  { key: "email", label: "Email", type: "short_text", required: true },
-  { key: "phone", label: "Số điện thoại", type: "short_text", required: false },
-  { key: "cv_url", label: "Đường dẫn CV", type: "short_text", required: false },
+export const defaultCandidateSchema: IRecruitmentFormField[] = [
+  {
+    key: "full_name",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.schema.defaultFields.fullName")
+    },
+    type: "SHORT_TEXT",
+    required: true,
+  },
+  {
+    key: "email",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.schema.defaultFields.email")
+    },
+    type: "SHORT_TEXT",
+    required: true,
+  },
+  {
+    key: "phone",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.schema.defaultFields.phone")
+    },
+    type: "SHORT_TEXT",
+    required: false,
+  },
+  {
+    key: "cv_url",
+    get label(): string {
+      return i18n.t("recruitment:coreDashboard.schema.defaultFields.cvUrl")
+    },
+    type: "SHORT_TEXT",
+    required: false,
+  },
 ]
 
 export const isEmployeeType = (value: string): value is RequisitionFormValues["employmentType"] =>

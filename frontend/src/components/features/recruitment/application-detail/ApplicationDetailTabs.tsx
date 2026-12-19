@@ -3,27 +3,28 @@ import { ApplicationNotesTab } from "@/components/features/recruitment/applicati
 import { ApplicationOffersTab } from "@/components/features/recruitment/application-detail/ApplicationOffersTab"
 import { ApplicationOverviewTab } from "@/components/features/recruitment/application-detail/ApplicationOverviewTab"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { Employee } from "@/types/employee.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
 import type {
-  ApplicationNote,
-  InterviewRound,
-  RecruitmentApplication,
+  IApplicationNote,
+  IInterviewRound,
+  IRecruitmentApplication,
 } from "@/types/recruitment.types"
 
-export interface ApplicationDetailTabsProps {
-  application: RecruitmentApplication
+export interface IApplicationDetailTabsProps {
+  application: IRecruitmentApplication
   activeTab: string
   setActiveTab: (tab: string) => void
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoadingInterviews: boolean
-  notes: ApplicationNote[]
+  notes: IApplicationNote[]
   isLoadingNotes: boolean
-  employees: Employee[]
+  employees: IEmployee[]
   canManage: boolean
   noteText: string
   setNoteText: (text: string) => void
   onScheduleInterview: () => void
-  onEditRound: (round: InterviewRound) => void
+  onEditRound: (round: IInterviewRound) => void
   onCreateOffer: () => void
   onAddNote: (text: string) => void
   isAddingNote: boolean
@@ -50,7 +51,9 @@ export function ApplicationDetailTabs({
   onCreateOffer,
   onAddNote,
   isAddingNote,
-}: ApplicationDetailTabsProps) {
+}: IApplicationDetailTabsProps) {
+  const { t } = useLocale()
+
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
       <TabsList className="inline-flex max-w-full overflow-x-auto rounded-full border border-border/40 bg-secondary p-1">
@@ -58,25 +61,29 @@ export function ApplicationDetailTabs({
           value="overview"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Tổng quan
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.overview")}
         </TabsTrigger>
         <TabsTrigger
           value="interviews"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Vòng phỏng vấn ({interviews.length})
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.interviews", {
+            count: interviews.length,
+          })}
         </TabsTrigger>
         <TabsTrigger
           value="offers"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Offer
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.offers")}
         </TabsTrigger>
         <TabsTrigger
           value="notes"
           className="rounded-full px-4 py-2 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:shadow-sm"
         >
-          Ghi chú ({notes.length})
+          {t("recruitment:candidatesKanban.applicationDetail.tabs.notes", {
+            count: notes.length,
+          })}
         </TabsTrigger>
       </TabsList>
 

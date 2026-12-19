@@ -1,3 +1,5 @@
+import { i18n } from "@/i18n"
+
 /**
  * Configuration and domain constants for the independent Chat subsystem.
  * Strictly adheres to Enum Naming Law: UPPER_SNAKE keys, lower_snake_case values matching backend & Prisma.
@@ -5,8 +7,8 @@
 
 /** Supported conversation categories; values mirror the backend and Prisma schema. */
 export const CONVERSATION_TYPE = {
-  DIRECT: "direct",
-  GROUP: "group",
+  DIRECT: "DIRECT",
+  GROUP: "GROUP",
 } as const
 
 /** Runtime values accepted for a conversation type. */
@@ -17,9 +19,9 @@ export type IConversationType = (typeof CONVERSATION_TYPES)[number]
 
 /** Message payload kinds supported by the chat UI. */
 export const CHAT_MESSAGE_TYPE = {
-  TEXT: "text",
-  IMAGE: "image",
-  FILE: "file",
+  TEXT: "TEXT",
+  IMAGE: "IMAGE",
+  FILE: "FILE",
 } as const
 
 /** Runtime values accepted for a message payload type. */
@@ -39,9 +41,9 @@ export type IChatMessageType = (typeof CHAT_MESSAGE_TYPES)[number]
  * - ! for Task mention
  */
 export const MENTION_TYPE = {
-  EMPLOYEE: "employee",
-  PROJECT: "project",
-  TASK: "task",
+  EMPLOYEE: "EMPLOYEE",
+  PROJECT: "PROJECT",
+  TASK: "TASK",
 } as const
 
 /** Runtime values accepted for structured message mention categories. */
@@ -72,7 +74,7 @@ export type IMentionTokenEntity = (typeof MENTION_TOKEN_ENTITY)[keyof typeof MEN
 
 /** Filter categories for conversation list view: all, direct, or group. */
 export const CHAT_CONVERSATION_FILTER = {
-  ALL: "all",
+  ALL: "ALL",
   DIRECT: CONVERSATION_TYPE.DIRECT,
   GROUP: CONVERSATION_TYPE.GROUP,
 } as const
@@ -111,10 +113,16 @@ export type IChatButtonSize = (typeof CHAT_BUTTON_SIZE)[keyof typeof CHAT_BUTTON
 
 /** User-facing receipt status labels for message delivery and read indicators. */
 export const CHAT_RECEIPT_STATUS = {
-  READ: "Đã xem",
-  DELIVERED: "Đã nhận",
-  SENT: "Đã gửi",
-} as const
+  get READ(): string {
+    return i18n.t("chat:receiptStatus.read")
+  },
+  get DELIVERED(): string {
+    return i18n.t("chat:receiptStatus.delivered")
+  },
+  get SENT(): string {
+    return i18n.t("chat:receiptStatus.sent")
+  },
+}
 
 export type IChatReceiptStatus = (typeof CHAT_RECEIPT_STATUS)[keyof typeof CHAT_RECEIPT_STATUS]
 

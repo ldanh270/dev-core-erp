@@ -1,6 +1,7 @@
-import { StatCard } from "@/components/features/recruitment/recruitment-dashboard-widgets"
+import { StatCard } from "@/components/features/recruitment/StatCard"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { Briefcase, CheckCircle, FileText, Users } from "lucide-react"
@@ -8,7 +9,7 @@ import { Briefcase, CheckCircle, FileText, Users } from "lucide-react"
 /**
  * Props for RecruitmentStatsGrid component.
  */
-export interface RecruitmentStatsGridProps {
+export interface IRecruitmentStatsGridProps {
   isLoading: boolean
   reqStats?: { total?: number; pending?: number }
   appStats?: { total?: number; active?: number }
@@ -25,49 +26,59 @@ export function RecruitmentStatsGrid({
   appStats,
   offerStats,
   bgcStats,
-}: RecruitmentStatsGridProps) {
+}: IRecruitmentStatsGridProps) {
+  const { t } = useLocale()
+
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       {isLoading ? (
         <>
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
-          <Skeleton className="h-[120px] rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
+          <Skeleton className="h-30 rounded-xl" />
         </>
       ) : (
         <>
           <StatCard
-            title="Yêu cầu tuyển dụng"
+            title={t("recruitment:coreDashboard.dashboard.stats.requisitionsTitle")}
             value={reqStats?.total ?? 0}
-            description={`${reqStats?.pending ?? 0} đang chờ phê duyệt`}
+            description={t("recruitment:coreDashboard.dashboard.stats.requisitionsPending", {
+              count: reqStats?.pending ?? 0,
+            })}
             icon={FileText}
             onClick={() => {
               routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
             }}
           />
           <StatCard
-            title="Ứng viên"
+            title={t("recruitment:coreDashboard.dashboard.stats.candidatesTitle")}
             value={appStats?.total ?? 0}
-            description={`${appStats?.active ?? 0} đang trong quá trình`}
+            description={t("recruitment:coreDashboard.dashboard.stats.candidatesInProgress", {
+              count: appStats?.active ?? 0,
+            })}
             icon={Users}
             onClick={() => {
               routerNavigate(ROUTES.RECRUITMENT.CANDIDATES)
             }}
           />
           <StatCard
-            title="Offer"
+            title={t("recruitment:coreDashboard.dashboard.stats.offersTitle")}
             value={offerStats?.total ?? 0}
-            description={`${offerStats?.pending ?? 0} đang chờ phản hồi`}
+            description={t("recruitment:coreDashboard.dashboard.stats.offersAwaitingResponse", {
+              count: offerStats?.pending ?? 0,
+            })}
             icon={Briefcase}
             onClick={() => {
               routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
             }}
           />
           <StatCard
-            title="Background Check"
+            title={t("recruitment:coreDashboard.dashboard.stats.bgcTitle")}
             value={bgcStats?.total ?? 0}
-            description={`${bgcStats?.inProgress ?? 0} đang kiểm tra`}
+            description={t("recruitment:coreDashboard.dashboard.stats.bgcInProgress", {
+              count: bgcStats?.inProgress ?? 0,
+            })}
             icon={CheckCircle}
             onClick={() => {
               routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)

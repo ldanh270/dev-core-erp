@@ -6,7 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { KanbanApplication, RecruitmentPipelineStage } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IKanbanApplication, IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { MoreHorizontal, Sparkles } from "lucide-react"
 
@@ -18,10 +19,10 @@ function DropIndicator({ className }: { className?: string }) {
   )
 }
 
-interface KanbanColumnProps {
-  stage: RecruitmentPipelineStage
-  applications: KanbanApplication[]
-  statuses: RecruitmentPipelineStage[]
+interface IKanbanColumnProps {
+  stage: IRecruitmentPipelineStage
+  applications: IKanbanApplication[]
+  statuses: IRecruitmentPipelineStage[]
   canManageStages: boolean
   draggingColumnId: string | null
   dragOverColumnId: string | null
@@ -34,12 +35,12 @@ interface KanbanColumnProps {
   onColumnDrop: (event: React.DragEvent, columnId: string) => void
   onColumnDragLeave: () => void
   onDrop: (event: React.DragEvent, columnId: string) => void
-  onEditColumn: (stage: RecruitmentPipelineStage) => void
-  onDeleteColumn: (stage: RecruitmentPipelineStage) => void
-  onCardDragStart: (event: React.DragEvent, application: KanbanApplication) => void
+  onEditColumn: (stage: IRecruitmentPipelineStage) => void
+  onDeleteColumn: (stage: IRecruitmentPipelineStage) => void
+  onCardDragStart: (event: React.DragEvent, application: IKanbanApplication) => void
   onCardDragEnd: () => void
   onCardDragOver: (event: React.DragEvent, taskId: string) => void
-  onCardDrop: (event: React.DragEvent, application: KanbanApplication) => void
+  onCardDrop: (event: React.DragEvent, application: IKanbanApplication) => void
   onMoveApplication: (taskId: string, statusId: string) => void
   onApplicationClick: (applicationId: string) => void
   setDragOverInfo: (info: { taskId: string; position: "top" | "bottom" } | null) => void
@@ -74,7 +75,9 @@ export function KanbanColumn({
   onMoveApplication,
   onApplicationClick,
   setDragOverInfo,
-}: KanbanColumnProps) {
+}: IKanbanColumnProps) {
+  const { t } = useLocale()
+
   return (
     <div
       onDragOver={(event) => {
@@ -88,7 +91,7 @@ export function KanbanColumn({
           else onDrop(event, stage.id)
         }
       }}
-      className={`flex max-h-[700px] w-[290px] shrink-0 flex-col rounded-xl border border-border/60 bg-secondary/30 transition-all duration-200 hover:bg-secondary/40 ${
+      className={`flex max-h-175 w-72.5 shrink-0 flex-col rounded-xl border border-border/60 bg-secondary/30 transition-all duration-200 hover:bg-secondary/40 ${
         draggingColumnId === stage.id
           ? "scale-[0.98] border-dashed border-muted-foreground/50 opacity-45"
           : ""
@@ -106,7 +109,7 @@ export function KanbanColumn({
             : ""
         }`}
       >
-        <div className="flex max-w-[200px] items-center gap-2">
+        <div className="flex max-w-50 items-center gap-2">
           <span
             className="size-3 shrink-0 rounded-full shadow-sm"
             style={{ backgroundColor: stage.color }}
@@ -133,7 +136,7 @@ export function KanbanColumn({
                 }}
                 className="cursor-pointer rounded-lg text-xs font-semibold"
               >
-                Cấu hình cột
+                {t("recruitment:candidatesKanban.kanban.column.configure")}
               </DropdownMenuItem>
               {!stage.isDefault && statuses.length > 1 && (
                 <DropdownMenuItem
@@ -142,7 +145,7 @@ export function KanbanColumn({
                   }}
                   className="cursor-pointer rounded-lg text-xs font-semibold text-destructive"
                 >
-                  Xóa cột
+                  {t("recruitment:candidatesKanban.kanban.column.delete")}
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -151,7 +154,7 @@ export function KanbanColumn({
       </div>
 
       <div
-        className="min-h-[150px] flex-1 space-y-3 overflow-y-auto p-2.5 scrollbar-thin"
+        className="min-h-37.5 flex-1 space-y-3 overflow-y-auto p-2.5 scrollbar-thin"
         onDragOver={(event) => {
           if (canManageStages && !draggingColumnId) event.preventDefault()
         }}
@@ -162,7 +165,9 @@ export function KanbanColumn({
         {applications.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/40 py-10 text-center">
             <Sparkles className="mb-1 size-5 text-muted-foreground/30" />
-            <p className="text-[10px] font-medium text-muted-foreground/60">Không có ứng viên</p>
+            <p className="text-[10px] font-medium text-muted-foreground/60">
+              {t("recruitment:candidatesKanban.kanban.column.empty")}
+            </p>
           </div>
         ) : (
           applications.map((application) => (

@@ -1,5 +1,5 @@
 import { PROJECT_STATUS } from "@/configs/entities/project.config.ts"
-import { RequestCategory } from "@/configs/rules/approval.config.ts"
+import { APPROVAL_CATEGORY, RequestCategory } from "@/configs/rules/approval.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 
@@ -37,7 +37,7 @@ export class HRApprovalStrategy implements IApprovalStrategy {
     processorId: string,
   ): Promise<boolean> {
     if (applicantId === processorId) return false
-    return category !== "password_reset"
+    return category !== APPROVAL_CATEGORY.PASSWORD_RESET
   }
 }
 
@@ -55,7 +55,7 @@ export class TeamLeaderApprovalStrategy implements IApprovalStrategy {
   ): Promise<boolean> {
     if (applicantId === processorId) return false
 
-    if (category !== "application") return false
+    if (category !== APPROVAL_CATEGORY.APPLICATION) return false
 
     // Verify if applicant is an active member in any active project led by the TL
     const activeProject = await prisma.project.findFirst({

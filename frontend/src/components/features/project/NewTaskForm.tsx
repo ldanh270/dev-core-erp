@@ -12,16 +12,31 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { TASK_PRIORITIES } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { ProjectMember } from "@/types/project.types"
-import type { Task, TaskPriority, TaskTracker } from "@/types/task.types"
-import { formatPriority } from "@/utils/formatters"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectMember } from "@/types/project.types"
+import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
 
 import React from "react"
 
 const PROGRESS_OPTIONS: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 
-export interface NewTaskFormProps {
+function getPriorityLabelKey(priority: string) {
+  switch (priority.toLowerCase()) {
+    case "low":
+      return "project:tasksKanban.priority.low" as const
+    case "medium":
+      return "project:tasksKanban.priority.medium" as const
+    case "high":
+      return "project:tasksKanban.priority.high" as const
+    case "urgent":
+      return "project:tasksKanban.priority.urgent" as const
+    default:
+      return null
+  }
+}
+
+export interface INewTaskFormProps {
   formId?: string
   onSubmit: (e: React.FormEvent, createAnother: boolean) => void
   taskError: string | null
@@ -31,7 +46,7 @@ export interface NewTaskFormProps {
   formatTracker: (tracker: string) => string
   taskStatusId: string
   setTaskStatusId: (statusId: string) => void
-  statuses: ProjectTaskStatus[]
+  statuses: IProjectTaskStatus[]
   taskTitle: string
   setTaskTitle: (title: string) => void
   taskDesc: string
@@ -40,10 +55,10 @@ export interface NewTaskFormProps {
   setTaskPriority: (priority: TaskPriority) => void
   taskAssignee: string
   setTaskAssignee: (assignee: string) => void
-  members: ProjectMember[]
+  members: IProjectMember[]
   parentTask: string
   setParentTask: (parentTask: string) => void
-  projectTasks: Task[]
+  projectTasks: ITask[]
   taskStart: string
   setTaskStart: (date: string) => void
   taskDue: string
@@ -65,7 +80,7 @@ export interface NewTaskFormProps {
 /**
  * Presenter component that renders the full New Task form content.
  */
-export const NewTaskForm: React.FC<NewTaskFormProps> = ({
+export const NewTaskForm: React.FC<INewTaskFormProps> = ({
   formId = "new-task-form",
   onSubmit,
   taskError,
@@ -105,6 +120,13 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
   handleToggleWatcher,
   handleSelectAllWatchers,
 }) => {
+  const { t } = useLocale()
+
+  const formatPriority = (priority: string) => {
+    const key = getPriorityLabelKey(priority)
+    return key ? t(key) : priority
+  }
+
   return (
     <form
       id={formId}
@@ -127,7 +149,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="tracker"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              LOẠI CÔNG VIỆC (TRACKER)
+              {t("project:tasksKanban.newTaskForm.trackerLabel")}
             </Label>
             <Select
               value={taskTracker}
@@ -156,24 +178,25 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="status"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              TRẠNG THÁI
+              {t("project:tasksKanban.newTaskForm.statusLabel")}
             </Label>
             <Select value={taskStatusId} onValueChange={setTaskStatusId}>
               <SelectTrigger
                 id="status"
                 className="w-full border-border rounded-full bg-background"
               >
-                <SelectValue placeholder="Chọn trạng thái..." />
+                <SelectValue placeholder={t("project:tasksKanban.editDialog.statusPlaceholder")} />
               </SelectTrigger>
               <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                {statuses.map((st: ProjectTaskStatus) => (
+                {statuses.map((st: IProjectTaskStatus) => (
                   <SelectItem key={st.id} value={st.id} className="rounded-lg">
                     <span className="flex items-center gap-2">
                       <span
                         className="size-2 rounded-full shrink-0"
                         style={{ backgroundColor: st.color }}
                       />
-                      {st.name} {st.isDefault && " (Mặc định)"}
+                      {st.name}
+                      {st.isDefault ? t("project:tasksKanban.common.defaultSuffix") : ""}
                     </span>
                   </SelectItem>
                 ))}
@@ -188,11 +211,12 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
             htmlFor="subject"
             className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
           >
-            TIÊU ĐỀ <span className="text-destructive">*</span>
+            {t("project:tasksKanban.newTaskForm.titleLabel")}{" "}
+            <span className="text-destructive">*</span>
           </Label>
           <Input
             id="subject"
-            placeholder="Mô tả ngắn gọn công việc"
+            placeholder={t("project:tasksKanban.newTaskForm.titlePlaceholder")}
             value={taskTitle}
             onChange={(e) => {
               setTaskTitle(e.target.value)
@@ -205,12 +229,12 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
         {/* Description */}
         <div className="space-y-1.5">
           <Label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
-            MÔ TẢ CHI TIẾT
+            {t("project:tasksKanban.newTaskForm.descriptionLabel")}
           </Label>
           <RichTextEditor
             value={taskDesc}
             onChange={setTaskDesc}
-            placeholder="Nhập mô tả chi tiết, tiêu chí nghiệm thu..."
+            placeholder={t("project:tasksKanban.newTaskForm.descriptionPlaceholder")}
           />
         </div>
 
@@ -221,7 +245,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="priority"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              MỨC ĐỘ ƯU TIÊN
+              {t("project:tasksKanban.newTaskForm.priorityLabel")}
             </Label>
             <Select
               value={taskPriority}
@@ -250,20 +274,22 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="assignee"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              NGƯỜI THỰC HIỆN
+              {t("project:tasksKanban.newTaskForm.assigneeLabel")}
             </Label>
             <Select value={taskAssignee} onValueChange={setTaskAssignee}>
               <SelectTrigger
                 id="assignee"
                 className="w-full border-border rounded-full bg-background"
               >
-                <SelectValue placeholder="Chưa phân công" />
+                <SelectValue placeholder={t("project:tasksKanban.common.unassigned")} />
               </SelectTrigger>
               <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                <SelectItem value="none">-- Chưa phân công --</SelectItem>
+                <SelectItem value="none">
+                  {t("project:tasksKanban.newTaskForm.unassignedOption")}
+                </SelectItem>
                 {members.map((m) => (
                   <SelectItem key={m.id} value={m.employeeId}>
-                    {m.employee?.fullName || "Chưa rõ"}
+                    {m.employee?.fullName || t("project:tasksKanban.common.unknown")}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -275,20 +301,24 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="parentTask"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              CÔNG VIỆC CHA (NẾU CÓ)
+              {t("project:tasksKanban.newTaskForm.parentTaskLabel")}
             </Label>
             <Select value={parentTask} onValueChange={setParentTask}>
               <SelectTrigger
                 id="parentTask"
                 className="w-full border-border rounded-full bg-background"
               >
-                <SelectValue placeholder="Không có" />
+                <SelectValue
+                  placeholder={t("project:tasksKanban.newTaskForm.noParentPlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                <SelectItem value="none">-- Không có --</SelectItem>
-                {projectTasks.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    #{t.id ? t.id.slice(-6).toUpperCase() : ""} - {t.title}
+                <SelectItem value="none">
+                  {t("project:tasksKanban.newTaskForm.noParentOption")}
+                </SelectItem>
+                {projectTasks.map((tItem) => (
+                  <SelectItem key={tItem.id} value={tItem.id}>
+                    #{tItem.id ? tItem.id.slice(-6).toUpperCase() : ""} - {tItem.title}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -297,20 +327,20 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
 
           <div className="space-y-1.5">
             <Label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
-              NGÀY BẮT ĐẦU
+              {t("project:tasksKanban.newTaskForm.startDateLabel")}
             </Label>
             <DatePicker
               value={taskStart || null}
               onChange={(val) => {
                 setTaskStart(val || "")
               }}
-              placeholder="Chọn ngày bắt đầu..."
+              placeholder={t("project:tasksKanban.editDialog.startDatePlaceholder")}
             />
           </div>
 
           <div className="space-y-1.5">
             <Label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
-              HẠN HOÀN THÀNH
+              {t("project:tasksKanban.newTaskForm.dueDateLabel")}
             </Label>
             <DatePicker
               value={taskDue || null}
@@ -318,7 +348,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               onChange={(val) => {
                 setTaskDue(val || "")
               }}
-              placeholder="Chọn hạn hoàn thành..."
+              placeholder={t("project:tasksKanban.editDialog.dueDatePlaceholder")}
             />
           </div>
 
@@ -327,14 +357,14 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="estimate"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              ƯỚC TÍNH (GIỜ)
+              {t("project:tasksKanban.newTaskForm.estimateLabel")}
             </Label>
             <Input
               id="estimate"
               type="number"
               min="0"
               step="0.5"
-              placeholder="VD: 8"
+              placeholder={t("project:tasksKanban.newTaskForm.estimatePlaceholder")}
               value={taskEstimate}
               onChange={(e) => {
                 setTaskEstimate(e.target.value)
@@ -348,7 +378,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
               htmlFor="progress"
               className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider"
             >
-              TIẾN ĐỘ (%)
+              {t("project:tasksKanban.newTaskForm.progressLabel")}
             </Label>
             <Select value={taskProgress} onValueChange={setTaskProgress}>
               <SelectTrigger
@@ -371,7 +401,7 @@ export const NewTaskForm: React.FC<NewTaskFormProps> = ({
         {/* Attachments & Watchers */}
         <div className="space-y-4 pt-4 border-t border-border">
           <Label className="text-[10px] font-extrabold text-muted-foreground uppercase tracking-wider">
-            TỆP ĐÍNH KÈM
+            {t("project:tasksKanban.newTaskForm.attachmentsLabel")}
           </Label>
           <TaskAttachmentDropzone
             selectedFiles={selectedFiles}

@@ -9,14 +9,14 @@ import {
 } from "../constants/permission.constants.ts"
 import { authorizationService } from "../services/authorization.service.ts"
 import { AppError } from "../utils/error.util.ts"
-import { AuthRequest } from "./auth.middleware.ts"
+import { IAuthRequest } from "./auth.middleware.ts"
 
 /**
  * Requires one specific permission before allowing request to continue.
  */
 export const requirePermission = (permissionCode: string) => {
   return async function requirePermissionMiddleware(
-    req: AuthRequest,
+    req: IAuthRequest,
     _res: Response,
     next: NextFunction,
   ) {
@@ -80,7 +80,7 @@ export const requirePermission = (permissionCode: string) => {
  */
 export const requireAnyPermission = (permissionCodes: string[]) => {
   return async function requireAnyPermissionMiddleware(
-    req: AuthRequest,
+    req: IAuthRequest,
     _res: Response,
     next: NextFunction,
   ) {
@@ -142,7 +142,7 @@ export const requireAnyPermission = (permissionCodes: string[]) => {
  */
 export const requireAllPermissions = (permissionCodes: string[]) => {
   return async function requireAllPermissionsMiddleware(
-    req: AuthRequest,
+    req: IAuthRequest,
     _res: Response,
     next: NextFunction,
   ) {
@@ -204,7 +204,7 @@ export const requireAllPermissions = (permissionCodes: string[]) => {
  */
 export const requireRole = (roleName: string) => {
   return async function requireRoleMiddleware(
-    req: AuthRequest,
+    req: IAuthRequest,
     _res: Response,
     next: NextFunction,
   ) {

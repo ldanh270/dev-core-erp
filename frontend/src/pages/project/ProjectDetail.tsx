@@ -44,15 +44,11 @@ export default function ProjectDetail() {
     handleTabChange,
   } = useProjectDetail()
 
-  if (isLoadingProject) {
-    return <ProjectDetailSkeleton />
-  }
-
-  if (isProjectError || !project) {
-    return <ProjectDetailErrorState />
-  }
-
-  return (
+  return isLoadingProject ? (
+    <ProjectDetailSkeleton />
+  ) : isProjectError || !project ? (
+    <ProjectDetailErrorState />
+  ) : (
     <PageContainer
       variant={activeTab === PROJECT_TABS.KANBAN ? "table" : "default"}
       className={cn("space-y-6", activeTab === PROJECT_TABS.KANBAN && "gap-4 space-y-4 p-4 md:p-6")}

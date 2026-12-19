@@ -1,17 +1,21 @@
-﻿import { useConfirm } from "@/components/common"
+import { useConfirm } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
 import {
-  type ActivityItem,
+  type IActivityItem,
   PROJECT_TABS,
   type ProjectTab,
   buildActivitiesList,
 } from "@/types/project-detail.types"
-import type { ProjectMember } from "@/types/project.types"
+import type { IProjectMember } from "@/types/project.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 import {
   computeTaskCounts,
@@ -23,9 +27,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
-export { type ActivityItem, PROJECT_TABS, type ProjectTab }
+export { type IActivityItem, PROJECT_TABS, type ProjectTab }
 
 /**
  * Tier 1 Business Hook coordinating project workspace details, member permissions,
@@ -39,13 +42,14 @@ export function useProjectDetail() {
   const openCreateParam = searchParams.get("createTask") === "true"
   const { user } = useAuthStore()
   const { hasAnyPermission } = usePermission()
+  const { locale } = useLocale()
   const confirm = useConfirm()
 
-  const projectId = id || sessionStorage.getItem("activeProjectId") || ""
+  const projectId = id || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID) || ""
 
   useEffect(() => {
     if (projectId) {
-      sessionStorage.setItem("activeProjectId", projectId)
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
     }
   }, [projectId])
 
@@ -55,12 +59,12 @@ export function useProjectDetail() {
   const [isOpenMemberModal, setIsOpenMemberModal] = useState(false)
   const [isOpenEditProjectModal, setIsOpenEditProjectModal] = useState(false)
   const [isAiDecomposeOpen, setIsAiDecomposeOpen] = useState(false)
-  const [editingMember, setEditingMember] = useState<ProjectMember | null>(null)
+  const [editingMember, setEditingMember] = useState<IProjectMember | null>(null)
 
   useEffect(() => {
     const searchStr = window.location.search
     if (!projectId) {
-      toast.error("Vui lòng chọn một dự án để xem chi tiết")
+      toast.error(i18n.t("project:hooks.projectForm.selectProjectToView"))
       navigate(ROUTES.PROJECT.LIST, { replace: true })
       return
     }
@@ -83,7 +87,7 @@ export function useProjectDetail() {
 
   useEffect(() => {
     if (isProjectError && projectId) {
-      sessionStorage.removeItem("activeProjectId")
+      sessionStorage.removeItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID)
     }
   }, [isProjectError, projectId])
 
@@ -121,7 +125,7 @@ export function useProjectDetail() {
   const canManageRules = isAdminOrGM || isLeader
 
   const canCreateTask =
-    isAdminOrGM || isLeader || (isProjectMember && project?.taskCreationPolicy === "all_members")
+    isAdminOrGM || isLeader || (isProjectMember && project?.taskCreationPolicy === "ALL_MEMBERS")
 
   useEffect(() => {
     if (openCreateParam && canCreateTask) {
@@ -146,7 +150,7 @@ export function useProjectDetail() {
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
-      toast.success("Đã xóa thành viên khỏi dự án")
+      toast.success(i18n.t("project:hooks.member.removeSuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -157,11 +161,11 @@ export function useProjectDetail() {
     async (employeeId: string) => {
       const memberName =
         projectMembers.find((m) => m.employeeId === employeeId)?.employee?.fullName ||
-        "thành viên này"
+        i18n.t("project:hooks.member.removeFallbackName")
 
       const ok = await confirm({
-        title: "Xóa thành viên khỏi dự án",
-        description: `Bạn có chắc chắn muốn xóa thành viên ${memberName} ra khỏi dự án này?`,
+        title: i18n.t("project:hooks.member.removeConfirmTitle"),
+        description: i18n.t("project:hooks.member.removeConfirmDescription", { name: memberName }),
         variant: "destructive",
       })
       if (ok) {
@@ -179,8 +183,8 @@ export function useProjectDetail() {
   )
 
   const activitiesList = useMemo(
-    () => buildActivitiesList(spentTimes, overviewTasks),
-    [spentTimes, overviewTasks],
+    () => buildActivitiesList(spentTimes, overviewTasks, locale),
+    [spentTimes, overviewTasks, locale],
   )
 
   return {

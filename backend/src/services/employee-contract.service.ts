@@ -3,13 +3,13 @@ import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IEmployeeContractRepository } from "@/repositories/employee-contract.repository.ts"
 import {
-  ContractListQuery,
-  CreateContractDto,
-  EmployeeContract,
-  PaginatedContracts,
-  RenewContractDto,
-  TerminateContractDto,
-  UpdateContractDto,
+  IContractListQuery,
+  ICreateContractDto,
+  IEmployeeContract,
+  IPaginatedContracts,
+  IRenewContractDto,
+  ITerminateContractDto,
+  IUpdateContractDto,
 } from "@/types/employee-contract.types.ts"
 import { handleDbUniqueError } from "@/utils/db-error.util.ts"
 import { AppError } from "@/utils/error.util.ts"
@@ -29,7 +29,7 @@ export interface IEmployeeContractService {
    * @param id - Contract unique identifier
    * @returns Contract record
    */
-  getById(id: string): Promise<EmployeeContract>
+  getById(id: string): Promise<IEmployeeContract>
 
   /**
    * Retrieves all contracts for an employee.
@@ -38,7 +38,7 @@ export interface IEmployeeContractService {
    * @param includeInactive - Whether to include terminated or renewed contracts
    * @returns List of contracts
    */
-  getByEmployeeId(employeeId: string, includeInactive?: boolean): Promise<EmployeeContract[]>
+  getByEmployeeId(employeeId: string, includeInactive?: boolean): Promise<IEmployeeContract[]>
 
   /**
    * Retrieves the currently active contract for an employee.
@@ -46,7 +46,7 @@ export interface IEmployeeContractService {
    * @param employeeId - Employee identifier
    * @returns Active contract or null
    */
-  getActiveContract(employeeId: string): Promise<EmployeeContract | null>
+  getActiveContract(employeeId: string): Promise<IEmployeeContract | null>
 
   /**
    * Retrieves contracts expiring within the specified number of days.
@@ -54,7 +54,7 @@ export interface IEmployeeContractService {
    * @param days - Number of lookahead days
    * @returns List of expiring contracts
    */
-  getExpiringContracts(days: number): Promise<EmployeeContract[]>
+  getExpiringContracts(days: number): Promise<IEmployeeContract[]>
 
   /**
    * Lists contracts with pagination, filtering, and sorting.
@@ -62,7 +62,7 @@ export interface IEmployeeContractService {
    * @param query - Filter criteria and pagination options
    * @returns Paginated contracts response
    */
-  listContracts(query: ContractListQuery): Promise<PaginatedContracts>
+  listContracts(query: IContractListQuery): Promise<IPaginatedContracts>
 
   /**
    * Creates a new employee contract.
@@ -71,7 +71,7 @@ export interface IEmployeeContractService {
    * @param actorId - ID of user creating the contract
    * @returns Newly created contract
    */
-  createContract(data: CreateContractDto, actorId: string): Promise<EmployeeContract>
+  createContract(data: ICreateContractDto, actorId: string): Promise<IEmployeeContract>
 
   /**
    * Updates an existing active contract.
@@ -81,7 +81,7 @@ export interface IEmployeeContractService {
    * @param actorId - ID of user performing the update
    * @returns Updated contract
    */
-  updateContract(id: string, data: UpdateContractDto, actorId: string): Promise<EmployeeContract>
+  updateContract(id: string, data: IUpdateContractDto, actorId: string): Promise<IEmployeeContract>
 
   /**
    * Terminates an active contract.
@@ -90,7 +90,7 @@ export interface IEmployeeContractService {
    * @param data - Termination metadata (date, reason, note)
    * @returns Terminated contract record
    */
-  terminateContract(id: string, data: TerminateContractDto): Promise<EmployeeContract>
+  terminateContract(id: string, data: ITerminateContractDto): Promise<IEmployeeContract>
 
   /**
    * Renews an existing contract by creating a new contract version and archiving old.
@@ -100,7 +100,7 @@ export interface IEmployeeContractService {
    * @param actorId - ID of user executing the renewal
    * @returns Newly created replacement contract
    */
-  renewContract(id: string, data: RenewContractDto, actorId: string): Promise<EmployeeContract>
+  renewContract(id: string, data: IRenewContractDto, actorId: string): Promise<IEmployeeContract>
 
   /**
    * Soft-deletes a non-active contract record.
@@ -129,7 +129,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @returns Contract record
    * @throws {AppError} If contract not found (404)
    */
-  async getById(id: string): Promise<EmployeeContract> {
+  async getById(id: string): Promise<IEmployeeContract> {
     const contract = await this.repository.findById(id)
     if (!contract) {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -144,7 +144,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @param includeInactive - Whether to include inactive/terminated contracts (default: false)
    * @returns List of contracts
    */
-  async getByEmployeeId(employeeId: string, includeInactive = false): Promise<EmployeeContract[]> {
+  async getByEmployeeId(employeeId: string, includeInactive = false): Promise<IEmployeeContract[]> {
     return this.repository.findByEmployeeId(employeeId, includeInactive)
   }
 
@@ -154,7 +154,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @param employeeId - Employee identifier
    * @returns Active contract record or null if none
    */
-  async getActiveContract(employeeId: string): Promise<EmployeeContract | null> {
+  async getActiveContract(employeeId: string): Promise<IEmployeeContract | null> {
     return this.repository.findActiveByEmployeeId(employeeId)
   }
 
@@ -164,7 +164,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @param days - Threshold days from today
    * @returns List of expiring contracts
    */
-  async getExpiringContracts(days: number): Promise<EmployeeContract[]> {
+  async getExpiringContracts(days: number): Promise<IEmployeeContract[]> {
     return this.repository.findExpiring(days)
   }
 
@@ -174,7 +174,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @param query - Filter parameters and page settings
    * @returns Paginated contracts list
    */
-  async listContracts(query: ContractListQuery): Promise<PaginatedContracts> {
+  async listContracts(query: IContractListQuery): Promise<IPaginatedContracts> {
     return this.repository.list(query)
   }
 
@@ -186,7 +186,7 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @returns Created contract record
    * @throws {AppError} If employee already has active contract (409) or invalid date bounds (400)
    */
-  async createContract(data: CreateContractDto, actorId: string): Promise<EmployeeContract> {
+  async createContract(data: ICreateContractDto, actorId: string): Promise<IEmployeeContract> {
     // Check for existing active contract
     const existingActive = await this.repository.findActiveByEmployeeId(data.employeeId)
     if (existingActive) {
@@ -198,7 +198,7 @@ export class EmployeeContractService implements IEmployeeContractService {
     }
 
     // Validate trial contract has trialEndDate
-    if (data.contractType === "trial" && !data.trialEndDate) {
+    if (data.contractType === "TRIAL" && !data.trialEndDate) {
       throw new AppError(
         "Trial contract must have trial end date",
         HttpStatusCode.BAD_REQUEST,
@@ -207,7 +207,7 @@ export class EmployeeContractService implements IEmployeeContractService {
     }
 
     // Validate indefinite contract has no endDate
-    if (data.contractType === "indefinite" && data.endDate) {
+    if (data.contractType === "INDEFINITE" && data.endDate) {
       throw new AppError(
         "Indefinite contract cannot have end date",
         HttpStatusCode.BAD_REQUEST,
@@ -233,9 +233,9 @@ export class EmployeeContractService implements IEmployeeContractService {
    */
   async updateContract(
     id: string,
-    data: UpdateContractDto,
+    data: IUpdateContractDto,
     actorId: string,
-  ): Promise<EmployeeContract> {
+  ): Promise<IEmployeeContract> {
     const existing = await this.repository.findById(id)
     if (!existing) {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -273,17 +273,17 @@ export class EmployeeContractService implements IEmployeeContractService {
    * @returns Terminated contract record
    * @throws {AppError} If contract not found (404), already terminated (409), or already renewed (400)
    */
-  async terminateContract(id: string, data: TerminateContractDto): Promise<EmployeeContract> {
+  async terminateContract(id: string, data: ITerminateContractDto): Promise<IEmployeeContract> {
     const existing = await this.repository.findById(id)
     if (!existing) {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "terminated") {
+    if (existing.status === "TERMINATED") {
       throw new AppError("Contract already terminated", HttpStatusCode.CONFLICT, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "renewed") {
+    if (existing.status === "RENEWED") {
       throw new AppError(
         "Cannot terminate renewed contract",
         HttpStatusCode.BAD_REQUEST,
@@ -313,9 +313,9 @@ export class EmployeeContractService implements IEmployeeContractService {
    */
   async renewContract(
     id: string,
-    data: RenewContractDto,
+    data: IRenewContractDto,
     actorId: string,
-  ): Promise<EmployeeContract> {
+  ): Promise<IEmployeeContract> {
     const existing = await this.repository.findById(id)
     if (!existing) {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -349,7 +349,7 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "active") {
+    if (existing.status === "ACTIVE") {
       throw new AppError(
         "Cannot delete active contract. Terminate it first.",
         HttpStatusCode.BAD_REQUEST,

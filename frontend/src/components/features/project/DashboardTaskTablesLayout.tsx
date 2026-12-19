@@ -1,13 +1,14 @@
-import { type DataTableColumn, SplitLayout } from "@/components/common"
-import type { Task } from "@/types/task.types"
+import { type IDataTableColumn } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
+import type { ITask } from "@/types/task.types"
 
-import React from "react"
+import React, { useState } from "react"
 
 import { DashboardTaskTable } from "./DashboardTaskTable"
 
-export interface DashboardTaskTablesLayoutProps {
-  taskColumns: DataTableColumn<Task>[]
-  assignedTasks: Task[]
+export interface IDashboardTaskTablesLayoutProps {
+  taskColumns: IDataTableColumn<ITask>[]
+  assignedTasks: ITask[]
   assignedTotal: number
   assignedTotalPages: number
   assignedPage: number
@@ -15,7 +16,7 @@ export interface DashboardTaskTablesLayoutProps {
   isLoadingAssigned: boolean
   onAssignedPageChange: (page: number) => void
   onAssignedLimitChange: (limit: number) => void
-  reportedTasks: Task[]
+  reportedTasks: ITask[]
   reportedTotal: number
   reportedTotalPages: number
   reportedPage: number
@@ -23,14 +24,20 @@ export interface DashboardTaskTablesLayoutProps {
   isLoadingReported: boolean
   onReportedPageChange: (page: number) => void
   onReportedLimitChange: (limit: number) => void
-  onRowContextMenu: (e: React.MouseEvent, task: Task) => void
+  onRowContextMenu: (e: React.MouseEvent, task: ITask) => void
   activeContextMenuTaskId?: string | null
+  density?: "normal" | "compact"
+  className?: string
 }
 
+type TaskTableTab = "assigned" | "reported"
+
 /**
- * Presenter component that layouts the assigned and reported task tables in a standardized SplitLayout.
+ * Presenter component displaying assigned and reported task queues inside a single
+ * full-width tabbed `DashboardTaskTable` (native `DataTablePage` tabs pattern) so every
+ * column stays readable without cramped side-by-side truncation.
  */
-export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps> = ({
+export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps> = ({
   taskColumns,
   assignedTasks,
   assignedTotal,
@@ -50,47 +57,64 @@ export const DashboardTaskTablesLayout: React.FC<DashboardTaskTablesLayoutProps>
   onReportedLimitChange,
   onRowContextMenu,
   activeContextMenuTaskId,
+  density,
+  className,
 }) => {
+  const { t } = useLocale()
+  const [activeTab, setActiveTab] = useState<TaskTableTab>("assigned")
+  const isAssignedTab = activeTab === "assigned"
+
+  const stripCountSuffix = (label: string) => label.replace(/\s*\(\d+\)\s*$/, "")
+
   return (
-    <SplitLayout
-      left={
-        <DashboardTaskTable
-          title={`Công việc được giao cho tôi (${assignedTotal})`}
-          description="Các nhiệm vụ bạn cần thực hiện"
-          columns={taskColumns}
-          data={assignedTasks}
-          isLoading={isLoadingAssigned}
-          totalItems={assignedTotal}
-          totalPages={assignedTotalPages}
-          currentPage={assignedPage}
-          itemsPerPage={assignedLimit}
-          onPageChange={onAssignedPageChange}
-          onItemsPerPageChange={onAssignedLimitChange}
-          onRowContextMenu={onRowContextMenu}
-          activeContextMenuTaskId={activeContextMenuTaskId}
-          emptyTitle="Không có công việc nào"
-          emptyDescription="Không có công việc nào được giao cho bạn."
-        />
+    <DashboardTaskTable
+      className={className}
+      density={density}
+      title={t("common:overview.myTasksTitle")}
+      description={
+        isAssignedTab
+          ? t("project:coreDashboard.dashboard.assignedDescription")
+          : t("project:coreDashboard.dashboard.reportedDescription")
       }
-      right={
-        <DashboardTaskTable
-          title={`Công việc tôi đã tạo / báo cáo (${reportedTotal})`}
-          description="Các nhiệm vụ do bạn báo cáo hoặc tạo ra"
-          cardIconClassName="bg-indigo-500/10 text-indigo-500"
-          columns={taskColumns}
-          data={reportedTasks}
-          isLoading={isLoadingReported}
-          totalItems={reportedTotal}
-          totalPages={reportedTotalPages}
-          currentPage={reportedPage}
-          itemsPerPage={reportedLimit}
-          onPageChange={onReportedPageChange}
-          onItemsPerPageChange={onReportedLimitChange}
-          onRowContextMenu={onRowContextMenu}
-          activeContextMenuTaskId={activeContextMenuTaskId}
-          emptyTitle="Không có công việc nào"
-          emptyDescription="Chưa có công việc nào do bạn tạo hoặc báo cáo."
-        />
+      cardIconClassName={isAssignedTab ? undefined : "bg-indigo-500/10 text-indigo-500"}
+      tabs={{
+        activeTab,
+        onTabChange: (id) => {
+          setActiveTab(id as TaskTableTab)
+        },
+        items: [
+          {
+            id: "assigned",
+            label: stripCountSuffix(
+              t("project:coreDashboard.dashboard.assignedTitle", { count: assignedTotal }),
+            ),
+            count: assignedTotal,
+          },
+          {
+            id: "reported",
+            label: stripCountSuffix(
+              t("project:coreDashboard.dashboard.reportedTitle", { count: reportedTotal }),
+            ),
+            count: reportedTotal,
+          },
+        ],
+      }}
+      columns={taskColumns}
+      data={isAssignedTab ? assignedTasks : reportedTasks}
+      isLoading={isAssignedTab ? isLoadingAssigned : isLoadingReported}
+      totalItems={isAssignedTab ? assignedTotal : reportedTotal}
+      totalPages={isAssignedTab ? assignedTotalPages : reportedTotalPages}
+      currentPage={isAssignedTab ? assignedPage : reportedPage}
+      itemsPerPage={isAssignedTab ? assignedLimit : reportedLimit}
+      onPageChange={isAssignedTab ? onAssignedPageChange : onReportedPageChange}
+      onItemsPerPageChange={isAssignedTab ? onAssignedLimitChange : onReportedLimitChange}
+      onRowContextMenu={onRowContextMenu}
+      activeContextMenuTaskId={activeContextMenuTaskId}
+      emptyTitle={t("project:coreDashboard.dashboard.emptyTasksTitle")}
+      emptyDescription={
+        isAssignedTab
+          ? t("project:coreDashboard.dashboard.emptyAssignedDescription")
+          : t("project:coreDashboard.dashboard.emptyReportedDescription")
       }
     />
   )

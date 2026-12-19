@@ -1,22 +1,22 @@
 import {
   GOOGLE_FORM_DEFAULT_FIELDS,
-  type GoogleFormFieldDefinition,
+  type IGoogleFormFieldDefinition,
   googleFormQuestionId,
 } from "@/configs/rules/google-form.config"
 import { HttpStatusCode } from "@/configs/system/http.config"
 import { jobPostingRepository } from "@/repositories/job-posting.repository"
 import { googleFormFieldSchema, intakeRowSchema } from "@/schemas/recruitment.schema"
-import type { RecruitmentConnector } from "@/services/job-posting.service"
+import type { IRecruitmentConnector } from "@/services/job-posting.service"
 import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-account.service"
 import type {
   ConnectorIntakeRow,
-  ConnectorRowError,
-  ConnectorSyncResult,
+  IConnectorRowError,
+  IConnectorSyncResult,
 } from "@/types/recruitment-connector.types"
 import { decryptCredential } from "@/utils/credential-encryption.util"
 import { AppError } from "@/utils/error.util"
 
-interface GoogleOAuthCredentials {
+interface IGoogleOAuthCredentials {
   clientId: string
   clientSecret: string
   refreshToken: string
@@ -34,7 +34,7 @@ export const GOOGLE_FORM_QUESTION_IDS = {
   NOTES: googleFormQuestionId("notes"),
 } as const
 
-interface GoogleForm {
+interface IGoogleForm {
   formId: string
   responderUri?: string
   items?: Array<{
@@ -48,19 +48,19 @@ interface GoogleForm {
   }>
 }
 
-interface GoogleAnswer {
+interface IGoogleAnswer {
   textAnswers?: { answers?: Array<{ value?: string }> }
   fileUploadAnswers?: { answers?: Array<{ fileId?: string }> }
 }
 
-interface GoogleFormResponse {
+interface IGoogleFormResponse {
   responseId?: string
   respondentEmail?: string
-  answers?: Record<string, GoogleAnswer>
+  answers?: Record<string, IGoogleAnswer>
 }
 
-interface GoogleResponsesPage {
-  responses?: GoogleFormResponse[]
+interface IGoogleResponsesPage {
+  responses?: IGoogleFormResponse[]
   nextPageToken?: string
 }
 
@@ -69,7 +69,7 @@ type PostingRepository = Pick<
   "findById" | "storeConnectorExternalId" | "updateFieldQuestionIds"
 >
 
-export class GoogleFormsConnector implements RecruitmentConnector {
+export class GoogleFormsConnector implements IRecruitmentConnector {
   private readonly oauthService = recruitmentOAuthAccountService
 
   constructor(
@@ -79,7 +79,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
 
   async publish(postingId: string): Promise<{ externalId: string; postingUrl: string }> {
     const posting = await this.postingRepository.findById(postingId)
-    if (!posting || posting.channel !== "google_form") {
+    if (!posting || posting.channel !== "GOOGLE_FORM") {
       throw new AppError(
         "Bài đăng Google Form không tồn tại",
         HttpStatusCode.NOT_FOUND,
@@ -91,9 +91,9 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     const config = await this.requireConfig(posting)
     const token = await this.getAccessToken(config)
     let formId = posting.externalId
-    let existingItems: GoogleForm["items"] = []
+    let existingItems: IGoogleForm["items"] = []
     if (!formId) {
-      const created = await this.request<GoogleForm>(token, FORMS_API, {
+      const created = await this.request<IGoogleForm>(token, FORMS_API, {
         method: "POST",
         body: JSON.stringify({
           info: { title: posting.requisition.title },
@@ -102,7 +102,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
       formId = created.formId
       await this.postingRepository.storeConnectorExternalId(postingId, formId)
     } else {
-      const existing = await this.request<GoogleForm>(token, `${FORMS_API}/${formId}`)
+      const existing = await this.request<IGoogleForm>(token, `${FORMS_API}/${formId}`)
       existingItems = existing.items
     }
 
@@ -134,7 +134,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
         },
       }),
     })
-    const published = await this.request<GoogleForm>(token, `${FORMS_API}/${formId}`)
+    const published = await this.request<IGoogleForm>(token, `${FORMS_API}/${formId}`)
     if (!published.responderUri) {
       throw this.apiError("Google Forms không trả về đường dẫn ứng tuyển")
     }
@@ -145,9 +145,9 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     return { externalId: formId, postingUrl: published.responderUri }
   }
 
-  async sync(postingId: string): Promise<ConnectorSyncResult> {
+  async sync(postingId: string): Promise<IConnectorSyncResult> {
     const posting = await this.postingRepository.findById(postingId)
-    if (!posting || posting.channel !== "google_form") {
+    if (!posting || posting.channel !== "GOOGLE_FORM") {
       throw new AppError(
         "Bài đăng Google Form không tồn tại",
         HttpStatusCode.NOT_FOUND,
@@ -166,7 +166,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
 
     const config = await this.requireConfig(posting)
     const token = await this.getAccessToken(config)
-    const form = await this.request<GoogleForm>(token, `${FORMS_API}/${posting.externalId}`)
+    const form = await this.request<IGoogleForm>(token, `${FORMS_API}/${posting.externalId}`)
     const fields = this.postingFields(posting)
 
     const questionIdMap = new Map(
@@ -192,12 +192,12 @@ export class GoogleFormsConnector implements RecruitmentConnector {
       await this.postingRepository.updateFieldQuestionIds(postingId, learnedMappings)
     }
 
-    const responses: GoogleFormResponse[] = []
+    const responses: IGoogleFormResponse[] = []
     let pageToken: string | undefined
     do {
       const query = new URLSearchParams({ pageSize: "500" })
       if (pageToken) query.set("pageToken", pageToken)
-      const page = await this.request<GoogleResponsesPage>(
+      const page = await this.request<IGoogleResponsesPage>(
         token,
         `${FORMS_API}/${posting.externalId}/responses?${query.toString()}`,
       )
@@ -206,7 +206,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     } while (pageToken)
 
     const rows: ConnectorIntakeRow[] = []
-    const errors: ConnectorRowError[] = []
+    const errors: IConnectorRowError[] = []
     for (const [index, response] of responses.entries()) {
       const responseId = response.responseId?.trim()
       const responseData = Object.fromEntries(
@@ -249,7 +249,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     id?: string
     oauthAccountId: string | null
     oauthAccount?: { clientId: string; clientSecret: string; refreshToken: string } | null
-  }): Promise<GoogleOAuthCredentials> {
+  }): Promise<IGoogleOAuthCredentials> {
     // Try to use the OAuth account directly linked to the posting first
     const oauthAccount = posting.oauthAccount
     if (oauthAccount?.clientId && oauthAccount.clientSecret && oauthAccount.refreshToken) {
@@ -268,8 +268,33 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     )
   }
 
-  private async getAccessToken(config: GoogleOAuthCredentials): Promise<string> {
-    const response = await this.fetchFn(TOKEN_URL, {
+  /** Maximum duration (ms) allowed for a single outbound Google Forms/OAuth HTTP call. */
+  private static readonly REQUEST_TIMEOUT_MS = 15_000
+
+  /**
+   * Executes an outbound fetch call bounded by an `AbortController` timeout.
+   *
+   * @param url - Destination Google API endpoint URL.
+   * @param init - Optional fetch initialization options.
+   * @returns HTTP Response from upstream Google service.
+   */
+  private async fetchWithTimeout(url: string, init?: RequestInit): Promise<Response> {
+    const controller = new AbortController()
+    const timer = setTimeout(() => {
+      controller.abort()
+    }, GoogleFormsConnector.REQUEST_TIMEOUT_MS)
+    try {
+      return await this.fetchFn(url, {
+        ...init,
+        signal: init?.signal ?? controller.signal,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  private async getAccessToken(config: IGoogleOAuthCredentials): Promise<string> {
+    const response = await this.fetchWithTimeout(TOKEN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
@@ -280,7 +305,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
       }),
     })
     if (!response.ok) {
-      const errDetail = await response.text().catch(() => "")
+      await response.text().catch(() => "")
       throw this.apiError("Không thể xác thực Google Forms")
     }
     const body = (await response.json()) as { access_token?: string }
@@ -291,7 +316,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
   private async request<T = unknown>(token: string, url: string, init?: RequestInit): Promise<T> {
     let response: Response
     try {
-      response = await this.fetchFn(url, {
+      response = await this.fetchWithTimeout(url, {
         ...init,
         headers: {
           Authorization: `Bearer ${token}`,
@@ -319,7 +344,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
   }
 
   private questionRequests(
-    fields: readonly GoogleFormFieldDefinition[],
+    fields: readonly IGoogleFormFieldDefinition[],
     existingTitles: Set<string>,
   ): Array<Record<string, unknown>> {
     return fields.flatMap((field, index) => {
@@ -334,7 +359,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
               questionItem: {
                 question: {
                   required: field.required,
-                  textQuestion: { paragraph: field.type === "paragraph" },
+                  textQuestion: { paragraph: field.type === "PARAGRAPH" },
                 },
               },
             },
@@ -356,17 +381,17 @@ export class GoogleFormsConnector implements RecruitmentConnector {
       .join("\n\n")
   }
 
-  private text(response: GoogleFormResponse, questionId: string): string {
+  private text(response: IGoogleFormResponse, questionId: string): string {
     // questionId originates from validated posting field snapshots (typed as Google form question id).
     // eslint-disable-next-line security/detect-object-injection
     return response.answers?.[questionId]?.textAnswers?.answers?.[0]?.value?.trim() ?? ""
   }
 
-  private optionalText(response: GoogleFormResponse, questionId: string): string | undefined {
+  private optionalText(response: IGoogleFormResponse, questionId: string): string | undefined {
     return this.text(response, questionId) || undefined
   }
 
-  private cvUrl(response: GoogleFormResponse, questionId: string): string | undefined {
+  private cvUrl(response: IGoogleFormResponse, questionId: string): string | undefined {
     const text = this.optionalText(response, questionId)
     if (text) return text
     // questionId originates from validated posting field snapshots (typed as Google form question id).
@@ -375,7 +400,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     return fileId ? `https://drive.google.com/open?id=${encodeURIComponent(fileId)}` : undefined
   }
 
-  private formFields(value: unknown): readonly GoogleFormFieldDefinition[] {
+  private formFields(value: unknown): readonly IGoogleFormFieldDefinition[] {
     if (value === null || value === undefined) return GOOGLE_FORM_DEFAULT_FIELDS
     if (!Array.isArray(value)) throw this.apiError("Cấu hình trường Google Form không hợp lệ")
     return value.map((field) => {
@@ -390,10 +415,10 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     fieldSnapshots: Array<{
       fieldKey: string
       label: string
-      type: "short_text" | "paragraph"
+      type: "SHORT_TEXT" | "PARAGRAPH"
       required: boolean
     }>
-  }): readonly GoogleFormFieldDefinition[] {
+  }): readonly IGoogleFormFieldDefinition[] {
     if (posting.fieldSnapshots.length > 0) {
       return posting.fieldSnapshots.map((field) => ({
         key: field.fieldKey,
@@ -406,8 +431,8 @@ export class GoogleFormsConnector implements RecruitmentConnector {
   }
 
   private questionIdMappings(
-    fields: readonly GoogleFormFieldDefinition[],
-    items: NonNullable<GoogleForm["items"]>,
+    fields: readonly IGoogleFormFieldDefinition[],
+    items: NonNullable<IGoogleForm["items"]>,
   ): Array<{ fieldKey: string; externalQuestionId: string }> {
     return fields.flatMap((field) => {
       const item = items.find((candidate) => {
@@ -419,7 +444,7 @@ export class GoogleFormsConnector implements RecruitmentConnector {
     })
   }
 
-  private matchesField(field: GoogleFormFieldDefinition, title: string): boolean {
+  private matchesField(field: IGoogleFormFieldDefinition, title: string): boolean {
     const normalize = (value: string) =>
       value
         .normalize("NFD")

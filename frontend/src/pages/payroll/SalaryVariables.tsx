@@ -6,6 +6,7 @@ import {
   type VariableRow,
   useSalaryVariablesManagement,
 } from "@/hooks/payroll/use-salary-variables-management"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Inbox, Plus } from "lucide-react"
 
@@ -14,6 +15,7 @@ import { Inbox, Plus } from "lucide-react"
  * Thin declarative composition shell powered by DataTablePage, useSalaryVariablesManagement, and useSalaryVariablesColumns.
  */
 export default function SalaryVariables() {
+  const { t } = useLocale()
   const confirm = useConfirm()
   const {
     variables,
@@ -47,47 +49,60 @@ export default function SalaryVariables() {
     isDeleting: deleteMutation.isPending,
   })
 
-  if (view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT) {
-    return (
-      <SalaryVariableFormPage
-        initialData={selectedVariable}
-        onSuccess={handleCloseForm}
-        onCancel={handleCloseForm}
-      />
-    )
-  }
-
-  return (
+  return view === FORM_VIEW_MODE.CREATE || view === FORM_VIEW_MODE.EDIT ? (
+    <SalaryVariableFormPage
+      initialData={selectedVariable}
+      onSuccess={handleCloseForm}
+      onCancel={handleCloseForm}
+    />
+  ) : (
     <DataTablePage<VariableRow>
-      title="Biến số tính lương"
-      description="Quản lý các biến số hệ thống và biến số tùy chỉnh dùng trong công thức phiếu lương"
+      title={t("payroll:salaryTemplates.salaryVariables.page.title")}
+      description={t("payroll:salaryTemplates.salaryVariables.page.description")}
       density="compact"
       primaryAction={{
-        label: "Thêm biến số",
+        label: t("payroll:salaryTemplates.salaryVariables.page.createAction"),
         icon: Plus,
         onClick: handleCreate,
       }}
       tabs={{
         items: [
-          { id: "all", label: "Tất cả", count: totalCount },
-          { id: "system", label: "Hệ thống", count: systemCount },
-          { id: "custom", label: "Tùy chỉnh", count: customCount },
+          {
+            id: "all",
+            label: t("payroll:salaryTemplates.salaryVariables.page.tabAll"),
+            count: totalCount,
+          },
+          {
+            id: "system",
+            label: t("payroll:salaryTemplates.salaryVariables.page.tabSystem"),
+            count: systemCount,
+          },
+          {
+            id: "custom",
+            label: t("payroll:salaryTemplates.salaryVariables.page.tabCustom"),
+            count: customCount,
+          },
         ],
         activeTab,
         onTabChange: setActiveTab,
       }}
       search={{
-        placeholder: "Tìm theo tên, mã biến...",
+        placeholder: t("payroll:salaryTemplates.salaryVariables.page.searchPlaceholder"),
         onSearch: handleSearch,
       }}
       columns={columns}
       data={variables}
       keyExtractor={(item) => item.id}
+      onRowClick={(item) => {
+        if (!item.isSystem) {
+          handleEdit(item)
+        }
+      }}
       isLoading={isLoading}
       emptyState={{
         icon: Inbox,
-        title: "Chưa có biến số nào",
-        description: "Tạo biến số tùy chỉnh đầu tiên để sử dụng trong các công thức tính lương.",
+        title: t("payroll:salaryTemplates.salaryVariables.page.emptyTitle"),
+        description: t("payroll:salaryTemplates.salaryVariables.page.emptyDescription"),
       }}
       pagination={{
         currentPage,

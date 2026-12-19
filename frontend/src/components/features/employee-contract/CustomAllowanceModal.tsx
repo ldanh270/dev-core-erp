@@ -8,12 +8,12 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
 
 import { useState } from "react"
 
-import { toast } from "sonner"
-
-interface CustomAllowanceModalProps {
+interface ICustomAllowanceModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onAddAllowanceOption: (name: string) => void
@@ -23,7 +23,8 @@ export function CustomAllowanceModal({
   open,
   onOpenChange,
   onAddAllowanceOption,
-}: CustomAllowanceModalProps) {
+}: ICustomAllowanceModalProps) {
+  const { t } = useLocale()
   const [newAllowanceName, setNewAllowanceName] = useState("")
 
   const handleCreateCustomAllowance = () => {
@@ -32,19 +33,23 @@ export function CustomAllowanceModal({
     onAddAllowanceOption(name)
     setNewAllowanceName("")
     onOpenChange(false)
-    toast.success(`Đã thêm khoản phụ cấp mới: ${name}`)
+    toast.success(t("employees:contractsInsurance.customAllowanceModal.addedToast", { name }))
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] rounded-xl">
+      <DialogContent className="sm:max-w-100 rounded-xl">
         <DialogHeader>
-          <DialogTitle className="text-base font-semibold">Tạo mới khoản phụ cấp</DialogTitle>
+          <DialogTitle className="text-base font-semibold">
+            {t("employees:contractsInsurance.customAllowanceModal.title")}
+          </DialogTitle>
         </DialogHeader>
         <div className="py-3 space-y-2">
-          <Label className="text-xs font-medium">Tên khoản phụ cấp</Label>
+          <Label className="text-xs font-medium">
+            {t("employees:contractsInsurance.customAllowanceModal.nameLabel")}
+          </Label>
           <Input
-            placeholder="VD: Phụ cấp độc hại, Phụ cấp chuyên cần..."
+            placeholder={t("employees:contractsInsurance.customAllowanceModal.namePlaceholder")}
             value={newAllowanceName}
             onChange={(e) => {
               setNewAllowanceName(e.target.value)
@@ -61,14 +66,14 @@ export function CustomAllowanceModal({
             }}
             className="rounded-full"
           >
-            Hủy
+            {t("employees:contractsInsurance.customAllowanceModal.cancel")}
           </Button>
           <Button
             type="button"
             onClick={handleCreateCustomAllowance}
             className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
           >
-            Tạo mới
+            {t("employees:contractsInsurance.customAllowanceModal.create")}
           </Button>
         </DialogFooter>
       </DialogContent>

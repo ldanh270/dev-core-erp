@@ -8,9 +8,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+import { useLocale } from "@/hooks/use-locale"
 import type { IHoliday } from "@/types/attendance.types"
 
-interface DeleteHolidayDialogProps {
+interface IDeleteHolidayDialogProps {
   holiday: IHoliday | null
   onClose: () => void
   onConfirm: () => void
@@ -20,7 +21,9 @@ interface DeleteHolidayDialogProps {
  * Confirmation dialog presenter for deleting configured holiday events.
  * Encapsulates destructive action alert dialog with standardized pill button styling.
  */
-export function DeleteHolidayDialog({ holiday, onClose, onConfirm }: DeleteHolidayDialogProps) {
+export function DeleteHolidayDialog({ holiday, onClose, onConfirm }: IDeleteHolidayDialogProps) {
+  const { t } = useLocale()
+
   return (
     <AlertDialog
       open={Boolean(holiday)}
@@ -30,19 +33,24 @@ export function DeleteHolidayDialog({ holiday, onClose, onConfirm }: DeleteHolid
     >
       <AlertDialogContent className="rounded-xl">
         <AlertDialogHeader>
-          <AlertDialogTitle>Xóa ngày lễ</AlertDialogTitle>
+          <AlertDialogTitle>
+            {t("attendance:holidaysShifts.holidays.deleteDialog.title")}
+          </AlertDialogTitle>
           <AlertDialogDescription>
-            Bạn có chắc chắn muốn xóa ngày lễ &ldquo;{holiday?.name}&rdquo;? Hành động này sẽ ảnh
-            hưởng đến lịch làm việc của nhân viên trong ngày này.
+            {t("attendance:holidaysShifts.holidays.deleteDialog.description", {
+              name: holiday?.name ?? "",
+            })}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-full cursor-pointer">Hủy</AlertDialogCancel>
+          <AlertDialogCancel className="rounded-full cursor-pointer">
+            {t("actions.cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             className="rounded-full bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
             onClick={onConfirm}
           >
-            Xác nhận xóa
+            {t("attendance:holidaysShifts.holidays.deleteDialog.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -1,6 +1,12 @@
-import { PAYROLL_DETAIL_SEARCH_PARAM } from "@/config/entities/payroll.config"
+import { usePrompt } from "@/components/common"
+import {
+  PAYROLL_DETAIL_SEARCH_PARAM,
+  getPayrollStatusLabel,
+} from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
+import { useLocale } from "@/hooks/use-locale"
+import { useClientPagination } from "@/hooks/use-pagination"
 import type { IPayroll } from "@/types/payroll.types"
 import { exportPayrollsToCSV } from "@/utils/export.util"
 
@@ -13,6 +19,8 @@ import { useSearchParams } from "react-router-dom"
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function usePayrollManagement() {
+  const { t } = useLocale()
+  const prompt = usePrompt()
   const [filters] = useState<{ status?: string; year?: number }>({})
   const { data: payrolls, isLoading } = usePayrolls(filters)
   const { mutate: approvePayroll } = useApprovePayroll()
@@ -22,8 +30,6 @@ export function usePayrollManagement() {
   const linkedPayrollId = searchParams.get(PAYROLL_DETAIL_SEARCH_PARAM)
   const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const activePayrollId = linkedPayrollId ?? selectedPayrollId
 
@@ -50,19 +56,22 @@ export function usePayrollManagement() {
   )
 
   const handleReject = useCallback(
-    (id: string) => {
-      const reason = window.prompt("Nhập lý do từ chối:")
+    async (id: string) => {
+      const reason = await prompt({
+        title: t("payroll:managementPayslips.rejectPrompt.title"),
+        description: t("payroll:managementPayslips.rejectPrompt.description"),
+        placeholder: t("payroll:managementPayslips.rejectPrompt.placeholder"),
+        confirmText: t("payroll:managementPayslips.rejectPrompt.confirm"),
+        variant: "destructive",
+        multiline: true,
+        required: true,
+      })
       if (reason) {
         rejectPayroll({ id, reason })
       }
     },
-    [rejectPayroll],
+    [prompt, rejectPayroll, t],
   )
-
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
-  }, [])
 
   const filteredData = useMemo(() => {
     if (!payrolls) return []
@@ -70,32 +79,56 @@ export function usePayrollManagement() {
 
     const lower = searchTerm.toLowerCase().trim()
     return payrolls.filter((item: IPayroll) => {
+      const localizedPeriod = t("payroll:managementPayslips.common.periodMonthYear", {
+        month: item.periodMonth,
+        year: item.periodYear,
+      }).toLowerCase()
       const matchMonth =
+        localizedPeriod.includes(lower) ||
         `tháng ${item.periodMonth}`.includes(lower) ||
+        `month ${item.periodMonth}`.includes(lower) ||
         `${item.periodMonth}/${item.periodYear}`.includes(lower)
       const matchYear = String(item.periodYear).includes(lower)
-      const matchStatus = item.status.toLowerCase().includes(lower)
+      const matchStatus =
+        item.status.toLowerCase().includes(lower) ||
+        getPayrollStatusLabel(item.status).toLowerCase().includes(lower)
       return matchMonth || matchYear || matchStatus
     })
-  }, [payrolls, searchTerm])
+  }, [payrolls, searchTerm, t])
 
-  const totalPages = Math.ceil(filteredData.length / limit) || 1
+  const {
+    paginatedItems: paginatedData,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    resetPage,
+    paginationConfig,
+  } = useClientPagination(filteredData, {
+    pageSizeOptions: [...SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS],
+  })
 
-  const paginatedData = useMemo(() => {
-    const startIndex = (page - 1) * limit
-    return filteredData.slice(startIndex, startIndex + limit)
-  }, [filteredData, page, limit])
+  const handleSearch = useCallback(
+    (val: string) => {
+      setSearchTerm(val)
+      resetPage()
+    },
+    [resetPage],
+  )
 
   return {
     payrolls: paginatedData,
     rawPayrolls: payrolls,
     isLoading,
-    totalItems: filteredData.length,
+    totalItems,
     totalPages,
-    currentPage: page,
-    setCurrentPage: setPage,
-    pageSize: limit,
-    setPageSize: setLimit,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    paginationConfig,
     selectedPayrollId: activePayrollId,
     setSelectedPayrollId,
     handleCloseDetail,

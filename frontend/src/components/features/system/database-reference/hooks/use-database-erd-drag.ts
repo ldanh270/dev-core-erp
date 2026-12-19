@@ -1,27 +1,27 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import type { ErdNode, ErdPoint } from "../database-erd-geometry"
-import type { TableDef } from "../database-reference.types"
+import type { IErdNode, IErdPoint } from "../database-erd-geometry"
+import type { ITableDef } from "../database-reference.types"
 
 /**
  * Tracks an active pointer drag gesture on an individual ERD table card.
  */
-interface NodeDrag {
+interface INodeDrag {
   name: string
-  pointer: ErdPoint
-  origin: ErdPoint
+  pointer: IErdPoint
+  origin: IErdPoint
   target: HTMLElement
 }
 
 const DRAG_ACTIVATION_THRESHOLD_PX = 2
 
-export interface UseDatabaseErdDragParams {
+export interface IUseDatabaseErdDragParams {
   scale: number
-  pan: ErdPoint
-  setPan: React.Dispatch<React.SetStateAction<ErdPoint>>
-  setNodePositions: React.Dispatch<React.SetStateAction<Map<string, ErdPoint>>>
+  pan: IErdPoint
+  setPan: React.Dispatch<React.SetStateAction<IErdPoint>>
+  setNodePositions: React.Dispatch<React.SetStateAction<Map<string, IErdPoint>>>
   onSettleNodePositions: () => void
-  graphNodes: ErdNode[]
+  graphNodes: IErdNode[]
   isFullscreen: boolean
   toggleFullscreen: () => Promise<void>
 }
@@ -41,15 +41,15 @@ export function useDatabaseErdDrag({
   graphNodes,
   isFullscreen,
   toggleFullscreen,
-}: UseDatabaseErdDragParams) {
+}: IUseDatabaseErdDragParams) {
   const [isPanning, setIsPanning] = useState(false)
   const [draggingTableName, setDraggingTableName] = useState<string | null>(null)
-  const panStart = useRef<ErdPoint>({ x: 0, y: 0 })
-  const nodeDrag = useRef<NodeDrag | null>(null)
+  const panStart = useRef<IErdPoint>({ x: 0, y: 0 })
+  const nodeDrag = useRef<INodeDrag | null>(null)
   const draggedNode = useRef<string | null>(null)
   const rafIdRef = useRef<number | null>(null)
-  const pendingPanRef = useRef<ErdPoint | null>(null)
-  const pendingNodePosRef = useRef<{ name: string; pos: ErdPoint } | null>(null)
+  const pendingPanRef = useRef<IErdPoint | null>(null)
+  const pendingNodePosRef = useRef<{ name: string; pos: IErdPoint } | null>(null)
 
   useEffect(() => {
     return () => {
@@ -187,7 +187,7 @@ export function useDatabaseErdDrag({
    * Opens the table detail sheet on click, ignoring clicks that were part of a drag gesture.
    */
   const handleSelectNode = useCallback(
-    (table: TableDef, onSelect: (table: TableDef) => void) => {
+    (table: ITableDef, onSelect: (table: ITableDef) => void) => {
       if (draggedNode.current === table.name) {
         draggedNode.current = null
         return

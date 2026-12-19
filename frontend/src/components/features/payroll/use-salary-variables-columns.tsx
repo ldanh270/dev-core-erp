@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import type { VariableRow } from "@/hooks/payroll/use-salary-variables-management"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { formatNumber } from "@/utils/formatters"
 
@@ -16,7 +17,7 @@ import { useMemo } from "react"
 
 import { Pencil, Trash2 } from "lucide-react"
 
-interface UseSalaryVariablesColumnsProps {
+interface IUseSalaryVariablesColumnsProps {
   currentPage: number
   pageSize: number
   confirm: ReturnType<typeof useConfirm>
@@ -35,12 +36,14 @@ export function useSalaryVariablesColumns({
   onEdit,
   onDelete,
   isDeleting,
-}: UseSalaryVariablesColumnsProps) {
-  return useMemo<DataTableColumn<VariableRow>[]>(
+}: IUseSalaryVariablesColumnsProps) {
+  const { t } = useLocale()
+
+  return useMemo<IDataTableColumn<VariableRow>[]>(
     () => [
       {
         id: "index",
-        header: "#",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.index"),
         width: getTableColWidthPx("INDEX"),
         minWidth: `${TABLE_COL_WIDTH.INDEX}px`,
         align: "center",
@@ -51,7 +54,7 @@ export function useSalaryVariablesColumns({
       },
       {
         id: "code",
-        header: "Mã biến",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.code"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         sticky: true,
@@ -63,7 +66,7 @@ export function useSalaryVariablesColumns({
       },
       {
         id: "name",
-        header: "Tên hiển thị",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.name"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (item) => (
@@ -77,7 +80,7 @@ export function useSalaryVariablesColumns({
       },
       {
         id: "type",
-        header: "Phân loại",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.category"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (item) => (
@@ -85,13 +88,15 @@ export function useSalaryVariablesColumns({
             variant={item.isSystem ? "secondary" : "outline"}
             className="rounded-full text-xs font-normal"
           >
-            {item.isSystem ? "Hệ thống" : "Tùy chỉnh"}
+            {item.isSystem
+              ? t("payroll:salaryTemplates.salaryVariables.columns.categorySystem")
+              : t("payroll:salaryTemplates.salaryVariables.columns.categoryCustom")}
           </Badge>
         ),
       },
       {
         id: "value",
-        header: "Giá trị mặc định",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.defaultValue"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (item) => (
@@ -102,13 +107,17 @@ export function useSalaryVariablesColumns({
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("payroll:salaryTemplates.salaryVariables.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         align: "center",
         cell: (item) => (
           <StatusPill
-            label={item.isActive ? "Đang áp dụng" : "Ngừng dùng"}
+            label={
+              item.isActive
+                ? t("payroll:salaryTemplates.common.statusActive")
+                : t("payroll:salaryTemplates.common.statusInactive")
+            }
             variant={item.isActive ? "success" : "neutral"}
           />
         ),
@@ -131,7 +140,7 @@ export function useSalaryVariablesColumns({
                   onEdit(item)
                 }}
                 className="size-8 rounded-full hover:bg-muted/60 text-muted-foreground hover:text-foreground cursor-pointer"
-                title="Chỉnh sửa"
+                title={t("actions.edit")}
               >
                 <Pencil className="size-3.5" />
               </Button>
@@ -140,10 +149,13 @@ export function useSalaryVariablesColumns({
                 size="icon"
                 onClick={async () => {
                   const confirmed = await confirm({
-                    title: "Xác nhận xoá biến",
-                    description: `Bạn có chắc chắn muốn xoá biến "${item.name}"? Hành động này không thể hoàn tác.`,
-                    confirmText: "Xoá",
-                    cancelText: "Huỷ",
+                    title: t("payroll:salaryTemplates.salaryVariables.columns.deleteConfirmTitle"),
+                    description: t(
+                      "payroll:salaryTemplates.salaryVariables.columns.deleteConfirmDescription",
+                      { name: item.name },
+                    ),
+                    confirmText: t("actions.delete"),
+                    cancelText: t("actions.cancel"),
                     variant: "destructive",
                   })
                   if (confirmed) {
@@ -152,7 +164,7 @@ export function useSalaryVariablesColumns({
                 }}
                 disabled={isDeleting}
                 className="size-8 rounded-full hover:bg-destructive/10 text-muted-foreground hover:text-destructive cursor-pointer"
-                title="Xoá"
+                title={t("actions.delete")}
               >
                 <Trash2 className="size-3.5" />
               </Button>
@@ -161,6 +173,6 @@ export function useSalaryVariablesColumns({
         },
       },
     ],
-    [currentPage, pageSize, onEdit, confirm, onDelete, isDeleting],
+    [currentPage, pageSize, onEdit, confirm, onDelete, isDeleting, t],
   )
 }

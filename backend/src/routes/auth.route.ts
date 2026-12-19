@@ -1,3 +1,5 @@
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
+import { AUTH_RATE_LIMIT, ENVIRONMENT, ENV_ENVIRONMENT } from "@/configs/system/server.config.ts"
 import { AuthController } from "@/controllers/auth.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
@@ -6,6 +8,21 @@ import { PrismaAuthRepository } from "@/repositories/auth.repository.ts"
 import { AuthService } from "@/services/auth.service.ts"
 
 import express from "express"
+import rateLimit from "express-rate-limit"
+
+/**
+ * Rate limiter protecting public authentication and password-recovery endpoints
+ * against credential-stuffing and brute-force abuse.
+ */
+const authPublicLimiter = rateLimit({
+  windowMs: AUTH_RATE_LIMIT.WINDOW_MS,
+  max:
+    ENV_ENVIRONMENT === ENVIRONMENT.PRODUCTION
+      ? AUTH_RATE_LIMIT.MAX_ATTEMPTS_PROD
+      : AUTH_RATE_LIMIT.MAX_ATTEMPTS_DEV,
+  standardHeaders: true,
+  legacyHeaders: false,
+}) as unknown as express.RequestHandler
 
 /**
  * authRoutes defines the API endpoints for authentication
@@ -27,7 +44,7 @@ const controller = new AuthController(service)
  * @desc Authenticate user and get token
  * @access Public
  */
-authRoutes.post("/login", controller.login)
+authRoutes.post("/login", authPublicLimiter, controller.login)
 
 /**
  * @route POST /api/auth/logout
@@ -81,21 +98,21 @@ authRoutes.post(
  * @desc Request a password reset email
  * @access Public
  */
-authRoutes.post("/forgot-password", controller.forgotPassword)
+authRoutes.post("/forgot-password", authPublicLimiter, controller.forgotPassword)
 
 /**
  * @route POST /api/auth/validate-reset-token
  * @desc Validate a password reset token
  * @access Public
  */
-authRoutes.post("/validate-reset-token", controller.validateResetToken)
+authRoutes.post("/validate-reset-token", authPublicLimiter, controller.validateResetToken)
 
 /**
  * @route POST /api/auth/reset-password
  * @desc Reset password using a valid token
  * @access Public
  */
-authRoutes.post("/reset-password", controller.resetPassword)
+authRoutes.post("/reset-password", authPublicLimiter, controller.resetPassword)
 
 /**
  * @route GET /api/auth/activity-logs
@@ -105,7 +122,7 @@ authRoutes.post("/reset-password", controller.resetPassword)
 authRoutes.get(
   "/activity-logs",
   authenticate,
-  requirePermission("security.read"),
+  requirePermission(PERMISSION_CODE.SECURITY_READ),
   controller.listActivityLogs as express.RequestHandler,
 )
 
@@ -117,7 +134,7 @@ authRoutes.get(
 authRoutes.get(
   "/activity-logs/:id",
   authenticate,
-  requirePermission("security.read"),
+  requirePermission(PERMISSION_CODE.SECURITY_READ),
   controller.getActivityLogDetail as express.RequestHandler,
 )
 

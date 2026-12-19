@@ -1,13 +1,15 @@
-import { type DataTableColumn, StatusPill, TABLE_COL_WIDTH, TYPOGRAPHY } from "@/components/common"
+import { type IDataTableColumn, StatusPill, TABLE_COL_WIDTH, TYPOGRAPHY } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
-  ACTIVITY_ACTION_LABELS,
   ACTIVITY_ACTION_VARIANTS,
-  SECURITY_CATEGORY_VARIANTS,
+  getActivityActionLabel,
+  getActivityCategoryLabel,
+  getSecurityCategoryVariant,
 } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { useMemo } from "react"
 
@@ -59,31 +61,35 @@ function getActionIconColor(actionType: string) {
  * @param onViewDetail Callback invoked when clicking the view details action.
  */
 export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
-  return useMemo<DataTableColumn<ActivityLogItem>[]>(
-    () => [
+  const { t, locale } = useLocale()
+
+  return useMemo<IDataTableColumn<IActivityLogItem>[]>(() => {
+    const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
+
+    return [
       {
         id: "action",
-        header: "Hành động",
+        header: t("security:accessLogs.activityLogs.columns.action"),
         width: `${TABLE_COL_WIDTH.TITLE}px`,
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         sticky: true,
-        cell: (log) => (
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className={cn("shrink-0", getActionIconColor(log.actionType))}>
-              {renderActionIcon(log.actionType)}
+        cell: (log) => {
+          const actionLabel = getActivityActionLabel(log.actionType)
+          return (
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className={cn("shrink-0", getActionIconColor(log.actionType))}>
+                {renderActionIcon(log.actionType)}
+              </div>
+              <span className={cn("font-semibold", TYPOGRAPHY.CELL_PRIMARY)} title={actionLabel}>
+                {actionLabel}
+              </span>
             </div>
-            <span
-              className={cn("font-semibold", TYPOGRAPHY.CELL_PRIMARY)}
-              title={ACTIVITY_ACTION_LABELS[log.actionType] ?? log.actionType}
-            >
-              {ACTIVITY_ACTION_LABELS[log.actionType] ?? log.actionType}
-            </span>
-          </div>
-        ),
+          )
+        },
       },
       {
         id: "employee",
-        header: "Nhân viên",
+        header: t("security:accessLogs.activityLogs.columns.employee"),
         width: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         cell: (log) => (
@@ -99,21 +105,21 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
       },
       {
         id: "category",
-        header: "Danh mục",
+        header: t("security:accessLogs.activityLogs.columns.category"),
         align: "center",
         width: `${TABLE_COL_WIDTH.TYPE}px`,
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         cell: (log) => (
           <StatusPill
-            label={log.category}
-            variant={SECURITY_CATEGORY_VARIANTS[log.category] ?? "neutral"}
+            label={getActivityCategoryLabel(log.category)}
+            variant={getSecurityCategoryVariant(log.category)}
             className="px-3 py-0.5 font-bold uppercase"
           />
         ),
       },
       {
         id: "ipAddress",
-        header: "Địa chỉ IP",
+        header: t("security:accessLogs.activityLogs.columns.ipAddress"),
         width: `${TABLE_COL_WIDTH.TIMESTAMP}px`,
         minWidth: `${TABLE_COL_WIDTH.TIMESTAMP}px`,
         hideBelow: "lg",
@@ -126,16 +132,16 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
       },
       {
         id: "time",
-        header: "Thời gian",
+        header: t("security:accessLogs.activityLogs.columns.time"),
         width: `${TABLE_COL_WIDTH.DATE}px`,
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         cell: (log) => (
           <div className="min-w-0 flex flex-col justify-center">
             <p className={TYPOGRAPHY.CELL_DATE}>
-              {new Date(log.createdAt).toLocaleDateString("vi-VN")}
+              {new Date(log.createdAt).toLocaleDateString(dateLocale)}
             </p>
             <p className={TYPOGRAPHY.CELL_TIME}>
-              {new Date(log.createdAt).toLocaleTimeString("vi-VN", {
+              {new Date(log.createdAt).toLocaleTimeString(dateLocale, {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
@@ -145,7 +151,7 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
       },
       {
         id: "actions",
-        header: "Chi tiết",
+        header: t("security:accessLogs.activityLogs.columns.details"),
         align: "center",
         width: `${TABLE_COL_WIDTH.ACTIONS}px`,
         minWidth: `${TABLE_COL_WIDTH.ACTIONS}px`,
@@ -158,15 +164,14 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
                 onViewDetail(log.id)
               }}
               className="rounded-full text-muted-foreground hover:text-foreground cursor-pointer"
-              title="Xem chi tiết"
-              aria-label="Xem chi tiết"
+              title={t("security:accessLogs.activityLogs.actions.viewDetail")}
+              aria-label={t("security:accessLogs.activityLogs.actions.viewDetail")}
             >
               <Eye className="size-4" />
             </Button>
           </div>
         ),
       },
-    ],
-    [onViewDetail],
-  )
+    ]
+  }, [onViewDetail, t, locale])
 }

@@ -5,17 +5,17 @@ import {
   MENTION_PREFIX,
   MENTION_TOKEN_ENTITY,
 } from "@/config/entities/chat.config"
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
+import { toast } from "@/lib/toast"
 import type {
-  MentionEmployeeItem,
-  MentionProjectItem,
-  MentionTaskItem,
-  SendMessageDto,
+  IMentionEmployeeItem,
+  IMentionProjectItem,
+  IMentionTaskItem,
+  ISendMessageDto,
 } from "@/types/chat.types"
 
 import React, { useCallback, useEffect, useRef, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Trigger character representing a mention category: '@' (employee), '#' (project), or '!' (task).
@@ -25,7 +25,7 @@ export type MentionTrigger = (typeof MENTION_PREFIX)[keyof typeof MENTION_PREFIX
 /**
  * File attachment upload payload.
  */
-export interface AttachedFile {
+export interface IAttachedFile {
   /** Remote URL where the attachment was uploaded. */
   fileUrl: string
   /** Original file name. */
@@ -39,9 +39,9 @@ export interface AttachedFile {
 /**
  * Configuration options for the useMentionInput hook.
  */
-export interface UseMentionInputOptions {
+export interface IUseMentionInputOptions {
   /** Callback submitting a validated message payload. */
-  onSendMessage: (data: SendMessageDto) => Promise<void>
+  onSendMessage: (data: ISendMessageDto) => Promise<void>
   /** Callback notifying typing activity. */
   onTypingChange: (isTyping: boolean) => void
   /** Whether the composer inputs and buttons are disabled. */
@@ -61,16 +61,16 @@ export function useMentionInput({
   onSendMessage,
   onTypingChange,
   disabled,
-}: UseMentionInputOptions) {
+}: IUseMentionInputOptions) {
   const [text, setText] = useState("")
   const [isUploading, setIsUploading] = useState(false)
-  const [attachedFile, setAttachedFile] = useState<AttachedFile | null>(null)
+  const [attachedFile, setAttachedFile] = useState<IAttachedFile | null>(null)
   const [activeTrigger, setActiveTrigger] = useState<MentionTrigger | null>(null)
   const [mentionQuery, setMentionQuery] = useState("")
   const [mentionIndex, setMentionIndex] = useState(0)
-  const [employees, setEmployees] = useState<MentionEmployeeItem[]>([])
-  const [projects, setProjects] = useState<MentionProjectItem[]>([])
-  const [tasks, setTasks] = useState<MentionTaskItem[]>([])
+  const [employees, setEmployees] = useState<IMentionEmployeeItem[]>([])
+  const [projects, setProjects] = useState<IMentionProjectItem[]>([])
+  const [tasks, setTasks] = useState<IMentionTaskItem[]>([])
   const [isLoadingMentions, setIsLoadingMentions] = useState(false)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -193,7 +193,7 @@ export function useMentionInput({
    * Selects an employee from mention suggestions.
    */
   const handleSelectEmployee = useCallback(
-    (employee: MentionEmployeeItem) => {
+    (employee: IMentionEmployeeItem) => {
       insertMention({
         id: employee.id,
         label: employee.fullName,
@@ -208,7 +208,7 @@ export function useMentionInput({
    * Selects a project from mention suggestions.
    */
   const handleSelectProject = useCallback(
-    (project: MentionProjectItem) => {
+    (project: IMentionProjectItem) => {
       insertMention({
         id: project.id,
         label: project.name,
@@ -223,7 +223,7 @@ export function useMentionInput({
    * Selects a task from mention suggestions.
    */
   const handleSelectTask = useCallback(
-    (task: MentionTaskItem) => {
+    (task: IMentionTaskItem) => {
       insertMention({
         id: task.id,
         label: task.title,
@@ -275,7 +275,7 @@ export function useMentionInput({
   const handleSendFromInput = useCallback(() => {
     void send().catch((error: unknown) => {
       console.error("Failed to send chat message:", error)
-      toast.error("Không thể gửi tin nhắn")
+      toast.error(i18n.t("chat:toasts.sendMessageError"))
     })
   }, [send])
 
@@ -376,7 +376,7 @@ export function useMentionInput({
     if (!file) return
 
     if (file.size > CHAT_CONFIG.MAX_ATTACHMENT_SIZE_BYTES) {
-      toast.error("Tệp đính kèm vượt quá giới hạn cho phép")
+      toast.error(i18n.t("chat:toasts.attachmentTooLarge"))
       if (fileInputRef.current) fileInputRef.current.value = ""
       return
     }
@@ -386,7 +386,7 @@ export function useMentionInput({
       setAttachedFile(await chatApi.uploadAttachment(file))
     } catch (error) {
       console.error("Attachment upload failed:", error)
-      toast.error("Không thể tải tệp đính kèm")
+      toast.error(i18n.t("chat:toasts.attachmentUploadError"))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""

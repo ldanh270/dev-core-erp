@@ -1,13 +1,14 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { useLocale } from "@/hooks/use-locale"
 
 import { ArrowLeft, Network, Table2 } from "lucide-react"
 import { Link } from "react-router-dom"
 
 import { useDatabaseReferenceHeader } from "../hooks/use-database-reference-header"
 
-export interface DatabaseReferenceHeaderActionsProps {
+export interface IDatabaseReferenceHeaderActionsProps {
   activeTab: "tables" | "diagram"
   totalTables: number
   totalColumns: number
@@ -26,7 +27,8 @@ export function DatabaseReferenceHeaderActions({
   totalRelations,
   totalEnums,
   onTabChange,
-}: DatabaseReferenceHeaderActionsProps) {
+}: IDatabaseReferenceHeaderActionsProps) {
+  const { t } = useLocale()
   const { metricItems, handleTabChange } = useDatabaseReferenceHeader({
     totalTables,
     totalColumns,
@@ -40,30 +42,33 @@ export function DatabaseReferenceHeaderActions({
       data-testid="database-schema-toolbar"
       className="flex flex-wrap items-center gap-2 sm:gap-3"
     >
-      {/* View switcher tabs: h-9 container with separated pill triggers */}
+      {/* View switcher tabs: h-control container with separated pill triggers */}
       <Tabs value={activeTab} onValueChange={handleTabChange}>
-        <TabsList className="h-9 gap-1 rounded-full p-1">
-          <TabsTrigger value="tables" className="h-7 gap-1.5 rounded-full px-3 text-xs font-medium">
+        <TabsList className="h-control gap-1 rounded-control p-1">
+          <TabsTrigger
+            value="tables"
+            className="h-control-sm gap-1.5 rounded-control px-3 text-xs font-medium"
+          >
             <Table2 className="size-3.5" />
-            Danh sách bảng
+            {t("security:databaseReference.header.tabs.tables")}
           </TabsTrigger>
           <TabsTrigger
             value="diagram"
-            className="h-7 gap-1.5 rounded-full px-3 text-xs font-medium"
+            className="h-control-sm gap-1.5 rounded-control px-3 text-xs font-medium"
           >
             <Network className="size-3.5" />
-            Sơ đồ ERD
+            {t("security:databaseReference.header.tabs.diagram")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {/* Schema metric counters: unified h-9 height equal to Tabs and Vào ERP button */}
+      {/* Schema metric counters: unified h-control height equal to Tabs and back-to-ERP button */}
       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
         {metricItems.map(({ icon: Icon, label, value }) => (
           <Badge
             key={label}
             variant="outline"
-            className="h-9 gap-1.5 rounded-full px-3.5 text-xs font-medium"
+            className="h-control gap-1.5 rounded-control px-3.5 text-xs font-medium"
           >
             <Icon className="size-3.5 text-primary" />
             <span>{label}</span>
@@ -72,16 +77,11 @@ export function DatabaseReferenceHeaderActions({
         ))}
       </div>
 
-      {/* ERP navigation button with unified h-9 height */}
-      <Button
-        asChild
-        size="sm"
-        variant="outline"
-        className="h-9 rounded-full px-3.5 text-xs font-medium"
-      >
+      {/* ERP navigation button with unified h-control height */}
+      <Button asChild variant="outline" className="px-3.5 text-xs font-medium">
         <Link to="/">
           <ArrowLeft className="mr-1.5 size-3.5" />
-          Vào ERP
+          {t("security:databaseReference.header.backToErp")}
         </Link>
       </Button>
     </div>

@@ -2,13 +2,13 @@ import type { IAllowanceRow } from "@/components/features/employee-contract/Cont
 import { type ContractType } from "@/config/entities/employee-contract.config"
 import { ROUTES } from "@/config/routes.config"
 import { useCreateContract } from "@/hooks/employee-contract/use-contracts"
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { Employee } from "@/types/employee.types"
+import { toast } from "@/lib/toast"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useCallback, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Manages form state, section toggles, and validation for full-page employee contract creation.
@@ -17,8 +17,9 @@ import { toast } from "sonner"
  * @returns Contract form state values and submission handlers
  */
 export function useEmployeeContractForm() {
+  const { t } = useLocale()
   const { data: employeesData } = useEmployees({ limit: 200 })
-  const employees: Employee[] = employeesData?.data || []
+  const employees: IEmployee[] = employeesData?.data || []
 
   const createContractMutation = useCreateContract()
 
@@ -44,7 +45,7 @@ export function useEmployeeContractForm() {
     () => `HDLD.${100000 + (window.crypto.getRandomValues(new Uint32Array(1))[0] % 900000)}`,
   )
   const [referenceContract, setReferenceContract] = useState("")
-  const [contractType, setContractType] = useState<ContractType>("definite")
+  const [contractType, setContractType] = useState<ContractType>("DEFINITE")
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10))
   const [endDate, setEndDate] = useState("")
   const [signerId, setSignerId] = useState("")
@@ -87,12 +88,12 @@ export function useEmployeeContractForm() {
       let hasError = false
 
       if (!selectedEmployeeId) {
-        toast.error("Vui lòng chọn Họ và tên người lao động")
+        toast.error(t("employees:contractsInsurance.createForm.employeeRequiredToast"))
         hasError = true
       }
 
       if (!contractNumber.trim()) {
-        toast.error("Vui lòng nhập Mã hợp đồng")
+        toast.error(t("employees:contractsInsurance.createForm.contractNumberRequiredToast"))
         hasError = true
       }
 
@@ -103,7 +104,9 @@ export function useEmployeeContractForm() {
           employeeId: selectedEmployeeId,
           contractType,
           contractNumber,
-          title: `Hợp đồng lao động - ${selectedEmployee?.fullName || ""}`,
+          title: t("employees:contractsInsurance.createForm.defaultContractTitle", {
+            employeeName: selectedEmployee?.fullName || "",
+          }),
           startDate,
           endDate: endDate || undefined,
           signedDate: signedDate || undefined,
@@ -115,11 +118,14 @@ export function useEmployeeContractForm() {
           attachments: attachmentName ? [attachmentName] : [],
         })
 
-        toast.success("Tạo mới hợp đồng lao động thành công")
+        toast.success(t("employees:contractsInsurance.createForm.createSuccessToast"))
         routerNavigate(ROUTES.HRM.CONTRACTS)
       } catch (err: unknown) {
         const error = err as { response?: { data?: { message?: string } } }
-        toast.error(error.response?.data?.message || "Không thể tạo hợp đồng")
+        toast.error(
+          error.response?.data?.message ||
+            t("employees:contractsInsurance.createForm.createErrorToast"),
+        )
       }
     },
     [
@@ -135,6 +141,7 @@ export function useEmployeeContractForm() {
       probationSalaryRate,
       allowanceRows,
       attachmentName,
+      t,
     ],
   )
 

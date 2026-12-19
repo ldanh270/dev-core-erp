@@ -1,5 +1,3 @@
-"use client"
-
 import { DatePicker } from "@/components/common"
 import {
   Select,
@@ -9,16 +7,17 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
-import type { ApplicationFormState } from "@/hooks/application/useCreateApplicationForm"
+import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IApprover } from "@/lib/api/employee.api"
 import type { User } from "@/store/auth-store"
 
 const UNASSIGNED_APPROVER_VALUE = "__unassigned_approver__"
 
-interface Props {
+interface ICreateApplicationInfoSectionProps {
   type: string
-  form?: ApplicationFormState
-  set?: <K extends keyof ApplicationFormState>(k: K, v: ApplicationFormState[K]) => void
+  form?: IApplicationFormState
+  set?: <K extends keyof IApplicationFormState>(k: K, v: IApplicationFormState[K]) => void
   assignedToId: string
   setAssignedToId: (val: string) => void
   user: User | null
@@ -34,24 +33,32 @@ export function CreateApplicationInfoSection({
   setAssignedToId,
   user,
   approvers,
-}: Props) {
+}: ICreateApplicationInfoSectionProps) {
+  const { t } = useLocale()
+
   return (
     <section className="shrink-0 overflow-visible rounded-xl border border-border bg-card">
       <div className="px-5 py-3 border-b border-border bg-muted/50 rounded-t-lg">
-        <h3 className="font-semibold text-sm text-foreground">Thông tin đơn</h3>
+        <h3 className="font-semibold text-sm text-foreground">
+          {t("application:createPage.infoSection.title")}
+        </h3>
       </div>
       <div className="p-5 grid grid-cols-2 gap-6">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">Nhân sự</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("application:createPage.infoSection.employeeLabel")}
+          </label>
           <input
             type="text"
             disabled
-            value={`${user?.fullName || "Người dùng"} - ${user?.email || ""}`}
+            value={`${user?.fullName || t("application:createPage.infoSection.defaultUserName")} - ${user?.email || ""}`}
             className="h-11 w-full cursor-not-allowed rounded-full border border-input bg-muted/50 px-4 text-sm text-muted-foreground"
           />
         </div>
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-foreground">Người duyệt</label>
+          <label className="text-xs font-medium text-foreground">
+            {t("application:createPage.infoSection.approverLabel")}
+          </label>
           <Select
             value={assignedToId || UNASSIGNED_APPROVER_VALUE}
             onValueChange={(value) => {
@@ -59,11 +66,13 @@ export function CreateApplicationInfoSection({
             }}
           >
             <SelectTrigger className="h-11 bg-background px-4">
-              <SelectValue placeholder="Chọn người duyệt" />
+              <SelectValue
+                placeholder={t("application:createPage.infoSection.approverPlaceholder")}
+              />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={UNASSIGNED_APPROVER_VALUE}>
-                Không chỉ định (bất kỳ ai có thẩm quyền)
+                {t("application:createPage.infoSection.unassignedApprover")}
               </SelectItem>
               {approvers.map((a) => (
                 <SelectItem key={a.id} value={a.id}>
@@ -78,21 +87,25 @@ export function CreateApplicationInfoSection({
         {type === APPLICATION_TYPES.RESIGNATION.LABEL && form && set && (
           <>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Ngày thôi việc</label>
+              <label className="text-xs font-medium text-foreground">
+                {t("application:createPage.infoSection.resignationDateLabel")}
+              </label>
               <DatePicker
                 value={form.startDate || null}
                 onChange={(val) => {
                   set("startDate", val || "")
                 }}
-                placeholder="Chọn ngày thôi việc..."
+                placeholder={t("application:createPage.infoSection.resignationDatePlaceholder")}
                 size="sm"
               />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-foreground">Lý do</label>
+              <label className="text-xs font-medium text-foreground">
+                {t("application:createPage.infoSection.reasonLabel")}
+              </label>
               <input
                 type="text"
-                placeholder="Nhập lý do hoặc ghi chú chi tiết"
+                placeholder={t("application:createPage.infoSection.reasonPlaceholder")}
                 value={form.reason}
                 onChange={(e) => {
                   set("reason", e.target.value)

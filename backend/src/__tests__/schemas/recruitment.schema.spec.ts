@@ -8,7 +8,7 @@ import {
 
 describe("updateJobRequisitionSchema", () => {
   it("rejects workflow status changes from the generic update boundary", () => {
-    const result = updateJobRequisitionSchema.safeParse({ status: "approved" })
+    const result = updateJobRequisitionSchema.safeParse({ status: "APPROVED" })
 
     expect(result.success).toBe(false)
   })
@@ -50,8 +50,8 @@ describe("updateJobPostingSchema", () => {
 
 describe("workflow update schemas", () => {
   it("rejects workflow state changes through generic patch DTOs", () => {
-    expect(updateInterviewRoundSchema.safeParse({ status: "completed" }).success).toBe(false)
-    expect(updateInterviewRoundSchema.safeParse({ result: "pass" }).success).toBe(false)
-    expect(updateBackgroundCheckSchema.safeParse({ status: "passed" }).success).toBe(false)
+    expect(updateInterviewRoundSchema.safeParse({ status: "COMPLETED" }).success).toBe(false)
+    expect(updateInterviewRoundSchema.safeParse({ result: "PASS" }).success).toBe(false)
+    expect(updateBackgroundCheckSchema.safeParse({ status: "PASSED" }).success).toBe(false)
   })
 })

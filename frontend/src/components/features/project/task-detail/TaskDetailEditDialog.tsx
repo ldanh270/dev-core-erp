@@ -19,22 +19,30 @@ import {
 } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TASK_PRIORITIES } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { ProjectMember } from "@/types/project.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectMember } from "@/types/project.types"
 
 import React from "react"
 
 import { Brain } from "lucide-react"
 
-function formatPriority(priority: string) {
-  if (priority === "low") return "Thấp"
-  if (priority === "medium") return "Trung bình"
-  if (priority === "high") return "Cao"
-  if (priority === "urgent") return "Khẩn cấp"
-  return priority
+function getPriorityLabelKey(priority: string) {
+  switch (priority.toLowerCase()) {
+    case "low":
+      return "project:tasksKanban.priority.low" as const
+    case "medium":
+      return "project:tasksKanban.priority.medium" as const
+    case "high":
+      return "project:tasksKanban.priority.high" as const
+    case "urgent":
+      return "project:tasksKanban.priority.urgent" as const
+    default:
+      return null
+  }
 }
 
-export interface TaskDetailEditDialogProps {
+export interface ITaskDetailEditDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   taskTitle: string
@@ -66,8 +74,8 @@ export interface TaskDetailEditDialogProps {
   editError: string | null
   trackersToDisplay: string[]
   formatTracker: (code: string) => string
-  statuses: ProjectTaskStatus[]
-  members: ProjectMember[]
+  statuses: IProjectTaskStatus[]
+  members: IProjectMember[]
   isUpdating: boolean
   onSubmit: (e: React.FormEvent) => void
   onOpenAiModal: () => void
@@ -111,16 +119,23 @@ export function TaskDetailEditDialog({
   isUpdating,
   onSubmit,
   onOpenAiModal,
-}: TaskDetailEditDialogProps) {
+}: ITaskDetailEditDialogProps) {
+  const { t } = useLocale()
+
+  const formatPriority = (priority: string) => {
+    const key = getPriorityLabelKey(priority)
+    return key ? t(key) : priority
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-xl border-border bg-background p-6 shadow-lg sm:max-w-[650px]">
+      <DialogContent className="rounded-xl border-border bg-background p-6 shadow-lg sm:max-w-162.5">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            Chỉnh sửa công việc
+            {t("project:tasksKanban.editDialog.title")}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Cập nhật các thông tin chi tiết và tiến độ cho công việc này.
+            {t("project:tasksKanban.editDialog.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -133,7 +148,8 @@ export function TaskDetailEditDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="editTitle" className="text-xs font-semibold text-muted-foreground">
-              Tiêu đề công việc <span className="text-destructive">*</span>
+              {t("project:tasksKanban.editDialog.titleLabel")}{" "}
+              <span className="text-destructive">*</span>
             </Label>
             <Input
               id="editTitle"
@@ -148,12 +164,12 @@ export function TaskDetailEditDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="editDesc" className="text-xs font-semibold text-muted-foreground">
-              Mô tả chi tiết
+              {t("project:tasksKanban.editDialog.descriptionLabel")}
             </Label>
             <RichTextEditor
               value={taskDesc}
               onChange={setTaskDesc}
-              placeholder="Cung cấp chi tiết các bước, ngữ cảnh hoặc yêu cầu..."
+              placeholder={t("project:tasksKanban.editDialog.descriptionPlaceholder")}
             />
           </div>
 
@@ -161,7 +177,7 @@ export function TaskDetailEditDialog({
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="editTracker" className="text-xs font-semibold text-muted-foreground">
-                Tracker
+                {t("project:tasksKanban.editDialog.trackerLabel")}
               </Label>
               <Select value={taskTracker} onValueChange={setTaskTracker}>
                 <SelectTrigger
@@ -182,7 +198,7 @@ export function TaskDetailEditDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="editPriority" className="text-xs font-semibold text-muted-foreground">
-                Độ ưu tiên
+                {t("project:tasksKanban.editDialog.priorityLabel")}
               </Label>
               <Select value={taskPriority} onValueChange={setTaskPriority}>
                 <SelectTrigger
@@ -203,24 +219,27 @@ export function TaskDetailEditDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="editStatus" className="text-xs font-semibold text-muted-foreground">
-                Trạng thái
+                {t("project:tasksKanban.editDialog.statusLabel")}
               </Label>
               <Select value={taskStatusId} onValueChange={setTaskStatusId}>
                 <SelectTrigger
                   id="editStatus"
                   className="w-full rounded-full border-border bg-background"
                 >
-                  <SelectValue placeholder="Chọn trạng thái..." />
+                  <SelectValue
+                    placeholder={t("project:tasksKanban.editDialog.statusPlaceholder")}
+                  />
                 </SelectTrigger>
                 <SelectContent position="popper" className="rounded-xl border-border bg-popover">
-                  {statuses.map((st: ProjectTaskStatus) => (
+                  {statuses.map((st: IProjectTaskStatus) => (
                     <SelectItem key={st.id} value={st.id} className="rounded-lg">
                       <span className="flex items-center gap-2">
                         <span
                           className="size-2 shrink-0 rounded-full"
                           style={{ backgroundColor: st.color }}
                         />
-                        {st.name} {st.isDefault && " (Mặc định)"}
+                        {st.name}
+                        {st.isDefault ? t("project:tasksKanban.common.defaultSuffix") : ""}
                       </span>
                     </SelectItem>
                   ))}
@@ -237,7 +256,7 @@ export function TaskDetailEditDialog({
                   htmlFor="editAssignee"
                   className="text-xs font-semibold text-muted-foreground"
                 >
-                  Người thực hiện
+                  {t("project:tasksKanban.editDialog.assigneeLabel")}
                 </Label>
                 <Button
                   type="button"
@@ -246,8 +265,8 @@ export function TaskDetailEditDialog({
                   className="flex h-5 items-center gap-1 rounded-full px-1.5 text-[10px] font-bold text-primary hover:bg-primary/10"
                   onClick={onOpenAiModal}
                 >
-                  <Brain className="h-3 w-3" />
-                  AI gợi ý
+                  <Brain className="size-3 " />
+                  {t("project:tasksKanban.editDialog.aiSuggest")}
                 </Button>
               </div>
               <Select value={taskAssignee} onValueChange={setTaskAssignee}>
@@ -259,11 +278,11 @@ export function TaskDetailEditDialog({
                 </SelectTrigger>
                 <SelectContent position="popper" className="rounded-xl border-border bg-popover">
                   <SelectItem value="none" className="rounded-lg">
-                    Không phân công
+                    {t("project:tasksKanban.editDialog.unassigned")}
                   </SelectItem>
                   {members.map((m) => (
                     <SelectItem key={m.id} value={m.employeeId} className="rounded-lg">
-                      {m.employee?.fullName || "Chưa rõ"}
+                      {m.employee?.fullName || t("project:tasksKanban.common.unknown")}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -272,7 +291,7 @@ export function TaskDetailEditDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="editProgress" className="text-xs font-semibold text-muted-foreground">
-                Tiến độ (% Done)
+                {t("project:tasksKanban.editDialog.progressLabel")}
               </Label>
               <Input
                 id="editProgress"
@@ -293,7 +312,7 @@ export function TaskDetailEditDialog({
           <div className="grid grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label htmlFor="editStart" className="text-xs font-semibold text-muted-foreground">
-                Ngày bắt đầu
+                {t("project:tasksKanban.editDialog.startDateLabel")}
               </Label>
               <DatePicker
                 id="editStart"
@@ -301,13 +320,13 @@ export function TaskDetailEditDialog({
                 onChange={(val) => {
                   setTaskStart(val || "")
                 }}
-                placeholder="Chọn ngày bắt đầu..."
+                placeholder={t("project:tasksKanban.editDialog.startDatePlaceholder")}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="editDue" className="text-xs font-semibold text-muted-foreground">
-                Hạn hoàn thành
+                {t("project:tasksKanban.editDialog.dueDateLabel")}
               </Label>
               <DatePicker
                 id="editDue"
@@ -315,13 +334,13 @@ export function TaskDetailEditDialog({
                 onChange={(val) => {
                   setTaskDue(val || "")
                 }}
-                placeholder="Chọn hạn hoàn thành..."
+                placeholder={t("project:tasksKanban.editDialog.dueDatePlaceholder")}
               />
             </div>
 
             <div className="space-y-1.5">
               <Label htmlFor="editEstimate" className="text-xs font-semibold text-muted-foreground">
-                Ước tính (Giờ)
+                {t("project:tasksKanban.editDialog.estimateLabel")}
               </Label>
               <Input
                 id="editEstimate"
@@ -339,7 +358,9 @@ export function TaskDetailEditDialog({
 
           {/* Results Tab Section */}
           <div className="space-y-3 border-t border-border/60 pt-3">
-            <div className="text-xs font-bold text-foreground">Kết quả công việc</div>
+            <div className="text-xs font-bold text-foreground">
+              {t("project:tasksKanban.editDialog.resultsTitle")}
+            </div>
             <Tabs
               value={resultTab}
               onValueChange={(val) => {
@@ -349,10 +370,10 @@ export function TaskDetailEditDialog({
             >
               <TabsList className="grid h-9 w-full grid-cols-2 rounded-full border border-border/40 bg-muted/60 p-1">
                 <TabsTrigger value="report" className="rounded-full py-1 text-xs">
-                  Báo cáo kết quả
+                  {t("project:tasksKanban.editDialog.tabReport")}
                 </TabsTrigger>
                 <TabsTrigger value="optional" className="rounded-full py-1 text-xs">
-                  Không yêu cầu kết quả (Optional)
+                  {t("project:tasksKanban.editDialog.tabOptional")}
                 </TabsTrigger>
               </TabsList>
 
@@ -362,12 +383,12 @@ export function TaskDetailEditDialog({
                     htmlFor="editResultUrl"
                     className="text-xs font-semibold text-muted-foreground"
                   >
-                    Đường dẫn sản phẩm (resultUrl)
+                    {t("project:tasksKanban.editDialog.resultUrlLabel")}
                   </Label>
                   <Input
                     id="editResultUrl"
                     type="text"
-                    placeholder="https://github.com/... hoặc link sản phẩm..."
+                    placeholder={t("project:tasksKanban.editDialog.resultUrlPlaceholder")}
                     value={resultUrl}
                     onChange={(e) => {
                       setResultUrl(e.target.value)
@@ -381,19 +402,19 @@ export function TaskDetailEditDialog({
                     htmlFor="editResultNotes"
                     className="text-xs font-semibold text-muted-foreground"
                   >
-                    Ghi chú kết quả (resultNotes)
+                    {t("project:tasksKanban.editDialog.resultNotesLabel")}
                   </Label>
                   <RichTextEditor
                     value={resultNotes}
                     onChange={setResultNotes}
-                    placeholder="Mô tả kết quả công việc, tính năng đã hoàn thiện hoặc hướng dẫn test..."
+                    placeholder={t("project:tasksKanban.editDialog.resultNotesPlaceholder")}
                   />
                 </div>
               </TabsContent>
 
               <TabsContent value="optional" className="pt-3">
                 <div className="rounded-xl border border-border/40 bg-muted/20 p-4 text-center text-xs italic text-muted-foreground">
-                  Công việc này không yêu cầu đính kèm kết quả hoặc ghi chú bàn giao.
+                  {t("project:tasksKanban.editDialog.optionalNotice")}
                 </div>
               </TabsContent>
             </Tabs>
@@ -409,14 +430,16 @@ export function TaskDetailEditDialog({
               className="rounded-full px-5 text-sm font-semibold shadow-xs"
               disabled={isUpdating}
             >
-              Hủy
+              {t("project:tasksKanban.common.cancel")}
             </Button>
             <Button
               type="submit"
               className="rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-xs hover:bg-primary/90"
               disabled={isUpdating}
             >
-              {isUpdating ? "Đang lưu..." : "Lưu thay đổi"}
+              {isUpdating
+                ? t("project:tasksKanban.common.saving")
+                : t("project:tasksKanban.common.saveChanges")}
             </Button>
           </div>
         </form>

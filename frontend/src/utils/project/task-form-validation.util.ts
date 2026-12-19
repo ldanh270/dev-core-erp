@@ -1,18 +1,19 @@
 import { PROJECT_ROLE } from "@/config/entities/project.config"
-import type { Project, ProjectMember } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
-
-import { toast } from "sonner"
+import { getCurrentLocale, i18n } from "@/i18n"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import { toast } from "@/lib/toast"
+import type { IProject, IProjectMember } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 
 /**
  * Parameters for calculating permitted task trackers based on user role and project policy.
  */
-interface ComputeAllowedTrackersParams {
+interface IComputeAllowedTrackersParams {
   trackers: Array<{ code: string }>
-  project?: Project | null
+  project?: IProject | null
   user?: { personalEmployeeId?: string | null; id?: string | null } | null
   profile?: { personalEmployeeId?: string | null; id?: string | null } | null
-  members?: ProjectMember[]
+  members?: IProjectMember[]
   isAdminOrGM: boolean
 }
 
@@ -27,7 +28,7 @@ export function computeAllowedTrackers({
   profile,
   members,
   isAdminOrGM,
-}: ComputeAllowedTrackersParams): string[] {
+}: IComputeAllowedTrackersParams): string[] {
   const activeTrackers = trackers.map((t) => t.code)
 
   const projectAllowed =
@@ -73,12 +74,14 @@ export function validateTaskDateConstraints(
   taskStart: string,
   taskDue: string,
   parentTaskId: string,
-  projectTasks: Task[],
+  projectTasks: ITask[],
 ): boolean {
   if (taskStart && taskDue && new Date(taskStart) > new Date(taskDue)) {
-    toast.warning("Ngày bắt đầu không được sau hạn hoàn thành")
+    toast.warning(i18n.t("project:tasksKanban.validation.startAfterDue"))
     return false
   }
+
+  const dateLocale = getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
 
   if (parentTaskId && parentTaskId !== "none") {
     const selectedParent = projectTasks.find((t) => t.id === parentTaskId)
@@ -89,7 +92,9 @@ export function validateTaskDateConstraints(
         new Date(taskStart) < new Date(selectedParent.startDate)
       ) {
         toast.warning(
-          `Ngày bắt đầu của công việc con không được trước ngày bắt đầu của công việc cha (${new Date(selectedParent.startDate).toLocaleDateString("vi-VN")})`,
+          i18n.t("project:tasksKanban.validation.subtaskStartBeforeParent", {
+            date: new Date(selectedParent.startDate).toLocaleDateString(dateLocale),
+          }),
         )
         return false
       }
@@ -99,7 +104,9 @@ export function validateTaskDateConstraints(
         new Date(taskDue) > new Date(selectedParent.dueDate)
       ) {
         toast.warning(
-          `Hạn hoàn thành của công việc con không được sau hạn hoàn thành của công việc cha (${new Date(selectedParent.dueDate).toLocaleDateString("vi-VN")})`,
+          i18n.t("project:tasksKanban.validation.subtaskDueAfterParent", {
+            date: new Date(selectedParent.dueDate).toLocaleDateString(dateLocale),
+          }),
         )
         return false
       }

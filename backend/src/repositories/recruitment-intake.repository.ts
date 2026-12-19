@@ -1,18 +1,18 @@
 import { prisma } from "@/libs/database"
 import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { ConnectorImportInput, ConnectorIntakeRow } from "@/types/recruitment-connector.types"
+import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitment-connector.types"
 
 import type { Prisma } from "@prisma/client"
 import { createHash } from "node:crypto"
 
-export interface IntakeRowError {
+export interface IIntakeRowError {
   row: number
   email: string
   code: string
   message: string
 }
 
-type IntakeInput = ImportRecruitmentIntakeInput | ConnectorImportInput
+type IntakeInput = ImportRecruitmentIntakeInput | IConnectorImportInput
 
 const normalizedEmail = (email: string) => email.trim().toLowerCase()
 
@@ -34,7 +34,7 @@ export class RecruitmentIntakeRepository {
       let matched = 0
       let candidatesCreated = 0
       let skipped = 0
-      const errors: IntakeRowError[] = []
+      const errors: IIntakeRowError[] = []
       const isConnectorImport = "connectorErrors" in input
       const defaultStage = await tx.recruitmentPipelineStage.findFirst({
         where: { requisitionId: input.requisitionId, isDefault: true },
@@ -53,12 +53,12 @@ export class RecruitmentIntakeRepository {
               source: input.source,
               sourceRef: recordRef,
               rawPayload: connectorError.responseData,
-              processedStatus: "failed",
+              processedStatus: "FAILED",
               errorMessage: connectorError.message,
             },
             update: {
               rawPayload: connectorError.responseData,
-              processedStatus: "failed",
+              processedStatus: "FAILED",
               errorMessage: connectorError.message,
             },
           })
@@ -73,7 +73,7 @@ export class RecruitmentIntakeRepository {
           where: { sourceRef: recordRef },
           select: { processedStatus: true, applicationId: true },
         })
-        if (priorRecord?.applicationId || priorRecord?.processedStatus === "processed") {
+        if (priorRecord?.applicationId || priorRecord?.processedStatus === "PROCESSED") {
           skipped += 1
           continue
         }
@@ -88,7 +88,7 @@ export class RecruitmentIntakeRepository {
           },
           update: {
             rawPayload: row as unknown as Prisma.InputJsonValue,
-            processedStatus: "received",
+            processedStatus: "RECEIVED",
             errorMessage: null,
           },
           select: { id: true },
@@ -124,7 +124,7 @@ export class RecruitmentIntakeRepository {
             await tx.recruitmentIntakeRecord.update({
               where: { id: intakeRecord.id },
               data: {
-                processedStatus: "processed",
+                processedStatus: "PROCESSED",
                 candidateId: candidate.id,
                 applicationId: existingApplication.id,
               },
@@ -186,7 +186,7 @@ export class RecruitmentIntakeRepository {
           await tx.recruitmentIntakeRecord.update({
             where: { id: intakeRecord.id },
             data: {
-              processedStatus: "processed",
+              processedStatus: "PROCESSED",
               candidateId: candidate.id,
               applicationId: application.id,
             },
@@ -196,7 +196,7 @@ export class RecruitmentIntakeRepository {
           const message = error instanceof Error ? error.message : "Unknown intake error"
           await tx.recruitmentIntakeRecord.update({
             where: { id: intakeRecord.id },
-            data: { processedStatus: "failed", errorMessage: message },
+            data: { processedStatus: "FAILED", errorMessage: message },
           })
           errors.push({ row: errors.length + 1, email, code: "INTAKE_PROCESSING_FAILED", message })
         }

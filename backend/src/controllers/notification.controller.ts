@@ -1,20 +1,19 @@
 import { NOTIFICATION_STREAM_CONFIG } from "@/configs/entities/notification.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createNotificationSchema,
   notificationIdParamSchema,
   notificationQuerySchema,
 } from "@/schemas/notification.schema.ts"
-import { ApiResponse } from "@/types"
+import { IApiResponse } from "@/types"
 import {
+  INotification,
   INotificationService,
-  Notification,
-  PaginatedNotifications,
+  IPaginatedNotifications,
 } from "@/types/notification.types.ts"
 
 import { Response } from "express"
-import { z } from "zod"
 
 /**
  * Handles notification HTTP requests and manages the SSE stream.
@@ -26,156 +25,104 @@ export class NotificationController {
   }
 
   list = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<PaginatedNotifications>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<IPaginatedNotifications>>,
   ): Promise<Response> => {
-    try {
-      // Ensure authentication middleware attached the current user to the request.
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-        })
-      }
-
-      // Validate and transform pagination, notification type, and read-state query parameters.
-      const query = notificationQuerySchema.parse(req.query)
-
-      // List notifications for the authenticated employee, never using an employee ID from the client.
-      const result = await this.service.listNotifications(req.user.empId, query)
-
-      return res.status(HttpStatusCode.OK).json({
-        data: result,
-        error: null,
+    // Ensure authentication middleware attached the current user to the request.
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
       })
-    } catch (error) {
-      // Return HTTP 400 when Zod validation fails.
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: { message: "Validation error", code: "VALIDATION_ERROR" },
-        })
-      }
-
-      // Delegate all other errors to the application's common error middleware.
-      throw error
     }
+
+    // Validate and transform pagination, notification type, and read-state query parameters.
+    const query = notificationQuerySchema.parse(req.query)
+
+    // List notifications for the authenticated employee, never using an employee ID from the client.
+    const result = await this.service.listNotifications(req.user.empId, query)
+
+    return res.status(HttpStatusCode.OK).json({
+      data: result,
+      error: null,
+    })
   }
 
   getOne = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    try {
-      // Ensure authentication middleware attached the current user to the request.
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-        })
-      }
-
-      // Validate the notification ID before calling the service.
-      const { id } = notificationIdParamSchema.parse(req.params)
-
-      // Let the service load the notification and verify access for the current employee.
-      const notification = await this.service.getNotification(id, req.user.empId)
-
-      return res.status(HttpStatusCode.OK).json({
-        data: notification,
-        error: null,
+    // Ensure authentication middleware attached the current user to the request.
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
       })
-    } catch (error) {
-      // Return HTTP 400 when Zod validation fails.
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: { message: "Validation error", code: "VALIDATION_ERROR" },
-        })
-      }
-
-      // Delegate all other errors to the application's common error middleware.
-      throw error
     }
+
+    // Validate the notification ID before calling the service.
+    const { id } = notificationIdParamSchema.parse(req.params)
+
+    // Let the service load the notification and verify access for the current employee.
+    const notification = await this.service.getNotification(id, req.user.empId)
+
+    return res.status(HttpStatusCode.OK).json({
+      data: notification,
+      error: null,
+    })
   }
 
   create = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    try {
-      // Ensure authentication middleware attached the current user to the request.
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-        })
-      }
-
-      // Validate the request body against the schema before creating the notification.
-      const data = createNotificationSchema.parse(req.body)
-
-      // Let the service persist the notification and publish its real-time event.
-      const notification = await this.service.createNotification(data)
-
-      return res.status(HttpStatusCode.CREATED).json({
-        data: notification,
-        error: null,
+    // Ensure authentication middleware attached the current user to the request.
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
       })
-    } catch (error) {
-      // Return HTTP 400 when Zod validation fails.
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: { message: "Validation error", code: "VALIDATION_ERROR" },
-        })
-      }
-
-      // Delegate all other errors to the application's common error middleware.
-      throw error
     }
+
+    // Validate the request body against the schema before creating the notification.
+    const data = createNotificationSchema.parse(req.body)
+
+    // Let the service persist the notification and publish its real-time event.
+    const notification = await this.service.createNotification(data)
+
+    return res.status(HttpStatusCode.CREATED).json({
+      data: notification,
+      error: null,
+    })
   }
 
   markAsRead = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<Notification>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    try {
-      // Ensure authentication middleware attached the current user to the request.
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-        })
-      }
-
-      // Validate the notification ID before calling the service.
-      const { id } = notificationIdParamSchema.parse(req.params)
-
-      // Mark the notification as read for the current recipient after service-level authorization.
-      const updated = await this.service.markAsRead(id, req.user.empId)
-
-      return res.status(HttpStatusCode.OK).json({
-        data: updated,
-        error: null,
+    // Ensure authentication middleware attached the current user to the request.
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
       })
-    } catch (error) {
-      // Return HTTP 400 when Zod validation fails.
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: { message: "Validation error", code: "VALIDATION_ERROR" },
-        })
-      }
-
-      // Delegate all other errors to the application's common error middleware.
-      throw error
     }
+
+    // Validate the notification ID before calling the service.
+    const { id } = notificationIdParamSchema.parse(req.params)
+
+    // Mark the notification as read for the current recipient after service-level authorization.
+    const updated = await this.service.markAsRead(id, req.user.empId)
+
+    return res.status(HttpStatusCode.OK).json({
+      data: updated,
+      error: null,
+    })
   }
 
   markAllAsRead = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ updatedCount: number }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ updatedCount: number }>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -195,45 +142,32 @@ export class NotificationController {
   }
 
   delete = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ success: boolean }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ success: boolean }>>,
   ): Promise<Response> => {
-    try {
-      // Ensure authentication middleware attached the current user to the request.
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          data: null,
-          error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-        })
-      }
-
-      // Validate the notification ID before calling the service.
-      const { id } = notificationIdParamSchema.parse(req.params)
-
-      // Let the service verify access and hide the notification from this recipient's inbox.
-      await this.service.deleteNotification(id, req.user.empId)
-
-      return res.status(HttpStatusCode.OK).json({
-        data: { success: true },
-        error: null,
+    // Ensure authentication middleware attached the current user to the request.
+    if (!req.user) {
+      return res.status(HttpStatusCode.UNAUTHORIZED).json({
+        data: null,
+        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
       })
-    } catch (error) {
-      // Return HTTP 400 when Zod validation fails.
-      if (error instanceof z.ZodError) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          data: null,
-          error: { message: "Validation error", code: "VALIDATION_ERROR" },
-        })
-      }
-
-      // Delegate all other errors to the application's common error middleware.
-      throw error
     }
+
+    // Validate the notification ID before calling the service.
+    const { id } = notificationIdParamSchema.parse(req.params)
+
+    // Let the service verify access and hide the notification from this recipient's inbox.
+    await this.service.deleteNotification(id, req.user.empId)
+
+    return res.status(HttpStatusCode.OK).json({
+      data: { success: true },
+      error: null,
+    })
   }
 
   getUnreadCount = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ count: number }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ count: number }>>,
   ): Promise<Response> => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
@@ -255,7 +189,7 @@ export class NotificationController {
   /**
    * Keeps the HTTP response open so the server can push notifications through SSE.
    */
-  stream = (req: AuthRequest, res: Response): void => {
+  stream = (req: IAuthRequest, res: Response): void => {
     // Ensure authentication middleware attached the current user to the request.
     if (!req.user) {
       res.status(HttpStatusCode.UNAUTHORIZED).json({

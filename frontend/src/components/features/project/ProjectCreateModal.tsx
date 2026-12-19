@@ -22,8 +22,9 @@ import { TASK_CREATION_POLICIES } from "@/config/entities/project.config"
 import { CAPACITY_COPILOT_RULES } from "@/config/rules/capacity-copilot.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useProjectCreateForm } from "@/hooks/project/use-project-create-form"
+import { useLocale } from "@/hooks/use-locale"
 
-export interface ProjectCreateModalProps {
+export interface IProjectCreateModalProps {
   isOpen: boolean
   onClose: () => void
   trackersList: { key: string; label: string }[]
@@ -81,15 +82,18 @@ function CreateProjectFields({
   newProjectTech: string
   setNewProjectTech: (v: string) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="space-y-1.5">
         <Label htmlFor="projName" className={TYPOGRAPHY.FORM_LABEL}>
-          Tên dự án <span className="text-destructive">*</span>
+          {t("project:coreDashboard.createModal.nameLabel")}{" "}
+          <span className="text-destructive">*</span>
         </Label>
         <Input
           id="projName"
-          placeholder="Nhập tên dự án..."
+          placeholder={t("project:coreDashboard.createModal.namePlaceholder")}
           value={newProjectName}
           onChange={(e) => {
             setNewProjectName(e.target.value)
@@ -101,23 +105,23 @@ function CreateProjectFields({
 
       <div className="space-y-1.5">
         <Label htmlFor="projDesc" className={TYPOGRAPHY.FORM_LABEL}>
-          Mô tả dự án
+          {t("project:coreDashboard.createModal.descLabel")}
         </Label>
         <Textarea
           id="projDesc"
-          placeholder="Nhập mô tả tóm tắt dự án..."
+          placeholder={t("project:coreDashboard.createModal.descPlaceholder")}
           value={newProjectDesc}
           onChange={(e) => {
             setNewProjectDesc(e.target.value)
           }}
-          className="min-h-[80px] rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
+          className="min-h-20 rounded-xl border-border p-3 text-sm focus-visible:ring-1 focus-visible:ring-ring"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="projStart" className={TYPOGRAPHY.FORM_LABEL}>
-            Ngày bắt đầu
+            {t("project:coreDashboard.createModal.startDateLabel")}
           </Label>
           <DatePicker
             id="projStart"
@@ -125,13 +129,13 @@ function CreateProjectFields({
             onChange={(val) => {
               setNewProjectStart(val || "")
             }}
-            placeholder="Chọn ngày bắt đầu..."
+            placeholder={t("project:coreDashboard.createModal.startDatePlaceholder")}
           />
         </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="projEnd" className={TYPOGRAPHY.FORM_LABEL}>
-            Ngày dự kiến kết thúc
+            {t("project:coreDashboard.createModal.endDateLabel")}
           </Label>
           <DatePicker
             id="projEnd"
@@ -140,14 +144,14 @@ function CreateProjectFields({
             onChange={(val) => {
               setNewProjectEnd(val || "")
             }}
-            placeholder="Chọn ngày kết thúc..."
+            placeholder={t("project:coreDashboard.createModal.endDatePlaceholder")}
           />
         </div>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="projDealTarget" className={TYPOGRAPHY.FORM_LABEL}>
-          Cam kết tuần/milestone (Deal target %)
+          {t("project:coreDashboard.createModal.dealTargetLabel")}
         </Label>
         <Input
           id="projDealTarget"
@@ -162,7 +166,7 @@ function CreateProjectFields({
           className="rounded-full bg-background border-border"
         />
         <p className={TYPOGRAPHY.FORM_HELPER}>
-          Dùng cho Capacity Copilot để so sánh dự đoán tuần tới với cam kết khách hàng.
+          {t("project:coreDashboard.createModal.dealTargetHelper")}
         </p>
       </div>
 
@@ -179,18 +183,18 @@ function CreateProjectFields({
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label htmlFor="projLeader" className={TYPOGRAPHY.FORM_LABEL}>
-            Trưởng nhóm (Team Leader)
+            {t("project:coreDashboard.createModal.leaderLabel")}
           </Label>
           <Select value={newProjectLeader} onValueChange={setNewProjectLeader}>
             <SelectTrigger
               id="projLeader"
               className="w-full border-border rounded-full bg-background"
             >
-              <SelectValue placeholder="Chọn Trưởng nhóm" />
+              <SelectValue placeholder={t("project:coreDashboard.createModal.leaderPlaceholder")} />
             </SelectTrigger>
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               <SelectItem value="none" className="rounded-lg">
-                Không phân công
+                {t("project:coreDashboard.createModal.unassignedOption")}
               </SelectItem>
               {employees.map((emp) => (
                 <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
@@ -203,19 +207,21 @@ function CreateProjectFields({
 
         <div className="space-y-1.5">
           <Label htmlFor="projPolicy" className={TYPOGRAPHY.FORM_LABEL}>
-            Quyền tạo công việc
+            {t("project:coreDashboard.createModal.policyLabel")}
           </Label>
           <Select value={newProjectPolicy} onValueChange={setNewProjectPolicy}>
             <SelectTrigger
               id="projPolicy"
               className="w-full border-border rounded-full bg-background"
             >
-              <SelectValue placeholder="Chọn quyền" />
+              <SelectValue placeholder={t("project:coreDashboard.createModal.policyPlaceholder")} />
             </SelectTrigger>
             <SelectContent position="popper" className="rounded-xl border-border bg-popover">
               {TASK_CREATION_POLICIES.map((pol) => (
                 <SelectItem key={pol} value={pol} className="rounded-lg">
-                  {pol === "leader_only" ? "Chỉ trưởng nhóm (Leader)" : "Tất cả thành viên"}
+                  {pol === "LEADER_ONLY"
+                    ? t("project:coreDashboard.policy.leaderOnly")
+                    : t("project:coreDashboard.policy.allMembers")}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -225,11 +231,11 @@ function CreateProjectFields({
 
       <div className="space-y-1.5">
         <Label htmlFor="projTech" className={TYPOGRAPHY.FORM_LABEL}>
-          Công nghệ sử dụng (Tech Stack)
+          {t("project:coreDashboard.createModal.techStackLabel")}
         </Label>
         <Input
           id="projTech"
-          placeholder="Ví dụ: React, Node.js, TypeScript (Ngăn cách bằng dấu phẩy)"
+          placeholder={t("project:coreDashboard.createModal.techStackPlaceholder")}
           value={newProjectTech}
           onChange={(e) => {
             setNewProjectTech(e.target.value)
@@ -247,7 +253,8 @@ export function ProjectCreateModal({
   onClose,
   trackersList,
   employees,
-}: ProjectCreateModalProps) {
+}: IProjectCreateModalProps) {
+  const { t } = useLocale()
   const {
     newProjectName,
     setNewProjectName,
@@ -284,11 +291,13 @@ export function ProjectCreateModal({
         if (!open) handleModalClose()
       }}
     >
-      <DialogContent className="sm:max-w-[600px] rounded-xl bg-background border-border p-6 shadow-lg">
+      <DialogContent className="sm:max-w-150 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
-          <DialogTitle className={TYPOGRAPHY.MODAL_TITLE}>Tạo dự án mới</DialogTitle>
+          <DialogTitle className={TYPOGRAPHY.MODAL_TITLE}>
+            {t("project:coreDashboard.createModal.title")}
+          </DialogTitle>
           <DialogDescription className={TYPOGRAPHY.MODAL_DESCRIPTION}>
-            Nhập các thông tin chi tiết để thiết lập dự án mới trong phân hệ quản lý.
+            {t("project:coreDashboard.createModal.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -334,10 +343,12 @@ export function ProjectCreateModal({
               className="rounded-full"
               disabled={isPending}
             >
-              Hủy
+              {t("common:actions.cancel")}
             </Button>
             <Button type="submit" className="rounded-full font-semibold" disabled={isPending}>
-              {isPending ? "Đang tạo..." : "Tạo dự án"}
+              {isPending
+                ? t("project:coreDashboard.createModal.creatingButton")
+                : t("project:coreDashboard.createModal.createButton")}
             </Button>
           </div>
         </form>

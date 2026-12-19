@@ -13,23 +13,11 @@ import type {
   ValidateFormulaInput,
 } from "../schemas/payroll.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class PayrollService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
+export class PayrollService extends BaseApiService {
 
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
-
-  // ─── Salary Components ────────────────────────────────────────────────────────
+  // Salary Components
 
   async listSalaryComponents(session: SessionData) {
     try {
@@ -37,7 +25,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_COMPONENTS,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch salary components")
     }
   }
@@ -49,7 +37,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create salary component")
     }
   }
@@ -61,7 +49,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update salary component")
     }
   }
@@ -72,7 +60,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_COMPONENT_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete salary component")
     }
   }
@@ -84,12 +72,12 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to validate formula")
     }
   }
 
-  // ─── Salary Variables ─────────────────────────────────────────────────────────
+  // Salary Variables
 
   async listSalaryVariables(session: SessionData) {
     try {
@@ -97,7 +85,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLES,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch salary variables")
     }
   }
@@ -108,7 +96,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLE_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch salary variable")
     }
   }
@@ -120,7 +108,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create salary variable")
     }
   }
@@ -132,7 +120,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update salary variable")
     }
   }
@@ -143,12 +131,12 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLE_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete salary variable")
     }
   }
 
-  // ─── Payslip Templates ────────────────────────────────────────────────────────
+  // Payslip Templates
 
   async listPayslipTemplates(session: SessionData) {
     try {
@@ -156,7 +144,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYSLIP_TEMPLATES,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch payslip templates")
     }
   }
@@ -168,7 +156,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create payslip template")
     }
   }
@@ -180,7 +168,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update payslip template")
     }
   }
@@ -191,12 +179,12 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYSLIP_TEMPLATE_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to delete payslip template")
     }
   }
 
-  // ─── Employee Salary Config ───────────────────────────────────────────────────
+  // Employee Salary Config
 
   async getEmployeeSalaryConfig(session: SessionData, empId: string) {
     try {
@@ -204,7 +192,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.EMPLOYEE_SALARY_CONFIG(empId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee salary config")
     }
   }
@@ -215,7 +203,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.EMPLOYEE_SALARY_CONFIG_HISTORY(empId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee salary config history")
     }
   }
@@ -227,12 +215,12 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to set employee salary config")
     }
   }
 
-  // ─── Payrolls & Payslips ──────────────────────────────────────────────────────
+  // Payrolls & Payslips
 
   async getPayrollSettings(session: SessionData) {
     try {
@@ -240,7 +228,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYROLL_SETTINGS,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch payroll settings")
     }
   }
@@ -252,7 +240,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to update payroll settings")
     }
   }
@@ -264,7 +252,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to generate payroll")
     }
   }
@@ -273,7 +261,7 @@ export class PayrollService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYROLLS)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch payrolls")
     }
   }
@@ -284,7 +272,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYROLL_BY_ID(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch payroll")
     }
   }
@@ -295,7 +283,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYROLL_APPROVE(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to approve payroll")
     }
   }
@@ -307,7 +295,7 @@ export class PayrollService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to reject payroll")
     }
   }
@@ -318,7 +306,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.PAYROLL_PAYSLIP(payrollId, empId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch payslip")
     }
   }
@@ -329,7 +317,7 @@ export class PayrollService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.EMPLOYEE_PAYSLIPS(empId),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch employee payslips")
     }
   }
@@ -338,7 +326,7 @@ export class PayrollService {
     try {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.MY_PAYSLIPS)
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch my payslips")
     }
   }

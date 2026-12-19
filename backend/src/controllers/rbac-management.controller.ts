@@ -1,6 +1,6 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
-import { ApiResponse, AppRole, IEmployeeService, IRoleService, Permission } from "@/types"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IApiResponse, IAppRole, IEmployeeService, IPermission, IRoleService } from "@/types"
 
 import { Response } from "express"
 
@@ -16,7 +16,7 @@ export class RbacManagementController {
   /**
    * Retrieves all roles assigned to a specific employee.
    */
-  getEmployeeRoles = async (req: AuthRequest, res: Response<ApiResponse<AppRole[]>>) => {
+  getEmployeeRoles = async (req: IAuthRequest, res: Response<IApiResponse<IAppRole[]>>) => {
     const employeeId = String(req.params.id)
     const roles = await this.employeeService.getEmployeeRoles(employeeId)
     res.status(HttpStatusCode.OK).json({ data: roles, error: null })
@@ -26,8 +26,8 @@ export class RbacManagementController {
    * Assigns a role to a specific employee.
    */
   assignRole = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ success: boolean; created: boolean }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ success: boolean; created: boolean }>>,
   ) => {
     const employeeId = String(req.params.id)
     const roleId = String(req.params.roleId)
@@ -39,7 +39,7 @@ export class RbacManagementController {
   /**
    * Revokes a role from a specific employee.
    */
-  revokeRole = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  revokeRole = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     const employeeId = String(req.params.id)
     const roleId = String(req.params.roleId)
     const actorId = req.user?.empId
@@ -50,7 +50,7 @@ export class RbacManagementController {
   /**
    * Replaces the full role set of a specific employee.
    */
-  updateRoles = async (req: AuthRequest, res: Response<ApiResponse<void>>) => {
+  updateRoles = async (req: IAuthRequest, res: Response<IApiResponse<void>>) => {
     const employeeId = String(req.params.id)
     const { roleIds, version } = req.body
     const actorId = req.user?.empId
@@ -61,7 +61,7 @@ export class RbacManagementController {
   /**
    * Retrieves all permissions assigned to a specific role.
    */
-  getRolePermissions = async (req: AuthRequest, res: Response<ApiResponse<Permission[]>>) => {
+  getRolePermissions = async (req: IAuthRequest, res: Response<IApiResponse<IPermission[]>>) => {
     const roleId = String(req.params.id)
     const permissions = await this.roleService.getRolePermissions(roleId)
     res.status(HttpStatusCode.OK).json({ data: permissions, error: null })
@@ -71,8 +71,8 @@ export class RbacManagementController {
    * Assigns a permission to a specific role.
    */
   assignPermission = async (
-    req: AuthRequest,
-    res: Response<ApiResponse<{ success: boolean; created: boolean }>>,
+    req: IAuthRequest,
+    res: Response<IApiResponse<{ success: boolean; created: boolean }>>,
   ) => {
     const roleId = String(req.params.id)
     const permissionId = String(req.params.permissionId)
@@ -84,7 +84,7 @@ export class RbacManagementController {
   /**
    * Revokes a permission from a specific role.
    */
-  revokePermission = async (req: AuthRequest, res: Response<ApiResponse<boolean>>) => {
+  revokePermission = async (req: IAuthRequest, res: Response<IApiResponse<boolean>>) => {
     const roleId = String(req.params.id)
     const permissionId = String(req.params.permissionId)
     const actorId = req.user?.empId
@@ -95,7 +95,7 @@ export class RbacManagementController {
   /**
    * Replaces the full permission set of a specific role.
    */
-  updatePermissions = async (req: AuthRequest, res: Response<ApiResponse<void>>) => {
+  updatePermissions = async (req: IAuthRequest, res: Response<IApiResponse<void>>) => {
     const roleId = String(req.params.id)
     const { permissionIds } = req.body
     const actorId = req.user?.empId

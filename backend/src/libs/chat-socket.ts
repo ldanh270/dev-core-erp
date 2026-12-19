@@ -2,21 +2,41 @@ import { CHAT_CONFIG, CHAT_SOCKET_EVENT } from "@/configs/entities/chat.config.t
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { eventBus } from "@/libs/event-bus.ts"
-import type { DomainEvents } from "@/libs/event-bus.ts"
+import type { IDomainEvents } from "@/libs/event-bus.ts"
 import { getAllowedOrigins, isOriginAllowed } from "@/middlewares/cors.middleware.ts"
 import type {
-  ChatSocketClientToServerEvents,
-  ChatSocketData,
-  ChatSocketServerToClientEvents,
+  IChatSocketClientToServerEvents,
+  IChatSocketData,
+  IChatSocketServerToClientEvents,
 } from "@/types/chat-socket.types.ts"
 import type { IChatService } from "@/types/chat.types.ts"
 import { JwtUtil } from "@/utils/jwt.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import type { Server as HttpServer } from "node:http"
 import { Server } from "socket.io"
 
 const employeeRoom = (employeeId: string) => `employee:${employeeId}`
 const conversationRoom = (conversationId: string) => `conversation:${conversationId}`
+const ACCESS_TOKEN_COOKIE = "access_token"
+
+/**
+ * Extracts a single named cookie value from an HTTP `Cookie` header without external dependencies.
+ *
+ * @param cookieHeader - Raw `Cookie` header sent on the Socket.IO upgrade request.
+ * @param cookieName - Exact cookie key to extract.
+ * @returns Decoded cookie value, or `null` when absent.
+ */
+function extractCookieValue(cookieHeader: string | undefined, cookieName: string): string | null {
+  if (!cookieHeader) return null
+  for (const part of cookieHeader.split(";")) {
+    const [rawName, ...rest] = part.trim().split("=")
+    if (rawName === cookieName && rest.length > 0) {
+      return decodeURIComponent(rest.join("="))
+    }
+  }
+  return null
+}
 
 /**
  * Attaches an authenticated Socket.IO gateway for chat events, presence, typing, and read receipts.
@@ -24,12 +44,17 @@ const conversationRoom = (conversationId: string) => `conversation:${conversatio
 export function attachChatSocket(
   httpServer: HttpServer,
   chatService: IChatService,
-): Server<ChatSocketClientToServerEvents, ChatSocketServerToClientEvents, object, ChatSocketData> {
+): Server<
+  IChatSocketClientToServerEvents,
+  IChatSocketServerToClientEvents,
+  object,
+  IChatSocketData
+> {
   const io = new Server<
-    ChatSocketClientToServerEvents,
-    ChatSocketServerToClientEvents,
+    IChatSocketClientToServerEvents,
+    IChatSocketServerToClientEvents,
     object,
-    ChatSocketData
+    IChatSocketData
   >(httpServer, {
     path: "/api/socket.io",
     cors: {
@@ -47,8 +72,11 @@ export function attachChatSocket(
   const onlineSocketIds = new Map<string, Set<string>>()
 
   io.use(async (socket, next) => {
-    const token = socket.handshake.auth.token
-    if (typeof token !== "string") {
+    const cookieToken = extractCookieValue(socket.handshake.headers.cookie, ACCESS_TOKEN_COOKIE)
+    const authToken =
+      typeof socket.handshake.auth.token === "string" ? socket.handshake.auth.token : null
+    const token = cookieToken ?? authToken
+    if (!token) {
       next(new Error("Unauthorized"))
       return
     }
@@ -72,7 +100,7 @@ export function attachChatSocket(
       socket.data.employeeId = employee.id
       next()
     } catch (error) {
-      console.error("Failed to authenticate chat socket:", error)
+      logger.error("Failed to authenticate chat socket:", error)
       next(new Error("Authentication failed"))
     }
   })
@@ -103,7 +131,7 @@ export function attachChatSocket(
           lastReadAt: new Date().toISOString(),
         })
       } catch (error) {
-        console.error("Chat socket conversation join failed:", error)
+        logger.error("Chat socket conversation join failed:", error)
         socket.emit(CHAT_SOCKET_EVENT.ERROR, { message: "Không thể tham gia cuộc trò chuyện." })
       }
     })
@@ -131,7 +159,7 @@ export function attachChatSocket(
           lastReadAt: new Date().toISOString(),
         })
       } catch (error) {
-        console.error("Chat socket read receipt failed:", error)
+        logger.error("Chat socket read receipt failed:", error)
         socket.emit(CHAT_SOCKET_EVENT.ERROR, { message: "Không thể cập nhật trạng thái đã xem." })
       }
     })
@@ -152,7 +180,7 @@ export function attachChatSocket(
     })
   })
 
-  const publishChatMessage = ({ recipientEmployeeId, event }: DomainEvents["chat:message"]) => {
+  const publishChatMessage = ({ recipientEmployeeId, event }: IDomainEvents["chat:message"]) => {
     io.to(employeeRoom(recipientEmployeeId))
       .timeout(CHAT_CONFIG.SOCKET_ACK_TIMEOUT_MS)
       .emit(CHAT_SOCKET_EVENT.MESSAGE, event, (error) => {

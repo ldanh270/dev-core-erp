@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react"
 
-export interface UseAttendanceSummaryPeriodReturn {
+export interface IUseAttendanceSummaryPeriodReturn {
   year: number
   month: number
   setYear: React.Dispatch<React.SetStateAction<number>>
@@ -13,7 +13,7 @@ export interface UseAttendanceSummaryPeriodReturn {
  * Custom hook to manage attendance summary month and year navigation.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
-export function useAttendanceSummaryPeriod(): UseAttendanceSummaryPeriodReturn {
+export function useAttendanceSummaryPeriod(): IUseAttendanceSummaryPeriodReturn {
   const now = new Date()
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth())

@@ -1,13 +1,13 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { ACTIVITY_LOG_TTL, PASSWORD_RESET_STATUS } from "@/configs/auth/auth.config.ts"
 import {
-  ActivityLogItem,
-  ActivityLogQuery,
-  AuthEmployeeDocument,
+  IActivityLogItem,
+  IActivityLogQuery,
+  IAuthEmployeeDocument,
   IAuthRepository,
-  LockedAccountItem,
-  PaginatedActivityLogsDto,
-  RefreshTokenDocument,
+  ILockedAccountItem,
+  IPaginatedActivityLogsDto,
+  IRefreshTokenDocument,
+  SecurityTimeRange,
 } from "@/types/auth.types.ts"
 
 import {
@@ -35,7 +35,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Finds an employee by ID
    */
-  async findById(id: string): Promise<AuthEmployeeDocument | null> {
+  async findById(id: string): Promise<IAuthEmployeeDocument | null> {
     const employee = await this.prisma.employee.findFirst({
       where: { id, deletedAt: null },
     })
@@ -59,7 +59,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    * Finds an employee by identifier (username or email)
    * Normalizes input by trimming and converting to lowercase
    */
-  async findAuthByIdentifier(identifier: string): Promise<AuthEmployeeDocument | null> {
+  async findAuthByIdentifier(identifier: string): Promise<IAuthEmployeeDocument | null> {
     const normalizedIdentifier = identifier.trim().toLowerCase()
     const employee = await this.prisma.employee.findFirst({
       where: {
@@ -86,7 +86,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Finds an employee by email
    */
-  async findAuthByEmail(email: string): Promise<AuthEmployeeDocument | null> {
+  async findAuthByEmail(email: string): Promise<IAuthEmployeeDocument | null> {
     const normalizedEmail = email.trim().toLowerCase()
     const employee = await this.prisma.employee.findFirst({
       where: { email: normalizedEmail, deletedAt: null },
@@ -114,7 +114,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     return this.prisma.passwordResetRequest.findFirst({
       where: {
         token,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
     })
   }
@@ -126,7 +126,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     return this.prisma.passwordResetRequest.findFirst({
       where: {
         employeeId,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
     })
   }
@@ -138,10 +138,10 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
     await this.prisma.passwordResetRequest.updateMany({
       where: {
         employeeId,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
       },
       data: {
-        status: PasswordResetStatus.expired,
+        status: PasswordResetStatus.EXPIRED,
       },
     })
   }
@@ -158,7 +158,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       data: {
         employeeId: data.employeeId,
         token: data.token,
-        status: PasswordResetStatus.pending,
+        status: PasswordResetStatus.PENDING,
         expiresAt: data.expiresAt,
       },
     })
@@ -169,11 +169,11 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    */
   async updateResetRequestStatus(requestId: string, status: string): Promise<void> {
     let dbStatus: PasswordResetStatus
-    if (status === PASSWORD_RESET_STATUS.USED) dbStatus = PasswordResetStatus.used
-    else if (status === PASSWORD_RESET_STATUS.EXPIRED) dbStatus = PasswordResetStatus.expired
-    else if (status === PASSWORD_RESET_STATUS.APPROVED) dbStatus = PasswordResetStatus.approved
-    else if (status === PASSWORD_RESET_STATUS.REJECTED) dbStatus = PasswordResetStatus.rejected
-    else dbStatus = PasswordResetStatus.pending
+    if (status === PASSWORD_RESET_STATUS.USED) dbStatus = PasswordResetStatus.USED
+    else if (status === PASSWORD_RESET_STATUS.EXPIRED) dbStatus = PasswordResetStatus.EXPIRED
+    else if (status === PASSWORD_RESET_STATUS.APPROVED) dbStatus = PasswordResetStatus.APPROVED
+    else if (status === PASSWORD_RESET_STATUS.REJECTED) dbStatus = PasswordResetStatus.REJECTED
+    else dbStatus = PasswordResetStatus.PENDING
 
     await this.prisma.passwordResetRequest.update({
       where: { id: requestId },
@@ -201,7 +201,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Finds a refresh token by hash
    */
-  async findRefreshTokenByHash(tokenHash: string): Promise<RefreshTokenDocument | null> {
+  async findRefreshTokenByHash(tokenHash: string): Promise<IRefreshTokenDocument | null> {
     return this.prisma.refreshToken.findUnique({
       where: { tokenHash },
     })
@@ -235,7 +235,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Updates employee authentication fields
    */
-  async updateAuthEmployee(empId: string, data: Partial<AuthEmployeeDocument>): Promise<void> {
+  async updateAuthEmployee(empId: string, data: Partial<IAuthEmployeeDocument>): Promise<void> {
     await this.prisma.employee.update({
       where: { id: empId },
       data: {
@@ -243,7 +243,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
         lockedUntil: data.lockedUntil,
         passwordHash: data.passwordHash,
         lastLoginAt: data.lastLoginAt,
-      } as any,
+      },
     })
   }
 
@@ -252,15 +252,16 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    */
   async logActivity(data: {
     empId?: string
-    category: "auth" | "role" | "security"
+    category: "AUTH" | "ROLE" | "SECURITY"
     actionType:
-      | "login"
-      | "logout"
-      | "failed_login"
-      | "role_assigned"
-      | "role_revoked"
-      | "account_locked"
-      | "account_unlocked"
+      | "LOGIN"
+      | "LOGOUT"
+      | "FAILED_LOGIN"
+      | "ROLE_ASSIGNED"
+      | "ROLE_REVOKED"
+      | "ACCOUNT_LOCKED"
+      | "ACCOUNT_UNLOCKED"
+      | "TOKEN_REUSE_DETECTED"
     ipAddress?: string
     timestamp: Date
     details?: string
@@ -291,7 +292,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Lists activity logs with pagination and filters
    */
-  async listActivityLogs(query: ActivityLogQuery): Promise<PaginatedActivityLogsDto> {
+  async listActivityLogs(query: IActivityLogQuery): Promise<IPaginatedActivityLogsDto> {
     const { page = 1, limit = 20, employeeId, category, actionType, fromDate, toDate } = query
 
     const skip = (page - 1) * limit
@@ -329,14 +330,14 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       this.prisma.activityLog.count({ where }),
     ])
 
-    const data: ActivityLogItem[] = logs.map((log) => ({
+    const data: IActivityLogItem[] = logs.map((log) => ({
       id: log.id,
       employeeId: log.employeeId,
       employeeName: log.employee?.fullName,
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }))
 
@@ -354,7 +355,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Gets a single activity log by ID
    */
-  async getActivityLogById(id: string): Promise<ActivityLogItem | null> {
+  async getActivityLogById(id: string): Promise<IActivityLogItem | null> {
     const log = await this.prisma.activityLog.findUnique({
       where: { id },
       include: {
@@ -375,7 +376,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }
   }
@@ -386,7 +387,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   async getActivityLogByIdForEmployee(
     id: string,
     employeeId: string,
-  ): Promise<ActivityLogItem | null> {
+  ): Promise<IActivityLogItem | null> {
     const log = await this.prisma.activityLog.findFirst({
       where: {
         id,
@@ -410,7 +411,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }
   }
@@ -418,7 +419,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
   /**
    * Gets all currently locked employees
    */
-  async getLockedEmployees(): Promise<LockedAccountItem[]> {
+  async getLockedEmployees(): Promise<ILockedAccountItem[]> {
     const now = new Date()
     const employees = await this.prisma.employee.findMany({
       where: {
@@ -460,9 +461,9 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    * Counts logs by type within a time range
    */
   async countActivityLogs(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     actionType: string,
-    timeRange: any = "today",
+    timeRange: SecurityTimeRange = "today",
   ): Promise<number> {
     let gteDate: Date | undefined
 
@@ -490,9 +491,9 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
    * Gets recent activity logs by category
    */
   async getRecentLogsByCategory(
-    category: "auth" | "role" | "security",
+    category: "AUTH" | "ROLE" | "SECURITY",
     limit: number,
-  ): Promise<ActivityLogItem[]> {
+  ): Promise<IActivityLogItem[]> {
     const logs = await this.prisma.activityLog.findMany({
       where: {
         category: category as ActivityCategory,
@@ -517,7 +518,7 @@ export class PrismaAuthRepository extends BaseRepository implements IAuthReposit
       category: log.category,
       actionType: log.actionType,
       ipAddress: log.ipAddress,
-      details: log.details as any,
+      details: (log.details ?? undefined) as Record<string, unknown> | undefined,
       createdAt: log.createdAt,
     }))
   }

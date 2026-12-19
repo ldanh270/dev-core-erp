@@ -6,9 +6,11 @@ import { authenticate } from "@/middlewares/auth.middleware.ts"
 import { requireAnyPermission, requirePermission } from "@/middlewares/permission.middleware.ts"
 import { PrismaApplicationRepository } from "@/repositories/application.repository.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
+import { PrismaLeaveBalanceRepository } from "@/repositories/leave-balance.repository.ts"
 import { PrismaPositionRepository } from "@/repositories/position.repository.ts"
 import { PrismaProjectRepository } from "@/repositories/project.repository.ts"
 import { ApplicationService } from "@/services/application.service.ts"
+import { LeaveBalanceService } from "@/services/leave-balance.service.ts"
 import { PositionService } from "@/services/position.service.ts"
 
 import express from "express"
@@ -32,13 +34,20 @@ const positionService = new PositionService(
   projectRepository,
   prisma,
 )
-const service = new ApplicationService(repository, positionService)
+const leaveBalanceRepository = new PrismaLeaveBalanceRepository(prisma)
+const leaveBalanceService = new LeaveBalanceService(leaveBalanceRepository)
+const service = new ApplicationService(
+  repository,
+  positionService,
+  leaveBalanceService,
+  leaveBalanceRepository,
+)
 const controller = new ApplicationController(service)
 
 // All routes require authentication
 applicationRoutes.use(authenticate)
 
-// ─── Multer (memory storage — no temp files on disk) ─────────────────────────
+// Multer (memory storage — no temp files on disk)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: UPLOAD_CONFIG.MAX_FILE_SIZE },
@@ -51,7 +60,7 @@ const upload = multer({
   },
 })
 
-// ─── Employee endpoints ───────────────────────────────────────
+// Employee endpoints
 
 // Upload an attachment for an application
 applicationRoutes.post(
@@ -69,7 +78,7 @@ applicationRoutes.post("/bulk", controller.submitBulk)
 // List own applications (with pagination + filters)
 applicationRoutes.get("/me", controller.listMine)
 
-// ─── Manager endpoints ────────────────────────────────────────
+// Manager endpoints
 
 // List applications that the current user has permission to approve (or is a swap partner for)
 applicationRoutes.get("/approvals", controller.listApprovals)

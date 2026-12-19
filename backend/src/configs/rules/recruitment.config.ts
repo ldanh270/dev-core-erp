@@ -6,15 +6,13 @@ import {
   TERMINAL_APPLICATION_STATUSES,
 } from "@/configs/entities/recruitment.config"
 
-// ── Type Aliases ──────────────────────────────────────────────────────────────
+// Type Aliases
 
 type BgcGroup = (typeof BGC_GROUP)[keyof typeof BGC_GROUP]
 type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // APPLICATION STATUS TRANSITIONS
 // Defines valid status transitions for the recruitment application lifecycle
-// ═══════════════════════════════════════════════════════════════════════════════
 
 type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
@@ -87,10 +85,8 @@ export function isTerminalApplicationStatus(status: ApplicationStatus): boolean 
   return (TERMINAL_APPLICATION_STATUSES as readonly ApplicationStatus[]).includes(status)
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // BACKGROUND CHECK STRATEGY CONFIG
 // Defines which checks are required for each BGC group (A, B, C, D)
-// ═══════════════════════════════════════════════════════════════════════════════
 
 export type BgcCheckField =
   | "idVerified"
@@ -102,14 +98,14 @@ export type BgcCheckField =
   | "financialCheckCompleted"
   | "creditScoreCheck"
 
-export interface BgcCheckDefinition {
+export interface IBgcCheckDefinition {
   name: string
   description: string
   field: BgcCheckField
   required: boolean
 }
 
-export const BGC_CHECKS: Record<BgcGroup, BgcCheckDefinition[]> = {
+export const BGC_CHECKS: Record<BgcGroup, IBgcCheckDefinition[]> = {
   [BGC_GROUP.A]: [
     {
       name: "ID Verification",
@@ -198,19 +194,17 @@ export const BGC_STATUS_TRANSITIONS: Record<BgcStatus, BgcStatus[]> = {
   [BGC_STATUS.FAILED]: [],
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // KANBAN COLUMN MAPPING
 // Maps application status to Kanban columns for UI
-// ═══════════════════════════════════════════════════════════════════════════════
 
-export interface KanbanColumn {
+export interface IKanbanColumn {
   id: string
   title: string
   statuses: ApplicationStatus[]
   color: string
 }
 
-export const KANBAN_COLUMNS: KanbanColumn[] = [
+export const KANBAN_COLUMNS: IKanbanColumn[] = [
   {
     id: "new",
     title: "New Applications",
@@ -249,19 +243,17 @@ export const KANBAN_COLUMNS: KanbanColumn[] = [
   },
 ]
 
-// ═══════════════════════════════════════════════════════════════════════════════
 // EMAIL TEMPLATE MAPPING
 // Maps status changes to email templates
-// ═══════════════════════════════════════════════════════════════════════════════
 
-export interface EmailTemplateMapping {
+export interface IEmailTemplateMapping {
   status: ApplicationStatus
   templateKey: string
   sendEmail: boolean
   requiresConfirmation: boolean
 }
 
-export const STATUS_EMAIL_MAPPINGS: EmailTemplateMapping[] = [
+export const STATUS_EMAIL_MAPPINGS: IEmailTemplateMapping[] = [
   {
     status: RECRUITMENT_APPLICATION_STATUS.REVIEWING,
     templateKey: "application_under_review",

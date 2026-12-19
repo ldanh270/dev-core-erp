@@ -1,7 +1,7 @@
 import { prisma } from "@/libs/database"
 import type {
-  CreateInterviewRoundInput,
-  UpdateInterviewRoundInput,
+  ICreateInterviewRoundInput,
+  IUpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
@@ -9,25 +9,25 @@ import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 export class InterviewRoundRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateInterviewRoundInput): Promise<{ id: string }> {
+  async create(data: ICreateInterviewRoundInput): Promise<{ id: string }> {
     return this.db.interviewRound.create({
       data: {
         applicationId: data.applicationId,
         roundNumber: data.roundNumber,
         title: data.title,
-        format: data.format ?? "video_call",
+        format: data.format ?? "VIDEO_CALL",
         scheduledAt: new Date(data.scheduledAt),
         durationMinutes: data.durationMinutes ?? 60,
         location: data.location,
         meetingLink: data.meetingLink,
         interviewerIds: data.interviewerIds,
-        status: "scheduled",
+        status: "SCHEDULED",
       },
       select: { id: true },
     })
   }
 
-  async createAndStart(data: CreateInterviewRoundInput) {
+  async createAndStart(data: ICreateInterviewRoundInput) {
     return this.db.$transaction(async (tx) => {
       const application = await tx.recruitmentApplication.findUnique({
         where: { id: data.applicationId },
@@ -40,20 +40,20 @@ export class InterviewRoundRepository {
           applicationId: data.applicationId,
           roundNumber: data.roundNumber,
           title: data.title,
-          format: data.format ?? "video_call",
+          format: data.format ?? "VIDEO_CALL",
           scheduledAt: new Date(data.scheduledAt),
           durationMinutes: data.durationMinutes ?? 60,
           location: data.location,
           meetingLink: data.meetingLink,
           interviewerIds: data.interviewerIds,
-          status: "scheduled",
+          status: "SCHEDULED",
         },
         select: { id: true },
       })
 
       await tx.recruitmentApplication.update({
         where: { id: application.id },
-        data: { status: "interviewing" },
+        data: { status: "INTERVIEWING" },
       })
 
       return interview
@@ -93,7 +93,7 @@ export class InterviewRoundRepository {
     })
   }
 
-  async update(id: string, data: UpdateInterviewRoundInput) {
+  async update(id: string, data: IUpdateInterviewRoundInput) {
     const updateData: Prisma.InterviewRoundUpdateInput = {}
 
     if (data.title !== undefined) updateData.title = data.title
@@ -117,7 +117,7 @@ export class InterviewRoundRepository {
     return this.db.interviewRound.update({
       where: { id },
       data: {
-        status: "completed",
+        status: "COMPLETED",
         result: (result ?? "pending") as $Enums.InterviewResult,
         feedback,
       },
@@ -145,24 +145,24 @@ export class InterviewRoundRepository {
       if (!existing) throw new Error("Interview round not found")
 
       const nextStatus =
-        result === "fail"
-          ? "rejected"
-          : result === "pass"
+        result === "FAIL"
+          ? "REJECTED"
+          : result === "PASS"
             ? (await tx.interviewRound.count({
                 where: {
                   applicationId: existing.applicationId,
                   roundNumber: { gt: existing.roundNumber },
                 },
               })) > 0
-              ? "interviewing"
-              : "final_review"
+              ? "INTERVIEWING"
+              : "FINAL_REVIEW"
             : undefined
 
       const interview = await tx.interviewRound.update({
         where: { id },
         data: {
-          status: "completed",
-          result: (result ?? "pending") as $Enums.InterviewResult,
+          status: "COMPLETED",
+          result: (result ?? "PENDING") as $Enums.InterviewResult,
           feedback,
         },
         include: {
@@ -184,7 +184,7 @@ export class InterviewRoundRepository {
           where: { id: existing.applicationId },
           data: {
             status: nextStatus,
-            ...(nextStatus === "rejected" ? { rejectReason: "Failed interview" } : {}),
+            ...(nextStatus === "REJECTED" ? { rejectReason: "Failed interview" } : {}),
           },
         })
       }
@@ -196,14 +196,14 @@ export class InterviewRoundRepository {
   async cancel(id: string) {
     return this.db.interviewRound.update({
       where: { id },
-      data: { status: "cancelled" },
+      data: { status: "CANCELLED" },
     })
   }
 
   async markNoShow(id: string) {
     return this.db.interviewRound.update({
       where: { id },
-      data: { status: "no_show", result: "no_show" },
+      data: { status: "NO_SHOW", result: "NO_SHOW" },
     })
   }
 
@@ -211,8 +211,28 @@ export class InterviewRoundRepository {
     return this.db.interviewRound.delete({ where: { id } })
   }
 
-  async getUpcoming(interviewerId?: string, _days?: number) {
+  /**
+   * Lists upcoming interview rounds, optionally scoped to a specific interviewer and day horizon.
+   * Caps result size at 200 rows and filters out soft-deleted interviewer profiles.
+   *
+   * @param interviewerId - Optional employee CUID to filter rounds assigned to that interviewer.
+   * @param days - Optional positive lookahead window in days from now.
+   * @returns Ordered list of upcoming interview rounds hydrated with active interviewer metadata.
+   */
+  async getUpcoming(interviewerId?: string, days?: number) {
+    const where: Prisma.InterviewRoundWhereInput = {}
+    if (interviewerId) {
+      where.interviewerIds = { has: interviewerId }
+    }
+    if (typeof days === "number" && Number.isFinite(days) && days > 0) {
+      const now = new Date()
+      const endDate = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
+      where.scheduledAt = { gte: now, lte: endDate }
+    }
+
     const rounds = await this.db.interviewRound.findMany({
+      where,
+      take: 200,
       include: {
         application: {
           include: {
@@ -234,7 +254,7 @@ export class InterviewRoundRepository {
     const allInterviewerIds = rounds.flatMap((r) => r.interviewerIds || [])
     if (allInterviewerIds.length > 0) {
       const employees = await this.db.employee.findMany({
-        where: { id: { in: allInterviewerIds } },
+        where: { id: { in: allInterviewerIds }, deletedAt: null },
         select: { id: true, fullName: true, email: true },
       })
       const empMap = new Map(employees.map((e) => [e.id, e]))

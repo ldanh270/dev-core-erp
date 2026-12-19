@@ -1,10 +1,10 @@
 import { IApplicationType } from "@/types/attendance.types.ts"
 import {
-  CreatePositionDto,
+  ICreatePositionDto,
+  IPosition,
   IPositionRepository,
-  Position,
-  ProjectPositionRule,
-  UpdatePositionDto,
+  IProjectPositionRule,
+  IUpdatePositionDto,
 } from "@/types/position.types.ts"
 import { TaskTracker } from "@/types/task.types.ts"
 
@@ -24,12 +24,12 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * Retrieves all non-deleted positions from the database.
    * @returns Array of positions.
    */
-  async findAll(): Promise<Position[]> {
+  async findAll(): Promise<IPosition[]> {
     const records = await this.prisma.position.findMany({
       where: { deletedAt: null },
       orderBy: { name: "asc" },
     })
-    return records as unknown as Position[]
+    return records as unknown as IPosition[]
   }
 
   /**
@@ -37,11 +37,11 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * @param id - Position ID.
    * @returns The position record or null.
    */
-  async findById(id: string): Promise<Position | null> {
+  async findById(id: string): Promise<IPosition | null> {
     const record = await this.prisma.position.findFirst({
       where: { id, deletedAt: null },
     })
-    return record as unknown as Position | null
+    return record as unknown as IPosition | null
   }
 
   /**
@@ -49,11 +49,11 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * @param code - Position code string.
    * @returns The position record or null.
    */
-  async findByCode(code: string): Promise<Position | null> {
+  async findByCode(code: string): Promise<IPosition | null> {
     const record = await this.prisma.position.findFirst({
       where: { code, deletedAt: null },
     })
-    return record as unknown as Position | null
+    return record as unknown as IPosition | null
   }
 
   /**
@@ -61,7 +61,7 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * @param data - Position details.
    * @returns The created position.
    */
-  async create(data: CreatePositionDto): Promise<Position> {
+  async create(data: ICreatePositionDto): Promise<IPosition> {
     const record = await this.prisma.position.create({
       data: {
         name: data.name,
@@ -71,7 +71,7 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
         allowedApplicationTypes: data.allowedApplicationTypes || [],
       },
     })
-    return record as unknown as Position
+    return record as unknown as IPosition
   }
 
   /**
@@ -80,7 +80,7 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * @param data - Updated position details.
    * @returns The updated position.
    */
-  async update(id: string, data: UpdatePositionDto): Promise<Position> {
+  async update(id: string, data: IUpdatePositionDto): Promise<IPosition> {
     const record = await this.prisma.position.update({
       where: { id },
       data: {
@@ -91,7 +91,7 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
         allowedApplicationTypes: data.allowedApplicationTypes,
       },
     })
-    return record as unknown as Position
+    return record as unknown as IPosition
   }
 
   /**
@@ -99,12 +99,12 @@ export class PrismaPositionRepository extends BaseRepository implements IPositio
    * @param id - Position ID.
    * @returns The soft-deleted position.
    */
-  async delete(id: string): Promise<Position> {
+  async delete(id: string): Promise<IPosition> {
     const record = await this.prisma.position.update({
       where: { id },
       data: { deletedAt: new Date() },
     })
-    return record as unknown as Position
+    return record as unknown as IPosition
   }
 
   /**

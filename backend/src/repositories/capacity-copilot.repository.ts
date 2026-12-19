@@ -10,12 +10,12 @@ import {
 } from "@/configs/entities/project.config.ts"
 import { CAPACITY_COPILOT_RULES } from "@/configs/rules/capacity-copilot.config.ts"
 import {
-  CapacityAvailabilityRow,
-  CapacityDeliveryHistoryRow,
-  CapacityProjectMemberRow,
-  CapacityProjectRow,
-  CapacityVelocityRow,
+  ICapacityAvailabilityRow,
   ICapacityCopilotRepository,
+  ICapacityDeliveryHistoryRow,
+  ICapacityProjectMemberRow,
+  ICapacityProjectRow,
+  ICapacityVelocityRow,
 } from "@/types/capacity-copilot.types.ts"
 
 import { PrismaClient } from "@prisma/client"
@@ -40,7 +40,7 @@ export class PrismaCapacityCopilotRepository
   }
 
   /** Lists active projects eligible for the scheduled cross-project capacity board. */
-  async listProjectsWithDealTarget(): Promise<CapacityProjectRow[]> {
+  async listProjectsWithDealTarget(): Promise<ICapacityProjectRow[]> {
     // Weekly cron/board only forecasts live projects that have a committed deal target.
     const projects = await this.prisma.project.findMany({
       where: {
@@ -56,7 +56,7 @@ export class PrismaCapacityCopilotRepository
     })
 
     return projects
-      .filter((project): project is CapacityProjectRow => project.dealTargetPercent !== null)
+      .filter((project): project is ICapacityProjectRow => project.dealTargetPercent !== null)
       .map((project) => ({
         id: project.id,
         name: project.name,
@@ -65,7 +65,7 @@ export class PrismaCapacityCopilotRepository
   }
 
   /** Limits an availability-triggered refresh to active projects containing that employee. */
-  async listProjectsByEmployeeWithDealTarget(employeeId: string): Promise<CapacityProjectRow[]> {
+  async listProjectsByEmployeeWithDealTarget(employeeId: string): Promise<ICapacityProjectRow[]> {
     // Availability update jobs refresh only projects touched by that employee's new free-time slots.
     const members = await this.prisma.projectMember.findMany({
       where: {
@@ -89,7 +89,7 @@ export class PrismaCapacityCopilotRepository
 
     return members
       .map((member) => member.project)
-      .filter((project): project is CapacityProjectRow => project.dealTargetPercent !== null)
+      .filter((project): project is ICapacityProjectRow => project.dealTargetPercent !== null)
       .map((project) => ({
         id: project.id,
         name: project.name,
@@ -98,7 +98,7 @@ export class PrismaCapacityCopilotRepository
   }
 
   /** Loads active members and resolves their project role with employee-position fallback. */
-  async listProjectMembers(projectId: string): Promise<CapacityProjectMemberRow[]> {
+  async listProjectMembers(projectId: string): Promise<ICapacityProjectMemberRow[]> {
     const members = await this.prisma.projectMember.findMany({
       where: { projectId, removedAt: null },
       include: {
@@ -131,7 +131,7 @@ export class PrismaCapacityCopilotRepository
   }
 
   /** Loads submitted/approved free-time slots used to calculate part-time available hours. */
-  async listWeeklyAvailabilities(weekStart: Date): Promise<CapacityAvailabilityRow[]> {
+  async listWeeklyAvailabilities(weekStart: Date): Promise<ICapacityAvailabilityRow[]> {
     // Submitted rows count as usable forecast input; Admin assignment approval is not required for capacity planning.
     const records = await this.prisma.partTimeWeeklyAvailability.findMany({
       where: {
@@ -165,7 +165,7 @@ export class PrismaCapacityCopilotRepository
   }
 
   /** Aggregates recent completed-task estimates and accepted logged hours for personal velocity. */
-  async getEmployeeVelocity(employeeId: string): Promise<CapacityVelocityRow> {
+  async getEmployeeVelocity(employeeId: string): Promise<ICapacityVelocityRow> {
     // Velocity uses completed tasks plus non-rejected spent time; rejected logs are excluded from productivity.
     const tasks = await this.prisma.task.findMany({
       where: {
@@ -190,7 +190,7 @@ export class PrismaCapacityCopilotRepository
       },
     })
 
-    return tasks.reduce<CapacityVelocityRow>(
+    return tasks.reduce<ICapacityVelocityRow>(
       (sum, task) => {
         const spentHours = task.spentTimes.reduce((total, spentTime) => total + spentTime.hours, 0)
         if (!task.estimatedTime || spentHours <= 0) return sum
@@ -213,7 +213,7 @@ export class PrismaCapacityCopilotRepository
     projectId: string,
     beforeWeekStart: Date,
     lookbackWeeks: number,
-  ): Promise<CapacityDeliveryHistoryRow[]> {
+  ): Promise<ICapacityDeliveryHistoryRow[]> {
     // Completed estimate / total estimate gives a simple historical delivery percentage.
     // This repository reads history only; it does not modify Project Task assignment or task estimates.
     const totalEstimateResult = await this.prisma.task.aggregate({
@@ -234,7 +234,7 @@ export class PrismaCapacityCopilotRepository
       return { start, end }
     }).reverse()
 
-    const rows: CapacityDeliveryHistoryRow[] = []
+    const rows: ICapacityDeliveryHistoryRow[] = []
     for (const week of weeks) {
       const [spentResult, completedResult] = await Promise.all([
         this.prisma.spentTime.aggregate({

@@ -5,6 +5,7 @@ import { MyInterviewsListView } from "@/components/features/recruitment/MyInterv
 import { MyInterviewsStatsRow } from "@/components/features/recruitment/MyInterviewsStatsRow"
 import { MyInterviewsViewSwitcher } from "@/components/features/recruitment/MyInterviewsViewSwitcher"
 import { useMyInterviews } from "@/hooks/recruitment/use-my-interviews"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Tier 2 Page Orchestrator for personal interview schedule.
@@ -12,6 +13,7 @@ import { useMyInterviews } from "@/hooks/recruitment/use-my-interviews"
  * MyInterviewsCalendarBoard, and MyInterviewsListView.
  */
 export default function MyInterviewsPage() {
+  const { t } = useLocale()
   const {
     viewMode,
     setViewMode,
@@ -36,8 +38,8 @@ export default function MyInterviewsPage() {
   return (
     <PageContainer variant="table" className="gap-4">
       <PageHeader
-        title="Lịch phỏng vấn của tôi"
-        description="Theo dõi thời khóa biểu và gửi đánh giá ứng viên các vòng phỏng vấn"
+        title={t("recruitment:interviewsOffers.myInterviews.title")}
+        description={t("recruitment:interviewsOffers.myInterviews.description")}
         actions={<MyInterviewsViewSwitcher viewMode={viewMode} onViewModeChange={setViewMode} />}
       />
 

@@ -1,6 +1,8 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import { useCallback } from "react"
 
-import type { ModuleDef, TableDef } from "../database-reference.types"
+import type { IModuleDef, ITableDef } from "../database-reference.types"
 import { useDatabaseErdTab } from "../hooks/use-database-erd-tab"
 import { DatabaseErdCanvas } from "./DatabaseErdCanvas"
 import { DatabaseErdControls } from "./DatabaseErdControls"
@@ -8,14 +10,14 @@ import { DatabaseErdControls } from "./DatabaseErdControls"
 /**
  * Props for the interactive ERD tab container.
  */
-interface DatabaseErdTabProps {
-  tables: TableDef[]
-  allTables: TableDef[]
-  modules: ModuleDef[]
+interface IDatabaseErdTabProps {
+  tables: ITableDef[]
+  allTables: ITableDef[]
+  modules: IModuleDef[]
   selectedModule: string
   onModuleChange: (moduleId: string) => void
   selectedTableName: string | null
-  onSelectTable: (table: TableDef) => void
+  onSelectTable: (table: ITableDef) => void
 }
 
 /**
@@ -30,7 +32,8 @@ export function DatabaseErdTab({
   onModuleChange,
   selectedTableName,
   onSelectTable,
-}: DatabaseErdTabProps) {
+}: IDatabaseErdTabProps) {
+  const { t } = useLocale()
   const {
     showCrossModuleRelations,
     setShowCrossModuleRelations,
@@ -47,7 +50,7 @@ export function DatabaseErdTab({
 
   const { handleSelectNode } = viewport
   const onSelectCanvasNode = useCallback(
-    (table: TableDef) => {
+    (table: ITableDef) => {
       handleSelectNode(table, onSelectTable)
     },
     [handleSelectNode, onSelectTable],
@@ -56,11 +59,11 @@ export function DatabaseErdTab({
   return (
     <section
       ref={setFullscreenTarget}
-      aria-label="Sơ đồ quan hệ cơ sở dữ liệu"
+      aria-label={t("security:databaseReference.erd.sectionAriaLabel")}
       className={`relative flex select-none flex-col overflow-hidden border border-border bg-card ${
         viewport.isFullscreen
           ? "fixed inset-0 z-40 h-dvh rounded-none p-3"
-          : "flex-1 min-h-0 h-full w-full flex flex-col rounded-xl shadow-xs"
+          : "flex-1 min-h-0 size-full  flex flex-col rounded-xl shadow-xs"
       }`}
     >
       <DatabaseErdControls

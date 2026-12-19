@@ -1,19 +1,19 @@
 import apiClient from "@/lib/api-client"
 import type {
-  CreateSpentTimeDto,
-  SpentTime,
-  SpentTimeQuery,
-  UpdateSpentTimeDto,
+  ICreateSpentTimeDto,
+  ISpentTime,
+  ISpentTimeQuery,
+  IUpdateSpentTimeDto,
 } from "@/types/spent-time.types"
 import type {
-  CreateTaskDto,
-  PaginatedTasksDto,
-  Task,
-  TaskListQuery,
-  UpdateTaskDto,
+  ICreateTaskDto,
+  IPaginatedTasksDto,
+  ITask,
+  ITaskListQuery,
+  IUpdateTaskDto,
 } from "@/types/task.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   status?: string
@@ -29,8 +29,8 @@ export const taskApi = {
    * @param query - Optional filtering and pagination criteria
    * @returns Paginated tasks result
    */
-  list: async (query?: TaskListQuery): Promise<PaginatedTasksDto> => {
-    const response = await apiClient.get<ApiResponse<PaginatedTasksDto>>("/tasks", {
+  list: async (query?: ITaskListQuery): Promise<IPaginatedTasksDto> => {
+    const response = await apiClient.get<IApiResponse<IPaginatedTasksDto>>("/tasks", {
       params: query,
     })
     return response.data.data
@@ -42,8 +42,8 @@ export const taskApi = {
    * @param id - Task unique identifier
    * @returns Detailed task entity
    */
-  getOne: async (id: string): Promise<Task> => {
-    const response = await apiClient.get<ApiResponse<Task>>(`/tasks/${id}`)
+  getOne: async (id: string): Promise<ITask> => {
+    const response = await apiClient.get<IApiResponse<ITask>>(`/tasks/${id}`)
     return response.data.data
   },
 
@@ -53,8 +53,8 @@ export const taskApi = {
    * @param data - Task creation payload
    * @returns Newly created task entity
    */
-  create: async (data: CreateTaskDto): Promise<Task> => {
-    const response = await apiClient.post<ApiResponse<Task>>("/tasks", data)
+  create: async (data: ICreateTaskDto): Promise<ITask> => {
+    const response = await apiClient.post<IApiResponse<ITask>>("/tasks", data)
     return response.data.data
   },
 
@@ -65,8 +65,8 @@ export const taskApi = {
    * @param data - Task update payload
    * @returns Updated task entity
    */
-  update: async (id: string, data: UpdateTaskDto): Promise<Task> => {
-    const response = await apiClient.patch<ApiResponse<Task>>(`/tasks/${id}`, data)
+  update: async (id: string, data: IUpdateTaskDto): Promise<ITask> => {
+    const response = await apiClient.patch<IApiResponse<ITask>>(`/tasks/${id}`, data)
     return response.data.data
   },
 
@@ -77,7 +77,7 @@ export const taskApi = {
    * @returns Resolves when task is deleted
    */
   delete: async (id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/tasks/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/tasks/${id}`)
   },
 
   /**
@@ -86,8 +86,8 @@ export const taskApi = {
    * @param query - Optional project, status, or date query parameters
    * @returns Array of spent time records
    */
-  listSpentTimes: async (query?: SpentTimeQuery): Promise<SpentTime[]> => {
-    const response = await apiClient.get<ApiResponse<SpentTime[]>>("/spent-times", {
+  listSpentTimes: async (query?: ISpentTimeQuery): Promise<ISpentTime[]> => {
+    const response = await apiClient.get<IApiResponse<ISpentTime[]>>("/spent-times", {
       params: query,
     })
     return response.data.data
@@ -99,8 +99,8 @@ export const taskApi = {
    * @param data - Spent time creation parameters
    * @returns Newly created spent time log
    */
-  logSpentTime: async (data: CreateSpentTimeDto): Promise<SpentTime> => {
-    const response = await apiClient.post<ApiResponse<SpentTime>>("/spent-times", data)
+  logSpentTime: async (data: ICreateSpentTimeDto): Promise<ISpentTime> => {
+    const response = await apiClient.post<IApiResponse<ISpentTime>>("/spent-times", data)
     return response.data.data
   },
 
@@ -111,8 +111,8 @@ export const taskApi = {
    * @param data - Update payload
    * @returns Updated spent time record
    */
-  updateSpentTime: async (id: string, data: UpdateSpentTimeDto): Promise<SpentTime> => {
-    const response = await apiClient.patch<ApiResponse<SpentTime>>(`/spent-times/${id}`, data)
+  updateSpentTime: async (id: string, data: IUpdateSpentTimeDto): Promise<ISpentTime> => {
+    const response = await apiClient.patch<IApiResponse<ISpentTime>>(`/spent-times/${id}`, data)
     return response.data.data
   },
 
@@ -123,7 +123,7 @@ export const taskApi = {
    * @returns Resolves when record is deleted
    */
   deleteSpentTime: async (id: string): Promise<void> => {
-    await apiClient.delete<ApiResponse<null>>(`/spent-times/${id}`)
+    await apiClient.delete<IApiResponse<null>>(`/spent-times/${id}`)
   },
 
   /**
@@ -132,8 +132,8 @@ export const taskApi = {
    * @param id - Spent time unique identifier
    * @returns Approved spent time record
    */
-  approveSpentTime: async (id: string): Promise<SpentTime> => {
-    const response = await apiClient.post<ApiResponse<SpentTime>>(`/spent-times/${id}/approve`)
+  approveSpentTime: async (id: string): Promise<ISpentTime> => {
+    const response = await apiClient.post<IApiResponse<ISpentTime>>(`/spent-times/${id}/approve`)
     return response.data.data
   },
 
@@ -144,8 +144,8 @@ export const taskApi = {
    * @param reason - Rejection reason explanation
    * @returns Rejected spent time record
    */
-  rejectSpentTime: async (id: string, reason: string): Promise<SpentTime> => {
-    const response = await apiClient.post<ApiResponse<SpentTime>>(`/spent-times/${id}/reject`, {
+  rejectSpentTime: async (id: string, reason: string): Promise<ISpentTime> => {
+    const response = await apiClient.post<IApiResponse<ISpentTime>>(`/spent-times/${id}/reject`, {
       reason,
     })
     return response.data.data

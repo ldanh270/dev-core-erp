@@ -1,23 +1,23 @@
-import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useConfirm } from "@/components/common"
 import {
   useDeleteWeeklyScheduleTemplate,
   useWeeklyScheduleTemplates,
 } from "@/hooks/attendance/use-weekly-schedule-templates"
+import { useLocale } from "@/hooks/use-locale"
+import { useClientPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
+import { toast } from "@/lib/toast"
 import type { IWeeklyScheduleTemplate } from "@/types/attendance.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
-
-const { WEEKLY_SCHEDULES: WEEKLY_SCHEDULE_MSGS } = ATTENDANCE_MESSAGES
 
 /**
  * Encapsulates WeeklySchedules state, search filters, pagination, and template mutations.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useWeeklySchedulesManagement() {
+  const { t } = useLocale()
+  const confirm = useConfirm()
   const { hasPermission } = usePermission()
   const canReadSchedules = hasPermission("attendance.weekly_schedule.read")
 
@@ -25,8 +25,6 @@ export function useWeeklySchedulesManagement() {
   const deleteMutation = useDeleteWeeklyScheduleTemplate()
 
   const [searchQuery, setSearchQuery] = useState("")
-  const [currentPage, setCurrentPage] = useState(1)
-  const [pageSize, setPageSize] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<IWeeklyScheduleTemplate | null>(null)
   const [applying, setApplying] = useState<IWeeklyScheduleTemplate | null>(null)
@@ -42,21 +40,22 @@ export function useWeeklySchedulesManagement() {
   }, [])
 
   const handleDelete = useCallback(
-    (id: string) => {
-      if (!window.confirm(WEEKLY_SCHEDULE_MSGS.DELETE_CONFIRM)) return
+    async (id: string) => {
+      const confirmed = await confirm({
+        title: t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.title"),
+        description: t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.description"),
+        confirmText: t("actions.delete"),
+        variant: "destructive",
+      })
+      if (!confirmed) return
       deleteMutation.mutate(id, {
         onSuccess: () => {
-          toast.success(WEEKLY_SCHEDULE_MSGS.DELETE_SUCCESS)
+          toast.success(t("attendance:holidaysShifts.weeklySchedules.deleteConfirm.success"))
         },
       })
     },
-    [deleteMutation],
+    [confirm, deleteMutation, t],
   )
-
-  const handleSearch = useCallback((value: string) => {
-    setSearchQuery(value)
-    setCurrentPage(1)
-  }, [])
 
   const filteredTemplates = useMemo(() => {
     if (!canReadSchedules) return []
@@ -69,13 +68,25 @@ export function useWeeklySchedulesManagement() {
     )
   }, [canReadSchedules, templates, searchQuery])
 
-  const totalItems = filteredTemplates.length
-  const totalPages = Math.ceil(totalItems / pageSize) || 1
+  const {
+    paginatedItems: paginatedData,
+    currentPage,
+    setCurrentPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalPages,
+    resetPage,
+    paginationConfig,
+  } = useClientPagination(filteredTemplates)
 
-  const paginatedData = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize
-    return filteredTemplates.slice(startIndex, startIndex + pageSize)
-  }, [filteredTemplates, currentPage, pageSize])
+  const handleSearch = useCallback(
+    (value: string) => {
+      setSearchQuery(value)
+      resetPage()
+    },
+    [resetPage],
+  )
 
   return {
     templates: paginatedData,
@@ -86,6 +97,7 @@ export function useWeeklySchedulesManagement() {
     setCurrentPage,
     pageSize,
     setPageSize,
+    paginationConfig,
     dialogOpen,
     setDialogOpen,
     editing,

@@ -6,8 +6,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 
-interface IssuesPaginationProps {
+interface IIssuesPaginationProps {
   currentPage: number
   setCurrentPage: React.Dispatch<React.SetStateAction<number>>
   pageSize: number
@@ -28,8 +29,8 @@ export function IssuesPagination({
   totalPages,
   startRange,
   endRange,
-}: IssuesPaginationProps) {
-  if (totalItems === 0) return null
+}: IIssuesPaginationProps) {
+  const { t } = useLocale()
 
   const getPageNumbers = () => {
     const pages: (number | string)[] = []
@@ -47,10 +48,14 @@ export function IssuesPagination({
     return pages
   }
 
-  return (
+  return totalItems === 0 ? null : (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 pt-4 border-t border-border">
       <span className="text-xs text-muted-foreground font-semibold">
-        Hiện tổng: {startRange}-{endRange}/{totalItems}
+        {t("project:ganttIssues.issues.pagination.showingTotal", {
+          start: startRange,
+          end: endRange,
+          total: totalItems,
+        })}
       </span>
 
       {totalPages > 1 && (
@@ -66,37 +71,32 @@ export function IssuesPagination({
           >
             «
           </Button>
-          {getPageNumbers().map((p, idx) => {
-            if (p === "...") {
-              return (
-                <span
-                  key={`ellipsis-${idx}`}
-                  className="text-xs text-muted-foreground font-semibold px-2"
-                >
-                  ...
-                </span>
-              )
-            }
-            const pageNum = p as number
-            const isCurrent = pageNum === currentPage
-            return (
+          {getPageNumbers().map((p, idx) =>
+            p === "..." ? (
+              <span
+                key={`ellipsis-${idx}`}
+                className="text-xs text-muted-foreground font-semibold px-2"
+              >
+                ...
+              </span>
+            ) : (
               <Button
-                key={`page-${pageNum}`}
-                variant={isCurrent ? "default" : "ghost"}
+                key={`page-${p as number}`}
+                variant={p === currentPage ? "default" : "ghost"}
                 size="icon"
                 onClick={() => {
-                  setCurrentPage(pageNum)
+                  setCurrentPage(p as number)
                 }}
                 className={`rounded-full size-7 p-0 text-xs font-bold ${
-                  isCurrent
+                  p === currentPage
                     ? "bg-primary text-primary-foreground hover:bg-primary/95"
                     : "hover:bg-background"
                 }`}
               >
-                {pageNum}
+                {p}
               </Button>
-            )
-          })}
+            ),
+          )}
           <Button
             variant="ghost"
             size="icon"
@@ -112,7 +112,9 @@ export function IssuesPagination({
       )}
 
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground font-semibold">Mỗi trang:</span>
+        <span className="text-xs text-muted-foreground font-semibold">
+          {t("project:ganttIssues.issues.pagination.perPage")}
+        </span>
         <Select
           value={String(pageSize)}
           onValueChange={(val) => {

@@ -1,6 +1,6 @@
 import { ProfileController } from "@/controllers/profile.controller.ts"
 import { prisma } from "@/libs/database.ts"
-import { type AuthRequest, authenticate } from "@/middlewares/auth.middleware.ts"
+import { type IAuthRequest, authenticate } from "@/middlewares/auth.middleware.ts"
 import { PrismaProfileRepository } from "@/repositories/profile.repository.ts"
 import { ProfileService } from "@/services/profile.service.ts"
 
@@ -13,12 +13,12 @@ import multer from "multer"
  */
 const profileRoutes = express.Router()
 
-// ─── DI Wiring ───────────────────────────────────────────────────────────────
+// DI Wiring
 const repository = new PrismaProfileRepository(prisma)
 const service = new ProfileService(repository)
 const controller = new ProfileController(service)
 
-// ─── Multer (memory storage — no temp files on disk) ─────────────────────────
+// Multer (memory storage — no temp files on disk)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
@@ -32,21 +32,21 @@ const upload = multer({
   },
 })
 
-// ─── Routes (all protected) ───────────────────────────────────────────────────
+// Routes (all protected)
 
 /**
  * @route GET /api/profile/me
  * @desc Get the authenticated user's profile
  * @access Private
  */
-profileRoutes.get("/me", authenticate, controller.getMyProfile as any)
+profileRoutes.get("/me", authenticate, controller.getMyProfile as express.RequestHandler)
 
 /**
  * @route PATCH /api/profile/me
  * @desc Update editable profile fields
  * @access Private
  */
-profileRoutes.patch("/me", authenticate, controller.updateMyProfile as any)
+profileRoutes.patch("/me", authenticate, controller.updateMyProfile as express.RequestHandler)
 
 /**
  * @route POST /api/profile/me/avatar
@@ -57,7 +57,7 @@ profileRoutes.post(
   "/me/avatar",
   authenticate,
   upload.single("avatar"),
-  controller.uploadAvatar as any,
+  controller.uploadAvatar as express.RequestHandler,
 )
 
 /**
@@ -65,8 +65,12 @@ profileRoutes.post(
  * @desc Change password of authenticated user
  * @access Private
  */
-profileRoutes.post("/me/change-password", authenticate, controller.changePassword as any)
+profileRoutes.post(
+  "/me/change-password",
+  authenticate,
+  controller.changePassword as express.RequestHandler,
+)
 
 profileRoutes.patch("/me/personal-employee-link", authenticate, ((req, res) =>
-  controller.updatePersonalEmployeeLink(req as AuthRequest, res)) as RequestHandler)
+  controller.updatePersonalEmployeeLink(req as IAuthRequest, res)) as RequestHandler)
 export default profileRoutes

@@ -1,16 +1,17 @@
-﻿import { CUSTOM_QUERY_TYPE } from "@/config/entities/project.config"
+import { CUSTOM_QUERY_TYPE } from "@/config/entities/project.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
+import { i18n } from "@/i18n"
 import { customQueryApi } from "@/lib/api/custom-query.api"
-import type { CustomQuery } from "@/lib/api/custom-query.api"
+import type { ICustomQuery } from "@/lib/api/custom-query.api"
+import { toast } from "@/lib/toast"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useEffect, useState } from "react"
 
 import { useMutation, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
-interface UseGanttCustomQueriesProps {
+interface IUseGanttCustomQueriesProps {
   projectId: string
   setActiveFilterKeys: (keys: string[]) => void
   setFilterStates: (
@@ -37,7 +38,7 @@ export function useGanttCustomQueries({
   setShowEstTime,
   setShowAssignee,
   setShowProgress,
-}: UseGanttCustomQueriesProps) {
+}: IUseGanttCustomQueriesProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [appliedUrlQueryId, setAppliedUrlQueryId] = useState<string | null>(null)
 
@@ -69,7 +70,7 @@ export function useGanttCustomQueries({
                 setShowProgress(data.options.showProgress)
             }
             setAppliedUrlQueryId(urlQueryId)
-            toast.success(`Đã tự động áp dụng truy vấn: ${matched.name}`)
+            toast.success(i18n.t("project:hooks.gantt.autoAppliedQuery", { name: matched.name }))
           }
         } catch (e) {
           console.error("Error parsing URL query data", e)
@@ -100,7 +101,7 @@ export function useGanttCustomQueries({
     },
     onSuccess: () => {
       void refetchSavedQueries()
-      toast.success("Đã lưu truy vấn thành công")
+      toast.success(i18n.t("project:hooks.gantt.saveQuerySuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
@@ -119,14 +120,14 @@ export function useGanttCustomQueries({
         setSearchParams(newParams)
         setAppliedUrlQueryId(null)
       }
-      toast.success("Đã xóa truy vấn thành công")
+      toast.success(i18n.t("project:hooks.gantt.deleteQuerySuccess"))
     },
     onError: (err: unknown) => {
       toast.error(extractErrorMessage(err))
     },
   })
 
-  const applySavedQuery = (savedQuery: CustomQuery) => {
+  const applySavedQuery = (savedQuery: ICustomQuery) => {
     try {
       const data = JSON.parse(savedQuery.queryData)
       if (data && Array.isArray(data.activeFilterKeys) && data.filterStates) {
@@ -146,12 +147,12 @@ export function useGanttCustomQueries({
         newParams.set("queryId", savedQuery.id)
         setSearchParams(newParams)
 
-        toast.success(`Đã áp dụng truy vấn: ${savedQuery.name}`)
+        toast.success(i18n.t("project:hooks.gantt.applyQuerySuccess", { name: savedQuery.name }))
       } else {
-        toast.error("Dữ liệu truy vấn không hợp lệ")
+        toast.error(i18n.t("project:hooks.gantt.invalidQueryData"))
       }
     } catch {
-      toast.error("Không thể đọc dữ liệu truy vấn đã lưu")
+      toast.error(i18n.t("project:hooks.gantt.readQueryFailed"))
     }
   }
 

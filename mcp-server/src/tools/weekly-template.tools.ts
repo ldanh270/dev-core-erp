@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { weeklyTemplateService } from "../services/weekly-template.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerWeeklyTemplateTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.list(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list weekly templates", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list weekly templates", extractErrorMessage(error))
       }
     },
   )
@@ -35,8 +35,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.getOne(session, templateId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch weekly template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch weekly template", extractErrorMessage(error))
       }
     },
   )
@@ -63,8 +63,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.create(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create weekly template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create weekly template", extractErrorMessage(error))
       }
     },
   )
@@ -92,8 +92,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.update(session, templateId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update weekly template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update weekly template", extractErrorMessage(error))
       }
     },
   )
@@ -110,8 +110,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.delete(session, templateId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete weekly template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete weekly template", extractErrorMessage(error))
       }
     },
   )
@@ -129,8 +129,8 @@ export const registerWeeklyTemplateTools = () => {
         const session = requireSession(sessionId)
         const data = await weeklyTemplateService.apply(session, templateId, employeeIds)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to apply weekly template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to apply weekly template", extractErrorMessage(error))
       }
     },
   )

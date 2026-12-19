@@ -16,7 +16,7 @@ export interface IGpsLocationDTO {
   radiusMeters?: number
 }
 
-// ─── WORKING SHIFT (Template) ──────────────────────────────────
+// WORKING SHIFT (Template)
 export interface ICreateWorkingShiftDTO {
   name: string
   startTime: string // "HH:mm"
@@ -25,6 +25,7 @@ export interface ICreateWorkingShiftDTO {
   breakStartTime?: string | null
   breakEndTime?: string | null
   gracePeriodMinutes?: number
+  workDayValue?: number
   /** null on PATCH removes geofence; optional on create. */
   gps?: IGpsLocationDTO | null
   isActive?: boolean
@@ -33,7 +34,7 @@ export interface ICreateWorkingShiftDTO {
 
 export interface IUpdateWorkingShiftDTO extends Partial<ICreateWorkingShiftDTO> {}
 
-// ─── SHIFT SCHEDULE (Weekly Pattern) ──────────────────────────
+// SHIFT SCHEDULE (Weekly Pattern)
 export interface IAssignShiftScheduleDTO {
   employeeId: string
   validFrom: string | Date
@@ -48,7 +49,7 @@ export interface IAssignShiftScheduleDTO {
   }[]
 }
 
-// ─── SHIFT CHANGE REQUEST ──────────────────────────────────────
+// SHIFT CHANGE REQUEST
 export interface ISubmitShiftChangeRequestDTO {
   employeeId: string
   reason: string
@@ -84,7 +85,7 @@ export interface IShiftChangeRequestService {
   getMyRequests(employeeId: string): Promise<unknown[]>
 }
 
-// ─── EMPLOYEE SHIFT (Daily Record Override) ───────────────────
+// EMPLOYEE SHIFT (Daily Record Override)
 export interface IOverrideEmployeeShiftDTO {
   employeeId: string
   shiftId: string
@@ -167,7 +168,7 @@ export interface IPlannedWeek {
   days: IPlannedWeekDay[]
 }
 
-// ─── REPOSITORY INTERFACES ────────────────────────────────────
+// REPOSITORY INTERFACES
 /**
  * Repository for working shift definitions.
  */
@@ -244,7 +245,7 @@ export interface IEmployeeShiftRepository {
   ): Promise<IEmployeeShiftWithShift>
 }
 
-// ─── SERVICE INTERFACES ───────────────────────────────────────
+// SERVICE INTERFACES
 /**
  * Service for working shifts.
  */

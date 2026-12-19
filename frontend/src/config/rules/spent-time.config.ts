@@ -7,6 +7,7 @@ import {
   SPENT_TIME_STATUSES,
   getSpentTimeStatusLabel,
 } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import type { SpentTimeStatus } from "@/types/spent-time.types"
 
 /** UI filter value for showing all spent-time statuses in project tab. */
@@ -26,29 +27,73 @@ export type SpentTimeStatusPillVariant =
   (typeof SPENT_TIME_STATUS_PILL_VARIANT)[keyof typeof SPENT_TIME_STATUS_PILL_VARIANT]
 
 export const SPENT_TIME_UI = {
-  FILTER_ALL_LABEL: "Tất cả",
-  TAB_TITLE: "Duyệt giờ làm việc (Spent Time)",
-  BULK_APPROVE_PREFIX: "Duyệt tất cả",
-  EMPTY_PROJECT_LIST: "Không có bản ghi giờ làm việc nào.",
-  APPROVE_ACTION_TITLE: "Duyệt",
-  REJECT_ACTION_TITLE: "Từ chối",
-  REJECT_REASON_PROMPT: "Lý do từ chối:",
-  TOAST_APPROVED: "Đã duyệt giờ làm việc",
-  TOAST_REJECTED: "Đã từ chối giờ làm việc",
-  TOAST_BULK_APPROVED: "Đã duyệt tất cả giờ chờ duyệt",
-  TABLE_EMPLOYEE: "Nhân viên",
-  TABLE_TASK: "Công việc",
-  TABLE_DATE: "Ngày",
-  TABLE_HOURS: "Giờ",
-  TABLE_STATUS: "Trạng thái",
-  TABLE_ACTIONS: "Thao tác",
+  get FILTER_ALL_LABEL(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.filterAll")
+  },
+  get TAB_TITLE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tabTitle")
+  },
+  get BULK_APPROVE_PREFIX(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.bulkApprovePrefix")
+  },
+  get EMPTY_PROJECT_LIST(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.emptyProjectList")
+  },
+  get APPROVE_ACTION_TITLE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.approveAction")
+  },
+  get REJECT_ACTION_TITLE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.rejectAction")
+  },
+  get REJECT_REASON_PROMPT(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.rejectReasonPrompt")
+  },
+  get TOAST_APPROVED(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.toastApproved")
+  },
+  get TOAST_REJECTED(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.toastRejected")
+  },
+  get TOAST_BULK_APPROVED(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.toastBulkApproved")
+  },
+  get TABLE_EMPLOYEE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableEmployee")
+  },
+  get TABLE_TASK(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableTask")
+  },
+  get TABLE_DATE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableDate")
+  },
+  get TABLE_HOURS(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableHours")
+  },
+  get TABLE_STATUS(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableStatus")
+  },
+  get TABLE_ACTIONS(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.tableActions")
+  },
   EMPTY_CELL: "—",
-  TASK_SECTION_TITLE: "Spent Time",
-  TASK_HOURS_SUFFIX: "giờ",
-  TASK_EMPTY_LIST: "Chưa có thời gian làm việc nào được ghi nhận.",
-  TASK_TOAST_APPROVED: "Đã duyệt Spent Time",
-  TASK_TOAST_REJECTED: "Đã từ chối Spent Time",
-  TASK_DELETE_CONFIRM: "Bạn có chắc chắn muốn xóa nhật ký này?",
+  get TASK_SECTION_TITLE(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskSectionTitle")
+  },
+  get TASK_HOURS_SUFFIX(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskHoursSuffix")
+  },
+  get TASK_EMPTY_LIST(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskEmptyList")
+  },
+  get TASK_TOAST_APPROVED(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskToastApproved")
+  },
+  get TASK_TOAST_REJECTED(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskToastRejected")
+  },
+  get TASK_DELETE_CONFIRM(): string {
+    return i18n.t("project:coreDashboard.spentTimeUi.taskDeleteConfirm")
+  },
   TASK_HOURS_BADGE_SUFFIX: "h",
 } as const
 
@@ -63,9 +108,15 @@ export function getSpentTimeStatusPillVariant(status: SpentTimeStatus): SpentTim
   }
 }
 
-export function buildSpentTimeFilterOptions(): { value: SpentTimeFilterValue; label: string }[] {
+export function buildSpentTimeFilterOptions(
+  _lng?: string,
+): { value: SpentTimeFilterValue; label: string }[] {
+  const opts = _lng ? { lng: _lng } : {}
   return [
-    { value: SPENT_TIME_FILTER.ALL, label: SPENT_TIME_UI.FILTER_ALL_LABEL },
+    {
+      value: SPENT_TIME_FILTER.ALL,
+      label: i18n.t("project:coreDashboard.spentTimeUi.filterAll", opts),
+    },
     ...SPENT_TIME_STATUSES.map((status) => ({
       value: status,
       label: getSpentTimeStatusLabel(status),

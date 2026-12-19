@@ -7,7 +7,7 @@ import { SORT_ORDER } from "@/configs/system/db.config.ts"
 
 import { Prisma } from "@prisma/client"
 
-import { AppRole } from "./role.types.ts"
+import { IAppRole } from "./role.types.ts"
 
 /**
  * Type representing valid Employee Status values.
@@ -27,7 +27,7 @@ export type WorkScheduleType = IWorkScheduleType
 /**
  * Domain interface representing an Employee object.
  */
-export interface Employee {
+export interface IEmployee {
   /** Unique ID of the employee */
   id: string
   /** Full name of the employee */
@@ -80,7 +80,7 @@ export interface Employee {
 /**
  * DTO for creating a new Employee.
  */
-export interface CreateEmployeeDto {
+export interface ICreateEmployeeDto {
   fullName: string
   email: string
   username: string
@@ -102,7 +102,7 @@ export interface CreateEmployeeDto {
 /**
  * DTO for updating an existing Employee.
  */
-export interface UpdateEmployeeDto {
+export interface IUpdateEmployeeDto {
   fullName?: string
   email?: string
   username?: string
@@ -123,7 +123,7 @@ export interface UpdateEmployeeDto {
 /**
  * Query criteria interface for retrieving filtered, paginated employees list.
  */
-export interface EmployeeListQuery {
+export interface IEmployeeListQuery {
   /** Page number for pagination (starts at 1) */
   page?: number
   /** Limit of items per page */
@@ -147,8 +147,8 @@ export interface EmployeeListQuery {
 /**
  * DTO for a paginated list of employees.
  */
-export interface PaginatedEmployeesDto {
-  data: Employee[]
+export interface IPaginatedEmployeesDto {
+  data: IEmployee[]
   meta: {
     total: number
     page: number
@@ -171,28 +171,28 @@ export interface PaginatedEmployeesDto {
  */
 export interface IEmployeeRepository {
   /** Get paginated list of employees */
-  listEmployeesPaginated(query: EmployeeListQuery): Promise<PaginatedEmployeesDto>
+  listEmployeesPaginated(query: IEmployeeListQuery): Promise<IPaginatedEmployeesDto>
   /** Lightweight list of active employees for payroll generation */
   listActiveForPayroll?(): Promise<
-    Array<Pick<Employee, "id" | "employeeType" | "workScheduleType">>
+    Array<Pick<IEmployee, "id" | "employeeType" | "workScheduleType">>
   >
   /** Find single employee by ID */
-  findById(id: string): Promise<Employee | null>
+  findById(id: string): Promise<IEmployee | null>
   /** Lightweight auth status check without role joins or PII */
   findAuthStatusById?(id: string): Promise<{ id: string; status: EmployeeStatus } | null>
   /** Create employee */
-  createEmployee(data: CreateEmployeeDto & { passwordHash: string }): Promise<Employee>
+  createEmployee(data: ICreateEmployeeDto & { passwordHash: string }): Promise<IEmployee>
   /** Update employee details */
   updateEmployee(
     id: string,
-    data: Omit<UpdateEmployeeDto, "password"> & { passwordHash?: string },
-  ): Promise<Employee | null>
+    data: Omit<IUpdateEmployeeDto, "password"> & { passwordHash?: string },
+  ): Promise<IEmployee | null>
   /** Update status of employee */
-  updateStatus(id: string, status: EmployeeStatus): Promise<Employee | null>
+  updateStatus(id: string, status: EmployeeStatus): Promise<IEmployee | null>
   /** Soft delete employee */
   deleteEmployee(id: string): Promise<boolean>
   /** Find roles assigned to an employee */
-  findRolesByEmployeeId(employeeId: string): Promise<AppRole[]>
+  findRolesByEmployeeId(employeeId: string): Promise<IAppRole[]>
   /** Assign a role to an employee (Idempotent) */
   assignRole(
     employeeId: string,
@@ -217,25 +217,25 @@ export interface IEmployeeRepository {
  */
 export interface IEmployeeService {
   /** Retrieve list of employees */
-  listEmployees(query: EmployeeListQuery): Promise<PaginatedEmployeesDto>
+  listEmployees(query: IEmployeeListQuery): Promise<IPaginatedEmployeesDto>
   /** Retrieve single employee details */
-  getEmployee(id: string): Promise<Employee | null>
+  getEmployee(id: string): Promise<IEmployee | null>
   /** Register a new employee */
-  createEmployee(data: CreateEmployeeDto & { password?: string }): Promise<Employee>
+  createEmployee(data: ICreateEmployeeDto & { password?: string }): Promise<IEmployee>
   /** Update existing employee info */
   updateEmployee(
     id: string,
-    data: UpdateEmployeeDto,
+    data: IUpdateEmployeeDto,
     actorId?: string,
     ipAddress?: string,
-  ): Promise<Employee | null>
+  ): Promise<IEmployee | null>
   /** Update employee status */
   updateStatus(
     id: string,
     status: EmployeeStatus,
     actorId?: string,
     ipAddress?: string,
-  ): Promise<Employee | null>
+  ): Promise<IEmployee | null>
   /** Remove employee record (soft delete) */
   deleteEmployee(id: string, actorId?: string): Promise<boolean>
   /** Retrieve list of approver-eligible employees for dropdown */
@@ -243,7 +243,7 @@ export interface IEmployeeService {
     { id: string; fullName: string; position: string | null; role: string }[]
   >
   /** Find roles assigned to an employee */
-  getEmployeeRoles(employeeId: string): Promise<AppRole[]>
+  getEmployeeRoles(employeeId: string): Promise<IAppRole[]>
   /** Assign a role to an employee */
   assignRole(
     employeeId: string,
@@ -261,7 +261,7 @@ export interface IEmployeeService {
   ): Promise<void>
 }
 
-export interface AuthorizationContext {
+export interface IAuthorizationContext {
   isDynamicAdmin: boolean
   roles: Set<string>
   permissions: Set<string>
@@ -271,7 +271,7 @@ export interface IAuthorizationService {
   getAuthorizationContext(
     employeeId: string,
     options?: { skipCache?: boolean },
-  ): Promise<AuthorizationContext>
+  ): Promise<IAuthorizationContext>
   invalidateUserCache(employeeId: string): Promise<void>
   invalidateGlobalVersion(): Promise<void>
   invalidateRoleCache(roleId: string): Promise<void>

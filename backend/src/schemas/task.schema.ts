@@ -1,5 +1,5 @@
 import { TASK_PRIORITIES, TASK_STATUSES, TASK_TRACKERS } from "@/configs/entities/project.config.ts"
-import { SORT_ORDER_VALUES } from "@/configs/system/db.config.ts"
+import { PAGINATION_CONFIG, SORT_ORDER_VALUES } from "@/configs/system/db.config.ts"
 
 import { z } from "zod"
 
@@ -94,8 +94,20 @@ export type UpdateTaskSchemaType = z.infer<typeof updateTaskSchema>
 
 export const listTasksQuerySchema = z.object({
   projectId: z.string().optional(),
-  page: z.string().regex(/^\d+$/).transform(Number).optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  page: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .refine((val) => val >= 1, { message: "Page must be at least 1" })
+    .optional(),
+  limit: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .refine((val) => val >= 1 && val <= PAGINATION_CONFIG.MAX_BULK_LIMIT, {
+      message: `Limit must be between 1 and ${PAGINATION_CONFIG.MAX_BULK_LIMIT}`,
+    })
+    .optional(),
   search: z.string().optional(),
   tracker: z.string().optional(),
   status: z.enum(TASK_STATUSES).optional(),

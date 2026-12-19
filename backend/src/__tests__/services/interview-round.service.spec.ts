@@ -31,7 +31,7 @@ describe("InterviewRoundService workflow", () => {
   it("starts the application workflow atomically when scheduling", async () => {
     jest
       .mocked(recruitmentApplicationService.findById)
-      .mockResolvedValue({ status: "shortlisted" } as never)
+      .mockResolvedValue({ status: "SHORTLISTED" } as never)
     jest.mocked(interviewRoundRepository.createAndStart).mockResolvedValue({ id: "interview-1" })
 
     const result = await service.create({
@@ -48,7 +48,7 @@ describe("InterviewRoundService workflow", () => {
 
   it("uses one completion command for interview and application state", async () => {
     jest.mocked(interviewRoundRepository.findById).mockResolvedValue({
-      status: "scheduled",
+      status: "SCHEDULED",
       applicationId: "application-1",
     } as never)
     jest

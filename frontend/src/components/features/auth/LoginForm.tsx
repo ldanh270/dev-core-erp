@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import type { LoginSchemaType } from "@/schemas/auth.schema"
 
 import { Database, Eye, EyeOff, KeyRound } from "lucide-react"
@@ -10,7 +12,7 @@ import { Link } from "react-router-dom"
 /**
  * Props for LoginForm component.
  */
-export interface LoginFormProps {
+export interface ILoginFormProps {
   register: UseFormRegister<LoginSchemaType>
   errors: FieldErrors<LoginSchemaType>
   showPassword: boolean
@@ -31,18 +33,22 @@ export function LoginForm({
   isLoggingIn,
   onSubmit,
   onOpenForgotPassword,
-}: LoginFormProps) {
+}: ILoginFormProps) {
+  const { t } = useLocale()
+
   return (
     <>
       <div className="space-y-2">
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Login</h2>
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+          {t("auth:login.title")}
+        </h2>
       </div>
 
       <form onSubmit={onSubmit} className="space-y-6">
         {/* Username */}
         <div className="space-y-2">
           <Label htmlFor="username" className="ml-5 text-sm font-medium text-foreground">
-            Username
+            {t("auth:login.usernameLabel")}
           </Label>
           <Input
             id="username"
@@ -59,7 +65,7 @@ export function LoginForm({
         {/* Password */}
         <div className="space-y-2">
           <Label htmlFor="password" className="ml-5 text-sm font-medium text-foreground">
-            Password
+            {t("auth:login.passwordLabel")}
           </Label>
           <div className="relative flex items-center">
             <Input
@@ -73,7 +79,9 @@ export function LoginForm({
               type="button"
               onClick={onTogglePassword}
               className="absolute right-4 text-muted-foreground hover:text-foreground transition-colors focus:outline-none cursor-pointer"
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={
+                showPassword ? t("auth:login.hidePassword") : t("auth:login.showPassword")
+              }
               tabIndex={-1}
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -90,7 +98,7 @@ export function LoginForm({
           className="w-full text-sm font-semibold rounded-full"
           disabled={isLoggingIn}
         >
-          {isLoggingIn ? "Logging in..." : "Login"}
+          {isLoggingIn ? t("auth:login.submitting") : t("auth:login.submit")}
         </Button>
       </form>
 
@@ -100,7 +108,9 @@ export function LoginForm({
           <div className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-3 text-muted-foreground">or</span>
+          <span className="bg-background px-3 text-muted-foreground">
+            {t("auth:login.orDivider")}
+          </span>
         </div>
       </div>
 
@@ -112,17 +122,17 @@ export function LoginForm({
         className="w-full text-sm font-semibold flex items-center justify-center gap-2 rounded-full border-border shadow-sm hover:bg-secondary/40"
       >
         <KeyRound size={16} />
-        <span>Reset Password</span>
+        <span>{t("auth:login.resetPasswordAction")}</span>
       </Button>
 
       {/* Public Data Architecture Reference Link */}
       <div className="pt-2 text-center">
         <Link
-          to="/database"
+          to={ROUTES.SYSTEM.DATABASE}
           className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors py-1 px-3 rounded-full hover:bg-muted/60"
         >
           <Database size={13} className="text-primary" />
-          <span>Xem Kiến trúc Dữ liệu & Sơ đồ ERD (75 Tables) &#8594;</span>
+          <span>{t("auth:login.erdLink")} &#8594;</span>
         </Link>
       </div>
     </>

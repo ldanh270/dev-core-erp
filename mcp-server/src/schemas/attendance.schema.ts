@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { ATTENDANCE_STATUSES } from "../constants/entities/attendance.config.js"
 
-// ─── Attendance ───────────────────────────────────────────────────────────────
+// Attendance
 
 /** Location payload shared by check-in, check-out, and scan */
 export const LocationSchema = z
@@ -27,7 +27,7 @@ export const GetAttendanceSchema = z
   })
   .strict()
 
-// ─── Shifts ───────────────────────────────────────────────────────────────────
+// Shifts
 
 /** Minutes from midnight (0 = 00:00, 480 = 08:00, 1020 = 17:00) */
 const minutesFromMidnight = z
@@ -53,7 +53,7 @@ export const UpdateShiftSchema = z
   })
   .strict()
 
-// ─── Schedules ────────────────────────────────────────────────────────────────
+// Schedules
 
 export const AssignScheduleSchema = z
   .object({
@@ -74,7 +74,7 @@ export const OverrideScheduleSchema = z
   })
   .strict()
 
-// ─── Shift Change Requests ────────────────────────────────────────────────────
+// Shift Change Requests
 
 export const SubmitShiftChangeSchema = z
   .object({
@@ -97,7 +97,7 @@ export const RejectShiftChangeSchema = z
   })
   .strict()
 
-// ─── Inferred types ───────────────────────────────────────────────────────────
+// Inferred types
 
 export type LocationInput = z.infer<typeof LocationSchema>
 export type GetAttendanceInput = z.infer<typeof GetAttendanceSchema>

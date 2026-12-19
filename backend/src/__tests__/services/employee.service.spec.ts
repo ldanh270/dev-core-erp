@@ -11,17 +11,17 @@ import { EmployeeService } from "../../services/employee.service"
 const prismaMock = prisma as any
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
-  EMPLOYEE_STATUS: { ACTIVE: "active", INACTIVE: "inactive", TERMINATED: "terminated" },
+  EMPLOYEE_STATUS: { ACTIVE: "ACTIVE", INACTIVE: "INACTIVE", TERMINATED: "TERMINATED" },
   SYSTEM_ROLE: { EMPLOYEE: "employee" },
   EMPLOYEE_TYPE: {
-    FULL_TIME: "full_time",
-    PART_TIME: "part_time",
-    CONTRACTOR: "contractor",
-    INTERN: "intern",
+    FULL_TIME: "FULL_TIME",
+    PART_TIME: "PART_TIME",
+    CONTRACTOR: "CONTRACTOR",
+    INTERN: "INTERN",
   },
   WORK_SCHEDULE_TYPE: {
-    FULL_TIME: "full_time",
-    PART_TIME: "part_time",
+    FULL_TIME: "FULL_TIME",
+    PART_TIME: "PART_TIME",
   },
 }))
 
@@ -265,13 +265,13 @@ describe("EmployeeService", () => {
 
   describe("updateEmployee", () => {
     it("UTCID01 - updates basic details and invalidates cache", async () => {
-      const currentEmp = { id: "emp-1", status: "active", deletedAt: null }
+      const currentEmp = { id: "emp-1", status: "ACTIVE", deletedAt: null }
       mockRepo.findById.mockResolvedValue(currentEmp)
       mockRepo.updateEmployee.mockResolvedValue({ ...currentEmp, fullName: "New Name" })
 
       const res = await service.updateEmployee("emp-1", { fullName: "New Name" })
 
-      expect(res).toEqual({ id: "emp-1", status: "active", fullName: "New Name", deletedAt: null })
+      expect(res).toEqual({ id: "emp-1", status: "ACTIVE", fullName: "New Name", deletedAt: null })
       expect(authorizationService.invalidateUserCache).toHaveBeenCalledWith("emp-1")
     })
 
@@ -307,16 +307,16 @@ describe("EmployeeService", () => {
 
   describe("updateStatus", () => {
     it("UTCID01 - updates status and logs audit if status changed to inactive", async () => {
-      const currentEmp = { id: "emp-1", status: "active", deletedAt: null }
+      const currentEmp = { id: "emp-1", status: "ACTIVE", deletedAt: null }
       mockRepo.findById.mockResolvedValue(currentEmp)
       prismaMock._mockTx.employee.update.mockResolvedValue({
         id: "emp-1",
-        status: "inactive",
+        status: "INACTIVE",
         deletedAt: null,
       })
       mockRepo.countActiveAdmins.mockResolvedValue(2)
 
-      const res = await service.updateStatus("emp-1", "inactive", "actor-1", "127.0.0.1")
+      const res = await service.updateStatus("emp-1", "INACTIVE", "actor-1", "127.0.0.1")
 
       expect(res).toEqual(currentEmp)
       expect(authorizationService.invalidateUserCache).toHaveBeenCalledWith("emp-1")
@@ -324,27 +324,27 @@ describe("EmployeeService", () => {
         actorId: "actor-1",
         targetEmployeeId: "emp-1",
         action: "EMPLOYEE_DEACTIVATED",
-        oldValue: { status: "active" },
-        newValue: { status: "inactive" },
+        oldValue: { status: "ACTIVE" },
+        newValue: { status: "INACTIVE" },
       })
     })
 
     it("UTCID02 - throws NOT_FOUND if employee to update is missing", async () => {
       mockRepo.findById.mockResolvedValue(null)
 
-      await expect(service.updateStatus("emp-0", "inactive")).rejects.toThrow("Employee not found")
+      await expect(service.updateStatus("emp-0", "INACTIVE")).rejects.toThrow("Employee not found")
     })
 
     it("UTCID03 - throws CONFLICT if status change leaves 0 admins", async () => {
-      mockRepo.findById.mockResolvedValue({ id: "emp-1", status: "active", deletedAt: null })
+      mockRepo.findById.mockResolvedValue({ id: "emp-1", status: "ACTIVE", deletedAt: null })
       prismaMock._mockTx.employee.update.mockResolvedValue({
         id: "emp-1",
-        status: "inactive",
+        status: "INACTIVE",
         deletedAt: null,
       })
       mockRepo.countActiveAdmins.mockResolvedValue(0)
 
-      await expect(service.updateStatus("emp-1", "inactive")).rejects.toThrow(
+      await expect(service.updateStatus("emp-1", "INACTIVE")).rejects.toThrow(
         "CANNOT_REMOVE_LAST_ADMIN",
       )
     })
@@ -354,7 +354,7 @@ describe("EmployeeService", () => {
     it("UTCID01 - soft deletes employee and updates status to terminated", async () => {
       mockRepo.findById.mockResolvedValue({
         id: "emp-1",
-        status: "active",
+        status: "ACTIVE",
         email: "e@e.com",
         deletedAt: null,
       })
@@ -363,7 +363,7 @@ describe("EmployeeService", () => {
         email: "e@e.com",
         deletedAt: null,
       })
-      prismaMock._mockTx.employee.update.mockResolvedValue({ id: "emp-1", status: "terminated" })
+      prismaMock._mockTx.employee.update.mockResolvedValue({ id: "emp-1", status: "TERMINATED" })
       mockRepo.countActiveAdmins.mockResolvedValue(1)
 
       const success = await service.deleteEmployee("emp-1", "actor-1")
@@ -378,7 +378,7 @@ describe("EmployeeService", () => {
     })
 
     it("UTCID02 - returns false if employee records missing during transaction", async () => {
-      mockRepo.findById.mockResolvedValue({ id: "emp-1", status: "active", deletedAt: null })
+      mockRepo.findById.mockResolvedValue({ id: "emp-1", status: "ACTIVE", deletedAt: null })
       prismaMock._mockTx.employee.findFirst.mockResolvedValue(null)
 
       const success = await service.deleteEmployee("emp-1")
@@ -389,7 +389,7 @@ describe("EmployeeService", () => {
     it("UTCID03 - throws CONFLICT when deleting last admin", async () => {
       mockRepo.findById.mockResolvedValue({
         id: "emp-1",
-        status: "active",
+        status: "ACTIVE",
         email: "e@e.com",
         deletedAt: null,
       })

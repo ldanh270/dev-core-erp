@@ -14,7 +14,8 @@ import {
   CONVERSATION_TYPE,
 } from "@/config/entities/chat.config"
 import { useConversationList } from "@/hooks/chat/use-conversation-list"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -36,9 +37,9 @@ import {
 /**
  * Properties for rendering the searchable conversation sidebar list.
  */
-interface ConversationListProps {
+interface IConversationListProps {
   /** Conversation summaries already scoped to the signed-in employee. */
-  conversations: ConversationSummaryDto[]
+  conversations: IConversationSummaryDto[]
   /** Route-selected conversation, used only for the active-row appearance. */
   activeConversationId?: string
   /** Parent callback owns navigation so the URL remains the source of selection state. */
@@ -54,13 +55,14 @@ interface ConversationListProps {
  * Pin, mute, restriction, and hide operations are delegated to mutations; selection is delegated
  * to the parent so this component does not maintain a second active-conversation state.
  */
-export const ConversationList: React.FC<ConversationListProps> = ({
+export const ConversationList: React.FC<IConversationListProps> = ({
   conversations,
   activeConversationId,
   onSelectConversation,
   onOpenNewChatModal,
   isLoading,
 }) => {
+  const { t } = useLocale()
   const {
     searchTerm,
     setSearchTerm,
@@ -78,34 +80,36 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       {/* Header */}
       <div className="p-4 border-b border-border flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
-            <MessageSquare className="w-4 h-4" />
+          <div className="size-8  rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+            <MessageSquare className="size-4 " />
           </div>
-          <h2 className="font-semibold text-base text-foreground">Tin nhắn</h2>
+          <h2 className="font-semibold text-base text-foreground">
+            {t("chat:conversationList.title")}
+          </h2>
         </div>
         <Button
           type="button"
           size={CHAT_BUTTON_SIZE.SM}
           onClick={onOpenNewChatModal}
           className="gap-1.5"
-          title="Tạo cuộc trò chuyện mới"
+          title={t("chat:conversationList.newChatTitle")}
         >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Tạo mới</span>
+          <Plus className="size-3.5 " />
+          <span>{t("chat:conversationList.newChatButton")}</span>
         </Button>
       </div>
 
       {/* Search Input */}
       <div className="p-3 border-b border-border">
         <div className="relative">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Search className="size-4  absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value)
             }}
-            placeholder="Tìm cuộc trò chuyện..."
+            placeholder={t("chat:conversationList.searchPlaceholder")}
             className="w-full pl-9 pr-3 py-1.5 rounded-full bg-muted/60 text-xs text-foreground placeholder:text-muted-foreground outline-none border border-transparent focus:border-primary/50 transition-colors"
           />
         </div>
@@ -127,7 +131,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
               filterType === CHAT_CONVERSATION_FILTER.ALL ? "" : "bg-muted text-muted-foreground"
             }
           >
-            Tất cả
+            {t("chat:conversationList.filterAll")}
           </Button>
           <Button
             type="button"
@@ -144,7 +148,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
               filterType === CHAT_CONVERSATION_FILTER.DIRECT ? "" : "bg-muted text-muted-foreground"
             }
           >
-            1-1
+            {t("chat:conversationList.filterDirect")}
           </Button>
           <Button
             type="button"
@@ -161,7 +165,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
               filterType === CHAT_CONVERSATION_FILTER.GROUP ? "" : "bg-muted text-muted-foreground"
             }
           >
-            Nhóm
+            {t("chat:conversationList.filterGroup")}
           </Button>
         </div>
       </div>
@@ -169,11 +173,13 @@ export const ConversationList: React.FC<ConversationListProps> = ({
       {/* Conversations Scroll Area */}
       <div className="flex-1 overflow-y-auto divide-y divide-border/50">
         {isLoading ? (
-          <div className="p-4 text-center text-xs text-muted-foreground">Đang tải danh sách...</div>
+          <div className="p-4 text-center text-xs text-muted-foreground">
+            {t("chat:conversationList.loading")}
+          </div>
         ) : filteredConversations.length === 0 ? (
           <div className="p-8 text-center flex flex-col items-center gap-2 text-muted-foreground">
-            <MessageSquare className="w-8 h-8 opacity-40" />
-            <p className="text-xs">Chưa có cuộc trò chuyện nào</p>
+            <MessageSquare className="size-8  opacity-40" />
+            <p className="text-xs">{t("chat:conversationList.empty")}</p>
           </div>
         ) : (
           filteredConversations.map((c) => {
@@ -192,16 +198,16 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 {/* Avatar */}
                 <div className="relative shrink-0">
                   {c.type === CONVERSATION_TYPE.GROUP ? (
-                    <div className="w-10 h-10 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
-                      <Users className="w-5 h-5" />
+                    <div className="size-10  rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold">
+                      <Users className="size-5 " />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
+                    <div className="size-10  rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold">
                       {c.avatarUrl ? (
                         <img
                           src={c.avatarUrl}
                           alt={c.title}
-                          className="w-full h-full rounded-full object-cover"
+                          className="size-full  rounded-full object-cover"
                         />
                       ) : (
                         c.title.charAt(0).toUpperCase()
@@ -213,9 +219,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                   {c.isPinned && (
                     <span
                       className="absolute -bottom-1 -right-1 p-0.5 rounded-full bg-amber-500 text-white shadow-xs"
-                      title="Đã ghim"
+                      title={t("chat:conversationList.pinnedTitle")}
                     >
-                      <Pin className="w-2.5 h-2.5 fill-current" />
+                      <Pin className="size-2.5  fill-current" />
                     </span>
                   )}
 
@@ -244,14 +250,14 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                       </span>
                       {c.isMuted && (
                         <BellOff
-                          className="w-3 h-3 text-muted-foreground shrink-0"
-                          aria-label="Đã tắt thông báo"
+                          className="size-3  text-muted-foreground shrink-0"
+                          aria-label={t("chat:conversationList.mutedAriaLabel")}
                         />
                       )}
                       {c.isRestricted && (
                         <ShieldAlert
-                          className="w-3 h-3 text-amber-500 shrink-0"
-                          aria-label="Đang bị hạn chế"
+                          className="size-3  text-amber-500 shrink-0"
+                          aria-label={t("chat:conversationList.restrictedAriaLabel")}
                         />
                       )}
                     </div>
@@ -276,9 +282,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         variant={CHAT_BUTTON_VARIANT.GHOST}
                         size={CHAT_BUTTON_SIZE.ICON_SM}
                         className="opacity-0 group-hover:opacity-100"
-                        title="Tuỳ chọn cuộc trò chuyện"
+                        title={t("chat:conversationList.optionsTitle")}
                       >
-                        <MoreVertical className="h-4 w-4" />
+                        <MoreVertical className="size-4 " />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-44">
@@ -288,7 +294,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         }}
                       >
                         {c.isPinned ? <PinOff /> : <Pin />}
-                        {c.isPinned ? "Bỏ ghim" : "Ghim lên đầu"}
+                        {c.isPinned
+                          ? t("chat:conversationList.unpin")
+                          : t("chat:conversationList.pinToTop")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={() => {
@@ -296,7 +304,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         }}
                       >
                         {c.isMuted ? <Bell /> : <BellOff />}
-                        {c.isMuted ? "Bật thông báo" : "Tắt thông báo"}
+                        {c.isMuted
+                          ? t("chat:conversationList.unmute")
+                          : t("chat:conversationList.mute")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         onSelect={() => {
@@ -304,7 +314,9 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         }}
                       >
                         {c.isRestricted ? <ShieldCheck /> : <ShieldAlert />}
-                        {c.isRestricted ? "Bỏ hạn chế" : "Hạn chế"}
+                        {c.isRestricted
+                          ? t("chat:conversationList.unrestrict")
+                          : t("chat:conversationList.restrict")}
                       </DropdownMenuItem>
                       <DropdownMenuItem
                         variant={CHAT_BUTTON_VARIANT.DESTRUCTIVE}
@@ -313,7 +325,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                         }}
                       >
                         <Trash2 />
-                        Xoá cuộc trò chuyện
+                        {t("chat:conversationList.delete")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>

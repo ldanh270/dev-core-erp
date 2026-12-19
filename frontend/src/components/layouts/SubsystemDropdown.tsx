@@ -7,21 +7,24 @@ import {
 import { BRANDING_CONFIG } from "@/config/branding.config"
 import { SUBSYSTEMS } from "@/config/subsystem.config"
 import type { SubsystemId } from "@/config/subsystem.config"
+import { useLocale } from "@/hooks/use-locale"
 import { useProfile } from "@/hooks/use-profile"
 import { useAuthStore } from "@/store/auth-store"
 import { useSidebarStore } from "@/store/sidebar-store"
 import { useSubsystemStore } from "@/store/subsystem-store"
 import { filterNavItems } from "@/utils/navigation/filter-nav-items"
 import { resolveSubsystemDestination } from "@/utils/navigation/resolve-subsystem-destination"
+import { getLocalizedSubsystemName } from "@/utils/navigation/translate-nav-label"
 
 import { ChevronsUpDown } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
-interface SubsystemDropdownProps {
+interface ISubsystemDropdownProps {
   collapsed?: boolean
 }
 
-export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps = {}) {
+export default function SubsystemDropdown({ collapsed }: ISubsystemDropdownProps = {}) {
+  useLocale()
   const navigate = useNavigate()
   const { activeSubsystem, setActiveSubsystem, getActiveSubsystemConfig } = useSubsystemStore()
   const { isCollapsed: storeCollapsed } = useSidebarStore()
@@ -69,7 +72,7 @@ export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps 
           className={`flex h-12 min-w-0 items-center rounded-xl text-sm font-medium transition-all duration-300 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${
             isCollapsed ? "w-full justify-center px-0" : "w-full justify-between px-2 gap-2"
           }`}
-          title={isCollapsed ? activeConfig?.name : undefined}
+          title={isCollapsed && activeConfig ? getLocalizedSubsystemName(activeConfig) : undefined}
         >
           <div
             className={`flex min-w-0 items-center overflow-hidden ${isCollapsed ? "justify-center" : "flex-1 gap-2"}`}
@@ -98,7 +101,7 @@ export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps 
         align={isCollapsed ? "center" : "end"}
         side="right"
         sideOffset={8}
-        className="w-[var(--sidebar-width)] min-w-[216px] rounded-xl p-1 shadow-md mt-2 ml-3"
+        className="w-(--sidebar-width) min-w-54 rounded-xl p-1 shadow-md mt-2 ml-3"
       >
         <div className="max-h-[60vh] overflow-y-auto">
           {navSubsystems.map((subsystem) => {
@@ -118,7 +121,7 @@ export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps 
                 }`}
               >
                 <div
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg ${
+                  className={`flex size-6  shrink-0 items-center justify-center rounded-lg ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-muted-foreground"
@@ -126,7 +129,9 @@ export default function SubsystemDropdown({ collapsed }: SubsystemDropdownProps 
                 >
                   <Icon size={14} />
                 </div>
-                <span className="truncate text-sm font-medium">{subsystem.name}</span>
+                <span className="truncate text-sm font-medium">
+                  {getLocalizedSubsystemName(subsystem)}
+                </span>
               </DropdownMenuItem>
             )
           })}

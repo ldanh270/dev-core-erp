@@ -1,22 +1,24 @@
-import type { HoveredTaskState } from "@/types/gantt.types"
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import type { IHoveredTaskState } from "@/types/gantt.types"
+import type { ITask } from "@/types/task.types"
 
 import React from "react"
 
 import { differenceInDays, format } from "date-fns"
-import { vi } from "date-fns/locale"
+import { enUS, vi } from "date-fns/locale"
 import { CheckCircle2, Clock, FileText } from "lucide-react"
 
-interface GanttTimelineGridProps {
+interface IGanttTimelineGridProps {
   timelineDays: Date[]
   dayWidth: number
   monthSpans: { label: string; startCol: number; endCol: number }[]
-  treeTasks: (Task & { depth: number })[]
-  getTaskGridStyle: (task: Task) => React.CSSProperties | null
+  treeTasks: (ITask & { depth: number })[]
+  getTaskGridStyle: (task: ITask) => React.CSSProperties | null
   statuses: { id: string; name: string; color?: string; isCompleted: boolean }[]
   showProgress: boolean
-  onSelectTaskForReview: (task: Task) => void
-  onHoverTask: (state: HoveredTaskState | null) => void
+  onSelectTaskForReview: (task: ITask) => void
+  onHoverTask: (state: IHoveredTaskState | null) => void
 }
 
 /** Main interactive timeline grid rendering calendar columns and task milestone bars. */
@@ -30,7 +32,10 @@ export function GanttTimelineGrid({
   showProgress,
   onSelectTaskForReview,
   onHoverTask,
-}: GanttTimelineGridProps) {
+}: IGanttTimelineGridProps) {
+  const { t, locale } = useLocale()
+  const dateFnsLocale = locale === SUPPORTED_LOCALES.EN ? enUS : vi
+
   const getDueDateCol = (dueDateStr: string | null | undefined) => {
     if (!dueDateStr) return null
     const dueDate = new Date(dueDateStr)
@@ -83,12 +88,9 @@ export function GanttTimelineGrid({
             style={{ gridTemplateColumns: `repeat(${timelineDays.length}, ${dayWidth}px)` }}
           >
             {timelineDays.map((day, idx) => {
-              const dayName = format(day, "EEEEE", { locale: vi })
+              const dayName = format(day, "EEEEE", { locale: dateFnsLocale })
               const dayNum = format(day, "d")
-              const isWeekend =
-                ["T7", "CN", "S", "Su"].includes(dayName) ||
-                day.getDay() === 0 ||
-                day.getDay() === 6
+              const isWeekend = day.getDay() === 0 || day.getDay() === 6
               return (
                 <div
                   key={idx}
@@ -108,14 +110,14 @@ export function GanttTimelineGrid({
 
         {/* Rows: Task bars display */}
         <div className="flex flex-col relative">
-          {treeTasks.map((task: Task) => {
+          {treeTasks.map((task: ITask) => {
             const gridStyle = getTaskGridStyle(task)
             const isOverdue =
-              task.status !== "done" && task.dueDate && new Date(task.dueDate) < new Date()
+              task.status !== "DONE" && task.dueDate && new Date(task.dueDate) < new Date()
 
             let isCompletedEarly = false
             let earlyCompletionRatio = 0
-            if (task.status === "done" && task.completedAt && task.startDate && task.dueDate) {
+            if (task.status === "DONE" && task.completedAt && task.startDate && task.dueDate) {
               const taskStart = new Date(task.startDate)
               const taskDue = new Date(task.dueDate)
               const taskDone = new Date(task.completedAt)
@@ -133,7 +135,7 @@ export function GanttTimelineGrid({
               (s) => s.id === task.statusId || s.name.toLowerCase() === task.status.toLowerCase(),
             )
             const statusColor = matchedStatus?.color || "hsl(var(--primary))"
-            const isCompletedStatus = matchedStatus?.isCompleted === true || task.status === "done"
+            const isCompletedStatus = matchedStatus?.isCompleted === true || task.status === "DONE"
 
             let containerStyle: React.CSSProperties = {
               backgroundColor: getHexOpacity(statusColor, "15"),
@@ -188,11 +190,7 @@ export function GanttTimelineGrid({
               >
                 {/* Background Day Columns */}
                 {timelineDays.map((day, idx) => {
-                  const dayName = format(day, "EEEEE", { locale: vi })
-                  const isWeekend =
-                    ["T7", "CN", "S", "Su"].includes(dayName) ||
-                    day.getDay() === 0 ||
-                    day.getDay() === 6
+                  const isWeekend = day.getDay() === 0 || day.getDay() === 6
                   return (
                     <div
                       key={idx}
@@ -221,7 +219,9 @@ export function GanttTimelineGrid({
                         gridRowEnd: 2,
                       }}
                       className="absolute top-0 h-full w-0 z-20 pointer-events-none overflow-visible"
-                      title={`Hạn hoàn thành: ${task.dueDate ? format(new Date(task.dueDate), "dd/MM/yyyy") : ""}`}
+                      title={t("project:ganttIssues.gantt.timeline.dueDateTooltip", {
+                        date: task.dueDate ? format(new Date(task.dueDate), "dd/MM/yyyy") : "",
+                      })}
                     >
                       <div className="absolute top-4 left-0 h-[calc(100%-16px)] w-[1.5px] bg-rose-500/60" />
                       <div className="absolute top-1.5 -left-1.5 size-3.5 rounded-full bg-rose-500/40 animate-ping" />
@@ -281,10 +281,10 @@ export function GanttTimelineGrid({
                         </span>
 
                         <div className="flex items-center gap-1 shrink-0 z-10">
-                          {task.status === "in_review" && (
+                          {task.status === "IN_REVIEW" && (
                             <FileText className="size-3 text-white/90" />
                           )}
-                          {task.status === "done" && <CheckCircle2 className="size-3 text-white" />}
+                          {task.status === "DONE" && <CheckCircle2 className="size-3 text-white" />}
                           {isOverdue && <Clock className="size-3 text-white animate-pulse" />}
                         </div>
                       </div>
@@ -292,7 +292,7 @@ export function GanttTimelineGrid({
                   </div>
                 ) : (
                   <div className="absolute left-4 text-[10px] text-muted-foreground bg-secondary px-2 py-0.5 rounded-full">
-                    Ngoài khoảng dòng thời gian hiển thị
+                    {t("project:ganttIssues.gantt.timeline.outOfRange")}
                   </div>
                 )}
               </div>

@@ -9,7 +9,7 @@ export type EmployeeType = IEmployeeType
 export type WorkScheduleType = IWorkScheduleType // mirrored from employee.workScheduleType
 export type EmployeeRole = string
 
-export interface ProfileDto {
+export interface IProfileDto {
   id: string
   fullName: string
   username: string
@@ -39,7 +39,7 @@ export interface ProfileDto {
   } | null
 }
 
-export interface UpdateProfileDto {
+export interface IUpdateProfileDto {
   fullName?: string
   phone?: string
   dateOfBirth?: string
@@ -47,7 +47,7 @@ export interface UpdateProfileDto {
   address?: string
 }
 
-export interface ApiResponse<T> {
+export interface IApiResponse<T> {
   status: "success" | "error"
   message?: string
   data?: T

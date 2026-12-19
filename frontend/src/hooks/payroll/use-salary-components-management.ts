@@ -5,11 +5,10 @@ import {
   useDeleteSalaryComponent,
   useSalaryComponents,
 } from "@/hooks/payroll/use-salary-components"
+import { toast } from "@/lib/toast"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Custom hook to encapsulate SalaryComponents management view state and pagination.

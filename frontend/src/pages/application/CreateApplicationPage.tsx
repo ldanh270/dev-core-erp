@@ -1,25 +1,19 @@
-"use client"
-
 import { EntityFormPage } from "@/components/common"
 import { CreateApplicationFormsList } from "@/components/features/application/CreateApplicationFormsList"
 import { CreateApplicationInfoSection } from "@/components/features/application/CreateApplicationInfoSection"
-import { APPLICATION_TYPE_LABELS } from "@/config/entities/attendance.config"
-import { ROUTES } from "@/config/routes.config"
-import { useCreateApplicationForm } from "@/hooks/application/useCreateApplicationForm"
-import { routerNavigate } from "@/lib/router-navigator"
-import { useAuthStore } from "@/store/auth-store"
-
-import { useParams } from "react-router-dom"
+import { useCreateApplicationPage } from "@/hooks/application/use-create-application-page"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Standardized CreateApplicationPage workflow.
- * Thin declarative composition shell powered by EntityFormPage layout.
+ * Pure dumb UI; route params, type labels, and form actions live in `useCreateApplicationPage`.
  */
 export default function CreateApplicationPage() {
-  const { type = "leave" } = useParams<{ type?: string }>()
-  const { user } = useAuthStore()
-
+  const { t } = useLocale()
   const {
+    type,
+    typeLabel,
+    user,
     forms,
     addForm,
     removeForm,
@@ -29,28 +23,29 @@ export default function CreateApplicationPage() {
     approvers,
     employees,
     isSubmitting,
-    handleSubmit,
-  } = useCreateApplicationForm(type)
+    handleBack,
+    handleUpdatePrimaryForm,
+    handleSubmitForm,
+  } = useCreateApplicationPage()
 
-  const typeLabel =
-    Object.entries(APPLICATION_TYPE_LABELS).find(([k]) => k === type)?.[1] || "đơn từ"
-
-  const handleBack = () => {
-    routerNavigate(ROUTES.APPLICATION.BASE, { replace: true })
-  }
+  const submitLabel = isSubmitting
+    ? t("application:createPage.submitting")
+    : forms.length === 1
+      ? t("application:createPage.submitSingle")
+      : t("application:createPage.submitMultiple", { count: forms.length })
 
   return (
     <EntityFormPage
-      title={`Tạo mới ${typeLabel.toLowerCase()}`}
+      title={t("application:createPage.title", { typeLabel: typeLabel.toLowerCase() })}
       onBack={handleBack}
-      onSubmit={() => void handleSubmit()}
-      submitLabel={isSubmitting ? "Đang gửi..." : `Gửi ${forms.length} đơn`}
+      onSubmit={handleSubmitForm}
+      submitLabel={submitLabel}
       isPending={isSubmitting}
     >
       <CreateApplicationInfoSection
         type={type}
         form={forms[0]}
-        set={(k, v) => updateForm(0, k, v)}
+        set={handleUpdatePrimaryForm}
         assignedToId={assignedToId}
         setAssignedToId={setAssignedToId}
         user={user}

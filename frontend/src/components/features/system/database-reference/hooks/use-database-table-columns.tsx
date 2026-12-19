@@ -1,20 +1,21 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useMemo } from "react"
 
 import { ArrowUpRight } from "lucide-react"
 
-import type { TableDef } from "../database-reference.types"
+import type { ITableDef } from "../database-reference.types"
 import { buildTableRelations, getModuleTheme } from "../database-reference.utils"
 
 // Maximum relationship badges to display inline before showing +N overflow indicator.
 const MAX_VISIBLE_RELATION_CHIPS = 8
 
-export interface UseDatabaseTableColumnsParams {
-  allTables: TableDef[]
-  onSelectTable: (table: TableDef) => void
+export interface IUseDatabaseTableColumnsParams {
+  allTables: ITableDef[]
+  onSelectTable: (table: ITableDef) => void
   onSelectTableByName: (tableName: string) => void
 }
 
@@ -25,17 +26,19 @@ export function useDatabaseTableColumns({
   allTables,
   onSelectTable,
   onSelectTableByName,
-}: UseDatabaseTableColumnsParams) {
+}: IUseDatabaseTableColumnsParams) {
+  const { t } = useLocale()
+
   const moduleByTableName = useMemo(
     () => new Map(allTables.map((item) => [item.name, item.module])),
     [allTables],
   )
 
-  const columns = useMemo<DataTableColumn<TableDef>[]>(
+  const columns = useMemo<IDataTableColumn<ITableDef>[]>(
     () => [
       {
         id: "model",
-        header: "Model / Bảng",
+        header: t("security:databaseReference.table.headers.model"),
         minWidth: "220px",
         cell: (table) => (
           <div className="flex flex-col gap-1 py-1 font-mono">
@@ -55,9 +58,11 @@ export function useDatabaseTableColumns({
                   e.stopPropagation()
                   onSelectTable(table)
                 }}
-                aria-label={`Xem chi tiết bảng ${table.name}`}
+                aria-label={t("security:databaseReference.table.viewDetailAriaLabel", {
+                  name: table.name,
+                })}
               >
-                Chi tiết
+                {t("security:databaseReference.table.detailButton")}
                 <ArrowUpRight className="ml-1 size-3" />
               </Button>
             </div>
@@ -66,7 +71,7 @@ export function useDatabaseTableColumns({
       },
       {
         id: "module",
-        header: "Phân hệ",
+        header: t("security:databaseReference.table.headers.module"),
         width: "140px",
         minWidth: "140px",
         cell: (table) => {
@@ -86,7 +91,7 @@ export function useDatabaseTableColumns({
       // Dedicated column count metric column.
       {
         id: "columnsCount",
-        header: "Số cột",
+        header: t("security:databaseReference.table.headers.columnsCount"),
         width: "90px",
         minWidth: "90px",
         align: "center",
@@ -99,7 +104,7 @@ export function useDatabaseTableColumns({
       // Dedicated database index count metric column.
       {
         id: "indexesCount",
-        header: "Indexes",
+        header: t("security:databaseReference.table.headers.indexesCount"),
         width: "90px",
         minWidth: "90px",
         align: "center",
@@ -111,7 +116,7 @@ export function useDatabaseTableColumns({
       },
       {
         id: "description",
-        header: "Mô tả nghiệp vụ",
+        header: t("security:databaseReference.table.headers.description"),
         minWidth: "240px",
         cell: (table) => (
           <p className="line-clamp-2 max-w-xl text-xs text-muted-foreground py-1">
@@ -121,7 +126,7 @@ export function useDatabaseTableColumns({
       },
       {
         id: "relations",
-        header: "Quan hệ liên kết",
+        header: t("security:databaseReference.table.headers.relations"),
         minWidth: "280px",
         cell: (table) => {
           const relations = buildTableRelations(table, moduleByTableName)
@@ -158,8 +163,12 @@ export function useDatabaseTableColumns({
                     onSelectTable(table)
                   }}
                   className="inline-flex items-center rounded-full border border-border bg-muted/50 px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground cursor-pointer"
-                  title={`Xem thêm ${relations.length - MAX_VISIBLE_RELATION_CHIPS} quan hệ liên kết khác trong chi tiết bảng`}
-                  aria-label={`Xem thêm ${relations.length - MAX_VISIBLE_RELATION_CHIPS} quan hệ`}
+                  title={t("security:databaseReference.table.moreRelationsTitle", {
+                    count: relations.length - MAX_VISIBLE_RELATION_CHIPS,
+                  })}
+                  aria-label={t("security:databaseReference.table.moreRelationsAriaLabel", {
+                    count: relations.length - MAX_VISIBLE_RELATION_CHIPS,
+                  })}
                 >
                   +{relations.length - MAX_VISIBLE_RELATION_CHIPS}
                 </button>
@@ -169,7 +178,7 @@ export function useDatabaseTableColumns({
         },
       },
     ],
-    [moduleByTableName, onSelectTable, onSelectTableByName],
+    [moduleByTableName, onSelectTable, onSelectTableByName, t],
   )
 
   return { columns, moduleByTableName }

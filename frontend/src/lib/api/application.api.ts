@@ -1,9 +1,9 @@
 import type { IApplicationStatus } from "@/config/entities/attendance.config"
 import apiClient from "@/lib/api-client"
 
-// ─── Response Envelope ───────────────────────────────────────────────────────
+// Response Envelope
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
   meta?: {
@@ -15,11 +15,11 @@ interface ApiResponse<T> {
   }
 }
 
-// ─── Application Detail Shapes ───────────────────────────────────────────────
+// Application Detail Shapes
 
 export interface ILeaveDetail {
-  leaveType: string
   regimeType?: string
+  session?: string
   documentUrl?: string
 }
 
@@ -93,7 +93,7 @@ export interface IRecruitmentDetail {
   requirements?: string | null
 }
 
-// ─── Core Application Interface ───────────────────────────────────────────────
+// Core Application Interface
 
 export interface IApplication {
   id: string
@@ -141,7 +141,7 @@ export type IApplicationListItem = Pick<
   "id" | "employeeId" | "type" | "status" | "createdAt" | "employee" | "assignedTo" | "approvedBy"
 >
 
-// ─── Submit DTO ───────────────────────────────────────────────────────────────
+// Submit DTO
 
 export interface ISubmitApplicationDTO {
   type: string
@@ -153,7 +153,7 @@ export interface ISubmitApplicationDTO {
   detail: IApplicationDetail & Record<string, unknown>
 }
 
-// ─── Query DTO ────────────────────────────────────────────────────────────────
+// Query DTO
 
 export interface IListApplicationsQuery {
   page?: number
@@ -166,7 +166,7 @@ export interface IListApplicationsQuery {
   endDate?: string
 }
 
-// ─── API Client ───────────────────────────────────────────────────────────────
+// API Client
 
 export const applicationApi = {
   /** List the authenticated employee's own applications */
@@ -174,9 +174,9 @@ export const applicationApi = {
     query?: IListApplicationsQuery,
   ): Promise<{
     data: IApplicationListItem[]
-    meta: ApiResponse<IApplicationListItem[]>["meta"]
+    meta: IApiResponse<IApplicationListItem[]>["meta"]
   }> => {
-    const response = await apiClient.get<ApiResponse<IApplicationListItem[]>>("/applications/me", {
+    const response = await apiClient.get<IApiResponse<IApplicationListItem[]>>("/applications/me", {
       params: query,
     })
     return { data: response.data.data, meta: response.data.meta }
@@ -184,19 +184,19 @@ export const applicationApi = {
 
   /** Get a single application by ID */
   getById: async (id: string): Promise<IApplication> => {
-    const response = await apiClient.get<ApiResponse<IApplication>>(`/applications/${id}`)
+    const response = await apiClient.get<IApiResponse<IApplication>>(`/applications/${id}`)
     return response.data.data
   },
 
   /** Submit a new application */
   submit: async (dto: ISubmitApplicationDTO): Promise<IApplication> => {
-    const response = await apiClient.post<ApiResponse<IApplication>>("/applications", dto)
+    const response = await apiClient.post<IApiResponse<IApplication>>("/applications", dto)
     return response.data.data
   },
 
   /** Submit multiple applications in bulk */
   submitBulk: async (forms: ISubmitApplicationDTO[]): Promise<IApplication[]> => {
-    const response = await apiClient.post<ApiResponse<IApplication[]>>("/applications/bulk", {
+    const response = await apiClient.post<IApiResponse<IApplication[]>>("/applications/bulk", {
       forms,
     })
     return response.data.data
@@ -204,7 +204,7 @@ export const applicationApi = {
 
   /** Cancel a pending application (own) */
   cancel: async (id: string): Promise<IApplication> => {
-    const response = await apiClient.patch<ApiResponse<IApplication>>(`/applications/${id}/cancel`)
+    const response = await apiClient.patch<IApiResponse<IApplication>>(`/applications/${id}/cancel`)
     return response.data.data
   },
 
@@ -213,7 +213,7 @@ export const applicationApi = {
     const formData = new FormData()
     formData.append("attachment", file)
 
-    const response = await apiClient.post<ApiResponse<{ url: string; id: string }>>(
+    const response = await apiClient.post<IApiResponse<{ url: string; id: string }>>(
       "/applications/upload-attachment",
       formData,
       {
@@ -234,9 +234,9 @@ export const applicationApi = {
     query?: IListApplicationsQuery,
   ): Promise<{
     data: IApplicationListItem[]
-    meta: ApiResponse<IApplicationListItem[]>["meta"]
+    meta: IApiResponse<IApplicationListItem[]>["meta"]
   }> => {
-    const response = await apiClient.get<ApiResponse<IApplicationListItem[]>>("/applications", {
+    const response = await apiClient.get<IApiResponse<IApplicationListItem[]>>("/applications", {
       params: query,
     })
     return { data: response.data.data, meta: response.data.meta }
@@ -247,9 +247,9 @@ export const applicationApi = {
     query?: IListApplicationsQuery,
   ): Promise<{
     data: IApplicationListItem[]
-    meta: ApiResponse<IApplicationListItem[]>["meta"]
+    meta: IApiResponse<IApplicationListItem[]>["meta"]
   }> => {
-    const response = await apiClient.get<ApiResponse<IApplicationListItem[]>>(
+    const response = await apiClient.get<IApiResponse<IApplicationListItem[]>>(
       "/applications/approvals",
       {
         params: query,
@@ -258,18 +258,18 @@ export const applicationApi = {
     return { data: response.data.data, meta: response.data.meta }
   },
 
-  /** Approve an application (manager role) — backend requires {status:"approved"} body */
+  /** Approve an application (manager role) — backend requires {status:"APPROVED"} body */
   approve: async (id: string): Promise<IApplication> => {
-    const response = await apiClient.patch<ApiResponse<IApplication>>(
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
       `/applications/${id}/approve`,
-      { status: "approved" },
+      { status: "APPROVED" },
     )
     return response.data.data
   },
 
   /** Reject an application with reason (manager role) */
   reject: async (id: string, rejectReason: string): Promise<IApplication> => {
-    const response = await apiClient.patch<ApiResponse<IApplication>>(
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
       `/applications/${id}/reject`,
       { rejectReason },
     )
@@ -278,7 +278,7 @@ export const applicationApi = {
 
   /** Swap partner confirms the shift swap (partner_pending → pending) */
   swapConfirm: async (id: string): Promise<IApplication> => {
-    const response = await apiClient.patch<ApiResponse<IApplication>>(
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
       `/applications/${id}/swap-confirm`,
       {},
     )
@@ -287,7 +287,7 @@ export const applicationApi = {
 
   /** Swap partner rejects the shift swap (partner_pending → rejected) */
   swapReject: async (id: string, rejectReason: string): Promise<IApplication> => {
-    const response = await apiClient.patch<ApiResponse<IApplication>>(
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
       `/applications/${id}/swap-reject`,
       { rejectReason },
     )

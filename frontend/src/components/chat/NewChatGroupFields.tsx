@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT, CHAT_CONFIG } from "@/config/entities/chat.config"
-import type { MentionEmployeeItem } from "@/types/chat.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IMentionEmployeeItem } from "@/types/chat.types"
 
 import React from "react"
 
@@ -10,15 +11,15 @@ import { X } from "lucide-react"
 /**
  * Props for the NewChatGroupFields component.
  */
-export interface NewChatGroupFieldsProps {
+export interface INewChatGroupFieldsProps {
   /** Current text value entered for the group conversation title. */
   groupTitle: string
   /** List of employee members selected for inclusion in the group. */
-  selectedMembers: MentionEmployeeItem[]
+  selectedMembers: IMentionEmployeeItem[]
   /** Callback fired when the group title input text changes. */
   onGroupTitleChange: (title: string) => void
   /** Callback fired to remove an employee from the selected group membership. */
-  onRemoveMember: (member: MentionEmployeeItem) => void
+  onRemoveMember: (member: IMentionEmployeeItem) => void
 }
 
 /**
@@ -29,7 +30,9 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
   selectedMembers,
   onGroupTitleChange,
   onRemoveMember,
-}: NewChatGroupFieldsProps) {
+}: INewChatGroupFieldsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-2 border-b border-border p-3">
       <Input
@@ -39,7 +42,7 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
         onChange={(event) => {
           onGroupTitleChange(event.target.value)
         }}
-        placeholder="Đặt tên nhóm chat..."
+        placeholder={t("chat:newChat.groupNamePlaceholder")}
         className="rounded-full border-border bg-muted/60 text-xs"
       />
       {selectedMembers.length > 0 && (
@@ -57,9 +60,9 @@ export const NewChatGroupFields = React.memo(function NewChatGroupFields({
                 onClick={() => {
                   onRemoveMember(member)
                 }}
-                aria-label={`Bỏ ${member.fullName}`}
+                aria-label={t("chat:newChat.removeMemberAriaLabel", { name: member.fullName })}
               >
-                <X className="h-3 w-3" />
+                <X className="size-3 " />
               </Button>
             </span>
           ))}

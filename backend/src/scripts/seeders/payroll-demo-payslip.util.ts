@@ -2,9 +2,9 @@ import { ATTENDANCE_STATUS, EMPLOYEE_SHIFT_STATUS } from "@/configs/entities/att
 import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
 import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
+import { evaluateFormula } from "@/utils/formula-engine.util.ts"
 
 import { ComponentType, Prisma } from "@prisma/client"
-import * as math from "mathjs"
 
 export const payrollDemoSalaryConfigInclude = {
   template: { include: { components: { include: { component: true } } } },
@@ -77,7 +77,7 @@ export function createPayrollDemoPayslipValues(
   attendance: IPayrollDemoAttendanceSummary,
   variables: Record<string, number>,
 ): IPayrollDemoPayslipValues {
-  const context: Record<string, unknown> = {
+  const context: Record<string, number> = {
     baseSalary: Number(config.baseSalary),
     workingDays: variables.standardWorkingDays ?? PAYROLL_DEMO.STANDARD_WORKING_DAYS,
     actualWorkingDays: attendance.workingDays,
@@ -88,8 +88,6 @@ export function createPayrollDemoPayslipValues(
     holidayDays: attendance.holidayDays,
     totalWorkMinutes: attendance.totalWorkMinutes,
     totalWorkHours: attendance.totalWorkMinutes / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR,
-    MAX: Math.max,
-    MIN: Math.min,
     ...variables,
   }
   let totalAdditions = new Prisma.Decimal(0)
@@ -98,7 +96,7 @@ export function createPayrollDemoPayslipValues(
     context.totalAdditions = Number(totalAdditions)
     context.totalDeductions = Number(totalDeductions)
     const formula = templateComponent.overrideFormula ?? templateComponent.component.formula
-    const value = new Prisma.Decimal(Math.max(0, Number(math.evaluate(formula, context))))
+    const value = new Prisma.Decimal(Math.max(0, evaluateFormula(formula, context)))
     if (templateComponent.component.type === SALARY_COMPONENT_TYPES[0])
       totalAdditions = totalAdditions.add(value)
     else totalDeductions = totalDeductions.add(value)

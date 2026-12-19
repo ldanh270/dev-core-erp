@@ -8,7 +8,7 @@ import type {
   IHolidayType,
 } from "@/config/entities/attendance.config"
 
-// ─── GPS ──────────────────────────────────────────────────────
+// GPS
 
 export interface IGpsLocation {
   lat: number
@@ -19,13 +19,28 @@ export interface IGpsConfig extends IGpsLocation {
   radiusMeters: number
 }
 
-// ─── CHECK-IN/OUT ─────────────────────────────────────────────
+// CHECK-IN/OUT
 
 export interface ICheckInOutRequest {
   location: IGpsLocation
 }
 
-// ─── WORKING SHIFT ────────────────────────────────────────────
+// WORKING SHIFT
+
+/** Summary representation of an employee shift instance returned for shift selection pickers. */
+export interface IEmployeeShiftSummary {
+  id: string
+  date?: string
+  name?: string
+  startTime?: number
+  endTime?: number
+  shift?: {
+    id?: string
+    name: string
+    startTime: number
+    endTime: number
+  }
+}
 
 export interface IWorkingShift {
   id: string
@@ -38,6 +53,7 @@ export interface IWorkingShift {
   breakStartTime?: number | null
   breakEndTime?: number | null
   gracePeriodMinutes: number
+  workDayValue?: number | string
   gpsLat?: number
   gpsLng?: number
   gpsRadiusMeters?: number
@@ -57,6 +73,7 @@ export interface ICreateShiftPayload {
   breakStartTime?: string | null
   breakEndTime?: string | null
   gracePeriodMinutes?: number
+  workDayValue?: number
   /** null clears GPS geofence when updating a working shift. */
   gps?: IGpsConfig | null
   isActive?: boolean
@@ -64,7 +81,7 @@ export interface ICreateShiftPayload {
 
 export type IUpdateShiftPayload = Partial<ICreateShiftPayload>
 
-// ─── SCHEDULE ─────────────────────────────────────────────────
+// SCHEDULE
 
 export interface IScheduleDay {
   dayOfWeek: number // 0=Sun, 1=Mon, … 6=Sat
@@ -138,7 +155,7 @@ export interface IOverrideShiftPayload {
   assignedDate: string
 }
 
-// ─── ATTENDANCE RECORD ────────────────────────────────────────
+// ATTENDANCE RECORD
 
 export interface IRealShift {
   id: string
@@ -234,7 +251,7 @@ export interface IAttendanceMatrixQuery {
   search?: string
 }
 
-// ─── SHIFT CHANGE REQUEST ─────────────────────────────────────
+// SHIFT CHANGE REQUEST
 
 export interface IShiftChangeRequest {
   id: string
@@ -262,7 +279,7 @@ export interface ISubmitShiftChangeRequestPayload {
   workingShiftId?: string
 }
 
-// ─── APPROVAL ─────────────────────────────────────────────────
+// APPROVAL
 
 export interface IApproval {
   id: string
@@ -286,11 +303,11 @@ export interface IApproval {
 }
 
 export interface IProcessApprovalPayload {
-  status: "approved" | "rejected"
+  status: "APPROVED" | "REJECTED"
   rejectReason?: string
 }
 
-// ─── LEGACY (kept for VirtualScanner compat) ─────────────────
+// LEGACY (kept for VirtualScanner compat)
 
 /** @deprecated use IWorkingShift */
 export interface IShiftSchedule {
@@ -356,7 +373,7 @@ export interface IHolidayPayload {
   employeeIds?: string[]
 }
 
-// ─── WEEKLY SCHEDULE TEMPLATE ─────────────────────────────────
+// WEEKLY SCHEDULE TEMPLATE
 
 export interface IWeeklyScheduleTemplateDay {
   dayOfWeek: number

@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { formatDisplayDate } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
@@ -9,32 +9,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import type { BackgroundCheck } from "@/types/recruitment.types"
+import {
+  getBgcGroupLabel,
+  getBgcStatusLabel,
+  getBgcStatusVariant,
+} from "@/config/entities/recruitment.config"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
+import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { CheckCircle2, ChevronRight, Eye, MoreHorizontal, Play, XCircle } from "lucide-react"
 
-const BGC_STATUS_LABELS: Record<string, string> = {
-  pending: "Chờ xử lý",
-  in_progress: "Đang kiểm tra",
-  passed: "Đạt",
-  failed: "Không đạt",
-  cancelled: "Đã hủy",
-}
-
-const BGC_GROUP_LABELS: Record<string, string> = {
-  standard: "Tiêu chuẩn",
-  executive: "Cấp cao",
-  technical: "Kỹ thuật",
-}
-
-export interface UseBackgroundChecksColumnsOptions {
-  onViewDetails: (bgc: BackgroundCheck) => void
+export interface IUseBackgroundChecksColumnsOptions {
+  onViewDetails: (bgc: IBackgroundCheck) => void
   onStart: (id: string) => void
   onComplete: (id: string, passed: boolean) => void
   canStart: boolean
   canComplete: boolean
   isStarting: boolean
   isCompleting: boolean
+  lng?: SupportedLocale
 }
 
 export function getBackgroundChecksColumns({
@@ -45,11 +39,14 @@ export function getBackgroundChecksColumns({
   canComplete,
   isStarting,
   isCompleting,
-}: UseBackgroundChecksColumnsOptions): DataTableColumn<BackgroundCheck>[] {
+  lng,
+}: IUseBackgroundChecksColumnsOptions): IDataTableColumn<IBackgroundCheck>[] {
+  const tOpts = lng ? { lng } : {}
+
   return [
     {
       id: "candidate",
-      header: "Ứng viên",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.candidate", tOpts),
       minWidth: "240px",
       sticky: true,
       cell: (bgc) => (
@@ -59,7 +56,7 @@ export function getBackgroundChecksColumns({
             onViewDetails(bgc)
           }}
         >
-          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="size-9  rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
             <span className="text-xs font-semibold text-primary">
               {bgc.candidateName?.charAt(0)?.toUpperCase() ?? "?"}
             </span>
@@ -77,39 +74,40 @@ export function getBackgroundChecksColumns({
     },
     {
       id: "group",
-      header: "Nhóm kiểm tra",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.group", tOpts),
       minWidth: "140px",
       cell: (bgc) => (
         <Badge variant="outline" className="rounded-full text-[11px] font-normal">
-          {BGC_GROUP_LABELS[bgc.group] || bgc.group}
+          {getBgcGroupLabel(bgc.group)}
         </Badge>
       ),
     },
     {
       id: "verifiedBy",
-      header: "Người kiểm tra",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.verifiedBy", tOpts),
       minWidth: "160px",
       cell: (bgc) => (
         <span className="text-sm text-foreground">
-          {bgc.checkedBy?.fullName || bgc.verifiedByName || "Nội bộ"}
+          {bgc.checkedBy?.fullName ||
+            bgc.verifiedByName ||
+            i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.internalVerifier", tOpts)}
         </span>
       ),
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.status", tOpts),
       minWidth: "130px",
-      cell: (bgc) => {
-        let variant: "neutral" | "warning" | "success" | "danger" = "neutral"
-        if (bgc.status === "in_progress") variant = "warning"
-        if (bgc.status === "passed") variant = "success"
-        if (bgc.status === "failed") variant = "danger"
-        return <StatusPill label={BGC_STATUS_LABELS[bgc.status] || bgc.status} variant={variant} />
-      },
+      cell: (bgc) => (
+        <StatusPill
+          label={getBgcStatusLabel(bgc.status)}
+          variant={getBgcStatusVariant(bgc.status)}
+        />
+      ),
     },
     {
       id: "createdAt",
-      header: "Ngày tạo",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.createdAt", tOpts),
       minWidth: "120px",
       cell: (bgc) => (
         <span className="text-xs text-muted-foreground font-mono">
@@ -119,7 +117,7 @@ export function getBackgroundChecksColumns({
     },
     {
       id: "completedAt",
-      header: "Ngày hoàn thành",
+      header: i18n.t("recruitment:candidatesKanban.backgroundChecks.columns.completedAt", tOpts),
       minWidth: "140px",
       cell: (bgc) => (
         <span className="text-xs text-muted-foreground font-mono">
@@ -137,19 +135,19 @@ export function getBackgroundChecksColumns({
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+            className="size-8  text-muted-foreground hover:text-foreground"
             onClick={() => {
               onViewDetails(bgc)
             }}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="size-4 " />
           </Button>
 
           {(canStart || canComplete) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8">
-                  <MoreHorizontal className="h-4 w-4" />
+                <Button variant="ghost" size="icon" className="size-8 ">
+                  <MoreHorizontal className="size-4 " />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
@@ -158,23 +156,29 @@ export function getBackgroundChecksColumns({
                     onViewDetails(bgc)
                   }}
                 >
-                  <Eye className="mr-2 h-4 w-4" />
-                  Xem chi tiết
+                  <Eye className="mr-2 size-4 " />
+                  {i18n.t(
+                    "recruitment:candidatesKanban.backgroundChecks.actions.viewDetails",
+                    tOpts,
+                  )}
                 </DropdownMenuItem>
 
-                {bgc.status === "pending" && canStart && (
+                {bgc.status === "PENDING" && canStart && (
                   <DropdownMenuItem
                     onClick={() => {
                       onStart(bgc.id)
                     }}
                     disabled={isStarting}
                   >
-                    <Play className="mr-2 h-4 w-4" />
-                    Bắt đầu kiểm tra
+                    <Play className="mr-2 size-4 " />
+                    {i18n.t(
+                      "recruitment:candidatesKanban.backgroundChecks.actions.startCheck",
+                      tOpts,
+                    )}
                   </DropdownMenuItem>
                 )}
 
-                {bgc.status === "in_progress" && canComplete && (
+                {bgc.status === "IN_PROGRESS" && canComplete && (
                   <>
                     <DropdownMenuItem
                       onClick={() => {
@@ -183,8 +187,11 @@ export function getBackgroundChecksColumns({
                       disabled={isCompleting}
                       className="text-emerald-600 dark:text-emerald-400"
                     >
-                      <CheckCircle2 className="mr-2 h-4 w-4" />
-                      Đánh dấu: Đạt
+                      <CheckCircle2 className="mr-2 size-4 " />
+                      {i18n.t(
+                        "recruitment:candidatesKanban.backgroundChecks.actions.markPassed",
+                        tOpts,
+                      )}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => {
@@ -193,8 +200,11 @@ export function getBackgroundChecksColumns({
                       disabled={isCompleting}
                       className="text-rose-600 dark:text-rose-400"
                     >
-                      <XCircle className="mr-2 h-4 w-4" />
-                      Đánh dấu: Không đạt
+                      <XCircle className="mr-2 size-4 " />
+                      {i18n.t(
+                        "recruitment:candidatesKanban.backgroundChecks.actions.markFailed",
+                        tOpts,
+                      )}
                     </DropdownMenuItem>
                   </>
                 )}

@@ -7,16 +7,16 @@ import {
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { BaseRepository } from "@/repositories/base.repository.ts"
 import type {
-  ChatMessageDto,
-  ChatMessageMention,
-  ConversationParticipantDto,
-  ConversationSummaryDto,
+  IChatMessageDto,
+  IChatMessageMention,
   IChatRepository,
-  MentionEmployeeItem,
-  MentionProjectItem,
-  MentionTaskItem,
-  SendMessageDto,
-  UpdateParticipantSettingsDto,
+  IConversationParticipantDto,
+  IConversationSummaryDto,
+  IMentionEmployeeItem,
+  IMentionProjectItem,
+  IMentionTaskItem,
+  ISendMessageDto,
+  IUpdateParticipantSettingsDto,
 } from "@/types/chat.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
@@ -41,7 +41,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
    * Hidden memberships and globally deleted conversations are excluded; pinning is applied before
    * activity-time ordering because pin state belongs to this employee's membership.
    */
-  async findConversationsByEmployeeId(employeeId: string): Promise<ConversationSummaryDto[]> {
+  async findConversationsByEmployeeId(employeeId: string): Promise<IConversationSummaryDto[]> {
     const participations = await this.prisma.conversationParticipant.findMany({
       where: {
         employeeId,
@@ -137,7 +137,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async findConversationById(
     conversationId: string,
     employeeId: string,
-  ): Promise<ConversationSummaryDto | null> {
+  ): Promise<IConversationSummaryDto | null> {
     const conv = await this.prisma.conversation.findFirst({
       where: {
         id: conversationId,
@@ -200,7 +200,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async findDirectConversationBetween(
     employeeId1: string,
     employeeId2: string,
-  ): Promise<ConversationSummaryDto | null> {
+  ): Promise<IConversationSummaryDto | null> {
     const conv = await this.prisma.conversation.findFirst({
       where: {
         type: CONVERSATION_TYPE.DIRECT,
@@ -255,7 +255,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
     avatarUrl?: string
     creatorId: string
     participantIds: string[]
-  }): Promise<ConversationSummaryDto> {
+  }): Promise<IConversationSummaryDto> {
     const uniqueParticipantIds = Array.from(new Set(data.participantIds))
 
     const created = await this.prisma.$transaction(async (tx) => {
@@ -377,7 +377,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async findMessages(
     conversationId: string,
     options: { limit: number; beforeCursor?: string; searchQuery?: string },
-  ): Promise<ChatMessageDto[]> {
+  ): Promise<IChatMessageDto[]> {
     const where: Prisma.ChatMessageWhereInput = {
       conversationId,
     }
@@ -428,8 +428,8 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async createMessage(
     conversationId: string,
     senderId: string,
-    data: SendMessageDto,
-  ): Promise<ChatMessageDto> {
+    data: ISendMessageDto,
+  ): Promise<IChatMessageDto> {
     const result = await this.prisma.$transaction(async (tx) => {
       const message = await tx.chatMessage.create({
         data: {
@@ -479,7 +479,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   }
 
   /** Find a message through an active conversation membership, including recalled tombstones. */
-  async findMessageById(messageId: string, employeeId: string): Promise<ChatMessageDto | null> {
+  async findMessageById(messageId: string, employeeId: string): Promise<IChatMessageDto | null> {
     const message = await this.prisma.chatMessage.findFirst({
       where: {
         id: messageId,
@@ -503,7 +503,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
     messageId: string,
     senderId: string,
     content: string,
-  ): Promise<ChatMessageDto | null> {
+  ): Promise<IChatMessageDto | null> {
     const result = await this.prisma.chatMessage.updateMany({
       where: {
         id: messageId,
@@ -522,7 +522,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   }
 
   /** Soft-recall a sender-owned message for every participant. */
-  async recallMessage(messageId: string, senderId: string): Promise<ChatMessageDto | null> {
+  async recallMessage(messageId: string, senderId: string): Promise<IChatMessageDto | null> {
     const result = await this.prisma.chatMessage.updateMany({
       where: {
         id: messageId,
@@ -545,7 +545,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
     messageId: string,
     employeeId: string,
     isPinned: boolean,
-  ): Promise<ChatMessageDto | null> {
+  ): Promise<IChatMessageDto | null> {
     const result = await this.prisma.chatMessage.updateMany({
       where: {
         id: messageId,
@@ -570,7 +570,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
     messageId: string,
     senderId: string,
     conversationIds: string[],
-  ): Promise<ChatMessageDto[] | null> {
+  ): Promise<IChatMessageDto[] | null> {
     return this.prisma.$transaction(async (tx) => {
       const source = await tx.chatMessage.findFirst({
         where: {
@@ -594,7 +594,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
       })
       if (accessibleTargets.length !== conversationIds.length) return null
 
-      const forwardedMessages: ChatMessageDto[] = []
+      const forwardedMessages: IChatMessageDto[] = []
       for (const conversationId of conversationIds) {
         const message = await tx.chatMessage.create({
           data: {
@@ -654,7 +654,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async searchEmployeesForMention(
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionEmployeeItem[]> {
+  ): Promise<IMentionEmployeeItem[]> {
     const employees = await this.prisma.employee.findMany({
       where: {
         status: EMPLOYEE_STATUS.ACTIVE,
@@ -684,7 +684,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async searchProjectsForMention(
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
-  ): Promise<MentionProjectItem[]> {
+  ): Promise<IMentionProjectItem[]> {
     const projects = await this.prisma.project.findMany({
       where: {
         name: { contains: query, mode: "insensitive" },
@@ -714,7 +714,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
     query: string,
     limit = CHAT_CONFIG.MENTION_SUGGESTION_LIMIT,
     projectId?: string,
-  ): Promise<MentionTaskItem[]> {
+  ): Promise<IMentionTaskItem[]> {
     const where: Prisma.TaskWhereInput = {
       title: { contains: query, mode: "insensitive" },
     }
@@ -773,7 +773,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
       username: string
       avatarUrl: string | null
     }
-  }): ChatMessageDto {
+  }): IChatMessageDto {
     const isRecalled = raw.deletedAt !== null
 
     return {
@@ -783,11 +783,11 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
       senderName: raw.sender.fullName,
       senderAvatar: raw.sender.avatarUrl,
       content: isRecalled ? "" : raw.content,
-      type: raw.type as ChatMessageDto["type"],
+      type: raw.type as IChatMessageDto["type"],
       fileUrl: isRecalled ? null : raw.fileUrl,
       fileName: isRecalled ? null : raw.fileName,
       fileSize: isRecalled ? null : raw.fileSize,
-      mentions: isRecalled ? null : ((raw.mentions as ChatMessageMention[] | null) ?? null),
+      mentions: isRecalled ? null : ((raw.mentions as IChatMessageMention[] | null) ?? null),
       isRecalled,
       isPinned: isRecalled ? false : raw.isPinned,
       pinnedAt: isRecalled ? null : raw.pinnedAt,
@@ -850,8 +850,8 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
         avatarUrl: string | null
       }
     },
-  ): ConversationSummaryDto {
-    const participants: ConversationParticipantDto[] = conv.participants.map((p) => ({
+  ): IConversationSummaryDto {
+    const participants: IConversationParticipantDto[] = conv.participants.map((p) => ({
       id: p.id,
       employeeId: p.employeeId,
       fullName: p.employee.fullName,
@@ -900,7 +900,7 @@ export class PrismaChatRepository extends BaseRepository implements IChatReposit
   async updateParticipantSettings(
     conversationId: string,
     employeeId: string,
-    settings: UpdateParticipantSettingsDto,
+    settings: IUpdateParticipantSettingsDto,
   ): Promise<void> {
     await this.prisma.conversationParticipant.updateMany({
       where: { conversationId, employeeId },

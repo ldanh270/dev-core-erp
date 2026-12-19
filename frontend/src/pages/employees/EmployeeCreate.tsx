@@ -5,7 +5,8 @@ import { EmployeeWizardNav } from "@/components/features/employees/wizard/Employ
 import { FamilyTab } from "@/components/features/employees/wizard/FamilyTab"
 import { JobTab } from "@/components/features/employees/wizard/JobTab"
 import { ROUTES } from "@/config/routes.config"
-import { useEmployeeCreateWizard } from "@/hooks/employees/useEmployeeCreateWizard"
+import { useEmployeeCreateWizard } from "@/hooks/employees/use-employee-create-wizard"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 /**
@@ -13,6 +14,7 @@ import { routerNavigate } from "@/lib/router-navigator"
  * Thin declarative shell connecting useEmployeeCreateWizard with EntityFormPage.
  */
 export default function EmployeeCreatePage() {
+  const { t } = useLocale()
   const {
     activeTab,
     moveToTab,
@@ -41,14 +43,18 @@ export default function EmployeeCreatePage() {
 
   return (
     <EntityFormPage
-      title="Tạo mới hồ sơ nhân sự"
+      title={t("employees:directoryWizard.wizard.pageTitle")}
       onBack={() => {
         routerNavigate(ROUTES.HRM.EMPLOYEES)
       }}
       onSubmit={handleNextTab}
       isPending={isSubmitting}
-      submitLabel={activeTab === "family" ? "Lưu" : "Tiếp tục"}
-      cancelLabel="Huỷ bỏ"
+      submitLabel={
+        activeTab === "family"
+          ? t("employees:directoryWizard.wizard.submitSave")
+          : t("employees:directoryWizard.wizard.submitContinue")
+      }
+      cancelLabel={t("employees:directoryWizard.wizard.cancel")}
     >
       <div className="space-y-6">
         {/* Top Tab Bar Navigation - Pure prop delegation */}

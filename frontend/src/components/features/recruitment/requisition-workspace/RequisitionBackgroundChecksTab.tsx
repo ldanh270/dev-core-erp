@@ -1,11 +1,18 @@
 import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/status-pill"
-import type { KanbanApplication } from "@/types/recruitment.types"
+import { StatusPill } from "@/components/common/StatusPill"
+import {
+  getBgcGroupLabel,
+  getBgcStatusLabel,
+  getBgcStatusVariant,
+} from "@/config/entities/recruitment.config"
+import { useLocale } from "@/hooks/use-locale"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 
-import { EmptyRow, WorkspaceHeader } from "./WorkspaceShared"
+import { EmptyRow } from "./EmptyRow"
+import { WorkspaceHeader } from "./WorkspaceHeader"
 
-interface RequisitionBackgroundChecksTabProps {
-  applications: KanbanApplication[]
+interface IRequisitionBackgroundChecksTabProps {
+  applications: IKanbanApplication[]
 }
 
 /**
@@ -14,7 +21,8 @@ interface RequisitionBackgroundChecksTabProps {
  */
 export function RequisitionBackgroundChecksTab({
   applications,
-}: RequisitionBackgroundChecksTabProps) {
+}: IRequisitionBackgroundChecksTabProps) {
+  const { t } = useLocale()
   const checks = applications.flatMap((application) =>
     (application.offers ?? [])
       .filter((offer) => offer.backgroundCheck)
@@ -27,18 +35,26 @@ export function RequisitionBackgroundChecksTab({
   return (
     <PageCard padding="sm">
       <WorkspaceHeader
-        title="Background Check"
-        description="Kiểm tra thông tin của ứng viên trong yêu cầu tuyển dụng này."
+        title={t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.title")}
+        description={t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.description")}
         count={checks.length}
       />
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="border-b text-left text-muted-foreground">
             <tr>
-              <th className="p-3">Ứng viên</th>
-              <th className="p-3">Email</th>
-              <th className="p-3">Nhóm kiểm tra</th>
-              <th className="p-3">Trạng thái</th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.candidateCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.emailCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.groupCol")}
+              </th>
+              <th className="p-3">
+                {t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.statusCol")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -46,15 +62,18 @@ export function RequisitionBackgroundChecksTab({
               <tr key={check.id} className="border-b last:border-0">
                 <td className="p-3 font-medium">{application.candidate.fullName}</td>
                 <td className="p-3 text-muted-foreground">{application.candidate.email}</td>
-                <td className="p-3">{check.group}</td>
+                <td className="p-3">{getBgcGroupLabel(check.group)}</td>
                 <td className="p-3">
-                  <StatusPill label={check.status} variant="info" />
+                  <StatusPill
+                    label={getBgcStatusLabel(check.status)}
+                    variant={getBgcStatusVariant(check.status)}
+                  />
                 </td>
               </tr>
             ))}
             <EmptyRow
               visible={checks.length === 0}
-              message="Chưa có background check trong yêu cầu này."
+              message={t("recruitment:coreDashboard.requisitionDetail.backgroundChecks.empty")}
             />
           </tbody>
         </table>

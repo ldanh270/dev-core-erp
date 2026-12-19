@@ -1,58 +1,155 @@
+import { i18n } from "@/i18n"
+
+/**
+ * Centralized user-facing payroll messages backed by reactive i18next getters.
+ */
 export const PAYROLL_MESSAGES = {
   SUCCESS: {
-    UPDATE_SALARY_CONFIG: "Cập nhật cấu hình lương thành công",
-    CREATE_PAYSLIP_TEMPLATE: "Tạo mẫu phiếu lương thành công.",
-    UPDATE_PAYSLIP_TEMPLATE: "Cập nhật mẫu phiếu lương thành công.",
-    DELETE_PAYSLIP_TEMPLATE: "Xoá mẫu phiếu lương thành công",
-    UPDATE_PAYROLL_CYCLE: "Cập nhật cấu hình thành công",
-    GENERATE_PAYROLL: "Tạo bảng lương thành công.",
-    APPROVE_PAYROLL: "Duyệt bảng lương thành công.",
-    REJECT_PAYROLL: "Từ chối bảng lương thành công.",
-    CREATE_SALARY_COMPONENT: "Tạo thành phần lương thành công.",
-    UPDATE_SALARY_COMPONENT: "Cập nhật thành phần lương thành công.",
-    DELETE_SALARY_COMPONENT: "Xoá thành phần lương thành công.",
-    CREATE_SALARY_VARIABLE: "Tạo biến số lương thành công",
-    UPDATE_SALARY_VARIABLE: "Cập nhật biến số lương thành công",
-    DELETE_SALARY_VARIABLE: "Xoá biến số lương thành công",
+    get UPDATE_SALARY_CONFIG(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.updateSalaryConfig")
+    },
+    get CREATE_PAYSLIP_TEMPLATE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.createPayslipTemplate")
+    },
+    get UPDATE_PAYSLIP_TEMPLATE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.updatePayslipTemplate")
+    },
+    get DELETE_PAYSLIP_TEMPLATE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.deletePayslipTemplate")
+    },
+    get UPDATE_PAYROLL_CYCLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.updatePayrollCycle")
+    },
+    get GENERATE_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.generatePayroll")
+    },
+    get APPROVE_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.approvePayroll")
+    },
+    get REJECT_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.rejectPayroll")
+    },
+    get CREATE_SALARY_COMPONENT(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.createSalaryComponent")
+    },
+    get UPDATE_SALARY_COMPONENT(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.updateSalaryComponent")
+    },
+    get DELETE_SALARY_COMPONENT(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.deleteSalaryComponent")
+    },
+    get CREATE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.createSalaryVariable")
+    },
+    get UPDATE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.updateSalaryVariable")
+    },
+    get DELETE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.success.deleteSalaryVariable")
+    },
   },
   ERRORS: {
-    UPDATE_SALARY_CONFIG: "Có lỗi xảy ra khi cập nhật cấu hình lương",
-    SAVE_PAYSLIP_TEMPLATE: "Lỗi khi lưu mẫu phiếu lương. Vui lòng thử lại.",
-    DELETE_PAYSLIP_TEMPLATE: "Lỗi khi xoá mẫu phiếu lương",
-    UPDATE_PAYROLL_CYCLE: "Có lỗi xảy ra khi cập nhật cấu hình",
-    GENERATE_PAYROLL: "Lỗi khi tạo bảng lương",
-    APPROVE_PAYROLL: "Lỗi khi duyệt bảng lương",
-    REJECT_PAYROLL: "Lỗi khi từ chối bảng lương",
-    SAVE_SALARY_COMPONENT: "Có lỗi xảy ra khi lưu thành phần lương. Vui lòng thử lại.",
-    DELETE_SALARY_COMPONENT: "Lỗi khi xoá thành phần lương",
-    CREATE_SALARY_VARIABLE: "Lỗi khi tạo biến số lương",
-    UPDATE_SALARY_VARIABLE: "Lỗi khi cập nhật biến số lương",
-    DELETE_SALARY_VARIABLE: "Lỗi khi xoá biến số lương",
+    get UPDATE_SALARY_CONFIG(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.updateSalaryConfig")
+    },
+    get SAVE_PAYSLIP_TEMPLATE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.savePayslipTemplate")
+    },
+    get DELETE_PAYSLIP_TEMPLATE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.deletePayslipTemplate")
+    },
+    get UPDATE_PAYROLL_CYCLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.updatePayrollCycle")
+    },
+    get GENERATE_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.generatePayroll")
+    },
+    get APPROVE_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.approvePayroll")
+    },
+    get REJECT_PAYROLL(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.rejectPayroll")
+    },
+    get SAVE_SALARY_COMPONENT(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.saveSalaryComponent")
+    },
+    get DELETE_SALARY_COMPONENT(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.deleteSalaryComponent")
+    },
+    get CREATE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.createSalaryVariable")
+    },
+    get UPDATE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.updateSalaryVariable")
+    },
+    get DELETE_SALARY_VARIABLE(): string {
+      return i18n.t("payroll:managementPayslips.messages.errors.deleteSalaryVariable")
+    },
   },
   VALIDATION: {
-    COMPONENT_NAME_MIN: "Tên thành phần phải từ 2 ký tự trở lên",
-    COMPONENT_FORMULA_REQUIRED: "Vui lòng nhập công thức hoặc giá trị tĩnh",
-    TRIGGER_DAY_RANGE: "Ngày chạy phải từ 1 đến 28",
-    VARIABLE_CODE_REQUIRED: "Mã biến không được để trống",
-    VARIABLE_CODE_FORMAT:
-      "Mã biến phải viết theo kiểu camelCase (chỉ chứa chữ cái và số, bắt đầu bằng chữ thường)",
-    VARIABLE_NAME_REQUIRED: "Tên biến không được để trống",
-    VARIABLE_VALUE_MIN: "Giá trị phải lớn hơn hoặc bằng 0",
+    get COMPONENT_NAME_MIN(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.componentNameMin")
+    },
+    get COMPONENT_FORMULA_REQUIRED(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.componentFormulaRequired")
+    },
+    get TRIGGER_DAY_RANGE(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.triggerDayRange")
+    },
+    get VARIABLE_CODE_REQUIRED(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.variableCodeRequired")
+    },
+    get VARIABLE_CODE_FORMAT(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.variableCodeFormat")
+    },
+    get VARIABLE_NAME_REQUIRED(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.variableNameRequired")
+    },
+    get VARIABLE_VALUE_MIN(): string {
+      return i18n.t("payroll:managementPayslips.messages.validation.variableValueMin")
+    },
   },
-} as const
+}
 
+/**
+ * Localized descriptions for built-in salary formula variables backed by reactive i18next getters.
+ */
 export const SALARY_VARIABLE_DESCRIPTIONS = {
-  BASE_SALARY: "Mức lương cơ bản của nhân viên (full-time)",
-  STANDARD_DAYS: "Số ngày công chuẩn trong kỳ lương",
-  WORKING_DAYS: "Số ngày công thực tế đi làm",
-  OVERTIME_MINUTES: "Tổng số phút làm thêm giờ",
-  HOLIDAY_DAYS: "Tổng số ngày nghỉ được hưởng lương",
-  ABSENT_DAYS: "Tổng số ngày nghỉ không lương",
+  get BASE_SALARY(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.baseSalary")
+  },
+  get STANDARD_DAYS(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.standardDays")
+  },
+  get WORKING_DAYS(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.workingDays")
+  },
+  get OVERTIME_MINUTES(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.overtimeMinutes")
+  },
+  get HOLIDAY_DAYS(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.holidayDays")
+  },
+  get ABSENT_DAYS(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.absentDays")
+  },
   // Part-time payroll formula variables (Spent Time × hourly rate × multipliers).
-  PT_SPENT_TIME_HOURS: "Tổng giờ Spent Time đã duyệt trong kỳ (part-time)",
-  PT_HOURLY_RATE: "Đơn giá/giờ trên từng dự án (ProjectMember.hourlyRate)",
-  PT_OVERTIME_MULTIPLIER: "Hệ số nhân cho giờ overtime — biến partTimeOvertimeMultiplier",
-  PT_WORKING_DAY_MULTIPLIER: "Hệ số nhân cho giờ thường — biến partTimeWorkingDayMultiplier",
-  PT_DEFAULT_HOURLY_RATE: "Đơn giá/giờ fallback — biến partTimeDefaultHourlyRate (0 = tắt)",
-  DELETE_TITLE: "Xóa biến số",
-} as const
+  get PT_SPENT_TIME_HOURS(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.ptSpentTimeHours")
+  },
+  get PT_HOURLY_RATE(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.ptHourlyRate")
+  },
+  get PT_OVERTIME_MULTIPLIER(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.ptOvertimeMultiplier")
+  },
+  get PT_WORKING_DAY_MULTIPLIER(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.ptWorkingDayMultiplier")
+  },
+  get PT_DEFAULT_HOURLY_RATE(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.ptDefaultHourlyRate")
+  },
+  get DELETE_TITLE(): string {
+    return i18n.t("payroll:managementPayslips.messages.variableDescriptions.deleteTitle")
+  },
+}

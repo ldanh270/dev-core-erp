@@ -17,6 +17,8 @@ import {
   useTerminateContract,
   useUpdateContract,
 } from "@/hooks/employee-contract/use-contracts"
+import { useLocale } from "@/hooks/use-locale"
+import { i18n } from "@/i18n"
 import type { IContract } from "@/types/employee-contract.types"
 
 import React, { useEffect, useState } from "react"
@@ -25,7 +27,7 @@ import { ContractStandardFormFields } from "./ContractStandardFormFields"
 
 export type ContractModalMode = "create" | "edit" | "renew" | "terminate"
 
-interface UseContractModalFormProps {
+interface IUseContractModalFormProps {
   isOpen: boolean
   onClose: () => void
   employeeId: string
@@ -39,7 +41,8 @@ function useContractModalForm({
   employeeId,
   mode,
   contract,
-}: UseContractModalFormProps) {
+}: IUseContractModalFormProps) {
+  const { t } = useLocale()
   const createMutation = useCreateContract()
   const updateMutation = useUpdateContract()
   const terminateMutation = useTerminateContract()
@@ -51,7 +54,7 @@ function useContractModalForm({
     terminateMutation.isPending ||
     renewMutation.isPending
 
-  const [contractType, setContractType] = useState<ContractType>("definite")
+  const [contractType, setContractType] = useState<ContractType>("DEFINITE")
   const [contractNumber, setContractNumber] = useState("")
   const [title, setTitle] = useState("")
   const [startDate, setStartDate] = useState("")
@@ -73,9 +76,9 @@ function useContractModalForm({
     }
 
     if (mode === "create") {
-      setContractType("definite")
+      setContractType("DEFINITE")
       setContractNumber(generateDefaultContractNumber())
-      setTitle("Hợp đồng lao động")
+      setTitle(i18n.t("employees:contractsInsurance.modal.defaultTitle"))
       setStartDate(new Date().toISOString().slice(0, 10))
       setEndDate("")
       setTrialEndDate("")
@@ -87,7 +90,11 @@ function useContractModalForm({
     } else if (mode === "renew" && contract) {
       setContractType(contract.contractType)
       setContractNumber(generateDefaultContractNumber())
-      setTitle(`Gia hạn - ${contract.title || "Hợp đồng lao động"}`)
+      setTitle(
+        i18n.t("employees:contractsInsurance.modal.renewTitlePrefix", {
+          title: contract.title || i18n.t("employees:contractsInsurance.modal.defaultTitle"),
+        }),
+      )
       setStartDate(
         contract.endDate
           ? new Date(contract.endDate).toISOString().slice(0, 10)
@@ -97,7 +104,11 @@ function useContractModalForm({
       setTrialEndDate("")
       setSalary(String(contract.salary || ""))
       setProbationSalary(String(contract.probationSalary || ""))
-      setNote(`Gia hạn từ hợp đồng số ${contract.contractNumber}`)
+      setNote(
+        i18n.t("employees:contractsInsurance.modal.renewNote", {
+          contractNumber: contract.contractNumber,
+        }),
+      )
     } else if (contract) {
       setContractType(contract.contractType)
       setContractNumber(contract.contractNumber)
@@ -177,12 +188,12 @@ function useContractModalForm({
 
   const titleText =
     mode === "create"
-      ? "Tạo hợp đồng mới"
+      ? t("employees:contractsInsurance.modal.titles.create")
       : mode === "edit"
-        ? "Chỉnh sửa hợp đồng"
+        ? t("employees:contractsInsurance.modal.titles.edit")
         : mode === "renew"
-          ? "Gia hạn hợp đồng"
-          : "Chấm dứt hợp đồng"
+          ? t("employees:contractsInsurance.modal.titles.renew")
+          : t("employees:contractsInsurance.modal.titles.terminate")
 
   return {
     contractType,
@@ -213,7 +224,7 @@ function useContractModalForm({
   }
 }
 
-export interface ContractModalProps {
+export interface IContractModalProps {
   isOpen: boolean
   onClose: () => void
   employeeId: string
@@ -221,7 +232,14 @@ export interface ContractModalProps {
   contract?: IContract | null
 }
 
-export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: ContractModalProps) {
+export function ContractModal({
+  isOpen,
+  onClose,
+  employeeId,
+  mode,
+  contract,
+}: IContractModalProps) {
+  const { t } = useLocale()
   const {
     contractType,
     setContractType,
@@ -257,13 +275,15 @@ export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: C
         if (!open) onClose()
       }}
     >
-      <DialogContent className="sm:max-w-[540px] rounded-xl bg-card border-border">
+      <DialogContent className="sm:max-w-135 rounded-xl bg-card border-border">
         <DialogHeader>
           <DialogTitle className="text-xl font-semibold text-foreground">{titleText}</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             {mode === "terminate"
-              ? `Chấm dứt hợp đồng số ${contract?.contractNumber}`
-              : "Nhập các thông tin chi tiết cho hợp đồng lao động của nhân sự."}
+              ? t("employees:contractsInsurance.modal.descriptions.terminate", {
+                  contractNumber: contract?.contractNumber ?? "",
+                })
+              : t("employees:contractsInsurance.modal.descriptions.default")}
           </DialogDescription>
         </DialogHeader>
 
@@ -277,7 +297,8 @@ export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: C
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="terminationDate" className="text-xs font-medium">
-                  Ngày chấm dứt <span className="text-destructive">*</span>
+                  {t("employees:contractsInsurance.modal.terminateFields.dateLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </Label>
                 <DatePicker
                   id="terminationDate"
@@ -285,17 +306,22 @@ export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: C
                   onChange={(val) => {
                     setTerminationDate(val || "")
                   }}
-                  placeholder="Chọn ngày chấm dứt..."
+                  placeholder={t(
+                    "employees:contractsInsurance.modal.terminateFields.datePlaceholder",
+                  )}
                 />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="terminationReason" className="text-xs font-medium">
-                  Lý do chấm dứt <span className="text-destructive">*</span>
+                  {t("employees:contractsInsurance.modal.terminateFields.reasonLabel")}{" "}
+                  <span className="text-destructive">*</span>
                 </Label>
                 <Textarea
                   id="terminationReason"
-                  placeholder="Nhập lý do chấm dứt hợp đồng..."
+                  placeholder={t(
+                    "employees:contractsInsurance.modal.terminateFields.reasonPlaceholder",
+                  )}
                   value={terminationReason}
                   onChange={(e) => {
                     setTerminationReason(e.target.value)
@@ -337,7 +363,7 @@ export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: C
               disabled={isPending}
               className="rounded-full"
             >
-              Hủy
+              {t("employees:contractsInsurance.modal.actions.cancel")}
             </Button>
             <Button
               type="submit"
@@ -349,14 +375,14 @@ export function ContractModal({ isOpen, onClose, employeeId, mode, contract }: C
               }`}
             >
               {isPending
-                ? "Đang lưu..."
+                ? t("employees:contractsInsurance.modal.actions.saving")
                 : mode === "terminate"
-                  ? "Xác nhận chấm dứt"
+                  ? t("employees:contractsInsurance.modal.actions.confirmTerminate")
                   : mode === "renew"
-                    ? "Gia hạn hợp đồng"
+                    ? t("employees:contractsInsurance.modal.actions.renew")
                     : mode === "edit"
-                      ? "Cập nhật"
-                      : "Tạo hợp đồng"}
+                      ? t("employees:contractsInsurance.modal.actions.update")
+                      : t("employees:contractsInsurance.modal.actions.create")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,7 +1,7 @@
 export const APPROVAL_CATEGORY = {
-  APPLICATION: "application",
-  PASSWORD_RESET: "password_reset",
-  RECRUITMENT_PROPOSAL: "recruitment_proposal",
+  APPLICATION: "APPLICATION",
+  PASSWORD_RESET: "PASSWORD_RESET",
+  RECRUITMENT_PROPOSAL: "RECRUITMENT_PROPOSAL",
 } as const
 
 export type RequestCategory = (typeof APPROVAL_CATEGORY)[keyof typeof APPROVAL_CATEGORY]

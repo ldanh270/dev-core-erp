@@ -1,20 +1,21 @@
 import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { RecruitmentPostingActivity } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IRecruitmentPostingActivity } from "@/types/recruitment.types"
 import { formatDateTime } from "@/utils/formatters"
 
 import { Archive } from "lucide-react"
 
-interface JobPostingActivityResponse {
+interface IJobPostingActivityResponse {
   id: string
   applicationId: string | null
   errorMessage: string | null
   responseData: Record<string, string> | null
 }
 
-interface JobPostingActivityTabProps {
-  activities: RecruitmentPostingActivity[]
-  invalidResponses: JobPostingActivityResponse[]
+interface IJobPostingActivityTabProps {
+  activities: IRecruitmentPostingActivity[]
+  invalidResponses: IJobPostingActivityResponse[]
   onArchive: () => void
   isArchiving: boolean
 }
@@ -40,9 +41,9 @@ function getMetadataMessage(metadata: Record<string, unknown> | null | undefined
 /**
  * Extracts candidate email identifier from response payload dictionaries.
  */
-function getResponseEmail(data: Record<string, string> | null): string {
-  if (!data) return "Không có email"
-  return data.email || data.email_address || "Không có email"
+function getResponseEmail(data: Record<string, string> | null, fallback: string): string {
+  if (!data) return fallback
+  return data.email || data.email_address || fallback
 }
 
 /**
@@ -54,13 +55,18 @@ export function JobPostingActivityTab({
   invalidResponses,
   onArchive,
   isArchiving,
-}: JobPostingActivityTabProps) {
+}: IJobPostingActivityTabProps) {
+  const { t } = useLocale()
+  const noEmailLabel = t("recruitment:postingsIntake.postingDetail.activity.noEmail")
+
   return (
     <PageCard className="space-y-4">
       <div>
-        <p className="font-semibold text-foreground">Hoạt động bài đăng</p>
+        <p className="font-semibold text-foreground">
+          {t("recruitment:postingsIntake.postingDetail.activity.title")}
+        </p>
         <p className="text-xs text-muted-foreground">
-          Lịch sử pipeline, ứng viên và đồng bộ Google Form.
+          {t("recruitment:postingsIntake.postingDetail.activity.description")}
         </p>
       </div>
 
@@ -70,7 +76,9 @@ export function JobPostingActivityTab({
           return (
             <div key={activity.id} className="border-b border-border pb-3 text-sm last:border-0">
               <p className="font-medium text-foreground">
-                {activity.actor?.fullName ?? "Hệ thống"} · {formatActivity(activity.type)}
+                {activity.actor?.fullName ??
+                  t("recruitment:postingsIntake.postingDetail.activity.systemActor")}{" "}
+                · {formatActivity(activity.type)}
               </p>
               {metaMsg && <p className="mt-1 text-xs text-muted-foreground">{metaMsg}</p>}
               <p className="mt-1 text-xs text-muted-foreground">
@@ -83,17 +91,22 @@ export function JobPostingActivityTab({
 
       {invalidResponses.length > 0 && (
         <div className="space-y-2 border-t border-border pt-4">
-          <p className="font-semibold text-foreground">Lỗi đồng bộ ({invalidResponses.length})</p>
+          <p className="font-semibold text-foreground">
+            {t("recruitment:postingsIntake.postingDetail.activity.syncErrorsTitle", {
+              count: invalidResponses.length,
+            })}
+          </p>
           {invalidResponses.map((response) => (
             <div
               key={response.id}
               className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs"
             >
               <p className="font-medium text-destructive">
-                {response.errorMessage ?? "Dữ liệu Form không hợp lệ"}
+                {response.errorMessage ??
+                  t("recruitment:postingsIntake.postingDetail.activity.invalidFormData")}
               </p>
               <p className="mt-1 text-muted-foreground">
-                {getResponseEmail(response.responseData)}
+                {getResponseEmail(response.responseData, noEmailLabel)}
               </p>
             </div>
           ))}
@@ -101,7 +114,9 @@ export function JobPostingActivityTab({
       )}
 
       {activities.length === 0 && invalidResponses.length === 0 && (
-        <p className="text-sm text-muted-foreground">Chưa có hoạt động.</p>
+        <p className="text-sm text-muted-foreground">
+          {t("recruitment:postingsIntake.postingDetail.activity.empty")}
+        </p>
       )}
 
       <div className="pt-2">
@@ -111,8 +126,8 @@ export function JobPostingActivityTab({
           disabled={isArchiving}
           onClick={onArchive}
         >
-          <Archive className="mr-2 h-4 w-4" />
-          Lưu trữ bài đăng
+          <Archive className="mr-2 size-4 " />
+          {t("recruitment:postingsIntake.postingDetail.activity.archiveButton")}
         </Button>
       </div>
     </PageCard>

@@ -4,8 +4,9 @@ import { ProfileOverviewSection } from "@/components/features/profile/ProfileOve
 import { ProfileOverviewSidebar } from "@/components/features/profile/ProfileOverviewSidebar"
 import { ProfilePasswordSection } from "@/components/features/profile/ProfilePasswordSection"
 import { Button } from "@/components/ui/button"
-import { EMPLOYEE_STATUS, EMPLOYEE_STATUS_LABELS } from "@/config/entities/employee.config"
-import { useProfileMaster } from "@/hooks/profile/useProfileMaster"
+import { EMPLOYEE_STATUS } from "@/config/entities/employee.config"
+import { useProfileMaster } from "@/hooks/profile/use-profile-master"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useMemo } from "react"
 
@@ -16,6 +17,7 @@ import { Edit2, KeyRound, User } from "lucide-react"
  * Thin declarative composition shell connecting useProfileMaster with DetailPageLayout.
  */
 export default function Profile() {
+  const { t } = useLocale()
   const {
     profile,
     isLoading,
@@ -40,31 +42,42 @@ export default function Profile() {
   const tabsConfig = useMemo(
     () => ({
       items: [
-        { id: "profile", label: "Thông tin hồ sơ", icon: User },
-        { id: "password", label: "Đổi mật khẩu", icon: KeyRound },
+        { id: "profile", label: t("auth:profile.tabs.profile"), icon: User },
+        { id: "password", label: t("auth:profile.tabs.password"), icon: KeyRound },
       ],
       activeTab,
       onTabChange: handleTabChange,
     }),
-    [activeTab, handleTabChange],
+    [activeTab, handleTabChange, t],
   )
 
-  if (isLoading || !profile) {
-    return (
-      <div className="flex h-96 w-full items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    )
-  }
-
   const statusVariant =
-    profile.status === EMPLOYEE_STATUS.ACTIVE
+    profile?.status === EMPLOYEE_STATUS.ACTIVE
       ? "success"
-      : profile.status === EMPLOYEE_STATUS.ON_LEAVE
+      : profile?.status === EMPLOYEE_STATUS.ON_LEAVE
         ? "warning"
         : "neutral"
 
-  return (
+  const resolveStatusLabel = (status: string): string => {
+    switch (status) {
+      case EMPLOYEE_STATUS.ACTIVE:
+        return t("auth:profile.enums.status.active")
+      case EMPLOYEE_STATUS.INACTIVE:
+        return t("auth:profile.enums.status.inactive")
+      case EMPLOYEE_STATUS.ON_LEAVE:
+        return t("auth:profile.enums.status.onLeave")
+      case EMPLOYEE_STATUS.TERMINATED:
+        return t("auth:profile.enums.status.terminated")
+      default:
+        return status
+    }
+  }
+
+  return isLoading || !profile ? (
+    <div className="flex h-96 w-full items-center justify-center">
+      <div className="size-8  animate-spin rounded-full border-4 border-primary border-t-transparent" />
+    </div>
+  ) : (
     <DetailPageLayout
       title={profile.fullName}
       subtitle={profile.email}
@@ -82,10 +95,7 @@ export default function Profile() {
         </div>
       }
       statusBadge={
-        <StatusPill
-          variant={statusVariant}
-          label={EMPLOYEE_STATUS_LABELS[profile.status] || profile.status}
-        />
+        <StatusPill variant={statusVariant} label={resolveStatusLabel(profile.status)} />
       }
       actions={
         activeTab === "profile" && !isEditing ? (
@@ -95,7 +105,7 @@ export default function Profile() {
             className="gap-2 shadow-sm rounded-full cursor-pointer hover:bg-secondary"
           >
             <Edit2 size={14} />
-            Chỉnh sửa hồ sơ
+            {t("auth:profile.actions.editProfile")}
           </Button>
         ) : undefined
       }
@@ -109,7 +119,8 @@ export default function Profile() {
           uploadAvatarPending={uploadAvatar.isPending}
           uploadAvatarError={
             uploadAvatar.isError
-              ? (uploadAvatar.error as { message?: string })?.message || "Không thể upload ảnh"
+              ? (uploadAvatar.error as { message?: string })?.message ||
+                t("auth:profile.toasts.avatarUploadShortError")
               : null
           }
         />

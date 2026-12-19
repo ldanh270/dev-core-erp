@@ -2,7 +2,7 @@ import { z } from "zod"
 
 import { SALARY_COMPONENT_TYPES } from "../constants/entities/payroll.config.js"
 
-// ─── Salary Components ────────────────────────────────────────────────────────
+// Salary Components
 const ComponentTypeEnum = z.enum(SALARY_COMPONENT_TYPES)
 const ComponentValueType = z.enum(["currency", "number", "percentage"])
 
@@ -24,7 +24,7 @@ export const ValidateFormulaSchema = z
   })
   .strict()
 
-// ─── Salary Variables ─────────────────────────────────────────────────────────
+// Salary Variables
 export const CreateSalaryVariableSchema = z
   .object({
     code: z.string().min(1),
@@ -36,7 +36,7 @@ export const CreateSalaryVariableSchema = z
 
 export const UpdateSalaryVariableSchema = CreateSalaryVariableSchema.partial().strict()
 
-// ─── Payslip Templates ────────────────────────────────────────────────────────
+// Payslip Templates
 export const CreatePayslipTemplateSchema = z
   .object({
     name: z.string().min(1),
@@ -53,7 +53,7 @@ export const UpdatePayslipTemplateSchema = z
   })
   .strict()
 
-// ─── Employee Salary Config ───────────────────────────────────────────────────
+// Employee Salary Config
 export const SetSalaryConfigSchema = z
   .object({
     templateId: z.string().min(1),
@@ -63,7 +63,7 @@ export const SetSalaryConfigSchema = z
   })
   .strict()
 
-// ─── Payroll ──────────────────────────────────────────────────────────────────
+// Payroll
 export const GeneratePayrollSchema = z
   .object({
     periodMonth: z.number().int().min(1).max(12),
@@ -93,7 +93,7 @@ export const RejectPayrollSchema = z
   })
   .strict()
 
-// ─── Inferred Types ───────────────────────────────────────────────────────────
+// Inferred Types
 export type CreateSalaryComponentInput = z.infer<typeof CreateSalaryComponentSchema>
 export type UpdateSalaryComponentInput = z.infer<typeof UpdateSalaryComponentSchema>
 export type ValidateFormulaInput = z.infer<typeof ValidateFormulaSchema>

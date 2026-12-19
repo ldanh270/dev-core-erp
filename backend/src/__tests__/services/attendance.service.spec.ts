@@ -280,7 +280,7 @@ describe("AttendanceService.checkIn", () => {
       employeeId,
       location,
       "emp-shift-1",
-      expect.objectContaining({ lateMinutes: 0, status: "on_time" }),
+      expect.objectContaining({ lateMinutes: 0, status: "ON_TIME" }),
     )
     expect(result).toEqual(attendanceRecord)
   })

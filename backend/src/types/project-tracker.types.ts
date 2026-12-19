@@ -1,7 +1,7 @@
 /**
  * ProjectTracker domain entity.
  */
-export interface ProjectTracker {
+export interface IProjectTracker {
   id: string
   projectId: string
   name: string
@@ -14,7 +14,7 @@ export interface ProjectTracker {
 /**
  * DTO for creating a project tracker.
  */
-export interface CreateProjectTrackerDto {
+export interface ICreateProjectTrackerDto {
   name: string
   isActive?: boolean
 }
@@ -22,7 +22,7 @@ export interface CreateProjectTrackerDto {
 /**
  * DTO for updating a project tracker.
  */
-export interface UpdateProjectTrackerDto {
+export interface IUpdateProjectTrackerDto {
   name?: string
   isActive?: boolean
 }
@@ -31,16 +31,16 @@ export interface UpdateProjectTrackerDto {
  * Repository interface for project tracker operations.
  */
 export interface IProjectTrackerRepository {
-  list(projectId: string): Promise<ProjectTracker[]>
-  findById(id: string): Promise<ProjectTracker | null>
+  list(projectId: string): Promise<IProjectTracker[]>
+  findById(id: string): Promise<IProjectTracker | null>
   create(
     projectId: string,
-    data: CreateProjectTrackerDto & { code: string },
-  ): Promise<ProjectTracker>
+    data: ICreateProjectTrackerDto & { code: string },
+  ): Promise<IProjectTracker>
   update(
     id: string,
-    data: UpdateProjectTrackerDto & { code?: string },
-  ): Promise<ProjectTracker | null>
+    data: IUpdateProjectTrackerDto & { code?: string },
+  ): Promise<IProjectTracker | null>
   delete(id: string): Promise<void>
   createMany(
     projectId: string,
@@ -52,12 +52,12 @@ export interface IProjectTrackerRepository {
  * Service interface for project tracker business logic.
  */
 export interface IProjectTrackerService {
-  list(projectId: string): Promise<ProjectTracker[]>
-  create(projectId: string, data: CreateProjectTrackerDto): Promise<ProjectTracker>
+  list(projectId: string): Promise<IProjectTracker[]>
+  create(projectId: string, data: ICreateProjectTrackerDto): Promise<IProjectTracker>
   update(
     projectId: string,
     id: string,
-    data: UpdateProjectTrackerDto,
-  ): Promise<ProjectTracker | null>
+    data: IUpdateProjectTrackerDto,
+  ): Promise<IProjectTracker | null>
   delete(projectId: string, id: string): Promise<void>
 }

@@ -2,14 +2,14 @@ import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  AppRole,
-  CreateEmployeeDto,
-  Employee,
-  EmployeeListQuery,
   EmployeeStatus,
+  IAppRole,
+  ICreateEmployeeDto,
+  IEmployee,
+  IEmployeeListQuery,
   IEmployeeRepository,
-  PaginatedEmployeesDto,
-  UpdateEmployeeDto,
+  IPaginatedEmployeesDto,
+  IUpdateEmployeeDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -123,7 +123,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    * @returns The mapped Employee domain object.
    * @protected
    */
-  protected mapToDomain(employee: EmployeeWithRoles): Employee {
+  protected mapToDomain(employee: EmployeeWithRoles): IEmployee {
     const roles = employee.employeeRoles?.map((employeeRole) => employeeRole.role.name) ?? []
 
     return {
@@ -162,7 +162,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    * @param query Filtering and pagination parameters.
    * @returns A paginated result containing employee data list and metadata.
    */
-  async listEmployeesPaginated(query: EmployeeListQuery): Promise<PaginatedEmployeesDto> {
+  async listEmployeesPaginated(query: IEmployeeListQuery): Promise<IPaginatedEmployeesDto> {
     const {
       page = 1,
       limit = 50,
@@ -266,10 +266,10 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         continue
       }
       totalCount += count
-      if (row.employeeType === "full_time") fullTimeCount += count
-      else if (row.employeeType === "part_time") partTimeCount += count
-      else if (row.employeeType === "intern") internCount += count
-      else if (row.employeeType === "contractor") contractorCount += count
+      if (row.employeeType === "FULL_TIME") fullTimeCount += count
+      else if (row.employeeType === "PART_TIME") partTimeCount += count
+      else if (row.employeeType === "INTERN") internCount += count
+      else if (row.employeeType === "CONTRACTOR") contractorCount += count
     }
 
     const stats = {
@@ -300,7 +300,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    * @param id The employee ID.
    * @returns The Employee domain object if found, otherwise null.
    */
-  async findById(id: string): Promise<Employee | null> {
+  async findById(id: string): Promise<IEmployee | null> {
     const employee = await this.prisma.employee.findFirst({
       where: { id, deletedAt: null },
       select: EMPLOYEE_DOMAIN_SELECT,
@@ -319,7 +319,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
 
   /** Minimal active employee projection for payroll batch generation. */
   async listActiveForPayroll(): Promise<
-    Array<Pick<Employee, "id" | "employeeType" | "workScheduleType">>
+    Array<Pick<IEmployee, "id" | "employeeType" | "workScheduleType">>
   > {
     return this.prisma.employee.findMany({
       where: { status: EMPLOYEE_STATUS.ACTIVE, deletedAt: null },
@@ -336,7 +336,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    * @param data DTO containing the initial employee details along with their password hash.
    * @returns The newly created Employee domain object.
    */
-  async createEmployee(data: CreateEmployeeDto & { passwordHash: string }): Promise<Employee> {
+  async createEmployee(data: ICreateEmployeeDto & { passwordHash: string }): Promise<IEmployee> {
     const employee = await this.prisma.employee.create({
       data: {
         fullName: data.fullName,
@@ -384,9 +384,9 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    */
   async updateEmployee(
     id: string,
-    data: Omit<UpdateEmployeeDto, "password"> & { passwordHash?: string },
-  ): Promise<Employee | null> {
-    const updateData: any = {
+    data: Omit<IUpdateEmployeeDto, "password"> & { passwordHash?: string },
+  ): Promise<IEmployee | null> {
+    const updateData: Prisma.EmployeeUncheckedUpdateInput = {
       fullName: data.fullName,
       email: data.email,
       username: data.username,
@@ -433,7 +433,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
    * @param status The new status value.
    * @returns The updated Employee domain object, or null if employee not found.
    */
-  async updateStatus(id: string, status: EmployeeStatus): Promise<Employee | null> {
+  async updateStatus(id: string, status: EmployeeStatus): Promise<IEmployee | null> {
     const employee = await this.prisma.employee.update({
       where: { id },
       data: { status },
@@ -469,7 +469,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
   /**
    * Maps a Prisma role record to the application AppRole type.
    */
-  private mapRoleToDomain(role: PrismaAppRole): AppRole {
+  private mapRoleToDomain(role: PrismaAppRole): IAppRole {
     return {
       id: role.id,
       name: role.name,
@@ -489,7 +489,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
   /**
    * Retrieves all active roles assigned to a specific employee.
    */
-  async findRolesByEmployeeId(employeeId: string): Promise<AppRole[]> {
+  async findRolesByEmployeeId(employeeId: string): Promise<IAppRole[]> {
     const employeeRoles = await this.prisma.employeeRole.findMany({
       where: {
         employeeId,
@@ -616,7 +616,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       // Count active administrators
       const adminCount = await tx.employee.count({
         where: {
-          status: "active",
+          status: "ACTIVE",
           deletedAt: null,
           employeeRoles: {
             some: {
@@ -647,7 +647,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
     const client = tx || this.prisma
     return client.employee.count({
       where: {
-        status: "active",
+        status: "ACTIVE",
         deletedAt: null,
         employeeRoles: {
           some: {

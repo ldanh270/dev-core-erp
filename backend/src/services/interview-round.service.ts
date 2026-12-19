@@ -1,15 +1,15 @@
 import { interviewRoundRepository } from "@/repositories/interview-round.repository"
 import { scorecardRepository } from "@/repositories/scorecard.repository"
 import type {
-  CreateInterviewRoundInput,
-  UpdateInterviewRoundInput,
+  ICreateInterviewRoundInput,
+  IUpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
-import { AppError } from "@/utils/error.util"
+import { AppError, ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
 
 export class InterviewRoundService {
-  async create(input: CreateInterviewRoundInput) {
+  async create(input: ICreateInterviewRoundInput) {
     // Validate application exists and is not closed/terminal
     const application = await recruitmentApplicationService.findById(input.applicationId)
     if (["rejected", "hired", "withdrawn"].includes(application.status)) {
@@ -32,7 +32,7 @@ export class InterviewRoundService {
   async findById(id: string) {
     const interview = await interviewRoundRepository.findById(id)
     if (!interview) {
-      throw new Error("Interview round not found")
+      throw new NotFoundError("Interview round not found")
     }
     return interview
   }
@@ -41,7 +41,7 @@ export class InterviewRoundService {
     return interviewRoundRepository.listByApplication(applicationId)
   }
 
-  async update(id: string, input: UpdateInterviewRoundInput) {
+  async update(id: string, input: IUpdateInterviewRoundInput) {
     const existing = await this.findById(id)
 
     // Validate scheduled time if being updated
@@ -58,8 +58,8 @@ export class InterviewRoundService {
   async markCompleted(id: string, result?: string, feedback?: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "cancelled") {
-      throw new Error("Cannot complete a cancelled interview")
+    if (existing.status === "CANCELLED") {
+      throw new ConflictError("Cannot complete a cancelled interview")
     }
 
     const interview = await interviewRoundRepository.markCompletedAndTransition(
@@ -77,8 +77,8 @@ export class InterviewRoundService {
   async cancel(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed") {
-      throw new Error("Cannot cancel a completed interview")
+    if (existing.status === "COMPLETED") {
+      throw new ConflictError("Cannot cancel a completed interview")
     }
 
     return interviewRoundRepository.cancel(id)
@@ -87,15 +87,15 @@ export class InterviewRoundService {
   async markNoShow(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed" || existing.status === "cancelled") {
-      throw new Error("Cannot mark as no-show for completed or cancelled interviews")
+    if (existing.status === "COMPLETED" || existing.status === "CANCELLED") {
+      throw new ConflictError("Cannot mark as no-show for completed or cancelled interviews")
     }
 
     const interview = await interviewRoundRepository.markNoShow(id)
 
     // Auto-reject on no-show
     await recruitmentApplicationService.updateStatus(existing.applicationId, {
-      status: "rejected",
+      status: "REJECTED",
       rejectReason: "Candidate no-show for interview",
     })
 
@@ -105,8 +105,8 @@ export class InterviewRoundService {
   async delete(id: string) {
     const existing = await this.findById(id)
 
-    if (existing.status === "completed") {
-      throw new Error("Cannot delete completed interviews")
+    if (existing.status === "COMPLETED") {
+      throw new ConflictError("Cannot delete completed interviews")
     }
 
     return interviewRoundRepository.delete(id)

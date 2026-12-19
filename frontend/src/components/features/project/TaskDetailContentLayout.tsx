@@ -1,15 +1,15 @@
 import { TaskDetailMainInfo } from "@/components/features/project/task-detail/TaskDetailMainInfo"
 import { TaskDetailSpentTimeCard } from "@/components/features/project/task-detail/TaskDetailSpentTimeCard"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { SpentTime } from "@/types/spent-time.types"
-import type { Task } from "@/types/task.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ISpentTime } from "@/types/spent-time.types"
+import type { ITask } from "@/types/task.types"
 
 import React from "react"
 
-export interface TaskDetailContentLayoutProps {
-  task: Task
-  statuses: ProjectTaskStatus[]
-  spentTimes?: SpentTime[]
+export interface ITaskDetailContentLayoutProps {
+  task: ITask
+  statuses: IProjectTaskStatus[]
+  spentTimes?: ISpentTime[]
   isLoadingSpent: boolean
   totalSpentHours: number
   currentUserId?: string
@@ -17,14 +17,14 @@ export interface TaskDetailContentLayoutProps {
   canApproveSpentTime: boolean
   onApproveSpentTime: (logId: string) => void
   onRejectSpentTime: (logId: string, reason: string) => void
-  onEditSpentTime: (spentTime: SpentTime) => void
+  onEditSpentTime: (spentTime: ISpentTime) => void
   onDeleteSpentTime: (logId: string) => void
 }
 
 /**
  * Presenter component that layouts the main task info and spent time side card in a 12-column grid.
  */
-export const TaskDetailContentLayout: React.FC<TaskDetailContentLayoutProps> = ({
+export const TaskDetailContentLayout: React.FC<ITaskDetailContentLayoutProps> = ({
   task,
   statuses,
   spentTimes,

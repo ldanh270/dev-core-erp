@@ -12,12 +12,13 @@ import {
   GANTT_FILTER_OPERATOR,
   GANTT_FILTER_TYPE,
 } from "@/constants/gantt.constants"
+import { useLocale } from "@/hooks/use-locale"
 
 import { X } from "lucide-react"
 
 import { GanttFilterValueSelector } from "./GanttFilterValueSelector"
 
-interface GanttSaveQueryFiltersListProps {
+interface IGanttSaveQueryFiltersListProps {
   newQueryFilterKeys: string[]
   setNewQueryFilterKeys: React.Dispatch<React.SetStateAction<string[]>>
   newQueryFilters: Record<string, { enabled: boolean; operator: string; value: string }>
@@ -38,16 +39,18 @@ export function GanttSaveQueryFiltersList({
   assignees,
   getDefaultOperator,
   getDefaultValue,
-}: GanttSaveQueryFiltersListProps) {
+}: IGanttSaveQueryFiltersListProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-3 border-t border-border pt-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-          Bộ lọc
+          {t("project:ganttIssues.gantt.filters.heading")}
         </span>
         <div className="flex items-center gap-1.5">
           <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-wider">
-            Thêm lọc:
+            {t("project:ganttIssues.gantt.filters.addFilterColon")}
           </span>
           <Select
             value=""
@@ -64,7 +67,9 @@ export function GanttSaveQueryFiltersList({
             }}
           >
             <SelectTrigger className="w-36 h-7 text-[10px] border-border rounded-full bg-background">
-              <SelectValue placeholder="Chọn bộ lọc..." />
+              <SelectValue
+                placeholder={t("project:ganttIssues.gantt.filters.selectFilterPlaceholder")}
+              />
             </SelectTrigger>
             <SelectContent className="rounded-xl bg-popover max-h-60 overflow-y-auto">
               {Object.entries(FILTER_DEFINITIONS)
@@ -169,46 +174,85 @@ export function GanttSaveQueryFiltersList({
                 className="h-8 rounded-full border border-border/40 px-3 text-xs font-semibold focus:outline-none focus:border-primary bg-background cursor-pointer"
               >
                 {(() => {
-                  if (def === undefined) return <option value={GANTT_FILTER_OPERATOR.IS}>là</option>
+                  if (def === undefined)
+                    return (
+                      <option value={GANTT_FILTER_OPERATOR.IS}>
+                        {t("project:ganttIssues.gantt.filters.operators.is")}
+                      </option>
+                    )
 
                   if (key === GANTT_FILTER_KEY.STATUS) {
                     return (
                       <>
-                        <option value={GANTT_FILTER_OPERATOR.OPEN}>mở</option>
-                        <option value={GANTT_FILTER_OPERATOR.DONG}>đóng</option>
-                        <option value={GANTT_FILTER_OPERATOR.TAT_CA}>tất cả</option>
-                        <option value={GANTT_FILTER_OPERATOR.LA}>là</option>
-                        <option value={GANTT_FILTER_OPERATOR.KHONG_LA}>không là</option>
+                        <option value={GANTT_FILTER_OPERATOR.OPEN}>
+                          {t("project:ganttIssues.gantt.filters.operators.open")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.DONG}>
+                          {t("project:ganttIssues.gantt.filters.operators.closed")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.TAT_CA}>
+                          {t("project:ganttIssues.gantt.filters.operators.all")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.LA}>
+                          {t("project:ganttIssues.gantt.filters.operators.is")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.KHONG_LA}>
+                          {t("project:ganttIssues.gantt.filters.operators.isNot")}
+                        </option>
                       </>
                     )
                   }
                   if (key === GANTT_FILTER_KEY.TRACKER || key === GANTT_FILTER_KEY.PRIORITY) {
                     return (
                       <>
-                        <option value={GANTT_FILTER_OPERATOR.IS}>là</option>
-                        <option value={GANTT_FILTER_OPERATOR.IS_NOT}>không là</option>
+                        <option value={GANTT_FILTER_OPERATOR.IS}>
+                          {t("project:ganttIssues.gantt.filters.operators.is")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.IS_NOT}>
+                          {t("project:ganttIssues.gantt.filters.operators.isNot")}
+                        </option>
                       </>
                     )
                   }
                   if (def.type === GANTT_FILTER_TYPE.EMPLOYEE) {
                     return (
                       <>
-                        <option value={GANTT_FILTER_OPERATOR.LA}>là</option>
-                        <option value={GANTT_FILTER_OPERATOR.KHONG_LA}>không là</option>
-                        <option value={GANTT_FILTER_OPERATOR.TOI}>tôi</option>
-                        <option value={GANTT_FILTER_OPERATOR.NONE}>không phân công</option>
+                        <option value={GANTT_FILTER_OPERATOR.LA}>
+                          {t("project:ganttIssues.gantt.filters.operators.is")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.KHONG_LA}>
+                          {t("project:ganttIssues.gantt.filters.operators.isNot")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.TOI}>
+                          {t("project:ganttIssues.gantt.filters.operators.me")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.NONE}>
+                          {t("project:ganttIssues.gantt.filters.operators.unassigned")}
+                        </option>
                       </>
                     )
                   }
                   if (def.type === GANTT_FILTER_TYPE.TEXT) {
                     return (
                       <>
-                        <option value={GANTT_FILTER_OPERATOR.CHUA}>chứa</option>
-                        <option value={GANTT_FILTER_OPERATOR.KHONG_CHUA}>không chứa</option>
-                        <option value={GANTT_FILTER_OPERATOR.BAT_DAU_BANG}>bắt đầu bằng</option>
-                        <option value={GANTT_FILTER_OPERATOR.KET_THUC_BANG}>kết thúc bằng</option>
-                        <option value={GANTT_FILTER_OPERATOR.NONE}>rỗng</option>
-                        <option value={GANTT_FILTER_OPERATOR.ANY}>không rỗng</option>
+                        <option value={GANTT_FILTER_OPERATOR.CHUA}>
+                          {t("project:ganttIssues.gantt.filters.operators.contains")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.KHONG_CHUA}>
+                          {t("project:ganttIssues.gantt.filters.operators.notContains")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.BAT_DAU_BANG}>
+                          {t("project:ganttIssues.gantt.filters.operators.startsWith")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.KET_THUC_BANG}>
+                          {t("project:ganttIssues.gantt.filters.operators.endsWith")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.NONE}>
+                          {t("project:ganttIssues.gantt.filters.operators.empty")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.ANY}>
+                          {t("project:ganttIssues.gantt.filters.operators.notEmpty")}
+                        </option>
                       </>
                     )
                   }
@@ -221,8 +265,12 @@ export function GanttSaveQueryFiltersList({
                         <option value={GANTT_FILTER_OPERATOR.EQUAL}>=</option>
                         <option value={GANTT_FILTER_OPERATOR.GREATER_THAN_EQUAL}>&gt;=</option>
                         <option value={GANTT_FILTER_OPERATOR.LESS_THAN_EQUAL}>&lt;=</option>
-                        <option value={GANTT_FILTER_OPERATOR.NONE}>rỗng</option>
-                        <option value={GANTT_FILTER_OPERATOR.ANY}>không rỗng</option>
+                        <option value={GANTT_FILTER_OPERATOR.NONE}>
+                          {t("project:ganttIssues.gantt.filters.operators.empty")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.ANY}>
+                          {t("project:ganttIssues.gantt.filters.operators.notEmpty")}
+                        </option>
                       </>
                     )
                   }
@@ -230,28 +278,54 @@ export function GanttSaveQueryFiltersList({
                     return (
                       <>
                         {key === GANTT_FILTER_KEY.DATE_DUE && (
-                          <option value={GANTT_FILTER_OPERATOR.OVERDUE}>quá hạn / trễ hạn</option>
+                          <option value={GANTT_FILTER_OPERATOR.OVERDUE}>
+                            {t("project:ganttIssues.gantt.filters.operators.overdue")}
+                          </option>
                         )}
-                        <option value={GANTT_FILTER_OPERATOR.ANY}>bất kỳ lúc nào</option>
-                        <option value={GANTT_FILTER_OPERATOR.TODAY}>hôm nay</option>
-                        <option value={GANTT_FILTER_OPERATOR.YESTERDAY}>hôm qua</option>
-                        <option value={GANTT_FILTER_OPERATOR.IN_DAYS}>trong vòng</option>
-                        <option value={GANTT_FILTER_OPERATOR.MORE_THAN_DAYS}>hơn</option>
-                        <option value={GANTT_FILTER_OPERATOR.BETWEEN}>giữa</option>
-                        <option value={GANTT_FILTER_OPERATOR.AFTER}>sau</option>
-                        <option value={GANTT_FILTER_OPERATOR.BEFORE}>trước</option>
+                        <option value={GANTT_FILTER_OPERATOR.ANY}>
+                          {t("project:ganttIssues.gantt.filters.operators.anyTime")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.TODAY}>
+                          {t("project:ganttIssues.gantt.filters.operators.today")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.YESTERDAY}>
+                          {t("project:ganttIssues.gantt.filters.operators.yesterday")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.IN_DAYS}>
+                          {t("project:ganttIssues.gantt.filters.operators.inDays")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.MORE_THAN_DAYS}>
+                          {t("project:ganttIssues.gantt.filters.operators.moreThanDays")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.BETWEEN}>
+                          {t("project:ganttIssues.gantt.filters.operators.between")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.AFTER}>
+                          {t("project:ganttIssues.gantt.filters.operators.after")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.BEFORE}>
+                          {t("project:ganttIssues.gantt.filters.operators.before")}
+                        </option>
                       </>
                     )
                   }
                   if (def.type === GANTT_FILTER_TYPE.RELATION) {
                     return (
                       <>
-                        <option value={GANTT_FILTER_OPERATOR.ANY}>có</option>
-                        <option value={GANTT_FILTER_OPERATOR.NONE}>không</option>
+                        <option value={GANTT_FILTER_OPERATOR.ANY}>
+                          {t("project:ganttIssues.gantt.filters.operators.has")}
+                        </option>
+                        <option value={GANTT_FILTER_OPERATOR.NONE}>
+                          {t("project:ganttIssues.gantt.filters.operators.hasNot")}
+                        </option>
                       </>
                     )
                   }
-                  return <option value={GANTT_FILTER_OPERATOR.IS}>là</option>
+                  return (
+                    <option value={GANTT_FILTER_OPERATOR.IS}>
+                      {t("project:ganttIssues.gantt.filters.operators.is")}
+                    </option>
+                  )
                 })()}
               </select>
 
@@ -278,7 +352,7 @@ export function GanttSaveQueryFiltersList({
                   setNewQueryFilterKeys((prev) => prev.filter((k) => k !== key))
                 }}
                 className="text-muted-foreground hover:text-rose-600 transition-colors p-1 rounded-full hover:bg-muted shrink-0 ml-2 cursor-pointer"
-                title="Xóa bộ lọc"
+                title={t("project:ganttIssues.gantt.filters.removeFilterTitle")}
               >
                 <X className="size-3.5" />
               </button>

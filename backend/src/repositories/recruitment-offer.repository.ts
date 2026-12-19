@@ -1,12 +1,12 @@
 import { prisma } from "@/libs/database"
-import type { CreateOfferInput, CreateOfferVersionInput } from "@/types/recruitment.types"
+import type { ICreateOfferInput, ICreateOfferVersionInput } from "@/types/recruitment.types"
 
 import { type BgcGroup, type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
 
 export class RecruitmentOfferRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateOfferInput, createdById: string): Promise<{ id: string }> {
+  async create(data: ICreateOfferInput, createdById: string): Promise<{ id: string }> {
     return this.db.$transaction(async (tx) => {
       const application = await tx.recruitmentApplication.findUniqueOrThrow({
         where: { id: data.applicationId },
@@ -27,7 +27,7 @@ export class RecruitmentOfferRepository {
           benefits: (data.benefits ?? {}) as Prisma.InputJsonValue,
           notes: data.notes,
           createdById,
-          status: "draft",
+          status: "DRAFT",
           currentVersion: 1,
         },
         select: { id: true },
@@ -92,7 +92,7 @@ export class RecruitmentOfferRepository {
     return { items, total, page, pageSize }
   }
 
-  async update(id: string, data: Partial<CreateOfferInput>) {
+  async update(id: string, data: Partial<ICreateOfferInput>) {
     const updateData: Prisma.RecruitmentOfferUpdateInput = {}
 
     if (data.offeredSalary !== undefined)
@@ -119,7 +119,7 @@ export class RecruitmentOfferRepository {
   async send(id: string) {
     return this.db.recruitmentOffer.update({
       where: { id },
-      data: { status: "sent", sentAt: new Date() },
+      data: { status: "SENT", sentAt: new Date() },
       include: {
         candidate: { select: { id: true, fullName: true, email: true } },
         application: {
@@ -140,14 +140,14 @@ export class RecruitmentOfferRepository {
       if (!existing) throw new Error("Offer not found")
 
       const updated = await tx.recruitmentOffer.updateMany({
-        where: { id, status: "draft" },
-        data: { status: "sent", sentAt: new Date() },
+        where: { id, status: "DRAFT" },
+        data: { status: "SENT", sentAt: new Date() },
       })
       if (updated.count !== 1) throw new Error("Only draft offers can be sent")
 
       await tx.recruitmentApplication.update({
         where: { id: existing.applicationId },
-        data: { status: "offer_sent" },
+        data: { status: "OFFER_SENT" },
       })
 
       return tx.recruitmentOffer.findUniqueOrThrow({
@@ -168,7 +168,7 @@ export class RecruitmentOfferRepository {
     return this.db.recruitmentOffer.update({
       where: { id },
       data: {
-        status: "accepted",
+        status: "ACCEPTED",
         respondedAt: new Date(),
         responseNote,
       },
@@ -191,7 +191,7 @@ export class RecruitmentOfferRepository {
         },
       })
       if (!existing) throw new Error("Offer not found")
-      if (existing.status !== "sent") throw new Error("Only sent offers can be accepted")
+      if (existing.status !== "SENT") throw new Error("Only sent offers can be accepted")
       if (existing.candidateId !== existing.application.candidateId) {
         throw new Error("Offer candidate does not match application candidate")
       }
@@ -199,21 +199,21 @@ export class RecruitmentOfferRepository {
       const offer = await tx.recruitmentOffer.update({
         where: { id },
         data: {
-          status: "accepted",
+          status: "ACCEPTED",
           respondedAt: new Date(),
           responseNote,
         },
       })
       await tx.recruitmentApplication.update({
         where: { id: existing.applicationId },
-        data: { status: "offer_accepted" },
+        data: { status: "OFFER_ACCEPTED" },
       })
       await tx.backgroundCheck.create({
         data: {
           offerId: id,
           candidateId: existing.application.candidateId,
           group,
-          status: "pending",
+          status: "PENDING",
         },
       })
 
@@ -225,7 +225,7 @@ export class RecruitmentOfferRepository {
     return this.db.recruitmentOffer.update({
       where: { id },
       data: {
-        status: "declined",
+        status: "DECLINED",
         respondedAt: new Date(),
         responseNote,
       },
@@ -236,7 +236,7 @@ export class RecruitmentOfferRepository {
     return this.db.recruitmentOffer.update({
       where: { id },
       data: {
-        status: "rescinded",
+        status: "RESCINDED",
         notes: reason ? `${reason}\n[Rescinded]` : "[Rescinded]",
       },
     })
@@ -245,11 +245,11 @@ export class RecruitmentOfferRepository {
   async expire(id: string) {
     return this.db.recruitmentOffer.update({
       where: { id },
-      data: { status: "expired" },
+      data: { status: "EXPIRED" },
     })
   }
 
-  async createVersion(data: CreateOfferVersionInput): Promise<{ id: string }> {
+  async createVersion(data: ICreateOfferVersionInput): Promise<{ id: string }> {
     const offer = await this.db.recruitmentOffer.findUnique({
       where: { id: data.offerId },
       select: { currentVersion: true, offeredSalary: true, startDate: true, endDate: true },

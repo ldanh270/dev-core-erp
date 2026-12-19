@@ -1,12 +1,21 @@
+import { useLocale } from "@/hooks/use-locale"
+
 import React from "react"
 
 import { CheckSquare, ChevronDown, Square } from "lucide-react"
 
-interface TrackerDropdownProps {
+/** Minimal tracker option rendered inside `TrackerDropdown`. */
+interface ITrackerOption {
+  id?: string
+  code: string
+  name: string
+}
+
+/** Props accepted by `TrackerDropdown`. */
+interface ITrackerDropdownProps {
   roleId: string
   allowed: string[]
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  trackers: any[]
+  trackers: ITrackerOption[]
   onToggle: (key: string) => void
   onSelectAll: () => void
   onClearAll: () => void
@@ -26,14 +35,16 @@ export function TrackerDropdown({
   openDropdown,
   setOpenDropdown,
   openUpward,
-}: TrackerDropdownProps) {
+}: ITrackerDropdownProps) {
+  const { t } = useLocale()
   const isOpen = openDropdown.roleId === roleId && openDropdown.type === "tracker"
 
   const getLabel = () => {
-    if (allowed.length === trackers.length) return "Cho phép tất cả"
-    if (allowed.length === 0) return "Chọn nhất 1 loại yêu cầu"
+    if (allowed.length === trackers.length)
+      return t("project:tasksKanban.trackersDropdown.allowAll")
+    if (allowed.length === 0) return t("project:tasksKanban.trackersDropdown.selectAtLeastOne")
     const selectedLabels = allowed.map((k) => {
-      const match = trackers.find((t) => t.code === k)
+      const match = trackers.find((tr) => tr.code === k)
       return match ? match.name : k
     })
     return selectedLabels.join(", ")
@@ -73,7 +84,7 @@ export function TrackerDropdown({
           >
             <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5">
               <span className="text-[10px] font-bold text-muted-foreground">
-                Chọn loại công việc
+                {t("project:tasksKanban.trackersDropdown.menuHeader")}
               </span>
               <div className="flex gap-2">
                 <button
@@ -84,7 +95,7 @@ export function TrackerDropdown({
                   }}
                   className="text-[9px] font-extrabold text-primary hover:underline cursor-pointer"
                 >
-                  Tất cả
+                  {t("project:tasksKanban.trackersDropdown.selectAll")}
                 </button>
                 <button
                   type="button"
@@ -94,7 +105,7 @@ export function TrackerDropdown({
                   }}
                   className="text-[9px] font-extrabold text-muted-foreground hover:text-red-500 hover:underline cursor-pointer"
                 >
-                  Xóa tất cả
+                  {t("project:tasksKanban.trackersDropdown.clearAll")}
                 </button>
               </div>
             </div>

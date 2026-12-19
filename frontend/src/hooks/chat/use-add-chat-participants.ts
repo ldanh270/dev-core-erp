@@ -1,8 +1,9 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
-import type { AddChatParticipantsDto, ConversationSummaryDto } from "@/types/chat.types"
+import { toast } from "@/lib/toast"
+import type { IAddChatParticipantsDto, IConversationSummaryDto } from "@/types/chat.types"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { getChatApiErrorMessage } from "./chat-api-error"
 import { CHAT_QUERY_KEYS } from "./chat-query-keys"
@@ -14,18 +15,21 @@ export function useAddChatParticipants() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ conversationId, ...dto }: { conversationId: string } & AddChatParticipantsDto) =>
+    mutationFn: ({
+      conversationId,
+      ...dto
+    }: { conversationId: string } & IAddChatParticipantsDto) =>
       chatApi.addParticipants(conversationId, dto),
     onSuccess: (updatedConversation) => {
-      queryClient.setQueryData<ConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) =>
+      queryClient.setQueryData<IConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) =>
         old?.map((conversation) =>
           conversation.id === updatedConversation.id ? updatedConversation : conversation,
         ),
       )
-      toast.success("Đã thêm thành viên vào nhóm")
+      toast.success(i18n.t("chat:toasts.addParticipantsSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể thêm thành viên"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.addParticipantsError")))
     },
   })
 }

@@ -1,192 +1,146 @@
-import { ErrorCode, ErrorMessage } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { ErrorCode, ErrorLayer, ErrorMessage } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode, RESPONSE_STATUS } from "@/configs/system/http.config.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   changePasswordSchema,
   updatePersonalEmployeeLinkSchema,
   updateProfileSchema,
 } from "@/schemas/profile.schema.ts"
 import type { IProfileService } from "@/types/profile.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
 
+/** Message returned when avatar upload is invoked without an attached image file. */
+const MISSING_AVATAR_FILE_MESSAGE = "No image file provided. Use field name: avatar"
+/** Message returned when an authenticated user successfully updates their password. */
+const CREDENTIAL_UPDATED_MESSAGE = "Thay đổi mật khẩu thành công"
+
 /**
- * ProfileController handles HTTP requests for profile management
- * Acts as an HTTP adapter — delegates all business logic to IProfileService
+ * Handles HTTP requests for authenticated user profile management.
+ * Delegates all business rules to `IProfileService` and lets `globalErrorHandler` translate errors.
+ *
+ * @layer Controller
  */
 export class ProfileController {
-  constructor(private service: IProfileService) {}
+  constructor(private readonly service: IProfileService) {}
 
   /**
-   * GET /api/profile/me
-   * Returns the authenticated user's full profile
+   * Returns the authenticated user's profile (`GET /api/profile/me`).
+   *
+   * @param req - Authenticated Express request.
+   * @param res - Express response returning the profile DTO.
+   * @throws {AppError} When `req.user` is missing (`401`).
    */
-  getMyProfile = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          status: "error",
-          message: ErrorMessage.UNAUTHORIZED,
-        })
-      }
+  getMyProfile = async (req: IAuthRequest, res: Response) => {
+    const empId = this.requireAuthenticatedEmployeeId(req)
+    const profile = await this.service.getMyProfile(empId)
 
-      const profile = await this.service.getMyProfile(req.user.empId)
-
-      return res.status(HttpStatusCode.OK).json({
-        status: "success",
-        data: profile,
-      })
-    } catch (error: any) {
-      return res.status(error.statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: "error",
-        message: error.message || "Failed to fetch profile",
-      })
-    }
+    return res.status(HttpStatusCode.OK).json({
+      status: RESPONSE_STATUS.SUCCESS,
+      data: profile,
+    })
   }
 
   /**
-   * PATCH /api/profile/me
-   * Updates editable fields on the authenticated user's profile
+   * Updates editable fields on the authenticated user's profile (`PATCH /api/profile/me`).
+   *
+   * @param req - Authenticated Express request containing validated profile fields.
+   * @param res - Express response returning the updated profile DTO.
+   * @throws {AppError} When unauthenticated (`401`).
    */
-  updateMyProfile = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          status: "error",
-          message: ErrorMessage.UNAUTHORIZED,
-        })
-      }
+  updateMyProfile = async (req: IAuthRequest, res: Response) => {
+    const empId = this.requireAuthenticatedEmployeeId(req)
+    const validatedData = updateProfileSchema.parse(req.body)
+    const profile = await this.service.updateMyProfile(empId, validatedData)
 
-      // Validate request body with Zod
-      const validatedData = updateProfileSchema.parse(req.body)
-
-      const profile = await this.service.updateMyProfile(req.user.empId, validatedData)
-
-      return res.status(HttpStatusCode.OK).json({
-        status: "success",
-        data: profile,
-      })
-    } catch (error: any) {
-      const statusCode =
-        error.name === "ZodError"
-          ? HttpStatusCode.BAD_REQUEST
-          : error.statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR
-
-      return res.status(statusCode).json({
-        status: "error",
-        message: error.message || "Failed to update profile",
-        errors: error.errors,
-      })
-    }
+    return res.status(HttpStatusCode.OK).json({
+      status: RESPONSE_STATUS.SUCCESS,
+      data: profile,
+    })
   }
 
   /**
-   * POST /api/profile/me/avatar
-   * Uploads a new avatar image via multipart/form-data
-   * Expects multer to have attached the file to req.file
+   * Uploads and replaces the authenticated user's avatar image (`POST /api/profile/me/avatar`).
+   *
+   * @param req - Authenticated Express request with `multer` file attached at `req.file`.
+   * @param res - Express response returning the updated profile DTO.
+   * @throws {AppError} When unauthenticated (`401`) or no file is attached (`400`).
    */
-  uploadAvatar = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          status: "error",
-          message: ErrorMessage.UNAUTHORIZED,
-        })
-      }
+  uploadAvatar = async (req: IAuthRequest, res: Response) => {
+    const empId = this.requireAuthenticatedEmployeeId(req)
+    const file = req.file
 
-      const file = (req as any).file as Express.Multer.File | undefined
-
-      if (!file) {
-        return res.status(HttpStatusCode.BAD_REQUEST).json({
-          status: "error",
-          message: "No image file provided. Use field name: avatar",
-        })
-      }
-
-      const profile = await this.service.uploadAvatar(req.user.empId, file.buffer, file.mimetype)
-
-      return res.status(HttpStatusCode.OK).json({
-        status: "success",
-        data: profile,
-      })
-    } catch (error: any) {
-      return res.status(error.statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: "error",
-        message: error.message || "Avatar upload failed",
-      })
-    }
-  }
-
-  /**
-   * POST /api/profile/me/change-password
-   * Changes the password of the authenticated user
-   */
-  changePassword = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          status: "error",
-          message: ErrorMessage.UNAUTHORIZED,
-        })
-      }
-
-      // Validate request body
-      const validatedData = changePasswordSchema.parse(req.body)
-
-      await this.service.changePassword(
-        req.user.empId,
-        validatedData.oldPassword,
-        validatedData.newPassword,
+    if (!file) {
+      throw new AppError(
+        MISSING_AVATAR_FILE_MESSAGE,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.CONTROLLER,
+        ErrorCode.VALIDATION_ERROR,
       )
-
-      return res.status(HttpStatusCode.OK).json({
-        status: "success",
-        message: "Thay đổi mật khẩu thành công",
-      })
-    } catch (error: any) {
-      const statusCode =
-        error.name === "ZodError"
-          ? HttpStatusCode.BAD_REQUEST
-          : error.statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR
-
-      return res.status(statusCode).json({
-        status: "error",
-        message: error.message || "Failed to change password",
-        type:
-          error.errorCode ||
-          (error.name === "ZodError" ? ErrorCode.VALIDATION_ERROR : ErrorCode.INTERNAL_ERROR),
-        errors: error.errors,
-      })
     }
+
+    const profile = await this.service.uploadAvatar(empId, file.buffer, file.mimetype)
+
+    return res.status(HttpStatusCode.OK).json({
+      status: RESPONSE_STATUS.SUCCESS,
+      data: profile,
+    })
   }
 
-  updatePersonalEmployeeLink = async (req: AuthRequest, res: Response) => {
-    try {
-      if (!req.user) {
-        return res.status(HttpStatusCode.UNAUTHORIZED).json({
-          status: "error",
-          message: ErrorMessage.UNAUTHORIZED,
-        })
-      }
+  /**
+   * Changes the authenticated user's password (`POST /api/profile/me/change-password`).
+   *
+   * @param req - Authenticated Express request containing `oldPassword` and `newPassword`.
+   * @param res - Express response confirming password change.
+   * @throws {AppError} When unauthenticated (`401`) or credentials fail service validation.
+   */
+  changePassword = async (req: IAuthRequest, res: Response) => {
+    const empId = this.requireAuthenticatedEmployeeId(req)
+    const validatedData = changePasswordSchema.parse(req.body)
 
-      const validatedData = updatePersonalEmployeeLinkSchema.parse(req.body)
-      const profile = await this.service.updatePersonalEmployeeLink(req.user.empId, validatedData)
+    await this.service.changePassword(empId, validatedData.oldPassword, validatedData.newPassword)
 
-      return res.status(HttpStatusCode.OK).json({
-        status: "success",
-        data: profile,
-      })
-    } catch (error: any) {
-      const statusCode =
-        error.name === "ZodError"
-          ? HttpStatusCode.BAD_REQUEST
-          : error.statusCode || HttpStatusCode.INTERNAL_SERVER_ERROR
+    return res.status(HttpStatusCode.OK).json({
+      status: RESPONSE_STATUS.SUCCESS,
+      message: CREDENTIAL_UPDATED_MESSAGE,
+    })
+  }
 
-      return res.status(statusCode).json({
-        status: "error",
-        message: error.message || "Failed to update personal employee link",
-        errors: error.errors,
-      })
+  /**
+   * Updates the personal employee link on the authenticated user's profile.
+   *
+   * @param req - Authenticated Express request containing personal employee link payload.
+   * @param res - Express response returning the updated profile DTO.
+   * @throws {AppError} When unauthenticated (`401`).
+   */
+  updatePersonalEmployeeLink = async (req: IAuthRequest, res: Response) => {
+    const empId = this.requireAuthenticatedEmployeeId(req)
+    const validatedData = updatePersonalEmployeeLinkSchema.parse(req.body)
+    const profile = await this.service.updatePersonalEmployeeLink(empId, validatedData)
+
+    return res.status(HttpStatusCode.OK).json({
+      status: RESPONSE_STATUS.SUCCESS,
+      data: profile,
+    })
+  }
+
+  /**
+   * Extracts the authenticated employee ID or throws a standardized `401` `AppError`.
+   *
+   * @param req - Incoming Express request populated by `authenticate` middleware.
+   * @returns Authenticated employee CUID.
+   * @throws {AppError} When `req.user` is absent (`401`).
+   */
+  private requireAuthenticatedEmployeeId(req: IAuthRequest): string {
+    if (!req.user?.empId) {
+      throw new AppError(
+        ErrorMessage.UNAUTHORIZED,
+        HttpStatusCode.UNAUTHORIZED,
+        ErrorLayer.CONTROLLER,
+        ErrorCode.UNAUTHORIZED,
+      )
     }
+    return req.user.empId
   }
 }

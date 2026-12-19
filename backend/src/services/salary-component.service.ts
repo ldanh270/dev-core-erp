@@ -1,7 +1,6 @@
 import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   ICreateSalaryComponentDTO,
   IFormulaContext,
@@ -10,9 +9,9 @@ import {
   IUpdateSalaryComponentDTO,
 } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { validateFormula as validateFormulaExpr } from "@/utils/formula-engine.util.ts"
 
 import { ComponentType, SalaryComponent } from "@prisma/client"
-import * as math from "mathjs"
 
 export class SalaryComponentService implements ISalaryComponentService {
   constructor(private componentRepo: ISalaryComponentRepository) {}
@@ -91,10 +90,7 @@ export class SalaryComponentService implements ISalaryComponentService {
       )
     }
 
-    const [templateUsages, payslipUsages] = await Promise.all([
-      prisma.payslipTemplateComponent.count({ where: { componentId: id } }),
-      prisma.payslipDetail.count({ where: { componentId: id } }),
-    ])
+    const { templateUsages, payslipUsages } = await this.componentRepo.countUsages(id)
     if (templateUsages > 0 || payslipUsages > 0) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
@@ -114,44 +110,39 @@ export class SalaryComponentService implements ISalaryComponentService {
    * @throws AppError if a business logic error occurs or data is not found
    */
   async validateFormula(formula: string): Promise<{ valid: boolean; error?: string }> {
-    try {
-      const globalVariables = await prisma.salaryVariable.findMany({
-        where: { isActive: true },
-      })
-      const variablesContext: Record<string, number> = {}
-      globalVariables.forEach((v: any) => {
-        variablesContext[v.code] = Number(v.value)
-      })
+    const globalVariables = await this.componentRepo.findActiveVariables()
+    const variablesContext: Record<string, number> = {}
+    globalVariables.forEach((v) => {
+      variablesContext[v.code] = Number(v.value)
+    })
 
-      const testContext: IFormulaContext | any = {
-        baseSalary: 10_000_000,
-        workingDays: 22,
-        actualWorkingDays: 22,
-        absentDays: 0,
-        overtimeMinutes: 0,
-        lateMinutes: 0,
-        earlyLeaveMinutes: 0,
-        holidayDays: 0,
-        totalWorkMinutes: 10_560,
-        totalWorkHours: 176,
-        totalAdditions: 10_000_000,
-        totalDeductions: 0,
-        MAX: Math.max,
-        MIN: Math.min,
-        ...variablesContext,
-      }
-
-      const result = math.evaluate(formula, testContext)
-      if (typeof result !== "number" || isNaN(result)) {
-        throw new AppError(
-          PAYROLL_MESSAGES.ERRORS.FORMULA_MUST_BE_NUMBER,
-          HttpStatusCode.BAD_REQUEST,
-          ErrorLayer.SERVICE,
-        )
-      }
-      return { valid: true }
-    } catch (e: any) {
-      return { valid: false, error: e.message }
+    const testContext: Record<string, number> = {
+      baseSalary: 10_000_000,
+      workingDays: 22,
+      actualWorkingDays: 22,
+      absentDays: 0,
+      paidLeaveDays: 0,
+      unpaidLeaveDays: 0,
+      encashedLeaveDays: 0,
+      overtimeMinutes: 0,
+      lateMinutes: 0,
+      earlyLeaveMinutes: 0,
+      holidayDays: 0,
+      totalWorkMinutes: 10_560,
+      totalWorkHours: 176,
+      totalAdditions: 10_000_000,
+      totalDeductions: 0,
+      ...variablesContext,
     }
+
+    const result = validateFormulaExpr(formula, testContext)
+    if (!result.valid) {
+      const error =
+        result.error === "Formula must evaluate to a finite number"
+          ? PAYROLL_MESSAGES.ERRORS.FORMULA_MUST_BE_NUMBER
+          : result.error
+      return { valid: false, error }
+    }
+    return { valid: true }
   }
 }

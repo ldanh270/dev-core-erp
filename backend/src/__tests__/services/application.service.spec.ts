@@ -9,21 +9,19 @@ import { ApplicationService } from "../../services/application.service"
 // Mock all external modules
 jest.mock("@/configs/entities/attendance.config.ts", () => ({
   APPLICATION_STATUS: {
-    PENDING: "pending",
-    APPROVED: "approved",
-    REJECTED: "rejected",
-    PARTNER_PENDING: "partner_pending",
+    PENDING: "PENDING",
+    APPROVED: "APPROVED",
+    REJECTED: "REJECTED",
+    PARTNER_PENDING: "PARTNER_PENDING",
   },
   APPLICATION_TYPES: {
-    LEAVE: { LABEL: "leave" },
-    OVERTIME: { LABEL: "overtime" },
-    LATE_EARLY: { LABEL: "late_early" },
-    SHIFT_SWAP: { LABEL: "shift_swap" },
-    RESIGNATION: { LABEL: "resignation" },
-    FORGOT_CARD: { LABEL: "forgot_card" },
+    LEAVE: { LABEL: "LEAVE" },
+    OVERTIME: { LABEL: "OVERTIME" },
+    LATE_EARLY: { LABEL: "LATE_EARLY" },
+    SHIFT_SWAP: { LABEL: "SHIFT_SWAP" },
+    RESIGNATION: { LABEL: "RESIGNATION" },
+    FORGOT_CARD: { LABEL: "FORGOT_CARD" },
   },
-  LEAVE_BALANCE_DEFAULTS: {},
-  PAID_LEAVE_TYPES: {},
 }))
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
@@ -156,7 +154,7 @@ describe("ApplicationService", () => {
       partnerConfirm: jest.fn(),
       partnerReject: jest.fn(),
       findLeaveOverlappingEmployees: jest.fn(),
-      getUsedLeaveDays: jest.fn(),
+      submitLeaveWithAllocations: jest.fn(),
     }
 
     mockPositionService = {
@@ -175,7 +173,7 @@ describe("ApplicationService", () => {
       // Arrange
       const data = {
         employeeId: "emp-123",
-        type: "resignation",
+        type: "RESIGNATION",
         startDate: "2023-10-01",
         endDate: "2023-10-05",
         detail: {},
@@ -187,7 +185,7 @@ describe("ApplicationService", () => {
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({ isDynamicAdmin: true })
 
-      mockRepo.submit.mockResolvedValue({ id: "app-1", status: "pending" })
+      mockRepo.submit.mockResolvedValue({ id: "app-1", status: "PENDING" })
 
       // Act
       const result = await service.submitApplication(
@@ -195,7 +193,7 @@ describe("ApplicationService", () => {
       )
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "pending" })
+      expect(result).toEqual({ id: "app-1", status: "PENDING" })
       expect(mockRepo.submit).toHaveBeenCalledWith(data)
     })
 
@@ -203,7 +201,7 @@ describe("ApplicationService", () => {
       // Arrange
       const data = {
         employeeId: "emp-123",
-        type: "resignation",
+        type: "RESIGNATION",
         startDate: "2023-10-05",
         endDate: "2023-10-01",
         detail: {},
@@ -221,7 +219,7 @@ describe("ApplicationService", () => {
       // Arrange
       const data = {
         employeeId: "emp-123",
-        type: "resignation",
+        type: "RESIGNATION",
         startDate: "2023-10-01",
         endDate: "2023-10-05",
         detail: {},
@@ -242,7 +240,7 @@ describe("ApplicationService", () => {
       // Arrange
       const data = {
         employeeId: "emp-123",
-        type: "overtime",
+        type: "OVERTIME",
         startDate: "2023-10-01",
         endDate: "2023-10-01",
         detail: { employeeShiftId: "shift-999" },
@@ -263,8 +261,8 @@ describe("ApplicationService", () => {
     it("UTCID01 - should submit multiple applications successfully", async () => {
       // Arrange
       const data = [
-        { employeeId: "emp-123", type: "resignation", startDate: "2023-10-01", detail: {} },
-        { employeeId: "emp-123", type: "resignation", startDate: "2023-10-02", detail: {} },
+        { employeeId: "emp-123", type: "RESIGNATION", startDate: "2023-10-01", detail: {} },
+        { employeeId: "emp-123", type: "RESIGNATION", startDate: "2023-10-02", detail: {} },
       ]
       mockRepo.submitBulk.mockResolvedValue([{ id: "1" }, { id: "2" }])
 
@@ -281,10 +279,10 @@ describe("ApplicationService", () => {
     it("UTCID02 - should throw error if any submission fails date range validation", async () => {
       // Arrange
       const data = [
-        { employeeId: "emp-123", type: "resignation", startDate: "2023-10-01", detail: {} },
+        { employeeId: "emp-123", type: "RESIGNATION", startDate: "2023-10-01", detail: {} },
         {
           employeeId: "emp-123",
-          type: "resignation",
+          type: "RESIGNATION",
           startDate: "2023-10-02",
           endDate: "2023-10-01",
           detail: {},
@@ -302,7 +300,7 @@ describe("ApplicationService", () => {
     it("UTCID03 - should throw error if position service validation fails", async () => {
       // Arrange
       const data = [
-        { employeeId: "emp-123", type: "resignation", startDate: "2023-10-01", detail: {} },
+        { employeeId: "emp-123", type: "RESIGNATION", startDate: "2023-10-01", detail: {} },
       ]
       mockPositionService.validateApplicationSubmission.mockRejectedValue(
         new Error("Position constraint failed"),
@@ -320,14 +318,14 @@ describe("ApplicationService", () => {
   describe("cancelApplication", () => {
     it("UTCID01 - should cancel application successfully if requester is the owner and status is pending", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", employeeId: "emp-123", status: "pending" })
-      mockRepo.cancel.mockResolvedValue({ id: "app-1", status: "cancelled" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", employeeId: "emp-123", status: "PENDING" })
+      mockRepo.cancel.mockResolvedValue({ id: "app-1", status: "CANCELLED" })
 
       // Act
       const result = await service.cancelApplication("app-1", "emp-123")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "cancelled" })
+      expect(result).toEqual({ id: "app-1", status: "CANCELLED" })
       expect(mockRepo.cancel).toHaveBeenCalledWith("app-1", "emp-123")
     })
 
@@ -346,7 +344,7 @@ describe("ApplicationService", () => {
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
         employeeId: "emp-owner",
-        status: "pending",
+        status: "PENDING",
       })
 
       // Act & Assert
@@ -360,18 +358,18 @@ describe("ApplicationService", () => {
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
         employeeId: "emp-123",
-        status: "approved",
+        status: "APPROVED",
       })
 
       // Act & Assert
       await expect(service.cancelApplication("app-1", "emp-123")).rejects.toThrow(
-        "Cannot cancel application with status approved",
+        "Cannot cancel application with status APPROVED",
       )
     })
 
     it("UTCID05 - should throw INTERNAL_SERVER_ERROR if repository returns null for cancelled application", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", employeeId: "emp-123", status: "pending" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", employeeId: "emp-123", status: "PENDING" })
       mockRepo.cancel.mockResolvedValue(null)
 
       // Act & Assert
@@ -529,14 +527,14 @@ describe("ApplicationService", () => {
   describe("approveApplication", () => {
     it("UTCID01 - should approve pending application successfully", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "pending" })
-      mockRepo.approve.mockResolvedValue({ id: "app-1", status: "approved" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "PENDING" })
+      mockRepo.approve.mockResolvedValue({ id: "app-1", status: "APPROVED" })
 
       // Act
       const result = await service.approveApplication("app-1", "processor-1")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "approved" })
+      expect(result).toEqual({ id: "app-1", status: "APPROVED" })
       expect(mockRepo.approve).toHaveBeenCalledWith("app-1", "processor-1")
     })
 
@@ -552,17 +550,17 @@ describe("ApplicationService", () => {
 
     it("UTCID03 - should throw BAD_REQUEST if application is not pending status", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "rejected" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "REJECTED" })
 
       // Act & Assert
       await expect(service.approveApplication("app-1", "processor-1")).rejects.toThrow(
-        "Cannot approve status rejected",
+        "Cannot approve status REJECTED",
       )
     })
 
     it("UTCID04 - should throw INTERNAL_SERVER_ERROR if approve DB operation fails", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "pending" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "PENDING" })
       mockRepo.approve.mockResolvedValue(null)
 
       // Act & Assert
@@ -575,14 +573,14 @@ describe("ApplicationService", () => {
   describe("rejectApplication", () => {
     it("UTCID01 - should reject pending application successfully with a reason", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "pending" })
-      mockRepo.reject.mockResolvedValue({ id: "app-1", status: "rejected" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "PENDING" })
+      mockRepo.reject.mockResolvedValue({ id: "app-1", status: "REJECTED" })
 
       // Act
       const result = await service.rejectApplication("app-1", "processor-1", "No budget")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "rejected" })
+      expect(result).toEqual({ id: "app-1", status: "REJECTED" })
       expect(mockRepo.reject).toHaveBeenCalledWith("app-1", "processor-1", "No budget")
     })
 
@@ -598,17 +596,17 @@ describe("ApplicationService", () => {
 
     it("UTCID03 - should throw BAD_REQUEST if application is not pending status", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "approved" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "APPROVED" })
 
       // Act & Assert
       await expect(service.rejectApplication("app-1", "processor-1", "Reason")).rejects.toThrow(
-        "Cannot reject status approved",
+        "Cannot reject status APPROVED",
       )
     })
 
     it("UTCID04 - should throw INTERNAL_SERVER_ERROR if reject DB operation fails", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "pending" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "PENDING" })
       mockRepo.reject.mockResolvedValue(null)
 
       // Act & Assert
@@ -621,19 +619,19 @@ describe("ApplicationService", () => {
   describe("processApplication", () => {
     it("UTCID01 - should process approval successfully when status is approved", async () => {
       // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "pending" })
-      mockRepo.approve.mockResolvedValue({ id: "app-1", status: "approved" })
+      mockRepo.findById.mockResolvedValue({ id: "app-1", status: "PENDING" })
+      mockRepo.approve.mockResolvedValue({ id: "app-1", status: "APPROVED" })
 
       // Act
-      const result = await service.processApplication("app-1", "approved", "processor-1")
+      const result = await service.processApplication("app-1", "APPROVED", "processor-1")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "approved" })
+      expect(result).toEqual({ id: "app-1", status: "APPROVED" })
     })
 
     it("UTCID02 - should throw BAD_REQUEST when status is rejected", async () => {
       // Act & Assert
-      await expect(service.processApplication("app-1", "rejected", "processor-1")).rejects.toThrow(
+      await expect(service.processApplication("app-1", "REJECTED", "processor-1")).rejects.toThrow(
         "Reject reason required",
       )
     })
@@ -641,8 +639,8 @@ describe("ApplicationService", () => {
     it("UTCID03 - should throw BAD_REQUEST for invalid status transitions", async () => {
       // Act & Assert
       await expect(
-        service.processApplication("app-1", "partner_pending", "processor-1"),
-      ).rejects.toThrow("Invalid status transition: partner_pending")
+        service.processApplication("app-1", "PARTNER_PENDING", "processor-1"),
+      ).rejects.toThrow("Invalid status transition: PARTNER_PENDING")
     })
   })
 
@@ -735,16 +733,16 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
-      mockRepo.partnerConfirm.mockResolvedValue({ id: "app-1", status: "pending" })
+      mockRepo.partnerConfirm.mockResolvedValue({ id: "app-1", status: "PENDING" })
 
       // Act
       const result = await service.confirmSwapPartner("app-1", "partner-123")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "pending" })
+      expect(result).toEqual({ id: "app-1", status: "PENDING" })
       expect(mockRepo.partnerConfirm).toHaveBeenCalledWith("app-1", "partner-123")
     })
 
@@ -762,13 +760,13 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "pending",
+        status: "PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
 
       // Act & Assert
       await expect(service.confirmSwapPartner("app-1", "partner-123")).rejects.toThrow(
-        "Cannot approve status pending",
+        "Cannot approve status PENDING",
       )
     })
 
@@ -776,7 +774,7 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
 
@@ -790,7 +788,7 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
       mockRepo.partnerConfirm.mockResolvedValue(null)
@@ -807,16 +805,16 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
-      mockRepo.partnerReject.mockResolvedValue({ id: "app-1", status: "rejected" })
+      mockRepo.partnerReject.mockResolvedValue({ id: "app-1", status: "REJECTED" })
 
       // Act
       const result = await service.rejectSwapPartner("app-1", "partner-123", "Busy shift")
 
       // Assert
-      expect(result).toEqual({ id: "app-1", status: "rejected" })
+      expect(result).toEqual({ id: "app-1", status: "REJECTED" })
       expect(mockRepo.partnerReject).toHaveBeenCalledWith("app-1", "partner-123", "Busy shift")
     })
 
@@ -834,13 +832,13 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "rejected",
+        status: "REJECTED",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
 
       // Act & Assert
       await expect(service.rejectSwapPartner("app-1", "partner-123", "No")).rejects.toThrow(
-        "Cannot reject status rejected",
+        "Cannot reject status REJECTED",
       )
     })
 
@@ -848,7 +846,7 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
 
@@ -862,7 +860,7 @@ describe("ApplicationService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({
         id: "app-1",
-        status: "partner_pending",
+        status: "PARTNER_PENDING",
         shiftSwapDetail: { swapWithEmployeeId: "partner-123" },
       })
       mockRepo.partnerReject.mockResolvedValue(null)

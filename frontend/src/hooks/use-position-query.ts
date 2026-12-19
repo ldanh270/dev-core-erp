@@ -1,5 +1,5 @@
 import { positionApi } from "@/lib/api/position.api"
-import type { ProjectPositionRuleDto, UpdatePositionDto } from "@/lib/api/position.api"
+import type { IProjectPositionRuleDto, IUpdatePositionDto } from "@/lib/api/position.api"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
@@ -56,7 +56,7 @@ export function useCreatePosition() {
 export function useUpdatePosition() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdatePositionDto }) =>
+    mutationFn: ({ id, data }: { id: string; data: IUpdatePositionDto }) =>
       positionApi.update(id, data),
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: positionKeys.lists() })
@@ -96,7 +96,7 @@ export function useProjectPositionRules(projectId: string) {
 export function useSaveProjectPositionRules() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ projectId, rules }: { projectId: string; rules: ProjectPositionRuleDto[] }) =>
+    mutationFn: ({ projectId, rules }: { projectId: string; rules: IProjectPositionRuleDto[] }) =>
       positionApi.saveProjectRules(projectId, rules),
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({

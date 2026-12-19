@@ -1,3 +1,5 @@
+import { logger } from "@/utils/logger.util.ts"
+
 import { v2 as cloudinary } from "cloudinary"
 
 /**
@@ -18,7 +20,7 @@ if (isConfigured) {
     api_secret: CLOUDINARY_API_SECRET,
   })
 } else {
-  console.warn(
+  logger.warn(
     "⚠️  WARNING: Cloudinary credentials (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET) are not set in .env. Avatar upload will fail.",
   )
 }

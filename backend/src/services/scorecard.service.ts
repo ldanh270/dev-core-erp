@@ -1,15 +1,16 @@
 import { interviewRoundRepository } from "@/repositories/interview-round.repository"
 import { scorecardRepository } from "@/repositories/scorecard.repository"
-import type { CreateScorecardInput, UpdateScorecardInput } from "@/types/recruitment.types"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
+import { ConflictError, ForbiddenError, NotFoundError } from "@/utils/error.util.ts"
 
-type ScorecardDraftInput = Omit<CreateScorecardInput, "evaluatorId">
+type ScorecardDraftInput = Omit<ICreateScorecardInput, "evaluatorId">
 
 export class ScorecardService {
   async create(input: ScorecardDraftInput, evaluatorId: string) {
     // Validate interview exists
     const interview = await interviewRoundRepository.findById(input.interviewId)
     if (!interview) {
-      throw new Error("Interview round not found")
+      throw new NotFoundError("Interview round not found")
     }
 
     // Upsert or update existing scorecard if evaluator already created one
@@ -25,7 +26,7 @@ export class ScorecardService {
   async findById(id: string) {
     const scorecard = await scorecardRepository.findById(id)
     if (!scorecard) {
-      throw new Error("Scorecard not found")
+      throw new NotFoundError("Scorecard not found")
     }
     return scorecard
   }
@@ -38,7 +39,7 @@ export class ScorecardService {
     return scorecardRepository.findByEvaluator(evaluatorId)
   }
 
-  async update(id: string, input: UpdateScorecardInput, evaluatorId: string) {
+  async update(id: string, input: IUpdateScorecardInput, evaluatorId: string) {
     const existing = await this.findById(id)
     if (existing.evaluatorId !== evaluatorId && evaluatorId) {
       // Allow update if evaluator matches or system admin
@@ -49,8 +50,8 @@ export class ScorecardService {
   async delete(id: string, evaluatorId: string) {
     const existing = await this.findById(id)
     if (existing.evaluatorId !== evaluatorId)
-      throw new Error("Only the assigned evaluator can delete this scorecard")
-    if (existing.submittedAt) throw new Error("Submitted scorecards are locked")
+      throw new ForbiddenError("Only the assigned evaluator can delete this scorecard")
+    if (existing.submittedAt) throw new ConflictError("Submitted scorecards are locked")
     return scorecardRepository.delete(id)
   }
 

@@ -16,35 +16,29 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
-  PROJECT_MEMBER_WORK_MODE,
   PROJECT_MEMBER_WORK_MODES,
   getProjectMemberWorkModeLabel,
 } from "@/config/entities/project.config"
-import { PROJECT_MESSAGES } from "@/config/messages/project.message"
-import { useProjectRoles } from "@/hooks/project/use-project-role"
-import { projectApi } from "@/lib/api/project.api"
-import type { Employee } from "@/types/employee.types"
-import type { ProjectMember } from "@/types/project.types"
-import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util"
-import { extractErrorMessage } from "@/utils/error-helper"
+import { ADD_MEMBER_NONE_VALUE, useAddMemberModal } from "@/hooks/project/use-add-member-modal"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
+import type { IProjectMember } from "@/types/project.types"
 
-import { useEffect, useState } from "react"
-
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
-
-const SELECT_NONE_VALUE = "none"
-
-interface AddMemberModalProps {
+/** Props for the add-project-member dialog. */
+export interface IAddMemberModalProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   projectId: string
-  members: ProjectMember[]
-  allEmployees: Employee[]
+  members: IProjectMember[]
+  allEmployees: IEmployee[]
   teamLeaderId?: string | null
 }
 
-/** Add employee to project with PT-specific hourlyRate and workMode (remote/onsite). */
+/**
+ * Renders the dialog for adding an employee to a project. UI only; form state and submission live in `useAddMemberModal`.
+ *
+ * @param props - Dialog open state, project ID, and employee/member lists.
+ */
 export function AddMemberModal({
   isOpen,
   onOpenChange,
@@ -52,92 +46,42 @@ export function AddMemberModal({
   members,
   allEmployees,
   teamLeaderId,
-}: AddMemberModalProps) {
-  const queryClient = useQueryClient()
-  const { data: roles = [] } = useProjectRoles(projectId)
-
-  const [memberEmployeeId, setMemberEmployeeId] = useState(SELECT_NONE_VALUE)
-  const [hourlyRate, setHourlyRate] = useState("")
-  const [workMode, setWorkMode] = useState<string>(PROJECT_MEMBER_WORK_MODE.REMOTE)
-  const [roleId, setRoleId] = useState("")
-  const [memberError, setMemberError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (roles.length > 0 && !roleId) {
-      const devRole = roles.find((r) => r.code === "developer")
-      if (devRole) {
-        setRoleId(devRole.id)
-      } else {
-        setRoleId(roles[0].id)
-      }
-    }
-  }, [roles, roleId])
-
-  const selectedEmployee = allEmployees.find((e) => e.id === memberEmployeeId)
-  const isPartTime = selectedEmployee ? isPartTimeWorkSchedule(selectedEmployee) : false
-
-  const resetForm = () => {
-    setMemberEmployeeId(SELECT_NONE_VALUE)
-    setHourlyRate("")
-    setWorkMode(PROJECT_MEMBER_WORK_MODE.REMOTE)
-    const devRole = roles.find((r) => r.code === "developer")
-    setRoleId(devRole ? devRole.id : roles[0]?.id || "")
-    setMemberError(null)
-  }
-
-  const addMemberMutation = useMutation({
-    mutationFn: async () => {
-      if (memberEmployeeId === SELECT_NONE_VALUE) {
-        throw new Error("Vui lòng chọn nhân viên")
-      }
-      if (isPartTime && (!hourlyRate || Number(hourlyRate) <= 0)) {
-        throw new Error(PROJECT_MESSAGES.PART_TIME_HOURLY_RATE_REQUIRED)
-      }
-
-      return projectApi.addMember(projectId, {
-        employeeId: memberEmployeeId,
-        hourlyRate: hourlyRate ? Number(hourlyRate) : null,
-        workMode,
-        roleId: roleId || null,
-      })
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["members", projectId] })
-      resetForm()
-      onOpenChange(false)
-      toast.success("Thêm thành viên vào dự án thành công")
-    },
-    onError: (err: unknown) => {
-      setMemberError(extractErrorMessage(err))
-    },
+}: IAddMemberModalProps) {
+  const { t } = useLocale()
+  const {
+    roles,
+    availableEmployees,
+    memberEmployeeId,
+    setMemberEmployeeId,
+    hourlyRate,
+    setHourlyRate,
+    workMode,
+    setWorkMode,
+    roleId,
+    setRoleId,
+    isPartTime,
+    memberError,
+    isPending,
+    handleClose,
+    handleDialogOpenChange,
+    handleSubmit,
+  } = useAddMemberModal({
+    projectId,
+    members,
+    allEmployees,
+    teamLeaderId,
+    onOpenChange,
   })
 
-  const handleClose = () => {
-    resetForm()
-    onOpenChange(false)
-  }
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setMemberError(null)
-    addMemberMutation.mutate()
-  }
-
   return (
-    <Dialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        if (!open) handleClose()
-        else onOpenChange(true)
-      }}
-    >
-      <DialogContent className="sm:max-w-[450px] rounded-xl bg-background border-border p-6 shadow-lg">
+    <Dialog open={isOpen} onOpenChange={handleDialogOpenChange}>
+      <DialogContent className="sm:max-w-112.5 rounded-xl bg-background border-border p-6 shadow-lg">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold text-foreground">
-            Thêm thành viên dự án
+            {t("project:coreDashboard.memberModal.addTitle")}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Chọn nhân viên, mức lương/giờ (bắt buộc với part-time) và chế độ làm việc.
+            {t("project:coreDashboard.messages.addMemberPartTimeHint")}
           </DialogDescription>
         </DialogHeader>
 
@@ -150,36 +94,34 @@ export function AddMemberModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="memberEmp" className="text-xs font-semibold text-muted-foreground">
-              Chọn nhân sự
+              {t("project:coreDashboard.memberModal.selectEmployeeLabel")}
             </Label>
             <Select value={memberEmployeeId} onValueChange={setMemberEmployeeId}>
               <SelectTrigger
                 id="memberEmp"
                 className="w-full h-10 border-border rounded-full px-4 bg-background"
               >
-                <SelectValue placeholder="Chọn nhân sự" />
+                <SelectValue
+                  placeholder={t("project:coreDashboard.memberModal.selectEmployeePlaceholder")}
+                />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
-                <SelectItem value={SELECT_NONE_VALUE} className="rounded-lg">
-                  Chọn nhân viên
+                <SelectItem value={ADD_MEMBER_NONE_VALUE} className="rounded-lg">
+                  {t("project:coreDashboard.memberModal.selectEmployeeNone")}
                 </SelectItem>
-                {allEmployees
-                  .filter(
-                    (emp) =>
-                      !members.some((m) => m.employeeId === emp.id) && emp.id !== teamLeaderId,
-                  )
-                  .map((emp) => (
-                    <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
-                      {emp.fullName}
-                    </SelectItem>
-                  ))}
+                {availableEmployees.map((emp) => (
+                  <SelectItem key={emp.id} value={emp.id} className="rounded-lg">
+                    {emp.fullName}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="hourlyRate" className="text-xs font-semibold text-muted-foreground">
-              Lương theo giờ (VND){isPartTime ? " *" : ""}
+              {t("project:coreDashboard.memberModal.hourlyRateLabel")}
+              {isPartTime ? " *" : ""}
             </Label>
             <Input
               id="hourlyRate"
@@ -187,17 +129,15 @@ export function AddMemberModal({
               min="0"
               step="1000"
               value={hourlyRate}
-              onChange={(e) => {
-                setHourlyRate(e.target.value)
-              }}
-              placeholder="VD: 50000"
+              onChange={(event) => setHourlyRate(event.target.value)}
+              placeholder={t("project:coreDashboard.memberModal.hourlyRatePlaceholder")}
               className="h-10 rounded-full"
             />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="workMode" className="text-xs font-semibold text-muted-foreground">
-              Chế độ làm việc
+              {t("project:coreDashboard.memberModal.workModeLabel")}
             </Label>
             <Select value={workMode} onValueChange={setWorkMode}>
               <SelectTrigger
@@ -218,19 +158,19 @@ export function AddMemberModal({
 
           <div className="space-y-1.5">
             <Label htmlFor="role" className="text-xs font-semibold text-muted-foreground">
-              Vai trò trong dự án
+              {t("project:coreDashboard.memberModal.roleLabel")}
             </Label>
             <Select value={roleId} onValueChange={setRoleId}>
               <SelectTrigger
                 id="role"
                 className="w-full h-10 border-border rounded-full px-4 bg-background"
               >
-                <SelectValue placeholder="Chọn vai trò" />
+                <SelectValue placeholder={t("project:coreDashboard.memberModal.rolePlaceholder")} />
               </SelectTrigger>
               <SelectContent className="rounded-xl border-border bg-popover">
-                {roles.map((r) => (
-                  <SelectItem key={r.id} value={r.id} className="rounded-lg">
-                    {r.name}
+                {roles.map((role) => (
+                  <SelectItem key={role.id} value={role.id} className="rounded-lg">
+                    {role.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -243,16 +183,18 @@ export function AddMemberModal({
               variant="outline"
               onClick={handleClose}
               className="h-10 rounded-full px-5 text-sm"
-              disabled={addMemberMutation.isPending}
+              disabled={isPending}
             >
-              Hủy
+              {t("common:actions.cancel")}
             </Button>
             <Button
               type="submit"
               className="h-10 rounded-full px-5 text-sm bg-primary text-primary-foreground hover:bg-primary/95"
-              disabled={addMemberMutation.isPending}
+              disabled={isPending}
             >
-              {addMemberMutation.isPending ? "Đang thêm..." : "Thêm thành viên"}
+              {isPending
+                ? t("project:coreDashboard.memberModal.addingButton")
+                : t("project:coreDashboard.memberModal.addButton")}
             </Button>
           </div>
         </form>

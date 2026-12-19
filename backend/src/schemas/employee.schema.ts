@@ -3,7 +3,7 @@ import {
   EMPLOYEE_TYPES,
   WORK_SCHEDULE_TYPES,
 } from "@/configs/entities/employee.config.ts"
-import { SORT_ORDER_VALUES } from "@/configs/system/db.config.ts"
+import { PAGINATION_CONFIG, SORT_ORDER_VALUES } from "@/configs/system/db.config.ts"
 
 import { z } from "zod"
 
@@ -249,7 +249,9 @@ export const listEmployeesQuerySchema = z.object({
     .string()
     .regex(/^\d+$/)
     .transform(Number)
-    .refine((val) => val >= 1, { message: "Limit must be at least 1" })
+    .refine((val) => val >= 1 && val <= PAGINATION_CONFIG.MAX_BULK_LIMIT, {
+      message: `Limit must be between 1 and ${PAGINATION_CONFIG.MAX_BULK_LIMIT}`,
+    })
     .optional(),
   search: z.string().optional(),
   status: z.enum([...EMPLOYEE_STATUSES, "locked"] as const).optional(),

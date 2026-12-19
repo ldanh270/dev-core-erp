@@ -1,4 +1,5 @@
 export const ROUTES = {
+  DASHBOARD: "/dashboard",
   AUTH: {
     LOGIN: "/login",
     FORGOT_PASSWORD: "/forgot-password",
@@ -22,6 +23,7 @@ export const ROUTES = {
     ALL: "/application/all",
     MANAGE: "/application/manage",
     MY_APPLICATIONS: "/application/my-applications",
+    LEAVES: "/application/leaves",
     CREATE: "/application/create/:type",
   },
   ATTENDANCE: {
@@ -38,6 +40,8 @@ export const ROUTES = {
     SHIFTS: "/attendance/shifts",
     WEEKLY_SCHEDULES: "/attendance/weekly-schedules",
     WEEKLY_SCHEDULE_CONFIG: "/attendance/weekly-schedule-config",
+    LEAVE_POLICY: "/attendance/leave-policy",
+    LEAVE_BALANCES: "/attendance/leave-balances",
     HOLIDAYS: "/attendance/holidays",
   },
   PAYROLL: {
@@ -102,5 +106,8 @@ export const ROUTES = {
   CHAT: {
     BASE: "/chat",
     CONVERSATION: "/chat/:id",
+  },
+  SYSTEM: {
+    DATABASE: "/database",
   },
 } as const

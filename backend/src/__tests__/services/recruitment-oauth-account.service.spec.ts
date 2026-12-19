@@ -7,7 +7,7 @@ describe("toPublicOAuthAccount", () => {
     const account = toPublicOAuthAccount({
       id: "account-1",
       userId: "employee-1",
-      channel: RecruitmentChannel.google_form,
+      channel: RecruitmentChannel.GOOGLE_FORM,
       name: "Google Forms",
       clientId: "public-client-id",
       clientSecret: "secret-value",

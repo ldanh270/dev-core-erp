@@ -1,15 +1,15 @@
+import { ApplicationDetailPanel } from "@/components/features/recruitment/ApplicationDetailPanel"
 import { CreateJobPostingDialog } from "@/components/features/recruitment/CreateJobPostingDialog"
-import { ApplicationDetailPanel } from "@/components/features/recruitment/application-detail-panel"
-import { ViewJobPostingDialog } from "@/components/features/recruitment/view-job-posting-dialog"
-import type { JobPosting, JobRequisition } from "@/types/recruitment.types"
+import { ViewJobPostingDialog } from "@/components/features/recruitment/ViewJobPostingDialog"
+import type { IJobPosting, IJobRequisition } from "@/types/recruitment.types"
 
-interface RequisitionDetailDialogsProps {
+interface IRequisitionDetailDialogsProps {
   isPostingOpen: boolean
   onPostingOpenChange: (open: boolean) => void
-  requisition: JobRequisition
+  requisition: IJobRequisition
   requisitionId: string
-  selectedPosting: JobPosting | null
-  setSelectedPosting: (posting: JobPosting | null) => void
+  selectedPosting: IJobPosting | null
+  setSelectedPosting: (posting: IJobPosting | null) => void
   selectedAppId: string | null
   setSelectedAppId: (id: string | null) => void
 }
@@ -27,7 +27,7 @@ export function RequisitionDetailDialogs({
   setSelectedPosting,
   selectedAppId,
   setSelectedAppId,
-}: RequisitionDetailDialogsProps) {
+}: IRequisitionDetailDialogsProps) {
   return (
     <>
       <CreateJobPostingDialog

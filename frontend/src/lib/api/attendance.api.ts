@@ -12,6 +12,7 @@ import type {
   ICheckInOutRequest,
   ICreateShiftPayload,
   ICreateWeeklyScheduleTemplatePayload,
+  IEmployeeShiftSummary,
   IHoliday,
   IHolidayPayload,
   IHolidayQuery,
@@ -30,7 +31,7 @@ import type {
 /**
  * ApiResponse envelope — standard format for all Backend responses.
  */
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
 }
@@ -41,13 +42,13 @@ interface ApiResponse<T> {
 export const shiftsApi = {
   /** Fetches all active and inactive shifts. */
   getAll: async (): Promise<IWorkingShift[]> => {
-    const res = await apiClient.get<ApiResponse<IWorkingShift[]>>(API_ENDPOINTS.SHIFTS.BASE)
+    const res = await apiClient.get<IApiResponse<IWorkingShift[]>>(API_ENDPOINTS.SHIFTS.BASE)
     return res.data.data
   },
 
   /** Fetches a single shift by its unique ID. */
   getById: async (id: string): Promise<IWorkingShift> => {
-    const res = await apiClient.get<ApiResponse<IWorkingShift>>(
+    const res = await apiClient.get<IApiResponse<IWorkingShift>>(
       `${API_ENDPOINTS.SHIFTS.BASE}/${id}`,
     )
     return res.data.data
@@ -55,13 +56,13 @@ export const shiftsApi = {
 
   /** Creates a new working shift definition. */
   create: async (data: ICreateShiftPayload): Promise<IWorkingShift> => {
-    const res = await apiClient.post<ApiResponse<IWorkingShift>>(API_ENDPOINTS.SHIFTS.BASE, data)
+    const res = await apiClient.post<IApiResponse<IWorkingShift>>(API_ENDPOINTS.SHIFTS.BASE, data)
     return res.data.data
   },
 
   /** Updates an existing shift definition using PATCH. */
   update: async (id: string, data: IUpdateShiftPayload): Promise<IWorkingShift> => {
-    const res = await apiClient.patch<ApiResponse<IWorkingShift>>(
+    const res = await apiClient.patch<IApiResponse<IWorkingShift>>(
       `${API_ENDPOINTS.SHIFTS.BASE}/${id}`,
       data,
     )
@@ -80,7 +81,7 @@ export const shiftsApi = {
 export const schedulesApi = {
   /** Fetches the planned schedule for the authenticated user on a specific date or current week. */
   getMy: async (date?: string): Promise<ISchedule | null> => {
-    const res = await apiClient.get<ApiResponse<ISchedule | null>>(API_ENDPOINTS.SCHEDULES.MY, {
+    const res = await apiClient.get<IApiResponse<ISchedule | null>>(API_ENDPOINTS.SCHEDULES.MY, {
       params: date ? { [ATTENDANCE_QUERY_PARAMS.DATE]: date } : undefined,
     })
     return res.data.data
@@ -88,7 +89,7 @@ export const schedulesApi = {
 
   /** Fetches merged planned shifts (overrides + template) for the current user week. */
   getMyPlannedWeek: async (weekStart: string): Promise<IPlannedWeek> => {
-    const res = await apiClient.get<ApiResponse<IPlannedWeek>>(API_ENDPOINTS.SCHEDULES.MY_WEEK, {
+    const res = await apiClient.get<IApiResponse<IPlannedWeek>>(API_ENDPOINTS.SCHEDULES.MY_WEEK, {
       params: { [ATTENDANCE_QUERY_PARAMS.WEEK_START]: weekStart },
     })
     return res.data.data
@@ -96,29 +97,28 @@ export const schedulesApi = {
 
   /** Fetches the entire history of shift assignments for the current user. */
   getMyAll: async (): Promise<ISchedule[]> => {
-    const res = await apiClient.get<ApiResponse<ISchedule[]>>(API_ENDPOINTS.SCHEDULES.MY_ALL)
+    const res = await apiClient.get<IApiResponse<ISchedule[]>>(API_ENDPOINTS.SCHEDULES.MY_ALL)
     return res.data.data
   },
 
   /** Fetches specific employee shifts for the authenticated user within a date range. */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  getMyShifts: async (startDate: string, endDate: string): Promise<any[]> => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const res = await apiClient.get<ApiResponse<any[]>>(API_ENDPOINTS.SCHEDULES.MY_SHIFTS, {
-      params: { startDate, endDate },
-    })
+  getMyShifts: async (startDate: string, endDate: string): Promise<IEmployeeShiftSummary[]> => {
+    const res = await apiClient.get<IApiResponse<IEmployeeShiftSummary[]>>(
+      API_ENDPOINTS.SCHEDULES.MY_SHIFTS,
+      {
+        params: { startDate, endDate },
+      },
+    )
     return res.data.data
   },
 
-  /** Fetches EmployeeShifts for a specific employee (used for shift-swap partner ca selection). */
+  /** Fetches EmployeeShifts for a specific employee (used for shift-swap partner shift selection). */
   getShiftsByEmployee: async (
     employeeId: string,
     startDate: string,
     endDate: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  ): Promise<any[]> => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const res = await apiClient.get<ApiResponse<any[]>>(
+  ): Promise<IEmployeeShiftSummary[]> => {
+    const res = await apiClient.get<IApiResponse<IEmployeeShiftSummary[]>>(
       API_ENDPOINTS.SCHEDULES.EMPLOYEE_SHIFTS(employeeId),
       { params: { startDate, endDate } },
     )
@@ -127,7 +127,7 @@ export const schedulesApi = {
 
   /** Fetches the planned schedule for a specific employee. */
   getByEmployee: async (employeeId: string, date?: string): Promise<ISchedule | null> => {
-    const res = await apiClient.get<ApiResponse<ISchedule | null>>(
+    const res = await apiClient.get<IApiResponse<ISchedule | null>>(
       API_ENDPOINTS.SCHEDULES.EMPLOYEE(employeeId),
       { params: date ? { [ATTENDANCE_QUERY_PARAMS.DATE]: date } : undefined },
     )
@@ -136,7 +136,7 @@ export const schedulesApi = {
 
   /** Fetches merged planned shifts for a specific employee week (admin PT assign). */
   getEmployeePlannedWeek: async (employeeId: string, weekStart: string): Promise<IPlannedWeek> => {
-    const res = await apiClient.get<ApiResponse<IPlannedWeek>>(
+    const res = await apiClient.get<IApiResponse<IPlannedWeek>>(
       API_ENDPOINTS.SCHEDULES.EMPLOYEE_WEEK(employeeId),
       { params: { [ATTENDANCE_QUERY_PARAMS.WEEK_START]: weekStart } },
     )
@@ -145,7 +145,7 @@ export const schedulesApi = {
 
   /** Fetches all schedule assignments for a specific employee. */
   getAllByEmployee: async (employeeId: string): Promise<ISchedule[]> => {
-    const res = await apiClient.get<ApiResponse<ISchedule[]>>(
+    const res = await apiClient.get<IApiResponse<ISchedule[]>>(
       API_ENDPOINTS.SCHEDULES.EMPLOYEE_ALL(employeeId),
     )
     return res.data.data
@@ -153,13 +153,16 @@ export const schedulesApi = {
 
   /** Assigns a shift schedule to an employee for a specific date range. */
   assign: async (data: IAssignSchedulePayload): Promise<ISchedule> => {
-    const res = await apiClient.post<ApiResponse<ISchedule>>(API_ENDPOINTS.SCHEDULES.ASSIGN, data)
+    const res = await apiClient.post<IApiResponse<ISchedule>>(API_ENDPOINTS.SCHEDULES.ASSIGN, data)
     return res.data.data
   },
 
   /** Overrides a single day's shift for an employee. */
   override: async (data: IOverrideShiftPayload): Promise<ISchedule> => {
-    const res = await apiClient.post<ApiResponse<ISchedule>>(API_ENDPOINTS.SCHEDULES.OVERRIDE, data)
+    const res = await apiClient.post<IApiResponse<ISchedule>>(
+      API_ENDPOINTS.SCHEDULES.OVERRIDE,
+      data,
+    )
     return res.data.data
   },
 }
@@ -170,7 +173,7 @@ export const schedulesApi = {
 export const attendanceApi = {
   /** Workforce attendance grouped into week/month matrix cells. */
   getMatrix: async (query: IAttendanceMatrixQuery): Promise<IAttendanceMatrixResult> => {
-    const res = await apiClient.get<ApiResponse<IAttendanceMatrixResult>>(
+    const res = await apiClient.get<IApiResponse<IAttendanceMatrixResult>>(
       API_ENDPOINTS.ATTENDANCE.MATRIX,
       { params: query },
     )
@@ -179,7 +182,7 @@ export const attendanceApi = {
 
   /** Fetches attendance logs filtered by date range, employee, or status. */
   getRecords: async (query?: IAttendanceQuery): Promise<IAttendanceRecord[]> => {
-    const res = await apiClient.get<ApiResponse<IAttendanceRecord[]>>(
+    const res = await apiClient.get<IApiResponse<IAttendanceRecord[]>>(
       API_ENDPOINTS.ATTENDANCE.BASE,
       {
         params: {
@@ -193,7 +196,7 @@ export const attendanceApi = {
 
   /** Manually records a check-in event. */
   checkIn: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<ApiResponse<IAttendanceRecord>>(
+    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
       API_ENDPOINTS.ATTENDANCE.CHECK_IN,
       {
         location: {
@@ -207,7 +210,7 @@ export const attendanceApi = {
 
   /** Manually records a check-out event. */
   checkOut: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<ApiResponse<IAttendanceRecord>>(
+    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
       API_ENDPOINTS.ATTENDANCE.CHECK_OUT,
       {
         location: {
@@ -221,7 +224,7 @@ export const attendanceApi = {
 
   /** Universal scan method (Check-In or Check-Out based on context) used by VirtualScanner. */
   scan: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<ApiResponse<IAttendanceRecord>>(
+    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
       API_ENDPOINTS.ATTENDANCE.SCAN,
       {
         location: {
@@ -251,7 +254,7 @@ export const attendanceApi = {
 export const shiftChangeRequestsApi = {
   /** Submits a new swap request. */
   submit: async (data: ISubmitShiftChangeRequestPayload): Promise<IShiftChangeRequest> => {
-    const res = await apiClient.post<ApiResponse<IShiftChangeRequest>>(
+    const res = await apiClient.post<IApiResponse<IShiftChangeRequest>>(
       API_ENDPOINTS.SHIFT_CHANGE_REQUESTS.BASE,
       data,
     )
@@ -260,7 +263,7 @@ export const shiftChangeRequestsApi = {
 
   /** Fetches all swap requests sent by the current user. */
   getMine: async (): Promise<IShiftChangeRequest[]> => {
-    const res = await apiClient.get<ApiResponse<IShiftChangeRequest[]>>(
+    const res = await apiClient.get<IApiResponse<IShiftChangeRequest[]>>(
       API_ENDPOINTS.SHIFT_CHANGE_REQUESTS.MINE,
     )
     return res.data.data
@@ -273,13 +276,13 @@ export const shiftChangeRequestsApi = {
 export const approvalsApi = {
   /** Fetches all pending requests that require the current user's approval action. */
   getPending: async (): Promise<IApproval[]> => {
-    const res = await apiClient.get<ApiResponse<IApproval[]>>(API_ENDPOINTS.APPROVALS.BASE)
+    const res = await apiClient.get<IApiResponse<IApproval[]>>(API_ENDPOINTS.APPROVALS.BASE)
     return res.data.data
   },
 
   /** Processes a request (Approve or Reject) with an optional reason. */
   process: async (id: string, data: IProcessApprovalPayload): Promise<IApproval> => {
-    const res = await apiClient.patch<ApiResponse<IApproval>>(
+    const res = await apiClient.patch<IApiResponse<IApproval>>(
       API_ENDPOINTS.APPROVALS.APPLICATION(id),
       data,
     )
@@ -292,19 +295,19 @@ export const approvalsApi = {
  */
 export const holidaysApi = {
   getAll: async (query?: IHolidayQuery): Promise<IHoliday[]> => {
-    const res = await apiClient.get<ApiResponse<IHoliday[]>>(API_ENDPOINTS.HOLIDAYS.BASE, {
+    const res = await apiClient.get<IApiResponse<IHoliday[]>>(API_ENDPOINTS.HOLIDAYS.BASE, {
       params: query,
     })
     return res.data.data
   },
 
   create: async (data: IHolidayPayload): Promise<IHoliday[]> => {
-    const res = await apiClient.post<ApiResponse<IHoliday[]>>(API_ENDPOINTS.HOLIDAYS.BASE, data)
+    const res = await apiClient.post<IApiResponse<IHoliday[]>>(API_ENDPOINTS.HOLIDAYS.BASE, data)
     return res.data.data
   },
 
   update: async (id: string, data: Partial<IHolidayPayload>): Promise<IHoliday> => {
-    const res = await apiClient.patch<ApiResponse<IHoliday>>(
+    const res = await apiClient.patch<IApiResponse<IHoliday>>(
       `${API_ENDPOINTS.HOLIDAYS.BASE}/${id}`,
       data,
     )
@@ -321,21 +324,21 @@ export const holidaysApi = {
  */
 export const weeklyScheduleTemplatesApi = {
   getAll: async (): Promise<IWeeklyScheduleTemplate[]> => {
-    const res = await apiClient.get<ApiResponse<IWeeklyScheduleTemplate[]>>(
+    const res = await apiClient.get<IApiResponse<IWeeklyScheduleTemplate[]>>(
       API_ENDPOINTS.WEEKLY_SCHEDULE_TEMPLATES.BASE,
     )
     return res.data.data
   },
 
   getById: async (id: string): Promise<IWeeklyScheduleTemplate> => {
-    const res = await apiClient.get<ApiResponse<IWeeklyScheduleTemplate>>(
+    const res = await apiClient.get<IApiResponse<IWeeklyScheduleTemplate>>(
       `${API_ENDPOINTS.WEEKLY_SCHEDULE_TEMPLATES.BASE}/${id}`,
     )
     return res.data.data
   },
 
   create: async (data: ICreateWeeklyScheduleTemplatePayload): Promise<IWeeklyScheduleTemplate> => {
-    const res = await apiClient.post<ApiResponse<IWeeklyScheduleTemplate>>(
+    const res = await apiClient.post<IApiResponse<IWeeklyScheduleTemplate>>(
       API_ENDPOINTS.WEEKLY_SCHEDULE_TEMPLATES.BASE,
       data,
     )
@@ -346,7 +349,7 @@ export const weeklyScheduleTemplatesApi = {
     id: string,
     data: IUpdateWeeklyScheduleTemplatePayload,
   ): Promise<IWeeklyScheduleTemplate> => {
-    const res = await apiClient.patch<ApiResponse<IWeeklyScheduleTemplate>>(
+    const res = await apiClient.patch<IApiResponse<IWeeklyScheduleTemplate>>(
       `${API_ENDPOINTS.WEEKLY_SCHEDULE_TEMPLATES.BASE}/${id}`,
       data,
     )
@@ -361,7 +364,7 @@ export const weeklyScheduleTemplatesApi = {
     templateId: string,
     data: IApplyWeeklyScheduleTemplatePayload,
   ): Promise<unknown[]> => {
-    const res = await apiClient.post<ApiResponse<unknown[]>>(
+    const res = await apiClient.post<IApiResponse<unknown[]>>(
       API_ENDPOINTS.WEEKLY_SCHEDULE_TEMPLATES.APPLY(templateId),
       data,
     )

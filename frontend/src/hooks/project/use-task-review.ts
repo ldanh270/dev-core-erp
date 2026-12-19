@@ -1,16 +1,17 @@
-﻿import { TASK_STATUS } from "@/config/entities/project.config"
+import { TASK_STATUS } from "@/config/entities/project.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
+import { i18n } from "@/i18n"
 import { taskApi } from "@/lib/api/task.api"
-import type { Task, UpdateTaskDto } from "@/types/task.types"
+import { toast } from "@/lib/toast"
+import type { ITask, IUpdateTaskDto } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
-interface UseTaskReviewProps {
-  task: Task
+interface IUseTaskReviewProps {
+  task: ITask
   projectId: string
   onOpenChange: (open: boolean) => void
 }
@@ -18,7 +19,7 @@ interface UseTaskReviewProps {
 /**
  * Hook coordinating task completion submissions by assignees and approval/rejection reviews by leaders.
  */
-export function useTaskReview({ task, projectId, onOpenChange }: UseTaskReviewProps) {
+export function useTaskReview({ task, projectId, onOpenChange }: IUseTaskReviewProps) {
   const queryClient = useQueryClient()
 
   const [resultNotes, setResultNotes] = useState(task.resultNotes || "")
@@ -29,7 +30,7 @@ export function useTaskReview({ task, projectId, onOpenChange }: UseTaskReviewPr
   const [formError, setFormError] = useState<string | null>(null)
 
   const submitReviewMutation = useMutation({
-    mutationFn: async (payload: UpdateTaskDto) => {
+    mutationFn: async (payload: IUpdateTaskDto) => {
       return taskApi.update(task.id, payload)
     },
     onSuccess: () => {
@@ -37,7 +38,7 @@ export function useTaskReview({ task, projectId, onOpenChange }: UseTaskReviewPr
       void queryClient.invalidateQueries({
         queryKey: [PROJECT_QUERY_KEY.TASKS, PROJECT_QUERY_KEY.OVERVIEW, projectId],
       })
-      toast.success("Đã cập nhật trạng thái công việc")
+      toast.success(i18n.t("project:hooks.review.statusUpdated"))
       onOpenChange(false)
     },
     onError: (err) => {
@@ -71,7 +72,7 @@ export function useTaskReview({ task, projectId, onOpenChange }: UseTaskReviewPr
     setFormError(null)
 
     if (!rejectionReason.trim()) {
-      setFormError("Vui lòng nhập lý do yêu cầu sửa đổi công việc")
+      setFormError(i18n.t("project:hooks.review.rejectionReasonRequired"))
       return
     }
 

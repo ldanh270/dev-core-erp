@@ -64,7 +64,7 @@ function validateBreakTime(
   }
 }
 
-// ─── WORKING SHIFT ───────────────────────────────────────────
+// WORKING SHIFT
 const workingShiftFields = {
   name: z.string().min(2).max(100).trim(),
   startTime: timeFieldSchema,
@@ -76,6 +76,7 @@ const workingShiftFields = {
     .min(WORKING_SHIFT_RULES.MIN_MINUTES_FROM_MIDNIGHT)
     .max(WORKING_SHIFT_RULES.MAX_GRACE_PERIOD_MINUTES)
     .optional(),
+  workDayValue: z.coerce.number().gt(0).max(5).optional(),
   gps: gpsFieldSchema,
   isActive: z.boolean().optional(),
 }
@@ -95,7 +96,7 @@ export const updateWorkingShiftSchema = z
 
 export type UpdateWorkingShiftSchemaType = z.infer<typeof updateWorkingShiftSchema>
 
-// ─── SHIFT SCHEDULE ──────────────────────────────────────────
+// SHIFT SCHEDULE
 export const assignShiftScheduleSchema = z
   .object({
     employeeId: z.string().min(1),
@@ -120,7 +121,7 @@ export const assignShiftScheduleSchema = z
 
 export type AssignShiftScheduleSchemaType = z.infer<typeof assignShiftScheduleSchema>
 
-// ─── EMPLOYEE SHIFT OVERRIDE ─────────────────────────────────
+// EMPLOYEE SHIFT OVERRIDE
 export const overrideEmployeeShiftSchema = z
   .object({
     employeeId: z.string(),
@@ -133,7 +134,7 @@ export const overrideEmployeeShiftSchema = z
 
 export type OverrideEmployeeShiftSchemaType = z.infer<typeof overrideEmployeeShiftSchema>
 
-// ─── SHIFT GENERATION ─────────────────────────────────────────
+// SHIFT GENERATION
 export const generateShiftsSchema = z
   .object({
     employeeIds: z.array(z.string().min(1)).min(1),
@@ -148,7 +149,7 @@ export const generateShiftsSchema = z
 
 export type GenerateShiftsSchemaType = z.infer<typeof generateShiftsSchema>
 
-// ─── SHIFT CHANGE REQUEST ─────────────────────────────────────
+// SHIFT CHANGE REQUEST
 export const submitShiftChangeRequestSchema = z
   .object({
     reason: z.string().min(5).max(500),

@@ -1,5 +1,5 @@
 import { CHAT_STREAM_EVENT } from "@/config/entities/chat.config"
-import type { ChatMessageDto, ChatStreamEvent, ConversationSummaryDto } from "@/types/chat.types"
+import type { IChatMessageDto, IChatStreamEvent, IConversationSummaryDto } from "@/types/chat.types"
 
 import type { InfiniteData, QueryClient } from "@tanstack/react-query"
 
@@ -10,13 +10,13 @@ import { CHAT_QUERY_KEYS } from "./chat-query-keys"
  */
 export const applyMessageEvent = (
   queryClient: QueryClient,
-  event: ChatStreamEvent,
+  event: IChatStreamEvent,
   currentEmployeeId?: string,
 ) => {
   const { message, type } = event
   const isCreated = type === CHAT_STREAM_EVENT.CREATED
 
-  queryClient.setQueryData<InfiniteData<ChatMessageDto[]>>(
+  queryClient.setQueryData<InfiniteData<IChatMessageDto[]>>(
     CHAT_QUERY_KEYS.MESSAGES(message.conversationId),
     (old) => {
       if (!old) {
@@ -34,7 +34,7 @@ export const applyMessageEvent = (
     },
   )
 
-  queryClient.setQueriesData<ChatMessageDto[]>(
+  queryClient.setQueriesData<IChatMessageDto[]>(
     { queryKey: ["chat", "search-messages", message.conversationId] },
     (old) =>
       old?.flatMap((item) => {
@@ -43,7 +43,7 @@ export const applyMessageEvent = (
       }),
   )
 
-  queryClient.setQueryData<ConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
+  queryClient.setQueryData<IConversationSummaryDto[]>(CHAT_QUERY_KEYS.CONVERSATIONS, (old) => {
     if (!old) return old
     return old
       .map((conversation) => {

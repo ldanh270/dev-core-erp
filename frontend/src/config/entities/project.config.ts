@@ -1,13 +1,15 @@
+import { i18n } from "@/i18n"
+
 /**
  * Project status enumeration
  * Represents the lifecycle states of a project
  */
 export const PROJECT_STATUS = {
-  PLANNING: "planning",
-  ACTIVE: "active",
-  ON_HOLD: "on_hold",
-  COMPLETED: "completed",
-  CANCELLED: "cancelled",
+  PLANNING: "PLANNING",
+  ACTIVE: "ACTIVE",
+  ON_HOLD: "ON_HOLD",
+  COMPLETED: "COMPLETED",
+  CANCELLED: "CANCELLED",
 } as const
 
 /**
@@ -25,11 +27,21 @@ export const PROJECT_STATUSES = [
  * Task creation policy enumeration
  */
 export const PROJECT_STATUS_LABELS: Record<(typeof PROJECT_STATUSES)[number], string> = {
-  [PROJECT_STATUS.PLANNING]: "Lập kế hoạch",
-  [PROJECT_STATUS.ACTIVE]: "Đang hoạt động",
-  [PROJECT_STATUS.ON_HOLD]: "Tạm dừng",
-  [PROJECT_STATUS.COMPLETED]: "Hoàn thành",
-  [PROJECT_STATUS.CANCELLED]: "Đã hủy",
+  get [PROJECT_STATUS.PLANNING](): string {
+    return i18n.t("project:coreDashboard.status.planning")
+  },
+  get [PROJECT_STATUS.ACTIVE](): string {
+    return i18n.t("project:coreDashboard.status.active")
+  },
+  get [PROJECT_STATUS.ON_HOLD](): string {
+    return i18n.t("project:coreDashboard.status.onHold")
+  },
+  get [PROJECT_STATUS.COMPLETED](): string {
+    return i18n.t("project:coreDashboard.status.completed")
+  },
+  get [PROJECT_STATUS.CANCELLED](): string {
+    return i18n.t("project:coreDashboard.status.cancelled")
+  },
 }
 
 export type ProjectStatusVariant = "success" | "warning" | "danger" | "info" | "neutral"
@@ -51,15 +63,25 @@ export function getProjectStatusVariant(status: string): ProjectStatusVariant {
 }
 
 export function getProjectStatusLabel(status: string): string {
-  if (status in PROJECT_STATUS_LABELS) {
-    return PROJECT_STATUS_LABELS[status as keyof typeof PROJECT_STATUS_LABELS]
+  switch (status.toUpperCase()) {
+    case PROJECT_STATUS.PLANNING:
+      return PROJECT_STATUS_LABELS[PROJECT_STATUS.PLANNING]
+    case PROJECT_STATUS.ACTIVE:
+      return PROJECT_STATUS_LABELS[PROJECT_STATUS.ACTIVE]
+    case PROJECT_STATUS.ON_HOLD:
+      return PROJECT_STATUS_LABELS[PROJECT_STATUS.ON_HOLD]
+    case PROJECT_STATUS.COMPLETED:
+      return PROJECT_STATUS_LABELS[PROJECT_STATUS.COMPLETED]
+    case PROJECT_STATUS.CANCELLED:
+      return PROJECT_STATUS_LABELS[PROJECT_STATUS.CANCELLED]
+    default:
+      return status
   }
-  return status
 }
 
 export const TASK_CREATION_POLICY = {
-  LEADER_ONLY: "leader_only",
-  ALL_MEMBERS: "all_members",
+  LEADER_ONLY: "LEADER_ONLY",
+  ALL_MEMBERS: "ALL_MEMBERS",
 } as const
 
 /**
@@ -74,10 +96,10 @@ export const TASK_CREATION_POLICIES = [
  * Task priority levels enumeration
  */
 export const TASK_PRIORITY = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
 } as const
 
 export const TASK_PRIORITIES = [
@@ -91,12 +113,12 @@ export const TASK_PRIORITIES = [
  * Task status enumeration
  */
 export const TASK_STATUS = {
-  TODO: "todo",
-  IN_PROGRESS: "in_progress",
-  IN_REVIEW: "in_review",
-  DONE: "done",
-  CANCELLED: "cancelled",
-  REOPENED: "reopened",
+  TODO: "TODO",
+  IN_PROGRESS: "IN_PROGRESS",
+  IN_REVIEW: "IN_REVIEW",
+  DONE: "DONE",
+  CANCELLED: "CANCELLED",
+  REOPENED: "REOPENED",
 } as const
 
 export const TASK_STATUSES = [
@@ -109,7 +131,7 @@ export const TASK_STATUSES = [
 ] as const
 
 export const CUSTOM_QUERY_TYPE = {
-  GANTT: "gantt",
+  GANTT: "GANTT",
 } as const
 
 /**
@@ -140,6 +162,51 @@ export const TASK_TRACKERS = [
   TASK_TRACKER.MANAGEMENT,
 ] as const
 
+/** Semantic `StatusPill` variant for task lifecycle status codes. */
+export function getTaskStatusVariant(status: string): ProjectStatusVariant {
+  switch (status.toUpperCase()) {
+    case TASK_STATUS.DONE:
+      return "success"
+    case TASK_STATUS.IN_PROGRESS:
+      return "warning"
+    case TASK_STATUS.IN_REVIEW:
+    case TASK_STATUS.REOPENED:
+      return "info"
+    case TASK_STATUS.CANCELLED:
+      return "danger"
+    default:
+      return "neutral"
+  }
+}
+
+/** Semantic `StatusPill` variant for task priority levels. */
+export function getTaskPriorityVariant(priority: string): ProjectStatusVariant {
+  switch (priority.toUpperCase()) {
+    case TASK_PRIORITY.URGENT:
+      return "danger"
+    case TASK_PRIORITY.HIGH:
+      return "warning"
+    case TASK_PRIORITY.MEDIUM:
+      return "info"
+    default:
+      return "neutral"
+  }
+}
+
+/** Semantic `StatusPill` variant for task tracker types. */
+export function getTaskTrackerVariant(tracker: string): ProjectStatusVariant {
+  switch (tracker.toLowerCase()) {
+    case TASK_TRACKER.BUG:
+      return "danger"
+    case TASK_TRACKER.FEATURE:
+      return "success"
+    case TASK_TRACKER.SUPPORT:
+      return "info"
+    default:
+      return "neutral"
+  }
+}
+
 /**
  * Spent time activity types
  */
@@ -148,7 +215,7 @@ export const SPENT_TIME_ACTIVITY = {
   DESIGN: "design",
   TEST: "test",
   MANAGE: "manage",
-  OTHER: "other",
+  OTHER: "OTHER",
 } as const
 
 export const SPENT_TIME_ACTIVITIES = [
@@ -161,8 +228,8 @@ export const SPENT_TIME_ACTIVITIES = [
 
 /** working_day = 1× rate; overtime = OT multiplier in PT payroll (see spent-time.config). */
 export const SPENT_TIME_WORK_TIME_TYPE = {
-  WORKING_DAY: "working_day",
-  OVERTIME: "overtime",
+  WORKING_DAY: "WORKING_DAY",
+  OVERTIME: "OVERTIME",
 } as const
 
 export const SPENT_TIME_WORK_TIME_TYPES = [
@@ -172,9 +239,9 @@ export const SPENT_TIME_WORK_TIME_TYPES = [
 
 /** pending → lead review | approved → payroll | rejected → excluded from totals */
 export const SPENT_TIME_STATUS = {
-  PENDING: "pending",
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 export const SPENT_TIME_STATUSES = [
@@ -184,15 +251,21 @@ export const SPENT_TIME_STATUSES = [
 ] as const
 
 export const SPENT_TIME_STATUS_LABELS: Record<(typeof SPENT_TIME_STATUSES)[number], string> = {
-  [SPENT_TIME_STATUS.PENDING]: "Chờ duyệt",
-  [SPENT_TIME_STATUS.APPROVED]: "Đã duyệt",
-  [SPENT_TIME_STATUS.REJECTED]: "Từ chối",
+  get [SPENT_TIME_STATUS.PENDING](): string {
+    return i18n.t("project:coreDashboard.spentTimeStatus.pending")
+  },
+  get [SPENT_TIME_STATUS.APPROVED](): string {
+    return i18n.t("project:coreDashboard.spentTimeStatus.approved")
+  },
+  get [SPENT_TIME_STATUS.REJECTED](): string {
+    return i18n.t("project:coreDashboard.spentTimeStatus.rejected")
+  },
 }
 
 /** remote: Spent Time only | onsite: one GPS check-in/day, then Spent Time */
 export const PROJECT_MEMBER_WORK_MODE = {
-  REMOTE: "remote",
-  ONSITE: "onsite",
+  REMOTE: "REMOTE",
+  ONSITE: "ONSITE",
 } as const
 
 export const PROJECT_MEMBER_WORK_MODES = [
@@ -204,8 +277,12 @@ export const PROJECT_MEMBER_WORK_MODE_LABELS: Record<
   (typeof PROJECT_MEMBER_WORK_MODES)[number],
   string
 > = {
-  [PROJECT_MEMBER_WORK_MODE.REMOTE]: "Remote",
-  [PROJECT_MEMBER_WORK_MODE.ONSITE]: "Onsite",
+  get [PROJECT_MEMBER_WORK_MODE.REMOTE](): string {
+    return i18n.t("project:coreDashboard.workMode.remote")
+  },
+  get [PROJECT_MEMBER_WORK_MODE.ONSITE](): string {
+    return i18n.t("project:coreDashboard.workMode.onsite")
+  },
 }
 
 export type SpentTimeStatusValue = (typeof SPENT_TIME_STATUSES)[number]

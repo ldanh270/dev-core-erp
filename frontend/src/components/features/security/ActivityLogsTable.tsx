@@ -10,14 +10,16 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import {
-  ACTIVITY_ACTION_LABELS,
   ACTIVITY_ACTION_VARIANTS,
-  SECURITY_CATEGORY_VARIANTS,
+  getActivityActionLabel,
+  getActivityCategoryLabel,
+  getSecurityCategoryVariant,
 } from "@/config/entities/security.config"
 import { COMMON_TEXTS } from "@/config/system.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { Activity, Eye, FileText, Globe, Key, Lock, Shield, Unlock, User } from "lucide-react"
 
@@ -58,8 +60,8 @@ const getActionIconColor = (actionType: string) => {
   }
 }
 
-interface ActivityLogsTableProps {
-  logs: ActivityLogItem[]
+interface IActivityLogsTableProps {
+  logs: IActivityLogItem[]
   onViewDetail: (id: string) => void
   hideEmployee?: boolean
 }
@@ -69,7 +71,10 @@ export function ActivityLogsTable({
   logs,
   onViewDetail,
   hideEmployee = false,
-}: ActivityLogsTableProps) {
+}: IActivityLogsTableProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
+
   return (
     <div className="flex-1 min-h-0 overflow-auto w-full">
       <Table className="w-full text-sm">
@@ -81,28 +86,28 @@ export function ActivityLogsTable({
                 TYPOGRAPHY.TABLE_HEADER,
               )}
             >
-              Hành động
+              {t("security:accessLogs.activityLogs.columns.action")}
             </TableHead>
             {!hideEmployee && (
               <TableHead className={cn("w-[20%] min-w-44 h-10 px-4", TYPOGRAPHY.TABLE_HEADER)}>
-                Nhân viên
+                {t("security:accessLogs.activityLogs.columns.employee")}
               </TableHead>
             )}
             <TableHead
               className={cn("w-[15%] min-w-32 h-10 px-4 text-center", TYPOGRAPHY.TABLE_HEADER)}
             >
-              Danh mục
+              {t("security:accessLogs.activityLogs.columns.category")}
             </TableHead>
             <TableHead className={cn("w-[18%] min-w-36 h-10 px-4", TYPOGRAPHY.TABLE_HEADER)}>
-              Địa chỉ IP
+              {t("security:accessLogs.activityLogs.columns.ipAddress")}
             </TableHead>
             <TableHead className={cn("w-[15%] min-w-36 h-10 px-4", TYPOGRAPHY.TABLE_HEADER)}>
-              Thời gian
+              {t("security:accessLogs.activityLogs.columns.time")}
             </TableHead>
             <TableHead
               className={cn("w-[10%] min-w-24 h-10 px-4 text-center", TYPOGRAPHY.TABLE_HEADER)}
             >
-              Chi tiết
+              {t("security:accessLogs.activityLogs.columns.details")}
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -112,8 +117,8 @@ export function ActivityLogsTable({
               <TableCell colSpan={hideEmployee ? 5 : 6} className="px-5 py-12 text-center">
                 <EmptyState
                   icon={FileText}
-                  title="Không có bản ghi nhật ký"
-                  description="Không tìm thấy nhật ký hoạt động nào trong khoảng thời gian này."
+                  title={t("security:accessLogs.activityLogs.empty.title")}
+                  description={t("security:accessLogs.activityLogs.empty.description")}
                 />
               </TableCell>
             </TableRow>
@@ -123,18 +128,18 @@ export function ActivityLogsTable({
                 key={log.id}
                 className="group hover:bg-muted/30 transition-colors duration-100"
               >
-                <TableCell className="sticky left-0 z-10 bg-background h-[60px] px-5 py-3">
+                <TableCell className="sticky left-0 z-10 bg-background h-15 px-5 py-3">
                   <div className="flex items-center gap-2.5">
                     <div className={getActionIconColor(log.actionType)}>
                       {getActionIcon(log.actionType)}
                     </div>
                     <span className="font-semibold text-foreground text-[13px] truncate">
-                      {ACTIVITY_ACTION_LABELS[log.actionType] ?? log.actionType}
+                      {getActivityActionLabel(log.actionType)}
                     </span>
                   </div>
                 </TableCell>
                 {!hideEmployee && (
-                  <TableCell className="h-[60px] px-5 py-3">
+                  <TableCell className="h-15 px-5 py-3">
                     <div className="text-[13px] text-foreground font-medium truncate">
                       {log.employeeName || (
                         <span className="text-muted-foreground italic">{COMMON_TEXTS.SYSTEM}</span>
@@ -145,14 +150,14 @@ export function ActivityLogsTable({
                     </div>
                   </TableCell>
                 )}
-                <TableCell className="h-[60px] px-5 py-3 text-center">
+                <TableCell className="h-15 px-5 py-3 text-center">
                   <StatusPill
-                    label={log.category}
-                    variant={SECURITY_CATEGORY_VARIANTS[log.category] ?? "neutral"}
+                    label={getActivityCategoryLabel(log.category)}
+                    variant={getSecurityCategoryVariant(log.category)}
                     className="text-[13px] px-3 py-1 font-bold uppercase"
                   />
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3 font-mono text-[12px] text-muted-foreground">
+                <TableCell className="h-15 px-5 py-3 font-mono text-[12px] text-muted-foreground">
                   <Badge
                     variant="outline"
                     className="gap-1.5 rounded-full font-mono text-xs font-normal"
@@ -161,18 +166,18 @@ export function ActivityLogsTable({
                     <span>{log.ipAddress || "—"}</span>
                   </Badge>
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3">
+                <TableCell className="h-15 px-5 py-3">
                   <div className="text-[13px] text-foreground tabular-nums">
-                    {new Date(log.createdAt).toLocaleDateString("vi-VN")}
+                    {new Date(log.createdAt).toLocaleDateString(dateLocale)}
                   </div>
                   <div className="text-[11px] text-muted-foreground tabular-nums">
-                    {new Date(log.createdAt).toLocaleTimeString("vi-VN", {
+                    {new Date(log.createdAt).toLocaleTimeString(dateLocale, {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
                   </div>
                 </TableCell>
-                <TableCell className="h-[60px] px-5 py-3 text-center">
+                <TableCell className="h-15 px-5 py-3 text-center">
                   <Button
                     variant="ghost"
                     size="icon"
@@ -180,7 +185,7 @@ export function ActivityLogsTable({
                       onViewDetail(log.id)
                     }}
                     className="size-8 rounded-full text-muted-foreground hover:text-foreground"
-                    title="Xem chi tiết"
+                    title={t("security:accessLogs.activityLogs.actions.viewDetail")}
                   >
                     <Eye className="size-4" />
                   </Button>

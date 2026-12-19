@@ -1,25 +1,26 @@
-import { RejectRequisitionDialog } from "@/components/features/recruitment/reject-requisition-dialog"
+import { RejectRequisitionDialog } from "@/components/features/recruitment/RejectRequisitionDialog"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
   useApproveRequisition,
   useSubmitRequisitionForApproval,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { JobRequisition } from "@/types/recruitment.types"
+import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useState } from "react"
 
 import { Check, Eye, FilePlus2, Pencil, Send, X } from "lucide-react"
 
-export interface RequisitionRowActionsProps {
-  requisition: JobRequisition
+export interface IRequisitionRowActionsProps {
+  requisition: IJobRequisition
   canCreateJd: boolean
   canSubmit: boolean
   canApprove: boolean
   canEdit: boolean
   onViewDetails: (id: string) => void
-  onEdit: (req: JobRequisition) => void
+  onEdit: (req: IJobRequisition) => void
 }
 
 /**
@@ -34,7 +35,8 @@ export function RequisitionRowActions({
   canEdit,
   onViewDetails,
   onEdit,
-}: RequisitionRowActionsProps) {
+}: IRequisitionRowActionsProps) {
+  const { t } = useLocale()
   const submit = useSubmitRequisitionForApproval()
   const approve = useApproveRequisition()
   const [isRejectOpen, setIsRejectOpen] = useState(false)
@@ -52,16 +54,20 @@ export function RequisitionRowActions({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted hover:text-foreground h-8 w-8"
-              aria-label={`Xem chi tiết ${requisition.code}`}
+              className="rounded-full hover:bg-muted hover:text-foreground size-8 "
+              aria-label={t("recruitment:coreDashboard.requisitions.rowActions.viewDetailsAria", {
+                code: requisition.code,
+              })}
               onClick={() => {
                 onViewDetails(requisition.id)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Xem chi tiết</TooltipContent>
+          <TooltipContent>
+            {t("recruitment:coreDashboard.requisitions.rowActions.viewDetailsTooltip")}
+          </TooltipContent>
         </Tooltip>
 
         {canEdit && (
@@ -70,57 +76,69 @@ export function RequisitionRowActions({
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
-                aria-label={`Sửa ${requisition.code}`}
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
+                aria-label={t("recruitment:coreDashboard.requisitions.rowActions.editAria", {
+                  code: requisition.code,
+                })}
                 onClick={() => {
                   onEdit(requisition)
                 }}
               >
-                <Pencil className="h-3.5 w-3.5" />
+                <Pencil className="size-3.5 " />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Chỉnh sửa yêu cầu</TooltipContent>
+            <TooltipContent>
+              {t("recruitment:coreDashboard.requisitions.rowActions.editTooltip")}
+            </TooltipContent>
           </Tooltip>
         )}
 
-        {canSubmit && requisition.status === "draft" && (
+        {canSubmit && requisition.status === "DRAFT" && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
-                aria-label={`Gửi duyệt ${requisition.code}`}
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
+                aria-label={t("recruitment:coreDashboard.requisitions.rowActions.submitAria", {
+                  code: requisition.code,
+                })}
                 onClick={() => {
                   submit.mutate(requisition.id)
                 }}
                 disabled={submit.isPending}
               >
-                <Send className="h-3.5 w-3.5" />
+                <Send className="size-3.5 " />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Gửi phê duyệt</TooltipContent>
+            <TooltipContent>
+              {t("recruitment:coreDashboard.requisitions.rowActions.submitTooltip")}
+            </TooltipContent>
           </Tooltip>
         )}
 
-        {canApprove && requisition.status === "pending_approval" && (
+        {canApprove && requisition.status === "PENDING_APPROVAL" && (
           <>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-success hover:text-success hover:bg-success/10 h-8 w-8"
-                  aria-label={`Duyệt ${requisition.code}`}
+                  className="rounded-full text-success hover:text-success hover:bg-success/10 size-8 "
+                  aria-label={t("recruitment:coreDashboard.requisitions.rowActions.approveAria", {
+                    code: requisition.code,
+                  })}
                   onClick={() => {
                     approve.mutate({ id: requisition.id, data: { approved: true } })
                   }}
                   disabled={approve.isPending}
                 >
-                  <Check className="h-4 w-4" />
+                  <Check className="size-4 " />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Phê duyệt yêu cầu</TooltipContent>
+              <TooltipContent>
+                {t("recruitment:coreDashboard.requisitions.rowActions.approveTooltip")}
+              </TooltipContent>
             </Tooltip>
 
             <Tooltip>
@@ -128,39 +146,47 @@ export function RequisitionRowActions({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10 h-8 w-8"
-                  aria-label={`Từ chối ${requisition.code}`}
+                  className="rounded-full text-destructive hover:text-destructive hover:bg-destructive/10 size-8 "
+                  aria-label={t("recruitment:coreDashboard.requisitions.rowActions.rejectAria", {
+                    code: requisition.code,
+                  })}
                   onClick={() => {
                     setIsRejectOpen(true)
                   }}
                   disabled={approve.isPending}
                 >
-                  <X className="h-4 w-4" />
+                  <X className="size-4 " />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Từ chối yêu cầu</TooltipContent>
+              <TooltipContent>
+                {t("recruitment:coreDashboard.requisitions.rowActions.rejectTooltip")}
+              </TooltipContent>
             </Tooltip>
           </>
         )}
 
-        {canCreateJd && requisition.status === "approved" && (
+        {canCreateJd && requisition.status === "APPROVED" && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
-                className="rounded-full hover:text-primary hover:bg-primary/10 h-8 w-8"
-                aria-label={`Tạo JD cho ${requisition.code}`}
+                className="rounded-full hover:text-primary hover:bg-primary/10 size-8 "
+                aria-label={t("recruitment:coreDashboard.requisitions.rowActions.createJdAria", {
+                  code: requisition.code,
+                })}
                 onClick={() => {
                   routerNavigate(
                     `/recruitment/job-descriptions/create?requisitionId=${requisition.id}`,
                   )
                 }}
               >
-                <FilePlus2 className="h-3.5 w-3.5" />
+                <FilePlus2 className="size-3.5 " />
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Tạo mô tả công việc (JD)</TooltipContent>
+            <TooltipContent>
+              {t("recruitment:coreDashboard.requisitions.rowActions.createJdTooltip")}
+            </TooltipContent>
           </Tooltip>
         )}
       </div>

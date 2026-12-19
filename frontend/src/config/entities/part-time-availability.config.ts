@@ -1,9 +1,11 @@
+import { i18n } from "@/i18n"
+
 /** Lifecycle: draft → submitted → approved/rejected. Assign allowed when submitted (approval optional). */
 export const PART_TIME_AVAILABILITY_STATUS = {
-  DRAFT: "draft",
-  SUBMITTED: "submitted",
-  APPROVED: "approved",
-  REJECTED: "rejected",
+  DRAFT: "DRAFT",
+  SUBMITTED: "SUBMITTED",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
 } as const
 
 export const PART_TIME_AVAILABILITY_STATUSES = [
@@ -24,32 +26,40 @@ export const PART_TIME_AVAILABILITY_RULES = {
 } as const
 
 export const PART_TIME_AVAILABILITY_STATUS_LABELS: Record<IPartTimeAvailabilityStatus, string> = {
-  draft: "Nháp",
-  submitted: "Đã gửi",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
+  get DRAFT(): string {
+    return i18n.t("attendance:partTime.status.draft")
+  },
+  get SUBMITTED(): string {
+    return i18n.t("attendance:partTime.status.submitted")
+  },
+  get APPROVED(): string {
+    return i18n.t("attendance:partTime.status.approved")
+  },
+  get REJECTED(): string {
+    return i18n.t("attendance:partTime.status.rejected")
+  },
 }
 
 export const PART_TIME_AVAILABILITY_STATUS_VARIANTS: Record<
   IPartTimeAvailabilityStatus,
   "success" | "warning" | "danger" | "info" | "neutral"
 > = {
-  draft: "neutral",
-  submitted: "warning",
-  approved: "success",
-  rejected: "danger",
+  DRAFT: "neutral",
+  SUBMITTED: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
 }
 
 export function getPartTimeAvailabilityStatusLabel(status: IPartTimeAvailabilityStatus): string {
   switch (status) {
     case PART_TIME_AVAILABILITY_STATUS.DRAFT:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.draft
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.DRAFT
     case PART_TIME_AVAILABILITY_STATUS.SUBMITTED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.submitted
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.SUBMITTED
     case PART_TIME_AVAILABILITY_STATUS.APPROVED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.approved
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.APPROVED
     case PART_TIME_AVAILABILITY_STATUS.REJECTED:
-      return PART_TIME_AVAILABILITY_STATUS_LABELS.rejected
+      return PART_TIME_AVAILABILITY_STATUS_LABELS.REJECTED
   }
 }
 
@@ -58,53 +68,105 @@ export function getPartTimeAvailabilityStatusVariant(
 ): "success" | "warning" | "danger" | "info" | "neutral" {
   switch (status) {
     case PART_TIME_AVAILABILITY_STATUS.DRAFT:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.draft
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.DRAFT
     case PART_TIME_AVAILABILITY_STATUS.SUBMITTED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.submitted
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.SUBMITTED
     case PART_TIME_AVAILABILITY_STATUS.APPROVED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.approved
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.APPROVED
     case PART_TIME_AVAILABILITY_STATUS.REJECTED:
-      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.rejected
+      return PART_TIME_AVAILABILITY_STATUS_VARIANTS.REJECTED
   }
 }
 
 export const PART_TIME_AVAILABILITY_ACTION_LABELS = {
-  SUBMIT: "Gửi lịch rảnh",
-  UPDATE: "Cập nhật lịch rảnh",
-  SUBMIT_SUCCESS: "Đã gửi lịch rảnh tuần này",
-  UPDATE_SUCCESS: "Đã cập nhật lịch rảnh",
-} as const
+  get SUBMIT(): string {
+    return i18n.t("attendance:partTime.actions.submit")
+  },
+  get UPDATE(): string {
+    return i18n.t("attendance:partTime.actions.update")
+  },
+  get SUBMIT_SUCCESS(): string {
+    return i18n.t("attendance:partTime.actions.submitSuccess")
+  },
+  get UPDATE_SUCCESS(): string {
+    return i18n.t("attendance:partTime.actions.updateSuccess")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_ASSIGN_LABELS = {
-  WORK_DAY: "Làm",
-  OFF_DAY: "Không làm",
-  OFF_DAY_HINT: "Không xếp ca ngày này",
-  FREE_RANGE_HINT: "Giờ làm phải nằm trong khung rảnh",
-  ALL_BUSY_WEEK: "Nhân viên bận cả tuần — không thể xếp ca",
-  CLEAR_WEEK_SUCCESS: "Đã xóa ca tuần này",
-  SUGGEST: "Gợi ý xếp ca",
-  SUGGEST_SUCCESS: "Đã tạo gợi ý xếp ca tuần này",
-  SUGGEST_EMPTY: "Không có lịch rảnh để gợi ý",
-  APPLY_SUGGESTION: "Áp dụng gợi ý",
-  APPLY_SUGGESTION_SUCCESS: "Đã áp dụng gợi ý — kiểm tra rồi xác nhận xếp ca",
-  SCORE_LABEL: "Điểm tin cậy",
-} as const
+  get WORK_DAY(): string {
+    return i18n.t("attendance:partTime.assign.workDay")
+  },
+  get OFF_DAY(): string {
+    return i18n.t("attendance:partTime.assign.offDay")
+  },
+  get OFF_DAY_HINT(): string {
+    return i18n.t("attendance:partTime.assign.offDayHint")
+  },
+  get FREE_RANGE_HINT(): string {
+    return i18n.t("attendance:partTime.assign.freeRangeHint")
+  },
+  get ALL_BUSY_WEEK(): string {
+    return i18n.t("attendance:partTime.assign.allBusyWeek")
+  },
+  get CLEAR_WEEK_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.clearWeekSuccess")
+  },
+  get SUGGEST(): string {
+    return i18n.t("attendance:partTime.assign.suggest")
+  },
+  get SUGGEST_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.suggestSuccess")
+  },
+  get SUGGEST_EMPTY(): string {
+    return i18n.t("attendance:partTime.assign.suggestEmpty")
+  },
+  get APPLY_SUGGESTION(): string {
+    return i18n.t("attendance:partTime.assign.applySuggestion")
+  },
+  get APPLY_SUGGESTION_SUCCESS(): string {
+    return i18n.t("attendance:partTime.assign.applySuggestionSuccess")
+  },
+  get SCORE_LABEL(): string {
+    return i18n.t("attendance:partTime.assign.scoreLabel")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_ASSIGN_VALIDATION = {
-  INCOMPLETE: "Nhập đủ giờ bắt đầu và kết thúc",
-  END_BEFORE_START: "Giờ kết thúc phải sau giờ bắt đầu",
-  OUTSIDE_FREE_RANGE: "Giờ làm ngoài khung rảnh của nhân viên",
-  CHECK_ASSIGNMENTS: "Kiểm tra lại khung giờ xếp ca",
-} as const
+  get INCOMPLETE(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.incomplete")
+  },
+  get END_BEFORE_START(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.endBeforeStart")
+  },
+  get OUTSIDE_FREE_RANGE(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.outsideFreeRange")
+  },
+  get CHECK_ASSIGNMENTS(): string {
+    return i18n.t("attendance:partTimeAvailability.assignValidation.checkAssignments")
+  },
+}
 
 export const PART_TIME_AVAILABILITY_FORM_VALIDATION = {
-  BUSY_WITH_SLOTS: "Ngày bận cả ngày không được có khung giờ rảnh",
-  EMPTY_DAY_SLOTS: "Phải khai báo khung rảnh hoặc đánh dấu bận cả ngày",
-  SLOT_TOO_SHORT: "Mỗi khung rảnh phải dài ít nhất 30 phút",
-  SLOT_OVERLAP: "Khung giờ trong cùng ngày không được chồng lấn",
-  MAX_SLOTS: "Mỗi ngày tối đa 4 khung giờ rảnh",
-  CHECK_FORM: "Kiểm tra lại lịch rảnh trước khi gửi",
-} as const
+  get BUSY_WITH_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.busyWithSlots")
+  },
+  get EMPTY_DAY_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.emptyDaySlots")
+  },
+  get SLOT_TOO_SHORT(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.slotTooShort")
+  },
+  get SLOT_OVERLAP(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.slotOverlap")
+  },
+  get MAX_SLOTS(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.maxSlots")
+  },
+  get CHECK_FORM(): string {
+    return i18n.t("attendance:partTimeAvailability.formValidation.checkForm")
+  },
+}
 
 /** Intended edit gate: draft/submitted/rejected only. Approved is optional review — assign does not require it. */
 export const PART_TIME_AVAILABILITY_EDITABLE_STATUSES: IPartTimeAvailabilityStatus[] = [

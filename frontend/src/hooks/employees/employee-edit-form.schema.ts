@@ -3,6 +3,7 @@ import {
   EMPLOYEE_TYPES,
   WORK_SCHEDULE_TYPES,
 } from "@/config/entities/employee.config"
+import { i18n } from "@/i18n"
 
 import { z } from "zod"
 
@@ -10,38 +11,43 @@ import { z } from "zod"
 export const employeeEditFormSchema = z.object({
   fullName: z
     .string()
-    .min(2, "Họ và tên phải có ít nhất 2 ký tự")
-    .max(100, "Họ và tên quá dài")
+    .min(2, { error: () => i18n.t("employees:directoryWizard.validation.fullNameMin") })
+    .max(100, { error: () => i18n.t("employees:directoryWizard.validation.fullNameMax") })
     .trim()
     .optional(),
 
-  email: z.string().email("Định dạng email không hợp lệ").trim().optional(),
+  email: z
+    .string()
+    .email({ error: () => i18n.t("employees:directoryWizard.validation.emailInvalid") })
+    .trim()
+    .optional(),
 
   username: z
     .string()
-    .min(3, "Tên đăng nhập phải có ít nhất 3 ký tự")
-    .max(50, "Tên đăng nhập quá dài")
+    .min(3, { error: () => i18n.t("employees:directoryWizard.validation.usernameMin") })
+    .max(50, { error: () => i18n.t("employees:directoryWizard.validation.usernameMax") })
     .trim()
     .optional(),
 
   password: z
     .string()
-    .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
-      "Mật khẩu phải chứa chữ hoa, chữ thường, số và ký tự đặc biệt",
-    )
+    .min(8, { error: () => i18n.t("employees:directoryWizard.validation.passwordMin") })
+    .regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/, {
+      error: () => i18n.t("employees:directoryWizard.validation.passwordComplexity"),
+    })
     .or(z.literal(""))
     .optional(),
   phone: z
     .string()
-    .refine(
-      (val) => !val || val === "" || /^[0-9+\-\s()]{7,20}$/.test(val),
-      "Định dạng số điện thoại không hợp lệ",
-    )
+    .refine((val) => !val || val === "" || /^[0-9+\-\s()]{7,20}$/.test(val), {
+      error: () => i18n.t("employees:directoryWizard.validation.phoneInvalid"),
+    })
     .optional(),
 
-  position: z.string().max(100, "Chức danh quá dài").optional(),
+  position: z
+    .string()
+    .max(100, { error: () => i18n.t("employees:directoryWizard.validation.positionMax") })
+    .optional(),
   positionId: z.string().optional(),
 
   employeeType: z.enum(EMPLOYEE_TYPES).optional(),
@@ -51,31 +57,33 @@ export const employeeEditFormSchema = z.object({
   dateOfBirth: z
     .string()
     .refine((val) => !val || val === "" || !isNaN(Date.parse(val)), {
-      message: "Ngày sinh không hợp lệ",
+      error: () => i18n.t("employees:directoryWizard.validation.dateOfBirthInvalid"),
     })
     .optional(),
 
   nationalId: z
     .string()
-    .refine(
-      (val) => !val || val === "" || (val.length >= 9 && val.length <= 20),
-      "CCCD/CMND phải từ 9 đến 20 ký tự",
-    )
+    .refine((val) => !val || val === "" || (val.length >= 9 && val.length <= 20), {
+      error: () => i18n.t("employees:directoryWizard.validation.nationalIdLength"),
+    })
     .optional(),
 
-  address: z.string().max(500, "Địa chỉ quá dài").optional(),
+  address: z
+    .string()
+    .max(500, { error: () => i18n.t("employees:directoryWizard.validation.addressMax") })
+    .optional(),
 
   startDate: z
     .string()
     .refine((val) => !val || val === "" || !isNaN(Date.parse(val)), {
-      message: "Ngày bắt đầu làm việc không hợp lệ",
+      error: () => i18n.t("employees:directoryWizard.validation.startDateInvalid"),
     })
     .optional(),
 
   endDate: z
     .string()
     .refine((val) => !val || val === "" || !isNaN(Date.parse(val)), {
-      message: "Ngày kết thúc làm việc không hợp lệ",
+      error: () => i18n.t("employees:directoryWizard.validation.endDateInvalid"),
     })
     .optional(),
 })

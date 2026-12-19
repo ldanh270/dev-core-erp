@@ -5,40 +5,43 @@ import {
   INTERVIEW_FORMAT_LABELS,
   INTERVIEW_RESULT_LABELS,
 } from "@/config/entities/recruitment.config"
-import type { Employee } from "@/types/employee.types"
-import type { InterviewRound, Scorecard } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
+import type { IInterviewRound, IScorecard } from "@/types/recruitment.types"
 
 import { format } from "date-fns"
 import { Calendar, MapPin, Pencil, Plus, Star, Video } from "lucide-react"
 
-const FORMAT_LABELS_MAP = new Map(Object.entries(INTERVIEW_FORMAT_LABELS))
-const RESULT_LABELS_MAP = new Map(Object.entries(INTERVIEW_RESULT_LABELS))
-
 /**
  * Presentational scorecard list component showing star ratings and feedback.
  */
-function InterviewScorecardList({ scorecards }: { scorecards: Scorecard[] | undefined }) {
-  if (!scorecards || scorecards.length === 0) {
-    return (
-      <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-2 text-xs italic text-muted-foreground">
-        <span>Chưa có phiếu đánh giá cho vòng này</span>
-      </div>
-    )
-  }
+function InterviewScorecardList({ scorecards }: { scorecards: IScorecard[] | undefined }) {
+  const { t } = useLocale()
 
-  return (
+  return !scorecards || scorecards.length === 0 ? (
+    <div className="mt-2 flex items-center justify-between border-t border-border/40 pt-2 text-xs italic text-muted-foreground">
+      <span>{t("recruitment:candidatesKanban.applicationDetail.interviews.scorecards.empty")}</span>
+    </div>
+  ) : (
     <div className="mt-3 space-y-2 border-t border-border/40 pt-3">
       <div className="flex items-center justify-between text-xs font-bold text-foreground">
-        <span>Kết quả đánh giá từ người phỏng vấn ({scorecards.length})</span>
+        <span>
+          {t("recruitment:candidatesKanban.applicationDetail.interviews.scorecards.title", {
+            count: scorecards.length,
+          })}
+        </span>
       </div>
-      {scorecards.map((sc: Scorecard) => (
+      {scorecards.map((sc: IScorecard) => (
         <div
           key={sc.id}
           className="space-y-2 rounded-xl border border-border/50 bg-secondary/15 p-3.5 text-xs"
         >
           <div className="flex items-center justify-between">
             <span className="font-bold text-foreground">
-              {sc.evaluator?.fullName ?? "Interviewer"}
+              {sc.evaluator?.fullName ??
+                t(
+                  "recruitment:candidatesKanban.applicationDetail.interviews.scorecards.evaluatorFallback",
+                )}
             </span>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((val) => (
@@ -54,20 +57,29 @@ function InterviewScorecardList({ scorecards }: { scorecards: Scorecard[] | unde
               variant="outline"
               className="rounded-full border-primary/20 bg-primary/10 text-[10px] font-bold text-primary"
             >
-              Đề xuất: {sc.recommendation}
+              {t(
+                "recruitment:candidatesKanban.applicationDetail.interviews.scorecards.recommendation",
+                { value: sc.recommendation },
+              )}
             </Badge>
           )}
           {sc.strengths && (
             <p className="text-xs text-foreground">
               <strong className="mb-0.5 block text-green-600 dark:text-green-400">
-                Điểm mạnh:
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviews.scorecards.strengths",
+                )}
               </strong>{" "}
               {sc.strengths}
             </p>
           )}
           {sc.weaknesses && (
             <p className="text-xs text-foreground">
-              <strong className="mb-0.5 block text-destructive">Điểm cần cải thiện:</strong>{" "}
+              <strong className="mb-0.5 block text-destructive">
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviews.scorecards.weaknesses",
+                )}
+              </strong>{" "}
               {sc.weaknesses}
             </p>
           )}
@@ -86,11 +98,12 @@ function InterviewRoundCard({
   employees,
   onEditRound,
 }: {
-  round: InterviewRound
+  round: IInterviewRound
   canManage: boolean
-  employees: Employee[]
-  onEditRound: (round: InterviewRound) => void
+  employees: IEmployee[]
+  onEditRound: (round: IInterviewRound) => void
 }) {
+  const { t } = useLocale()
   const assignedInterviewers =
     round.interviewers && round.interviewers.length > 0
       ? round.interviewers
@@ -98,19 +111,26 @@ function InterviewRoundCard({
           .map((empId) => employees.find((e) => e.id === empId))
           .filter(Boolean) as Array<{ id: string; fullName: string }>)
 
+  const resultLabel = round.result
+    ? (Reflect.get(INTERVIEW_RESULT_LABELS, round.result) as string | undefined)
+    : undefined
+  const formatLabel =
+    (Reflect.get(INTERVIEW_FORMAT_LABELS, round.format) as string | undefined) ?? round.format
+
   const statusLabel =
-    round.status === "completed"
-      ? (RESULT_LABELS_MAP.get(round.result as string) ?? "Đã xong")
-      : round.status === "scheduled"
-        ? "Sắp diễn ra"
-        : round.status === "cancelled"
-          ? "Đã hủy"
-          : "Chưa phỏng vấn"
+    round.status === "COMPLETED"
+      ? (resultLabel ??
+        t("recruitment:candidatesKanban.applicationDetail.interviews.status.completedFallback"))
+      : round.status === "SCHEDULED"
+        ? t("recruitment:candidatesKanban.applicationDetail.interviews.status.upcoming")
+        : round.status === "CANCELLED"
+          ? t("recruitment:candidatesKanban.applicationDetail.interviews.status.cancelled")
+          : t("recruitment:candidatesKanban.applicationDetail.interviews.status.notInterviewed")
 
   const statusVariant =
-    round.result === "pass"
+    round.result === "PASS"
       ? "success"
-      : round.result === "fail" || round.status === "cancelled" || round.status === "no_show"
+      : round.result === "FAIL" || round.status === "CANCELLED" || round.status === "NO_SHOW"
         ? "danger"
         : "info"
 
@@ -123,7 +143,9 @@ function InterviewRoundCard({
               variant="outline"
               className="rounded-full border-primary/20 bg-primary/10 text-xs font-bold text-primary"
             >
-              Vòng {round.roundNumber}
+              {t("recruitment:candidatesKanban.applicationDetail.interviews.roundBadge", {
+                number: round.roundNumber,
+              })}
             </Badge>
             <h4 className="text-base font-bold text-foreground">{round.title}</h4>
           </div>
@@ -133,16 +155,16 @@ function InterviewRoundCard({
               <span>
                 {round.scheduledAt
                   ? format(new Date(round.scheduledAt), "HH:mm, dd/MM/yyyy")
-                  : "Chưa lên lịch"}
+                  : t("recruitment:candidatesKanban.applicationDetail.interviews.unscheduled")}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
-              {round.format === "video_call" ? (
+              {round.format === "VIDEO_CALL" ? (
                 <Video className="size-3.5 text-blue-500" />
               ) : (
                 <MapPin className="size-3.5 text-green-500" />
               )}
-              <span>{FORMAT_LABELS_MAP.get(round.format) ?? round.format}</span>
+              <span>{formatLabel}</span>
             </div>
           </div>
         </div>
@@ -157,10 +179,12 @@ function InterviewRoundCard({
                 onEditRound(round)
               }}
               className="flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-foreground shadow-2xs transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-xs"
-              title="Chỉnh sửa thông tin vòng phỏng vấn"
+              title={t("recruitment:candidatesKanban.applicationDetail.interviews.editTooltip")}
             >
               <Pencil className="size-3 text-primary" />
-              <span>Chỉnh sửa</span>
+              <span>
+                {t("recruitment:candidatesKanban.applicationDetail.interviews.editButton")}
+              </span>
             </Button>
           )}
         </div>
@@ -169,7 +193,7 @@ function InterviewRoundCard({
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/40 pt-3">
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-            Người phỏng vấn:
+            {t("recruitment:candidatesKanban.applicationDetail.interviews.interviewersLabel")}
           </span>
           <div className="flex items-center gap-2">
             {assignedInterviewers.length > 0 ? (
@@ -190,7 +214,9 @@ function InterviewRoundCard({
                 </span>
               </>
             ) : (
-              <span className="text-xs italic text-muted-foreground">Chưa phân công</span>
+              <span className="text-xs italic text-muted-foreground">
+                {t("recruitment:candidatesKanban.applicationDetail.interviews.unassigned")}
+              </span>
             )}
           </div>
         </div>
@@ -201,13 +227,13 @@ function InterviewRoundCard({
   )
 }
 
-interface ApplicationInterviewsTabProps {
-  interviews: InterviewRound[]
+interface IApplicationInterviewsTabProps {
+  interviews: IInterviewRound[]
   isLoadingInterviews: boolean
   canManage: boolean
-  employees: Employee[]
+  employees: IEmployee[]
   onScheduleInterview: () => void
-  onEditRound: (round: InterviewRound) => void
+  onEditRound: (round: IInterviewRound) => void
 }
 
 /**
@@ -221,14 +247,18 @@ export function ApplicationInterviewsTab({
   employees,
   onScheduleInterview,
   onEditRound,
-}: ApplicationInterviewsTabProps) {
+}: IApplicationInterviewsTabProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="border border-border/60 p-6">
       <div className="mb-4 flex items-center justify-between border-b border-border pb-4">
         <div>
-          <h3 className="text-base font-bold text-foreground">Các vòng phỏng vấn & Kết quả</h3>
+          <h3 className="text-base font-bold text-foreground">
+            {t("recruitment:candidatesKanban.applicationDetail.interviews.title")}
+          </h3>
           <p className="text-xs text-muted-foreground">
-            Chi tiết thời gian, người phỏng vấn và đánh giá kết quả từng vòng
+            {t("recruitment:candidatesKanban.applicationDetail.interviews.description")}
           </p>
         </div>
         {canManage && (
@@ -238,17 +268,19 @@ export function ApplicationInterviewsTab({
             className="h-8 rounded-full text-xs shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
           >
             <Plus className="mr-1.5 size-3.5" />
-            Thêm vòng PV
+            {t("recruitment:candidatesKanban.applicationDetail.interviews.addRound")}
           </Button>
         )}
       </div>
 
       {isLoadingInterviews ? (
-        <span className="text-sm text-muted-foreground">Đang tải lịch phỏng vấn...</span>
+        <span className="text-sm text-muted-foreground">
+          {t("recruitment:candidatesKanban.applicationDetail.interviews.loading")}
+        </span>
       ) : interviews.length === 0 ? (
         <div className="space-y-3 rounded-2xl border border-dashed border-border/50 py-10 text-center">
           <p className="text-sm text-muted-foreground">
-            Chưa có vòng phỏng vấn nào được thiết lập.
+            {t("recruitment:candidatesKanban.applicationDetail.interviews.empty")}
           </p>
           {canManage && (
             <Button
@@ -257,13 +289,14 @@ export function ApplicationInterviewsTab({
               onClick={onScheduleInterview}
               className="rounded-full text-xs"
             >
-              <Plus className="mr-1 size-3.5" /> Thêm lịch phỏng vấn mới
+              <Plus className="mr-1 size-3.5" />{" "}
+              {t("recruitment:candidatesKanban.applicationDetail.interviews.addFirstRound")}
             </Button>
           )}
         </div>
       ) : (
         <div className="space-y-4">
-          {interviews.map((round: InterviewRound) => (
+          {interviews.map((round: IInterviewRound) => (
             <InterviewRoundCard
               key={round.id}
               round={round}

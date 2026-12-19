@@ -1,8 +1,8 @@
 import {
-  CreateProjectTaskStatusDto,
+  ICreateProjectTaskStatusDto,
+  IProjectTaskStatus,
   IProjectTaskStatusRepository,
-  ProjectTaskStatus,
-  UpdateProjectTaskStatusDto,
+  IUpdateProjectTaskStatusDto,
 } from "@/types"
 
 import { PrismaClient, ProjectTaskStatus as PrismaProjectTaskStatus } from "@prisma/client"
@@ -24,7 +24,7 @@ export class ProjectTaskStatusRepository
   /**
    * Maps a Prisma database status record to a domain status model.
    */
-  private mapToDomain(status: PrismaProjectTaskStatus): ProjectTaskStatus {
+  private mapToDomain(status: PrismaProjectTaskStatus): IProjectTaskStatus {
     return {
       id: status.id,
       projectId: status.projectId,
@@ -41,7 +41,7 @@ export class ProjectTaskStatusRepository
   /**
    * Finds a custom task status by its unique identifier.
    */
-  async findById(id: string): Promise<ProjectTaskStatus | null> {
+  async findById(id: string): Promise<IProjectTaskStatus | null> {
     const status = await this.prisma.projectTaskStatus.findUnique({
       where: { id },
     })
@@ -51,7 +51,7 @@ export class ProjectTaskStatusRepository
   /**
    * Finds a custom status inside a project using a compound key of projectId and name.
    */
-  async findByProjectAndName(projectId: string, name: string): Promise<ProjectTaskStatus | null> {
+  async findByProjectAndName(projectId: string, name: string): Promise<IProjectTaskStatus | null> {
     const status = await this.prisma.projectTaskStatus.findUnique({
       where: {
         projectId_name: {
@@ -66,7 +66,7 @@ export class ProjectTaskStatusRepository
   /**
    * Lists all custom statuses defined for a project ordered by sorting order ascending.
    */
-  async listByProjectId(projectId: string): Promise<ProjectTaskStatus[]> {
+  async listByProjectId(projectId: string): Promise<IProjectTaskStatus[]> {
     const list = await this.prisma.projectTaskStatus.findMany({
       where: { projectId },
       orderBy: { order: "asc" },
@@ -77,7 +77,7 @@ export class ProjectTaskStatusRepository
   /**
    * Inserts a new custom task status column into the database.
    */
-  async create(data: CreateProjectTaskStatusDto): Promise<ProjectTaskStatus> {
+  async create(data: ICreateProjectTaskStatusDto): Promise<IProjectTaskStatus> {
     const status = await this.prisma.projectTaskStatus.create({
       data: {
         projectId: data.projectId,
@@ -94,7 +94,7 @@ export class ProjectTaskStatusRepository
   /**
    * Updates properties of an existing custom task status in the database.
    */
-  async update(id: string, data: UpdateProjectTaskStatusDto): Promise<ProjectTaskStatus | null> {
+  async update(id: string, data: IUpdateProjectTaskStatusDto): Promise<IProjectTaskStatus | null> {
     const status = await this.prisma.projectTaskStatus.update({
       where: { id },
       data: {
@@ -121,7 +121,7 @@ export class ProjectTaskStatusRepository
   /**
    * Finds the custom status marked as default for a project.
    */
-  async findDefaultStatus(projectId: string): Promise<ProjectTaskStatus | null> {
+  async findDefaultStatus(projectId: string): Promise<IProjectTaskStatus | null> {
     const status = await this.prisma.projectTaskStatus.findFirst({
       where: { projectId, isDefault: true },
     })

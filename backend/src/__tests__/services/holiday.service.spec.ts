@@ -1,9 +1,7 @@
 /// <reference types="jest" />
 import { HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
-import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import type {
   ICreateHolidayDTO,
   IHolidayCalendarDTO,
@@ -25,13 +23,6 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
   },
 }))
 
-jest.mock("@/configs/entities/employee.config.ts", () => ({
-  EMPLOYEE_STATUS: {
-    ACTIVE: "ACTIVE",
-    ON_LEAVE: "ON_LEAVE",
-  },
-}))
-
 jest.mock("@/configs/system/error-code.config.ts", () => ({
   ErrorLayer: {
     SERVICE: "SERVICE",
@@ -44,17 +35,6 @@ jest.mock("@/configs/system/http.config.ts", () => ({
     NOT_FOUND: 404,
     UNPROCESSABLE_ENTITY: 422,
     INTERNAL_SERVER_ERROR: 500,
-  },
-}))
-
-jest.mock("@/libs/database.ts", () => ({
-  prisma: {
-    position: {
-      findFirst: jest.fn(),
-    },
-    employee: {
-      count: jest.fn(),
-    },
   },
 }))
 
@@ -82,6 +62,8 @@ type MockedHolidayRepository = {
   updateHoliday: jest.MockedFunction<IHolidayRepository["updateHoliday"]>
   deleteHoliday: jest.MockedFunction<IHolidayRepository["deleteHoliday"]>
   checkIsHoliday: jest.MockedFunction<IHolidayRepository["checkIsHoliday"]>
+  positionExists: jest.MockedFunction<IHolidayRepository["positionExists"]>
+  countAssignableEmployees: jest.MockedFunction<IHolidayRepository["countAssignableEmployees"]>
 }
 
 function createHolidayResult(overrides: Partial<IHolidayCalendarDTO> = {}): IHolidayCalendarDTO {
@@ -89,7 +71,7 @@ function createHolidayResult(overrides: Partial<IHolidayCalendarDTO> = {}): IHol
     id: "holiday-1",
     name: "Company Holiday",
     date: new Date("2025-12-25T00:00:00.000Z"),
-    type: "national",
+    type: "NATIONAL",
     scope: "all",
     positionId: null,
     batchId: null,
@@ -105,8 +87,6 @@ function createHolidayResult(overrides: Partial<IHolidayCalendarDTO> = {}): IHol
 describe("HolidayService", () => {
   let holidayRepo: MockedHolidayRepository
   let holidayService: HolidayService
-  let positionFindFirstMock: jest.MockedFunction<typeof prisma.position.findFirst>
-  let employeeCountMock: jest.MockedFunction<typeof prisma.employee.count>
 
   beforeEach(() => {
     // Arrange
@@ -116,14 +96,11 @@ describe("HolidayService", () => {
       updateHoliday: jest.fn<IHolidayRepository["updateHoliday"]>(),
       deleteHoliday: jest.fn<IHolidayRepository["deleteHoliday"]>(),
       checkIsHoliday: jest.fn<IHolidayRepository["checkIsHoliday"]>(),
+      positionExists: jest.fn<IHolidayRepository["positionExists"]>(),
+      countAssignableEmployees: jest.fn<IHolidayRepository["countAssignableEmployees"]>(),
     }
 
     jest.clearAllMocks()
-
-    positionFindFirstMock = prisma.position.findFirst as jest.MockedFunction<
-      typeof prisma.position.findFirst
-    >
-    employeeCountMock = prisma.employee.count as jest.MockedFunction<typeof prisma.employee.count>
 
     // Act
     holidayService = new HolidayService(holidayRepo as unknown as IHolidayRepository)
@@ -216,8 +193,8 @@ describe("HolidayService", () => {
         createdById,
       )
       expect(result).toEqual(mockResult)
-      expect(positionFindFirstMock).not.toHaveBeenCalled()
-      expect(employeeCountMock).not.toHaveBeenCalled()
+      expect(holidayRepo.positionExists).not.toHaveBeenCalled()
+      expect(holidayRepo.countAssignableEmployees).not.toHaveBeenCalled()
     })
 
     it("UTCID02 - throws bad request when endDate is earlier than startDate", async () => {
@@ -241,8 +218,8 @@ describe("HolidayService", () => {
         code: "INVALID_DATE_RANGE",
       })
       expect(holidayRepo.createHolidayRange).not.toHaveBeenCalled()
-      expect(positionFindFirstMock).not.toHaveBeenCalled()
-      expect(employeeCountMock).not.toHaveBeenCalled()
+      expect(holidayRepo.positionExists).not.toHaveBeenCalled()
+      expect(holidayRepo.countAssignableEmployees).not.toHaveBeenCalled()
     })
 
     it("UTCID03 - throws not found when POSITION scope target does not exist", async () => {
@@ -255,7 +232,7 @@ describe("HolidayService", () => {
         positionId: "position-1",
       } as ICreateHolidayDTO
       const createdById = "user-1"
-      positionFindFirstMock.mockResolvedValue(null)
+      holidayRepo.positionExists.mockResolvedValue(false)
 
       // Act
       const act = holidayService.createHoliday(data, createdById)
@@ -267,11 +244,8 @@ describe("HolidayService", () => {
         layer: ErrorLayer.SERVICE,
         code: "POSITION_NOT_FOUND",
       })
-      expect(positionFindFirstMock).toHaveBeenCalledTimes(1)
-      expect(positionFindFirstMock).toHaveBeenCalledWith({
-        where: { id: "position-1", deletedAt: null },
-        select: { id: true },
-      })
+      expect(holidayRepo.positionExists).toHaveBeenCalledTimes(1)
+      expect(holidayRepo.positionExists).toHaveBeenCalledWith("position-1")
       expect(holidayRepo.createHolidayRange).not.toHaveBeenCalled()
     })
 
@@ -286,7 +260,7 @@ describe("HolidayService", () => {
         employeeIds: ["emp-1", "emp-1", "emp-2"],
       } as ICreateHolidayDTO
       const createdById = "user-2"
-      employeeCountMock.mockResolvedValue(0)
+      holidayRepo.countAssignableEmployees.mockResolvedValue(0)
 
       // Act
       const act = holidayService.createHoliday(data, createdById)
@@ -298,14 +272,8 @@ describe("HolidayService", () => {
         layer: ErrorLayer.SERVICE,
         code: "NO_TARGET_EMPLOYEES",
       })
-      expect(employeeCountMock).toHaveBeenCalledTimes(1)
-      expect(employeeCountMock).toHaveBeenCalledWith({
-        where: {
-          id: { in: ["emp-1", "emp-2"] },
-          deletedAt: null,
-          status: { in: [EMPLOYEE_STATUS.ACTIVE, EMPLOYEE_STATUS.ON_LEAVE] },
-        },
-      })
+      expect(holidayRepo.countAssignableEmployees).toHaveBeenCalledTimes(1)
+      expect(holidayRepo.countAssignableEmployees).toHaveBeenCalledWith(["emp-1", "emp-2"])
       expect(holidayRepo.createHolidayRange).not.toHaveBeenCalled()
     })
 
@@ -320,27 +288,14 @@ describe("HolidayService", () => {
       } as ICreateHolidayDTO
       const createdById = "user-3"
       const mockResult = [createHolidayResult({ id: "holiday-2", name: "Position Holiday" })]
-      positionFindFirstMock.mockResolvedValue({
-        id: "position-1",
-        code: "POS-001",
-        name: "Engineer",
-        description: null,
-        createdAt: new Date("2025-01-01T00:00:00.000Z"),
-        updatedAt: new Date("2025-01-02T00:00:00.000Z"),
-        deletedAt: null,
-        allowedTaskTrackers: [],
-        allowedApplicationTypes: [],
-      })
+      holidayRepo.positionExists.mockResolvedValue(true)
       holidayRepo.createHolidayRange.mockResolvedValue(mockResult)
 
       // Act
       const result = await holidayService.createHoliday(data, createdById)
 
       // Assert
-      expect(positionFindFirstMock).toHaveBeenCalledWith({
-        where: { id: "position-1", deletedAt: null },
-        select: { id: true },
-      })
+      expect(holidayRepo.positionExists).toHaveBeenCalledWith("position-1")
       expect(holidayRepo.createHolidayRange).toHaveBeenCalledWith(
         {
           ...data,
@@ -368,7 +323,7 @@ describe("HolidayService", () => {
         ErrorLayer.SERVICE,
         "INSERT_FAILED",
       )
-      employeeCountMock.mockResolvedValue(1)
+      holidayRepo.countAssignableEmployees.mockResolvedValue(1)
       holidayRepo.createHolidayRange.mockRejectedValue(repoError)
 
       // Act
@@ -376,7 +331,7 @@ describe("HolidayService", () => {
 
       // Assert
       await expect(act).rejects.toBe(repoError)
-      expect(employeeCountMock).toHaveBeenCalledTimes(1)
+      expect(holidayRepo.countAssignableEmployees).toHaveBeenCalledTimes(1)
       expect(holidayRepo.createHolidayRange).toHaveBeenCalledTimes(1)
     })
   })

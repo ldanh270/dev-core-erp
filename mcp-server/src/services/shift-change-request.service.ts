@@ -1,21 +1,9 @@
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import type { CreateShiftChangeRequestInput } from "../schemas/shift.schema.js"
 import { SessionData } from "../types/session.types.js"
-import { createAuthedClient } from "../utils/devcore-client.js"
+import { BaseApiService } from "./base-api.service.js"
 
-export class ShiftChangeRequestService {
-  private client(session: SessionData) {
-    return createAuthedClient(session)
-  }
-
-  private handleError(error: any, fallback: string): never {
-    if (error.response) {
-      throw new Error(
-        error.response.data?.message || error.response.data?.error?.message || fallback,
-      )
-    }
-    throw new Error(`Connection error: ${error.message}`)
-  }
+export class ShiftChangeRequestService extends BaseApiService {
 
   async getMine(session: SessionData) {
     try {
@@ -23,7 +11,7 @@ export class ShiftChangeRequestService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SHIFT_CHANGE_MINE,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to fetch my shift change requests")
     }
   }
@@ -35,7 +23,7 @@ export class ShiftChangeRequestService {
         data,
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to create shift change request")
     }
   }
@@ -48,7 +36,7 @@ export class ShiftChangeRequestService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SHIFT_CHANGE_APPROVE(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to approve shift change request")
     }
   }
@@ -59,7 +47,7 @@ export class ShiftChangeRequestService {
         DEVCORE_API_CONSTANTS.ENDPOINTS.SHIFTS.SHIFT_CHANGE_REJECT(id),
       )
       return res.data
-    } catch (e: any) {
+    } catch (e: unknown) {
       this.handleError(e, "Failed to reject shift change request")
     }
   }

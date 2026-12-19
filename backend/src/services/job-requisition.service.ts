@@ -5,15 +5,15 @@ import { jobRequisitionRepository } from "@/repositories/job-requisition.reposit
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service"
 import type {
-  ApproveRequisitionInput,
-  CreateJobRequisitionInput,
-  ListRequisitionsQuery,
-  UpdateJobRequisitionInput,
+  IApproveRequisitionInput,
+  ICreateJobRequisitionInput,
+  IListRequisitionsQuery,
+  IUpdateJobRequisitionInput,
 } from "@/types/recruitment.types"
 import { AppError } from "@/utils/error.util"
 
 export class JobRequisitionService {
-  async create(input: CreateJobRequisitionInput, requestedById: string) {
+  async create(input: ICreateJobRequisitionInput, requestedById: string) {
     // Validate salary range
     if (input.salaryMin && input.salaryMax && input.salaryMin > input.salaryMax) {
       throw new AppError(
@@ -211,11 +211,11 @@ export class JobRequisitionService {
     return requisition
   }
 
-  async list(query: ListRequisitionsQuery) {
+  async list(query: IListRequisitionsQuery) {
     return jobRequisitionRepository.list(query)
   }
 
-  async update(id: string, input: UpdateJobRequisitionInput) {
+  async update(id: string, input: IUpdateJobRequisitionInput) {
     const existing = await this.findById(id)
 
     // Prevent updates to closed requisitions
@@ -284,7 +284,7 @@ export class JobRequisitionService {
     return jobRequisitionRepository.update(id, { status: REQUISITION_STATUS.PENDING_APPROVAL })
   }
 
-  async approve(id: string, input: ApproveRequisitionInput, approverId: string) {
+  async approve(id: string, input: IApproveRequisitionInput, approverId: string) {
     const existing = await this.findById(id)
 
     if (existing.status !== REQUISITION_STATUS.PENDING_APPROVAL) {

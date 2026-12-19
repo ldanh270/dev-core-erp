@@ -78,7 +78,7 @@ export class PrismaAttendanceRepository extends BaseRepository implements IAtten
         checkInAt,
         checkInLat: location.lat,
         checkInLng: location.lng,
-        status: metrics.status ?? AttendanceStatus.absent,
+        status: metrics.status ?? AttendanceStatus.ABSENT,
         lateMinutes: metrics.lateMinutes,
         earlyLeaveMinutes: metrics.earlyLeaveMinutes,
         overtimeMinutes: metrics.overtimeMinutes,

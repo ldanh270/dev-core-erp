@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { profileService } from "../services/profile.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerProfileTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerProfileTools = () => {
         const session = requireSession(sessionId)
         const data = await profileService.getMe(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch profile", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch profile", extractErrorMessage(error))
       }
     },
   )
@@ -43,8 +43,8 @@ export const registerProfileTools = () => {
         const session = requireSession(sessionId)
         const data = await profileService.updateMe(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update profile", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update profile", extractErrorMessage(error))
       }
     },
   )
@@ -62,8 +62,8 @@ export const registerProfileTools = () => {
         const session = requireSession(sessionId)
         const data = await profileService.changePassword(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to change password", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to change password", extractErrorMessage(error))
       }
     },
   )

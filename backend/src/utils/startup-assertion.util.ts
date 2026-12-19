@@ -2,6 +2,7 @@ import { prisma } from "@/libs/database.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
 import { getSeedPassword } from "@/scripts/seeders/seed-password.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 const employeeRepository = new PrismaEmployeeRepository(prisma)
 
@@ -24,9 +25,9 @@ export function assertNoLegacyStaticRoleReferences(skipAssert: boolean): void {
 
   const staticRefs = countStaticRoleReferences()
   if (staticRefs.total > 0) {
-    console.error("FATAL ERROR: SYSTEM_INVARIANT_BROKEN: Legacy static role references found:")
-    staticRefs.details.forEach((detail) => console.error(`  - ${detail}`))
-    console.error("All Legacy ROLE references must be purged under Sprint D2.6.")
+    logger.error("FATAL ERROR: SYSTEM_INVARIANT_BROKEN: Legacy static role references found:")
+    staticRefs.details.forEach((detail) => logger.error(`  - ${detail}`))
+    logger.error("All Legacy ROLE references must be purged under Sprint D2.6.")
     process.exit(1)
   }
 }
@@ -42,7 +43,7 @@ export async function bootstrapAdmin(): Promise<void> {
     return
   }
 
-  console.warn("No active administrators found in the database. Bootstrapping fail-safe admin...")
+  logger.warn("No active administrators found in the database. Bootstrapping fail-safe admin...")
 
   // Ensure administrative dynamic role 'admin' exists
   let adminRole = await prisma.appRole.findFirst({
@@ -59,13 +60,13 @@ export async function bootstrapAdmin(): Promise<void> {
         isActive: true,
       },
     })
-    console.log("[created] system role 'admin'.")
+    logger.info("[created] system role 'admin'.")
   } else if (!adminRole.isAdministrative) {
     await prisma.appRole.update({
       where: { id: adminRole.id },
       data: { isAdministrative: true },
     })
-    console.log("[updated] system role 'admin' to administrative.")
+    logger.info("[updated] system role 'admin' to administrative.")
   }
 
   // Ensure active employee 'admin' exists
@@ -82,17 +83,17 @@ export async function bootstrapAdmin(): Promise<void> {
         username: "admin",
         email: "admin@company.com",
         passwordHash: defaultPasswordHash,
-        status: "active",
+        status: "ACTIVE",
         position: "Administrator",
       },
     })
-    console.log("[created] employee 'admin' with password from SEED_PASSWORD.")
-  } else if (adminEmployee.status !== "active") {
+    logger.info("[created] employee 'admin' with password from SEED_PASSWORD.")
+  } else if (adminEmployee.status !== "ACTIVE") {
     adminEmployee = await prisma.employee.update({
       where: { id: adminEmployee.id },
-      data: { status: "active" },
+      data: { status: "ACTIVE" },
     })
-    console.log("[updated] employee 'admin' reactivated.")
+    logger.info("[updated] employee 'admin' reactivated.")
   }
 
   // Ensure employee-role mapping exists
@@ -112,8 +113,8 @@ export async function bootstrapAdmin(): Promise<void> {
         roleId: adminRole.id,
       },
     })
-    console.log("[created] employee-role mapping for admin.")
+    logger.info("[created] employee-role mapping for admin.")
   }
 
-  console.log("[done] Bootstrap admin mechanism completed successfully.")
+  logger.info("[done] Bootstrap admin mechanism completed successfully.")
 }

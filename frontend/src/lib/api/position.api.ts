@@ -3,7 +3,7 @@ import apiClient from "@/lib/api-client"
 /**
  * Position domain entity interface.
  */
-export interface Position {
+export interface IPosition {
   id: string
   name: string
   code: string
@@ -17,7 +17,7 @@ export interface Position {
 /**
  * ProjectPositionRule interface mapping allowed trackers to positions per project.
  */
-export interface ProjectPositionRule {
+export interface IProjectPositionRule {
   id: string
   projectId: string
   positionId: string
@@ -25,13 +25,13 @@ export interface ProjectPositionRule {
   allowedApplicationTypes: string[]
   createdAt: string
   updatedAt: string
-  position?: Position
+  position?: IPosition
 }
 
 /**
  * DTO to create a new position.
  */
-export interface CreatePositionDto {
+export interface ICreatePositionDto {
   name: string
   code: string
   description?: string
@@ -42,7 +42,7 @@ export interface CreatePositionDto {
 /**
  * DTO to update an existing position.
  */
-export interface UpdatePositionDto {
+export interface IUpdatePositionDto {
   name?: string
   code?: string
   description?: string | null
@@ -53,13 +53,13 @@ export interface UpdatePositionDto {
 /**
  * DTO containing allowed configuration parameters for a position within a project.
  */
-export interface ProjectPositionRuleDto {
+export interface IProjectPositionRuleDto {
   positionId: string
   allowedTaskTrackers: string[]
   allowedApplicationTypes: string[]
 }
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
 }
@@ -71,48 +71,48 @@ export const positionApi = {
   /**
    * Retrieves all organizational positions.
    */
-  list: async (): Promise<Position[]> => {
-    const response = await apiClient.get<ApiResponse<Position[]>>("/positions")
+  list: async (): Promise<IPosition[]> => {
+    const response = await apiClient.get<IApiResponse<IPosition[]>>("/positions")
     return response.data.data
   },
 
   /**
    * Retrieves a single position by ID.
    */
-  getOne: async (id: string): Promise<Position> => {
-    const response = await apiClient.get<ApiResponse<Position>>(`/positions/${id}`)
+  getOne: async (id: string): Promise<IPosition> => {
+    const response = await apiClient.get<IApiResponse<IPosition>>(`/positions/${id}`)
     return response.data.data
   },
 
   /**
    * Submits request to create a new position.
    */
-  create: async (data: CreatePositionDto): Promise<Position> => {
-    const response = await apiClient.post<ApiResponse<Position>>("/positions", data)
+  create: async (data: ICreatePositionDto): Promise<IPosition> => {
+    const response = await apiClient.post<IApiResponse<IPosition>>("/positions", data)
     return response.data.data
   },
 
   /**
    * Submits request to update an existing position.
    */
-  update: async (id: string, data: UpdatePositionDto): Promise<Position> => {
-    const response = await apiClient.put<ApiResponse<Position>>(`/positions/${id}`, data)
+  update: async (id: string, data: IUpdatePositionDto): Promise<IPosition> => {
+    const response = await apiClient.put<IApiResponse<IPosition>>(`/positions/${id}`, data)
     return response.data.data
   },
 
   /**
    * Submits request to delete/deactivate a position.
    */
-  delete: async (id: string): Promise<Position> => {
-    const response = await apiClient.delete<ApiResponse<Position>>(`/positions/${id}`)
+  delete: async (id: string): Promise<IPosition> => {
+    const response = await apiClient.delete<IApiResponse<IPosition>>(`/positions/${id}`)
     return response.data.data
   },
 
   /**
    * Retrieves all position rules configured for a project.
    */
-  listProjectRules: async (projectId: string): Promise<ProjectPositionRule[]> => {
-    const response = await apiClient.get<ApiResponse<ProjectPositionRule[]>>(
+  listProjectRules: async (projectId: string): Promise<IProjectPositionRule[]> => {
+    const response = await apiClient.get<IApiResponse<IProjectPositionRule[]>>(
       `/positions/projects/${projectId}/position-rules`,
     )
     return response.data.data
@@ -123,9 +123,9 @@ export const positionApi = {
    */
   saveProjectRules: async (
     projectId: string,
-    rules: ProjectPositionRuleDto[],
-  ): Promise<ProjectPositionRule[]> => {
-    const response = await apiClient.post<ApiResponse<ProjectPositionRule[]>>(
+    rules: IProjectPositionRuleDto[],
+  ): Promise<IProjectPositionRule[]> => {
+    const response = await apiClient.post<IApiResponse<IProjectPositionRule[]>>(
       `/positions/projects/${projectId}/position-rules`,
       { rules },
     )

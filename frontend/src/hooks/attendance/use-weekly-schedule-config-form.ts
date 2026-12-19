@@ -1,11 +1,11 @@
 import { DAY_OF_WEEK_VALUES } from "@/config/entities/attendance.config"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { useUpdateWeeklyScheduleSettings } from "@/hooks/attendance/use-weekly-schedule-settings"
+import { toast } from "@/lib/toast"
 import type { IWeeklyScheduleSettings } from "@/types/attendance.types"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
-import { toast } from "sonner"
 import { z } from "zod"
 
 const { WEEKLY_SCHEDULES: WEEKLY_SCHEDULE_MSGS } = ATTENDANCE_MESSAGES

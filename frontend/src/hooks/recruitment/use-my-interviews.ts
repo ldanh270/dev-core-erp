@@ -1,5 +1,5 @@
 import { interviewApi } from "@/lib/api/recruitment.api"
-import type { InterviewRound } from "@/types/recruitment.types"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -14,7 +14,7 @@ export function useMyInterviews() {
   const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar")
   const [activeTab, setActiveTab] = useState("all")
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedInterview, setSelectedInterview] = useState<InterviewRound | null>(null)
+  const [selectedInterview, setSelectedInterview] = useState<IInterviewRound | null>(null)
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() =>
     startOfWeek(new Date(), { weekStartsOn: 1 }),
   )
@@ -40,8 +40,8 @@ export function useMyInterviews() {
 
       if (!matchesSearch) return false
 
-      if (activeTab === "upcoming") return interview.status === "scheduled"
-      if (activeTab === "completed") return interview.status === "completed"
+      if (activeTab === "upcoming") return interview.status === "SCHEDULED"
+      if (activeTab === "COMPLETED") return interview.status === "COMPLETED"
       return true
     })
   }, [interviews, searchQuery, activeTab])
@@ -53,12 +53,12 @@ export function useMyInterviews() {
   }, [interviews])
 
   const pendingCount = useMemo(
-    () => interviews.filter((i) => i.status === "scheduled").length,
+    () => interviews.filter((i) => i.status === "SCHEDULED").length,
     [interviews],
   )
 
   const completedCount = useMemo(
-    () => interviews.filter((i) => i.status === "completed").length,
+    () => interviews.filter((i) => i.status === "COMPLETED").length,
     [interviews],
   )
 
@@ -74,7 +74,7 @@ export function useMyInterviews() {
     setCurrentWeekStart(startOfWeek(new Date(), { weekStartsOn: 1 }))
   }, [])
 
-  const handleSelectInterview = useCallback((interview: InterviewRound | null) => {
+  const handleSelectInterview = useCallback((interview: IInterviewRound | null) => {
     setSelectedInterview(interview)
   }, [])
 

@@ -1,22 +1,22 @@
 /// <reference types="jest" />
 import { eventBus } from "../../libs/event-bus"
-import type { DomainEvents } from "../../libs/event-bus"
+import type { IDomainEvents } from "../../libs/event-bus"
 import { ChatService } from "../../services/chat.service"
 import type {
-  ChatMessageDto,
-  ConversationSummaryDto,
+  IChatMessageDto,
   IChatRepository,
+  IConversationSummaryDto,
 } from "../../types/chat.types"
 import type { IEmployeeRepository } from "../../types/employee.types"
 import { AppError } from "../../utils/error.util"
 
-const createMessage = (overrides: Partial<ChatMessageDto> = {}): ChatMessageDto => ({
+const createMessage = (overrides: Partial<IChatMessageDto> = {}): IChatMessageDto => ({
   id: "message-1",
   conversationId: "conversation-1",
   senderId: "employee-1",
   senderName: "Employee One",
   content: "Original text",
-  type: "text",
+  type: "TEXT",
   fileUrl: null,
   fileName: null,
   fileSize: null,
@@ -29,9 +29,9 @@ const createMessage = (overrides: Partial<ChatMessageDto> = {}): ChatMessageDto 
   ...overrides,
 })
 
-const createConversation = (id = "conversation-1"): ConversationSummaryDto => ({
+const createConversation = (id = "conversation-1"): IConversationSummaryDto => ({
   id,
-  type: "direct",
+  type: "DIRECT",
   title: "Conversation",
   unreadCount: 0,
   isPinned: false,
@@ -70,8 +70,8 @@ describe("ChatService message actions", () => {
       findConversationById: jest.fn().mockResolvedValue(createConversation()),
     } as unknown as IChatRepository
     const service = new ChatService(repository, {} as IEmployeeRepository)
-    const received: DomainEvents["chat:message"][] = []
-    const listener = (payload: DomainEvents["chat:message"]) => {
+    const received: IDomainEvents["chat:message"][] = []
+    const listener = (payload: IDomainEvents["chat:message"]) => {
       received.push(payload)
     }
     eventBus.onTyped("chat:message", listener)
@@ -114,8 +114,8 @@ describe("ChatService message actions", () => {
       findConversationById: jest.fn().mockResolvedValue(createConversation("conversation-2")),
     } as unknown as IChatRepository
     const service = new ChatService(repository, {} as IEmployeeRepository)
-    const received: DomainEvents["chat:message"][] = []
-    const listener = (payload: DomainEvents["chat:message"]) => {
+    const received: IDomainEvents["chat:message"][] = []
+    const listener = (payload: IDomainEvents["chat:message"]) => {
       received.push(payload)
     }
     eventBus.onTyped("chat:message", listener)
@@ -147,7 +147,7 @@ describe("ChatService message actions", () => {
     const existing = createConversation()
     const partner = {
       id: "employee-2",
-      status: "active",
+      status: "ACTIVE",
       fullName: "Employee Two",
       username: "employee-two",
     }

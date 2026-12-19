@@ -11,14 +11,15 @@ import {
   APPLICATION_STATUS_LABELS,
   RECRUITMENT_APPLICATION_STATUSES,
 } from "@/config/entities/recruitment.config"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentApplication } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
 import { Mail, Phone } from "lucide-react"
 
-interface ApplicationSidebarPanelProps {
-  application: RecruitmentApplication
-  employees: Employee[]
+interface IApplicationSidebarPanelProps {
+  application: IRecruitmentApplication
+  employees: IEmployee[]
   onStatusChange: (status: string) => void
   isStatusUpdating: boolean
   onAssignRecruiter: (employeeId: string) => void
@@ -36,8 +37,8 @@ export function ApplicationSidebarPanel({
   isStatusUpdating,
   onAssignRecruiter,
   isAssignUpdating,
-}: ApplicationSidebarPanelProps) {
-  const statusLabelsMap = new Map(Object.entries(APPLICATION_STATUS_LABELS))
+}: IApplicationSidebarPanelProps) {
+  const { t } = useLocale()
 
   return (
     <div className="space-y-6">
@@ -74,11 +75,13 @@ export function ApplicationSidebarPanel({
       {/* Application Controls (Status & Assigned HR) */}
       <PageCard className="space-y-4 border border-border/60 p-6 transition-all duration-200 hover:border-primary/30 hover:shadow-md">
         <h3 className="border-b border-border pb-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          Quản lý trạng thái
+          {t("recruitment:candidatesKanban.applicationDetail.sidebar.statusManagementTitle")}
         </h3>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-foreground">Trạng thái hồ sơ</Label>
+          <Label className="text-xs font-semibold text-foreground">
+            {t("recruitment:candidatesKanban.applicationDetail.sidebar.applicationStatusLabel")}
+          </Label>
           <Select
             value={application.status}
             onValueChange={onStatusChange}
@@ -90,7 +93,8 @@ export function ApplicationSidebarPanel({
             <SelectContent>
               {RECRUITMENT_APPLICATION_STATUSES.map((statusVal) => (
                 <SelectItem key={statusVal} value={statusVal} className="text-xs font-medium">
-                  {statusLabelsMap.get(statusVal) || statusVal}
+                  {(Reflect.get(APPLICATION_STATUS_LABELS, statusVal) as string | undefined) ||
+                    statusVal}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -99,7 +103,7 @@ export function ApplicationSidebarPanel({
 
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold text-foreground">
-            Người phụ trách (Recruiter)
+            {t("recruitment:candidatesKanban.applicationDetail.sidebar.recruiterLabel")}
           </Label>
           <Select
             value={application.assignedToId ?? ""}
@@ -107,7 +111,11 @@ export function ApplicationSidebarPanel({
             disabled={isAssignUpdating}
           >
             <SelectTrigger className="h-9 rounded-full text-xs transition-all hover:border-primary/50">
-              <SelectValue placeholder="Chọn nhân sự phụ trách" />
+              <SelectValue
+                placeholder={t(
+                  "recruitment:candidatesKanban.applicationDetail.sidebar.recruiterPlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent>
               {employees.map((emp) => (

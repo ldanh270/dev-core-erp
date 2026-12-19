@@ -1,11 +1,14 @@
-﻿import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
+import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { projectApi } from "@/lib/api/project.api"
 import { taskApi } from "@/lib/api/task.api"
+import { toast } from "@/lib/toast"
 import { useAuthStore } from "@/store/auth-store"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 import type { TaskPriority, TaskTracker } from "@/types/task.types"
 import {
   computeAllowedTrackers,
@@ -16,30 +19,32 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useParams, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
 /**
  * Hook managing the creation form state, validation, date constraints, and submission mutation for new project tasks.
  */
 export function useNewTaskForm() {
   const { id: projectId } = useParams<{ id: string }>()
-  const pId = projectId || sessionStorage.getItem("activeProjectId") || ""
+  const pId =
+    projectId || sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID) || ""
   const [searchParams] = useSearchParams()
   const { hasAnyPermission } = usePermission()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
   const parentTaskId =
-    searchParams.get("parentTaskId") || sessionStorage.getItem("parentTaskId") || ""
+    searchParams.get("parentTaskId") ||
+    sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID) ||
+    ""
   useEffect(() => {
-    sessionStorage.removeItem("parentTaskId")
+    sessionStorage.removeItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID)
   }, [])
 
   const [taskTitle, setTaskTitle] = useState("")
   const [taskDesc, setTaskDesc] = useState("")
   const [taskTracker, setTaskTracker] = useState<TaskTracker>("feature")
   const [taskStatusId, setTaskStatusId] = useState<string>("")
-  const [taskPriority, setTaskPriority] = useState<TaskPriority>("medium")
+  const [taskPriority, setTaskPriority] = useState<TaskPriority>("MEDIUM")
   const [taskAssignee, setTaskAssignee] = useState("none")
   const [taskStart, setTaskStart] = useState("")
   const [taskDue, setTaskDue] = useState("")
@@ -95,7 +100,7 @@ export function useNewTaskForm() {
 
   useEffect(() => {
     if (statuses.length > 0 && !taskStatusId) {
-      const defaultStatus = statuses.find((s: ProjectTaskStatus) => s.isDefault) || statuses[0]
+      const defaultStatus = statuses.find((s: IProjectTaskStatus) => s.isDefault) || statuses[0]
       setTaskStatusId(defaultStatus.id)
     }
   }, [statuses, taskStatusId])
@@ -125,7 +130,7 @@ export function useNewTaskForm() {
     mutationFn: async (payload: { title: string; andAnother: boolean }) => {
       const parsedEstimate = taskEstimate ? parseFloat(taskEstimate) : null
       if (parsedEstimate !== null && (isNaN(parsedEstimate) || parsedEstimate < 0)) {
-        throw new Error("Thời gian ước tính phải là một số không âm")
+        throw new Error(i18n.t("project:hooks.taskForm.estimateNonNegative"))
       }
       return taskApi.create({
         projectId: pId,
@@ -144,7 +149,7 @@ export function useNewTaskForm() {
     },
     onSuccess: (_, variables) => {
       void queryClient.invalidateQueries({ queryKey: ["tasks", "project", pId] })
-      toast.success(`Tạo công việc thành công: ${variables.title}`)
+      toast.success(i18n.t("project:hooks.taskForm.createSuccess", { title: variables.title }))
 
       if (variables.andAnother) {
         setTaskTitle("")
@@ -156,7 +161,7 @@ export function useNewTaskForm() {
       }
     },
     onError: (err: unknown) => {
-      let message = "Tạo công việc thất bại"
+      let message: string = i18n.t("project:hooks.taskForm.createFailed")
       if (err instanceof Error) {
         message = err.message
         const axiosErr = err as { response?: { data?: { error?: { message?: string } } } }
@@ -172,7 +177,7 @@ export function useNewTaskForm() {
     (e: React.FormEvent, andAnother: boolean) => {
       e.preventDefault()
       setTaskError(null)
-      if (!taskTitle.trim()) return setTaskError("Vui lòng nhập tiêu đề")
+      if (!taskTitle.trim()) return setTaskError(i18n.t("project:hooks.taskForm.titleRequired"))
       if (!validateTaskDateConstraints(taskStart, taskDue, parentTask, projectTasks)) return
       createTaskMutation.mutate({ title: taskTitle, andAnother })
     },
@@ -181,7 +186,7 @@ export function useNewTaskForm() {
 
   const handleSubmitAnother = useCallback(() => {
     setTaskError(null)
-    if (!taskTitle.trim()) return setTaskError("Vui lòng nhập tiêu đề")
+    if (!taskTitle.trim()) return setTaskError(i18n.t("project:hooks.taskForm.titleRequired"))
     if (!validateTaskDateConstraints(taskStart, taskDue, parentTask, projectTasks)) return
     createTaskMutation.mutate({ title: taskTitle, andAnother: true })
   }, [taskTitle, taskStart, taskDue, parentTask, projectTasks, createTaskMutation])

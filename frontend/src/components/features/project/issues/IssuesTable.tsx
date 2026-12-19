@@ -9,20 +9,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { ITask } from "@/types/task.types"
 
 import { AlertCircle, MoreVertical } from "lucide-react"
 
-import { COLUMN_METADATA } from "./issue-columns.config"
+import { COLUMN_METADATA } from "./COLUMN_METADATA"
 
 const columnMetadataMap = new Map(Object.entries(COLUMN_METADATA))
 
-interface IssuesTableProps {
+interface IIssuesTableProps {
   isLoadingTasks: boolean
-  tasks: Task[]
+  tasks: ITask[]
   displayColumns: string[]
   statuses: { id: string; name: string; isCompleted: boolean }[]
-  onOpenContextMenu: (task: Task, clientX: number, clientY: number) => void
+  onOpenContextMenu: (task: ITask, clientX: number, clientY: number) => void
 }
 
 /** Table presentation component rendering project issues and task records. */
@@ -32,7 +33,9 @@ export function IssuesTable({
   displayColumns,
   statuses,
   onOpenContextMenu,
-}: IssuesTableProps) {
+}: IIssuesTableProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       {isLoadingTasks ? (
@@ -45,9 +48,11 @@ export function IssuesTable({
           <div className="rounded-full bg-secondary p-3 mb-4 text-muted-foreground">
             <AlertCircle className="size-6" />
           </div>
-          <h3 className="text-sm font-bold text-foreground">Không tìm thấy công việc nào</h3>
+          <h3 className="text-sm font-bold text-foreground">
+            {t("project:ganttIssues.issues.table.emptyTitle")}
+          </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Hãy thiết lập bộ lọc khác hoặc tạo công việc mới.
+            {t("project:ganttIssues.issues.table.emptyDescription")}
           </p>
         </div>
       ) : (

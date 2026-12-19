@@ -1,7 +1,8 @@
+import { i18n } from "@/i18n"
 import { chatApi } from "@/lib/chat-api"
+import { toast } from "@/lib/toast"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 import { getChatApiErrorMessage } from "./chat-api-error"
 import { CHAT_QUERY_KEYS } from "./chat-query-keys"
@@ -16,10 +17,10 @@ export function useDeleteConversation() {
     mutationFn: (conversationId: string) => chatApi.deleteConversation(conversationId),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: CHAT_QUERY_KEYS.CONVERSATIONS })
-      toast.success("Đã xoá cuộc trò chuyện")
+      toast.success(i18n.t("chat:toasts.deleteConversationSuccess"))
     },
     onError: (error: unknown) => {
-      toast.error(getChatApiErrorMessage(error, "Không thể xoá cuộc trò chuyện"))
+      toast.error(getChatApiErrorMessage(error, i18n.t("chat:toasts.deleteConversationError")))
     },
   })
 }

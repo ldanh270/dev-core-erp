@@ -3,7 +3,7 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { shiftService } from "../services/shift.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerShiftTools = () => {
   mcpServer.tool(
@@ -17,8 +17,8 @@ export const registerShiftTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftService.list(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to list shifts", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to list shifts", extractErrorMessage(error))
       }
     },
   )
@@ -35,8 +35,8 @@ export const registerShiftTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftService.getOne(session, shiftId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch shift", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch shift", extractErrorMessage(error))
       }
     },
   )
@@ -57,8 +57,8 @@ export const registerShiftTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftService.create(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create shift", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create shift", extractErrorMessage(error))
       }
     },
   )
@@ -80,8 +80,8 @@ export const registerShiftTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftService.update(session, shiftId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update shift", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update shift", extractErrorMessage(error))
       }
     },
   )
@@ -98,8 +98,8 @@ export const registerShiftTools = () => {
         const session = requireSession(sessionId)
         const data = await shiftService.delete(session, shiftId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete shift", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete shift", extractErrorMessage(error))
       }
     },
   )

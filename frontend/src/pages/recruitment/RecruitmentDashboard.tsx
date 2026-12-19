@@ -3,12 +3,14 @@ import { RecruitmentChartsSection } from "@/components/features/recruitment/dash
 import { RecruitmentQuickLinks } from "@/components/features/recruitment/dashboard/RecruitmentQuickLinks"
 import { RecruitmentStatsGrid } from "@/components/features/recruitment/dashboard/RecruitmentStatsGrid"
 import { useRecruitmentDashboard } from "@/hooks/recruitment/use-recruitment-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 
 /**
  * Tier 2 Page Orchestrator for the Recruitment Dashboard.
  * Declaratively composes high-level metrics, upcoming interview schedules, pipeline charts, and quick shortcuts.
  */
 export default function RecruitmentDashboard() {
+  const { t } = useLocale()
   const {
     reqStats,
     appStats,
@@ -22,8 +24,8 @@ export default function RecruitmentDashboard() {
 
   return (
     <DashboardLayout
-      title="Dashboard Tuyển dụng"
-      description="Tổng quan quy trình tuyển dụng và các chỉ số quan trọng"
+      title={t("recruitment:coreDashboard.dashboard.title")}
+      description={t("recruitment:coreDashboard.dashboard.description")}
       statsSection={
         <RecruitmentStatsGrid
           isLoading={isLoading}

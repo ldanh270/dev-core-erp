@@ -1,12 +1,13 @@
-import { PageCard } from "@/components/common"
+import { PageCard, useConfirm } from "@/components/common"
 import { Button } from "@/components/ui/button"
-import type { CustomQuery } from "@/lib/api/custom-query.api"
+import { useLocale } from "@/hooks/use-locale"
+import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Plus, Trash2 } from "lucide-react"
 
-import { ALL_FILTER_VALUE } from "./issue-columns.config"
+import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
 
-interface IssuesSidebarQueriesProps {
+interface IIssuesSidebarQueriesProps {
   user: {
     id: string
     role?: string
@@ -21,8 +22,8 @@ interface IssuesSidebarQueriesProps {
   sortOrder: string
   setSortOrder: (val: string) => void
   clearAllFilters: () => void
-  savedQueries: CustomQuery[]
-  applySavedQuery: (q: CustomQuery) => void
+  savedQueries: ICustomQuery[]
+  applySavedQuery: (q: ICustomQuery) => void
   onDeleteQuery: (id: string) => void
   onOpenNewQueryDialog: () => void
 }
@@ -43,13 +44,15 @@ export function IssuesSidebarQueries({
   applySavedQuery,
   onDeleteQuery,
   onOpenNewQueryDialog,
-}: IssuesSidebarQueriesProps) {
+}: IIssuesSidebarQueriesProps) {
+  const { t } = useLocale()
+  const confirm = useConfirm()
   return (
     <div className="col-span-12 lg:col-span-3 space-y-4">
       {/* Quick Queries Card */}
       <PageCard className="p-4 space-y-4">
         <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground pb-2 border-b border-border">
-          Truy vấn nhanh
+          {t("project:ganttIssues.issues.sidebar.quickQueriesTitle")}
         </h4>
         <div className="flex flex-col gap-2">
           <button
@@ -63,7 +66,7 @@ export function IssuesSidebarQueries({
                 : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             }`}
           >
-            Phân công cho tôi
+            {t("project:ganttIssues.issues.sidebar.assignedToMe")}
           </button>
           <button
             onClick={() => {
@@ -76,7 +79,7 @@ export function IssuesSidebarQueries({
                 : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             }`}
           >
-            Do tôi tạo
+            {t("project:ganttIssues.issues.sidebar.createdByMe")}
           </button>
           <button
             onClick={() => {
@@ -89,13 +92,13 @@ export function IssuesSidebarQueries({
                 : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
             }`}
           >
-            Cập nhật gần đây
+            {t("project:ganttIssues.issues.sidebar.recentlyUpdated")}
           </button>
           <button
             onClick={clearAllFilters}
             className="text-left text-xs font-semibold px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 hover:text-foreground border border-dashed border-border mt-2 cursor-pointer"
           >
-            Xóa bộ lọc
+            {t("project:ganttIssues.issues.sidebar.clearFilters")}
           </button>
         </div>
       </PageCard>
@@ -104,14 +107,14 @@ export function IssuesSidebarQueries({
       <PageCard className="p-4 space-y-4">
         <div className="flex items-center justify-between pb-2 border-b border-border">
           <h4 className="font-bold text-xs uppercase tracking-wider text-muted-foreground">
-            Truy vấn riêng
+            {t("project:ganttIssues.issues.sidebar.customQueriesTitle")}
           </h4>
           <Button
             variant="ghost"
             size="icon-xs"
             onClick={onOpenNewQueryDialog}
             className="rounded-full cursor-pointer hover:bg-muted text-primary"
-            title="Tạo truy vấn mới"
+            title={t("project:ganttIssues.issues.sidebar.createQueryTitle")}
           >
             <Plus className="size-3.5" />
           </Button>
@@ -125,20 +128,28 @@ export function IssuesSidebarQueries({
                   onClick={() => {
                     applySavedQuery(q)
                   }}
-                  className="text-left text-xs font-semibold px-2 py-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:underline truncate max-w-[170px]"
+                  className="text-left text-xs font-semibold px-2 py-1.5 rounded-lg text-sky-600 dark:text-sky-400 hover:underline truncate max-w-42.5"
                   title={q.name}
                 >
                   {q.name}
                 </button>
                 <button
-                  onClick={(e) => {
+                  onClick={async (e) => {
                     e.stopPropagation()
-                    if (confirm(`Bạn chắc chắn muốn xóa truy vấn "${q.name}"?`)) {
+                    const confirmed = await confirm({
+                      title: t("project:ganttIssues.gantt.sidebar.deleteConfirmTitle"),
+                      description: t("project:ganttIssues.gantt.sidebar.deleteConfirmDescription", {
+                        name: q.name,
+                      }),
+                      confirmText: t("project:ganttIssues.common.delete"),
+                      variant: "destructive",
+                    })
+                    if (confirmed) {
                       onDeleteQuery(q.id)
                     }
                   }}
                   className="text-muted-foreground hover:text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded-full hover:bg-muted shrink-0 cursor-pointer"
-                  title="Xóa truy vấn này"
+                  title={t("project:ganttIssues.gantt.sidebar.deleteQueryTitle")}
                 >
                   <Trash2 className="size-3" />
                 </button>
@@ -146,7 +157,7 @@ export function IssuesSidebarQueries({
             ))
           ) : (
             <span className="text-xs text-muted-foreground italic px-2">
-              Chưa có truy vấn nào được lưu
+              {t("project:ganttIssues.issues.sidebar.noSavedQueries")}
             </span>
           )}
         </div>

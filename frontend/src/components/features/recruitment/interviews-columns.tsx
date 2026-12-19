@@ -1,4 +1,4 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -10,21 +10,24 @@ import {
   INTERVIEW_TYPE_LABELS,
 } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
-import type { InterviewRound } from "@/types/recruitment.types"
+import { getCurrentLocale, i18n } from "@/i18n"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { format, parseISO } from "date-fns"
-import { vi } from "date-fns/locale"
+import { enUS, vi } from "date-fns/locale"
 import { Eye, MapPin, Video } from "lucide-react"
 
-const resultVariantMap: Record<string, "success" | "warning" | "danger" | "neutral"> = {
-  [INTERVIEW_RESULT.PASS]: "success",
-  [INTERVIEW_RESULT.FAIL]: "danger",
-  [INTERVIEW_RESULT.PENDING]: "warning",
-  [INTERVIEW_RESULT.NO_SHOW]: "danger",
-}
+const RESULT_VARIANT_MAP = new Map<string, "success" | "warning" | "danger" | "neutral">([
+  [INTERVIEW_RESULT.PASS, "success"],
+  [INTERVIEW_RESULT.FAIL, "danger"],
+  [INTERVIEW_RESULT.PENDING, "warning"],
+  [INTERVIEW_RESULT.NO_SHOW, "danger"],
+])
 
-export interface InterviewsColumnsOptions {
-  onViewDetails: (interview: InterviewRound) => void
+export interface IInterviewsColumnsOptions {
+  onViewDetails: (interview: IInterviewRound) => void
+  lng?: SupportedLocale
 }
 
 /**
@@ -32,11 +35,19 @@ export interface InterviewsColumnsOptions {
  */
 export function getInterviewsColumns({
   onViewDetails,
-}: InterviewsColumnsOptions): DataTableColumn<InterviewRound>[] {
+  lng,
+}: IInterviewsColumnsOptions): IDataTableColumn<IInterviewRound>[] {
+  const activeLocale = lng ?? getCurrentLocale()
+  const lngOpt = lng ? { lng } : {}
+  const dateLocale = activeLocale === SUPPORTED_LOCALES.EN ? enUS : vi
+  const interviewTypeLabels = new Map(Object.entries(INTERVIEW_TYPE_LABELS))
+  const interviewFormatLabels = new Map(Object.entries(INTERVIEW_FORMAT_LABELS))
+  const interviewResultLabels = new Map(Object.entries(INTERVIEW_RESULT_LABELS))
+
   return [
     {
       id: "candidate",
-      header: "Ứng viên",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.candidate", lngOpt),
       minWidth: getTableColWidthPx("TITLE"),
       sticky: true,
       cell: (interview) => (
@@ -45,7 +56,7 @@ export function getInterviewsColumns({
     },
     {
       id: "position",
-      header: "Vị trí",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.position", lngOpt),
       minWidth: getTableColWidthPx("SCHEDULE"),
       hideBelow: "md",
       cell: (interview) => (
@@ -54,30 +65,34 @@ export function getInterviewsColumns({
     },
     {
       id: "round",
-      header: "Vòng",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.round", lngOpt),
       width: getTableColWidthPx("CODE"),
       cell: (interview) => (
         <Badge variant="outline" className="rounded-full text-[11px]">
-          Vòng {interview.roundNumber}
+          {i18n.t("recruitment:interviewsOffers.common.round", {
+            round: interview.roundNumber,
+            ...lngOpt,
+          })}
         </Badge>
       ),
     },
     {
       id: "type",
-      header: "Loại",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.type", lngOpt),
       width: getTableColWidthPx("TYPE"),
       hideBelow: "lg",
       cell: (interview) => (
         <span className="text-sm">
           {interview.interviewType
-            ? INTERVIEW_TYPE_LABELS[interview.interviewType] || interview.interviewType
-            : interview.title || "Phỏng vấn"}
+            ? (interviewTypeLabels.get(interview.interviewType) ?? interview.interviewType)
+            : interview.title ||
+              i18n.t("recruitment:interviewsOffers.common.interviewFallback", lngOpt)}
         </span>
       ),
     },
     {
       id: "time",
-      header: "Thời gian",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.time", lngOpt),
       width: getTableColWidthPx("SCHEDULE"),
       cell: (interview) => {
         if (!interview.scheduledAt) {
@@ -87,11 +102,15 @@ export function getInterviewsColumns({
           return (
             <div className="text-sm">
               <p className="font-medium text-foreground">
-                {format(parseISO(interview.scheduledAt), "dd/MM/yyyy", { locale: vi })}
+                {format(parseISO(interview.scheduledAt), "dd/MM/yyyy", { locale: dateLocale })}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                {format(parseISO(interview.scheduledAt), "HH:mm", { locale: vi })}
-                {interview.durationMinutes && ` (${interview.durationMinutes} phút)`}
+                {format(parseISO(interview.scheduledAt), "HH:mm", { locale: dateLocale })}
+                {interview.durationMinutes &&
+                  ` ${i18n.t("recruitment:interviewsOffers.common.durationMinutesParen", {
+                    minutes: interview.durationMinutes,
+                    ...lngOpt,
+                  })}`}
               </p>
             </div>
           )
@@ -102,18 +121,18 @@ export function getInterviewsColumns({
     },
     {
       id: "format",
-      header: "Hình thức",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.format", lngOpt),
       width: getTableColWidthPx("TYPE"),
       hideBelow: "lg",
       cell: (interview) => (
         <div className="flex items-center gap-1.5 text-sm">
-          {interview.format === "video_call" ? (
-            <Video className="h-3.5 w-3.5 text-muted-foreground" />
+          {interview.format === "VIDEO_CALL" ? (
+            <Video className="size-3.5  text-muted-foreground" />
           ) : (
-            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+            <MapPin className="size-3.5  text-muted-foreground" />
           )}
           <span>
-            {(interview.format && INTERVIEW_FORMAT_LABELS[interview.format]) ||
+            {(interview.format && interviewFormatLabels.get(interview.format)) ||
               interview.format ||
               "—"}
           </span>
@@ -122,14 +141,18 @@ export function getInterviewsColumns({
     },
     {
       id: "result",
-      header: "Kết quả",
+      header: i18n.t("recruitment:interviewsOffers.interviewsPage.columns.result", lngOpt),
       width: getTableColWidthPx("STATUS"),
       cell: (interview) => (
         <StatusPill
           label={
-            interview.result ? INTERVIEW_RESULT_LABELS[interview.result] || interview.result : "Chờ"
+            interview.result
+              ? (interviewResultLabels.get(interview.result) ?? interview.result)
+              : i18n.t("recruitment:interviewsOffers.interviewsPage.columns.pendingShort", lngOpt)
           }
-          variant={interview.result ? resultVariantMap[interview.result] : "warning"}
+          variant={
+            interview.result ? (RESULT_VARIANT_MAP.get(interview.result) ?? "warning") : "warning"
+          }
         />
       ),
     },
@@ -150,10 +173,15 @@ export function getInterviewsColumns({
                 onViewDetails(interview)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Xem chi tiết phỏng vấn</TooltipContent>
+          <TooltipContent>
+            {i18n.t(
+              "recruitment:interviewsOffers.interviewsPage.columns.viewDetailsTooltip",
+              lngOpt,
+            )}
+          </TooltipContent>
         </Tooltip>
       ),
     },

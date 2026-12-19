@@ -4,12 +4,10 @@ import { SALARY_COMPONENT_TYPES } from "../constants/entities/payroll.config.js"
 import { mcpServer } from "../mcp.js"
 import { payrollService } from "../services/payroll.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerPayrollTools = () => {
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — SALARY COMPONENTS (5 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_component_list",
@@ -22,8 +20,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.listSalaryComponents(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch salary components", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch salary components", extractErrorMessage(error))
       }
     },
   )
@@ -44,8 +42,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.createSalaryComponent(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create salary component", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create salary component", extractErrorMessage(error))
       }
     },
   )
@@ -74,8 +72,8 @@ export const registerPayrollTools = () => {
           Object.keys(payload).length > 0 ? payload : {},
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update salary component", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update salary component", extractErrorMessage(error))
       }
     },
   )
@@ -92,8 +90,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.deleteSalaryComponent(session, componentId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete salary component", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete salary component", extractErrorMessage(error))
       }
     },
   )
@@ -110,15 +108,13 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.validateFormula(session, { formula })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to validate formula", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to validate formula", extractErrorMessage(error))
       }
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP B — SALARY VARIABLES (4 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_variable_list",
@@ -131,8 +127,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.listSalaryVariables(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch salary variables", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch salary variables", extractErrorMessage(error))
       }
     },
   )
@@ -149,8 +145,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getSalaryVariable(session, variableId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch salary variable", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch salary variable", extractErrorMessage(error))
       }
     },
   )
@@ -170,8 +166,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.createSalaryVariable(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create salary variable", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create salary variable", extractErrorMessage(error))
       }
     },
   )
@@ -196,15 +192,13 @@ export const registerPayrollTools = () => {
           Object.keys(payload).length > 0 ? payload : {},
         )
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update salary variable", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update salary variable", extractErrorMessage(error))
       }
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP C — PAYSLIP TEMPLATES (4 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "payslip_template_list",
@@ -217,8 +211,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.listPayslipTemplates(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch payslip templates", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch payslip templates", extractErrorMessage(error))
       }
     },
   )
@@ -245,8 +239,8 @@ export const registerPayrollTools = () => {
           ...(description && { description }),
         })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to create payslip template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to create payslip template", extractErrorMessage(error))
       }
     },
   )
@@ -278,8 +272,8 @@ export const registerPayrollTools = () => {
         }
         const data = await payrollService.updatePayslipTemplate(session, templateId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update payslip template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update payslip template", extractErrorMessage(error))
       }
     },
   )
@@ -296,15 +290,13 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.deletePayslipTemplate(session, templateId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to delete payslip template", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to delete payslip template", extractErrorMessage(error))
       }
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP D — EMPLOYEE SALARY CONFIG (3 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "salary_config_get",
@@ -318,8 +310,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getEmployeeSalaryConfig(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee salary config", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee salary config", extractErrorMessage(error))
       }
     },
   )
@@ -336,8 +328,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getEmployeeSalaryConfigHistory(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee salary config history", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee salary config history", extractErrorMessage(error))
       }
     },
   )
@@ -361,15 +353,13 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.setEmployeeSalaryConfig(session, employeeId, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to set employee salary config", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to set employee salary config", extractErrorMessage(error))
       }
     },
   )
 
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP E — PAYROLLS & PAYSLIPS (7 tools)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   mcpServer.tool(
     "payroll_get_settings",
@@ -382,8 +372,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getPayrollSettings(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch payroll settings", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch payroll settings", extractErrorMessage(error))
       }
     },
   )
@@ -435,8 +425,8 @@ export const registerPayrollTools = () => {
           ...payload,
         })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to update payroll settings", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to update payroll settings", extractErrorMessage(error))
       }
     },
   )
@@ -459,8 +449,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.generatePayroll(session, payload)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to generate payroll", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to generate payroll", extractErrorMessage(error))
       }
     },
   )
@@ -476,8 +466,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.listPayrolls(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch payrolls", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch payrolls", extractErrorMessage(error))
       }
     },
   )
@@ -494,8 +484,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getPayroll(session, payrollId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch payroll details", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch payroll details", extractErrorMessage(error))
       }
     },
   )
@@ -512,8 +502,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.approvePayroll(session, payrollId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to approve payroll", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to approve payroll", extractErrorMessage(error))
       }
     },
   )
@@ -531,8 +521,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.rejectPayroll(session, payrollId, { reason })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to reject payroll", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to reject payroll", extractErrorMessage(error))
       }
     },
   )
@@ -551,8 +541,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getPayslip(session, payrollId, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch payslip", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch payslip", extractErrorMessage(error))
       }
     },
   )
@@ -569,8 +559,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getEmployeePayslips(session, employeeId)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch employee payslips", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch employee payslips", extractErrorMessage(error))
       }
     },
   )
@@ -586,8 +576,8 @@ export const registerPayrollTools = () => {
         const session = requireSession(sessionId)
         const data = await payrollService.getMyPayslips(session)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch my payslips", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch my payslips", extractErrorMessage(error))
       }
     },
   )

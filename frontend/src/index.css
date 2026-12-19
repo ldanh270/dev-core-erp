@@ -140,13 +140,48 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+
+  /* Semantic surface & control radius tokens */
+  --radius-control: var(--app-radius-control);
+  --radius-item: var(--app-radius-item);
+  --radius-field: var(--app-radius-field);
+  --radius-card: var(--app-radius-card);
+  --radius-popover: var(--app-radius-popover);
+  --radius-modal: var(--app-radius-modal);
+
+  /* Semantic layout & container spacing tokens */
+  --spacing-page-x: var(--app-space-page-x);
+  --spacing-page-y: var(--app-space-page-y);
+  --spacing-section: var(--app-space-section);
+  --spacing-card-sm: var(--app-space-card-sm);
+  --spacing-card: var(--app-space-card);
+  --spacing-card-lg: var(--app-space-card-lg);
+  --spacing-toolbar-x: var(--app-space-toolbar-x);
+  --spacing-toolbar-y: var(--app-space-toolbar-y);
+  --spacing-modal-x: var(--app-space-modal-x);
+  --spacing-modal-y: var(--app-space-modal-y);
+  --spacing-modal-body: var(--app-space-modal-body);
+
+  /* Semantic interactive control heights (pixel-exact alignment across Button, Input, Select, DatePicker) */
+  --spacing-control-xs: var(--app-control-h-xs);
+  --spacing-control-sm: var(--app-control-h-sm);
+  --spacing-control: var(--app-control-h-md);
+  --spacing-control-lg: var(--app-control-h-lg);
+
+  /* Semantic table & bar row heights (unified vertical rhythm across toolbar, tabs, header, rows, pagination) */
+  --spacing-row-toolbar: var(--app-row-h-toolbar);
+  --spacing-row-tabs: var(--app-row-h-tabs);
+  --spacing-row-table-head: var(--app-row-h-table-head);
+  --spacing-row-table-body: var(--app-row-h-table-body);
+  --spacing-row-table-body-compact: var(--app-row-h-table-body-compact);
+  --spacing-row-pagination: var(--app-row-h-pagination);
 
   --color-login-grad-start: var(--login-grad-start);
   --color-login-grad-mid: var(--login-grad-mid);
@@ -179,8 +214,8 @@
   --success-foreground: #f0fdf4;
   --warning: #f59e0b;
   --warning-foreground: #fffbeb;
-  --info: #e0f2fe;
-  --info-foreground: #0369a1;
+  --info: #0284c7;
+  --info-foreground: #f0f9ff;
   --surface-1: #ffffff;
   --surface-2: #f1f5f9;
   --surface-3: #e2e8f0;
@@ -190,6 +225,36 @@
   --chart-4: #93c5fd;
   --chart-5: #bfdbfe;
   --radius: 0.5rem;
+  --app-radius-control: 9999px;
+  --app-radius-item: 0.5rem;
+  --app-radius-field: 0.75rem;
+  --app-radius-card: 0.75rem;
+  --app-radius-popover: 0.75rem;
+  --app-radius-modal: 1rem;
+
+  --app-space-page-x: 1rem;
+  --app-space-page-y: 1rem;
+  --app-space-section: 1rem;
+  --app-space-card-sm: 1rem;
+  --app-space-card: 1.25rem;
+  --app-space-card-lg: 1.5rem;
+  --app-space-toolbar-x: 1rem;
+  --app-space-toolbar-y: 0.75rem;
+  --app-space-modal-x: 1.5rem;
+  --app-space-modal-y: 1rem;
+  --app-space-modal-body: 1.5rem;
+
+  --app-control-h-xs: 1.75rem;
+  --app-control-h-sm: 2rem;
+  --app-control-h-md: 2.5rem;
+  --app-control-h-lg: 3rem;
+
+  --app-row-h-toolbar: 3.5rem;
+  --app-row-h-tabs: 2.75rem;
+  --app-row-h-table-head: 2.75rem;
+  --app-row-h-table-body: 3.25rem;
+  --app-row-h-table-body-compact: 3rem;
+  --app-row-h-pagination: 3.5rem;
   --sidebar: #f1f5f9;
   --sidebar-foreground: #0f172a;
   --sidebar-primary: #2563eb;
@@ -232,8 +297,8 @@
   --success-foreground: #052e16;
   --warning: #f59e0b;
   --warning-foreground: #451a03;
-  --info: #0369a1;
-  --info-foreground: #e0f2fe;
+  --info: #38bdf8;
+  --info-foreground: #082f49;
   --surface-1: #030712;
   --surface-2: #0c0a09;
   --surface-3: #1c1917;
@@ -263,6 +328,16 @@
   }
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --app-space-page-x: 1.5rem;
+    --app-space-page-y: 1.25rem;
+    --app-space-section: 1.25rem;
+    --app-space-card: 1.5rem;
+    --app-space-card-lg: 2rem;
   }
 }
 
@@ -296,4 +371,15 @@
 .app-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

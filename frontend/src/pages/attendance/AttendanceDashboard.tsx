@@ -1,15 +1,16 @@
 import { DashboardLayout } from "@/components/common"
-import { AttendanceDashboardStats } from "@/components/features/attendance/attendance-dashboard-stats"
-import { AttendanceExportAction } from "@/components/features/attendance/attendance-export-action"
-import { AttendanceMatrix } from "@/components/features/attendance/attendance-matrix"
+import { AttendanceDashboardStats } from "@/components/features/attendance/AttendanceDashboardStats"
+import { AttendanceExportAction } from "@/components/features/attendance/AttendanceExportAction"
+import { AttendanceMatrix } from "@/components/features/attendance/AttendanceMatrix"
 import {
   AttendanceAttentionCards,
   AttendanceRecordsTable,
-} from "@/components/features/attendance/attendance-records-table"
-import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/employee-attendance-summary-sheet"
+} from "@/components/features/attendance/AttendanceRecordsTable"
+import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/EmployeeAttendanceSummarySheet"
 import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import { useAdminAttendanceDashboard } from "@/hooks/attendance/use-admin-attendance-dashboard"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { getCurrentMonthRange } from "@/utils/attendance/get-current-month-range"
 
@@ -21,12 +22,9 @@ import { Navigate } from "react-router-dom"
  */
 export default function AttendanceDashboard() {
   const { hasPermission, hasRole } = usePermission()
+  const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
 
-  if (!hasPermission("attendance.read") || !hasRole(ROLE.ADMIN)) {
-    return <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
-  }
-
-  return <AdminAttendanceDashboard />
+  return !isAuthorized ? <Navigate to={ROUTES.DASHBOARD} replace /> : <AdminAttendanceDashboard />
 }
 
 /**
@@ -34,6 +32,7 @@ export default function AttendanceDashboard() {
  * Pure orchestrator shell connecting useAdminAttendanceDashboard hook with T3 presenters.
  */
 function AdminAttendanceDashboard() {
+  const { t } = useLocale()
   const {
     startDate,
     setStartDate,
@@ -59,8 +58,8 @@ function AdminAttendanceDashboard() {
   return (
     <>
       <DashboardLayout
-        title="Tổng quan chấm công"
-        description="Dữ liệu chấm công toàn bộ nhân sự và cá nhân bạn."
+        title={t("attendance:recordsSummary.dashboardPage.title")}
+        description={t("attendance:recordsSummary.dashboardPage.description")}
         actions={<AttendanceExportAction onExport={handleExport} />}
         statsSection={
           <AttendanceDashboardStats

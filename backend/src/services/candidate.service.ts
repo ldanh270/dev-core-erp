@@ -1,9 +1,10 @@
 import { candidateRepository } from "@/repositories/candidate.repository"
 import type {
-  CreateCandidateInput,
-  ListCandidatesQuery,
-  UpdateCandidateInput,
+  ICreateCandidateInput,
+  IListCandidatesQuery,
+  IUpdateCandidateInput,
 } from "@/types/recruitment.types"
+import { ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 /**
  * Service managing recruitment candidates, lifecycle, queries, and constraints.
@@ -15,7 +16,7 @@ export class CandidateService {
    * @param input - Candidate profile creation data
    * @returns Newly created candidate record
    */
-  async create(input: CreateCandidateInput) {
+  async create(input: ICreateCandidateInput) {
     return candidateRepository.create(input)
   }
 
@@ -29,7 +30,7 @@ export class CandidateService {
   async findById(id: string) {
     const candidate = await candidateRepository.findById(id)
     if (!candidate) {
-      throw new Error("Candidate not found")
+      throw new NotFoundError("Candidate not found")
     }
     return candidate
   }
@@ -39,12 +40,12 @@ export class CandidateService {
    *
    * @param email - Candidate email
    * @returns Candidate record
-   * @throws {Error} If candidate does not exist
+   * @throws {NotFoundError} If candidate does not exist
    */
   async findByEmail(email: string) {
     const candidate = await candidateRepository.findByEmail(email)
     if (!candidate) {
-      throw new Error("Candidate not found")
+      throw new NotFoundError("Candidate not found")
     }
     return candidate
   }
@@ -55,7 +56,7 @@ export class CandidateService {
    * @param query - Filter parameters, search string, and pagination options
    * @returns Paginated candidates list and metadata
    */
-  async list(query: ListCandidatesQuery) {
+  async list(query: IListCandidatesQuery) {
     return candidateRepository.list(query)
   }
 
@@ -67,7 +68,7 @@ export class CandidateService {
    * @returns Updated candidate record
    * @throws {Error} If candidate does not exist
    */
-  async update(id: string, input: UpdateCandidateInput) {
+  async update(id: string, input: IUpdateCandidateInput) {
     const existing = await this.findById(id)
 
     return candidateRepository.update(id, { ...input, id })
@@ -96,7 +97,7 @@ export class CandidateService {
       ]
       const hasActive = existing.applications.some((app) => activeStatuses.includes(app.status))
       if (hasActive) {
-        throw new Error("Cannot delete candidate with active applications")
+        throw new ConflictError("Cannot delete candidate with active applications")
       }
     }
 

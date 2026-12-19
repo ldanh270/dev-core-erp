@@ -1,12 +1,13 @@
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import type { InterviewRound } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { Calendar as CalendarIcon, Search } from "lucide-react"
 
 import { MyInterviewCard } from "./MyInterviewCard"
 
-export interface MyInterviewsListViewProps {
+export interface IMyInterviewsListViewProps {
   searchQuery: string
   onSearchChange: (value: string) => void
   activeTab: string
@@ -14,9 +15,9 @@ export interface MyInterviewsListViewProps {
   totalCount: number
   pendingCount: number
   completedCount: number
-  interviews: InterviewRound[]
+  interviews: IInterviewRound[]
   isLoading: boolean
-  onFeedback: (interview: InterviewRound) => void
+  onFeedback: (interview: IInterviewRound) => void
 }
 
 /**
@@ -33,14 +34,16 @@ export function MyInterviewsListView({
   interviews,
   isLoading,
   onFeedback,
-}: MyInterviewsListViewProps) {
+}: IMyInterviewsListViewProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4 bg-card border border-border/60 p-4 rounded-xl">
         <div className="relative w-full max-w-sm">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Tìm kiếm ứng viên, vị trí phỏng vấn..."
+            placeholder={t("recruitment:interviewsOffers.myInterviews.listView.searchPlaceholder")}
             className="h-10 rounded-full pl-9 text-xs"
             value={searchQuery}
             onChange={(e) => {
@@ -52,13 +55,19 @@ export function MyInterviewsListView({
         <Tabs value={activeTab} onValueChange={onTabChange} className="w-full sm:w-auto">
           <TabsList className="grid w-full grid-cols-3 rounded-full sm:w-[320px]">
             <TabsTrigger value="all" className="rounded-full text-xs font-semibold">
-              Tất cả ({totalCount})
+              {t("recruitment:interviewsOffers.myInterviews.listView.tabAll", {
+                count: totalCount,
+              })}
             </TabsTrigger>
             <TabsTrigger value="upcoming" className="rounded-full text-xs font-semibold">
-              Sắp tới ({pendingCount})
+              {t("recruitment:interviewsOffers.myInterviews.listView.tabUpcoming", {
+                count: pendingCount,
+              })}
             </TabsTrigger>
             <TabsTrigger value="completed" className="rounded-full text-xs font-semibold">
-              Đã xong ({completedCount})
+              {t("recruitment:interviewsOffers.myInterviews.listView.tabCompleted", {
+                count: completedCount,
+              })}
             </TabsTrigger>
           </TabsList>
         </Tabs>
@@ -66,13 +75,13 @@ export function MyInterviewsListView({
 
       {isLoading ? (
         <div className="py-12 text-center text-sm text-muted-foreground">
-          Đang tải lịch phỏng vấn...
+          {t("recruitment:interviewsOffers.myInterviews.listView.loading")}
         </div>
       ) : interviews.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border/60 py-16 text-center space-y-3 bg-card/40">
           <CalendarIcon className="mx-auto size-8 text-muted-foreground/50" />
           <p className="text-sm font-medium text-muted-foreground">
-            Không tìm thấy lịch phỏng vấn nào.
+            {t("recruitment:interviewsOffers.myInterviews.listView.empty")}
           </p>
         </div>
       ) : (

@@ -1,5 +1,5 @@
-import type { ChatStreamEvent } from "@/types/chat.types.ts"
-import type { CreateNotificationDto, Notification } from "@/types/notification.types.ts"
+import type { IChatStreamEvent } from "@/types/chat.types.ts"
+import type { ICreateNotificationDto, INotification } from "@/types/notification.types.ts"
 
 import { EventEmitter } from "events"
 
@@ -7,11 +7,11 @@ import { EventEmitter } from "events"
  * Maps domain event names to their payload types.
  * Provides compile-time payload checking for event publishers and subscribers.
  */
-export interface DomainEvents {
-  "notification:create": CreateNotificationDto
-  "notification:broadcast": Notification
+export interface IDomainEvents {
+  "notification:create": ICreateNotificationDto
+  "notification:broadcast": INotification
   /** Recipient-targeted chat event forwarded by the WebSocket gateway. */
-  "chat:message": { recipientEmployeeId: string; event: ChatStreamEvent }
+  "chat:message": { recipientEmployeeId: string; event: IChatStreamEvent }
 }
 
 /**
@@ -31,16 +31,16 @@ class AppEventBus extends EventEmitter {
   /**
    * Publishes a domain event with its corresponding payload type.
    */
-  emitTyped<K extends keyof DomainEvents>(event: K, payload: DomainEvents[K]): boolean {
+  emitTyped<K extends keyof IDomainEvents>(event: K, payload: IDomainEvents[K]): boolean {
     return this.emit(event, payload)
   }
 
   /**
    * Registers a type-safe listener for a domain event.
    */
-  onTyped<K extends keyof DomainEvents>(
+  onTyped<K extends keyof IDomainEvents>(
     event: K,
-    listener: (payload: DomainEvents[K]) => void,
+    listener: (payload: IDomainEvents[K]) => void,
   ): this {
     return this.on(event, listener)
   }
@@ -48,9 +48,9 @@ class AppEventBus extends EventEmitter {
   /**
    * Removes a previously registered domain event listener.
    */
-  offTyped<K extends keyof DomainEvents>(
+  offTyped<K extends keyof IDomainEvents>(
     event: K,
-    listener: (payload: DomainEvents[K]) => void,
+    listener: (payload: IDomainEvents[K]) => void,
   ): this {
     return this.off(event, listener)
   }
@@ -58,21 +58,21 @@ class AppEventBus extends EventEmitter {
   /**
    * Publishes a notification to the channel of a specific employee.
    */
-  emitNotification(employeeId: string, notification: Notification): boolean {
+  emitNotification(employeeId: string, notification: INotification): boolean {
     return this.emit(`notification:${employeeId}`, notification)
   }
 
   /**
    * Registers a notification listener on an employee-specific channel.
    */
-  onNotification(employeeId: string, listener: (notification: Notification) => void): this {
+  onNotification(employeeId: string, listener: (notification: INotification) => void): this {
     return this.on(`notification:${employeeId}`, listener)
   }
 
   /**
    * Removes a notification listener from an employee-specific channel.
    */
-  offNotification(employeeId: string, listener: (notification: Notification) => void): this {
+  offNotification(employeeId: string, listener: (notification: INotification) => void): this {
     return this.off(`notification:${employeeId}`, listener)
   }
 
@@ -80,7 +80,7 @@ class AppEventBus extends EventEmitter {
    * Publishes one recipient-targeted chat event to the Socket.IO gateway.
    * Callers emit once per participant; this bus is not a cross-process broker.
    */
-  emitChatMessage(recipientEmployeeId: string, event: ChatStreamEvent): boolean {
+  emitChatMessage(recipientEmployeeId: string, event: IChatStreamEvent): boolean {
     return this.emitTyped("chat:message", { recipientEmployeeId, event })
   }
 }

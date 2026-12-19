@@ -8,13 +8,14 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Save } from "lucide-react"
 
 import { GanttSaveQueryColumnsTransfer } from "./GanttSaveQueryColumnsTransfer"
 import { GanttSaveQueryFiltersList } from "./GanttSaveQueryFiltersList"
 
-interface GanttSaveQueryDialogProps {
+interface IGanttSaveQueryDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   newQueryName: string
@@ -71,14 +72,16 @@ export function GanttSaveQueryDialog({
   assignees,
   getDefaultOperator,
   getDefaultValue,
-}: GanttSaveQueryDialogProps) {
+}: IGanttSaveQueryDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl rounded-2xl max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <Save className="size-4 text-primary" />
-            Lưu truy vấn riêng
+            {t("project:ganttIssues.gantt.saveQueryDialog.title")}
           </DialogTitle>
         </DialogHeader>
 
@@ -90,7 +93,8 @@ export function GanttSaveQueryDialog({
                 htmlFor="query-name"
                 className="text-xs font-semibold text-foreground flex items-center gap-0.5"
               >
-                Tên truy vấn <span className="text-rose-500">*</span>
+                {t("project:ganttIssues.gantt.saveQueryDialog.nameLabel")}{" "}
+                <span className="text-rose-500">*</span>
               </Label>
               <Input
                 id="query-name"
@@ -98,7 +102,7 @@ export function GanttSaveQueryDialog({
                 onChange={(e) => {
                   setNewQueryName(e.target.value)
                 }}
-                placeholder="Ví dụ: Công việc mở tuần này..."
+                placeholder={t("project:ganttIssues.gantt.saveQueryDialog.namePlaceholder")}
                 className="h-9 text-xs rounded-lg border-border"
                 autoFocus
                 required
@@ -107,7 +111,7 @@ export function GanttSaveQueryDialog({
 
             <div className="space-y-1.5">
               <Label htmlFor="query-desc" className="text-xs font-semibold text-foreground">
-                Mô tả
+                {t("project:ganttIssues.gantt.saveQueryDialog.descriptionLabel")}
               </Label>
               <Input
                 id="query-desc"
@@ -115,7 +119,7 @@ export function GanttSaveQueryDialog({
                 onChange={(e) => {
                   setNewQueryDesc(e.target.value)
                 }}
-                placeholder="Mô tả mục đích của truy vấn..."
+                placeholder={t("project:ganttIssues.gantt.saveQueryDialog.descriptionPlaceholder")}
                 className="h-9 text-xs rounded-lg border-border"
               />
             </div>
@@ -133,14 +137,14 @@ export function GanttSaveQueryDialog({
               className="rounded border-border size-4"
             />
             <Label htmlFor="query-for-all" className="text-xs font-semibold cursor-pointer">
-              Cho mọi dự án
+              {t("project:ganttIssues.gantt.saveQueryDialog.forAllProjects")}
             </Label>
           </div>
 
           {/* Options section */}
           <div className="border-t border-border pt-3 space-y-2.5">
             <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
-              Tùy chọn
+              {t("project:ganttIssues.gantt.saveQueryDialog.optionsHeading")}
             </span>
 
             <div className="flex flex-col gap-2">
@@ -161,12 +165,14 @@ export function GanttSaveQueryDialog({
                   htmlFor="query-default-cols"
                   className="text-xs font-semibold cursor-pointer"
                 >
-                  Cột mặc định
+                  {t("project:ganttIssues.gantt.saveQueryDialog.defaultColumns")}
                 </Label>
               </div>
 
               <div className="flex items-center gap-4 text-xs font-semibold pl-1">
-                <span className="text-muted-foreground">Hiện:</span>
+                <span className="text-muted-foreground">
+                  {t("project:ganttIssues.gantt.saveQueryDialog.showPrefix")}
+                </span>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
                     type="checkbox"
@@ -183,7 +189,7 @@ export function GanttSaveQueryDialog({
                     }}
                     className="rounded border-border size-3.5"
                   />
-                  Ước lượng thời gian & log time (Est)
+                  {t("project:ganttIssues.gantt.columns.estimatedTime")}
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -199,7 +205,7 @@ export function GanttSaveQueryDialog({
                     }}
                     className="rounded border-border size-3.5"
                   />
-                  Người thực hiện (Assignee)
+                  {t("project:ganttIssues.gantt.columns.shortAssignee")}
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -215,7 +221,7 @@ export function GanttSaveQueryDialog({
                     }}
                     className="rounded border-border size-3.5"
                   />
-                  Tiến độ (Progress)
+                  {t("project:ganttIssues.gantt.columns.shortProgress")}
                 </label>
                 <label className="flex items-center gap-1.5 cursor-pointer">
                   <input
@@ -229,7 +235,7 @@ export function GanttSaveQueryDialog({
                     }}
                     className="rounded border-border size-3.5"
                   />
-                  Các cột được lựa chọn
+                  {t("project:ganttIssues.gantt.saveQueryDialog.selectedColumns")}
                 </label>
               </div>
             </div>
@@ -267,14 +273,16 @@ export function GanttSaveQueryDialog({
               }}
               className="h-9 text-xs rounded-full cursor-pointer"
             >
-              Hủy
+              {t("project:ganttIssues.common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={!newQueryName.trim() || isSubmitting}
               className="h-9 text-xs rounded-full cursor-pointer"
             >
-              {isSubmitting ? "Đang lưu..." : "Lưu truy vấn"}
+              {isSubmitting
+                ? t("project:ganttIssues.common.saving")
+                : t("project:ganttIssues.gantt.saveQueryDialog.submitLabel")}
             </Button>
           </DialogFooter>
         </form>

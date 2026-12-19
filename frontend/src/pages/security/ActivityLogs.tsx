@@ -1,20 +1,20 @@
 import { DataTablePage } from "@/components/common"
-import { ActivityLogDetailDrawer } from "@/components/features/security/ActivityLogDetailDrawer"
-import {
-  ActivityLogsCategoryFilter,
-  ActivityLogsDateRangeToolbar,
-  ActivityLogsHeaderActions,
-} from "@/components/features/security/ActivityLogsFilters"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
+import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
+import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
+import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
 import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useActivityLogsMaster } from "@/hooks/security/use-activity-logs-master"
-import type { ActivityLogItem } from "@/types/security.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IActivityLogItem } from "@/types/security.types"
 
 /**
  * Standardized ActivityLogs component powered by DataTablePage master component.
  * Integrates internal viewport scrolling, debounced search, responsive filters, and pinned pagination.
  */
 export default function ActivityLogs() {
+  const { t } = useLocale()
   const {
     query,
     setQuery,
@@ -36,9 +36,9 @@ export default function ActivityLogs() {
   const columns = useActivityLogsColumns(setViewingLogId)
 
   return (
-    <DataTablePage<ActivityLogItem>
-      title="Nhật ký hoạt động"
-      description="Truy vết toàn bộ hoạt động bảo mật và thay đổi dữ liệu trong hệ thống."
+    <DataTablePage<IActivityLogItem>
+      title={t("security:accessLogs.activityLogs.title")}
+      description={t("security:accessLogs.activityLogs.description")}
       headerActions={
         <ActivityLogsHeaderActions
           isFetching={isFetching}
@@ -48,7 +48,7 @@ export default function ActivityLogs() {
         />
       }
       search={{
-        placeholder: "Tìm theo ID nhân viên...",
+        placeholder: t("security:accessLogs.activityLogs.searchPlaceholder"),
         value: searchTerm,
         onSearch: handleSearch,
         onClear: () => {
@@ -75,10 +75,25 @@ export default function ActivityLogs() {
       }
       columns={columns}
       data={data?.data || []}
+      keyExtractor={(log) => log.id}
+      onRowClick={(log) => {
+        setViewingLogId(log.id)
+      }}
+      activeRowKey={viewingLogId}
+      detailDrawer={{
+        isOpen: Boolean(viewingLogId),
+        onClose: () => {
+          setViewingLogId(null)
+        },
+        title: () => t("security:accessLogs.activityLogs.detail.drawerTitle"),
+        description: () => t("security:accessLogs.activityLogs.detail.pageDrawerDescription"),
+        render: () => <ActivityLogDetailContent logId={viewingLogId} />,
+        widthClassName: "w-full sm:max-w-lg",
+      }}
       isLoading={isLoading}
       emptyState={{
-        title: "Không có bản ghi nhật ký",
-        description: "Không tìm thấy nhật ký hoạt động nào trong khoảng thời gian này.",
+        title: t("security:accessLogs.activityLogs.empty.title"),
+        description: t("security:accessLogs.activityLogs.empty.description"),
       }}
       onResetFilters={() => {
         handleSearch("")
@@ -99,14 +114,6 @@ export default function ActivityLogs() {
         },
         pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
       }}
-      extraContent={
-        <ActivityLogDetailDrawer
-          logId={viewingLogId}
-          onClose={() => {
-            setViewingLogId(null)
-          }}
-        />
-      }
     />
   )
 }

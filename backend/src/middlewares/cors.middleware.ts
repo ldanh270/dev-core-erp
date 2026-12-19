@@ -72,7 +72,8 @@ export function cors(req: Request, res: Response, next: NextFunction): void {
   }
 
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Cookie")
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Cookie, X-Request-Id")
+  res.setHeader("Access-Control-Expose-Headers", "X-Request-Id")
   res.setHeader("Access-Control-Allow-Credentials", "true")
 
   // Intercept preflight OPTIONS request

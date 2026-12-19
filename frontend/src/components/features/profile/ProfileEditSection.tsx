@@ -2,12 +2,13 @@ import { DatePicker, PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProfileFormValues } from "@/hooks/profile/useProfileMaster"
+import type { ProfileFormValues } from "@/hooks/profile/use-profile-master"
+import { useLocale } from "@/hooks/use-locale"
 
 import { Edit2, Save, X } from "lucide-react"
 import type { FieldErrors, UseFormRegister, UseFormSetValue, UseFormWatch } from "react-hook-form"
 
-export interface ProfileEditSectionProps {
+export interface IProfileEditSectionProps {
   register: UseFormRegister<ProfileFormValues>
   errors: FieldErrors<ProfileFormValues>
   watch: UseFormWatch<ProfileFormValues>
@@ -28,14 +29,16 @@ export function ProfileEditSection({
   onSubmit,
   onCancel,
   isPending,
-}: ProfileEditSectionProps) {
+}: IProfileEditSectionProps) {
+  const { t } = useLocale()
+
   return (
     <PageCard>
       <form onSubmit={onSubmit} className="space-y-6">
         <div className="flex items-center justify-between border-b border-border/40 pb-3.5 mb-4">
           <div className="flex items-center gap-2">
             <Edit2 size={16} className="text-primary" />
-            <h3 className="text-sm font-bold text-foreground">Chỉnh sửa hồ sơ cá nhân</h3>
+            <h3 className="text-sm font-bold text-foreground">{t("auth:profile.edit.title")}</h3>
           </div>
           <div className="flex gap-2">
             <Button
@@ -46,15 +49,15 @@ export function ProfileEditSection({
               className="rounded-full cursor-pointer"
             >
               <X size={14} className="mr-1.5" />
-              Hủy
+              {t("auth:profile.edit.cancel")}
             </Button>
             <Button type="submit" disabled={isPending} className="rounded-full cursor-pointer">
               {isPending ? (
-                "Đang lưu..."
+                t("auth:profile.edit.saving")
               ) : (
                 <>
                   <Save size={14} className="mr-1.5" />
-                  Lưu thay đổi
+                  {t("auth:profile.edit.saveChanges")}
                 </>
               )}
             </Button>
@@ -64,7 +67,7 @@ export function ProfileEditSection({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5">
             <Label htmlFor="fullName">
-              Họ và tên <span className="text-destructive">*</span>
+              {t("auth:profile.fields.fullName")} <span className="text-destructive">*</span>
             </Label>
             <Input
               id="fullName"
@@ -77,11 +80,11 @@ export function ProfileEditSection({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phone">Số điện thoại</Label>
+            <Label htmlFor="phone">{t("auth:profile.fields.phone")}</Label>
             <Input
               id="phone"
               {...register("phone")}
-              placeholder="VD: 0901234567"
+              placeholder={t("auth:profile.edit.phonePlaceholder")}
               className={errors.phone ? "border-destructive rounded-full" : "rounded-full"}
             />
             {errors.phone && (
@@ -90,7 +93,7 @@ export function ProfileEditSection({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="dateOfBirth">Ngày sinh</Label>
+            <Label htmlFor="dateOfBirth">{t("auth:profile.fields.dateOfBirth")}</Label>
             <DatePicker
               value={watch("dateOfBirth") || null}
               onChange={(val) => {
@@ -106,7 +109,7 @@ export function ProfileEditSection({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="nationalId">CMND / CCCD</Label>
+            <Label htmlFor="nationalId">{t("auth:profile.fields.nationalId")}</Label>
             <Input
               id="nationalId"
               {...register("nationalId")}
@@ -118,7 +121,7 @@ export function ProfileEditSection({
           </div>
 
           <div className="space-y-1.5 md:col-span-2">
-            <Label htmlFor="address">Địa chỉ thường trú</Label>
+            <Label htmlFor="address">{t("auth:profile.fields.address")}</Label>
             <Input
               id="address"
               {...register("address")}

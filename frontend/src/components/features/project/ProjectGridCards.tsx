@@ -1,16 +1,24 @@
-import { CardsGrid } from "@/components/common"
-import type { Project } from "@/types/project.types"
+import { CardsGrid, SectionHeader } from "@/components/common"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProject } from "@/types/project.types"
+
+import type { ReactNode } from "react"
 
 import { Folder } from "lucide-react"
 
 import { ProjectCard } from "./ProjectCard"
 
-export interface ProjectGridCardsProps {
-  projects: Project[]
+export interface IProjectGridCardsProps {
+  projects: IProject[]
   isLoading: boolean
   currentUserId?: string
   hasAnyPermission: (permissions: string[]) => boolean
   onSelectProject: (projectId: string) => void
+  maxHeight?: string
+  maxItems?: number
+  gridColsClassName?: string
+  action?: ReactNode
+  className?: string
 }
 
 /** Grid card visualization of active projects powered by universal CardsGrid. */
@@ -20,31 +28,38 @@ export function ProjectGridCards({
   currentUserId,
   hasAnyPermission,
   onSelectProject,
-}: ProjectGridCardsProps) {
-  return (
-    <div className="shrink-0 space-y-2">
-      <div className="flex items-center gap-2 border-b border-border pb-2">
-        <div className="rounded-full bg-primary/10 p-2 text-primary">
-          <Folder className="size-4" />
-        </div>
-        <div>
-          <h3 className="font-bold text-sm text-foreground">Dự án của tôi ({projects.length})</h3>
-          <p className="text-xs text-muted-foreground">Các dự án bạn tham gia hoặc quản lý</p>
-        </div>
-      </div>
+  maxHeight,
+  maxItems,
+  gridColsClassName,
+  action,
+  className,
+}: IProjectGridCardsProps) {
+  const { t } = useLocale()
+  const visibleProjects = maxItems ? projects.slice(0, maxItems) : projects
 
-      <CardsGrid<Project>
-        items={projects}
+  return (
+    <div className={className ? `shrink-0 space-y-3 ${className}` : "shrink-0 space-y-3"}>
+      <SectionHeader
+        icon={Folder}
+        title={t("project:coreDashboard.dashboard.myProjectsTitle", { count: projects.length })}
+        description={t("project:coreDashboard.dashboard.myProjectsDescription")}
+        action={action}
+        className="mb-0"
+      />
+
+      <CardsGrid<IProject>
+        items={visibleProjects}
         isLoading={isLoading}
-        loadingCount={3}
+        loadingCount={maxItems ?? 3}
         minItemWidth={280}
-        maxHeight="160px"
-        gapClassName="gap-4"
+        maxHeight={maxHeight}
+        gridColsClassName={gridColsClassName}
+        gapClassName="gap-3.5"
         keyExtractor={(p) => p.id}
         emptyState={{
           icon: Folder,
-          title: "Chưa có dự án nào",
-          description: "Bạn chưa được tham gia vào dự án nào.",
+          title: t("project:coreDashboard.dashboard.emptyProjectsTitle"),
+          description: t("project:coreDashboard.dashboard.emptyProjectsDescription"),
         }}
         renderItem={(proj) => (
           <ProjectCard

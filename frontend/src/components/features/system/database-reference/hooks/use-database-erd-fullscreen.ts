@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
 
-import { toast } from "sonner"
+import { useCallback, useEffect, useState } from "react"
 
 /**
  * Custom hook managing browser element fullscreen state and toggle requests with Sonner error handling.
@@ -13,6 +14,7 @@ export function useDatabaseErdFullscreen(
   fullscreenTarget: HTMLElement | null,
   onFullscreenEnter?: () => void,
 ) {
+  const { t } = useLocale()
   const [isFullscreen, setIsFullscreen] = useState(false)
 
   const toggleFullscreen = useCallback(async () => {
@@ -24,10 +26,10 @@ export function useDatabaseErdFullscreen(
         await fullscreenTarget.requestFullscreen()
       }
     } catch (error) {
-      toast.error("Không thể mở toàn màn hình. Hãy kiểm tra quyền của trình duyệt.")
+      toast.error(t("security:databaseReference.toasts.fullscreenError"))
       console.error("ERD fullscreen request failed", error)
     }
-  }, [fullscreenTarget])
+  }, [fullscreenTarget, t])
 
   useEffect(() => {
     const handleFullscreenChange = () => {

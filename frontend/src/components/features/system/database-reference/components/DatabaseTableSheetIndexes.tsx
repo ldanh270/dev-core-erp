@@ -7,22 +7,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/hooks/use-locale"
 
-import type { TableIndexDef } from "../database-reference.types"
+import type { ITableIndexDef } from "../database-reference.types"
 
-interface TableSheetIndexesProps {
-  indexes: TableIndexDef[]
+interface ITableSheetIndexesProps {
+  indexes: ITableIndexDef[]
 }
 
 /**
  * Displays database indexes & constraints (Primary, Unique, Standard)
  * formatted to match the reference schema data table.
  */
-export function TableSheetIndexes({ indexes }: TableSheetIndexesProps) {
+export function TableSheetIndexes({ indexes }: ITableSheetIndexesProps) {
+  const { t } = useLocale()
+
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-sm font-semibold">{`Chỉ Mục & Khóa (Indexes - ${indexes.length})`}</h2>
+        <h2 className="text-sm font-semibold">
+          {t("security:databaseReference.sheet.indexes.title", { count: indexes.length })}
+        </h2>
       </div>
 
       {/* Index table container with horizontal scroll support */}
@@ -30,16 +35,22 @@ export function TableSheetIndexes({ indexes }: TableSheetIndexesProps) {
         <Table>
           <TableHeader className="bg-muted/40">
             <TableRow>
-              <TableHead className="min-w-48">Tên chỉ mục</TableHead>
-              <TableHead className="min-w-48">Các cột tham gia</TableHead>
-              <TableHead className="min-w-32">Loại Index</TableHead>
+              <TableHead className="min-w-48">
+                {t("security:databaseReference.sheet.indexes.headers.name")}
+              </TableHead>
+              <TableHead className="min-w-48">
+                {t("security:databaseReference.sheet.indexes.headers.columns")}
+              </TableHead>
+              <TableHead className="min-w-32">
+                {t("security:databaseReference.sheet.indexes.headers.type")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {indexes.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={3} className="text-xs text-muted-foreground">
-                  Không có index.
+                  {t("security:databaseReference.sheet.indexes.empty")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -60,15 +71,15 @@ export function TableSheetIndexes({ indexes }: TableSheetIndexesProps) {
                         variant="outline"
                         className="rounded-full border-amber-500/30 bg-amber-500/15 font-semibold text-amber-700 dark:text-amber-300"
                       >
-                        Primary
+                        {t("security:databaseReference.sheet.indexes.types.primary")}
                       </Badge>
                     ) : index.isUnique ? (
                       <Badge variant="secondary" className="rounded-full font-medium">
-                        Unique
+                        {t("security:databaseReference.sheet.indexes.types.unique")}
                       </Badge>
                     ) : (
                       <Badge variant="secondary" className="rounded-full font-medium">
-                        Standard
+                        {t("security:databaseReference.sheet.indexes.types.standard")}
                       </Badge>
                     )}
                   </TableCell>

@@ -4,13 +4,13 @@ import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IApplicationType } from "@/types/attendance.types.ts"
 import { IEmployeeRepository } from "@/types/employee.types.ts"
 import {
-  CreatePositionDto,
+  ICreatePositionDto,
+  IPosition,
   IPositionRepository,
   IPositionService,
-  Position,
-  ProjectPositionRule,
-  ProjectPositionRuleDto,
-  UpdatePositionDto,
+  IProjectPositionRule,
+  IProjectPositionRuleDto,
+  IUpdatePositionDto,
 } from "@/types/position.types.ts"
 import { IProjectRepository } from "@/types/project.types.ts"
 import { TaskTracker } from "@/types/task.types.ts"
@@ -42,7 +42,7 @@ export class PositionService implements IPositionService {
    *
    * @returns Array of positions
    */
-  async getAllPositions(): Promise<Position[]> {
+  async getAllPositions(): Promise<IPosition[]> {
     return this.positionRepo.findAll()
   }
 
@@ -53,7 +53,7 @@ export class PositionService implements IPositionService {
    * @returns The position record
    * @throws {AppError} If position is not found
    */
-  async getPositionById(id: string): Promise<Position> {
+  async getPositionById(id: string): Promise<IPosition> {
     const position = await this.positionRepo.findById(id)
     if (!position) {
       throw new AppError("Không tìm thấy chức vụ", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
@@ -68,7 +68,7 @@ export class PositionService implements IPositionService {
    * @returns Newly created position
    * @throws {AppError} If name/code empty or code already exists
    */
-  async createPosition(data: CreatePositionDto): Promise<Position> {
+  async createPosition(data: ICreatePositionDto): Promise<IPosition> {
     const name = data.name.trim()
     const code = data.code.trim().toLowerCase()
 
@@ -100,10 +100,10 @@ export class PositionService implements IPositionService {
    * @returns The updated position
    * @throws {AppError} If position not found or new code already taken
    */
-  async updatePosition(id: string, data: UpdatePositionDto): Promise<Position> {
+  async updatePosition(id: string, data: IUpdatePositionDto): Promise<IPosition> {
     const position = await this.getPositionById(id)
 
-    const updatedData: UpdatePositionDto = {
+    const updatedData: IUpdatePositionDto = {
       description: data.description,
       allowedTaskTrackers: data.allowedTaskTrackers,
       allowedApplicationTypes: data.allowedApplicationTypes,
@@ -134,7 +134,7 @@ export class PositionService implements IPositionService {
    * @returns The deleted position metadata
    * @throws {AppError} If position is not found
    */
-  async deletePosition(id: string): Promise<Position> {
+  async deletePosition(id: string): Promise<IPosition> {
     await this.getPositionById(id)
     return this.positionRepo.delete(id)
   }
@@ -145,7 +145,7 @@ export class PositionService implements IPositionService {
    * @param projectId - Project ID
    * @returns Array of project rules
    */
-  async getProjectRules(projectId: string): Promise<ProjectPositionRule[]> {
+  async getProjectRules(projectId: string): Promise<IProjectPositionRule[]> {
     return []
   }
 
@@ -158,8 +158,8 @@ export class PositionService implements IPositionService {
    */
   async saveProjectRules(
     projectId: string,
-    rules: ProjectPositionRuleDto[],
-  ): Promise<ProjectPositionRule[]> {
+    rules: IProjectPositionRuleDto[],
+  ): Promise<IProjectPositionRule[]> {
     return []
   }
 

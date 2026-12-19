@@ -1,4 +1,5 @@
 import js from "@eslint/js"
+import betterTailwindcss from "eslint-plugin-better-tailwindcss"
 import reactPlugin from "eslint-plugin-react"
 import reactHooks from "eslint-plugin-react-hooks"
 import reactRefresh from "eslint-plugin-react-refresh"
@@ -13,14 +14,14 @@ export default tseslint.config(
     extends: [
       js.configs.recommended,
       ...tseslint.configs.recommended,
-      securityPlugin.configs.recommended, // Bổ sung chuẩn Security của Codacy
+      securityPlugin.configs.recommended, // Codacy security baseline rules
     ],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",
     },
     rules: {
-      // Fix: Chỉ cho phép ignore biến bắt đầu bằng dấu gạch dưới (vd: _req)
+      // Allow intentionally unused bindings prefixed with underscore (e.g. _req)
       "no-unused-vars": "off",
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -30,34 +31,40 @@ export default tseslint.config(
           caughtErrorsIgnorePattern: "^_",
         },
       ],
-      "no-console": ["warn", { allow: ["warn", "error"] }], // Tránh rò rỉ log
+      "no-console": ["warn", { allow: ["warn", "error"] }], // Prevent debug log leakage
     },
   },
   {
-    files: ["src/**/*.{ts,tsx}"], // Chỉ định rõ thư mục Frontend
+    files: ["src/**/*.{ts,tsx}"], // Frontend source scope
     plugins: {
       react: reactPlugin,
       "react-hooks": reactHooks,
       "react-refresh": reactRefresh,
+      "better-tailwindcss": betterTailwindcss,
     },
     languageOptions: {
       globals: {
-        ...globals.browser, // Chỉ bật Browser API cho Frontend
+        ...globals.browser, // Browser globals only for frontend
       },
     },
     rules: {
       ...reactPlugin.configs.recommended.rules,
-      ...reactPlugin.configs["jsx-runtime"].rules, // Hỗ trợ React 17+ không cần import React
+      ...reactPlugin.configs["jsx-runtime"].rules, // React 17+ automatic JSX runtime
       ...reactHooks.configs.recommended.rules,
       // Form state is initialized when dialogs and routes receive new inputs.
       // These controlled resets are intentional; React Compiler cannot infer them safely.
       "react-hooks/set-state-in-effect": "off",
       "react/no-unescaped-entities": "warn",
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
+      "better-tailwindcss/enforce-canonical-classes": "error",
     },
     settings: {
       react: {
-        version: "detect", // Tự động nhận diện version React
+        version: "detect", // Auto-detect installed React version
+      },
+      "better-tailwindcss": {
+        entryPoint: "src/index.css",
+        rootFontSize: 16,
       },
     },
   },

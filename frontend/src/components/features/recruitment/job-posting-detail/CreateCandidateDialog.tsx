@@ -8,79 +8,53 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { jobPostingApi } from "@/lib/api/recruitment.api"
-import { extractErrorMessage } from "@/utils/error-helper"
+import { useCreateCandidateDialog } from "@/hooks/recruitment/use-create-candidate-dialog"
+import { useLocale } from "@/hooks/use-locale"
 
-import { useState } from "react"
-
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
-
-interface CreateCandidateDialogProps {
+/** Props accepted by `CreateCandidateDialog`. */
+export interface ICreateCandidateDialogProps {
   postingId: string
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
 /**
- * Modal dialog for manually creating a candidate application directly under a specific job posting.
+ * Modal dialog for manually creating a candidate application under a specific job posting.
+ * UI only; state and mutation logic live in `useCreateCandidateDialog`.
+ *
+ * @param props - Posting identifier and dialog open-state controls (`ICreateCandidateDialogProps`).
  */
 export function CreateCandidateDialog({
   postingId,
   open,
   onOpenChange,
-}: CreateCandidateDialogProps) {
-  const queryClient = useQueryClient()
-  const [fullName, setFullName] = useState("")
-  const [email, setEmail] = useState("")
-  const [phone, setPhone] = useState("")
-  const [cvUrl, setCvUrl] = useState("")
-  const [notes, setNotes] = useState("")
-
-  const createMutation = useMutation({
-    mutationFn: () =>
-      jobPostingApi.createCandidate(postingId, {
-        fullName,
-        email,
-        phone: phone || undefined,
-        cvUrl: cvUrl || undefined,
-        notes: notes || undefined,
-      }),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["recruitment", "applications"] })
-      void queryClient.invalidateQueries({
-        queryKey: ["recruitment", "posting-kanban", postingId],
-      })
-      void queryClient.invalidateQueries({
-        queryKey: ["recruitment", "job-posting-overview", postingId],
-      })
-      toast.success("Đã thêm ứng viên vào giai đoạn mặc định")
-      onOpenChange(false)
-      setFullName("")
-      setEmail("")
-      setPhone("")
-      setCvUrl("")
-      setNotes("")
-    },
-    onError: (error) => toast.error(extractErrorMessage(error)),
-  })
+}: ICreateCandidateDialogProps) {
+  const { t } = useLocale()
+  const {
+    fullName,
+    setFullName,
+    email,
+    setEmail,
+    phone,
+    setPhone,
+    cvUrl,
+    setCvUrl,
+    notes,
+    setNotes,
+    isPending,
+    handleSubmit,
+  } = useCreateCandidateDialog({ postingId, onOpenChange })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Thêm ứng viên</DialogTitle>
+          <DialogTitle>{t("recruitment:postingsIntake.createCandidateDialog.title")}</DialogTitle>
         </DialogHeader>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            createMutation.mutate()
-          }}
-          className="space-y-3"
-        >
+        <form onSubmit={handleSubmit} className="space-y-3">
           <div>
             <Label>
-              Họ và tên{" "}
+              {t("recruitment:postingsIntake.createCandidateDialog.fullNameLabel")}{" "}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
@@ -96,7 +70,7 @@ export function CreateCandidateDialog({
           </div>
           <div>
             <Label>
-              Email{" "}
+              {t("recruitment:postingsIntake.createCandidateDialog.emailLabel")}{" "}
               <span className="text-destructive" aria-hidden="true">
                 *
               </span>
@@ -112,7 +86,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Số điện thoại</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.phoneLabel")}</Label>
             <Input
               value={phone}
               onChange={(event) => {
@@ -122,7 +96,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Link CV</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.cvUrlLabel")}</Label>
             <Input
               type="url"
               value={cvUrl}
@@ -133,7 +107,7 @@ export function CreateCandidateDialog({
             />
           </div>
           <div>
-            <Label>Ghi chú</Label>
+            <Label>{t("recruitment:postingsIntake.createCandidateDialog.notesLabel")}</Label>
             <Input
               value={notes}
               onChange={(event) => {
@@ -151,10 +125,10 @@ export function CreateCandidateDialog({
                 onOpenChange(false)
               }}
             >
-              Hủy
+              {t("recruitment:postingsIntake.createCandidateDialog.cancel")}
             </Button>
-            <Button type="submit" disabled={createMutation.isPending} className="rounded-full">
-              Tạo ứng viên
+            <Button type="submit" isLoading={isPending} className="rounded-full">
+              {t("recruitment:postingsIntake.createCandidateDialog.submit")}
             </Button>
           </DialogFooter>
         </form>

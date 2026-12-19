@@ -2,7 +2,8 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { CHAT_BUTTON_SIZE, CHAT_BUTTON_VARIANT } from "@/config/entities/chat.config"
 import { useMentionInput } from "@/hooks/chat/use-mention-input"
-import type { SendMessageDto } from "@/types/chat.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { ISendMessageDto } from "@/types/chat.types"
 
 import React from "react"
 
@@ -14,9 +15,9 @@ import { MentionAutocompleteList } from "./MentionAutocompleteList"
 /**
  * Props for the MentionInput component.
  */
-export interface MentionInputProps {
+export interface IMentionInputProps {
   /** Callback fired when sending a message payload. */
-  onSendMessage: (data: SendMessageDto) => Promise<void>
+  onSendMessage: (data: ISendMessageDto) => Promise<void>
   /** Callback fired when the typing state changes. */
   onTypingChange: (isTyping: boolean) => void
   /** Whether composer input is disabled. */
@@ -30,7 +31,8 @@ export const MentionInput = React.memo(function MentionInput({
   onSendMessage,
   onTypingChange,
   disabled,
-}: MentionInputProps) {
+}: IMentionInputProps) {
+  const { t } = useLocale()
   const {
     text,
     isUploading,
@@ -77,7 +79,9 @@ export const MentionInput = React.memo(function MentionInput({
       )}
 
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <span className="mr-1 text-[11px] font-medium">Gõ hoặc bấm:</span>
+        <span className="mr-1 text-[11px] font-medium">
+          {t("chat:mentionInput.quickInsertLabel")}
+        </span>
         <Button
           type="button"
           variant={CHAT_BUTTON_VARIANT.GHOST}
@@ -85,7 +89,8 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerEmployeeMention}
           className="border border-primary/20 bg-primary/10 text-primary hover:bg-primary/20"
         >
-          <User className="h-3 w-3" />@ Người
+          <User className="size-3 " />
+          {t("chat:mentionInput.triggerEmployee")}
         </Button>
         <Button
           type="button"
@@ -94,7 +99,8 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerProjectMention}
           className="border border-blue-500/20 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20"
         >
-          <Briefcase className="h-3 w-3" /># Dự án
+          <Briefcase className="size-3 " />
+          {t("chat:mentionInput.triggerProject")}
         </Button>
         <Button
           type="button"
@@ -103,7 +109,8 @@ export const MentionInput = React.memo(function MentionInput({
           onClick={handleTriggerTaskMention}
           className="border border-emerald-500/20 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20"
         >
-          <CheckSquare className="h-3 w-3" />! Task
+          <CheckSquare className="size-3 " />
+          {t("chat:mentionInput.triggerTask")}
         </Button>
       </div>
 
@@ -113,10 +120,10 @@ export const MentionInput = React.memo(function MentionInput({
           value={text}
           onChange={handleTextChange}
           onKeyDown={handleKeyDown}
-          placeholder="Nhập tin nhắn... (Gõ @ người, # dự án, ! task)"
+          placeholder={t("chat:mentionInput.placeholder")}
           rows={1}
           disabled={disabled || isUploading}
-          className="min-h-9 max-h-32 flex-1 resize-none border-0 bg-transparent px-1 py-1 text-sm"
+          className="min-h-9 max-h-32 flex-1 resize-none border-0 bg-transparent p-1  text-sm"
         />
 
         <div className="flex shrink-0 items-center gap-1 pb-0.5">
@@ -135,18 +142,18 @@ export const MentionInput = React.memo(function MentionInput({
               fileInputRef.current?.click()
             }}
             disabled={disabled || isUploading}
-            title="Đính kèm file hoặc hình ảnh"
+            title={t("chat:mentionInput.attachTitle")}
           >
-            <Paperclip className="h-4 w-4" />
+            <Paperclip className="size-4 " />
           </Button>
           <Button
             type="button"
             size={CHAT_BUTTON_SIZE.ICON_SM}
             onClick={handleSendFromInput}
             disabled={(!text.trim() && !attachedFile) || Boolean(disabled) || isUploading}
-            title="Gửi tin nhắn (Enter)"
+            title={t("chat:mentionInput.sendTitle")}
           >
-            <Send className="h-4 w-4" />
+            <Send className="size-4 " />
           </Button>
         </div>
       </div>

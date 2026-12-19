@@ -1,30 +1,26 @@
 import { useConfirm } from "@/components/common"
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
 import {
   useDeleteOAuthAccount,
   useOAuthAccounts,
 } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import apiClient from "@/lib/api-client"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
+import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
 import { useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 
-export const TAB_DEFINITIONS = [
-  { id: "all", label: "Tất cả" },
-  { id: "google_form", label: "Google Form" },
-  { id: "linkedin", label: "LinkedIn" },
-  { id: "facebook", label: "Facebook" },
-  { id: "other", label: "Kênh khác" },
-]
+type OAuthTabId = "all" | "google_form" | "linkedin" | "facebook" | "other"
 
 /**
  * Handles third-party OAuth provider connection lifecycles, account synchronization,
  * search/filter states, and mutation workflows.
  */
 export function useOAuthAccountsManagement() {
+  const { t, locale } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const { data: accounts = [], isLoading } = useOAuthAccounts()
   const deleteMutation = useDeleteOAuthAccount()
@@ -47,17 +43,17 @@ export function useOAuthAccountsManagement() {
     const error = searchParams.get("error")
     const success = searchParams.get("success")
     if (error) {
-      toast.error(`Kết nối thất bại: ${error}`)
+      toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.connectFailed", { error }))
       setSearchParams({})
     } else if (success === "connected") {
-      toast.success("Kết nối tài khoản Google thành công!")
+      toast.success(t("recruitment:postingsIntake.oauthAccounts.toasts.googleConnected"))
       setSearchParams({})
     }
-  }, [searchParams, setSearchParams])
+  }, [searchParams, setSearchParams, t])
 
   const filteredAccounts = useMemo(() => {
     return accounts.filter((acc) => {
-      if (activeTab === "google_form" && acc.channel !== "google_form") return false
+      if (activeTab === "google_form" && acc.channel !== "GOOGLE_FORM") return false
       if (activeTab === "linkedin" && acc.channel !== "linkedin") return false
       if (activeTab === "facebook" && acc.channel !== "facebook") return false
       if (activeTab === "other" && ["google_form", "linkedin", "facebook"].includes(acc.channel)) {
@@ -87,7 +83,7 @@ export function useOAuthAccountsManagement() {
     }
 
     for (const acc of accounts) {
-      if (acc.channel === "google_form") counts.google_form++
+      if (acc.channel === "GOOGLE_FORM") counts.google_form++
       else if (acc.channel === "linkedin") counts.linkedin++
       else if (acc.channel === "facebook") counts.facebook++
       else counts.other++
@@ -114,7 +110,7 @@ export function useOAuthAccountsManagement() {
 
   const handleStartOAuth = useCallback(async () => {
     if (!accountName.trim()) {
-      toast.error("Vui lòng nhập tên nhận diện cho tài khoản này")
+      toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.nameRequired"))
       return
     }
 
@@ -135,32 +131,36 @@ export function useOAuthAccountsManagement() {
           if (parsed.protocol === "https:" || parsed.protocol === "http:") {
             window.location.assign(parsed.toString())
           } else {
-            toast.error("Đường dẫn đăng nhập Google không hợp lệ")
+            toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.invalidAuthUrl"))
             setIsConnecting(false)
           }
         } else {
-          toast.error("Không lấy được đường dẫn đăng nhập Google")
+          toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.missingAuthUrl"))
           setIsConnecting(false)
         }
       } catch {
-        toast.error("Lỗi khi kết nối dịch vụ Google OAuth")
+        toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.connectError"))
         setIsConnecting(false)
       }
     } else {
       toast.info(
-        `Kênh ${POSTING_CHANNELS.find((c) => c.value === selectedChannel)?.label || selectedChannel} hiện chưa hỗ trợ OAuth tự động`,
+        t("recruitment:postingsIntake.oauthAccounts.toasts.channelUnsupported", {
+          channel: getPostingChannelLabel(selectedChannel, locale),
+        }),
       )
       setIsConnectModalOpen(false)
     }
-  }, [accountName, selectedChannel, targetAccountId])
+  }, [accountName, locale, selectedChannel, t, targetAccountId])
 
   const handleDelete = useCallback(
     async (id: string, name?: string) => {
       const isConfirmed = await confirm({
-        title: "Hủy liên kết tài khoản",
-        description: `Bạn có chắc muốn hủy liên kết tài khoản "${name || id}"? Các biểu mẫu hay tác vụ đồng bộ liên quan có thể bị ảnh hưởng.`,
-        confirmText: "Hủy liên kết",
-        cancelText: "Giữ lại",
+        title: t("recruitment:postingsIntake.oauthAccounts.unlinkConfirm.title"),
+        description: t("recruitment:postingsIntake.oauthAccounts.unlinkConfirm.description", {
+          name: name || id,
+        }),
+        confirmText: t("recruitment:postingsIntake.oauthAccounts.unlinkConfirm.confirm"),
+        cancelText: t("recruitment:postingsIntake.oauthAccounts.unlinkConfirm.cancel"),
         variant: "destructive",
       })
 
@@ -168,7 +168,7 @@ export function useOAuthAccountsManagement() {
         deleteMutation.mutate(id)
       }
     },
-    [confirm, deleteMutation],
+    [confirm, deleteMutation, t],
   )
 
   const handleSearch = useCallback((val: string) => {
@@ -186,23 +186,45 @@ export function useOAuthAccountsManagement() {
     setPage(1)
   }, [])
 
-  const tabsConfig = useMemo(
-    () => ({
-      items: TAB_DEFINITIONS.map((tab) => ({
-        id: tab.id,
-        label: tab.label,
-        count: tabCounts[tab.id] ?? 0,
-      })),
+  const tabsConfig = useMemo(() => {
+    const tabItems: Array<{ id: OAuthTabId; label: string; count: number }> = [
+      {
+        id: "all",
+        label: t("recruitment:postingsIntake.oauthAccounts.tabs.all"),
+        count: tabCounts.all,
+      },
+      {
+        id: "google_form",
+        label: t("recruitment:postingsIntake.oauthAccounts.tabs.googleForm"),
+        count: tabCounts.google_form,
+      },
+      {
+        id: "linkedin",
+        label: t("recruitment:postingsIntake.oauthAccounts.tabs.linkedin"),
+        count: tabCounts.linkedin,
+      },
+      {
+        id: "facebook",
+        label: t("recruitment:postingsIntake.oauthAccounts.tabs.facebook"),
+        count: tabCounts.facebook,
+      },
+      {
+        id: "other",
+        label: t("recruitment:postingsIntake.oauthAccounts.tabs.other"),
+        count: tabCounts.other,
+      },
+    ]
+    return {
+      items: tabItems,
       activeTab,
       onTabChange: (id: string) => {
         setActiveTab(id)
         setPage(1)
       },
-    }),
-    [activeTab, tabCounts],
-  )
+    }
+  }, [activeTab, t, tabCounts])
 
-  const paginatedAccounts: OAuthAccount[] = useMemo(() => {
+  const paginatedAccounts: IOAuthAccount[] = useMemo(() => {
     return filteredAccounts.slice((page - 1) * pageSize, page * pageSize)
   }, [filteredAccounts, page, pageSize])
 

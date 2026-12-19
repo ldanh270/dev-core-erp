@@ -1,9 +1,11 @@
+import { i18n } from "@/i18n"
+
 export const PAYROLL_STATUS = {
-  DRAFT: "draft",
-  PENDING_APPROVAL: "pending_approval",
-  APPROVED: "approved",
-  REJECTED: "rejected",
-  PAID: "paid",
+  DRAFT: "DRAFT",
+  PENDING_APPROVAL: "PENDING_APPROVAL",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+  PAID: "PAID",
 } as const
 export type PayrollStatus = (typeof PAYROLL_STATUS)[keyof typeof PAYROLL_STATUS]
 
@@ -14,11 +16,21 @@ export type PayrollStatus = (typeof PAYROLL_STATUS)[keyof typeof PAYROLL_STATUS]
 export const PAYROLL_DETAIL_SEARCH_PARAM = "payrollId"
 
 export const PAYROLL_STATUS_LABELS: Record<PayrollStatus, string> = {
-  draft: "Bản nháp",
-  pending_approval: "Chờ duyệt",
-  approved: "Đã duyệt",
-  rejected: "Từ chối",
-  paid: "Đã thanh toán",
+  get DRAFT(): string {
+    return i18n.t("payroll:managementPayslips.status.draft")
+  },
+  get PENDING_APPROVAL(): string {
+    return i18n.t("payroll:managementPayslips.status.pendingApproval")
+  },
+  get APPROVED(): string {
+    return i18n.t("payroll:managementPayslips.status.approved")
+  },
+  get REJECTED(): string {
+    return i18n.t("payroll:managementPayslips.status.rejected")
+  },
+  get PAID(): string {
+    return i18n.t("payroll:managementPayslips.status.paid")
+  },
 }
 
 // Maps to shadcn Badge variant
@@ -26,64 +38,125 @@ export const PAYROLL_STATUS_BADGE: Record<
   PayrollStatus,
   "default" | "secondary" | "outline" | "destructive"
 > = {
-  draft: "secondary",
-  pending_approval: "default",
-  approved: "outline", // will override with success token via className
-  rejected: "destructive",
-  paid: "outline",
+  DRAFT: "secondary",
+  PENDING_APPROVAL: "default",
+  APPROVED: "outline", // will override with success token via className
+  REJECTED: "destructive",
+  PAID: "outline",
+}
+
+/** Resolves the localized display label for a payroll status without dynamic object indexing. */
+export function getPayrollStatusLabel(status: string): string {
+  switch (status) {
+    case PAYROLL_STATUS.DRAFT:
+      return PAYROLL_STATUS_LABELS.DRAFT
+    case PAYROLL_STATUS.PENDING_APPROVAL:
+      return PAYROLL_STATUS_LABELS.PENDING_APPROVAL
+    case PAYROLL_STATUS.APPROVED:
+      return PAYROLL_STATUS_LABELS.APPROVED
+    case PAYROLL_STATUS.REJECTED:
+      return PAYROLL_STATUS_LABELS.REJECTED
+    case PAYROLL_STATUS.PAID:
+      return PAYROLL_STATUS_LABELS.PAID
+    default:
+      return status
+  }
+}
+
+/** Resolves the badge variant for a payroll status without dynamic object indexing. */
+export function getPayrollStatusBadge(
+  status: PayrollStatus,
+): "default" | "secondary" | "outline" | "destructive" {
+  switch (status) {
+    case PAYROLL_STATUS.DRAFT:
+      return PAYROLL_STATUS_BADGE.DRAFT
+    case PAYROLL_STATUS.PENDING_APPROVAL:
+      return PAYROLL_STATUS_BADGE.PENDING_APPROVAL
+    case PAYROLL_STATUS.APPROVED:
+      return PAYROLL_STATUS_BADGE.APPROVED
+    case PAYROLL_STATUS.REJECTED:
+      return PAYROLL_STATUS_BADGE.REJECTED
+    case PAYROLL_STATUS.PAID:
+      return PAYROLL_STATUS_BADGE.PAID
+  }
 }
 
 export const PAYSLIP_RECEIPT_STATUS = {
-  NOT_RECEIVED: "not_received",
-  RECEIVED: "received",
+  NOT_RECEIVED: "NOT_RECEIVED",
+  RECEIVED: "RECEIVED",
 } as const
 export type PayslipReceiptStatus =
   (typeof PAYSLIP_RECEIPT_STATUS)[keyof typeof PAYSLIP_RECEIPT_STATUS]
 
 export const PAYSLIP_RECEIPT_STATUS_LABELS: Record<PayslipReceiptStatus, string> = {
-  not_received: "Chưa nhận",
-  received: "Đã nhận",
+  get [PAYSLIP_RECEIPT_STATUS.NOT_RECEIVED](): string {
+    return i18n.t("payroll:managementPayslips.receiptStatus.notReceived")
+  },
+  get [PAYSLIP_RECEIPT_STATUS.RECEIVED](): string {
+    return i18n.t("payroll:managementPayslips.receiptStatus.received")
+  },
 }
 
-export const SALARY_COMPONENT_TYPES = ["addition", "deduction"] as const
+/** Resolves the localized display label for a payslip receipt status without dynamic object indexing. */
+export function getPayslipReceiptStatusLabel(status?: PayslipReceiptStatus | null): string {
+  switch (status) {
+    case PAYSLIP_RECEIPT_STATUS.RECEIVED:
+      return PAYSLIP_RECEIPT_STATUS_LABELS.RECEIVED
+    case PAYSLIP_RECEIPT_STATUS.NOT_RECEIVED:
+    default:
+      return PAYSLIP_RECEIPT_STATUS_LABELS.NOT_RECEIVED
+  }
+}
 
-export const COMPONENT_TYPE = { ADDITION: "addition", DEDUCTION: "deduction" } as const
+export const SALARY_COMPONENT_TYPES = ["ADDITION", "DEDUCTION"] as const
+
+export const COMPONENT_TYPE = { ADDITION: "ADDITION", DEDUCTION: "DEDUCTION" } as const
 export type ComponentType = (typeof COMPONENT_TYPE)[keyof typeof COMPONENT_TYPE]
 
 export const COMPONENT_TYPE_LABELS: Record<ComponentType, string> = {
-  addition: "Cộng vào",
-  deduction: "Khấu trừ",
+  get ADDITION(): string {
+    return i18n.t("payroll:managementPayslips.componentType.addition")
+  },
+  get DEDUCTION(): string {
+    return i18n.t("payroll:managementPayslips.componentType.deduction")
+  },
 }
 
-export const SALARY_COMPONENT_VALUE_TYPES = ["currency", "number", "percentage"] as const
+export const SALARY_COMPONENT_VALUE_TYPES = ["CURRENCY", "NUMBER", "PERCENTAGE"] as const
 
 export const COMPONENT_VALUE_TYPE = {
-  CURRENCY: "currency",
-  NUMBER: "number",
-  PERCENTAGE: "percentage",
+  CURRENCY: "CURRENCY",
+  NUMBER: "NUMBER",
+  PERCENTAGE: "PERCENTAGE",
 } as const
 export type ComponentValueType = (typeof COMPONENT_VALUE_TYPE)[keyof typeof COMPONENT_VALUE_TYPE]
 
 export const COMPONENT_VALUE_TYPE_LABELS: Record<ComponentValueType, string> = {
-  currency: "Tiền tệ",
-  number: "Số",
-  percentage: "Phần trăm",
+  get CURRENCY(): string {
+    return i18n.t("payroll:managementPayslips.componentValueType.currency")
+  },
+  get NUMBER(): string {
+    return i18n.t("payroll:managementPayslips.componentValueType.number")
+  },
+  get PERCENTAGE(): string {
+    return i18n.t("payroll:managementPayslips.componentValueType.percentage")
+  },
 }
 
 export const FORMULA_VALIDATION_STATUS = {
-  IDLE: "idle",
-  VALIDATING: "validating",
-  VALID: "valid",
-  INVALID: "invalid",
+  IDLE: "IDLE",
+  VALIDATING: "VALIDATING",
+  VALID: "VALID",
+  INVALID: "INVALID",
 } as const
 export type FormulaValidationStatus =
   (typeof FORMULA_VALIDATION_STATUS)[keyof typeof FORMULA_VALIDATION_STATUS]
 
 export const FORM_VIEW_MODE = {
-  LIST: "list",
-  CREATE: "create",
-  EDIT: "edit",
-  VIEW: "view",
+  LIST: "LIST",
+  CREATE: "CREATE",
+  EDIT: "EDIT",
+  VIEW: "VIEW",
 } as const
 export type FormViewMode = (typeof FORM_VIEW_MODE)[keyof typeof FORM_VIEW_MODE]
 

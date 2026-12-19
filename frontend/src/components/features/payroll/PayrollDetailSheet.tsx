@@ -56,7 +56,7 @@ function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
   )
 }
 
-interface PayrollDetailSheetProps {
+interface IPayrollDetailSheetProps {
   payrollId: string | null
   onClose: () => void
 }
@@ -64,7 +64,7 @@ interface PayrollDetailSheetProps {
 /**
  * Detail sheet drawer presenting breakdown of allowances, deductions, and net salary for a payroll run.
  */
-export function PayrollDetailSheet({ payrollId, onClose }: PayrollDetailSheetProps) {
+export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetProps) {
   const { data: payroll, isLoading } = usePayrollDetails(payrollId || "")
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslipWithEmployee | null>(null)
 
@@ -77,7 +77,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: PayrollDetailSheetPro
         }}
       >
         <SheetContent className="w-[95vw] max-w-[95vw]! sm:max-w-300! overflow-y-auto p-6 sm:p-8">
-          <SheetHeader className="mb-6 px-0 pt-0 pb-0 flex flex-row items-center justify-between">
+          <SheetHeader className="mb-6 p-0   flex flex-row items-center justify-between">
             <SheetTitle className="text-2xl">Payroll Details</SheetTitle>
           </SheetHeader>
 
@@ -133,7 +133,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: PayrollDetailSheetPro
           if (!open) setSelectedPayslip(null)
         }}
       >
-        <SheetContent className="w-[95vw] max-w-[95vw]! sm:max-w-[1000px]! p-0 overflow-hidden">
+        <SheetContent className="w-[95vw] max-w-[95vw]! sm:max-w-250! p-0 overflow-hidden">
           {selectedPayslip && (
             <div className="h-full overflow-y-auto">
               <PayslipDetailPage
@@ -213,9 +213,9 @@ function DetailPayslipsTable({
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="size-8  rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <ChevronRight className="size-4 " />
                 </Button>
               </TableCell>
             </TableRow>

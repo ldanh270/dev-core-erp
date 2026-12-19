@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -7,8 +7,9 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { getProjectStatusLabel, getProjectStatusVariant } from "@/config/entities/project.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { useMemo } from "react"
 
@@ -16,11 +17,13 @@ import { useMemo } from "react"
  * Generates table column definitions for the projects directory table.
  */
 export function useProjectListColumns() {
-  return useMemo<DataTableColumn<Project>[]>(
+  const { t } = useLocale()
+
+  return useMemo<IDataTableColumn<IProject>[]>(
     () => [
       {
         id: "name",
-        header: "Tên dự án",
+        header: t("project:coreDashboard.list.colName"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         sticky: true,
@@ -44,18 +47,18 @@ export function useProjectListColumns() {
       },
       {
         id: "teamLeader",
-        header: "Trưởng nhóm (Lead)",
+        header: t("project:coreDashboard.list.colTeamLeader"),
         width: getTableColWidthPx("EMPLOYEE"),
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         cell: (project) => (
           <span className={TYPOGRAPHY.CELL_PRIMARY}>
-            {project.teamLeader?.fullName || "Chưa gán"}
+            {project.teamLeader?.fullName || t("project:coreDashboard.list.unassigned")}
           </span>
         ),
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("project:coreDashboard.list.colStatus"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         align: "center",
@@ -68,7 +71,7 @@ export function useProjectListColumns() {
       },
       {
         id: "techStack",
-        header: "Công nghệ",
+        header: t("project:coreDashboard.list.colTechStack"),
         width: getTableColWidthPx("TITLE"),
         minWidth: `${TABLE_COL_WIDTH.TITLE}px`,
         cell: (project) => (
@@ -84,12 +87,14 @@ export function useProjectListColumns() {
                 </Badge>
               ))
             ) : (
-              <span className={TYPOGRAPHY.CELL_SECONDARY}>Chưa có</span>
+              <span className={TYPOGRAPHY.CELL_SECONDARY}>
+                {t("project:coreDashboard.list.none")}
+              </span>
             )}
           </div>
         ),
       },
     ],
-    [],
+    [t],
   )
 }

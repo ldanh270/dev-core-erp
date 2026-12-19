@@ -7,13 +7,13 @@ import {
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { usePermission } from "@/hooks/use-permission"
 import { holidaysApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
 
 import { useCallback, useState } from "react"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
-import { toast } from "sonner"
 
 const { HOLIDAYS: HOLIDAY_MSGS } = ATTENDANCE_MESSAGES
 
@@ -26,13 +26,13 @@ export function getHolidayScopeLabel(holiday: IHoliday): string {
   if (scope === HOLIDAY_SCOPE.POSITION) {
     return holiday.position?.name
       ? HOLIDAY_MSGS.SCOPE_POSITION(holiday.position.name)
-      : HOLIDAY_SCOPE_LABELS.position
+      : HOLIDAY_SCOPE_LABELS.POSITION
   }
   if (scope === HOLIDAY_SCOPE.EMPLOYEES) {
     const count = holiday.assignees?.length ?? 0
     return HOLIDAY_MSGS.SCOPE_EMPLOYEES(count)
   }
-  return HOLIDAY_SCOPE_LABELS.all
+  return HOLIDAY_SCOPE_LABELS.ALL
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   useCreateGroupChat,
 } from "@/hooks/chat/use-chat"
 import { routerNavigate } from "@/lib/router-navigator"
-import type { ChatMessageDto, ConversationSummaryDto, SendMessageDto } from "@/types/chat.types"
+import type { IChatMessageDto, IConversationSummaryDto, ISendMessageDto } from "@/types/chat.types"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -16,13 +16,13 @@ import { useParams } from "react-router-dom"
 /**
  * Return contract for {@link useChatPageManagement}.
  */
-export interface UseChatPageManagementReturn {
+export interface IUseChatPageManagementReturn {
   conversationId: string | undefined
   isNewChatModalOpen: boolean
-  conversations: ConversationSummaryDto[]
+  conversations: IConversationSummaryDto[]
   isLoadingConversations: boolean
-  activeConversation: ConversationSummaryDto | undefined
-  messages: ChatMessageDto[]
+  activeConversation: IConversationSummaryDto | undefined
+  messages: IChatMessageDto[]
   isLoadingMessages: boolean
   onlineEmployeeIds: string[]
   typingEmployeeIds: string[]
@@ -41,7 +41,7 @@ export interface UseChatPageManagementReturn {
   handleCloseNewChatModal: () => void
   handleCreateDirect: (partnerId: string) => Promise<void>
   handleCreateGroup: (data: { title: string; participantIds: string[] }) => Promise<void>
-  handleSendMessage: (data: SendMessageDto) => Promise<void>
+  handleSendMessage: (data: ISendMessageDto) => Promise<void>
 }
 
 /**
@@ -51,7 +51,7 @@ export interface UseChatPageManagementReturn {
  *
  * @returns Chat page state, realtime status vectors, and memoized action handlers
  */
-export function useChatPageManagement(): UseChatPageManagementReturn {
+export function useChatPageManagement(): IUseChatPageManagementReturn {
   const { id: conversationId } = useParams<{ id?: string }>()
   const [isNewChatModalOpen, setIsNewChatModalOpen] = useState(false)
 
@@ -129,7 +129,7 @@ export function useChatPageManagement(): UseChatPageManagementReturn {
   )
 
   const handleSendMessage = useCallback(
-    async (data: SendMessageDto) => {
+    async (data: ISendMessageDto) => {
       await sendMessage(data)
     },
     [sendMessage],

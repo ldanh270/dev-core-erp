@@ -5,24 +5,24 @@ import {
 } from "@/config/entities/security.config"
 import apiClient from "@/lib/api-client"
 import type {
-  ActivityLogItem,
-  ActivityLogQuery,
-  LockedAccountItem,
-  PaginatedActivityLogsDto,
-  Permission,
-  Role,
-  SecuritySummaryDto,
+  IActivityLogItem,
+  IActivityLogQuery,
+  ILockedAccountItem,
+  IPaginatedActivityLogsDto,
+  IPermission,
+  IRole,
+  ISecuritySummaryDto,
 } from "@/types/security.types"
 
 import type { AxiosRequestConfig } from "axios"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   status: string
   data: T
   message?: string
 }
 
-interface BackendAuditLog {
+interface IBackendAuditLog {
   id: string
   action: string
   actorId?: string | null
@@ -37,8 +37,8 @@ interface BackendAuditLog {
   createdAt: string
 }
 
-interface PaginatedLogs {
-  data: BackendAuditLog[]
+interface IPaginatedLogs {
+  data: IBackendAuditLog[]
   meta: {
     total: number
     page: number
@@ -50,7 +50,7 @@ interface PaginatedLogs {
 /**
  * Helper function for mapAuditToActivity.
  */
-function mapAuditToActivity(log: BackendAuditLog): ActivityLogItem {
+function mapAuditToActivity(log: IBackendAuditLog): IActivityLogItem {
   let category: string = SECURITY_ACTIVITY_CATEGORY.SECURITY
   const action = log.action || ""
   if (action.startsWith(SECURITY_AUDIT_ACTION_PREFIX.ROLE)) {
@@ -89,15 +89,15 @@ function mapAuditToActivity(log: BackendAuditLog): ActivityLogItem {
 }
 
 export const securityApi = {
-  getSummary: async (timeRange: string = "today"): Promise<SecuritySummaryDto> => {
-    const response = await apiClient.get<ApiResponse<SecuritySummaryDto>>("/security/dashboard", {
+  getSummary: async (timeRange: string = "today"): Promise<ISecuritySummaryDto> => {
+    const response = await apiClient.get<IApiResponse<ISecuritySummaryDto>>("/security/dashboard", {
       params: { timeRange },
     })
     return response.data.data
   },
 
-  getLockedAccounts: async (): Promise<LockedAccountItem[]> => {
-    const response = await apiClient.get<ApiResponse<LockedAccountItem[]>>(
+  getLockedAccounts: async (): Promise<ILockedAccountItem[]> => {
+    const response = await apiClient.get<IApiResponse<ILockedAccountItem[]>>(
       API_ENDPOINTS.SECURITY.LOCKED_ACCOUNTS,
     )
     return response.data.data
@@ -108,9 +108,9 @@ export const securityApi = {
   },
 
   listLogs: async (
-    query?: ActivityLogQuery,
+    query?: IActivityLogQuery,
     config?: AxiosRequestConfig,
-  ): Promise<PaginatedActivityLogsDto> => {
+  ): Promise<IPaginatedActivityLogsDto> => {
     const backendQuery: Record<string, unknown> = {
       page: query?.page,
       limit: query?.limit,
@@ -121,7 +121,7 @@ export const securityApi = {
       toDate: query?.toDate,
     }
 
-    const response = await apiClient.get<ApiResponse<PaginatedLogs>>(
+    const response = await apiClient.get<IApiResponse<IPaginatedLogs>>(
       API_ENDPOINTS.SECURITY.ACTIVITY_LOGS,
       { params: backendQuery, ...config },
     )
@@ -134,10 +134,10 @@ export const securityApi = {
   },
 
   listMyLogs: async (
-    query?: ActivityLogQuery,
+    query?: IActivityLogQuery,
     config?: AxiosRequestConfig,
-  ): Promise<PaginatedActivityLogsDto> => {
-    const response = await apiClient.get<ApiResponse<PaginatedLogs>>(
+  ): Promise<IPaginatedActivityLogsDto> => {
+    const response = await apiClient.get<IApiResponse<IPaginatedLogs>>(
       API_ENDPOINTS.SECURITY.MY_ACTIVITY_LOGS,
       { params: query, ...config },
     )
@@ -148,15 +148,15 @@ export const securityApi = {
     }
   },
 
-  getLogDetail: async (id: string): Promise<ActivityLogItem> => {
-    const response = await apiClient.get<ApiResponse<BackendAuditLog>>(
+  getLogDetail: async (id: string): Promise<IActivityLogItem> => {
+    const response = await apiClient.get<IApiResponse<IBackendAuditLog>>(
       API_ENDPOINTS.SECURITY.ACTIVITY_LOG_DETAIL(id),
     )
     return mapAuditToActivity(response.data.data)
   },
 
-  getMyLogDetail: async (id: string): Promise<ActivityLogItem> => {
-    const response = await apiClient.get<ApiResponse<BackendAuditLog>>(
+  getMyLogDetail: async (id: string): Promise<IActivityLogItem> => {
+    const response = await apiClient.get<IApiResponse<IBackendAuditLog>>(
       API_ENDPOINTS.SECURITY.MY_ACTIVITY_LOG_DETAIL(id),
     )
     return mapAuditToActivity(response.data.data)
@@ -166,20 +166,20 @@ export const securityApi = {
     page?: number
     limit?: number
   }): Promise<{
-    data: Role[]
+    data: IRole[]
     meta: { total: number; page: number; limit: number; totalPages: number }
   }> => {
     const response = await apiClient.get<
-      ApiResponse<{
-        data: Role[]
+      IApiResponse<{
+        data: IRole[]
         meta: { total: number; page: number; limit: number; totalPages: number }
       }>
     >(API_ENDPOINTS.ROLES.BASE, { params })
     return response.data.data
   },
 
-  getRole: async (id: string): Promise<Role> => {
-    const response = await apiClient.get<ApiResponse<Role>>(API_ENDPOINTS.ROLES.DETAIL(id))
+  getRole: async (id: string): Promise<IRole> => {
+    const response = await apiClient.get<IApiResponse<IRole>>(API_ENDPOINTS.ROLES.DETAIL(id))
     return response.data.data
   },
 
@@ -187,16 +187,16 @@ export const securityApi = {
     name: string
     description: string
     isDefault?: boolean
-  }): Promise<Role> => {
-    const response = await apiClient.post<ApiResponse<Role>>(API_ENDPOINTS.ROLES.BASE, data)
+  }): Promise<IRole> => {
+    const response = await apiClient.post<IApiResponse<IRole>>(API_ENDPOINTS.ROLES.BASE, data)
     return response.data.data
   },
 
   updateRole: async (
     id: string,
     data: { name: string; description: string; isDefault?: boolean },
-  ): Promise<Role> => {
-    const response = await apiClient.put<ApiResponse<Role>>(API_ENDPOINTS.ROLES.DETAIL(id), data)
+  ): Promise<IRole> => {
+    const response = await apiClient.put<IApiResponse<IRole>>(API_ENDPOINTS.ROLES.DETAIL(id), data)
     return response.data.data
   },
 
@@ -204,15 +204,15 @@ export const securityApi = {
     await apiClient.delete(API_ENDPOINTS.ROLES.DETAIL(id))
   },
 
-  getRolePermissions: async (roleId: string): Promise<Permission[]> => {
-    const response = await apiClient.get<ApiResponse<Permission[]>>(
+  getRolePermissions: async (roleId: string): Promise<IPermission[]> => {
+    const response = await apiClient.get<IApiResponse<IPermission[]>>(
       API_ENDPOINTS.ROLES.PERMISSIONS(roleId),
     )
     return response.data.data
   },
 
   updateRolePermissions: async (roleId: string, permissionIds: string[]): Promise<unknown> => {
-    const response = await apiClient.put<ApiResponse<unknown>>(
+    const response = await apiClient.put<IApiResponse<unknown>>(
       API_ENDPOINTS.ROLES.PERMISSIONS(roleId),
       { permissionIds },
     )
@@ -220,7 +220,7 @@ export const securityApi = {
   },
 
   assignPermission: async (roleId: string, permissionId: string): Promise<unknown> => {
-    const response = await apiClient.post<ApiResponse<unknown>>(
+    const response = await apiClient.post<IApiResponse<unknown>>(
       API_ENDPOINTS.ROLES.PERMISSION_DETAIL(roleId, permissionId),
     )
     return response.data.data
@@ -234,20 +234,20 @@ export const securityApi = {
     page?: number
     limit?: number
   }): Promise<{
-    data: Permission[]
+    data: IPermission[]
     meta: { total: number; page: number; limit: number; totalPages: number }
   }> => {
     const response = await apiClient.get<
-      ApiResponse<{
-        data: Permission[]
+      IApiResponse<{
+        data: IPermission[]
         meta: { total: number; page: number; limit: number; totalPages: number }
       }>
     >(API_ENDPOINTS.PERMISSIONS.BASE, { params })
     return response.data.data
   },
 
-  getEmployeeRoles: async (employeeId: string): Promise<Role[]> => {
-    const response = await apiClient.get<ApiResponse<Role[]>>(
+  getEmployeeRoles: async (employeeId: string): Promise<IRole[]> => {
+    const response = await apiClient.get<IApiResponse<IRole[]>>(
       API_ENDPOINTS.EMPLOYEES.ROLES(employeeId),
     )
     return response.data.data
@@ -258,7 +258,7 @@ export const securityApi = {
     roleIds: string[],
     version: number,
   ): Promise<unknown> => {
-    const response = await apiClient.put<ApiResponse<unknown>>(
+    const response = await apiClient.put<IApiResponse<unknown>>(
       API_ENDPOINTS.EMPLOYEES.ROLES(employeeId),
       { roleIds, version },
     )
@@ -266,7 +266,7 @@ export const securityApi = {
   },
 
   assignEmployeeRole: async (employeeId: string, roleId: string): Promise<unknown> => {
-    const response = await apiClient.post<ApiResponse<unknown>>(
+    const response = await apiClient.post<IApiResponse<unknown>>(
       API_ENDPOINTS.EMPLOYEES.ROLE_DETAIL(employeeId, roleId),
     )
     return response.data.data

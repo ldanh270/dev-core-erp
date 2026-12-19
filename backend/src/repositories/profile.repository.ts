@@ -1,8 +1,8 @@
 import type {
+  IProfileEmployeeDocument,
+  IProfileEmployeeDocumentWithPassword,
   IProfileRepository,
-  ProfileEmployeeDocument,
-  ProfileEmployeeDocumentWithPassword,
-  UpdateProfileDto,
+  IUpdateProfileDto,
 } from "@/types/profile.types.ts"
 
 import { Prisma, PrismaClient } from "@prisma/client"
@@ -67,7 +67,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
     employee: ProfileBaseRow & {
       personalEmployee?: ProfilePersonalRow | null
     },
-  ): ProfileEmployeeDocument {
+  ): IProfileEmployeeDocument {
     return {
       id: employee.id,
       fullName: employee.fullName,
@@ -100,7 +100,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
     }
   }
 
-  async findById(empId: string): Promise<ProfileEmployeeDocument | null> {
+  async findById(empId: string): Promise<IProfileEmployeeDocument | null> {
     const employee = await this.prisma.employee.findFirst({
       where: { id: empId, deletedAt: null },
       select: PROFILE_WITH_PERSONAL_SELECT,
@@ -111,7 +111,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
     return this.mapToProfile(employee)
   }
 
-  async findAuthById(empId: string): Promise<ProfileEmployeeDocumentWithPassword | null> {
+  async findAuthById(empId: string): Promise<IProfileEmployeeDocumentWithPassword | null> {
     const employee = await this.prisma.employee.findFirst({
       where: { id: empId, deletedAt: null },
       select: {
@@ -133,8 +133,8 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
    */
   async updateProfile(
     empId: string,
-    data: UpdateProfileDto,
-  ): Promise<ProfileEmployeeDocument | null> {
+    data: IUpdateProfileDto,
+  ): Promise<IProfileEmployeeDocument | null> {
     const updateFields: Prisma.EmployeeUpdateInput = {}
 
     if (data.fullName !== undefined) updateFields.fullName = data.fullName
@@ -162,7 +162,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
   async updateAvatar(
     empId: string,
     avatar: { url: string; id: string },
-  ): Promise<ProfileEmployeeDocument | null> {
+  ): Promise<IProfileEmployeeDocument | null> {
     try {
       const employee = await this.prisma.employee.update({
         where: { id: empId },
@@ -192,7 +192,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
   async updatePersonalEmployeeLink(
     empId: string,
     personalEmployeeId: string | null,
-  ): Promise<ProfileEmployeeDocument | null> {
+  ): Promise<IProfileEmployeeDocument | null> {
     try {
       const employee = await this.prisma.employee.update({
         where: { id: empId },

@@ -64,4 +64,23 @@ export class PrismaSalaryComponentRepository
       where: { id },
     })
   }
+
+  /** Counts template and payslip references preventing deletion of a salary component. */
+  async countUsages(
+    componentId: string,
+  ): Promise<{ templateUsages: number; payslipUsages: number }> {
+    const [templateUsages, payslipUsages] = await Promise.all([
+      this.prisma.payslipTemplateComponent.count({ where: { componentId } }),
+      this.prisma.payslipDetail.count({ where: { componentId } }),
+    ])
+    return { templateUsages, payslipUsages }
+  }
+
+  /** Returns active global salary variables used during formula validation. */
+  async findActiveVariables(): Promise<Array<{ code: string; value: unknown }>> {
+    return this.prisma.salaryVariable.findMany({
+      where: { isActive: true },
+      select: { code: true, value: true },
+    })
+  }
 }

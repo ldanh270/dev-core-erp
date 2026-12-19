@@ -1,8 +1,8 @@
 import { FORM_VIEW_MODE, type FormViewMode } from "@/config/entities/payroll.config"
-import { SALARY_VARIABLE_DESCRIPTIONS } from "@/config/messages/payroll.message"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useDeleteSalaryVariable, useSalaryVariables } from "@/hooks/payroll/use-salary-variable"
 import type { ISalaryVariable } from "@/hooks/payroll/use-salary-variable"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -11,81 +11,14 @@ export type VariableRow = Omit<ISalaryVariable, "value"> & {
   isSystem?: boolean
 }
 
-/** System predefined built-in calculation variables available in all payroll formulas. */
-export const SYSTEM_VARIABLES: VariableRow[] = [
-  {
-    id: "sys_baseSalary",
-    code: "baseSalary",
-    name: "Lương cơ bản",
-    value: "Theo thiết lập lương",
-    description: SALARY_VARIABLE_DESCRIPTIONS.BASE_SALARY,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "sys_workingDays",
-    code: "workingDays",
-    name: "Ngày làm việc chuẩn",
-    value: "Theo lịch tháng",
-    description: SALARY_VARIABLE_DESCRIPTIONS.STANDARD_DAYS,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "sys_actualWorkingDays",
-    code: "actualWorkingDays",
-    name: "Ngày làm thực tế",
-    value: "Từ chấm công",
-    description: SALARY_VARIABLE_DESCRIPTIONS.WORKING_DAYS,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "sys_overtimeMinutes",
-    code: "overtimeMinutes",
-    name: "Phút tăng ca",
-    value: "Từ chấm công",
-    description: SALARY_VARIABLE_DESCRIPTIONS.OVERTIME_MINUTES,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "sys_paidLeaveDays",
-    code: "paidLeaveDays",
-    name: "Nghỉ phép có lương",
-    value: "Từ hệ thống phép",
-    description: SALARY_VARIABLE_DESCRIPTIONS.HOLIDAY_DAYS,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "sys_unpaidLeaveDays",
-    code: "unpaidLeaveDays",
-    name: "Nghỉ không lương",
-    value: "Từ hệ thống phép",
-    description: SALARY_VARIABLE_DESCRIPTIONS.ABSENT_DAYS,
-    isActive: true,
-    isSystem: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-]
+const SYSTEM_VARIABLE_TIMESTAMP = new Date().toISOString()
 
 /**
  * Custom hook to encapsulate SalaryVariables state, pagination, and deletion logic.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useSalaryVariablesManagement() {
+  const { t } = useLocale()
   const { data: userVariables, isLoading } = useSalaryVariables()
   const deleteMutation = useDeleteSalaryVariable()
 
@@ -118,10 +51,84 @@ export function useSalaryVariablesManagement() {
     setPage(1)
   }, [])
 
+  const systemVariables: VariableRow[] = useMemo(
+    () => [
+      {
+        id: "sys_baseSalary",
+        code: "baseSalary",
+        name: t("payroll:salaryTemplates.systemVariables.items.baseSalary.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.baseSalary.source"),
+        description: t("payroll:salaryTemplates.systemVariables.items.baseSalary.description"),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+      {
+        id: "sys_workingDays",
+        code: "workingDays",
+        name: t("payroll:salaryTemplates.systemVariables.items.workingDays.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.workingDays.source"),
+        description: t("payroll:salaryTemplates.systemVariables.items.workingDays.description"),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+      {
+        id: "sys_actualWorkingDays",
+        code: "actualWorkingDays",
+        name: t("payroll:salaryTemplates.systemVariables.items.actualWorkingDays.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.actualWorkingDays.source"),
+        description: t(
+          "payroll:salaryTemplates.systemVariables.items.actualWorkingDays.description",
+        ),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+      {
+        id: "sys_overtimeMinutes",
+        code: "overtimeMinutes",
+        name: t("payroll:salaryTemplates.systemVariables.items.overtimeMinutes.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.overtimeMinutes.source"),
+        description: t("payroll:salaryTemplates.systemVariables.items.overtimeMinutes.description"),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+      {
+        id: "sys_paidLeaveDays",
+        code: "paidLeaveDays",
+        name: t("payroll:salaryTemplates.systemVariables.items.paidLeaveDays.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.paidLeaveDays.source"),
+        description: t("payroll:salaryTemplates.systemVariables.items.paidLeaveDays.description"),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+      {
+        id: "sys_unpaidLeaveDays",
+        code: "unpaidLeaveDays",
+        name: t("payroll:salaryTemplates.systemVariables.items.unpaidLeaveDays.name"),
+        value: t("payroll:salaryTemplates.systemVariables.items.unpaidLeaveDays.source"),
+        description: t("payroll:salaryTemplates.systemVariables.items.unpaidLeaveDays.description"),
+        isActive: true,
+        isSystem: true,
+        createdAt: SYSTEM_VARIABLE_TIMESTAMP,
+        updatedAt: SYSTEM_VARIABLE_TIMESTAMP,
+      },
+    ],
+    [t],
+  )
+
   const allVariables: VariableRow[] = useMemo(() => {
     const custom: VariableRow[] = (userVariables ?? []).map((v) => ({ ...v, isSystem: false }))
-    return [...SYSTEM_VARIABLES, ...custom]
-  }, [userVariables])
+    return [...systemVariables, ...custom]
+  }, [systemVariables, userVariables])
 
   const filteredVariables = useMemo(() => {
     return allVariables.filter((item) => {
@@ -147,7 +154,7 @@ export function useSalaryVariablesManagement() {
     return filteredVariables.slice(start, start + limit)
   }, [filteredVariables, page, limit])
 
-  const systemCount = SYSTEM_VARIABLES.length
+  const systemCount = systemVariables.length
   const customCount = userVariables?.length ?? 0
   const totalCount = systemCount + customCount
 

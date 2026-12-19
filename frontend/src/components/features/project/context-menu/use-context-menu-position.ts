@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 
-interface UseContextMenuPositionProps {
+interface IUseContextMenuPositionProps {
   isOpen: boolean
   x: number
   y: number
@@ -15,7 +15,7 @@ export function useContextMenuPosition({
   y,
   enabled,
   onClose,
-}: UseContextMenuPositionProps) {
+}: IUseContextMenuPositionProps) {
   const menuRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ top: y, left: x, flipUp: false, flipLeft: false })
 

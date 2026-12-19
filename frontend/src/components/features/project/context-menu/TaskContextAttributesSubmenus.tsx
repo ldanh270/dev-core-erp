@@ -1,12 +1,13 @@
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { ITask } from "@/types/task.types"
 
 import { ClipboardList, Folder, Plus } from "lucide-react"
 
 import { TaskContextMenuSubmenu } from "./TaskContextMenuSubmenu"
 import { PRIORITY_OPTIONS, PROGRESS_OPTIONS, TRACKER_OPTIONS } from "./task-context-menu.constants"
 
-interface TaskContextAttributesSubmenusProps {
-  task: Task
+interface ITaskContextAttributesSubmenusProps {
+  task: ITask
   flipLeft?: boolean
   flipUp?: boolean
   onUpdateTask: (data: Record<string, unknown>) => void
@@ -20,12 +21,14 @@ export function TaskContextAttributesSubmenus({
   flipUp,
   onUpdateTask,
   onClose,
-}: TaskContextAttributesSubmenusProps) {
+}: ITaskContextAttributesSubmenusProps) {
+  const { t } = useLocale()
+
   return (
     <>
       {/* Submenu: Tracker */}
       <TaskContextMenuSubmenu
-        label="Loại công việc"
+        label={t("project:tasksKanban.contextMenu.tracker")}
         icon={<Folder size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={flipLeft}
         flipUp={flipUp}
@@ -40,7 +43,7 @@ export function TaskContextAttributesSubmenus({
             }}
             className="w-full text-left px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg text-xs transition-colors font-medium text-foreground cursor-pointer flex items-center justify-between"
           >
-            <span>{tr.label}</span>
+            <span>{t(tr.labelKey)}</span>
             {task.tracker === tr.value && (
               <span className="text-[10px] font-bold text-primary">✓</span>
             )}
@@ -50,7 +53,7 @@ export function TaskContextAttributesSubmenus({
 
       {/* Submenu: Priority */}
       <TaskContextMenuSubmenu
-        label="Độ ưu tiên"
+        label={t("project:tasksKanban.contextMenu.priority")}
         icon={<Plus size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={flipLeft}
         flipUp={flipUp}
@@ -65,8 +68,8 @@ export function TaskContextAttributesSubmenus({
             }}
             className="w-full text-left px-3 py-1.5 hover:bg-primary/10 hover:text-primary rounded-lg text-xs transition-colors font-medium text-foreground cursor-pointer flex items-center justify-between"
           >
-            <span>{pr.label}</span>
-            {task.priority === pr.value && (
+            <span>{t(pr.labelKey)}</span>
+            {task.priority.toLowerCase() === pr.value && (
               <span className="text-[10px] font-bold text-primary">✓</span>
             )}
           </button>
@@ -75,7 +78,7 @@ export function TaskContextAttributesSubmenus({
 
       {/* Submenu: Progress */}
       <TaskContextMenuSubmenu
-        label="Tiến độ (%)"
+        label={t("project:tasksKanban.contextMenu.progress")}
         icon={<ClipboardList size={13} className="shrink-0 text-muted-foreground" />}
         flipLeft={flipLeft}
         flipUp={flipUp}

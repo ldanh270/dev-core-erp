@@ -1,9 +1,9 @@
-import type { KanbanApplication } from "@/types/recruitment.types"
+import type { IKanbanApplication } from "@/types/recruitment.types"
 
 import { type DragEvent, useState } from "react"
 
-interface UseRecruitmentKanbanDndOptions {
-  tasks: KanbanApplication[]
+interface IUseRecruitmentKanbanDndOptions {
+  tasks: IKanbanApplication[]
   canManageStages: boolean
   onMoveTask: (taskId: string, statusId: string) => void
   onReorderColumns: (sourceId: string, targetId: string) => void
@@ -18,7 +18,7 @@ export function useRecruitmentKanbanDnd({
   canManageStages,
   onMoveTask,
   onReorderColumns,
-}: UseRecruitmentKanbanDndOptions) {
+}: IUseRecruitmentKanbanDndOptions) {
   const [dragOverInfo, setDragOverInfo] = useState<{
     taskId: string
     position: "top" | "bottom"
@@ -27,7 +27,7 @@ export function useRecruitmentKanbanDnd({
   const [draggingColumnId, setDraggingColumnId] = useState<string | null>(null)
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null)
 
-  const handleDragStart = (event: DragEvent, task: KanbanApplication) => {
+  const handleDragStart = (event: DragEvent, task: IKanbanApplication) => {
     event.dataTransfer.setData("text/plain", task.id)
     event.dataTransfer.effectAllowed = "move"
     setDraggingTaskId(task.id)
@@ -48,7 +48,7 @@ export function useRecruitmentKanbanDnd({
     })
   }
 
-  const handleCardDrop = (event: DragEvent, target: KanbanApplication) => {
+  const handleCardDrop = (event: DragEvent, target: IKanbanApplication) => {
     if (draggingColumnId) return
     event.preventDefault()
     const taskId = event.dataTransfer.getData("text/plain")

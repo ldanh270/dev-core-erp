@@ -1,26 +1,35 @@
-import { useEmployees } from "@/hooks/employees/queries/useEmployeeQuery"
+import { useConfirm } from "@/components/common"
+import type { RoleDetailTab } from "@/components/features/security/RoleDetailDrawer"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import {
   useCreateRole,
   useDeleteRole,
+  usePermissions,
+  useRolePermissions,
   useRoles,
   useUpdateRole,
 } from "@/hooks/security/queries/use-security-query"
-import type { Role } from "@/types/security.types"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
+import type { IRole } from "@/types/security.types"
 
 import { useCallback, useState } from "react"
 
-import { toast } from "sonner"
-
 /**
- * Custom hook orchestrating role definitions, create/edit modals, member lists, and deletion mutations.
+ * Custom hook orchestrating role definitions, permission assignment, create/edit modals,
+ * member lists, and deletion mutations from a single roles query source.
  */
 export function useRolesManagement() {
-  const [selectedRole, setSelectedRole] = useState<Role | null>(null)
+  const { t } = useLocale()
+  const confirm = useConfirm()
+  const [selectedRole, setSelectedRole] = useState<IRole | null>(null)
+  const [activeDrawerTab, setActiveDrawerTab] = useState<RoleDetailTab>("permissions")
   const [drawerPage, setDrawerPage] = useState(1)
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const [editingRole, setEditingRole] = useState<Role | null>(null)
+  const [editingRole, setEditingRole] = useState<IRole | null>(null)
 
   const {
     data: rolesData,
@@ -28,6 +37,14 @@ export function useRolesManagement() {
     isError: isErrorRoles,
     refetch: refetchRoles,
   } = useRoles()
+
+  const { data: allPermissions } = usePermissions({
+    limit: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS[3] ?? 100,
+  })
+
+  const { data: rolePermissions, isLoading: isLoadingRolePerms } = useRolePermissions(
+    selectedRole?.id || "",
+  )
 
   const createRoleMutation = useCreateRole()
   const updateRoleMutation = useUpdateRole()
@@ -46,12 +63,13 @@ export function useRolesManagement() {
       limit: 8,
     },
     {
-      enabled: !!selectedRole?.id,
+      enabled: Boolean(selectedRole?.id) && activeDrawerTab === "members",
     },
   )
 
-  const handleOpenRoleDetail = useCallback((role: Role) => {
+  const handleOpenRoleDetail = useCallback((role: IRole, tab: RoleDetailTab = "permissions") => {
     setSelectedRole(role)
+    setActiveDrawerTab(tab)
     setDrawerPage(1)
   }, [])
 
@@ -67,7 +85,7 @@ export function useRolesManagement() {
     setIsCreateOpen(open)
   }, [])
 
-  const handleOpenEdit = useCallback((role: Role) => {
+  const handleOpenEdit = useCallback((role: IRole) => {
     setEditingRole(role)
     setIsEditOpen(true)
   }, [])
@@ -87,13 +105,13 @@ export function useRolesManagement() {
           description: payload.description.trim(),
           isDefault: payload.isDefault,
         })
-        toast.success("Tạo vai trò mới thành công")
+        toast.success(t("security:accessLogs.roles.toasts.createSuccess"))
         setIsCreateOpen(false)
       } catch {
-        toast.error("Không thể tạo vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.createError"))
       }
     },
-    [createRoleMutation],
+    [createRoleMutation, t],
   )
 
   const handleUpdateRole = useCallback(
@@ -108,7 +126,7 @@ export function useRolesManagement() {
             isDefault: payload.isDefault,
           },
         })
-        toast.success("Cập nhật vai trò thành công")
+        toast.success(t("security:accessLogs.roles.toasts.updateSuccess"))
         setIsEditOpen(false)
         if (selectedRole?.id === editingRole.id) {
           setSelectedRole({
@@ -119,28 +137,34 @@ export function useRolesManagement() {
           })
         }
       } catch {
-        toast.error("Không thể cập nhật vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.updateError"))
       }
     },
-    [editingRole, selectedRole, updateRoleMutation],
+    [editingRole, selectedRole, updateRoleMutation, t],
   )
 
   const handleDeleteRole = useCallback(
     async (id: string) => {
-      if (!confirm("Bạn có chắc chắn muốn xóa vai trò này? Hành động này không thể hoàn tác.")) {
+      const confirmed = await confirm({
+        title: t("security:accessLogs.roles.confirmDelete.title"),
+        description: t("security:accessLogs.roles.confirmDelete.description"),
+        confirmText: t("security:accessLogs.common.delete"),
+        variant: "destructive",
+      })
+      if (!confirmed) {
         return
       }
       try {
         await deleteRoleMutation.mutateAsync(id)
-        toast.success("Xóa vai trò thành công")
+        toast.success(t("security:accessLogs.roles.toasts.deleteSuccess"))
         if (selectedRole?.id === id) {
           setSelectedRole(null)
         }
       } catch {
-        toast.error("Không thể xóa vai trò")
+        toast.error(t("security:accessLogs.roles.toasts.deleteError"))
       }
     },
-    [deleteRoleMutation, selectedRole],
+    [confirm, deleteRoleMutation, selectedRole, t],
   )
 
   const roles = rolesData?.data ?? []
@@ -153,10 +177,15 @@ export function useRolesManagement() {
     isErrorRoles,
     refetchRoles,
     selectedRole,
+    activeDrawerTab,
+    setActiveDrawerTab,
     drawerPage,
     setDrawerPage,
     totalDrawerPages,
     roleMembers,
+    allPermissions: allPermissions?.data ?? [],
+    rolePermissions: rolePermissions ?? [],
+    isLoadingRolePerms,
     isLoadingUsers,
     isErrorUsers,
     refetchUsers,

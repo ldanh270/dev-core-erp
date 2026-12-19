@@ -5,8 +5,9 @@ import {
   ROLE,
   WORK_SCHEDULE_TYPE,
 } from "@/config/entities/employee.config"
-import { PERSONAL_TAB_LABELS } from "@/config/entities/personal.config"
+import { PERSONAL_TAB, PERSONAL_TAB_LABELS } from "@/config/entities/personal.config"
 import { ROUTES } from "@/config/routes.config"
+import { i18n } from "@/i18n"
 
 import {
   BrainCircuit,
@@ -18,6 +19,7 @@ import {
   CircleDollarSign,
   FilePlus2,
   FileText,
+  LayoutDashboard,
   MessageSquare,
   Settings,
   Settings2,
@@ -29,6 +31,7 @@ import {
 import type { LucideIcon } from "lucide-react"
 
 export type SubsystemId =
+  | "dashboard"
   | "hrm"
   | "application"
   | "attendance"
@@ -41,7 +44,7 @@ export type SubsystemId =
   | "project"
   | "chat"
 
-export interface NavItem {
+export interface INavItem {
   name: string
   path: string
   icon: LucideIcon
@@ -52,13 +55,13 @@ export interface NavItem {
   subItems?: { name: string; path: string; icon?: LucideIcon }[]
 }
 
-export interface SubsystemConfig {
+export interface ISubsystemConfig {
   id: SubsystemId
   name: string
   description: string
   icon: LucideIcon
   routePrefix: string
-  sidebarItems: NavItem[]
+  sidebarItems: INavItem[]
   permissions?: string[]
 }
 
@@ -73,40 +76,74 @@ export const PAYROLL_SUBSYSTEM_PERMISSION = "payroll.read"
  * own attendance summary. Admins get the full dashboard. */
 export const ATTENDANCE_SUBSYSTEM_PERMISSION = "attendance.read"
 
-export const SUBSYSTEMS: SubsystemConfig[] = [
+export const SUBSYSTEMS: ISubsystemConfig[] = [
+  {
+    id: "dashboard",
+    get name(): string {
+      return i18n.t("navigation:subsystems.dashboard.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.dashboard.description")
+    },
+    icon: LayoutDashboard,
+    routePrefix: ROUTES.DASHBOARD,
+    sidebarItems: [
+      {
+        get name(): string {
+          return i18n.t("navigation:items.dashboardOverview")
+        },
+        path: ROUTES.DASHBOARD,
+        icon: LayoutDashboard,
+      },
+    ],
+  },
   {
     id: "hrm",
-    name: "Nhân sự",
-    description: "Quản lý hồ sơ, hợp đồng, bảo hiểm, công việc...",
+    get name(): string {
+      return i18n.t("navigation:subsystems.hrm.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.hrm.description")
+    },
     icon: Users,
     routePrefix: ROUTES.HRM.BASE,
     sidebarItems: [
       {
-        name: "Hồ sơ nhân sự",
+        get name(): string {
+          return i18n.t("navigation:items.hrmEmployees")
+        },
         path: ROUTES.HRM.EMPLOYEES,
         icon: Users,
         permissions: ["employee.read"],
       },
       {
-        name: "Hợp đồng lao động",
+        get name(): string {
+          return i18n.t("navigation:items.hrmContracts")
+        },
         path: ROUTES.HRM.CONTRACTS,
         icon: FileText,
         permissions: ["employee.read"],
       },
       {
-        name: "Bảo hiểm",
+        get name(): string {
+          return i18n.t("navigation:items.hrmInsurance")
+        },
         path: ROUTES.HRM.INSURANCE,
         icon: ShieldCheck,
         permissions: ["employee.read"],
       },
       {
-        name: "Nhật ký hoạt động",
+        get name(): string {
+          return i18n.t("navigation:items.hrmActivityLogs")
+        },
         path: ROUTES.HRM.ACTIVITY_LOGS,
         icon: FileText,
         permissions: ["audit.read"],
       },
       {
-        name: "Tổng quan bảo mật",
+        get name(): string {
+          return i18n.t("navigation:items.hrmSecurityDashboard")
+        },
         path: ROUTES.HRM.DASHBOARD,
         icon: ShieldCheck,
         permissions: ["security.read"],
@@ -115,49 +152,75 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
   },
   {
     id: "application",
-    name: "Đơn từ",
-    description: "Tạo đơn từ và duyệt đơn trực tuyến",
+    get name(): string {
+      return i18n.t("navigation:subsystems.application.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.application.description")
+    },
     icon: FileText,
     routePrefix: ROUTES.APPLICATION.BASE,
     sidebarItems: [
       {
-        name: PERSONAL_TAB_LABELS.applications,
+        get name(): string {
+          return PERSONAL_TAB_LABELS[PERSONAL_TAB.APPLICATIONS]
+        },
         path: ROUTES.APPLICATION.MY_APPLICATIONS,
         icon: FileText,
       },
-      { name: "Bạn duyệt", path: ROUTES.APPLICATION.MANAGE, icon: UserCheck },
       {
-        name: "Đơn thư",
+        get name(): string {
+          return i18n.t("navigation:items.appLeaves")
+        },
+        path: ROUTES.APPLICATION.LEAVES,
+        icon: CalendarDays,
+      },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.appManage")
+        },
+        path: ROUTES.APPLICATION.MANAGE,
+        icon: UserCheck,
+      },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.appAll")
+        },
         path: ROUTES.APPLICATION.ALL,
         icon: FilePlus2,
         permissions: ["application.read"],
-        subItems: Object.values(APPLICATION_TYPES).map((t) => ({
-          name: t.DESCRIPTION,
-          path: `${ROUTES.APPLICATION.ALL}?type=${t.LABEL}`,
+        subItems: Object.values(APPLICATION_TYPES).map((appType) => ({
+          get name(): string {
+            return appType.DESCRIPTION
+          },
+          path: `${ROUTES.APPLICATION.ALL}?type=${appType.LABEL}`,
         })),
       },
     ],
   },
   {
     id: "attendance",
-    name: "Chấm công",
-    description: "Quản lý phân ca, chấm công và nghỉ phép",
+    get name(): string {
+      return i18n.t("navigation:subsystems.attendance.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.attendance.description")
+    },
     icon: CalendarClock,
     routePrefix: ROUTES.ATTENDANCE.BASE,
     sidebarItems: [
       {
-        name: PERSONAL_TAB_LABELS.schedule,
-        path: ROUTES.ATTENDANCE.MY_SCHEDULE,
-        icon: CalendarClock,
-      },
-      {
-        name: PERSONAL_TAB_LABELS.availability,
+        get name(): string {
+          return PERSONAL_TAB_LABELS[PERSONAL_TAB.AVAILABILITY]
+        },
         path: ROUTES.ATTENDANCE.MY_AVAILABILITY,
         icon: CalendarRange,
         workScheduleTypes: [WORK_SCHEDULE_TYPE.PART_TIME],
       },
       {
-        name: "Bảng chấm công",
+        get name(): string {
+          return i18n.t("navigation:items.attDashboard")
+        },
         path: ROUTES.ATTENDANCE.DASHBOARD,
         icon: ChartNoAxesColumn,
         permissions: ["attendance.read"],
@@ -165,86 +228,136 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
       },
       {
         // Self-service summary is available to every employee with personal attendance access.
-        name: "Chấm công của tôi",
+        get name(): string {
+          return i18n.t("navigation:items.attSummary")
+        },
         path: ROUTES.ATTENDANCE.SUMMARY,
         icon: UserCheck,
         permissions: ["attendance.read"],
       },
       {
-        name: "Lịch làm việc",
+        get name(): string {
+          return i18n.t("navigation:items.attWorkSchedules")
+        },
         path: ROUTES.ATTENDANCE.WORK_SCHEDULES,
         icon: CalendarDays,
         permissions: ["attendance.update"],
       },
       {
-        name: "Xếp ca part-time",
+        get name(): string {
+          return i18n.t("navigation:items.attPartTimeAvailability")
+        },
         path: ROUTES.ATTENDANCE.PART_TIME_AVAILABILITY,
         icon: CalendarRange,
         permissions: ["attendance.update"],
         // Assign from submitted free-time windows — not fixed weekly templates.
       },
       {
-        name: "Lịch hàng tuần",
+        get name(): string {
+          return i18n.t("navigation:items.attWeeklySchedules")
+        },
         path: ROUTES.ATTENDANCE.WEEKLY_SCHEDULES,
         icon: CalendarClock,
         permissions: ["attendance.update"],
       },
       {
-        name: "Cấu hình lịch tuần",
+        get name(): string {
+          return i18n.t("navigation:items.attWeeklyScheduleConfig")
+        },
         path: ROUTES.ATTENDANCE.WEEKLY_SCHEDULE_CONFIG,
         icon: Settings2,
         permissions: ["attendance.update"],
       },
       {
-        name: "Ca làm việc",
+        get name(): string {
+          return i18n.t("navigation:items.attShifts")
+        },
         path: ROUTES.ATTENDANCE.SHIFTS,
         icon: CalendarClock,
         permissions: ["attendance.update"],
       },
-      { name: "Ngày lễ", path: ROUTES.ATTENDANCE.HOLIDAYS, icon: CalendarClock },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.attLeaveBalances")
+        },
+        path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
+        icon: CalendarDays,
+        permissions: ["attendance.read"],
+      },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.attLeavePolicy")
+        },
+        path: ROUTES.ATTENDANCE.LEAVE_POLICY,
+        icon: Settings2,
+        permissions: ["attendance.update"],
+      },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.attHolidays")
+        },
+        path: ROUTES.ATTENDANCE.HOLIDAYS,
+        icon: CalendarClock,
+      },
     ],
   },
   {
     id: "payroll",
-    name: "Bảng lương",
-    description: "Tự động tính và chi trả bảng lương",
+    get name(): string {
+      return i18n.t("navigation:subsystems.payroll.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.payroll.description")
+    },
     icon: CircleDollarSign,
     routePrefix: ROUTES.PAYROLL.BASE,
     // Admin items carry payroll.read individually. The subsystem itself stays visible
     // because every employee must be able to enter its self-service payslip page.
     sidebarItems: [
       {
-        name: "Kỳ lương",
+        get name(): string {
+          return i18n.t("navigation:items.payrollList")
+        },
         path: ROUTES.PAYROLL.LIST,
         icon: FileText,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
-        name: "Thành phần lương",
+        get name(): string {
+          return i18n.t("navigation:items.payrollComponents")
+        },
         path: ROUTES.PAYROLL.SALARY_COMPONENTS,
         icon: Settings,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
-        name: "Biến hệ thống",
+        get name(): string {
+          return i18n.t("navigation:items.payrollVariables")
+        },
         path: ROUTES.PAYROLL.SALARY_VARIABLES,
         icon: Settings,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
-        name: "Mẫu phiếu lương",
+        get name(): string {
+          return i18n.t("navigation:items.payrollTemplates")
+        },
         path: ROUTES.PAYROLL.PAYSLIP_TEMPLATES,
         icon: FileText,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
-        name: "Chu kỳ lương",
+        get name(): string {
+          return i18n.t("navigation:items.payrollCycle")
+        },
         path: ROUTES.PAYROLL.CYCLE,
         icon: CalendarClock,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
-        name: "Lương nhân sự",
+        get name(): string {
+          return i18n.t("navigation:items.payrollEmployeeSalary")
+        },
         path: ROUTES.PAYROLL.EMPLOYEE_SALARY,
         icon: Users,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
@@ -252,7 +365,9 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
       {
         // No permission gate: filterNavItems removes the admin entries above and leaves
         // this as the only payroll sidebar item for a regular employee.
-        name: PERSONAL_TAB_LABELS.payslips,
+        get name(): string {
+          return PERSONAL_TAB_LABELS[PERSONAL_TAB.PAYSLIPS]
+        },
         path: ROUTES.PAYROLL.MY_PAYSLIPS,
         icon: CircleDollarSign,
       },
@@ -260,42 +375,58 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
   },
   {
     id: "recruitment",
-    name: "Tuyển dụng",
-    description: "Quản lý hồ sơ ứng viên và lịch phỏng vấn",
+    get name(): string {
+      return i18n.t("navigation:subsystems.recruitment.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.recruitment.description")
+    },
     icon: Briefcase,
     routePrefix: ROUTES.RECRUITMENT.BASE,
     sidebarItems: [
       {
-        name: "Tổng quan",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentDashboard")
+        },
         path: ROUTES.RECRUITMENT.DASHBOARD,
         icon: Briefcase,
         permissions: ["recruitment.read"],
       },
       {
-        name: "Yêu cầu tuyển dụng",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentRequisitions")
+        },
         path: ROUTES.RECRUITMENT.REQUISITIONS,
         icon: FilePlus2,
         permissions: ["recruitment.read"],
       },
       {
-        name: "Danh sách ứng viên",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentCandidates")
+        },
         path: ROUTES.RECRUITMENT.CANDIDATES,
         icon: Users,
         permissions: ["recruitment.read"],
       },
       {
-        name: "Lịch phỏng vấn của tôi",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentMyInterviews")
+        },
         path: ROUTES.RECRUITMENT.MY_INTERVIEWS,
         icon: CalendarClock,
       },
       {
-        name: "Tài khoản OAuth",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentOAuthAccounts")
+        },
         path: ROUTES.RECRUITMENT.OAUTH_ACCOUNTS,
         icon: Settings,
         permissions: ["recruitment.posting.manage"],
       },
       {
-        name: "Tiếp nhận ứng viên",
+        get name(): string {
+          return i18n.t("navigation:items.recruitmentIntake")
+        },
         path: ROUTES.RECRUITMENT.APPLICANT_INTAKE,
         icon: Upload,
         permissions: ["recruitment.intake.manage"],
@@ -304,25 +435,28 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
   },
   {
     id: "project",
-    name: "Dự án",
-    description: "Quản lý dự án, tiến độ công việc và báo cáo",
+    get name(): string {
+      return i18n.t("navigation:subsystems.project.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.project.description")
+    },
     icon: Briefcase,
     routePrefix: ROUTES.PROJECT.BASE,
     sidebarItems: [
+      // Accessible to every authenticated employee; API scopes results to membership or project.update.
       {
-        name: PERSONAL_TAB_LABELS.projects,
-        path: ROUTES.PROJECT.MY_PROJECTS,
-        icon: Briefcase,
-      },
-      {
-        name: "Danh sách dự án",
+        get name(): string {
+          return i18n.t("navigation:items.projectList")
+        },
         path: ROUTES.PROJECT.LIST,
         icon: Briefcase,
-        permissions: ["project.read"],
       },
       // Admin/PM-only board for weekly Capacity Copilot shortage/surplus overview.
       {
-        name: "Dự báo capacity",
+        get name(): string {
+          return i18n.t("navigation:items.projectCapacityBoard")
+        },
         path: ROUTES.PROJECT.CAPACITY_BOARD,
         icon: BrainCircuit,
         permissions: ["project.update"],
@@ -331,25 +465,27 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
   },
   {
     id: "settings",
-    name: "Cài đặt",
-    description: "Cài đặt hệ thống",
+    get name(): string {
+      return i18n.t("navigation:subsystems.settings.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.settings.description")
+    },
     icon: Settings,
     routePrefix: ROUTES.SETTINGS.BASE,
     sidebarItems: [
       {
-        name: "Vai trò",
+        get name(): string {
+          return i18n.t("navigation:items.settingsRoles")
+        },
         path: ROUTES.SETTINGS.ROLES,
         icon: ShieldCheck,
         permissions: ["role.read"],
       },
       {
-        name: "Cấu hình quyền",
-        path: ROUTES.SETTINGS.ROLE_PERMISSIONS,
-        icon: ShieldCheck,
-        permissions: ["role.read"],
-      },
-      {
-        name: "Phân quyền",
+        get name(): string {
+          return i18n.t("navigation:items.settingsPermissions")
+        },
         path: ROUTES.SETTINGS.PERMISSIONS,
         icon: ShieldCheck,
         permissions: ["role.read"],
@@ -359,13 +495,19 @@ export const SUBSYSTEMS: SubsystemConfig[] = [
   /** Available to authenticated employees; conversation access is enforced by the API. */
   {
     id: "chat",
-    name: "Tin nhắn",
-    description: "Trò chuyện nội bộ và trao đổi công việc",
+    get name(): string {
+      return i18n.t("navigation:subsystems.chat.name")
+    },
+    get description(): string {
+      return i18n.t("navigation:subsystems.chat.description")
+    },
     icon: MessageSquare,
     routePrefix: ROUTES.CHAT.BASE,
     sidebarItems: [
       {
-        name: "Hộp thoại",
+        get name(): string {
+          return i18n.t("navigation:items.chatInbox")
+        },
         path: ROUTES.CHAT.BASE,
         icon: MessageSquare,
       },

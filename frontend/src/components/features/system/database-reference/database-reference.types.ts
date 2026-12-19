@@ -1,5 +1,5 @@
 // Metadata for a single physical column in a Prisma database model.
-export interface ColumnDef {
+export interface IColumnDef {
   name: string
   type: string
   isArray: boolean
@@ -18,7 +18,7 @@ export interface ColumnDef {
 }
 
 // Metadata for a database index or key constraint (Primary, Unique, or Standard index).
-export interface TableIndexDef {
+export interface ITableIndexDef {
   name: string
   columns: string[]
   isUnique: boolean
@@ -26,7 +26,7 @@ export interface TableIndexDef {
 }
 
 // Represents an outgoing foreign-key reference from the current table to a target table (`→`).
-export interface OutgoingRelation {
+export interface IOutgoingRelation {
   sourceColumn: string
   targetTable: string
   targetColumn: string
@@ -34,7 +34,7 @@ export interface OutgoingRelation {
 }
 
 // Represents an incoming foreign-key reference from a source table to the current table (`←`).
-export interface IncomingRelation {
+export interface IIncomingRelation {
   sourceTable: string
   sourceColumn: string
   targetColumn: string
@@ -42,19 +42,19 @@ export interface IncomingRelation {
 }
 
 // Complete metadata definition for a single Prisma model / database table.
-export interface TableDef {
+export interface ITableDef {
   name: string
   dbName: string
   module: string
   description: string
-  columns: ColumnDef[]
-  indexes?: TableIndexDef[]
-  outgoingRelations: OutgoingRelation[]
-  incomingRelations: IncomingRelation[]
+  columns: IColumnDef[]
+  indexes?: ITableIndexDef[]
+  outgoingRelations: IOutgoingRelation[]
+  incomingRelations: IIncomingRelation[]
 }
 
 // Grouping metadata for a business subsystem / module in the schema reference.
-export interface ModuleDef {
+export interface IModuleDef {
   id: string
   name: string
   color: string
@@ -65,14 +65,14 @@ export interface ModuleDef {
 }
 
 // Metadata for a Prisma enum type and its allowed values.
-export interface EnumDef {
+export interface IEnumDef {
   name: string
   values: string[]
   description: string
 }
 
 // Full runtime dictionary combining summary metadata, modules, tables, and enums.
-export interface DbSchemaData {
+export interface IDbSchemaData {
   metadata: {
     generatedAt: string
     schemaEngine: string
@@ -83,15 +83,15 @@ export interface DbSchemaData {
     totalRelations: number
     version: string
   }
-  modules: ModuleDef[]
-  tables: Record<string, TableDef>
-  enums: Record<string, EnumDef>
+  modules: IModuleDef[]
+  tables: Record<string, ITableDef>
+  enums: Record<string, IEnumDef>
 }
 
 // Shape of `frontend/src/data/schema-summary.json` generated from `backend/prisma/schema.prisma`.
-export interface DbSchemaSummary {
-  metadata: DbSchemaData["metadata"]
-  modules: ModuleDef[]
+export interface IDbSchemaSummary {
+  metadata: IDbSchemaData["metadata"]
+  modules: IModuleDef[]
   tables: {
     name: string
     dbName: string
@@ -102,11 +102,11 @@ export interface DbSchemaSummary {
     outgoingRelationCount: number
     incomingRelationCount: number
   }[]
-  enums: Record<string, EnumDef>
+  enums: Record<string, IEnumDef>
 }
 
 // Semantic Tailwind token classes used to style badges and ERD cards per module.
-export interface ModuleTheme {
+export interface IModuleTheme {
   badge: string
   border: string
   bgLight: string

@@ -4,7 +4,7 @@ import { TaskTracker } from "./task.types.ts"
 /**
  * Position domain entity.
  */
-export interface Position {
+export interface IPosition {
   id: string
   name: string
   code: string
@@ -19,7 +19,7 @@ export interface Position {
 /**
  * Project-scoped allowed task trackers rule for a position.
  */
-export interface ProjectPositionRule {
+export interface IProjectPositionRule {
   id: string
   projectId: string
   positionId: string
@@ -32,7 +32,7 @@ export interface ProjectPositionRule {
 /**
  * DTO for creating a new position.
  */
-export interface CreatePositionDto {
+export interface ICreatePositionDto {
   name: string
   code: string
   description?: string
@@ -43,7 +43,7 @@ export interface CreatePositionDto {
 /**
  * DTO for updating an existing position.
  */
-export interface UpdatePositionDto {
+export interface IUpdatePositionDto {
   name?: string
   code?: string
   description?: string | null
@@ -54,7 +54,7 @@ export interface UpdatePositionDto {
 /**
  * DTO for setting allowed task trackers for a position in a project.
  */
-export interface ProjectPositionRuleDto {
+export interface IProjectPositionRuleDto {
   positionId: string
   allowedTaskTrackers: TaskTracker[]
   allowedApplicationTypes: IApplicationType[]
@@ -64,12 +64,12 @@ export interface ProjectPositionRuleDto {
  * Repository interface for position data operations.
  */
 export interface IPositionRepository {
-  findAll(): Promise<Position[]>
-  findById(id: string): Promise<Position | null>
-  findByCode(code: string): Promise<Position | null>
-  create(data: CreatePositionDto): Promise<Position>
-  update(id: string, data: UpdatePositionDto): Promise<Position>
-  delete(id: string): Promise<Position>
+  findAll(): Promise<IPosition[]>
+  findById(id: string): Promise<IPosition | null>
+  findByCode(code: string): Promise<IPosition | null>
+  create(data: ICreatePositionDto): Promise<IPosition>
+  update(id: string, data: IUpdatePositionDto): Promise<IPosition>
+  delete(id: string): Promise<IPosition>
 
   // Project Position Rules
   findActiveProjectMemberships(
@@ -81,18 +81,18 @@ export interface IPositionRepository {
  * Service interface for position business logic.
  */
 export interface IPositionService {
-  getAllPositions(): Promise<Position[]>
-  getPositionById(id: string): Promise<Position>
-  createPosition(data: CreatePositionDto): Promise<Position>
-  updatePosition(id: string, data: UpdatePositionDto): Promise<Position>
-  deletePosition(id: string): Promise<Position>
+  getAllPositions(): Promise<IPosition[]>
+  getPositionById(id: string): Promise<IPosition>
+  createPosition(data: ICreatePositionDto): Promise<IPosition>
+  updatePosition(id: string, data: IUpdatePositionDto): Promise<IPosition>
+  deletePosition(id: string): Promise<IPosition>
 
   // Project Position Rules
-  getProjectRules(projectId: string): Promise<ProjectPositionRule[]>
+  getProjectRules(projectId: string): Promise<IProjectPositionRule[]>
   saveProjectRules(
     projectId: string,
-    rules: ProjectPositionRuleDto[],
-  ): Promise<ProjectPositionRule[]>
+    rules: IProjectPositionRuleDto[],
+  ): Promise<IProjectPositionRule[]>
   validateTaskCreation(projectId: string, employeeId: string, tracker: TaskTracker): Promise<void>
   validateApplicationSubmission(employeeId: string, type: IApplicationType): Promise<void>
 }

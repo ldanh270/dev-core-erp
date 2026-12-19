@@ -25,9 +25,10 @@ import {
 } from "@/components/ui/table"
 import { Textarea } from "@/components/ui/textarea"
 import {
-  type ExtendedFormData,
+  type IExtendedFormData,
   usePayslipTemplateForm,
 } from "@/hooks/payroll/use-payslip-template-form"
+import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { ChevronLeft, Minus, Plus } from "lucide-react"
@@ -38,7 +39,7 @@ import { SalaryComponentSelectModal } from "./SalaryComponentSelectModal"
 /**
  * Form presenter component for creating or editing payslip templates with component rules.
  */
-export interface CreatePayslipTemplateFormProps {
+export interface ICreatePayslipTemplateFormProps {
   initialData?: IPayslipTemplate | null
   isReadOnly?: boolean
   onSuccess?: () => void
@@ -51,13 +52,17 @@ function TemplateBasicInfoCard({
   form,
   isReadOnly,
 }: {
-  form: UseFormReturn<ExtendedFormData>
+  form: UseFormReturn<IExtendedFormData>
   isReadOnly?: boolean
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50">
-        <h2 className="font-semibold text-foreground">Thông tin mẫu phiếu lương</h2>
+        <h2 className="font-semibold text-foreground">
+          {t("payroll:salaryTemplates.payslipTemplates.form.basicInfoTitle")}
+        </h2>
       </div>
       <div className="p-6 space-y-6">
         <FormField
@@ -66,11 +71,12 @@ function TemplateBasicInfoCard({
           render={({ field }) => (
             <FormItem>
               <FormLabel className="text-foreground">
-                Tên mẫu phiếu lương <span className="text-destructive">*</span>
+                {t("payroll:salaryTemplates.payslipTemplates.form.nameLabel")}{" "}
+                <span className="text-destructive">*</span>
               </FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Nhập tên mẫu phiếu lương"
+                  placeholder={t("payroll:salaryTemplates.payslipTemplates.form.namePlaceholder")}
                   {...field}
                   className="rounded-full border-border shadow-none"
                   disabled={isReadOnly}
@@ -86,10 +92,14 @@ function TemplateBasicInfoCard({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-foreground">Mô tả</FormLabel>
+              <FormLabel className="text-foreground">
+                {t("payroll:salaryTemplates.payslipTemplates.form.descriptionLabel")}
+              </FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Nhập mô tả"
+                  placeholder={t(
+                    "payroll:salaryTemplates.payslipTemplates.form.descriptionPlaceholder",
+                  )}
                   {...field}
                   className="rounded-xl border-border shadow-none min-h-25 resize-y"
                   disabled={isReadOnly}
@@ -112,25 +122,35 @@ function TemplateSalaryComponentsTable({
   isReadOnly,
   onOpenSelectModal,
 }: {
-  form: UseFormReturn<ExtendedFormData>
-  fields: FieldArrayWithId<ExtendedFormData, "components", "id">[]
+  form: UseFormReturn<IExtendedFormData>
+  fields: FieldArrayWithId<IExtendedFormData, "components", "id">[]
   remove: (index: number) => void
   isReadOnly?: boolean
   onOpenSelectModal: () => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 border-b border-border bg-muted/50 flex items-center justify-between">
-        <h2 className="font-semibold text-foreground">Thành phần lương</h2>
+        <h2 className="font-semibold text-foreground">
+          {t("payroll:salaryTemplates.payslipTemplates.form.componentsSectionTitle")}
+        </h2>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">Sao chép mẫu lương đã có</span>
+          <span className="text-sm text-muted-foreground">
+            {t("payroll:salaryTemplates.payslipTemplates.form.copyExistingLabel")}
+          </span>
           <Select disabled={isReadOnly}>
             <SelectTrigger className="w-50 rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-              <SelectValue placeholder="Chọn mẫu lương..." />
+              <SelectValue
+                placeholder={t(
+                  "payroll:salaryTemplates.payslipTemplates.form.copyExistingPlaceholder",
+                )}
+              />
             </SelectTrigger>
             <SelectContent className="border-border rounded-xl shadow-sm">
               <SelectItem value="none" disabled>
-                Chưa có mẫu nào
+                {t("payroll:salaryTemplates.payslipTemplates.form.copyExistingEmpty")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -142,11 +162,17 @@ function TemplateSalaryComponentsTable({
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow className="border-b border-border hover:bg-transparent">
-                <TableHead className="font-semibold text-foreground">Tên thành phần</TableHead>
-                <TableHead className="font-semibold text-foreground">Tên cột hiển thị</TableHead>
-                <TableHead className="font-semibold text-foreground">Giá trị tính</TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  {t("payroll:salaryTemplates.payslipTemplates.form.colComponentName")}
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  {t("payroll:salaryTemplates.payslipTemplates.form.colDisplayName")}
+                </TableHead>
+                <TableHead className="font-semibold text-foreground">
+                  {t("payroll:salaryTemplates.payslipTemplates.form.colFormula")}
+                </TableHead>
                 <TableHead className="text-center font-semibold text-foreground w-20">
-                  Thao tác
+                  {t("actions.actions")}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -161,8 +187,8 @@ function TemplateSalaryComponentsTable({
                       onClick={onOpenSelectModal}
                       disabled={isReadOnly}
                     >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Thêm thành phần
+                      <Plus className="size-4  mr-2" />
+                      {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -207,13 +233,13 @@ function TemplateSalaryComponentsTable({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                        className="size-8  rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
                         onClick={() => {
                           remove(index)
                         }}
                         disabled={isReadOnly}
                       >
-                        <Minus className="h-4 w-4" />
+                        <Minus className="size-4 " />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -231,8 +257,8 @@ function TemplateSalaryComponentsTable({
               className="rounded-full border-primary text-primary hover:bg-primary/10 shadow-none px-6"
               onClick={onOpenSelectModal}
             >
-              <Plus className="w-4 h-4 mr-2" />
-              Thêm thành phần
+              <Plus className="size-4  mr-2" />
+              {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
             </Button>
           </div>
         )}
@@ -260,6 +286,8 @@ function TemplateFormFooter({
   onCancel?: () => void
   onEdit?: () => void
 }) {
+  const { t } = useLocale()
+
   return (
     <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 bg-background border-t border-border">
       {isReadOnly ? (
@@ -271,7 +299,7 @@ function TemplateFormFooter({
             className="rounded-full border-border hover:bg-accent shadow-none px-8"
             onClick={onCancel}
           >
-            Đóng
+            {t("actions.close")}
           </Button>
           <Button
             key="edit-btn"
@@ -282,7 +310,7 @@ function TemplateFormFooter({
               onEdit?.()
             }}
           >
-            Chỉnh sửa
+            {t("actions.edit")}
           </Button>
         </>
       ) : (
@@ -294,7 +322,7 @@ function TemplateFormFooter({
             className="rounded-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground shadow-none px-8"
             onClick={onCancel}
           >
-            Huỷ bỏ
+            {t("actions.cancel")}
           </Button>
           <Button
             key="save-btn"
@@ -303,7 +331,7 @@ function TemplateFormFooter({
             className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-10"
             disabled={isPending || !isDirty}
           >
-            {isPending ? "Đang lưu..." : "Lưu"}
+            {isPending ? t("payroll:salaryTemplates.common.saving") : t("actions.save")}
           </Button>
         </>
       )}
@@ -318,7 +346,8 @@ export function CreatePayslipTemplateForm({
   onSuccess,
   onCancel,
   onEdit,
-}: CreatePayslipTemplateFormProps) {
+}: ICreatePayslipTemplateFormProps) {
+  const { t } = useLocale()
   const {
     form,
     fields,
@@ -340,14 +369,14 @@ export function CreatePayslipTemplateForm({
           onClick={onCancel}
           className="rounded-full hover:bg-accent"
         >
-          <ChevronLeft className="w-5 h-5 text-foreground" />
+          <ChevronLeft className="size-5  text-foreground" />
         </Button>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {isReadOnly
-            ? "Chi tiết mẫu phiếu lương"
+            ? t("payroll:salaryTemplates.payslipTemplates.form.titleView")
             : initialData
-              ? "Cập nhật mẫu phiếu lương"
-              : "Tạo mới mẫu phiếu lương"}
+              ? t("payroll:salaryTemplates.payslipTemplates.form.titleEdit")
+              : t("payroll:salaryTemplates.payslipTemplates.form.titleCreate")}
         </h1>
       </div>
 

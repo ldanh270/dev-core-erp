@@ -3,21 +3,21 @@
  */
 import apiClient from "@/lib/api-client"
 import type {
-  CapacityBoardForecastResult,
-  CapacityForecastResult,
-  ForecastProjectCapacityDto,
+  ICapacityBoardForecastResult,
+  ICapacityForecastResult,
+  IForecastProjectCapacityDto,
 } from "@/types/capacity-copilot.types"
 
-interface ApiResponse<T> {
+interface IApiResponse<T> {
   data: T
   error: { message: string; code?: string } | null
 }
 
 export const capacityCopilotApi = {
   forecastWeeklyBoard: async (
-    data: ForecastProjectCapacityDto,
-  ): Promise<CapacityBoardForecastResult> => {
-    const response = await apiClient.get<ApiResponse<CapacityBoardForecastResult>>(
+    data: IForecastProjectCapacityDto,
+  ): Promise<ICapacityBoardForecastResult> => {
+    const response = await apiClient.get<IApiResponse<ICapacityBoardForecastResult>>(
       "/capacity-copilot/weekly-board",
       { params: data },
     )
@@ -27,9 +27,9 @@ export const capacityCopilotApi = {
   // Keep capacity forecasting outside Project Task AI so task assignment behavior remains untouched.
   forecastProject: async (
     projectId: string,
-    data: ForecastProjectCapacityDto,
-  ): Promise<CapacityForecastResult> => {
-    const response = await apiClient.post<ApiResponse<CapacityForecastResult>>(
+    data: IForecastProjectCapacityDto,
+  ): Promise<ICapacityForecastResult> => {
+    const response = await apiClient.post<IApiResponse<ICapacityForecastResult>>(
       `/capacity-copilot/projects/${projectId}/forecast`,
       data,
     )

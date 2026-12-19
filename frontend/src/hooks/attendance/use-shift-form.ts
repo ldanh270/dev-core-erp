@@ -2,6 +2,7 @@ import { MAP_INITIAL_CENTER } from "@/config/map.config"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
 import { useCreateShift, useUpdateShift } from "@/hooks/attendance/use-shifts"
+import { toast } from "@/lib/toast"
 import { minutesToTime } from "@/lib/utils"
 import {
   type ShiftFormValues,
@@ -15,7 +16,6 @@ import { useCallback, useEffect } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
-import { toast } from "sonner"
 
 const {
   DEFAULT_BREAK_END_TIME,
@@ -26,7 +26,7 @@ const {
 } = WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
 
-interface UseShiftFormOptions {
+interface IUseShiftFormOptions {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialData?: IWorkingShift | null
@@ -36,7 +36,7 @@ interface UseShiftFormOptions {
  * Manages working shift form validation, GPS coordinate bindings, and create/update mutations.
  * Encapsulates time conversion between minutes and HH:mm representation.
  */
-export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOptions) {
+export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormOptions) {
   const form = useForm<ShiftFormValues>({
     resolver: zodResolver(shiftFormSchema),
     defaultValues: {
@@ -46,6 +46,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOp
       breakStartTime: DEFAULT_BREAK_START_TIME,
       breakEndTime: DEFAULT_BREAK_END_TIME,
       gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
+      workDayValue: "1",
       gpsLat: MAP_INITIAL_CENTER.lat,
       gpsLng: MAP_INITIAL_CENTER.lng,
       gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
@@ -80,6 +81,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOp
         breakEndTime:
           initialData.breakEndTime == null ? "" : minutesToTime(initialData.breakEndTime),
         gracePeriodMinutes: String(initialData.gracePeriodMinutes),
+        workDayValue: String(initialData.workDayValue ?? 1),
         gpsLat: initialData.gpsLat ?? undefined,
         gpsLng: initialData.gpsLng ?? undefined,
         gpsRadiusMeters: initialData.gpsRadiusMeters ?? undefined,
@@ -93,6 +95,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOp
         breakStartTime: DEFAULT_BREAK_START_TIME,
         breakEndTime: DEFAULT_BREAK_END_TIME,
         gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
+        workDayValue: "1",
         gpsLat: MAP_INITIAL_CENTER.lat,
         gpsLng: MAP_INITIAL_CENTER.lng,
         gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
@@ -112,6 +115,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: UseShiftFormOp
       breakStartTime: values.breakStartTime || null,
       breakEndTime: values.breakEndTime || null,
       gracePeriodMinutes: parseInt(values.gracePeriodMinutes, 10) || 0,
+      workDayValue:
+        Number.parseFloat(values.workDayValue) > 0 ? Number.parseFloat(values.workDayValue) : 1,
       isActive: values.isActive,
       ...(gps !== undefined ? { gps } : {}),
     }

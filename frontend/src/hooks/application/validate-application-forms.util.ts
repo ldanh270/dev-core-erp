@@ -1,15 +1,14 @@
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
+import { toast } from "@/lib/toast"
 
-import { toast } from "sonner"
-
-import type { ApplicationFormState } from "./application-form.types"
+import type { IApplicationFormState } from "./application-form.types"
 
 const { VALIDATION } = APPLICATION_MESSAGES
 
 /** Validates application forms before submission. Returns true if valid, false if an error toast was shown. */
 export function validateApplicationForms(
-  forms: ApplicationFormState[],
+  forms: IApplicationFormState[],
   type: string,
   assignedToId: string,
 ): boolean {

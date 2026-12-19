@@ -16,7 +16,7 @@ const formSchema = z.object({
   name: z.string().min(1, PAYROLL_MESSAGES.VALIDATION.VARIABLE_NAME_REQUIRED).max(100),
   value: z.number().min(0, PAYROLL_MESSAGES.VALIDATION.VARIABLE_VALUE_MIN),
   description: z.string().optional(),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
 })
 
 /**
@@ -24,13 +24,14 @@ const formSchema = z.object({
  */
 export type SalaryVariableFormValues = z.infer<typeof formSchema>
 
-interface UseSalaryVariableFormProps {
+/** Input options for `useSalaryVariableForm`. */
+interface IUseSalaryVariableFormProps {
   initialData?: ISalaryVariable | null
   onSuccess?: () => void
 }
 
 /** Custom hook managing salary variable form state, validation, and submission. */
-export function useSalaryVariableForm({ initialData, onSuccess }: UseSalaryVariableFormProps): {
+export function useSalaryVariableForm({ initialData, onSuccess }: IUseSalaryVariableFormProps): {
   form: UseFormReturn<SalaryVariableFormValues>
   isPending: boolean
   onSubmit: (e?: React.BaseSyntheticEvent) => Promise<void>
@@ -40,8 +41,7 @@ export function useSalaryVariableForm({ initialData, onSuccess }: UseSalaryVaria
   const updateMutation = useUpdateSalaryVariable()
 
   const form = useForm<SalaryVariableFormValues>({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    resolver: zodResolver(formSchema) as any,
+    resolver: zodResolver(formSchema),
     defaultValues: initialData
       ? {
           code: initialData.code,

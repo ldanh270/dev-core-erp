@@ -1,5 +1,5 @@
 import {
-  type DataTableColumn,
+  type IDataTableColumn,
   StatusPill,
   TABLE_COL_WIDTH,
   getTableColWidthPx,
@@ -10,7 +10,9 @@ import {
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import type { Employee } from "@/types/employee.types"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import type { IEmployee } from "@/types/employee.types"
 
 import { useMemo } from "react"
 
@@ -18,12 +20,12 @@ import { User } from "lucide-react"
 
 import { EmployeeTableActionsCell } from "./EmployeeTableActionsCell"
 
-export interface UseEmployeeListColumnsProps {
+export interface IUseEmployeeListColumnsProps {
   isAdminOrManager: boolean
   onDelete: (id: string) => void
   onReinstate: (id: string) => void
   onUnlock: (id: string) => void
-  onEdit: (employee: Employee) => void
+  onEdit: (employee: IEmployee) => void
   onView: (id: string) => void
 }
 
@@ -37,12 +39,15 @@ export function useEmployeeListColumns({
   onUnlock,
   onEdit,
   onView,
-}: UseEmployeeListColumnsProps): DataTableColumn<Employee>[] {
+}: IUseEmployeeListColumnsProps): IDataTableColumn<IEmployee>[] {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return useMemo(
     () => [
       {
         id: "employee",
-        header: "Nhân sự",
+        header: t("employees:directoryWizard.list.columns.employee"),
         width: getTableColWidthPx("EMPLOYEE"),
         minWidth: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
         sticky: true,
@@ -56,15 +61,12 @@ export function useEmployeeListColumns({
                 onClick={() => {
                   onView(employee.id)
                 }}
-                className="font-medium text-sm leading-5 text-foreground hover:text-primary transition-colors cursor-pointer truncate"
+                className="font-medium text-sm/5  text-foreground hover:text-primary transition-colors cursor-pointer truncate"
                 title={employee.fullName}
               >
                 {employee.fullName}
               </p>
-              <p
-                className="text-xs leading-4 text-muted-foreground truncate"
-                title={employee.username}
-              >
+              <p className="text-xs/4  text-muted-foreground truncate" title={employee.username}>
                 {employee.username}
               </p>
             </div>
@@ -73,7 +75,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "code",
-        header: "Mã NV",
+        header: t("employees:directoryWizard.list.columns.code"),
         width: getTableColWidthPx("CODE"),
         minWidth: `${TABLE_COL_WIDTH.CODE}px`,
         sticky: true,
@@ -88,21 +90,18 @@ export function useEmployeeListColumns({
       },
       {
         id: "position",
-        header: "Vị trí",
+        header: t("employees:directoryWizard.list.columns.position"),
         width: getTableColWidthPx("POSITION"),
         minWidth: `${TABLE_COL_WIDTH.POSITION}px`,
         cell: (employee) => (
           <div className="min-w-0 flex flex-col justify-center">
             <p
-              className="text-sm font-medium leading-5 text-foreground truncate"
+              className="text-sm/5 font-medium  text-foreground truncate"
               title={employee.position || ""}
             >
               {employee.position || "—"}
             </p>
-            <p
-              className="text-xs leading-4 text-muted-foreground truncate"
-              title={employee.role || ""}
-            >
+            <p className="text-xs/4  text-muted-foreground truncate" title={employee.role || ""}>
               {employee.role || "—"}
             </p>
           </div>
@@ -110,18 +109,18 @@ export function useEmployeeListColumns({
       },
       {
         id: "contact",
-        header: "Liên hệ",
+        header: t("employees:directoryWizard.list.columns.contact"),
         width: getTableColWidthPx("CONTACT"),
         minWidth: `${TABLE_COL_WIDTH.CONTACT}px`,
         cell: (employee) => (
           <div className="min-w-0 flex flex-col justify-center">
             <p
-              className="text-sm font-medium leading-5 text-foreground truncate"
+              className="text-sm/5 font-medium  text-foreground truncate"
               title={employee.phone || "—"}
             >
               {employee.phone || "—"}
             </p>
-            <p className="text-xs leading-4 text-muted-foreground truncate" title={employee.email}>
+            <p className="text-xs/4  text-muted-foreground truncate" title={employee.email}>
               {employee.email}
             </p>
           </div>
@@ -129,13 +128,13 @@ export function useEmployeeListColumns({
       },
       {
         id: "startDate",
-        header: "Ngày vào làm",
+        header: t("employees:directoryWizard.list.columns.startDate"),
         width: getTableColWidthPx("DATE"),
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         hideBelow: "lg",
         cell: (employee) => {
           const dateStr = employee.startDate
-            ? new Date(employee.startDate).toLocaleDateString("vi-VN")
+            ? new Date(employee.startDate).toLocaleDateString(dateLocale)
             : "—"
           return (
             <span
@@ -149,7 +148,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "contract",
-        header: "Hợp đồng",
+        header: t("employees:directoryWizard.list.columns.contract"),
         width: getTableColWidthPx("TYPE"),
         minWidth: `${TABLE_COL_WIDTH.TYPE}px`,
         hideBelow: "lg",
@@ -158,13 +157,10 @@ export function useEmployeeListColumns({
           const scheduleLabel = getWorkScheduleTypeLabel(employee.workScheduleType)
           return (
             <div className="min-w-0 flex flex-col justify-center">
-              <p
-                className="text-sm font-medium leading-5 text-foreground truncate"
-                title={typeLabel}
-              >
+              <p className="text-sm/5 font-medium  text-foreground truncate" title={typeLabel}>
                 {typeLabel}
               </p>
-              <p className="text-xs leading-4 text-muted-foreground truncate" title={scheduleLabel}>
+              <p className="text-xs/4  text-muted-foreground truncate" title={scheduleLabel}>
                 {scheduleLabel}
               </p>
             </div>
@@ -173,7 +169,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "status",
-        header: "Trạng thái",
+        header: t("employees:directoryWizard.list.columns.status"),
         width: getTableColWidthPx("STATUS"),
         minWidth: `${TABLE_COL_WIDTH.STATUS}px`,
         cell: (employee) => (
@@ -185,7 +181,7 @@ export function useEmployeeListColumns({
       },
       {
         id: "actions",
-        header: "Thao tác",
+        header: t("employees:directoryWizard.list.columns.actions"),
         align: "center",
         width: getTableColWidthPx("ACTIONS"),
         minWidth: `${TABLE_COL_WIDTH.ACTIONS}px`,
@@ -201,6 +197,6 @@ export function useEmployeeListColumns({
         ),
       },
     ],
-    [isAdminOrManager, onDelete, onReinstate, onUnlock, onEdit, onView],
+    [dateLocale, isAdminOrManager, onDelete, onEdit, onReinstate, onUnlock, onView, t],
   )
 }

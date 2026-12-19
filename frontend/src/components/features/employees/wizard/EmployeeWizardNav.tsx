@@ -1,26 +1,32 @@
+import { useLocale } from "@/hooks/use-locale"
 import type { WizardTab } from "@/types/employee-wizard.types"
 
-export interface EmployeeWizardNavProps {
+export interface IEmployeeWizardNavProps {
   activeTab: WizardTab
   onTabChange: (tab: WizardTab) => void
 }
 
-interface TabOption {
+interface ITabOption {
   id: WizardTab
-  label: string
+  labelKey:
+    | "employees:directoryWizard.wizard.tabs.bio"
+    | "employees:directoryWizard.wizard.tabs.job"
+    | "employees:directoryWizard.wizard.tabs.family"
 }
 
-const WIZARD_TABS: TabOption[] = [
-  { id: "bio", label: "Sơ yếu lý lịch" },
-  { id: "job", label: "Công việc" },
-  { id: "family", label: "Thành viên gia đình" },
+const WIZARD_TABS: ITabOption[] = [
+  { id: "bio", labelKey: "employees:directoryWizard.wizard.tabs.bio" },
+  { id: "job", labelKey: "employees:directoryWizard.wizard.tabs.job" },
+  { id: "family", labelKey: "employees:directoryWizard.wizard.tabs.family" },
 ]
 
 /**
  * Top pill-shaped tab navigation bar for the multi-step employee wizard.
  * Pure UI presentational component.
  */
-export function EmployeeWizardNav({ activeTab, onTabChange }: EmployeeWizardNavProps) {
+export function EmployeeWizardNav({ activeTab, onTabChange }: IEmployeeWizardNavProps) {
+  const { t } = useLocale()
+
   return (
     <div className="border border-border rounded-full bg-card overflow-hidden p-1 flex items-center gap-1 shadow-none">
       {WIZARD_TABS.map((tab) => {
@@ -38,7 +44,7 @@ export function EmployeeWizardNav({ activeTab, onTabChange }: EmployeeWizardNavP
                 : "text-muted-foreground hover:bg-muted/50"
             }`}
           >
-            {tab.label}
+            {t(tab.labelKey)}
           </button>
         )
       })}

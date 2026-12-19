@@ -13,7 +13,7 @@ import { eventBus } from "@/libs/event-bus.ts"
  * @property {string} employeeId - Identifier of the employee who submitted the application.
  * @property {string} type - Application type used in the message.
  */
-interface ApplicationNotificationDetails {
+interface IApplicationNotificationDetails {
   employeeId: string
   type: string
 }
@@ -26,7 +26,7 @@ interface ApplicationNotificationDetails {
  * @property {string | null} assignedToId - Assigned approver identifier, if one exists.
  * @property {{ swapWithEmployeeId: string | null } | null} [shiftSwapDetail] - Optional details identifying the swap partner.
  */
-interface ApplicationNotificationRoute extends ApplicationNotificationDetails {
+interface IApplicationNotificationRoute extends IApplicationNotificationDetails {
   status: IApplicationStatus
   assignedToId: string | null
   shiftSwapDetail?: { swapWithEmployeeId: string | null } | null
@@ -35,10 +35,10 @@ interface ApplicationNotificationRoute extends ApplicationNotificationDetails {
 /**
  * Confirms receipt to the applicant and alerts the person responsible for the next step.
  *
- * @param {ApplicationNotificationRoute} application - Persisted application with its current routing information.
+ * @param {IApplicationNotificationRoute} application - Persisted application with its current routing information.
  * @returns {void}
  */
-export function notifyApplicationSubmitted(application: ApplicationNotificationRoute): void {
+export function notifyApplicationSubmitted(application: IApplicationNotificationRoute): void {
   const { SUBMITTED, NEEDS_SWAP_CONFIRMATION, ROUTE } = APPLICATION_NOTIFICATION
   eventBus.emitTyped("notification:create", {
     employeeId: application.employeeId,
@@ -73,10 +73,10 @@ export function notifyApplicationSubmitted(application: ApplicationNotificationR
 /**
  * Alerts the assigned approver when the application is ready for review.
  *
- * @param {ApplicationNotificationRoute} application - Persisted application with its current routing information.
+ * @param {IApplicationNotificationRoute} application - Persisted application with its current routing information.
  * @returns {void}
  */
-export function notifyApplicationApprover(application: ApplicationNotificationRoute): void {
+export function notifyApplicationApprover(application: IApplicationNotificationRoute): void {
   if (
     application.status !== APPLICATION_STATUS.PENDING ||
     !application.assignedToId ||
@@ -99,12 +99,12 @@ export function notifyApplicationApprover(application: ApplicationNotificationRo
 /**
  * Informs the applicant of a recorded approval or rejection.
  *
- * @param {ApplicationNotificationDetails} application - Applicant identifier and application type.
+ * @param {IApplicationNotificationDetails} application - Applicant identifier and application type.
  * @param {typeof APPLICATION_STATUS.APPROVED | typeof APPLICATION_STATUS.REJECTED} status - Recorded decision.
  * @returns {void}
  */
 export function notifyApplicationDecision(
-  application: ApplicationNotificationDetails,
+  application: IApplicationNotificationDetails,
   status: typeof APPLICATION_STATUS.APPROVED | typeof APPLICATION_STATUS.REJECTED,
 ): void {
   const { APPROVED, REJECTED, ROUTE } = APPLICATION_NOTIFICATION

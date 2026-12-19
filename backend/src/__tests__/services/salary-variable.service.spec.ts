@@ -1,15 +1,5 @@
 /// <reference types="jest" />
-import { prisma } from "@/libs/database.ts"
-
 import { SalaryVariableService } from "../../services/salary-variable.service"
-
-jest.mock("@/libs/database.ts", () => ({
-  prisma: {
-    salaryComponent: {
-      findMany: jest.fn(),
-    },
-  },
-}))
 
 jest.mock("@/configs/messages/payroll.message", () => ({
   PAYROLL_MESSAGES: {
@@ -62,8 +52,8 @@ describe("SalaryVariableService", () => {
       create: jest.fn(),
       update: jest.fn(),
       softDelete: jest.fn(),
+      findActiveComponentFormulas: jest.fn().mockResolvedValue([]),
     }
-    ;(prisma.salaryComponent.findMany as jest.Mock).mockResolvedValue([])
     service = new SalaryVariableService(mockRepo)
   })
 
@@ -330,9 +320,7 @@ describe("SalaryVariableService", () => {
     it("UTCID04 - throws AppError 409 when variable is referenced in an active component formula", async () => {
       // Arrange
       mockRepo.findById.mockResolvedValue(existingRecord)
-      ;(prisma.salaryComponent.findMany as jest.Mock).mockResolvedValue([
-        { formula: "baseSalary + ALLOWANCE" },
-      ])
+      mockRepo.findActiveComponentFormulas.mockResolvedValue(["baseSalary + ALLOWANCE"])
 
       // Act & Assert
       await expect(service.deleteVariable("existing-id")).rejects.toThrow(

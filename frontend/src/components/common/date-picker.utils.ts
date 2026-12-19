@@ -1,19 +1,21 @@
-export const DAYS_OF_WEEK = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+/** Ordered weekday translation keys starting Monday for calendar headers. */
+export const CALENDAR_WEEKDAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const
 
-export const MONTH_NAMES = [
-  "Tháng 1",
-  "Tháng 2",
-  "Tháng 3",
-  "Tháng 4",
-  "Tháng 5",
-  "Tháng 6",
-  "Tháng 7",
-  "Tháng 8",
-  "Tháng 9",
-  "Tháng 10",
-  "Tháng 11",
-  "Tháng 12",
-]
+/** Ordered month translation keys indexed 0..11 matching `Date#getMonth`. */
+export const CALENDAR_MONTH_KEYS = [
+  "m0",
+  "m1",
+  "m2",
+  "m3",
+  "m4",
+  "m5",
+  "m6",
+  "m7",
+  "m8",
+  "m9",
+  "m10",
+  "m11",
+] as const
 
 export function formatDisplayDate(dateStr?: string | null): string {
   if (!dateStr) return ""

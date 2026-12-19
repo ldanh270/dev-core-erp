@@ -6,12 +6,14 @@ import {
   type IChatConversationFilter,
 } from "@/config/entities/chat.config"
 import { useDeleteConversation, useUpdateChatSettings } from "@/hooks/chat/use-chat"
-import type { ConversationSummaryDto } from "@/types/chat.types"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import type { IConversationSummaryDto } from "@/types/chat.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { formatDistanceToNow } from "date-fns"
-import { vi } from "date-fns/locale"
+import { enUS, vi } from "date-fns/locale"
 
 /**
  * Hook to manage conversation filtering, search query matching, preview formatting,
@@ -25,7 +27,8 @@ import { vi } from "date-fns/locale"
  *   useConversationList(conversations)
  * ```
  */
-export function useConversationList(conversations: ConversationSummaryDto[]) {
+export function useConversationList(conversations: IConversationSummaryDto[]) {
+  const { t, locale } = useLocale()
   const [searchTerm, setSearchTerm] = useState("")
   const [filterType, setFilterType] = useState<IChatConversationFilter>(
     CHAT_CONVERSATION_FILTER.ALL,
@@ -33,32 +36,38 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
   const updateSettingsMutation = useUpdateChatSettings()
   const deleteConversationMutation = useDeleteConversation()
   const confirm = useConfirm()
+  const dateFnsLocale = locale === SUPPORTED_LOCALES.EN ? enUS : vi
 
   /**
    * Filter and decorate conversations according to active filter and search text.
    */
-  const filteredConversations = useMemo(
-    () =>
-      conversations
-        .filter((conversation) => {
-          const matchesSearch = conversation.title
-            .toLocaleLowerCase()
-            .includes(searchTerm.trim().toLocaleLowerCase())
-          if (filterType === CHAT_CONVERSATION_FILTER.ALL) return matchesSearch
-          return matchesSearch && conversation.type === filterType
-        })
-        .map((conversation) => ({
-          ...conversation,
-          timeAgo: conversation.lastMessage?.createdAt
-            ? formatDistanceToNow(new Date(conversation.lastMessage.createdAt), {
-                addSuffix: true,
-                locale: vi,
-              })
-            : "",
-          lastMessagePreview: getLastMessagePreview(conversation),
-        })),
-    [conversations, filterType, searchTerm],
-  )
+  const filteredConversations = useMemo(() => {
+    const previewLabels: ILastMessagePreviewLabels = {
+      startConversation: t("chat:preview.startConversation"),
+      recalled: t("chat:preview.recalled"),
+      sentImage: t("chat:preview.sentImage"),
+      sentFile: t("chat:preview.sentFile"),
+    }
+
+    return conversations
+      .filter((conversation) => {
+        const matchesSearch = conversation.title
+          .toLocaleLowerCase()
+          .includes(searchTerm.trim().toLocaleLowerCase())
+        if (filterType === CHAT_CONVERSATION_FILTER.ALL) return matchesSearch
+        return matchesSearch && conversation.type === filterType
+      })
+      .map((conversation) => ({
+        ...conversation,
+        timeAgo: conversation.lastMessage?.createdAt
+          ? formatDistanceToNow(new Date(conversation.lastMessage.createdAt), {
+              addSuffix: true,
+              locale: dateFnsLocale,
+            })
+          : "",
+        lastMessagePreview: getLastMessagePreview(conversation, previewLabels),
+      }))
+  }, [conversations, dateFnsLocale, filterType, searchTerm, t])
 
   /**
    * Toggle pinned status for the specified conversation.
@@ -66,7 +75,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle pin state.
    */
   const togglePin = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isPinned: !conversation.isPinned },
@@ -81,7 +90,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle mute state.
    */
   const toggleMute = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isMuted: !conversation.isMuted },
@@ -96,7 +105,7 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to toggle restriction state.
    */
   const toggleRestricted = useCallback(
-    (conversation: ConversationSummaryDto) => {
+    (conversation: IConversationSummaryDto) => {
       updateSettingsMutation.mutate({
         conversationId: conversation.id,
         settings: { isRestricted: !conversation.isRestricted },
@@ -111,17 +120,19 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
    * @param conversation - Target conversation to hide/delete from view.
    */
   const deleteConversation = useCallback(
-    async (conversation: ConversationSummaryDto) => {
+    async (conversation: IConversationSummaryDto) => {
       const confirmed = await confirm({
-        title: "Xoá cuộc trò chuyện?",
-        description: `Cuộc trò chuyện với "${conversation.title}" sẽ bị ẩn khỏi tài khoản của bạn.`,
-        confirmText: "Xoá",
-        cancelText: "Hủy",
+        title: t("chat:confirm.deleteConversationTitle"),
+        description: t("chat:confirm.deleteConversationDescription", {
+          title: conversation.title,
+        }),
+        confirmText: t("chat:confirm.deleteConfirm"),
+        cancelText: t("chat:confirm.cancel"),
         variant: "destructive",
       })
       if (confirmed) deleteConversationMutation.mutate(conversation.id)
     },
-    [confirm, deleteConversationMutation],
+    [confirm, deleteConversationMutation, t],
   )
 
   return {
@@ -138,17 +149,28 @@ export function useConversationList(conversations: ConversationSummaryDto[]) {
   }
 }
 
+interface ILastMessagePreviewLabels {
+  startConversation: string
+  recalled: string
+  sentImage: string
+  sentFile: string
+}
+
 /**
  * Builds a readable conversation preview text from its latest message or default state.
  *
  * @param conversation - The conversation summary holding the latest message metadata.
+ * @param labels - Localized fallback labels for empty, recalled, or media messages.
  * @returns Formatted human-readable message preview string.
  */
-function getLastMessagePreview(conversation: ConversationSummaryDto): string {
+function getLastMessagePreview(
+  conversation: IConversationSummaryDto,
+  labels: ILastMessagePreviewLabels,
+): string {
   const lastMessage = conversation.lastMessage
-  if (!lastMessage) return "Bắt đầu trò chuyện"
-  if (lastMessage.isRecalled) return "Tin nhắn đã được thu hồi"
-  if (lastMessage.type === CHAT_MESSAGE_TYPE.IMAGE) return "Đã gửi một hình ảnh"
-  if (lastMessage.type === CHAT_MESSAGE_TYPE.FILE) return "Đã gửi một tệp đính kèm"
+  if (!lastMessage) return labels.startConversation
+  if (lastMessage.isRecalled) return labels.recalled
+  if (lastMessage.type === CHAT_MESSAGE_TYPE.IMAGE) return labels.sentImage
+  if (lastMessage.type === CHAT_MESSAGE_TYPE.FILE) return labels.sentFile
   return lastMessage.content.replace(/[@#!]\[(.+?)\]\((?:emp|proj|task):[^)]+\)/g, "$1")
 }

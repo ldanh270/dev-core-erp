@@ -1,4 +1,9 @@
-import { APPLICATION_TYPES, LEAVE_TYPE } from "@/config/entities/attendance.config"
+import {
+  APPLICATION_STATUS,
+  APPLICATION_TYPES,
+  LEAVE_SESSION,
+} from "@/config/entities/attendance.config"
+import { i18n } from "@/i18n"
 
 import React from "react"
 
@@ -28,77 +33,112 @@ export const APP_TYPE_META: Record<
   }
 > = {
   [APPLICATION_TYPES.LEAVE.LABEL]: {
-    label: "Nghỉ phép",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.leave.label")
+    },
     icon: Calendar,
     color: "text-violet-600",
     bg: "bg-violet-50",
     border: "border-violet-200",
-    hint: "Xin nghỉ phép năm, thai sản, ốm...",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.leave.hint")
+    },
   },
   [APPLICATION_TYPES.OVERTIME.LABEL]: {
-    label: "Tăng ca",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.overtime.label")
+    },
     icon: Clock,
     color: "text-amber-600",
     bg: "bg-amber-50",
     border: "border-amber-200",
-    hint: "Đăng ký tăng ca ngoài ca",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.overtime.hint")
+    },
   },
   [APPLICATION_TYPES.WORK_FROM_HOME.LABEL]: {
-    label: "Làm việc từ xa",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.workFromHome.label")
+    },
     icon: Laptop,
     color: "text-sky-600",
     bg: "bg-sky-50",
     border: "border-sky-200",
-    hint: "Làm việc từ xa / tại nhà",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.workFromHome.hint")
+    },
   },
   [APPLICATION_TYPES.SHIFT_SWAP.LABEL]: {
-    label: "Đổi ca",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.shiftSwap.label")
+    },
     icon: Repeat2,
     color: "text-teal-600",
     bg: "bg-teal-50",
     border: "border-teal-200",
-    hint: "Đề xuất đổi ca với đồng nghiệp",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.shiftSwap.hint")
+    },
   },
   [APPLICATION_TYPES.LATE_EARLY.LABEL]: {
-    label: "Đi muộn/Về sớm",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.lateEarly.label")
+    },
     icon: CalendarClock,
     color: "text-rose-600",
     bg: "bg-rose-50",
     border: "border-rose-200",
-    hint: "Thông báo đi muộn hoặc về sớm",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.lateEarly.hint")
+    },
   },
-
   [APPLICATION_TYPES.RESIGNATION.LABEL]: {
-    label: "Thôi việc",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.resignation.label")
+    },
     icon: UserMinus,
     color: "text-slate-600",
     bg: "bg-slate-100",
     border: "border-slate-200",
-    hint: "Thông báo xin nghỉ việc",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.resignation.hint")
+    },
   },
   [APPLICATION_TYPES.FORGOT_CARD.LABEL]: {
-    label: "Quên chấm công",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.forgotCard.label")
+    },
     icon: FileCheck2,
     color: "text-primary",
     bg: "bg-primary/10",
     border: "border-primary/20",
-    hint: "Giải trình quên checkin/checkout",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.forgotCard.hint")
+    },
   },
   [APPLICATION_TYPES.REGIME.LABEL]: {
-    label: "Đơn chế độ",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.regime.label")
+    },
     icon: Gift,
     color: "text-primary",
     bg: "bg-primary/10",
     border: "border-primary/20",
-    hint: "Đăng ký hưởng chế độ",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.regime.hint")
+    },
   },
   [APPLICATION_TYPES.RECRUITMENT.LABEL]: {
-    label: "Tuyển dụng",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.recruitment.label")
+    },
     icon: UserPlus,
     color: "text-primary",
     bg: "bg-primary/10",
     border: "border-primary/20",
-    hint: "Đề xuất tuyển dụng nhân sự",
+    get hint(): string {
+      return i18n.t("attendance:recordsSummary.meta.appTypes.recruitment.hint")
+    },
   },
 }
 
@@ -112,36 +152,46 @@ export const STATUS_META: Record<
     icon: React.FC<{ size?: number }>
   }
 > = {
-  pending: {
-    label: "Đang duyệt",
+  [APPLICATION_STATUS.PENDING]: {
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appStatuses.pending")
+    },
     color: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-200",
     icon: Hourglass,
   },
-  partner_pending: {
-    label: "Chờ xác nhận đổi ca",
+  [APPLICATION_STATUS.PARTNER_PENDING]: {
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appStatuses.partnerPending")
+    },
     color: "text-amber-700",
     bg: "bg-amber-50",
     border: "border-amber-200",
     icon: Hourglass,
   },
-  approved: {
-    label: "Đã duyệt",
+  [APPLICATION_STATUS.APPROVED]: {
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appStatuses.approved")
+    },
     color: "text-emerald-700",
     bg: "bg-emerald-50",
     border: "border-emerald-200",
     icon: FileCheck2,
   },
-  rejected: {
-    label: "Không duyệt",
+  [APPLICATION_STATUS.REJECTED]: {
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appStatuses.rejected")
+    },
     color: "text-red-700",
     bg: "bg-red-50",
     border: "border-red-200",
     icon: FileX2,
   },
-  cancelled: {
-    label: "Đã hủy",
+  [APPLICATION_STATUS.CANCELLED]: {
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.appStatuses.cancelled")
+    },
     color: "text-slate-500",
     bg: "bg-slate-50",
     border: "border-slate-200",
@@ -149,18 +199,57 @@ export const STATUS_META: Record<
   },
 }
 
-/** Correct leave type values matching backend LEAVE_TYPE_VALUES enum */
-export const LEAVE_TYPE_OPTIONS = [
-  { value: LEAVE_TYPE.ANNUAL_LEAVE, label: "Nghỉ phép năm" },
-  { value: LEAVE_TYPE.SICK_LEAVE, label: "Nghỉ ốm" },
-  { value: LEAVE_TYPE.MATERNITY_LEAVE, label: "Thai sản" },
-  { value: LEAVE_TYPE.BEREAVEMENT_LEAVE, label: "Nghỉ tang" },
-  { value: LEAVE_TYPE.MARRIAGE_LEAVE, label: "Nghỉ cưới" },
-  { value: LEAVE_TYPE.UNPAID_LEAVE, label: "Nghỉ không lương" },
-  { value: LEAVE_TYPE.OTHER, label: "Khác" },
+/** Leave session granularity options matching backend `LeaveSession` enum. */
+export const LEAVE_SESSION_OPTIONS = [
+  {
+    value: LEAVE_SESSION.FULL_DAY,
+    get label(): string {
+      return i18n.t("leave:session.fullDay")
+    },
+  },
+  {
+    value: LEAVE_SESSION.MORNING,
+    get label(): string {
+      return i18n.t("leave:session.morning")
+    },
+  },
+  {
+    value: LEAVE_SESSION.AFTERNOON,
+    get label(): string {
+      return i18n.t("leave:session.afternoon")
+    },
+  },
 ] as const
 
 export const REGIME_TYPE_OPTIONS = [
-  { value: "paid", label: "Có hưởng lương" },
-  { value: "unpaid", label: "Không lương" },
+  {
+    value: "paid",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.regimeTypes.paid")
+    },
+  },
+  {
+    value: "unpaid",
+    get label(): string {
+      return i18n.t("attendance:recordsSummary.meta.regimeTypes.unpaid")
+    },
+  },
 ] as const
+
+/** Resolves a localized display label for an attendance record status code. */
+export function getAttendanceStatusLabel(status: string): string {
+  switch (status) {
+    case "ON_TIME":
+      return i18n.t("attendance:recordsSummary.attendanceStatus.onTime")
+    case "LATE":
+      return i18n.t("attendance:recordsSummary.attendanceStatus.late")
+    case "EARLY_LEAVE":
+      return i18n.t("attendance:recordsSummary.attendanceStatus.earlyLeave")
+    case "ABSENT":
+      return i18n.t("attendance:recordsSummary.attendanceStatus.absent")
+    case "OVERTIME":
+      return i18n.t("attendance:recordsSummary.attendanceStatus.overtime")
+    default:
+      return status
+  }
+}

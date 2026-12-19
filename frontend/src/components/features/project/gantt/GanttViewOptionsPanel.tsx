@@ -1,4 +1,6 @@
-interface GanttViewOptionsPanelProps {
+import { useLocale } from "@/hooks/use-locale"
+
+interface IGanttViewOptionsPanelProps {
   showEstTime: boolean
   setShowEstTime: (show: boolean) => void
   showAssignee: boolean
@@ -15,12 +17,14 @@ export function GanttViewOptionsPanel({
   setShowAssignee,
   showProgress,
   setShowProgress,
-}: GanttViewOptionsPanelProps) {
+}: IGanttViewOptionsPanelProps) {
+  const { t } = useLocale()
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-muted/10 p-4 rounded-xl border border-border/40 text-xs">
       <div className="space-y-2">
         <h5 className="font-bold text-muted-foreground border-b border-border/20 pb-1">
-          Cột hiển thị
+          {t("project:ganttIssues.gantt.viewOptions.visibleColumns")}
         </h5>
         <div className="space-y-2 pt-1">
           <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -32,7 +36,7 @@ export function GanttViewOptionsPanel({
               }}
               className="rounded border-border/40 size-3.5 text-primary focus:ring-0 focus:ring-offset-0"
             />
-            <span>Ước lượng thời gian & log time (Est)</span>
+            <span>{t("project:ganttIssues.gantt.viewOptions.estimatedTimeLabel")}</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
@@ -43,13 +47,15 @@ export function GanttViewOptionsPanel({
               }}
               className="rounded border-border/40 size-3.5 text-primary focus:ring-0 focus:ring-offset-0"
             />
-            <span>Người thực hiện nhiệm vụ (Assignee)</span>
+            <span>{t("project:ganttIssues.gantt.viewOptions.assigneeLabel")}</span>
           </label>
         </div>
       </div>
 
       <div className="space-y-2">
-        <h5 className="font-bold text-muted-foreground border-b border-border/20 pb-1">Tiến độ</h5>
+        <h5 className="font-bold text-muted-foreground border-b border-border/20 pb-1">
+          {t("project:ganttIssues.gantt.viewOptions.progressHeading")}
+        </h5>
         <div className="space-y-2 pt-1">
           <label className="flex items-center gap-2 cursor-pointer select-none">
             <input
@@ -60,7 +66,7 @@ export function GanttViewOptionsPanel({
               }}
               className="rounded border-border/40 size-3.5 text-primary focus:ring-0 focus:ring-offset-0"
             />
-            <span>Hiển thị nhãn tiến độ dòng thời gian</span>
+            <span>{t("project:ganttIssues.gantt.viewOptions.showProgressLabel")}</span>
           </label>
         </div>
       </div>

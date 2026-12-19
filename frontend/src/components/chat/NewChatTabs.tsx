@@ -5,13 +5,14 @@ import {
   CONVERSATION_TYPE,
 } from "@/config/entities/chat.config"
 import type { NewChatTab } from "@/hooks/chat/use-new-chat-modal"
+import { useLocale } from "@/hooks/use-locale"
 
 import { User, Users } from "lucide-react"
 
 /**
  * Properties for the new chat modal tab switch controls.
  */
-interface NewChatTabsProps {
+interface INewChatTabsProps {
   /** The currently active tab (direct or group). */
   tab: NewChatTab
   /** Callback fired when a tab is selected by the user. */
@@ -21,10 +22,12 @@ interface NewChatTabsProps {
 /**
  * Renders tab selector buttons for switching between direct 1-1 chat creation and group chat creation.
  *
- * @param props - Component properties conforming to {@link NewChatTabsProps}.
+ * @param props - Component properties conforming to {@link INewChatTabsProps}.
  * @returns Rendered tab switcher element.
  */
-export function NewChatTabs({ tab, onTabChange }: NewChatTabsProps) {
+export function NewChatTabs({ tab, onTabChange }: INewChatTabsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex border-b border-border bg-muted/40 p-1">
       <Button
@@ -40,8 +43,8 @@ export function NewChatTabs({ tab, onTabChange }: NewChatTabsProps) {
         }}
         className="flex-1"
       >
-        <User className="h-3.5 w-3.5" />
-        Nhắn tin 1-1
+        <User className="size-3.5 " />
+        {t("chat:newChat.directTab")}
       </Button>
       <Button
         type="button"
@@ -56,8 +59,8 @@ export function NewChatTabs({ tab, onTabChange }: NewChatTabsProps) {
         }}
         className="flex-1"
       >
-        <Users className="h-3.5 w-3.5" />
-        Tạo nhóm chat
+        <Users className="size-3.5 " />
+        {t("chat:newChat.groupTab")}
       </Button>
     </div>
   )

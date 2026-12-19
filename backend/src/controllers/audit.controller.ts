@@ -1,7 +1,12 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { AuthRequest } from "@/middlewares/auth.middleware.ts"
+import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { ListAuditQuerySchemaType } from "@/schemas/audit.schema.ts"
-import { ApiResponse, AuthorizationAuditLog, IAuditService, PaginatedAuditLogsDto } from "@/types"
+import {
+  IApiResponse,
+  IAuditService,
+  IAuthorizationAuditLog,
+  IPaginatedAuditLogsDto,
+} from "@/types"
 
 import { Response } from "express"
 
@@ -15,7 +20,7 @@ export class AuditController {
    * GET /api/audit
    * Lists all audit logs.
    */
-  list = async (req: AuthRequest, res: Response<ApiResponse<PaginatedAuditLogsDto>>) => {
+  list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedAuditLogsDto>>) => {
     const query = req.query as unknown as ListAuditQuerySchemaType
     const paginated = await this.service.listLogs(query)
     res.status(HttpStatusCode.OK).json({ data: paginated, error: null })
@@ -25,7 +30,7 @@ export class AuditController {
    * GET /api/audit/:id
    * Retrieves details of a specific audit log by ID.
    */
-  getOne = async (req: AuthRequest, res: Response<ApiResponse<AuthorizationAuditLog>>) => {
+  getOne = async (req: IAuthRequest, res: Response<IApiResponse<IAuthorizationAuditLog>>) => {
     const log = await this.service.getLogById(String(req.params.id))
     res.status(HttpStatusCode.OK).json({ data: log, error: null })
   }
@@ -34,7 +39,10 @@ export class AuditController {
    * GET /api/employees/:id/audit
    * Lists audit logs targetting a specific employee.
    */
-  listByEmployee = async (req: AuthRequest, res: Response<ApiResponse<PaginatedAuditLogsDto>>) => {
+  listByEmployee = async (
+    req: IAuthRequest,
+    res: Response<IApiResponse<IPaginatedAuditLogsDto>>,
+  ) => {
     const query = req.query as unknown as Omit<ListAuditQuerySchemaType, "targetEmployeeId">
     const employeeId = String(req.params.id)
     const paginated = await this.service.listLogsByEmployee(employeeId, query)
@@ -45,7 +53,7 @@ export class AuditController {
    * GET /api/roles/:id/audit
    * Lists audit logs targetting a specific role.
    */
-  listByRole = async (req: AuthRequest, res: Response<ApiResponse<PaginatedAuditLogsDto>>) => {
+  listByRole = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedAuditLogsDto>>) => {
     const query = req.query as unknown as Omit<ListAuditQuerySchemaType, "targetRoleId">
     const roleId = String(req.params.id)
     const paginated = await this.service.listLogsByRole(roleId, query)

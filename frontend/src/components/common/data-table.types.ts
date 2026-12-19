@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import type { LucideIcon } from "lucide-react"
 
-export interface DataTableColumn<T> {
+export interface IDataTableColumn<T> {
   id: string
   header: ReactNode | string
   className?: string
@@ -24,14 +24,14 @@ export interface DataTableColumn<T> {
   truncate?: boolean
 }
 
-export interface DataTableTabItem {
+export interface IDataTableTabItem {
   id: string
   label: string
   count?: number | string
   icon?: LucideIcon
 }
 
-export interface DataTablePaginationConfig {
+export interface IDataTablePaginationConfig {
   currentPage: number
   totalPages: number
   totalItems?: number
@@ -41,7 +41,50 @@ export interface DataTablePaginationConfig {
   pageSizeOptions?: number[]
 }
 
-export interface DataTablePageProps<T> {
+export interface IDataTableRowAction<T> {
+  id: string
+  label: string
+  icon?: LucideIcon
+  onClick: (item: T) => void
+  variant?: "default" | "destructive"
+  disabled?: boolean
+  hidden?: boolean
+  separatorBefore?: boolean
+}
+
+export interface IDataTableDetailDrawerConfig<T> {
+  /** Optional controlled open state (e.g. when also opened via deep-link or row action menu). */
+  isOpen?: boolean
+  /** Optional controlled selected item; when omitted, DataTablePage manages selection internally. */
+  selectedItem?: T | null
+  /** Called when the drawer is closed (required when using controlled `isOpen` / `selectedItem`). */
+  onClose?: () => void
+  title?: (item: T | null) => ReactNode
+  description?: (item: T | null) => ReactNode
+  render: (item: T | null, controls: { close: () => void }) => ReactNode
+  footer?: (item: T | null, controls: { close: () => void }) => ReactNode
+  /** Renders a standard "Đóng" outline button in the footer when `footer` is omitted. Defaults to true. */
+  showDefaultCloseFooter?: boolean
+  widthClassName?: string
+  contentClassName?: string
+}
+
+/**
+ * Configuration for pinning leading or named columns on the left while horizontally scrolling.
+ * Pass a number shorthand (e.g. `2`) to pin the first N visible columns, or an options object.
+ */
+export interface IDataTableStickyConfig {
+  /** Pins the first `count` visible columns from the left. */
+  count?: number
+  /** Pins specific columns by `id` in addition to any column-level `sticky: true`. */
+  columnIds?: readonly string[]
+  /** Minimum breakpoint at which column pinning activates. Defaults to `"md"` (>= 768px). */
+  minBreakpoint?: "always" | "md" | "lg"
+}
+
+export type DataTableStickyColumnsProp = number | IDataTableStickyConfig
+
+export interface IDataTablePageProps<T> {
   title: string
   description?: string
   backHref?: string
@@ -67,7 +110,7 @@ export interface DataTablePageProps<T> {
   containerClassName?: string
   density?: "normal" | "compact"
   tabs?: {
-    items: DataTableTabItem[]
+    items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
   }
@@ -81,13 +124,23 @@ export interface DataTablePageProps<T> {
   onResetFilters?: () => void
   filters?: ReactNode
   toolbarActions?: ReactNode
-  columns: DataTableColumn<T>[]
+  columns: IDataTableColumn<T>[]
+  /** Pins important leading/named columns on the left while scrolling wide tables horizontally. */
+  stickyColumns?: DataTableStickyColumnsProp
   data: T[]
   keyExtractor?: (item: T, index: number) => string | number
   renderRows?: () => ReactNode
   onRowClick?: (item: T, index: number) => void
   onRowContextMenu?: (e: React.MouseEvent, item: T, index: number) => void
   rowClassName?: (item: T, index: number) => string | undefined
+  /** Optional declarative action menu rendered as the trailing "Thao tác" column. */
+  rowActions?: IDataTableRowAction<T>[] | ((item: T, index: number) => IDataTableRowAction<T>[])
+  /** Header label for the declarative `rowActions` column. Defaults to "Thao tác". */
+  rowActionsHeader?: string
+  /** Built-in detail drawer opened automatically when a row is clicked. */
+  detailDrawer?: IDataTableDetailDrawerConfig<T>
+  /** Highlights the currently selected row (e.g. when a controlled detail drawer is open). */
+  activeRowKey?: string | number | null
   isLoading?: boolean
   loadingRowsCount?: number
   emptyState?: {
@@ -96,6 +149,6 @@ export interface DataTablePageProps<T> {
     description?: string
     action?: ReactNode
   }
-  pagination?: DataTablePaginationConfig
+  pagination?: IDataTablePaginationConfig
   extraContent?: ReactNode
 }

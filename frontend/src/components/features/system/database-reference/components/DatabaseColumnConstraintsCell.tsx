@@ -1,13 +1,14 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { ExternalLink } from "lucide-react"
 
-import type { ColumnDef, OutgoingRelation } from "../database-reference.types"
+import type { IColumnDef, IOutgoingRelation } from "../database-reference.types"
 
-interface ColumnConstraintsCellProps {
-  column: ColumnDef
-  outgoingRelations: OutgoingRelation[]
+interface IColumnConstraintsCellProps {
+  column: IColumnDef
+  outgoingRelations: IOutgoingRelation[]
   onSelectTable: (tableName: string) => void
 }
 
@@ -18,7 +19,9 @@ export function ColumnConstraintsCell({
   column,
   outgoingRelations,
   onSelectTable,
-}: ColumnConstraintsCellProps) {
+}: IColumnConstraintsCellProps) {
+  const { t } = useLocale()
+
   return (
     <div className="space-y-1.5 text-xs">
       {column.isPk && (
@@ -77,7 +80,9 @@ export function ColumnConstraintsCell({
 
       {column.defaultValue && (
         <div className="font-mono text-[11px] text-muted-foreground">
-          Mặc định: {column.defaultValue}
+          {t("security:databaseReference.sheet.columns.defaultValue", {
+            value: column.defaultValue,
+          })}
         </div>
       )}
 

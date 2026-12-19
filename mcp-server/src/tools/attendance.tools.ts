@@ -3,12 +3,10 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { attendanceService } from "../services/attendance.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
 
 export const registerAttendanceTools = () => {
-  // ═══════════════════════════════════════════════════════════════════════════
   // GROUP A — ATTENDANCE (Chấm công)
-  // ═══════════════════════════════════════════════════════════════════════════
 
   // 1. attendance_check_in
   mcpServer.tool(
@@ -24,8 +22,8 @@ export const registerAttendanceTools = () => {
         const session = requireSession(sessionId)
         const data = await attendanceService.checkIn(session, { lat, lng })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Check-in failed", error.message)
+      } catch (error: unknown) {
+        return buildError("Check-in failed", extractErrorMessage(error))
       }
     },
   )
@@ -44,8 +42,8 @@ export const registerAttendanceTools = () => {
         const session = requireSession(sessionId)
         const data = await attendanceService.checkOut(session, { lat, lng })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Check-out failed", error.message)
+      } catch (error: unknown) {
+        return buildError("Check-out failed", extractErrorMessage(error))
       }
     },
   )
@@ -64,8 +62,8 @@ export const registerAttendanceTools = () => {
         const session = requireSession(sessionId)
         const data = await attendanceService.scan(session, { lat, lng })
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Attendance scan failed", error.message)
+      } catch (error: unknown) {
+        return buildError("Attendance scan failed", extractErrorMessage(error))
       }
     },
   )
@@ -91,7 +89,7 @@ export const registerAttendanceTools = () => {
         .optional()
         .describe("Filter by employee ID (Admin/HR only — ignored for regular employees)"),
       status: z
-        .enum(["on_time", "late", "early_leave", "absent", "overtime"])
+        .enum(["ON_TIME", "LATE", "EARLY_LEAVE", "ABSENT", "OVERTIME"])
         .optional()
         .describe("Filter by attendance status"),
     },
@@ -106,8 +104,8 @@ export const registerAttendanceTools = () => {
         }
         const data = await attendanceService.getHistory(session, params)
         return buildSuccess(data)
-      } catch (error: any) {
-        return buildError("Failed to fetch attendance history", error.message)
+      } catch (error: unknown) {
+        return buildError("Failed to fetch attendance history", extractErrorMessage(error))
       }
     },
   )

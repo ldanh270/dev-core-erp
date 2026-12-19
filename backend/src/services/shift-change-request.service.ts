@@ -23,7 +23,7 @@ export class ShiftChangeRequestService implements IShiftChangeRequestService {
    * @returns The created shift change request.
    * @throws {AppError} If the employee attempts to swap with themselves.
    */
-  async submitRequest(data: ISubmitShiftChangeRequestDTO): Promise<any> {
+  async submitRequest(data: ISubmitShiftChangeRequestDTO): Promise<unknown> {
     // Prevent employee from requesting swap with themselves
     if (data.employeeId === data.swapWithEmployeeId) {
       throw new AppError(

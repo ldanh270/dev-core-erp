@@ -1,15 +1,15 @@
 import { TASK_STATUS } from "@/configs/entities/project.config.ts"
 import {
-  CompletedTaskSuggestionRow,
-  CreateTaskDto,
+  ICompletedTaskSuggestionRow,
+  ICreateTaskDto,
+  IPaginatedTasksDto,
+  ITask,
+  ITaskListQuery,
   ITaskRepository,
-  PaginatedTasksDto,
-  Task,
-  TaskListQuery,
+  IUpdateTaskDto,
   TaskPriority,
   TaskStatus,
   TaskTracker,
-  UpdateTaskDto,
 } from "@/types"
 
 import {
@@ -67,7 +67,7 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
    * Maps Prisma task data to domain model
    * Transforms database representation to business logic representation
    */
-  protected mapToDomain(task: PrismaTaskWithRelations): Task {
+  protected mapToDomain(task: PrismaTaskWithRelations): ITask {
     return {
       id: task.id,
       projectId: task.projectId,
@@ -120,7 +120,7 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
    * Includes related project and employee information
    * Returns null if task does not exist
    */
-  async findById(id: string): Promise<Task | null> {
+  async findById(id: string): Promise<ITask | null> {
     const task = await this.prisma.task.findUnique({
       where: { id },
       include: TASK_DEFAULT_INCLUDE,
@@ -134,7 +134,7 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
    * Supports search by title and description
    * Supports sorting and pagination
    */
-  async listTasks(query: TaskListQuery): Promise<PaginatedTasksDto> {
+  async listTasks(query: ITaskListQuery): Promise<IPaginatedTasksDto> {
     const {
       projectId,
       page = 1,
@@ -229,7 +229,7 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
    * Creates a new task in the database
    * Sets initial status and dueDate based on provided data
    */
-  async createTask(data: CreateTaskDto & { createdById: string }): Promise<Task> {
+  async createTask(data: ICreateTaskDto & { createdById: string }): Promise<ITask> {
     const task = await this.prisma.task.create({
       data: {
         projectId: data.projectId,
@@ -258,7 +258,7 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
    * Handles null values to allow clearing optional fields
    * Returns updated task or null if not found
    */
-  async updateTask(id: string, data: UpdateTaskDto): Promise<Task | null> {
+  async updateTask(id: string, data: IUpdateTaskDto): Promise<ITask | null> {
     const updateData: Prisma.TaskUncheckedUpdateInput = {
       title: data.title,
       description: data.description,
@@ -367,8 +367,8 @@ export class PrismaTaskRepository extends BaseRepository implements ITaskReposit
   async listRecentCompletedByAssignees(
     assigneeIds: string[],
     perAssigneeLimit = 20,
-  ): Promise<Map<string, CompletedTaskSuggestionRow[]>> {
-    const grouped = new Map<string, CompletedTaskSuggestionRow[]>()
+  ): Promise<Map<string, ICompletedTaskSuggestionRow[]>> {
+    const grouped = new Map<string, ICompletedTaskSuggestionRow[]>()
     if (assigneeIds.length === 0) return grouped
 
     const rows = await this.prisma.$queryRaw<

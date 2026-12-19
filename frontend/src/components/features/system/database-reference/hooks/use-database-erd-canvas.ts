@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 
-interface UseDatabaseErdCanvasParams {
+interface IUseDatabaseErdCanvasParams {
   isPanning: boolean
   selectedTableName: string | null
 }
@@ -11,7 +11,10 @@ interface UseDatabaseErdCanvasParams {
  * @param params - Canvas panning state and selected table name.
  * @returns Active focus table name and hover handler.
  */
-export function useDatabaseErdCanvas({ isPanning, selectedTableName }: UseDatabaseErdCanvasParams) {
+export function useDatabaseErdCanvas({
+  isPanning,
+  selectedTableName,
+}: IUseDatabaseErdCanvasParams) {
   const [hoveredTableName, setHoveredTableName] = useState<string | null>(null)
   const isPanningRef = useRef(isPanning)
 

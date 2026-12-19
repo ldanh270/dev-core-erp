@@ -1,7 +1,7 @@
 import { PAYROLL_STATUS } from "@/configs/entities/payroll.config.ts"
 import { NotificationService } from "@/services/notification.service.ts"
 import { PayrollNotificationService } from "@/services/payroll-notification.service.ts"
-import type { Notification } from "@/types/notification.types.ts"
+import type { INotification } from "@/types/notification.types.ts"
 
 import { InMemoryNotificationRepository } from "../helpers/in-memory-notification.repository"
 
@@ -24,14 +24,14 @@ describe("PayrollNotificationService", () => {
      */
     const findApproverIds = jest.fn().mockResolvedValue(["approver"])
     const inbox = new NotificationService(new InMemoryNotificationRepository())
-    const received: Notification[] = []
+    const received: INotification[] = []
     const unsubscribeOther = inbox.subscribeToStream("other-employee", (notification) => {
       received.push(notification)
     })
     const unsubscribeEmployee = inbox.subscribeToStream("employee", (notification) => {
       received.push(notification)
     })
-    const approvals: Notification[] = []
+    const approvals: INotification[] = []
     const unsubscribeApprover = inbox.subscribeToStream("approver", (notification) => {
       approvals.push(notification)
     })

@@ -1,4 +1,4 @@
-export interface ProjectTaskStatus {
+export interface IProjectTaskStatus {
   id: string
   projectId: string
   name: string
@@ -10,7 +10,7 @@ export interface ProjectTaskStatus {
   updatedAt: string
 }
 
-export interface CreateProjectTaskStatusDto {
+export interface ICreateProjectTaskStatusDto {
   name: string
   color?: string
   order?: number
@@ -18,7 +18,7 @@ export interface CreateProjectTaskStatusDto {
   isCompleted?: boolean
 }
 
-export interface UpdateProjectTaskStatusDto {
+export interface IUpdateProjectTaskStatusDto {
   name?: string
   color?: string
   order?: number

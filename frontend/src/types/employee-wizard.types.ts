@@ -30,7 +30,7 @@ export interface IFamilyMemberItem {
 }
 
 export interface IEmployeeWizardFormData {
-  // Tab 1: Sơ yếu lý lịch
+  // Tab 1: Biography & personal profile
   fullName: string
   gender: string
   dateOfBirth: string
@@ -48,18 +48,18 @@ export interface IEmployeeWizardFormData {
   idFrontUrl?: string
   idBackUrl?: string
 
-  // Liên hệ
+  // Contact details
   phone: string
   email: string
   currentAddress: string
   currentProvince: string
   currentDistrict: string
 
-  // Học vấn & Kinh nghiệm
+  // Education & work history
   educations: IEducationItem[]
   experiences: IExperienceItem[]
 
-  // Tab 2: Công việc
+  // Tab 2: Employment details
   employeeCode: string
   workLocation: string
   department: string
@@ -68,14 +68,14 @@ export interface IEmployeeWizardFormData {
   workScheduleType: string
   managerId: string
 
-  // Tài khoản
+  // Account credentials
   username: string
   password?: string
   role: string
   autoGenUsername: boolean
   autoGenPassword: boolean
 
-  // Tab 3: Thành viên gia đình
+  // Tab 3: Family & household members
   familyCode: string
   headFullName: string
   headPhone: string

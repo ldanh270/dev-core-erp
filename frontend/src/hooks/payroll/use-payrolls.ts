@@ -9,10 +9,10 @@ import {
   getPayrolls,
   rejectPayroll,
 } from "@/lib/api/payroll.api"
+import { toast } from "@/lib/toast"
 import type { IPayslip } from "@/types/payroll.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 
 /**
  * Query and mutation hooks for fetching, generating, and approving monthly payroll batches.

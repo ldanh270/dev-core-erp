@@ -8,13 +8,14 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 
 import { Settings } from "lucide-react"
 
-import { KanbanColorPicker } from "./ProjectKanbanDialogs"
+import { KanbanColorPicker } from "./KanbanColorPicker"
 
-interface KanbanEditColumnDialogProps {
+interface IKanbanEditColumnDialogProps {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   columnName: string
@@ -25,7 +26,7 @@ interface KanbanEditColumnDialogProps {
   setColumnIsCompleted: (isCompleted: boolean) => void
   columnIsDefault: boolean
   setColumnIsDefault: (isDefault: boolean) => void
-  selectedColumn: ProjectTaskStatus | null
+  selectedColumn: IProjectTaskStatus | null
   onSubmit: (e: React.FormEvent) => void
   isUpdating: boolean
 }
@@ -45,20 +46,22 @@ export function KanbanEditColumnDialog({
   selectedColumn,
   onSubmit,
   isUpdating,
-}: KanbanEditColumnDialogProps) {
+}: IKanbanEditColumnDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-xl border-border bg-popover max-w-sm">
         <DialogHeader>
           <DialogTitle className="text-base font-bold flex items-center gap-2">
             <Settings className="size-4 text-primary" />
-            Cấu hình cột trạng thái
+            {t("project:tasksKanban.kanban.editDialog.title")}
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label htmlFor="edit-kanban-status-name" className="text-xs font-bold text-foreground">
-              Tên cột trạng thái
+              {t("project:tasksKanban.kanban.columnDialog.nameLabel")}
             </Label>
             <Input
               id="edit-kanban-status-name"
@@ -66,7 +69,7 @@ export function KanbanEditColumnDialog({
               onChange={(e) => {
                 setColumnName(e.target.value)
               }}
-              placeholder="Ví dụ: Đang đợi, QC, Hoàn tất..."
+              placeholder={t("project:tasksKanban.kanban.columnDialog.namePlaceholder")}
               required
               className="h-9 text-xs border-border rounded-full"
             />
@@ -84,7 +87,7 @@ export function KanbanEditColumnDialog({
                 }}
                 className="size-4 text-primary border-border rounded"
               />
-              Đánh dấu là cột hoàn thành (isCompleted)
+              {t("project:tasksKanban.kanban.columnDialog.isCompletedLabel")}
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer text-xs font-medium text-foreground">
@@ -97,7 +100,7 @@ export function KanbanEditColumnDialog({
                 disabled={selectedColumn?.isDefault}
                 className="size-4 text-primary border-border rounded disabled:opacity-40"
               />
-              Trạng thái mặc định khi tạo issue (isDefault)
+              {t("project:tasksKanban.kanban.columnDialog.isDefaultLabel")}
             </label>
           </div>
 
@@ -110,14 +113,14 @@ export function KanbanEditColumnDialog({
               }}
               className="h-9 text-xs rounded-full"
             >
-              Hủy
+              {t("project:tasksKanban.common.cancel")}
             </Button>
             <Button
               type="submit"
               disabled={isUpdating}
               className="h-9 text-xs rounded-full font-bold px-4"
             >
-              Lưu cấu hình
+              {t("project:tasksKanban.kanban.editDialog.submit")}
             </Button>
           </DialogFooter>
         </form>

@@ -1,10 +1,12 @@
 ﻿import { PROJECT_STATUS, PROJECT_STATUS_LABELS } from "@/config/entities/project.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
-import type { Project } from "@/types/project.types"
+import type { IProject } from "@/types/project.types"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -15,12 +17,42 @@ import { useSearchParams } from "react-router-dom"
  * Predefined status tabs for project list filtering.
  */
 export const PROJECT_STATUS_TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: PROJECT_STATUS.PLANNING, label: PROJECT_STATUS_LABELS.planning },
-  { id: PROJECT_STATUS.ACTIVE, label: PROJECT_STATUS_LABELS.active },
-  { id: PROJECT_STATUS.ON_HOLD, label: PROJECT_STATUS_LABELS.on_hold },
-  { id: PROJECT_STATUS.COMPLETED, label: PROJECT_STATUS_LABELS.completed },
-  { id: PROJECT_STATUS.CANCELLED, label: PROJECT_STATUS_LABELS.cancelled },
+  {
+    id: "all",
+    get label(): string {
+      return i18n.t("project:hooks.list.allTab")
+    },
+  },
+  {
+    id: PROJECT_STATUS.PLANNING,
+    get label(): string {
+      return PROJECT_STATUS_LABELS.PLANNING
+    },
+  },
+  {
+    id: PROJECT_STATUS.ACTIVE,
+    get label(): string {
+      return PROJECT_STATUS_LABELS.ACTIVE
+    },
+  },
+  {
+    id: PROJECT_STATUS.ON_HOLD,
+    get label(): string {
+      return PROJECT_STATUS_LABELS.ON_HOLD
+    },
+  },
+  {
+    id: PROJECT_STATUS.COMPLETED,
+    get label(): string {
+      return PROJECT_STATUS_LABELS.COMPLETED
+    },
+  },
+  {
+    id: PROJECT_STATUS.CANCELLED,
+    get label(): string {
+      return PROJECT_STATUS_LABELS.CANCELLED
+    },
+  },
 ] as const
 
 /**
@@ -28,6 +60,7 @@ export const PROJECT_STATUS_TABS = [
  * Adheres strictly to Single Responsibility Principle (SRP) and Dependency Inversion (DIP).
  */
 export function useProjectListManagement() {
+  const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
@@ -58,11 +91,11 @@ export function useProjectListManagement() {
       return dbTrackers.map((t) => ({ key: t.code, label: `${t.name} (${t.code})` }))
     }
     return [
-      { key: "feature", label: "Tính năng (feature)" },
-      { key: "bug", label: "Lỗi (bug)" },
-      { key: "support", label: "Hỗ trợ (support)" },
+      { key: "feature", label: t("project:hooks.list.defaultTrackerFeature") },
+      { key: "bug", label: t("project:hooks.list.defaultTrackerBug") },
+      { key: "support", label: t("project:hooks.list.defaultTrackerSupport") },
     ]
-  }, [dbTrackers])
+  }, [dbTrackers, t])
 
   const handleTabChange = useCallback(
     (tabId: string) => {
@@ -120,7 +153,7 @@ export function useProjectListManagement() {
   )
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((p: Project) => {
+    return projects.filter((p: IProject) => {
       const matchesSearch =
         p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))

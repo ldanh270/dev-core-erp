@@ -2,13 +2,13 @@ import { DEFAULT_PROJECT_TASK_STATUSES } from "@/configs/entities/project.config
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import {
-  CreateProjectTaskStatusDto,
+  ICreateProjectTaskStatusDto,
   IProjectRepository,
+  IProjectTaskStatus,
   IProjectTaskStatusRepository,
   IProjectTaskStatusService,
   ITaskRepository,
-  ProjectTaskStatus,
-  UpdateProjectTaskStatusDto,
+  IUpdateProjectTaskStatusDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 import { mapStatusNameToEnum } from "@/utils/status-mapping.util.ts"
@@ -77,7 +77,7 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
   /**
    * Returns one custom status after confirming the caller can access the project.
    */
-  async getStatus(id: string, userId: string): Promise<ProjectTaskStatus | null> {
+  async getStatus(id: string, userId: string): Promise<IProjectTaskStatus | null> {
     const status = await this.repository.findById(id)
     if (!status) {
       throw new AppError("Status not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -89,7 +89,7 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
   /**
    * Lists all custom statuses configured for a project.
    */
-  async listStatuses(projectId: string, userId: string): Promise<ProjectTaskStatus[]> {
+  async listStatuses(projectId: string, userId: string): Promise<IProjectTaskStatus[]> {
     await this.checkProjectAccess(projectId, userId)
     return this.repository.listByProjectId(projectId)
   }
@@ -97,7 +97,10 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
   /**
    * Creates a new status column and ensures default/order rules remain valid.
    */
-  async createStatus(data: CreateProjectTaskStatusDto, userId: string): Promise<ProjectTaskStatus> {
+  async createStatus(
+    data: ICreateProjectTaskStatusDto,
+    userId: string,
+  ): Promise<IProjectTaskStatus> {
     await this.checkProjectAccess(data.projectId, userId, true)
 
     const existing = await this.repository.findByProjectAndName(data.projectId, data.name)
@@ -131,9 +134,9 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
    */
   async updateStatus(
     id: string,
-    data: UpdateProjectTaskStatusDto,
+    data: IUpdateProjectTaskStatusDto,
     userId: string,
-  ): Promise<ProjectTaskStatus | null> {
+  ): Promise<IProjectTaskStatus | null> {
     const status = await this.repository.findById(id)
     if (!status) {
       throw new AppError("Status not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
@@ -235,8 +238,8 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
   /**
    * Seeds the standard default status columns for a newly created project.
    */
-  async createDefaultStatuses(projectId: string): Promise<ProjectTaskStatus[]> {
-    const created: ProjectTaskStatus[] = []
+  async createDefaultStatuses(projectId: string): Promise<IProjectTaskStatus[]> {
+    const created: IProjectTaskStatus[] = []
     for (const item of DEFAULT_PROJECT_TASK_STATUSES) {
       const status = await this.repository.create({
         projectId,

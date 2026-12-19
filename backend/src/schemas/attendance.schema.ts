@@ -6,22 +6,22 @@ import {
   HOLIDAY_SCOPE,
   HOLIDAY_SCOPE_VALUES,
   HOLIDAY_TYPES,
-  LEAVE_TYPE_VALUES,
   REGIME_TYPES,
 } from "@/configs/entities/attendance.config.ts"
+import { LEAVE_SESSION_VALUES } from "@/configs/entities/leave.config.ts"
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { APPLICATION_RULES } from "@/configs/rules/attendance.config.ts"
 
 import { z } from "zod"
 
-// ─── GPS ──────────────────────────────────────────────────────
+// GPS
 
 const gpsScanSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 })
 
-// ─── ATTENDANCE RECORD (Check In/Out) ────────────────────────
+// ATTENDANCE RECORD (Check In/Out)
 
 export const checkInSchema = z
   .object({
@@ -39,7 +39,7 @@ export const checkOutSchema = z
 
 export type CheckOutSchemaType = z.infer<typeof checkOutSchema>
 
-// ─── QUERY & REPORT ──────────────────────────────────────────
+// QUERY & REPORT
 
 export const attendanceRecordQuerySchema = z
   .object({
@@ -77,7 +77,7 @@ export const attendanceMatrixQuerySchema = z
 
 export type AttendanceMatrixQuerySchemaType = z.infer<typeof attendanceMatrixQuerySchema>
 
-// ─── SHARED DATE FIELD ───────────────────────────────────────
+// SHARED DATE FIELD
 
 const dateString = z
   .string()
@@ -91,17 +91,17 @@ const baseApplicationFields = {
   assignedToId: z.string().cuid("Invalid assignedTo employee ID").optional(),
 }
 
-// ─── TYPE-SPECIFIC APPLICATION SCHEMAS ───────────────────────
+// TYPE-SPECIFIC APPLICATION SCHEMAS
 
-/** leave: nghỉ phép — requires leaveType + regimeType */
+/** leave: nghỉ phép — unified PAID/UNPAID pool with optional session scope */
 const leaveApplicationSchema = z
   .object({
-    type: z.literal("leave"),
+    type: z.literal("LEAVE"),
     ...baseApplicationFields,
     endDate: dateString, // required for leave
     detail: z.object({
-      leaveType: z.enum(LEAVE_TYPE_VALUES),
       regimeType: z.enum(REGIME_TYPES),
+      session: z.enum(LEAVE_SESSION_VALUES).optional().default("FULL_DAY"),
       documentUrl: z.string().url("Invalid URL format").optional(),
     }),
   })
@@ -110,7 +110,7 @@ const leaveApplicationSchema = z
 /** overtime: làm thêm giờ — requires employeeShiftId */
 const overtimeApplicationSchema = z
   .object({
-    type: z.literal("overtime"),
+    type: z.literal("OVERTIME"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -121,7 +121,7 @@ const overtimeApplicationSchema = z
 /** work_from_home: WFH — optional location */
 const workFromHomeApplicationSchema = z
   .object({
-    type: z.literal("work_from_home"),
+    type: z.literal("WORK_FROM_HOME"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -133,7 +133,7 @@ const workFromHomeApplicationSchema = z
 /** shift_swap: đổi ca — requires own employeeShiftId, optionally target */
 const shiftSwapApplicationSchema = z
   .object({
-    type: z.literal("shift_swap"),
+    type: z.literal("SHIFT_SWAP"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -147,7 +147,7 @@ const shiftSwapApplicationSchema = z
 /** late_early: đi muộn/về sớm — requires shift ref + duration */
 const lateEarlyApplicationSchema = z
   .object({
-    type: z.literal("late_early"),
+    type: z.literal("LATE_EARLY"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -160,7 +160,7 @@ const lateEarlyApplicationSchema = z
 /** forgot_card: quên chấm công — requires shift ref + checkInAt and/or checkOutAt */
 const forgotCardApplicationSchema = z
   .object({
-    type: z.literal("forgot_card"),
+    type: z.literal("FORGOT_CARD"),
     ...baseApplicationFields,
     detail: z.object({
       employeeShiftId: z.string().cuid("Invalid shift ID"),
@@ -179,12 +179,12 @@ const forgotCardApplicationSchema = z
   })
   .strict()
 
-// ─── DISCRIMINATED UNION ─────────────────────────────────────
+// DISCRIMINATED UNION
 
 /** regime: chế độ — requires regimeCategoryId + start/end dates */
 const regimeApplicationSchema = z
   .object({
-    type: z.literal("regime"),
+    type: z.literal("REGIME"),
     ...baseApplicationFields,
     endDate: dateString, // required for regime
     detail: z.object({
@@ -211,7 +211,7 @@ const regimeApplicationSchema = z
 /** resignation: thôi việc — no specific details */
 const resignationApplicationSchema = z
   .object({
-    type: z.literal("resignation"),
+    type: z.literal("RESIGNATION"),
     ...baseApplicationFields,
     detail: z.record(z.string(), z.unknown()).optional().default({}),
   })
@@ -220,7 +220,7 @@ const resignationApplicationSchema = z
 /** recruitment: tuyển dụng */
 const recruitmentApplicationSchema = z
   .object({
-    type: z.literal("recruitment"),
+    type: z.literal("RECRUITMENT"),
     ...baseApplicationFields,
     detail: z.object({
       positionId: z.string().cuid("Invalid position ID").optional(),
@@ -257,7 +257,7 @@ export const submitBulkApplicationsSchema = z.object({
 
 export type SubmitBulkApplicationsSchemaType = z.infer<typeof submitBulkApplicationsSchema>
 
-// ─── APPROVE ─────────────────────────────────────────────────
+// APPROVE
 
 /**
  * Used by PATCH /:id/approve — only accepts status=approved.
@@ -265,20 +265,20 @@ export type SubmitBulkApplicationsSchemaType = z.infer<typeof submitBulkApplicat
  */
 export const approveApplicationSchema = z
   .object({
-    status: z.literal("approved"),
+    status: z.literal("APPROVED"),
   })
   .strict()
 
 export type ApproveApplicationSchemaType = z.infer<typeof approveApplicationSchema>
 
-// ─── REJECT ──────────────────────────────────────────────────
+// REJECT
 
 /**
  * Used by PATCH /:id/reject — rejectReason is mandatory (min 5 chars).
  */
 export const rejectApplicationSchema = z
   .object({
-    status: z.literal("rejected").optional(),
+    status: z.literal("REJECTED").optional(),
     rejectReason: z.string().trim().min(5, "Lý do từ chối phải có ít nhất 5 ký tự").max(500),
   })
   .strict()
@@ -287,14 +287,14 @@ export type RejectApplicationSchemaType = z.infer<typeof rejectApplicationSchema
 
 export const swapRejectApplicationSchema = z
   .object({
-    status: z.literal("rejected").optional(),
+    status: z.literal("REJECTED").optional(),
     rejectReason: z.string().trim().max(500).optional(),
   })
   .strict()
 
 export type SwapRejectApplicationSchemaType = z.infer<typeof swapRejectApplicationSchema>
 
-// ─── CANCEL ──────────────────────────────────────────────────
+// CANCEL
 
 export const cancelApplicationSchema = z
   .object({
@@ -304,7 +304,7 @@ export const cancelApplicationSchema = z
 
 export type CancelApplicationSchemaType = z.infer<typeof cancelApplicationSchema>
 
-// ─── LIST / QUERY ─────────────────────────────────────────────
+// LIST / QUERY
 
 export const listApplicationsQuerySchema = z
   .object({
@@ -321,7 +321,7 @@ export const listApplicationsQuerySchema = z
 
 export type ListApplicationsQuerySchemaType = z.infer<typeof listApplicationsQuerySchema>
 
-// ─── HOLIDAY ─────────────────────────────────────────────────
+// HOLIDAY
 
 export const createHolidaySchema = z
   .object({

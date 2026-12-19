@@ -1,22 +1,21 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import type { OAuthAccount } from "@/lib/api/recruitment.api"
+import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
+import { i18n } from "@/i18n"
+import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 import { cn } from "@/lib/utils"
 
 import { Link2, RefreshCw, Trash2 } from "lucide-react"
 
-function getChannelLabel(channel: string): string {
-  return POSTING_CHANNELS.find((ch) => ch.value === channel)?.label || channel
-}
-
-export interface OAuthAccountsColumnsOptions {
+export interface IOAuthAccountsColumnsOptions {
   onOpenConnect: (channel?: string, accountId?: string) => void
   onDelete: (id: string, name?: string) => void
+  locale?: SupportedLocale
 }
 
 /**
@@ -25,28 +24,41 @@ export interface OAuthAccountsColumnsOptions {
 export function getOAuthAccountsColumns({
   onOpenConnect,
   onDelete,
-}: OAuthAccountsColumnsOptions): DataTableColumn<OAuthAccount>[] {
+  locale,
+}: IOAuthAccountsColumnsOptions): IDataTableColumn<IOAuthAccount>[] {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
   return [
     {
       id: "account",
-      header: "Tên tài khoản / Mã ID",
+      header: i18n.t("recruitment:postingsIntake.oauthAccounts.columns.account", lngOptions),
       minWidth: getTableColWidthPx("TITLE"),
       sticky: true,
       cell: (account) => (
         <div className="flex items-center gap-2.5">
-          <Link2 className="h-4 w-4 text-primary shrink-0" />
+          <Link2 className="size-4  text-primary shrink-0" />
           <div className="min-w-0">
             <div className={cn(TYPOGRAPHY.CELL_PRIMARY, "truncate")}>
-              {account.name || "Default Account"}
+              {account.name ||
+                i18n.t(
+                  "recruitment:postingsIntake.oauthAccounts.columns.defaultAccountName",
+                  lngOptions,
+                )}
             </div>
-            <div className={cn(TYPOGRAPHY.CELL_CODE, "mt-0.5 truncate")}>ID: {account.id}</div>
+            <div className={cn(TYPOGRAPHY.CELL_CODE, "mt-0.5 truncate")}>
+              {i18n.t("recruitment:postingsIntake.oauthAccounts.columns.idLabel", {
+                ...lngOptions,
+                id: account.id,
+              })}
+            </div>
           </div>
         </div>
       ),
     },
     {
       id: "channel",
-      header: "Kênh tuyển dụng",
+      header: i18n.t("recruitment:postingsIntake.oauthAccounts.columns.channel", lngOptions),
       minWidth: getTableColWidthPx("TYPE"),
       cell: (account) => (
         <span
@@ -55,19 +67,23 @@ export function getOAuthAccountsColumns({
             "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted text-foreground border border-border",
           )}
         >
-          {getChannelLabel(account.channel)}
+          {getPostingChannelLabel(account.channel, locale)}
         </span>
       ),
     },
     {
       id: "status",
-      header: "Trạng thái",
+      header: i18n.t("recruitment:postingsIntake.oauthAccounts.columns.status", lngOptions),
       minWidth: getTableColWidthPx("STATUS"),
       cell: (account) => {
         const isConnected = account.hasRefreshToken
         return (
           <StatusPill
-            label={isConnected ? "Đã kết nối" : "Chưa xác thực"}
+            label={
+              isConnected
+                ? i18n.t("recruitment:postingsIntake.oauthAccounts.status.connected", lngOptions)
+                : i18n.t("recruitment:postingsIntake.oauthAccounts.status.unverified", lngOptions)
+            }
             variant={isConnected ? "success" : "warning"}
           />
         )
@@ -75,12 +91,12 @@ export function getOAuthAccountsColumns({
     },
     {
       id: "createdAt",
-      header: "Ngày kết nối",
+      header: i18n.t("recruitment:postingsIntake.oauthAccounts.columns.createdAt", lngOptions),
       minWidth: getTableColWidthPx("DATE"),
       hideBelow: "md",
       cell: (account) => (
         <span className={TYPOGRAPHY.CELL_DATE}>
-          {new Date(account.createdAt).toLocaleDateString("vi-VN", {
+          {new Date(account.createdAt).toLocaleDateString(dateLocale, {
             year: "numeric",
             month: "2-digit",
             day: "2-digit",
@@ -115,11 +131,19 @@ export function getOAuthAccountsColumns({
                     }}
                     className="h-8 px-2.5 text-xs rounded-full gap-1 border-primary/30 text-primary hover:bg-primary/5"
                   >
-                    <RefreshCw className="h-3 w-3" />
-                    Xác thực lại
+                    <RefreshCw className="size-3 " />
+                    {i18n.t(
+                      "recruitment:postingsIntake.oauthAccounts.actions.reauthenticate",
+                      lngOptions,
+                    )}
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Cấp lại quyền OAuth cho tài khoản này</TooltipContent>
+                <TooltipContent>
+                  {i18n.t(
+                    "recruitment:postingsIntake.oauthAccounts.actions.reauthenticateTooltip",
+                    lngOptions,
+                  )}
+                </TooltipContent>
               </Tooltip>
             )}
             <Tooltip>
@@ -130,12 +154,17 @@ export function getOAuthAccountsColumns({
                   onClick={() => {
                     onDelete(account.id, account.name)
                   }}
-                  className="h-8 w-8 rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                  className="size-8  rounded-full text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="size-3.5 " />
                 </Button>
               </TooltipTrigger>
-              <TooltipContent>Hủy liên kết tài khoản</TooltipContent>
+              <TooltipContent>
+                {i18n.t(
+                  "recruitment:postingsIntake.oauthAccounts.actions.unlinkTooltip",
+                  lngOptions,
+                )}
+              </TooltipContent>
             </Tooltip>
           </div>
         )

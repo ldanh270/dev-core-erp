@@ -5,15 +5,16 @@ import {
   IAttendanceStatus,
   ICheckInVarianceStatus,
   IHolidayType,
-  ILeaveType,
   IRegimeType,
 } from "@/configs/entities/attendance.config.ts"
+import type { ILeaveSession } from "@/configs/entities/leave.config.ts"
 
 import type {
   Application,
   ApplicationForgotCardDetail,
   ApplicationShiftSwapDetail,
   HolidayCalendar,
+  Prisma,
 } from "@prisma/client"
 
 export interface IApplicationEntity extends Application {
@@ -27,7 +28,7 @@ export type {
   IApplicationType,
   IAttendanceStatus,
   IHolidayType,
-  ILeaveType,
+  ILeaveSession,
   IRegimeType,
 }
 
@@ -36,7 +37,7 @@ export interface IGpsScanDTO {
   lng: number
 }
 
-// ─── ATTENDANCE RECORD ────────────────────────────────────────
+// ATTENDANCE RECORD
 export interface ICheckInDTO {
   employeeId: string
   location: IGpsScanDTO
@@ -107,11 +108,11 @@ export interface IAttendanceMatrixDTO {
   employees: IAttendanceMatrixEmployeeDTO[]
 }
 
-// ─── APPLICATION DETAIL DTOs ──────────────────────────────────
+// APPLICATION DETAIL DTOs
 
 export interface ILeaveDetailDTO {
-  leaveType: ILeaveType
   regimeType: IRegimeType
+  session?: ILeaveSession
   documentUrl?: string
 }
 
@@ -156,7 +157,7 @@ export interface IForgotCardDetailDTO {
   documentUrl?: string | null
 }
 
-// ─── BASE APPLICATION FIELDS ──────────────────────────────────
+// BASE APPLICATION FIELDS
 
 interface IBaseApplicationDTO {
   employeeId: string
@@ -167,20 +168,20 @@ interface IBaseApplicationDTO {
   assignedToId?: string
 }
 
-// ─── DISCRIMINATED UNION SUBMIT DTO ──────────────────────────
+// DISCRIMINATED UNION SUBMIT DTO
 
 export type ISubmitApplicationDTO =
-  | (IBaseApplicationDTO & { type: "leave"; detail: ILeaveDetailDTO })
-  | (IBaseApplicationDTO & { type: "overtime"; detail: IOvertimeDetailDTO })
-  | (IBaseApplicationDTO & { type: "work_from_home"; detail: IWorkFromHomeDetailDTO })
-  | (IBaseApplicationDTO & { type: "shift_swap"; detail: IShiftSwapDetailDTO })
-  | (IBaseApplicationDTO & { type: "business_trip"; detail: IBusinessTripDetailDTO })
-  | (IBaseApplicationDTO & { type: "late_early"; detail: ILateEarlyDetailDTO })
-  | (IBaseApplicationDTO & { type: "regime"; detail: IRegimeDetailDTO })
-  | (IBaseApplicationDTO & { type: "resignation"; detail: Record<string, unknown> })
-  | (IBaseApplicationDTO & { type: "forgot_card"; detail: IForgotCardDetailDTO })
+  | (IBaseApplicationDTO & { type: "LEAVE"; detail: ILeaveDetailDTO })
+  | (IBaseApplicationDTO & { type: "OVERTIME"; detail: IOvertimeDetailDTO })
+  | (IBaseApplicationDTO & { type: "WORK_FROM_HOME"; detail: IWorkFromHomeDetailDTO })
+  | (IBaseApplicationDTO & { type: "SHIFT_SWAP"; detail: IShiftSwapDetailDTO })
+  | (IBaseApplicationDTO & { type: "BUSINESS_TRIP"; detail: IBusinessTripDetailDTO })
+  | (IBaseApplicationDTO & { type: "LATE_EARLY"; detail: ILateEarlyDetailDTO })
+  | (IBaseApplicationDTO & { type: "REGIME"; detail: IRegimeDetailDTO })
+  | (IBaseApplicationDTO & { type: "RESIGNATION"; detail: Record<string, unknown> })
+  | (IBaseApplicationDTO & { type: "FORGOT_CARD"; detail: IForgotCardDetailDTO })
   | (IBaseApplicationDTO & {
-      type: "recruitment"
+      type: "RECRUITMENT"
       detail: { positionId?: string; positionName: string; quantity: number; requirements?: string }
     })
 
@@ -188,7 +189,7 @@ export interface IApproveApplicationDTO {
   status: IApplicationStatus
 }
 
-// ─── QUERY DTOs ───────────────────────────────────────────────
+// QUERY DTOs
 
 export interface IListApplicationsQueryDTO {
   page?: number
@@ -238,7 +239,7 @@ export interface ICreateHolidayDTO {
   startDate?: string | Date
   endDate?: string | Date
   type: IHolidayType
-  scope?: "all" | "position" | "employees"
+  scope?: "ALL" | "POSITION" | "EMPLOYEES"
   positionId?: string
   employeeIds?: string[]
 }
@@ -267,7 +268,7 @@ export interface IHolidayCalendarDTO {
   }>
 }
 
-// ─── REPOSITORY INTERFACES ────────────────────────────────────
+// REPOSITORY INTERFACES
 export interface IAttendanceMetricsDTO {
   status?: IAttendanceStatus
   lateMinutes?: number
@@ -285,6 +286,8 @@ export interface IRealShiftDTO {
   actualEndTime?: number | null
   isMatched: boolean
   isPaidLeave?: boolean
+  isUnpaidLeave?: boolean
+  leaveWorkDayValue?: Prisma.Decimal | number | null
 }
 
 export interface IRealShiftUpsertDTO {
@@ -430,7 +433,14 @@ export interface IApplicationRepository {
     startDate: string | Date,
     endDate: string | Date,
   ): Promise<Set<string>>
-  getUsedLeaveDays(employeeId: string, leaveType: ILeaveType, year: number): Promise<number>
+  submitLeaveWithAllocations?(
+    data: ISubmitApplicationDTO,
+    allocations: Array<{ year: number; days: number }>,
+    options: {
+      requireBalanceCheck: boolean
+      baseQuotaByYear: Map<number, { baseQuotaDays: number; carryOverDays: number }>
+    },
+  ): Promise<IApplicationEntity>
 }
 
 /**
@@ -447,6 +457,10 @@ export interface IHolidayRepository {
   deleteHoliday(id: string, deleteBatch?: boolean): Promise<void>
   /** Checks if a specific date is a company-wide holiday. */
   checkIsHoliday(date: string | Date): Promise<boolean>
+  /** Checks whether an active (non-deleted) position exists by ID. */
+  positionExists(positionId: string): Promise<boolean>
+  /** Counts active/on-leave employees matching the provided unique IDs. */
+  countAssignableEmployees(employeeIds: string[]): Promise<number>
 }
 
 /**

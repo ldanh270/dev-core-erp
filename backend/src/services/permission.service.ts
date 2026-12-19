@@ -6,13 +6,13 @@ import {
   PERMISSION_ERROR_MESSAGES,
 } from "@/constants/permission.constants.ts"
 import {
-  CreatePermissionDto,
+  ICreatePermissionDto,
+  IPaginatedPermissionsDto,
+  IPermission,
+  IPermissionListQuery,
   IPermissionRepository,
   IPermissionService,
-  PaginatedPermissionsDto,
-  Permission,
-  PermissionListQuery,
-  UpdatePermissionDto,
+  IUpdatePermissionDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -34,7 +34,7 @@ export class PermissionService implements IPermissionService {
    * @param query Filtering and pagination query parameters.
    * @returns A paginated list of Permission records.
    */
-  async listPermissions(query: PermissionListQuery): Promise<PaginatedPermissionsDto> {
+  async listPermissions(query: IPermissionListQuery): Promise<IPaginatedPermissionsDto> {
     return this.repository.listPermissionsPaginated(query)
   }
 
@@ -44,7 +44,7 @@ export class PermissionService implements IPermissionService {
    * @returns The Permission object or null.
    * @throws {AppError} If permission is not found.
    */
-  async getPermission(id: string): Promise<Permission | null> {
+  async getPermission(id: string): Promise<IPermission | null> {
     const permission = await this.repository.findById(id)
     if (!permission) {
       throw new AppError(
@@ -62,7 +62,7 @@ export class PermissionService implements IPermissionService {
    * @param data DTO containing permission data and the creator actorId.
    * @returns The newly created Permission record.
    */
-  async createPermission(data: CreatePermissionDto & { actorId: string }): Promise<Permission> {
+  async createPermission(data: ICreatePermissionDto & { actorId: string }): Promise<IPermission> {
     // Check if permission with the same code already exists (active only)
     const existing = await this.repository.findByCode(data.code)
     if (existing) {
@@ -100,8 +100,8 @@ export class PermissionService implements IPermissionService {
    */
   async updatePermission(
     id: string,
-    data: UpdatePermissionDto & { actorId: string },
-  ): Promise<Permission | null> {
+    data: IUpdatePermissionDto & { actorId: string },
+  ): Promise<IPermission | null> {
     // Verify permission exists
     const current = await this.getPermission(id)
     if (!current) return null

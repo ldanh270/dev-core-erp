@@ -1,27 +1,45 @@
 import { PageCard, SafeHtml, StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TASK_STATUS } from "@/config/entities/project.config"
-import type { ProjectTaskStatus } from "@/types/project-task-status.types"
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import type { IProjectTaskStatus } from "@/types/project-task-status.types"
+import type { ITask } from "@/types/task.types"
 
 import { Calendar, Clock, User } from "lucide-react"
 
-function formatStatus(status: string) {
-  if (status === TASK_STATUS.TODO) return "Đang mở"
-  if (status === TASK_STATUS.IN_PROGRESS) return "Đang làm"
-  if (status === TASK_STATUS.IN_REVIEW) return "Đánh giá"
-  if (status === TASK_STATUS.DONE) return "Hoàn thành"
-  if (status === TASK_STATUS.CANCELLED) return "Đã hủy"
-  if (status === TASK_STATUS.REOPENED) return "Mở lại"
-  return status
+function getStatusLabelKey(status: string) {
+  switch (status) {
+    case TASK_STATUS.TODO:
+      return "project:tasksKanban.status.todo" as const
+    case TASK_STATUS.IN_PROGRESS:
+      return "project:tasksKanban.status.inProgress" as const
+    case TASK_STATUS.IN_REVIEW:
+      return "project:tasksKanban.status.inReview" as const
+    case TASK_STATUS.DONE:
+      return "project:tasksKanban.status.done" as const
+    case TASK_STATUS.CANCELLED:
+      return "project:tasksKanban.status.cancelled" as const
+    case TASK_STATUS.REOPENED:
+      return "project:tasksKanban.status.reopened" as const
+    default:
+      return null
+  }
 }
 
-function formatPriority(priority: string) {
-  if (priority === "low") return "Thấp"
-  if (priority === "medium") return "Trung bình"
-  if (priority === "high") return "Cao"
-  if (priority === "urgent") return "Khẩn cấp"
-  return priority
+function getPriorityLabelKey(priority: string) {
+  switch (priority.toLowerCase()) {
+    case "low":
+      return "project:tasksKanban.priority.low" as const
+    case "medium":
+      return "project:tasksKanban.priority.medium" as const
+    case "high":
+      return "project:tasksKanban.priority.high" as const
+    case "urgent":
+      return "project:tasksKanban.priority.urgent" as const
+    default:
+      return null
+  }
 }
 
 function getPriorityColor(priority: string) {
@@ -33,15 +51,21 @@ function getPriorityColor(priority: string) {
   return "bg-secondary text-secondary-foreground"
 }
 
-interface TaskDetailMainInfoProps {
-  task: Task
-  statuses: ProjectTaskStatus[]
+interface ITaskDetailMainInfoProps {
+  task: ITask
+  statuses: IProjectTaskStatus[]
 }
 
 /** Detailed metadata and attribute inspector for a selected task. */
-export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) {
+export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+
+  const statusKey = getStatusLabelKey(task.status)
+  const priorityKey = getPriorityLabelKey(task.priority)
   const customStatus = statuses.find((s) => s.id === task.statusId)
-  const statusLabel = customStatus ? customStatus.name : formatStatus(task.status)
+  const statusLabel = customStatus ? customStatus.name : statusKey ? t(statusKey) : task.status
+  const priorityLabel = priorityKey ? t(priorityKey) : task.priority
   const isCompleted = customStatus
     ? customStatus.isCompleted
     : task.status === TASK_STATUS.DONE || task.status === TASK_STATUS.CANCELLED
@@ -55,39 +79,49 @@ export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) 
     <div className="space-y-6">
       <PageCard className="p-6">
         <h3 className="mb-4 border-b border-border pb-2 text-base font-bold text-foreground">
-          Thông tin công việc
+          {t("project:tasksKanban.taskDetailMainInfo.infoTitle")}
         </h3>
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Trạng thái:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.statusLabel")}
+            </span>
             <StatusPill label={statusLabel} variant={statusVariant} />
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Độ ưu tiên:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.priorityLabel")}
+            </span>
             <Badge
               variant="outline"
               className={`rounded-full text-[10px] ${getPriorityColor(task.priority)}`}
             >
-              {formatPriority(task.priority)}
+              {priorityLabel}
             </Badge>
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Người thực hiện:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.assigneeLabel")}
+            </span>
             {task.assignee ? (
               <span className="flex items-center gap-1 font-semibold text-foreground">
                 <User className="size-3.5 text-muted-foreground" />
                 {task.assignee.fullName}
               </span>
             ) : (
-              <span className="italic text-muted-foreground">Chưa chỉ định</span>
+              <span className="italic text-muted-foreground">
+                {t("project:tasksKanban.taskDetailMainInfo.notAssigned")}
+              </span>
             )}
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Người báo cáo:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.reporterLabel")}
+            </span>
             <span className="flex items-center gap-1 font-semibold text-foreground">
               <User className="size-3.5 text-muted-foreground" />
               {task.createdBy?.fullName || "N/A"}
@@ -95,31 +129,43 @@ export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) 
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Ngày bắt đầu:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.startDateLabel")}
+            </span>
             <span className="flex items-center gap-1 font-mono text-xs font-semibold text-foreground">
               <Calendar className="size-3.5 text-muted-foreground" />
-              {task.startDate ? new Date(task.startDate).toLocaleDateString("vi-VN") : "-"}
+              {task.startDate ? new Date(task.startDate).toLocaleDateString(dateLocale) : "-"}
             </span>
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Hạn hoàn thành:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.dueDateLabel")}
+            </span>
             <span className="flex items-center gap-1 font-mono text-xs font-semibold text-foreground">
               <Calendar className="size-3.5 text-muted-foreground" />
-              {task.dueDate ? new Date(task.dueDate).toLocaleDateString("vi-VN") : "-"}
+              {task.dueDate ? new Date(task.dueDate).toLocaleDateString(dateLocale) : "-"}
             </span>
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Thời gian ước tính:</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.estimateLabel")}
+            </span>
             <span className="flex items-center gap-1 font-semibold text-foreground">
               <Clock className="size-3.5 text-muted-foreground" />
-              {task.estimatedTime ? `${task.estimatedTime} giờ` : "-"}
+              {task.estimatedTime
+                ? t("project:tasksKanban.taskDetailMainInfo.hoursValue", {
+                    hours: task.estimatedTime,
+                  })
+                : "-"}
             </span>
           </div>
 
           <div className="flex justify-between border-b border-border/40 pb-2">
-            <span className="font-medium text-muted-foreground">Tiến độ (% Done):</span>
+            <span className="font-medium text-muted-foreground">
+              {t("project:tasksKanban.taskDetailMainInfo.progressLabel")}
+            </span>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold">{task.progress}%</span>
               <div className="h-2 w-16 overflow-hidden rounded-full bg-secondary">
@@ -136,16 +182,16 @@ export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) 
       {/* Description & Results Section */}
       <PageCard className="p-6">
         <h3 className="mb-3 border-b border-border pb-2 text-base font-bold text-foreground">
-          Mô tả chi tiết
+          {t("project:tasksKanban.taskDetailMainInfo.descriptionTitle")}
         </h3>
         {task.description ? (
           <SafeHtml
             content={task.description}
-            className="prose prose-sm dark:prose-invert max-w-none text-sm leading-relaxed text-foreground"
+            className="prose prose-sm dark:prose-invert max-w-none text-sm/relaxed  text-foreground"
           />
         ) : (
           <p className="text-xs italic text-muted-foreground">
-            Không có mô tả chi tiết cho công việc này.
+            {t("project:tasksKanban.taskDetailMainInfo.emptyDescription")}
           </p>
         )}
       </PageCard>
@@ -153,15 +199,17 @@ export function TaskDetailMainInfo({ task, statuses }: TaskDetailMainInfoProps) 
       {task.resultNotes && (
         <PageCard className="p-6">
           <h3 className="mb-3 flex items-center gap-2 border-b border-border pb-2 text-base font-bold text-foreground">
-            <span className="h-2 w-2 rounded-full bg-success" />
-            Kết quả công việc
+            <span className="size-2  rounded-full bg-success" />
+            {t("project:tasksKanban.taskDetailMainInfo.resultsTitle")}
           </h3>
           <div className="space-y-4">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-muted-foreground">Ghi chú kết quả:</span>
+              <span className="text-xs font-semibold text-muted-foreground">
+                {t("project:tasksKanban.taskDetailMainInfo.resultNotesLabel")}
+              </span>
               <SafeHtml
                 content={task.resultNotes}
-                className="prose prose-sm dark:prose-invert max-w-none rounded-lg border border-border/40 bg-muted/30 p-3 text-sm leading-relaxed text-foreground"
+                className="prose prose-sm dark:prose-invert max-w-none rounded-lg border border-border/40 bg-muted/30 p-3 text-sm/relaxed  text-foreground"
               />
             </div>
           </div>

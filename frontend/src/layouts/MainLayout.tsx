@@ -8,11 +8,11 @@ import { useEffect } from "react"
 
 import { useLocation } from "react-router-dom"
 
-interface MainLayoutProps {
+interface IMainLayoutProps {
   children?: ReactNode
 }
 
-export default function MainLayout({ children }: MainLayoutProps) {
+export default function MainLayout({ children }: IMainLayoutProps) {
   const location = useLocation()
   const { setActiveSubsystem } = useSubsystemStore()
 
@@ -31,7 +31,7 @@ export default function MainLayout({ children }: MainLayoutProps) {
   }, [location.pathname, setActiveSubsystem])
 
   return (
-    <div className="flex h-screen w-full bg-background overflow-hidden">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <Sidebar className="hidden md:flex shrink-0" />
       <div className="flex flex-1 flex-col overflow-hidden min-w-0">
         <Header />

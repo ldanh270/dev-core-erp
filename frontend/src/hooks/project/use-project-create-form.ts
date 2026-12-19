@@ -1,4 +1,5 @@
 import { TASK_CREATION_POLICIES } from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import { projectApi } from "@/lib/api/project.api"
 import { extractErrorMessage } from "@/utils/error-helper"
 
@@ -6,14 +7,14 @@ import React, { useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
-interface UseProjectCreateFormProps {
+interface IUseProjectCreateFormProps {
   onClose: () => void
 }
 
 /**
  * Tier 1 Business Hook managing state, field validation, and mutation for creating new projects.
  */
-export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
+export function useProjectCreateForm({ onClose }: IUseProjectCreateFormProps) {
   const queryClient = useQueryClient()
 
   const [newProjectName, setNewProjectName] = useState("")
@@ -53,7 +54,7 @@ export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
         const start = new Date(newProjectStart)
         const end = new Date(newProjectEnd)
         if (start > end) {
-          throw new Error("Ngày bắt đầu không được lớn hơn ngày kết thúc dự kiến")
+          throw new Error(i18n.t("project:hooks.projectForm.startAfterEnd"))
         }
       }
 
@@ -61,7 +62,7 @@ export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
         name: newProjectName,
         description: newProjectDesc.trim() || null,
         techStack,
-        status: "planning",
+        status: "PLANNING",
         taskCreationPolicy: newProjectPolicy as (typeof TASK_CREATION_POLICIES)[number],
         startDate: newProjectStart || null,
         expectedEndDate: newProjectEnd || null,
@@ -84,7 +85,7 @@ export function useProjectCreateForm({ onClose }: UseProjectCreateFormProps) {
     e.preventDefault()
     setCreateError(null)
     if (!newProjectName.trim()) {
-      setCreateError("Vui lòng nhập tên dự án")
+      setCreateError(i18n.t("project:hooks.projectForm.nameRequired"))
       return
     }
     createMutation.mutate()

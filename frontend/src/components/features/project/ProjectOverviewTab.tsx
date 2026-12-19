@@ -9,8 +9,9 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { TASK_TRACKERS, getProjectMemberWorkModeLabel } from "@/config/entities/project.config"
-import type { Project, ProjectMember } from "@/types/project.types"
-import type { Task } from "@/types/task.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IProject, IProjectMember } from "@/types/project.types"
+import type { ITask } from "@/types/task.types"
 import { formatCurrency } from "@/utils/formatters"
 
 import { useMemo } from "react"
@@ -19,7 +20,7 @@ import { BarChart3, Clock, TrendingUp, Users } from "lucide-react"
 
 import { ProjectCapacityCopilotCard } from "./ProjectCapacityCopilotCard"
 
-interface TaskStatusSegment {
+interface ITaskStatusSegment {
   value: number
   label: string
   color: string
@@ -31,15 +32,15 @@ const RADIUS = 50
 const STROKE_WIDTH = 14
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-interface SegmentWithOffset extends TaskStatusSegment {
+interface ISegmentWithOffset extends ITaskStatusSegment {
   segmentPercent: number
   accumulatedOffset: number
 }
 
 function computeSegmentsWithOffsets(
-  segments: TaskStatusSegment[],
+  segments: ITaskStatusSegment[],
   totalTasksCount: number,
-): SegmentWithOffset[] {
+): ISegmentWithOffset[] {
   let acc = 0
   return segments.map((seg) => {
     const segmentPercent = totalTasksCount > 0 ? (seg.value / totalTasksCount) * 100 : 0
@@ -62,11 +63,13 @@ function ProjectProgressCard({
   totalTasksCount: number
   completionRate: number
 }) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6 flex flex-col items-center justify-center text-center relative overflow-hidden bg-linear-to-br from-card to-card/50">
       <div className="absolute top-3 left-4 flex items-center gap-1.5 text-xs text-muted-foreground font-semibold">
         <TrendingUp className="size-3.5 text-emerald-500" />
-        Tiến độ dự án (Progress)
+        {t("project:coreDashboard.overview.progressTitle")}
       </div>
       <div className="relative flex items-center justify-center my-6">
         <svg className="size-32 transform -rotate-90">
@@ -92,12 +95,17 @@ function ProjectProgressCard({
         </svg>
         <div className="absolute flex flex-col items-center justify-center">
           <span className="text-2xl font-black text-foreground">{completionRate}%</span>
-          <span className="text-[10px] text-muted-foreground font-medium">Hoàn thành</span>
+          <span className="text-[10px] text-muted-foreground font-medium">
+            {t("project:coreDashboard.overview.completedLabel")}
+          </span>
         </div>
       </div>
       <div className="text-xs font-semibold text-muted-foreground">
-        Đã hoàn thành <span className="text-emerald-500 font-bold">{done}</span> trên tổng số{" "}
-        <span className="text-foreground font-bold">{totalTasksCount}</span> công việc
+        {t("project:coreDashboard.overview.completedSummaryStart")}{" "}
+        <span className="text-emerald-500 font-bold">{done}</span>{" "}
+        {t("project:coreDashboard.overview.completedSummaryOf")}{" "}
+        <span className="text-foreground font-bold">{totalTasksCount}</span>{" "}
+        {t("project:coreDashboard.overview.completedSummaryTasks")}
       </div>
     </PageCard>
   )
@@ -108,8 +116,9 @@ function ProjectTaskStatusDonutCard({
   segments,
 }: {
   totalTasksCount: number
-  segments: TaskStatusSegment[]
+  segments: ITaskStatusSegment[]
 }) {
+  const { t } = useLocale()
   const segmentsWithOffsets = useMemo(
     () => computeSegmentsWithOffsets(segments, totalTasksCount),
     [segments, totalTasksCount],
@@ -119,7 +128,7 @@ function ProjectTaskStatusDonutCard({
     <PageCard className="p-6 col-span-1 lg:col-span-2 flex flex-col md:flex-row items-center gap-8 relative overflow-hidden bg-linear-to-br from-card to-card/50">
       <div className="absolute top-3 left-4 flex items-center gap-1.5 text-xs text-muted-foreground font-semibold">
         <BarChart3 className="size-3.5 text-blue-500" />
-        Trạng thái công việc (Task Status)
+        {t("project:coreDashboard.overview.taskStatusTitle")}
       </div>
 
       <div className="relative flex items-center justify-center size-36 mt-4 md:mt-0 shrink-0">
@@ -136,7 +145,7 @@ function ProjectTaskStatusDonutCard({
               />
             </svg>
             <div className="absolute text-[10px] text-muted-foreground font-medium">
-              Không có dữ liệu
+              {t("project:coreDashboard.overview.noData")}
             </div>
           </div>
         ) : (
@@ -158,7 +167,9 @@ function ProjectTaskStatusDonutCard({
             </svg>
             <div className="absolute flex flex-col items-center justify-center">
               <span className="text-2xl font-black text-foreground">{totalTasksCount}</span>
-              <span className="text-[10px] text-muted-foreground font-medium">Công việc</span>
+              <span className="text-[10px] text-muted-foreground font-medium">
+                {t("project:coreDashboard.overview.tasksUnit")}
+              </span>
             </div>
           </>
         )}
@@ -167,7 +178,7 @@ function ProjectTaskStatusDonutCard({
       <div className="w-full grid grid-cols-2 gap-3 mt-4 md:mt-0">
         {segments.length === 0 ? (
           <div className="col-span-2 text-xs text-muted-foreground italic text-center py-4">
-            Chưa có thống kê trạng thái.
+            {t("project:coreDashboard.overview.noStatusStats")}
           </div>
         ) : (
           segments.map((seg, idx) => {
@@ -208,23 +219,29 @@ function ProjectIssueTrackingCard({
   closedTasksCount: number
   trackerStats: Map<string, { open: number; closed: number; total: number }>
 }) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       <h3 className="font-bold text-base text-foreground mb-4 border-b border-border pb-2">
-        Thống kê công việc (Issue Tracking)
+        {t("project:coreDashboard.overview.issueTrackingTitle")}
       </h3>
       <div className="relative overflow-x-auto rounded-lg border border-border">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent h-10">
-              <TableHead className="font-semibold text-xs">Loại Tracker</TableHead>
-              <TableHead className="font-semibold text-xs text-center w-24">
-                Đang mở (Open)
+              <TableHead className="font-semibold text-xs">
+                {t("project:coreDashboard.overview.colTrackerType")}
               </TableHead>
               <TableHead className="font-semibold text-xs text-center w-24">
-                Đã đóng (Closed)
+                {t("project:coreDashboard.overview.colOpen")}
               </TableHead>
-              <TableHead className="font-semibold text-xs text-right w-24">Tổng cộng</TableHead>
+              <TableHead className="font-semibold text-xs text-center w-24">
+                {t("project:coreDashboard.overview.colClosed")}
+              </TableHead>
+              <TableHead className="font-semibold text-xs text-right w-24">
+                {t("project:coreDashboard.overview.colTotal")}
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -249,13 +266,15 @@ function ProjectIssueTrackingCard({
             {totalTasksCount === 0 && (
               <TableRow>
                 <TableCell colSpan={4} className="text-center text-xs text-muted-foreground py-6">
-                  Chưa có công việc nào được tạo.
+                  {t("project:coreDashboard.overview.noTasksCreated")}
                 </TableCell>
               </TableRow>
             )}
             {totalTasksCount > 0 && (
               <TableRow className="bg-muted/20 font-bold">
-                <TableCell className="font-bold text-xs">Tổng hợp</TableCell>
+                <TableCell className="font-bold text-xs">
+                  {t("project:coreDashboard.overview.totalRow")}
+                </TableCell>
                 <TableCell className="text-center text-xs text-blue-600 dark:text-blue-400">
                   {openTasksCount}
                 </TableCell>
@@ -279,23 +298,35 @@ function ProjectSpentTimeCard({
   totalEstimatedHours: number
   totalSpentHours: number
 }) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       <h3 className="font-bold text-base text-foreground mb-4 border-b border-border pb-2 flex items-center gap-1.5">
         <Clock className="size-4 text-muted-foreground" />
-        Thời gian hoạt động (Spent Time)
+        {t("project:coreDashboard.overview.spentTimeTitle")}
       </h3>
       <div className="grid grid-cols-2 gap-4">
         <div className="rounded-xl border border-border p-4 bg-muted/20 flex flex-col justify-center">
-          <span className="text-xs text-muted-foreground font-semibold">Ước tính (Estimated)</span>
+          <span className="text-xs text-muted-foreground font-semibold">
+            {t("project:coreDashboard.overview.estimatedLabel")}
+          </span>
           <span className="text-2xl font-black mt-1 text-foreground">
-            {totalEstimatedHours.toFixed(1)} <span className="text-xs font-normal">giờ</span>
+            {totalEstimatedHours.toFixed(1)}{" "}
+            <span className="text-xs font-normal">
+              {t("project:coreDashboard.overview.hoursUnit")}
+            </span>
           </span>
         </div>
         <div className="rounded-xl border border-border p-4 bg-primary/5 flex flex-col justify-center">
-          <span className="text-xs text-primary font-semibold">Thực tế đã dùng (Spent)</span>
+          <span className="text-xs text-primary font-semibold">
+            {t("project:coreDashboard.overview.spentLabel")}
+          </span>
           <span className="text-2xl font-black mt-1 text-primary">
-            {totalSpentHours.toFixed(1)} <span className="text-xs font-normal">giờ</span>
+            {totalSpentHours.toFixed(1)}{" "}
+            <span className="text-xs font-normal">
+              {t("project:coreDashboard.overview.hoursUnit")}
+            </span>
           </span>
         </div>
       </div>
@@ -310,24 +341,26 @@ function ProjectMembersPanel({
   onRemoveMember,
   onEditMember,
 }: {
-  project: Project
-  members: ProjectMember[]
+  project: IProject
+  members: IProjectMember[]
   canManageMembers: boolean
   onRemoveMember: (employeeId: string) => void
-  onEditMember?: (member: ProjectMember) => void
+  onEditMember?: (member: IProjectMember) => void
 }) {
+  const { t } = useLocale()
+
   return (
     <PageCard className="p-6">
       <div className="flex items-center justify-between mb-4 border-b border-border pb-2">
         <h3 className="font-bold text-base text-foreground flex items-center gap-1.5">
           <Users className="size-4 text-muted-foreground" />
-          Thành viên ({members.length})
+          {t("project:coreDashboard.overview.membersTitle", { count: members.length })}
         </h3>
       </div>
       <div className="space-y-4">
         <div>
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-            Trưởng dự án (Leader)
+            {t("project:coreDashboard.overview.teamLeaderLabel")}
           </span>
           {project.teamLeader ? (
             <div className="flex items-center justify-between mt-1.5 bg-muted/20 p-2.5 rounded-xl border border-border/50">
@@ -341,13 +374,15 @@ function ProjectMembersPanel({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground italic mt-1">Chưa có Trưởng nhóm</p>
+            <p className="text-xs text-muted-foreground italic mt-1">
+              {t("project:coreDashboard.overview.noTeamLeader")}
+            </p>
           )}
         </div>
 
         <div className="space-y-2 pt-2 border-t border-border/40">
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-2">
-            Thành viên tham gia
+            {t("project:coreDashboard.overview.participatingMembersLabel")}
           </span>
           <div className="space-y-2 max-h-70 overflow-y-auto pr-1">
             {members.length > 0 ? (
@@ -358,7 +393,8 @@ function ProjectMembersPanel({
                 >
                   <div>
                     <div className="text-xs font-semibold text-foreground">
-                      {member.employee?.fullName || "Chưa rõ"}
+                      {member.employee?.fullName ||
+                        t("project:coreDashboard.overview.unknownMember")}
                     </div>
                     <div className="text-[10px] text-muted-foreground mt-0.5">
                       {member.employee?.email || ""}
@@ -367,7 +403,7 @@ function ProjectMembersPanel({
                     {(member.hourlyRate != null || member.workMode) && (
                       <div className="text-[10px] text-muted-foreground mt-0.5">
                         {member.hourlyRate != null
-                          ? `${formatCurrency(member.hourlyRate)}/giờ`
+                          ? `${formatCurrency(member.hourlyRate)}${t("project:coreDashboard.overview.perHourSuffix")}`
                           : null}
                         {member.hourlyRate != null && member.workMode ? " · " : null}
                         {member.workMode ? getProjectMemberWorkModeLabel(member.workMode) : null}
@@ -386,7 +422,7 @@ function ProjectMembersPanel({
                             onEditMember(member)
                           }}
                         >
-                          Sửa
+                          {t("project:coreDashboard.overview.editButton")}
                         </Button>
                       )}
                       <Button
@@ -397,14 +433,16 @@ function ProjectMembersPanel({
                           onRemoveMember(member.employeeId)
                         }}
                       >
-                        Xóa
+                        {t("project:coreDashboard.overview.removeButton")}
                       </Button>
                     </div>
                   )}
                 </div>
               ))
             ) : (
-              <p className="text-xs text-muted-foreground italic">Chưa có thành viên nào.</p>
+              <p className="text-xs text-muted-foreground italic">
+                {t("project:coreDashboard.overview.noMembers")}
+              </p>
             )}
           </div>
         </div>
@@ -413,20 +451,20 @@ function ProjectMembersPanel({
   )
 }
 
-interface ProjectOverviewTabProps {
-  project: Project
+interface IProjectOverviewTabProps {
+  project: IProject
   projectId: string
-  tasks: Task[]
+  tasks: ITask[]
   totalTasksCount: number
   openTasksCount: number
   closedTasksCount: number
   trackerStats: Map<string, { open: number; closed: number; total: number }>
   totalEstimatedHours: number
   totalSpentHours: number
-  members: ProjectMember[]
+  members: IProjectMember[]
   canManageMembers: boolean
   onRemoveMember: (employeeId: string) => void
-  onEditMember?: (member: ProjectMember) => void
+  onEditMember?: (member: IProjectMember) => void
 }
 
 /** Project overview tab presenting description, trackers breakdown, and progress stats. */
@@ -444,56 +482,57 @@ export function ProjectOverviewTab({
   canManageMembers,
   onRemoveMember,
   onEditMember,
-}: ProjectOverviewTabProps) {
+}: IProjectOverviewTabProps) {
+  const { t } = useLocale()
   const { done, completionRate, segments } = useMemo(() => {
-    const todo = tasks.filter((t) => t.status === "todo").length
-    const inProgress = tasks.filter((t) => t.status === "in_progress").length
-    const inReview = tasks.filter((t) => t.status === "in_review").length
-    const doneCount = tasks.filter((t) => t.status === "done").length
-    const reopened = tasks.filter((t) => t.status === "reopened").length
-    const cancelled = tasks.filter((t) => t.status === "cancelled").length
+    const todo = tasks.filter((item) => item.status === "TODO").length
+    const inProgress = tasks.filter((item) => item.status === "IN_PROGRESS").length
+    const inReview = tasks.filter((item) => item.status === "IN_REVIEW").length
+    const doneCount = tasks.filter((item) => item.status === "DONE").length
+    const reopened = tasks.filter((item) => item.status === "REOPENED").length
+    const cancelled = tasks.filter((item) => item.status === "CANCELLED").length
 
     const rate = totalTasksCount > 0 ? Math.round((doneCount / totalTasksCount) * 100) : 0
 
-    const segs: TaskStatusSegment[] = [
+    const segs: ITaskStatusSegment[] = [
       {
         value: doneCount,
-        label: "Đã xong (Done)",
+        label: t("project:coreDashboard.overview.statusDone"),
         color: "stroke-emerald-500",
         text: "text-emerald-500",
         bg: "bg-emerald-500",
       },
       {
         value: inProgress,
-        label: "Đang làm (In Progress)",
+        label: t("project:coreDashboard.overview.statusInProgress"),
         color: "stroke-blue-500",
         text: "text-blue-500",
         bg: "bg-blue-500",
       },
       {
         value: inReview,
-        label: "Đang duyệt (In Review)",
+        label: t("project:coreDashboard.overview.statusInReview"),
         color: "stroke-yellow-500",
         text: "text-yellow-500",
         bg: "bg-yellow-500",
       },
       {
         value: reopened,
-        label: "Mở lại (Reopened)",
+        label: t("project:coreDashboard.overview.statusReopened"),
         color: "stroke-purple-500",
         text: "text-purple-500",
         bg: "bg-purple-500",
       },
       {
         value: todo,
-        label: "Cần làm (To Do)",
+        label: t("project:coreDashboard.overview.statusTodo"),
         color: "stroke-slate-400",
         text: "text-slate-400",
         bg: "bg-slate-400",
       },
       {
         value: cancelled,
-        label: "Đã hủy (Cancelled)",
+        label: t("project:coreDashboard.overview.statusCancelled"),
         color: "stroke-red-500",
         text: "text-red-500",
         bg: "bg-red-500",
@@ -501,7 +540,7 @@ export function ProjectOverviewTab({
     ].filter((s) => s.value > 0)
 
     return { done: doneCount, completionRate: rate, segments: segs }
-  }, [tasks, totalTasksCount])
+  }, [tasks, totalTasksCount, t])
 
   return (
     <div className="grid grid-cols-12 gap-6 outline-none">

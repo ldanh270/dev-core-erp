@@ -1,3 +1,6 @@
+import { usePrompt } from "@/components/common/confirm-context"
+import { useLocale } from "@/hooks/use-locale"
+
 import { useCallback, useEffect, useRef } from "react"
 
 import Image from "@tiptap/extension-image"
@@ -17,14 +20,15 @@ import {
   Underline as UnderlineIcon,
 } from "lucide-react"
 
-interface RichTextEditorProps {
+interface IRichTextEditorProps {
   value: string
   onChange: (value: string) => void
   placeholder?: string
 }
 
-export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorProps) {
+export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditorProps) {
   "use no memo"
+  const { t } = useLocale()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const editor = useEditor({
@@ -40,7 +44,7 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
         openOnClick: false,
       }),
       Placeholder.configure({
-        placeholder: placeholder || "Nhập nội dung...",
+        placeholder: placeholder || t("richTextEditor.placeholder"),
       }),
     ],
     content: value,
@@ -80,9 +84,17 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
     e.target.value = ""
   }
 
-  const setLink = useCallback(() => {
-    const previousUrl = editor?.getAttributes("link").href
-    const url = window.prompt("URL liên kết", previousUrl)
+  const prompt = usePrompt()
+
+  const setLink = useCallback(async () => {
+    const previousUrl = (editor?.getAttributes("link").href as string | undefined) ?? ""
+    const url = await prompt({
+      title: t("richTextEditor.insertLinkTitle"),
+      description: t("richTextEditor.insertLinkDescription"),
+      placeholder: "https://example.com",
+      defaultValue: previousUrl,
+      confirmText: t("actions.apply"),
+    })
 
     if (url === null) {
       return
@@ -94,14 +106,10 @@ export function RichTextEditor({ value, onChange, placeholder }: RichTextEditorP
     }
 
     editor?.chain().focus().extendMarkRange("link").setLink({ href: url }).run()
-  }, [editor])
+  }, [editor, prompt, t])
 
-  if (!editor) {
-    return null
-  }
-
-  return (
-    <div className="rounded-lg border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">
+  return !editor ? null : (
+    <div className="rounded-field border border-border overflow-hidden bg-background flex flex-col focus-within:ring-1 focus-within:ring-ring">
       <input
         type="file"
         accept="image/*"

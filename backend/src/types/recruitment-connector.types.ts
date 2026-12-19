@@ -5,7 +5,7 @@ export type ConnectorIntakeRow = ImportRecruitmentIntakeInput["rows"][number] & 
   responseData: Record<string, string>
 }
 
-export interface ConnectorRowError {
+export interface IConnectorRowError {
   row: number
   email: string
   code: string
@@ -14,14 +14,14 @@ export interface ConnectorRowError {
   responseData: Record<string, string>
 }
 
-export interface ConnectorSyncResult {
+export interface IConnectorSyncResult {
   rows: ConnectorIntakeRow[]
-  errors: ConnectorRowError[]
+  errors: IConnectorRowError[]
   totalFetched: number
 }
 
-export interface ConnectorImportInput extends Omit<ImportRecruitmentIntakeInput, "rows"> {
+export interface IConnectorImportInput extends Omit<ImportRecruitmentIntakeInput, "rows"> {
   postingId: string
   rows: ConnectorIntakeRow[]
-  connectorErrors: ConnectorRowError[]
+  connectorErrors: IConnectorRowError[]
 }

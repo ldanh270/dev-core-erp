@@ -1,8 +1,8 @@
 import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
 import { prisma } from "@/libs/database"
 import type {
-  CreateBackgroundCheckInput,
-  UpdateBackgroundCheckInput,
+  ICreateBackgroundCheckInput,
+  IUpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
@@ -10,13 +10,13 @@ import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 export class BackgroundCheckRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateBackgroundCheckInput): Promise<{ id: string }> {
+  async create(data: ICreateBackgroundCheckInput): Promise<{ id: string }> {
     return this.createForOffer(data.offerId, data.group)
   }
 
   async createForOffer(
     offerId: string,
-    group: CreateBackgroundCheckInput["group"],
+    group: ICreateBackgroundCheckInput["group"],
   ): Promise<{ id: string }> {
     const offer = await this.db.recruitmentOffer.findUnique({
       where: { id: offerId },
@@ -24,7 +24,7 @@ export class BackgroundCheckRepository {
     })
     if (!offer) throw new Error("Offer not found")
     return this.db.backgroundCheck.create({
-      data: { offerId, candidateId: offer.candidateId, group, status: "pending" },
+      data: { offerId, candidateId: offer.candidateId, group, status: "PENDING" },
       select: { id: true },
     })
   }
@@ -109,7 +109,7 @@ export class BackgroundCheckRepository {
     return { items, total, page, pageSize }
   }
 
-  async update(id: string, data: UpdateBackgroundCheckInput, checkedById?: string) {
+  async update(id: string, data: IUpdateBackgroundCheckInput, checkedById?: string) {
     // Validate status transition
     const existing = await this.db.backgroundCheck.findUnique({ where: { id } })
     if (!existing) throw new Error("Background check not found")
@@ -160,7 +160,7 @@ export class BackgroundCheckRepository {
         where: { id },
         include: { offer: { select: { applicationId: true } } },
       })
-      if (!bgc || bgc.status !== "in_progress")
+      if (!bgc || bgc.status !== "IN_PROGRESS")
         throw new Error("Background check must be in progress to complete")
 
       const nextApplicationStatus = passed
@@ -185,7 +185,7 @@ export class BackgroundCheckRepository {
       return tx.backgroundCheck.update({
         where: { id },
         data: {
-          status: passed ? "passed" : "failed",
+          status: passed ? "PASSED" : "FAILED",
           failReason: passed ? undefined : failReason,
           completedAt: new Date(),
           ...(passed ? { passedAt: new Date() } : { failedAt: new Date() }),

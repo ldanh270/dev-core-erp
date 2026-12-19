@@ -6,8 +6,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import type { Employee } from "@/types/employee.types"
-import type { RecruitmentPipelineStage } from "@/types/recruitment.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
+import type { IRecruitmentPipelineStage } from "@/types/recruitment.types"
 
 import { CalendarClock } from "lucide-react"
 
@@ -16,7 +17,7 @@ import { InterviewRoundFields } from "./InterviewRoundFields"
 /**
  * Props for {@link ScheduleInterviewDialog} component.
  */
-export interface ScheduleInterviewDialogProps {
+export interface IScheduleInterviewDialogProps {
   /** Controls open visibility of the modal dialog. */
   open: boolean
   /** Callback fired when dialog open state transitions. */
@@ -42,9 +43,9 @@ export interface ScheduleInterviewDialogProps {
   /** Callback to update selected interviewer employee ID. */
   setRoundInterviewerId: (v: string) => void
   /** Recruitment pipeline stages to populate stage options. */
-  dynamicStages: RecruitmentPipelineStage[]
+  dynamicStages: IRecruitmentPipelineStage[]
   /** Active employees list to populate interviewer options. */
-  employees: Employee[]
+  employees: IEmployee[]
   /** Submission handler to trigger creation mutation. */
   onSubmit: () => void
   /** Indicates whether the interview creation mutation is pending. */
@@ -71,7 +72,9 @@ export function ScheduleInterviewDialog({
   employees,
   onSubmit,
   isPending,
-}: ScheduleInterviewDialogProps) {
+}: IScheduleInterviewDialogProps) {
+  const { t } = useLocale()
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg rounded-3xl border border-border/80 bg-card p-6 shadow-xl backdrop-blur-md">
@@ -82,10 +85,14 @@ export function ScheduleInterviewDialog({
             </div>
             <div>
               <DialogTitle className="text-base font-bold text-foreground">
-                Lên lịch phỏng vấn mới
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.title",
+                )}
               </DialogTitle>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Chọn vòng phỏng vấn (Cột Kanban), thời gian & người phụ trách
+                {t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.description",
+                )}
               </p>
             </div>
           </div>
@@ -115,7 +122,7 @@ export function ScheduleInterviewDialog({
             }}
             className="h-9 rounded-full border-border/80 px-5 text-xs font-bold hover:bg-secondary"
           >
-            Hủy
+            {t("recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.cancel")}
           </Button>
           <Button
             type="button"
@@ -123,7 +130,13 @@ export function ScheduleInterviewDialog({
             disabled={!roundTitle.trim() || !roundScheduledAt || isPending}
             className="h-9 rounded-full bg-primary px-6 text-xs font-bold text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary/90"
           >
-            {isPending ? "Đang tạo..." : "Xác nhận tạo lịch"}
+            {isPending
+              ? t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.creating",
+                )
+              : t(
+                  "recruitment:candidatesKanban.applicationDetail.interviewDialogs.schedule.submit",
+                )}
           </Button>
         </DialogFooter>
       </DialogContent>

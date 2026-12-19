@@ -4,7 +4,7 @@ import {
   type IConversationType,
 } from "@/config/entities/chat.config"
 import { chatApi } from "@/lib/chat-api"
-import type { MentionEmployeeItem } from "@/types/chat.types"
+import type { IMentionEmployeeItem } from "@/types/chat.types"
 
 import { useCallback, useEffect, useState } from "react"
 
@@ -14,7 +14,7 @@ export type NewChatTab = IConversationType
 /**
  * Options configuration for {@link useNewChatModal}.
  */
-interface UseNewChatModalOptions {
+interface IUseNewChatModalOptions {
   /** Whether the modal is currently open and visible. */
   isOpen: boolean
   /** Callback to close the modal dialog. */
@@ -29,7 +29,7 @@ interface UseNewChatModalOptions {
  * Hook to manage modal tab selection, debounced employee search,
  * direct chat partner selection, and group creation form state.
  *
- * @param options - Dialog state and creation callbacks conforming to {@link UseNewChatModalOptions}.
+ * @param options - Dialog state and creation callbacks conforming to {@link IUseNewChatModalOptions}.
  * @returns State and event handlers for the new chat dialog.
  * @example
  * ```tsx
@@ -42,13 +42,13 @@ export function useNewChatModal({
   onClose,
   onCreateDirect,
   onCreateGroup,
-}: UseNewChatModalOptions) {
+}: IUseNewChatModalOptions) {
   const [tab, setTab] = useState<NewChatTab>(CONVERSATION_TYPE.DIRECT)
   const [searchQuery, setSearchQuery] = useState("")
-  const [employees, setEmployees] = useState<MentionEmployeeItem[]>([])
+  const [employees, setEmployees] = useState<IMentionEmployeeItem[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [groupTitle, setGroupTitle] = useState("")
-  const [selectedMembers, setSelectedMembers] = useState<MentionEmployeeItem[]>([])
+  const [selectedMembers, setSelectedMembers] = useState<IMentionEmployeeItem[]>([])
 
   useEffect(() => {
     if (!isOpen) return
@@ -90,7 +90,7 @@ export function useNewChatModal({
   /**
    * Toggles inclusion of an employee in the group member draft list.
    */
-  const toggleMember = useCallback((employee: MentionEmployeeItem) => {
+  const toggleMember = useCallback((employee: IMentionEmployeeItem) => {
     setSelectedMembers((current) =>
       current.some((member) => member.id === employee.id)
         ? current.filter((member) => member.id !== employee.id)
@@ -137,7 +137,7 @@ export function useNewChatModal({
    * Handles click on an employee row depending on the active tab mode.
    */
   const handleEmployeeClick = useCallback(
-    (employee: MentionEmployeeItem) => {
+    (employee: IMentionEmployeeItem) => {
       if (tab === CONVERSATION_TYPE.DIRECT) {
         selectDirectFromClick(employee.id)
         return

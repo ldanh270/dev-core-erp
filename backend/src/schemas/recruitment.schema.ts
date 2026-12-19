@@ -31,7 +31,7 @@ const secureExternalUrlSchema = z
     }
   }, "Only HTTPS URLs are allowed")
 
-// ── Requisition Schemas ────────────────────────────────────────────────────────
+// Requisition Schemas
 
 export const googleFormFieldSchema = z.object({
   key: z.string().regex(/^[a-z][a-z0-9_]{1,49}$/),
@@ -66,12 +66,12 @@ const jobRequisitionFieldsSchema = z.object({
   title: z.string().min(1, "Title is required").max(255),
   department: z.string().max(100).optional(),
   positionLevel: z.string().max(50).optional(),
-  employmentType: z.enum(["full_time", "part_time", "contractor", "intern"]),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]),
   salaryMin: z.number().positive().optional(),
   salaryMax: z.number().positive().optional(),
   currency: z.string().length(3).default("VND"),
   headcount: z.number().int().positive().default(1),
-  priority: z.enum(REQUISITION_PRIORITIES).default("medium"),
+  priority: z.enum(REQUISITION_PRIORITIES).default("MEDIUM"),
   reason: z.string().max(1000).optional(),
   targetHireDate: z.string().datetime().optional(),
   targetCloseDate: z.string().datetime().optional(),
@@ -108,7 +108,7 @@ export const approveRequisitionSchema = z
     }
   })
 
-// ── Job Description Schemas ────────────────────────────────────────────────────
+// Job Description Schemas
 
 export const createJobDescriptionSchema = z.object({
   requisitionId: z.string().cuid(),
@@ -135,7 +135,7 @@ export const listJobDescriptionsQuerySchema = z.object({
 export const createJobPostingSchema = z
   .object({
     requisitionId: z.string().cuid(),
-    channel: z.enum(RECRUITMENT_CHANNELS).default("google_form"),
+    channel: z.enum(RECRUITMENT_CHANNELS).default("GOOGLE_FORM"),
     oauthAccountId: z.string().cuid().optional().nullable(),
     fields: candidateSchemaFields.optional(),
   })
@@ -174,7 +174,7 @@ export const importRecruitmentIntakeSchema = z.object({
   rows: z.array(intakeRowSchema).min(1).max(1000),
 })
 
-// ── Candidate Schemas ─────────────────────────────────────────────────────────
+// Candidate Schemas
 
 export const createCandidateSchema = z.object({
   fullName: z.string().min(1, "Full name is required").max(255),
@@ -197,7 +197,7 @@ export const updateCandidateSchema = createCandidateSchema.partial().extend({
 
 export const createPostingCandidateSchema = createCandidateSchema.omit({ source: true })
 
-// ── Application Schemas ────────────────────────────────────────────────────────
+// Application Schemas
 
 export const createApplicationSchema = z.object({
   requisitionId: z.string().cuid(),
@@ -213,13 +213,13 @@ export const moveKanbanSchema = z.object({
   version: z.number().int().positive().optional(),
 })
 
-// ── Interview Schemas ─────────────────────────────────────────────────────────
+// Interview Schemas
 
 export const createInterviewRoundSchema = z.object({
   applicationId: z.string().cuid(),
   roundNumber: z.number().int().positive(),
   title: z.string().min(1, "Title is required").max(255),
-  format: z.enum(INTERVIEW_FORMATS).default("video_call"),
+  format: z.enum(INTERVIEW_FORMATS).default("VIDEO_CALL"),
   scheduledAt: z.string().datetime("Invalid datetime format"),
   durationMinutes: z.number().int().positive().default(60),
   location: z.string().max(255).optional(),
@@ -233,7 +233,7 @@ export const updateInterviewRoundSchema = createInterviewRoundSchema
   .extend({ feedback: z.string().max(2000).optional() })
   .strict()
 
-// ── Scorecard Schemas ─────────────────────────────────────────────────────────
+// Scorecard Schemas
 
 export const createScorecardSchema = z.object({
   interviewId: z.string().cuid(),
@@ -247,7 +247,7 @@ export const createScorecardSchema = z.object({
 
 export const updateScorecardSchema = createScorecardSchema.omit({ interviewId: true }).partial()
 
-// ── Offer Schemas ─────────────────────────────────────────────────────────────
+// Offer Schemas
 
 export const createOfferSchema = z.object({
   applicationId: z.string().cuid(),
@@ -258,7 +258,7 @@ export const createOfferSchema = z.object({
   trialEndDate: z.string().datetime().optional(),
   jobTitle: z.string().max(255).optional(),
   department: z.string().max(100).optional(),
-  employmentType: z.enum(["full_time", "part_time", "contractor", "intern"]),
+  employmentType: z.enum(["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]),
   benefits: z.record(z.string(), z.unknown()).optional(),
   notes: z.string().max(2000).optional(),
 })
@@ -281,7 +281,7 @@ export const respondToOfferSchema = z.object({
   negotiateStartDate: z.string().datetime().optional(),
 })
 
-// ── Background Check Schemas ───────────────────────────────────────────────────
+// Background Check Schemas
 
 export const createBackgroundCheckSchema = z.object({
   offerId: z.string().cuid(),
@@ -322,7 +322,7 @@ export const updateBackgroundCheckSchema = z
   })
   .strict()
 
-// ── Query Schemas ─────────────────────────────────────────────────────────────
+// Query Schemas
 
 export const listRequisitionsQuerySchema = z.object({
   status: z.enum(REQUISITION_STATUSES).optional(),
@@ -348,7 +348,7 @@ export const listApplicationsQuerySchema = z.object({
   pageSize: z.coerce.number().int().positive().max(100).default(20),
 })
 
-// ── Type Exports ─────────────────────────────────────────────────────────────
+// Type Exports
 
 export type CreateJobRequisitionInput = z.infer<typeof createJobRequisitionSchema>
 export type UpdateJobRequisitionInput = z.infer<typeof updateJobRequisitionSchema>

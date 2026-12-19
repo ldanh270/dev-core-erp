@@ -1,9 +1,9 @@
-import type { ColumnDef, TableDef } from "./database-reference.types"
+import type { IColumnDef, ITableDef } from "./database-reference.types"
 
 /**
  * 2D coordinate in the ERD graph space.
  */
-export interface ErdPoint {
+export interface IErdPoint {
   x: number
   y: number
 }
@@ -11,20 +11,20 @@ export interface ErdPoint {
 /**
  * Positioned ERD table node.
  */
-export interface ErdNode {
-  table: TableDef
-  position: ErdPoint
+export interface IErdNode {
+  table: ITableDef
+  position: IErdPoint
 }
 
 /**
  * Orthogonal edge connecting a foreign-key column row to its target primary-key column row.
  */
-export interface ErdEdge {
+export interface IErdEdge {
   id: string
   sourceTable: string
   targetTable: string
-  from: ErdPoint
-  to: ErdPoint
+  from: IErdPoint
+  to: IErdPoint
   path: string
   highlighted: boolean
   dimmed: boolean
@@ -34,9 +34,9 @@ export interface ErdEdge {
 /**
  * Complete computed ERD layout including nodes, orthogonal edges, and bounding dimensions.
  */
-export interface ErdLayout {
-  nodes: ErdNode[]
-  edges: ErdEdge[]
+export interface IErdLayout {
+  nodes: IErdNode[]
+  edges: IErdEdge[]
   width: number
   height: number
 }
@@ -44,10 +44,10 @@ export interface ErdLayout {
 /**
  * Precomputed topological grid layout cached independently of manual node drag overrides.
  */
-export interface BaseErdLayout {
-  visibleTables: TableDef[]
-  tableByName: Map<string, TableDef>
-  basePositions: Map<string, ErdPoint>
+export interface IBaseErdLayout {
+  visibleTables: ITableDef[]
+  tableByName: Map<string, ITableDef>
+  basePositions: Map<string, IErdPoint>
   heights: Map<string, number>
   baseWidth: number
   baseHeight: number
@@ -68,7 +68,7 @@ const NODE_LINKED_ROW_HEIGHT = 24
  * @param table - Table definition to extract key columns from.
  * @returns Array of columns with relationship significance.
  */
-export function getLinkedColumns(table: TableDef): ColumnDef[] {
+export function getLinkedColumns(table: ITableDef): IColumnDef[] {
   const incomingTargets = new Set(table.incomingRelations.map((rel) => rel.targetColumn))
   return table.columns.filter(
     (column) => column.isPk || column.isFk || incomingTargets.has(column.name),
@@ -81,7 +81,7 @@ export function getLinkedColumns(table: TableDef): ColumnDef[] {
  * @param table - Table definition to check.
  * @returns True if table is primary or standalone root.
  */
-export function isPrimaryErdTable(table: TableDef): boolean {
+export function isPrimaryErdTable(table: ITableDef): boolean {
   return table.incomingRelations.length > 0 || !table.columns.some((col) => col.isFk)
 }
 
@@ -91,7 +91,7 @@ export function isPrimaryErdTable(table: TableDef): boolean {
  * @param table - Table definition to calculate node card height for.
  * @returns Rendered height in pixels.
  */
-export function getNodeHeight(table: TableDef): number {
+export function getNodeHeight(table: ITableDef): number {
   const linkedCount = Math.max(1, getLinkedColumns(table).length)
   return Math.max(MIN_NODE_HEIGHT, NODE_BASE_CHROME_HEIGHT + linkedCount * NODE_LINKED_ROW_HEIGHT)
 }

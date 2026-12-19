@@ -1,9 +1,9 @@
 import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
 import { prisma } from "@/libs/database"
 import type {
-  CreateApplicationInput,
-  ListApplicationsQuery,
-  UpdateApplicationStatusInput,
+  ICreateApplicationInput,
+  IListApplicationsQuery,
+  IUpdateApplicationStatusInput,
 } from "@/types/recruitment.types"
 
 import { Prisma, type PrismaClient, type RecruitmentApplicationStatus } from "@prisma/client"
@@ -11,7 +11,7 @@ import { Prisma, type PrismaClient, type RecruitmentApplicationStatus } from "@p
 export class RecruitmentApplicationRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
-  async create(data: CreateApplicationInput): Promise<{ id: string }> {
+  async create(data: ICreateApplicationInput): Promise<{ id: string }> {
     return this.db.$transaction(async (tx) => {
       const defaultStage = await tx.recruitmentPipelineStage.findFirst({
         where: { requisitionId: data.requisitionId, isDefault: true },
@@ -92,7 +92,7 @@ export class RecruitmentApplicationRepository {
       const allInterviewerIds = application.interviewRounds.flatMap((r) => r.interviewerIds || [])
       if (allInterviewerIds.length > 0) {
         const employees = await this.db.employee.findMany({
-          where: { id: { in: allInterviewerIds } },
+          where: { id: { in: allInterviewerIds }, deletedAt: null },
           select: { id: true, fullName: true, email: true },
         })
         const empMap = new Map(employees.map((e) => [e.id, e]))
@@ -109,7 +109,7 @@ export class RecruitmentApplicationRepository {
     return application
   }
 
-  async list(query: ListApplicationsQuery) {
+  async list(query: IListApplicationsQuery) {
     const { requisitionId, postingId, status, assignedToId, page = 1, pageSize = 20 } = query
     const skip = (page - 1) * pageSize
 
@@ -180,7 +180,7 @@ export class RecruitmentApplicationRepository {
     })
   }
 
-  async listKanban(query: ListApplicationsQuery) {
+  async listKanban(query: IListApplicationsQuery) {
     const { requisitionId, postingId, assignedToId, page = 1, pageSize = 20 } = query
     const skip = (page - 1) * pageSize
 
@@ -253,7 +253,7 @@ export class RecruitmentApplicationRepository {
     return { items, total, page, pageSize }
   }
 
-  async updateStatus(id: string, data: UpdateApplicationStatusInput, expectedVersion: number) {
+  async updateStatus(id: string, data: IUpdateApplicationStatusInput, expectedVersion: number) {
     return this.db.$transaction(async (tx) => {
       const application = await tx.recruitmentApplication.findUniqueOrThrow({
         where: { id },

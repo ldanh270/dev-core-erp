@@ -4,11 +4,10 @@ import {
   useDeletePayslipTemplate,
   usePayslipTemplates,
 } from "@/hooks/payroll/use-payslip-templates"
+import { toast } from "@/lib/toast"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
-
-import { toast } from "sonner"
 
 /**
  * Custom hook orchestrating payslip template listing, delete confirmations, and assignment dialogs.

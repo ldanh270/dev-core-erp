@@ -1,11 +1,12 @@
 import { CONNECTION_STRING, DB_POOL_CONFIG } from "@/configs/system/db.config.ts"
 import { ENVIRONMENT, ENV_ENVIRONMENT } from "@/configs/system/server.config.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "@prisma/client"
 import { Pool } from "pg"
 
-const globalForPrisma = global as unknown as { prisma: PrismaClient }
+const globalForPrisma = global as unknown as { prisma: PrismaClient; pgPool?: Pool }
 
 /**
  * Creates and configures a new PrismaClient instance.
@@ -43,6 +44,7 @@ function createPrismaClient() {
     statement_timeout: DB_POOL_CONFIG.STATEMENT_TIMEOUT_MS,
     ssl: hasSSL ? { rejectUnauthorized: false } : undefined,
   })
+  globalForPrisma.pgPool = pool
   const adapter = new PrismaPg(pool)
   return new PrismaClient({ adapter })
 }
@@ -59,14 +61,38 @@ if (ENV_ENVIRONMENT !== ENVIRONMENT.PRODUCTION) {
 
 /**
  * Establishes a connection to the PostgreSQL database using Prisma.
- * Exits the process if the connection fails.
+ * Exits the process with non-zero code if initial connectivity fails.
  */
-export const connectDB = async () => {
+export const connectDB = async (): Promise<void> => {
   try {
     await prisma.$connect()
-    console.log("Connect to PostgreSQL database successfully via Prisma")
+    logger.info("Connected to PostgreSQL database via Prisma")
   } catch (error) {
-    console.error("Connect to database error:", error)
+    logger.error("Failed to connect to PostgreSQL database", error)
     process.exit(1)
+  }
+}
+
+/**
+ * Verifies live PostgreSQL connectivity for readiness probes (`/ready`).
+ *
+ * @returns `true` when `SELECT 1` succeeds; `false` when the database is unreachable.
+ */
+export const checkDatabaseHealth = async (): Promise<boolean> => {
+  try {
+    await prisma.$queryRaw`SELECT 1`
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Cleanly disconnects Prisma and drains the underlying `pg` connection pool during graceful shutdown.
+ */
+export const disconnectDB = async (): Promise<void> => {
+  await prisma.$disconnect()
+  if (globalForPrisma.pgPool) {
+    await globalForPrisma.pgPool.end()
   }
 }

@@ -53,7 +53,7 @@ export class PrismaEmployeeShiftRepository
         assignedDate: date,
         shiftId,
         isOverride: true,
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
         createdById: actorId,
       },
     })
@@ -122,7 +122,7 @@ export class PrismaEmployeeShiftRepository
             assignedDate,
             shiftId: override.shiftId,
             isOverride: true,
-            status: ShiftStatus.scheduled,
+            status: ShiftStatus.SCHEDULED,
             createdById: override.createdById ?? override.employeeId,
           }
         }),
@@ -152,14 +152,14 @@ export class PrismaEmployeeShiftRepository
       },
       update: {
         isOverride: true,
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
       },
       create: {
         employeeId,
         assignedDate: date,
         shiftId,
         isOverride: true,
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
         createdById: actorId,
       },
     })
@@ -239,7 +239,7 @@ export class PrismaEmployeeShiftRepository
         data: {
           shiftId,
           isOverride: false,
-          status: ShiftStatus.scheduled,
+          status: ShiftStatus.SCHEDULED,
         },
         include: { shift: true },
       })
@@ -251,7 +251,7 @@ export class PrismaEmployeeShiftRepository
         assignedDate: targetDate,
         shiftId,
         isOverride: false,
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
         createdById,
       },
       include: { shift: true },
@@ -287,7 +287,7 @@ export class PrismaEmployeeShiftRepository
           shiftId,
           scheduleId,
           isOverride: false,
-          status: ShiftStatus.scheduled,
+          status: ShiftStatus.SCHEDULED,
         },
       })
       return "updated"
@@ -300,7 +300,7 @@ export class PrismaEmployeeShiftRepository
         shiftId,
         scheduleId,
         isOverride: false,
-        status: ShiftStatus.scheduled,
+        status: ShiftStatus.SCHEDULED,
         createdById,
       },
     })

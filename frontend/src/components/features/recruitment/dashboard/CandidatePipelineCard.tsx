@@ -2,6 +2,7 @@ import { EmptyState } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { ROUTES } from "@/config/routes.config"
+import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
 import { ArrowRight, Users } from "lucide-react"
@@ -9,7 +10,7 @@ import { ArrowRight, Users } from "lucide-react"
 /**
  * Props for CandidatePipelineCard component.
  */
-export interface CandidatePipelineCardProps {
+export interface ICandidatePipelineCardProps {
   appStats?: {
     byStatus?: {
       applied?: number
@@ -24,13 +25,19 @@ export interface CandidatePipelineCardProps {
 /**
  * Presenter card displaying candidate pipeline progress and status distribution.
  */
-export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipelineCardProps) {
+export function CandidatePipelineCard({ appStats, totalApps }: ICandidatePipelineCardProps) {
+  const { t } = useLocale()
+
   return (
     <Card className="rounded-xl border border-border/60 transition-all hover:shadow-md">
       <CardHeader className="flex flex-row items-center justify-between pb-3">
         <div>
-          <CardTitle className="text-base font-bold">Pipeline ứng viên</CardTitle>
-          <CardDescription className="text-xs">Tỷ lệ theo giai đoạn</CardDescription>
+          <CardTitle className="text-base font-bold">
+            {t("recruitment:coreDashboard.dashboard.pipeline.title")}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {t("recruitment:coreDashboard.dashboard.pipeline.description")}
+          </CardDescription>
         </div>
         <Button
           variant="ghost"
@@ -40,8 +47,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             routerNavigate(ROUTES.RECRUITMENT.REQUISITIONS)
           }}
         >
-          Xem Pipeline
-          <ArrowRight className="ml-1 h-3.5 w-3.5" />
+          {t("recruitment:coreDashboard.dashboard.pipeline.viewPipeline")}
+          <ArrowRight className="ml-1 size-3.5 " />
         </Button>
       </CardHeader>
       <CardContent>
@@ -50,8 +57,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary/40" />
-                  Mới ứng tuyển
+                  <span className="size-2  rounded-full bg-primary/40" />
+                  {t("recruitment:coreDashboard.dashboard.pipeline.applied")}
                 </span>
                 <span>{appStats?.byStatus?.applied ?? 0}</span>
               </div>
@@ -68,8 +75,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary/60" />
-                  Đang phỏng vấn
+                  <span className="size-2  rounded-full bg-primary/60" />
+                  {t("recruitment:coreDashboard.dashboard.pipeline.interviewing")}
                 </span>
                 <span>{appStats?.byStatus?.interviewing ?? 0}</span>
               </div>
@@ -86,8 +93,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-primary" />
-                  Đã gửi Offer
+                  <span className="size-2  rounded-full bg-primary" />
+                  {t("recruitment:coreDashboard.dashboard.pipeline.offerSent")}
                 </span>
                 <span>{appStats?.byStatus?.offer_sent ?? 0}</span>
               </div>
@@ -104,8 +111,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
             <div className="space-y-1">
               <div className="flex items-center justify-between text-xs font-semibold">
                 <span className="flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-success" />
-                  Tuyển dụng thành công
+                  <span className="size-2  rounded-full bg-success" />
+                  {t("recruitment:coreDashboard.dashboard.pipeline.hired")}
                 </span>
                 <span>{appStats?.byStatus?.hired ?? 0}</span>
               </div>
@@ -122,8 +129,8 @@ export function CandidatePipelineCard({ appStats, totalApps }: CandidatePipeline
         ) : (
           <EmptyState
             icon={Users}
-            title="Không có dữ liệu"
-            description="Chưa có ứng viên nào trong pipeline tuyển dụng."
+            title={t("recruitment:coreDashboard.dashboard.pipeline.emptyTitle")}
+            description={t("recruitment:coreDashboard.dashboard.pipeline.emptyDescription")}
             className="py-6 border-0 bg-transparent"
           />
         )}

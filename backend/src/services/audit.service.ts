@@ -1,13 +1,14 @@
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
-  AuditLogQuery,
-  AuthorizationAuditLog,
-  CreateAuditLogDto,
+  IAuditLogQuery,
   IAuditRepository,
   IAuditService,
-  PaginatedAuditLogsDto,
+  IAuthorizationAuditLog,
+  ICreateAuditLogDto,
+  IPaginatedAuditLogsDto,
 } from "@/types"
 import { AppError } from "@/utils/error.util.ts"
+import { logger } from "@/utils/logger.util.ts"
 
 import { prisma } from "../libs/database.ts"
 import { PrismaAuditRepository } from "../repositories/audit.repository.ts"
@@ -24,10 +25,10 @@ export class AuditService implements IAuditService {
   /**
    * Log an audit event. Non-blocking, best effort, never breaks business transactions.
    */
-  async log(event: CreateAuditLogDto): Promise<void> {
+  async log(event: ICreateAuditLogDto): Promise<void> {
     setImmediate(() => {
       this.auditRepository.createLog(event).catch((err) => {
-        console.error("[AuditService] Non-blocking audit logging failed:", err)
+        logger.error("[AuditService] Non-blocking audit logging failed:", err)
       })
     })
   }
@@ -35,7 +36,7 @@ export class AuditService implements IAuditService {
   /**
    * Retrieves a single audit log by its identifier.
    */
-  async getLogById(id: string): Promise<AuthorizationAuditLog | null> {
+  async getLogById(id: string): Promise<IAuthorizationAuditLog | null> {
     const log = await this.auditRepository.findLogById(id)
     if (!log) {
       throw new AppError("Audit log not found", HttpStatusCode.NOT_FOUND, "AuditService")
@@ -46,7 +47,7 @@ export class AuditService implements IAuditService {
   /**
    * Lists audit logs using pagination and filter criteria.
    */
-  async listLogs(query: AuditLogQuery): Promise<PaginatedAuditLogsDto> {
+  async listLogs(query: IAuditLogQuery): Promise<IPaginatedAuditLogsDto> {
     return this.auditRepository.listLogsPaginated(query)
   }
 
@@ -55,8 +56,8 @@ export class AuditService implements IAuditService {
    */
   async listLogsByEmployee(
     employeeId: string,
-    query: Omit<AuditLogQuery, "targetEmployeeId">,
-  ): Promise<PaginatedAuditLogsDto> {
+    query: Omit<IAuditLogQuery, "targetEmployeeId">,
+  ): Promise<IPaginatedAuditLogsDto> {
     return this.auditRepository.listLogsByEmployeeId(employeeId, query)
   }
 
@@ -65,8 +66,8 @@ export class AuditService implements IAuditService {
    */
   async listLogsByRole(
     roleId: string,
-    query: Omit<AuditLogQuery, "targetRoleId">,
-  ): Promise<PaginatedAuditLogsDto> {
+    query: Omit<IAuditLogQuery, "targetRoleId">,
+  ): Promise<IPaginatedAuditLogsDto> {
     return this.auditRepository.listLogsByRoleId(roleId, query)
   }
 }

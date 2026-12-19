@@ -32,7 +32,7 @@ describe("RecruitmentOfferService draft workflow", () => {
   it("keeps the application in final review while creating a draft offer", async () => {
     jest
       .mocked(recruitmentApplicationService.findById)
-      .mockResolvedValue({ status: "final_review" } as never)
+      .mockResolvedValue({ status: "FINAL_REVIEW" } as never)
     jest.mocked(recruitmentOfferRepository.findByApplication).mockResolvedValue([])
     jest.mocked(recruitmentOfferRepository.create).mockResolvedValue({ id: "offer-1" })
 
@@ -43,7 +43,7 @@ describe("RecruitmentOfferService draft workflow", () => {
         offeredSalary: 30_000_000,
         currency: "VND",
         startDate: new Date(Date.now() + 86_400_000).toISOString(),
-        employmentType: "full_time",
+        employmentType: "FULL_TIME",
       },
       "employee-1",
     )
@@ -57,22 +57,22 @@ describe("RecruitmentOfferService draft workflow", () => {
   })
 
   it("sends the offer and advances the application through one command", async () => {
-    jest.mocked(recruitmentOfferRepository.findById).mockResolvedValue({ status: "draft" } as never)
+    jest.mocked(recruitmentOfferRepository.findById).mockResolvedValue({ status: "DRAFT" } as never)
     jest
       .mocked(recruitmentOfferRepository.sendAndTransition)
-      .mockResolvedValue({ id: "offer-1", status: "sent" } as never)
+      .mockResolvedValue({ id: "offer-1", status: "SENT" } as never)
 
     const service = new RecruitmentOfferService()
     const result = await service.send("offer-1")
 
-    expect(result).toEqual({ id: "offer-1", status: "sent" })
+    expect(result).toEqual({ id: "offer-1", status: "SENT" })
     expect(recruitmentOfferRepository.sendAndTransition).toHaveBeenCalledWith("offer-1")
     expect(recruitmentApplicationService.updateStatus).not.toHaveBeenCalled()
   })
 
   it("accepts an offer and creates its background check through one command", async () => {
     jest.mocked(recruitmentOfferRepository.findById).mockResolvedValue({
-      status: "sent",
+      status: "SENT",
       applicationId: "application-1",
     } as never)
     jest.mocked(recruitmentApplicationRepository.findById).mockResolvedValue({
@@ -80,17 +80,17 @@ describe("RecruitmentOfferService draft workflow", () => {
     } as never)
     jest.mocked(recruitmentOfferRepository.acceptAndCreateBackgroundCheck).mockResolvedValue({
       id: "offer-1",
-      status: "accepted",
+      status: "ACCEPTED",
     } as never)
 
     const service = new RecruitmentOfferService()
     const result = await service.respond("offer-1", "accept", "I accept")
 
-    expect(result).toEqual({ id: "offer-1", status: "accepted" })
+    expect(result).toEqual({ id: "offer-1", status: "ACCEPTED" })
     expect(recruitmentOfferRepository.acceptAndCreateBackgroundCheck).toHaveBeenCalledWith(
       "offer-1",
       "I accept",
-      "a",
+      "A",
     )
     expect(recruitmentApplicationService.updateStatus).not.toHaveBeenCalled()
   })

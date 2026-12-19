@@ -1,7 +1,7 @@
 import { ROUTES } from "@/config/routes.config"
 import { resolveSubsystemDestination } from "@/utils/navigation/resolve-subsystem-destination"
 
-import { describe, expect, it } from "bun:test"
+import { describe, expect, it } from "vitest"
 
 describe("V8 subsystem navigation", () => {
   it("routes a part-time employee with attendance access to self-service attendance", () => {

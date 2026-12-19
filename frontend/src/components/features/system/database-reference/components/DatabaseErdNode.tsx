@@ -1,25 +1,26 @@
 import { Badge } from "@/components/ui/badge"
+import { useLocale } from "@/hooks/use-locale"
 
 import { memo } from "react"
 
 import { KeyRound, Link2 } from "lucide-react"
 
 import { ERD_NODE_WIDTH } from "../database-erd-layout"
-import type { ErdPoint } from "../database-erd-layout"
-import type { ModuleDef, TableDef } from "../database-reference.types"
+import type { IErdPoint } from "../database-erd-layout"
+import type { IModuleDef, ITableDef } from "../database-reference.types"
 import { useDatabaseErdNode } from "../hooks/use-database-erd-node"
 
 /**
  * Props required to render a single draggable ERD table node card.
  */
-interface DatabaseErdNodeProps {
-  table: TableDef
-  modules: ModuleDef[]
+interface IDatabaseErdNodeProps {
+  table: ITableDef
+  modules: IModuleDef[]
   selectedModule: string
   selectedTableName: string | null
   isFocused?: boolean
-  position: ErdPoint
-  onSelectTable: (table: TableDef) => void
+  position: IErdPoint
+  onSelectTable: (table: ITableDef) => void
   onHoverTable?: (tableName: string | null) => void
 }
 
@@ -36,7 +37,8 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
   position,
   onSelectTable,
   onHoverTable,
-}: DatabaseErdNodeProps) {
+}: IDatabaseErdNodeProps) {
+  const { t } = useLocale()
   const {
     theme,
     linkedColumns,
@@ -64,7 +66,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
       onMouseLeave={() => {
         onHoverTable?.(null)
       }}
-      aria-label={`Xem chi tiết bảng ${table.name}`}
+      aria-label={t("security:databaseReference.table.viewDetailAriaLabel", { name: table.name })}
       data-erd-node={table.name}
       data-erd-role={isPrimary ? "primary" : "foreign-key"}
       style={{
@@ -107,12 +109,14 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
                 variant="outline"
                 className={`rounded-full px-1.5 py-0 text-[9px] font-semibold ${theme.badge}`}
               >
-                Chính
+                {t("security:databaseReference.erd.node.primaryBadge")}
               </Badge>
             )
           )}
           <Badge variant="outline" className="rounded-full px-1.5 py-0 text-[9px]">
-            {table.columns.length} cột
+            {t("security:databaseReference.erd.node.columnCount", {
+              count: table.columns.length,
+            })}
           </Badge>
         </span>
       </span>
@@ -140,7 +144,7 @@ export const DatabaseErdNode = memo(function DatabaseErdNode({
               )}
               <span className="truncate font-medium text-foreground">{col.name}</span>
             </span>
-            <span className="shrink-0 truncate max-w-[115px] text-[10px]">
+            <span className="shrink-0 truncate max-w-28.75 text-[10px]">
               {col.fkTargetTable ? `→ ${col.fkTargetTable}` : col.type}
             </span>
           </span>

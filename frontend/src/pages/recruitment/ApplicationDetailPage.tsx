@@ -5,6 +5,7 @@ import { ApplicationDetailHeader } from "@/components/features/recruitment/appli
 import { ApplicationDetailSkeleton } from "@/components/features/recruitment/application-detail/ApplicationDetailStates"
 import { ApplicationPipelineStepper } from "@/components/features/recruitment/application-detail/ApplicationPipelineStepper"
 import { useApplicationDetail } from "@/hooks/recruitment/use-application-detail"
+import { useLocale } from "@/hooks/use-locale"
 
 import { useNavigate } from "react-router-dom"
 
@@ -13,6 +14,7 @@ import { useNavigate } from "react-router-dom"
  * Orchestrates pipeline stepper, application tabs, sidebar panel, and action dialogs.
  */
 export default function ApplicationDetailPage() {
+  const { t } = useLocale()
   const navigate = useNavigate()
 
   const {
@@ -64,21 +66,15 @@ export default function ApplicationDetailPage() {
     updateInterviewRoundMutation,
   } = useApplicationDetail()
 
-  if (isLoading) {
-    return <ApplicationDetailSkeleton />
-  }
-
-  if (!application) {
-    return (
-      <DetailNotFound
-        title="Không tìm thấy ứng viên"
-        description="Hồ sơ ứng tuyển không tồn tại hoặc đã bị xóa."
-        onBack={() => navigate(-1)}
-      />
-    )
-  }
-
-  return (
+  return isLoading ? (
+    <ApplicationDetailSkeleton />
+  ) : !application ? (
+    <DetailNotFound
+      title={t("recruitment:candidatesKanban.applicationDetail.notFound.title")}
+      description={t("recruitment:candidatesKanban.applicationDetail.notFound.description")}
+      onBack={() => navigate(-1)}
+    />
+  ) : (
     <PageContainer className="space-y-6">
       <ApplicationDetailHeader
         application={application}

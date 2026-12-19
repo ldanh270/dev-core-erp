@@ -1,4 +1,4 @@
-export interface ActivityLogItem {
+export interface IActivityLogItem {
   id: string
   employeeId?: string | null
   employeeName?: string | null
@@ -9,7 +9,7 @@ export interface ActivityLogItem {
   createdAt: string
 }
 
-export interface ActivityLogQuery {
+export interface IActivityLogQuery {
   employeeId?: string
   category?: string
   actionType?: string
@@ -19,8 +19,8 @@ export interface ActivityLogQuery {
   limit?: number
 }
 
-export interface PaginatedActivityLogsDto {
-  data: ActivityLogItem[]
+export interface IPaginatedActivityLogsDto {
+  data: IActivityLogItem[]
   meta: {
     total: number
     page: number
@@ -29,15 +29,15 @@ export interface PaginatedActivityLogsDto {
   }
 }
 
-export interface SecuritySummaryDto {
+export interface ISecuritySummaryDto {
   lockedAccountsCount: number
   failedLoginsToday: number
   successfulLoginsToday: number
-  recentSecurityEvents: ActivityLogItem[]
-  recentRoleEvents: ActivityLogItem[]
+  recentSecurityEvents: IActivityLogItem[]
+  recentRoleEvents: IActivityLogItem[]
 }
 
-export interface LockedAccountItem {
+export interface ILockedAccountItem {
   employeeId: string
   employeeName: string
   email: string
@@ -45,7 +45,7 @@ export interface LockedAccountItem {
   lockedUntil: string | null
 }
 
-export interface Permission {
+export interface IPermission {
   id: string
   name: string
   code: string
@@ -56,7 +56,7 @@ export interface Permission {
   updatedAt: string
 }
 
-export interface Role {
+export interface IRole {
   id: string
   name: string
   description: string | null

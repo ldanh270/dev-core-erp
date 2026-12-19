@@ -4,7 +4,8 @@ import EmployeeSalaryConfigDialog from "@/components/features/payroll/EmployeeSa
 import { useEmployeeSalaryColumns } from "@/components/features/payroll/use-employee-salary-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployeeSalaryManagement } from "@/hooks/payroll/use-employee-salary-management"
-import type { Employee } from "@/types/employee.types"
+import { useLocale } from "@/hooks/use-locale"
+import type { IEmployee } from "@/types/employee.types"
 
 import { Inbox } from "lucide-react"
 
@@ -14,6 +15,7 @@ import { Inbox } from "lucide-react"
  * sticky header, standardized column widths, and pinned pagination footer.
  */
 export default function EmployeeSalary() {
+  const { t } = useLocale()
   const {
     page,
     limit,
@@ -45,9 +47,9 @@ export default function EmployeeSalary() {
 
   return (
     <>
-      <DataTablePage<Employee>
-        title="Lương nhân sự"
-        description="Quản lý cấu hình mức lương cơ bản và mẫu phiếu lương của nhân viên."
+      <DataTablePage<IEmployee>
+        title={t("payroll:salaryTemplates.employeeSalary.page.title")}
+        description={t("payroll:salaryTemplates.employeeSalary.page.description")}
         variant="viewport"
         data={employees}
         columns={columns}
@@ -57,16 +59,18 @@ export default function EmployeeSalary() {
           value: searchQuery,
           debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
           onSearch: handleSearch,
-          placeholder: "Tìm kiếm nhân viên...",
+          placeholder: t("payroll:salaryTemplates.employeeSalary.page.searchPlaceholder"),
         }}
         emptyState={{
           icon: Inbox,
           title: searchQuery.trim()
-            ? "Không tìm thấy nhân viên"
-            : "Chưa có dữ liệu lương nhân viên",
+            ? t("payroll:salaryTemplates.employeeSalary.page.emptySearchTitle")
+            : t("payroll:salaryTemplates.employeeSalary.page.emptyTitle"),
           description: searchQuery.trim()
-            ? `Không có nhân viên nào khớp với từ khóa "${searchQuery}".`
-            : "Chưa có nhân viên nào được thiết lập cấu hình lương.",
+            ? t("payroll:salaryTemplates.employeeSalary.page.emptySearchDescription", {
+                keyword: searchQuery,
+              })
+            : t("payroll:salaryTemplates.employeeSalary.page.emptyDescription"),
         }}
         pagination={{
           currentPage: page,

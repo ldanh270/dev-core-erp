@@ -1,10 +1,10 @@
-import type { NodeBox } from "./database-erd-collision"
+import type { INodeBox } from "./database-erd-collision"
 import { isHorizontalClear, isVerticalClear } from "./database-erd-collision"
 
 /**
  * Occupied horizontal track interval inside a horizontal street corridor.
  */
-export interface HorizontalTrack {
+export interface IHorizontalTrack {
   y: number
   minX: number
   maxX: number
@@ -14,7 +14,7 @@ export interface HorizontalTrack {
 /**
  * Occupied vertical track interval inside a vertical avenue corridor.
  */
-export interface VerticalTrack {
+export interface IVerticalTrack {
   x: number
   minY: number
   maxY: number
@@ -40,8 +40,8 @@ export function allocateVerticalX(
   y1: number,
   y2: number,
   groupKey: string,
-  tracks: VerticalTrack[],
-  boxes: NodeBox[],
+  tracks: IVerticalTrack[],
+  boxes: INodeBox[],
 ): number {
   const minY = Math.min(y1, y2)
   const maxY = Math.max(y1, y2)
@@ -106,8 +106,8 @@ export function allocateHorizontalY(
   x2: number,
   preferredY: number,
   groupKey: string,
-  tracks: HorizontalTrack[],
-  boxes: NodeBox[],
+  tracks: IHorizontalTrack[],
+  boxes: INodeBox[],
   streetCenters: number[],
   excludeA: string,
   excludeB: string,

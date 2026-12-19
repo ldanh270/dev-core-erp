@@ -8,4 +8,4 @@ export {
   MAX_SCALE,
   ZOOM_STEP,
 } from "./hooks/use-database-erd-viewport"
-export type { ViewportSize } from "./hooks/use-database-erd-viewport"
+export type { IViewportSize } from "./hooks/use-database-erd-viewport"

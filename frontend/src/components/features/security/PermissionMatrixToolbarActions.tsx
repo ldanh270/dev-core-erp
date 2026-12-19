@@ -5,13 +5,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/hooks/use-locale"
 
 import { ArrowUpDown, Filter } from "lucide-react"
 
 /**
  * Props for PermissionMatrixToolbarActions component.
  */
-export interface PermissionMatrixToolbarActionsProps {
+export interface IPermissionMatrixToolbarActionsProps {
   sortBy: string
   onSortChange: (sort: string) => void
   methodFilter: string
@@ -26,20 +27,32 @@ export function PermissionMatrixToolbarActions({
   onSortChange,
   methodFilter,
   onMethodChange,
-}: PermissionMatrixToolbarActionsProps) {
+}: IPermissionMatrixToolbarActionsProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-2">
         <ArrowUpDown size={16} className="text-muted-foreground shrink-0" />
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="w-[190px] bg-background rounded-full text-xs font-semibold cursor-pointer">
-            <SelectValue placeholder="Sắp xếp theo..." />
+          <SelectTrigger className="w-47.5 bg-background rounded-full text-xs font-semibold cursor-pointer">
+            <SelectValue
+              placeholder={t("security:accessLogs.permissionMatrix.toolbar.sortPlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="DEFAULT">Đường dẫn (A-Z)</SelectItem>
-            <SelectItem value="PATH_DESC">Đường dẫn (Z-A)</SelectItem>
-            <SelectItem value="SEC_DESC">Bảo mật (Cao đến thấp)</SelectItem>
-            <SelectItem value="SEC_ASC">Bảo mật (Thấp đến cao)</SelectItem>
+            <SelectItem value="DEFAULT">
+              {t("security:accessLogs.permissionMatrix.toolbar.sortPathAsc")}
+            </SelectItem>
+            <SelectItem value="PATH_DESC">
+              {t("security:accessLogs.permissionMatrix.toolbar.sortPathDesc")}
+            </SelectItem>
+            <SelectItem value="SEC_DESC">
+              {t("security:accessLogs.permissionMatrix.toolbar.sortSecDesc")}
+            </SelectItem>
+            <SelectItem value="SEC_ASC">
+              {t("security:accessLogs.permissionMatrix.toolbar.sortSecAsc")}
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -47,11 +60,15 @@ export function PermissionMatrixToolbarActions({
       <div className="flex items-center gap-2">
         <Filter size={16} className="text-muted-foreground shrink-0" />
         <Select value={methodFilter} onValueChange={onMethodChange}>
-          <SelectTrigger className="w-[160px] bg-background rounded-full text-xs font-semibold cursor-pointer">
-            <SelectValue placeholder="Phương thức..." />
+          <SelectTrigger className="w-40 bg-background rounded-full text-xs font-semibold cursor-pointer">
+            <SelectValue
+              placeholder={t("security:accessLogs.permissionMatrix.toolbar.methodPlaceholder")}
+            />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">Tất cả phương thức</SelectItem>
+            <SelectItem value="ALL">
+              {t("security:accessLogs.permissionMatrix.toolbar.allMethods")}
+            </SelectItem>
             <SelectItem value="GET">GET</SelectItem>
             <SelectItem value="POST">POST</SelectItem>
             <SelectItem value="PUT">PUT</SelectItem>

@@ -1,22 +1,63 @@
-import { POSTING_CHANNELS } from "@/config/entities/recruitment.config"
+import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
-import type { JobPosting } from "@/types/recruitment.types"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
+import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 import { useNavigate, useSearchParams } from "react-router-dom"
 
-export const JOB_POSTINGS_TABS = [
-  { id: "all", label: "Tất cả" },
-  { id: "open", label: "Đang mở" },
-  { id: "closed", label: "Đã đóng" },
-  { id: "draft", label: "Nháp" },
-]
+export const JOB_POSTING_TAB_IDS = [
+  "all",
+  POSTING_STATUS.OPEN,
+  POSTING_STATUS.CLOSED,
+  POSTING_STATUS.DRAFT,
+] as const
 
-export const getPostingChannelLabel = (value: string) =>
-  POSTING_CHANNELS.find((item) => item.value === value)?.label ?? value
+export type JobPostingTabId = (typeof JOB_POSTING_TAB_IDS)[number]
+
+/** Returns the localized display label for a recruitment posting channel key. */
+export function getPostingChannelLabel(value: string, locale?: SupportedLocale): string {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  switch (value.toUpperCase()) {
+    case "LINKEDIN":
+      return i18n.t("recruitment:postingsIntake.channels.LINKEDIN", lngOptions)
+    case "FACEBOOK":
+      return i18n.t("recruitment:postingsIntake.channels.FACEBOOK", lngOptions)
+    case "GOOGLE_FORM":
+      return i18n.t("recruitment:postingsIntake.channels.GOOGLE_FORM", lngOptions)
+    case "COMPANY_WEBSITE":
+      return i18n.t("recruitment:postingsIntake.channels.COMPANY_WEBSITE", lngOptions)
+    case "AGENCY":
+      return i18n.t("recruitment:postingsIntake.channels.AGENCY", lngOptions)
+    case "REFERRAL":
+      return i18n.t("recruitment:postingsIntake.channels.REFERRAL", lngOptions)
+    case "OTHER":
+      return i18n.t("recruitment:postingsIntake.channels.OTHER", lngOptions)
+    default:
+      return value
+  }
+}
+
+/** Returns the localized display label for a job posting status value. */
+export function getPostingStatusLabel(status: string, locale?: SupportedLocale): string {
+  const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
+  switch (status) {
+    case POSTING_STATUS.OPEN:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.OPEN", lngOptions)
+    case POSTING_STATUS.CLOSED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.CLOSED", lngOptions)
+    case POSTING_STATUS.PAUSED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.PAUSED", lngOptions)
+    case POSTING_STATUS.ARCHIVED:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.ARCHIVED", lngOptions)
+    default:
+      return i18n.t("recruitment:postingsIntake.postingStatuses.DRAFT", lngOptions)
+  }
+}
 
 /**
  * Custom hook to encapsulate JobPostingsPage state, search, tabs, permissions, and modals.
@@ -38,13 +79,13 @@ export function useJobPostingsManagement() {
   const { hasPermission } = usePermission()
   const canManage = hasPermission("recruitment.posting.manage")
 
-  const { data: requisitionsData } = useRequisitions({ status: "approved" })
+  const { data: requisitionsData } = useRequisitions({ status: "APPROVED" })
   const requisitions = requisitionsData?.data ?? []
   const { data: postings = [], isLoading } = useJobPostings()
 
   const handleOpenWorkspace = useCallback(
-    (posting: JobPosting) => {
-      sessionStorage.setItem("activeJobPostingId", posting.id)
+    (posting: IJobPosting) => {
+      sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_JOB_POSTING_ID, posting.id)
       navigate(`/recruitment/job-postings/${posting.id}/overview`)
     },
     [navigate],
@@ -68,9 +109,9 @@ export function useJobPostingsManagement() {
   const tabCounts = useMemo(() => {
     return {
       all: postings.length,
-      open: postings.filter((p) => p.status === "open").length,
-      closed: postings.filter((p) => p.status === "closed").length,
-      draft: postings.filter((p) => p.status === "draft").length,
+      [POSTING_STATUS.OPEN]: postings.filter((p) => p.status === POSTING_STATUS.OPEN).length,
+      [POSTING_STATUS.CLOSED]: postings.filter((p) => p.status === POSTING_STATUS.CLOSED).length,
+      [POSTING_STATUS.DRAFT]: postings.filter((p) => p.status === POSTING_STATUS.DRAFT).length,
     }
   }, [postings])
 

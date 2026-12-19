@@ -1,17 +1,19 @@
+import { i18n } from "@/i18n"
+
 /**
  * Notification entity configuration for frontend.
- * Mirrors backend enums exactly per Enum Naming Law (lower_snake_case value, UPPER_SNAKE key).
+ * Mirrors backend enums exactly in UPPER_SNAKE_CASE.
  */
 
 export const NOTIFICATION_TYPE = {
-  INFO: "info",
-  SUCCESS: "success",
-  WARNING: "warning",
-  ERROR: "error",
-  APPLICATION: "application",
-  TASK: "task",
-  PAYROLL: "payroll",
-  SYSTEM: "system",
+  INFO: "INFO",
+  SUCCESS: "SUCCESS",
+  WARNING: "WARNING",
+  ERROR: "ERROR",
+  APPLICATION: "APPLICATION",
+  TASK: "TASK",
+  PAYROLL: "PAYROLL",
+  SYSTEM: "SYSTEM",
 } as const
 
 export const NOTIFICATION_TYPES = [
@@ -28,10 +30,10 @@ export const NOTIFICATION_TYPES = [
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
 export const NOTIFICATION_PRIORITY = {
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  URGENT: "urgent",
+  LOW: "LOW",
+  MEDIUM: "MEDIUM",
+  HIGH: "HIGH",
+  URGENT: "URGENT",
 } as const
 
 export const NOTIFICATION_PRIORITIES = [
@@ -44,12 +46,28 @@ export const NOTIFICATION_PRIORITIES = [
 export type NotificationPriority = (typeof NOTIFICATION_PRIORITIES)[number]
 
 export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
-  [NOTIFICATION_TYPE.INFO]: "Thông tin",
-  [NOTIFICATION_TYPE.SUCCESS]: "Thành công",
-  [NOTIFICATION_TYPE.WARNING]: "Cảnh báo",
-  [NOTIFICATION_TYPE.ERROR]: "Lỗi",
-  [NOTIFICATION_TYPE.APPLICATION]: "Đơn từ",
-  [NOTIFICATION_TYPE.TASK]: "Công việc",
-  [NOTIFICATION_TYPE.PAYROLL]: "Bảng lương",
-  [NOTIFICATION_TYPE.SYSTEM]: "Hệ thống",
+  get [NOTIFICATION_TYPE.INFO](): string {
+    return i18n.t("chat:notifications.types.info")
+  },
+  get [NOTIFICATION_TYPE.SUCCESS](): string {
+    return i18n.t("chat:notifications.types.success")
+  },
+  get [NOTIFICATION_TYPE.WARNING](): string {
+    return i18n.t("chat:notifications.types.warning")
+  },
+  get [NOTIFICATION_TYPE.ERROR](): string {
+    return i18n.t("chat:notifications.types.error")
+  },
+  get [NOTIFICATION_TYPE.APPLICATION](): string {
+    return i18n.t("chat:notifications.types.application")
+  },
+  get [NOTIFICATION_TYPE.TASK](): string {
+    return i18n.t("chat:notifications.types.task")
+  },
+  get [NOTIFICATION_TYPE.PAYROLL](): string {
+    return i18n.t("chat:notifications.types.payroll")
+  },
+  get [NOTIFICATION_TYPE.SYSTEM](): string {
+    return i18n.t("chat:notifications.types.system")
+  },
 }

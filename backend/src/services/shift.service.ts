@@ -25,10 +25,10 @@ export class ShiftService implements IShiftService {
    * @returns The created working shift.
    * @throws {AppError} If a shift with the same name already exists.
    */
-  async createShift(data: ICreateWorkingShiftDTO): Promise<any> {
+  async createShift(data: ICreateWorkingShiftDTO): ReturnType<IShiftService["createShift"]> {
     try {
       return await this.shiftRepo.create(data)
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleDbUniqueError(
         error,
         "ShiftService",
@@ -45,14 +45,17 @@ export class ShiftService implements IShiftService {
    * @returns The updated working shift.
    * @throws {AppError} If the shift is not found.
    */
-  async updateShift(id: string, data: IUpdateWorkingShiftDTO): Promise<any | null> {
+  async updateShift(
+    id: string,
+    data: IUpdateWorkingShiftDTO,
+  ): ReturnType<IShiftService["updateShift"]> {
     try {
       const shift = await this.shiftRepo.update(id, data)
       if (!shift) {
         throw new AppError("Shift not found", HttpStatusCode.NOT_FOUND, "ShiftService")
       }
       return shift
-    } catch (error: any) {
+    } catch (error: unknown) {
       handleDbUniqueError(
         error,
         "ShiftService",

@@ -1,14 +1,12 @@
-"use client"
-
-import { AppModal } from "@/components/common/app-modal"
+import { AppModal } from "@/components/common/AppModal"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 import type { IApplication } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 
 import { useState } from "react"
 
-import { toast } from "sonner"
-
-export interface RejectDialogProps {
+export interface IRejectDialogProps {
   app: IApplication
   onCancel: () => void
   onConfirm: (reason: string) => void
@@ -22,16 +20,20 @@ export function RejectDialog({
   onCancel,
   onConfirm,
   isLoading,
-  title = "Lý do không duyệt",
-  description = "Vui lòng nhập lý do để nhân viên nắm được thông tin.",
+  title,
+  description,
   optionalReason,
-}: RejectDialogProps) {
+}: IRejectDialogProps) {
+  const { t } = useLocale()
   const [reason, setReason] = useState("")
+
+  const resolvedTitle = title ?? t("application:dialogs.reject.defaultTitle")
+  const resolvedDescription = description ?? t("application:dialogs.reject.defaultDescription")
 
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault()
     if (!optionalReason && !reason.trim()) {
-      toast.error("Vui lòng nhập lý do không duyệt")
+      toast.error(t("application:dialogs.reject.reasonRequired"))
       return
     }
     onConfirm(reason)
@@ -41,8 +43,8 @@ export function RejectDialog({
     <AppModal
       isOpen={true}
       onClose={onCancel}
-      title={title}
-      description={description}
+      title={resolvedTitle}
+      description={resolvedDescription}
       widthClassName="sm:max-w-md"
       footerActions={
         <div className="flex w-full items-center justify-end gap-3">
@@ -53,7 +55,7 @@ export function RejectDialog({
             disabled={isLoading}
             className="rounded-full px-5 font-medium"
           >
-            Hủy
+            {t("application:dialogs.reject.cancelAction")}
           </Button>
           <Button
             type="button"
@@ -64,14 +66,17 @@ export function RejectDialog({
             disabled={isLoading}
             className="rounded-full px-5 font-medium"
           >
-            {isLoading ? "Đang xử lý..." : "Xác nhận không duyệt"}
+            {isLoading
+              ? t("common:actions.processing")
+              : t("application:dialogs.reject.confirmAction")}
           </Button>
         </div>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-3">
         <label htmlFor="reject-reason-input" className="text-sm font-medium text-foreground">
-          Lý do {!optionalReason && <span className="text-destructive">*</span>}
+          {t("application:dialogs.reject.reasonLabel")}{" "}
+          {!optionalReason && <span className="text-destructive">*</span>}
         </label>
         <textarea
           id="reject-reason-input"
@@ -81,7 +86,7 @@ export function RejectDialog({
           onChange={(e) => {
             setReason(e.target.value)
           }}
-          placeholder="Nhập lý do tại đây..."
+          placeholder={t("application:dialogs.reject.reasonPlaceholder")}
           className="w-full rounded-xl border border-input bg-background p-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none"
         />
       </form>

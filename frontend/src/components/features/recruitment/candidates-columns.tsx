@@ -1,17 +1,20 @@
-import type { DataTableColumn } from "@/components/common"
+import type { IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { i18n } from "@/i18n"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { cn } from "@/lib/utils"
-import type { Candidate } from "@/types/recruitment.types"
+import type { ICandidate } from "@/types/recruitment.types"
 
 import { Eye, Mail, Phone } from "lucide-react"
 
-export interface CandidatesColumnsOptions {
-  onViewDetails: (candidate: Candidate) => void
+export interface ICandidatesColumnsOptions {
+  onViewDetails: (candidate: ICandidate) => void
+  lng?: SupportedLocale
 }
 
 /**
@@ -19,11 +22,14 @@ export interface CandidatesColumnsOptions {
  */
 export function getCandidatesColumns({
   onViewDetails,
-}: CandidatesColumnsOptions): DataTableColumn<Candidate>[] {
+  lng,
+}: ICandidatesColumnsOptions): IDataTableColumn<ICandidate>[] {
+  const tOpts = lng ? { lng } : {}
+
   return [
     {
       id: "candidate",
-      header: "Ứng viên",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.candidate", tOpts),
       width: getTableColWidthPx("EMPLOYEE"),
       minWidth: getTableColWidthPx("EMPLOYEE"),
       sticky: true,
@@ -34,7 +40,7 @@ export function getCandidatesColumns({
             onViewDetails(candidate)
           }}
         >
-          <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+          <div className="size-9  rounded-full bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
             <span className="text-xs font-semibold text-primary">
               {candidate.fullName.charAt(0).toUpperCase()}
             </span>
@@ -59,12 +65,12 @@ export function getCandidatesColumns({
     },
     {
       id: "email",
-      header: "Email",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.email", tOpts),
       width: getTableColWidthPx("CONTACT"),
       minWidth: getTableColWidthPx("SCHEDULE"),
       cell: (candidate) => (
         <div className="flex items-center gap-1.5 text-sm">
-          <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+          <Mail className="size-3.5  text-muted-foreground shrink-0" />
           <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal truncate")}>
             {candidate.email}
           </span>
@@ -73,14 +79,14 @@ export function getCandidatesColumns({
     },
     {
       id: "phone",
-      header: "Điện thoại",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.phone", tOpts),
       width: getTableColWidthPx("STATUS"),
       minWidth: getTableColWidthPx("STATUS"),
       hideBelow: "md",
       cell: (candidate) =>
         candidate.phone ? (
           <div className="flex items-center gap-1.5 text-sm">
-            <Phone className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+            <Phone className="size-3.5  text-muted-foreground shrink-0" />
             <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal")}>{candidate.phone}</span>
           </div>
         ) : (
@@ -89,35 +95,43 @@ export function getCandidatesColumns({
     },
     {
       id: "source",
-      header: "Nguồn",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.source", tOpts),
       width: getTableColWidthPx("TYPE"),
       minWidth: getTableColWidthPx("DATE"),
       cell: (candidate) => (
         <Badge variant="outline" className="rounded-full text-[11px] font-normal">
-          {RECRUITMENT_SOURCE_LABELS[candidate.source] || candidate.source}
+          {(Reflect.get(RECRUITMENT_SOURCE_LABELS, candidate.source) as string | undefined) ||
+            candidate.source}
         </Badge>
       ),
     },
     {
       id: "experience",
-      header: "Kinh nghiệm",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.experience", tOpts),
       width: getTableColWidthPx("TIME"),
       minWidth: getTableColWidthPx("TIME"),
       hideBelow: "lg",
       cell: (candidate) => (
         <span className={cn(TYPOGRAPHY.CELL_PRIMARY, "font-normal")}>
-          {candidate.yearsOfExperience ? `${candidate.yearsOfExperience} năm` : "—"}
+          {candidate.yearsOfExperience
+            ? i18n.t(
+                "recruitment:candidatesKanban.candidates.columns.yearsOfExperience",
+                lng
+                  ? { count: candidate.yearsOfExperience, lng }
+                  : { count: candidate.yearsOfExperience },
+              )
+            : "—"}
         </span>
       ),
     },
     {
       id: "skills",
-      header: "Kỹ năng",
+      header: i18n.t("recruitment:candidatesKanban.candidates.columns.skills", tOpts),
       width: getTableColWidthPx("TITLE"),
       minWidth: getTableColWidthPx("SCHEDULE"),
       hideBelow: "lg",
       cell: (candidate) => (
-        <div className="flex flex-wrap gap-1 max-w-[200px]">
+        <div className="flex flex-wrap gap-1 max-w-50">
           {(candidate.skills || []).slice(0, 3).map((skill, i) => (
             <Badge key={i} variant="secondary" className="rounded-full text-[10px]">
               {skill}
@@ -143,15 +157,17 @@ export function getCandidatesColumns({
             <Button
               variant="ghost"
               size="icon"
-              className="rounded-full hover:bg-muted h-8 w-8"
+              className="rounded-full hover:bg-muted size-8 "
               onClick={() => {
                 onViewDetails(candidate)
               }}
             >
-              <Eye className="h-4 w-4" />
+              <Eye className="size-4 " />
             </Button>
           </TooltipTrigger>
-          <TooltipContent>Xem chi tiết ứng viên</TooltipContent>
+          <TooltipContent>
+            {i18n.t("recruitment:candidatesKanban.candidates.columns.viewCandidateTooltip", tOpts)}
+          </TooltipContent>
         </Tooltip>
       ),
     },

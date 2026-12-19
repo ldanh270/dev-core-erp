@@ -1,20 +1,11 @@
 import { PageCard, SectionHeader, StatusPill } from "@/components/common"
-import { IconBox } from "@/components/common/icon-box"
+import { IconBox } from "@/components/common/IconBox"
 import { TYPOGRAPHY } from "@/config/typography.config"
+import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-import type { ActivityLogItem } from "@/types/security.types"
+import type { IActivityLogItem } from "@/types/security.types"
 
 import { History, Lock, type LucideIcon, ShieldCheck, UserCheck, UserX } from "lucide-react"
-
-const ACTION_LABEL_MAP = new Map<string, string>([
-  ["login", "Đăng nhập thành công"],
-  ["logout", "Đăng xuất"],
-  ["failed_login", "Đăng nhập thất bại"],
-  ["role_assigned", "Gán vai trò"],
-  ["role_revoked", "Thu hồi vai trò"],
-  ["account_locked", "Khóa tài khoản"],
-  ["account_unlocked", "Mở khóa tài khoản"],
-])
 
 const ACTION_VARIANT_MAP = new Map<string, "success" | "danger" | "warning" | "neutral">([
   ["login", "success"],
@@ -36,7 +27,7 @@ function parseRoleDetails(details: unknown): string {
   }
 }
 
-interface SecurityEventRowProps {
+interface ISecurityEventRowProps {
   icon: LucideIcon
   label: string
   subtitle: string
@@ -56,7 +47,7 @@ function SecurityEventRow({
   timestamp,
   colorClass,
   isLast,
-}: SecurityEventRowProps) {
+}: ISecurityEventRowProps) {
   return (
     <div
       className={cn(
@@ -82,9 +73,9 @@ function SecurityEventRow({
 /**
  * Props for SecurityEventsSection component.
  */
-export interface SecurityEventsSectionProps {
-  recentSecurityEvents: ActivityLogItem[]
-  recentRoleEvents: ActivityLogItem[]
+export interface ISecurityEventsSectionProps {
+  recentSecurityEvents: IActivityLogItem[]
+  recentRoleEvents: IActivityLogItem[]
 }
 
 /**
@@ -93,30 +84,56 @@ export interface SecurityEventsSectionProps {
 export function SecurityEventsSection({
   recentSecurityEvents,
   recentRoleEvents,
-}: SecurityEventsSectionProps) {
+}: ISecurityEventsSectionProps) {
+  const { t, locale } = useLocale()
+  const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
+
+  const getEventActionLabel = (actionType: string): string => {
+    switch (actionType) {
+      case "login":
+        return t("security:accessLogs.dashboard.events.actions.login")
+      case "logout":
+        return t("security:accessLogs.dashboard.events.actions.logout")
+      case "failed_login":
+        return t("security:accessLogs.dashboard.events.actions.failedLogin")
+      case "role_assigned":
+        return t("security:accessLogs.dashboard.events.actions.roleAssigned")
+      case "role_revoked":
+        return t("security:accessLogs.dashboard.events.actions.roleRevoked")
+      case "account_locked":
+        return t("security:accessLogs.dashboard.events.actions.accountLocked")
+      case "account_unlocked":
+        return t("security:accessLogs.dashboard.events.actions.accountUnlocked")
+      default:
+        return actionType
+    }
+  }
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <PageCard className="h-full">
         <SectionHeader
-          title="Sự kiện bảo mật gần đây"
+          title={t("security:accessLogs.dashboard.events.recentSecurityTitle")}
           action={<History size={16} className="text-muted-foreground" />}
         />
         <div className="mt-4 space-y-0 px-1">
           {recentSecurityEvents.length === 0 ? (
             <div className="py-12 text-center">
-              <ShieldCheck className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
-              <p className="text-sm text-muted-foreground">Không có sự kiện bảo mật nào gần đây.</p>
+              <ShieldCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />
+              <p className="text-sm text-muted-foreground">
+                {t("security:accessLogs.dashboard.events.recentSecurityEmpty")}
+              </p>
             </div>
           ) : (
             recentSecurityEvents.map((event, idx) => (
               <SecurityEventRow
                 key={event.id}
                 icon={event.actionType === "account_locked" ? Lock : ShieldCheck}
-                label={ACTION_LABEL_MAP.get(event.actionType) || event.actionType}
-                subtitle={`${event.employeeName || "Hệ thống"} • ${event.ipAddress || "Không rõ IP"}`}
+                label={getEventActionLabel(event.actionType)}
+                subtitle={`${event.employeeName || t("security:accessLogs.common.system")} • ${event.ipAddress || t("security:accessLogs.dashboard.events.unknownIp")}`}
                 statusLabel={event.actionType}
                 statusVariant={ACTION_VARIANT_MAP.get(event.actionType) ?? "neutral"}
-                timestamp={new Date(event.createdAt).toLocaleTimeString("vi-VN", {
+                timestamp={new Date(event.createdAt).toLocaleTimeString(dateLocale, {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}
@@ -134,15 +151,15 @@ export function SecurityEventsSection({
 
       <PageCard className="h-full">
         <SectionHeader
-          title="Thay đổi quyền hạn gần đây"
+          title={t("security:accessLogs.dashboard.events.recentRolesTitle")}
           action={<UserCheck size={16} className="text-muted-foreground" />}
         />
         <div className="mt-4 space-y-0 px-1">
           {recentRoleEvents.length === 0 ? (
             <div className="py-12 text-center">
-              <UserCheck className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+              <UserCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                Không có thay đổi quyền hạn nào gần đây.
+                {t("security:accessLogs.dashboard.events.recentRolesEmpty")}
               </p>
             </div>
           ) : (
@@ -150,11 +167,11 @@ export function SecurityEventsSection({
               <SecurityEventRow
                 key={event.id}
                 icon={event.actionType === "role_assigned" ? UserCheck : UserX}
-                label={ACTION_LABEL_MAP.get(event.actionType) || event.actionType}
+                label={getEventActionLabel(event.actionType)}
                 subtitle={`${event.employeeName} • ${parseRoleDetails(event.details)}`}
                 statusLabel={event.actionType}
                 statusVariant={ACTION_VARIANT_MAP.get(event.actionType) ?? "neutral"}
-                timestamp={new Date(event.createdAt).toLocaleDateString("vi-VN")}
+                timestamp={new Date(event.createdAt).toLocaleDateString(dateLocale)}
                 colorClass={
                   event.actionType === "role_assigned"
                     ? "bg-primary/10 text-primary"

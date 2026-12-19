@@ -1,3 +1,4 @@
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { SecurityController } from "@/controllers/security.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
@@ -26,7 +27,11 @@ securityRoutes.use(authenticate)
  * @desc Get security summary for dashboard
  * @access Private (security.read permission)
  */
-securityRoutes.get("/dashboard", requirePermission("security.read"), controller.getSummary as any)
+securityRoutes.get(
+  "/dashboard",
+  requirePermission(PERMISSION_CODE.SECURITY_READ),
+  controller.getSummary as express.RequestHandler,
+)
 
 /**
  * @route GET /api/security/locked-accounts
@@ -35,8 +40,8 @@ securityRoutes.get("/dashboard", requirePermission("security.read"), controller.
  */
 securityRoutes.get(
   "/locked-accounts",
-  requirePermission("security.read"),
-  controller.getLockedAccounts as any,
+  requirePermission(PERMISSION_CODE.SECURITY_READ),
+  controller.getLockedAccounts as express.RequestHandler,
 )
 
 /**
@@ -46,8 +51,8 @@ securityRoutes.get(
  */
 securityRoutes.patch(
   "/unlock/:employeeId",
-  requirePermission("security.update"),
-  controller.unlockAccount as any,
+  requirePermission(PERMISSION_CODE.SECURITY_UPDATE),
+  controller.unlockAccount as express.RequestHandler,
 )
 
 export default securityRoutes

@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/hooks/use-locale"
 
 import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react"
 
-interface HolidaysYearToolbarProps {
+interface IHolidaysYearToolbarProps {
   year: number
   isAdmin: boolean
   onPreviousYear: () => void
@@ -20,12 +21,16 @@ export function HolidaysYearToolbar({
   onPreviousYear,
   onNextYear,
   onOpenCreate,
-}: HolidaysYearToolbarProps) {
+}: IHolidaysYearToolbarProps) {
+  const { t } = useLocale()
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">
         <CalendarDays className="size-4 text-muted-foreground" />
-        <span className="font-semibold text-foreground">Năm {year}</span>
+        <span className="font-semibold text-foreground">
+          {t("attendance:holidaysShifts.holidays.toolbar.yearLabel", { year })}
+        </span>
       </div>
       <div className="flex items-center gap-2">
         {isAdmin ? (
@@ -35,7 +40,7 @@ export function HolidaysYearToolbar({
             onClick={onOpenCreate}
           >
             <Plus className="size-4" />
-            Thêm ngày lễ
+            {t("attendance:holidaysShifts.holidays.toolbar.addHoliday")}
           </Button>
         ) : null}
         <Button
@@ -43,7 +48,7 @@ export function HolidaysYearToolbar({
           size="icon"
           className="rounded-full size-8 cursor-pointer"
           onClick={onPreviousYear}
-          aria-label="Năm trước"
+          aria-label={t("datePicker.prevYear")}
         >
           <ChevronLeft className="size-4" />
         </Button>
@@ -52,7 +57,7 @@ export function HolidaysYearToolbar({
           size="icon"
           className="rounded-full size-8 cursor-pointer"
           onClick={onNextYear}
-          aria-label="Năm sau"
+          aria-label={t("datePicker.nextYear")}
         >
           <ChevronRight className="size-4" />
         </Button>

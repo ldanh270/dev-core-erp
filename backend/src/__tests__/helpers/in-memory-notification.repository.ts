@@ -5,11 +5,11 @@ import {
   NOTIFICATION_TYPE,
 } from "@/configs/entities/notification.config.ts"
 import type {
-  CreateNotificationDto,
+  ICreateNotificationDto,
+  INotification,
+  INotificationQuery,
   INotificationRepository,
-  Notification,
-  NotificationQuery,
-  PaginatedNotifications,
+  IPaginatedNotifications,
 } from "@/types/notification.types.ts"
 
 import { randomUUID } from "node:crypto"
@@ -28,7 +28,7 @@ type RecipientState = {
  * Implements the persistence contract without accessing the application database.
  */
 export class InMemoryNotificationRepository implements INotificationRepository {
-  private readonly items = new Map<string, Notification>()
+  private readonly items = new Map<string, INotification>()
   private readonly states = new Map<string, RecipientState>()
 
   /**
@@ -42,7 +42,7 @@ export class InMemoryNotificationRepository implements INotificationRepository {
   /**
    * Checks audience membership and excludes notifications deleted by this employee.
    */
-  private canView(item: Notification, employeeId: string): boolean {
+  private canView(item: INotification, employeeId: string): boolean {
     // Check the notification audience and recipient-specific deletion state.
     return (
       (item.employeeId === employeeId || item.employeeId === NOTIFICATION_AUDIENCE.ALL) &&
@@ -53,7 +53,7 @@ export class InMemoryNotificationRepository implements INotificationRepository {
   /**
    * Returns a notification with personal state, or null when missing or personally deleted.
    */
-  async findById(id: string, employeeId: string): Promise<Notification | null> {
+  async findById(id: string, employeeId: string): Promise<INotification | null> {
     // Merge the viewer's state; audience authorization remains the service's responsibility.
     const item = this.items.get(id)
     const state = this.states.get(this.key(id, employeeId))
@@ -72,8 +72,8 @@ export class InMemoryNotificationRepository implements INotificationRepository {
    */
   async findByEmployeeId(
     employeeId: string,
-    query?: NotificationQuery,
-  ): Promise<PaginatedNotifications> {
+    query?: INotificationQuery,
+  ): Promise<IPaginatedNotifications> {
     // Apply filtering and pagination to notifications visible to the employee.
     const page = Math.max(1, query?.page ?? NOTIFICATION_PAGINATION.DEFAULT_PAGE)
     const limit = Math.min(
@@ -87,7 +87,7 @@ export class InMemoryNotificationRepository implements INotificationRepository {
         .map((item) => this.findById(item.id, employeeId)),
     )
 
-    const items = visible.filter((item): item is Notification => item !== null)
+    const items = visible.filter((item): item is INotification => item !== null)
     const filtered = items
       .filter(
         (item) =>
@@ -109,10 +109,10 @@ export class InMemoryNotificationRepository implements INotificationRepository {
   /**
    * Stores a notification with generated identity, timestamps, and configured defaults.
    */
-  async create(data: CreateNotificationDto): Promise<Notification> {
+  async create(data: ICreateNotificationDto): Promise<INotification> {
     // Create data only when requested by a test; do not add seed records.
     const now = new Date()
-    const item: Notification = {
+    const item: INotification = {
       id: randomUUID(),
       employeeId: data.employeeId,
       title: data.title,
@@ -133,7 +133,7 @@ export class InMemoryNotificationRepository implements INotificationRepository {
   /**
    * Marks a visible notification as read for one employee.
    */
-  async markAsRead(id: string, employeeId: string): Promise<Notification | null> {
+  async markAsRead(id: string, employeeId: string): Promise<INotification | null> {
     // Update only the requesting recipient's state.
     const item = this.items.get(id)
 
