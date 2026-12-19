@@ -18,8 +18,8 @@ interface IApiResponse<T> {
 // Application Detail Shapes
 
 export interface ILeaveDetail {
-  leaveType: string
   regimeType?: string
+  session?: string
   documentUrl?: string
 }
 

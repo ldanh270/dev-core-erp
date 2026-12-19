@@ -16,6 +16,7 @@ import { enChat } from "./locales/en/chat"
 import { enCommon } from "./locales/en/common"
 import { enEmployees } from "./locales/en/employees"
 import { enErrors } from "./locales/en/errors"
+import { enLeave } from "./locales/en/leave"
 import { enNavigation } from "./locales/en/navigation"
 import { enPayroll } from "./locales/en/payroll"
 import { enProject } from "./locales/en/project"
@@ -28,6 +29,7 @@ import { viChat } from "./locales/vi/chat"
 import { viCommon } from "./locales/vi/common"
 import { viEmployees } from "./locales/vi/employees"
 import { viErrors } from "./locales/vi/errors"
+import { viLeave } from "./locales/vi/leave"
 import { viNavigation } from "./locales/vi/navigation"
 import { viPayroll } from "./locales/vi/payroll"
 import { viProject } from "./locales/vi/project"
@@ -44,6 +46,7 @@ export const i18nResources = {
     [I18N_NAMESPACES.AUTH]: viAuth,
     [I18N_NAMESPACES.CHAT]: viChat,
     [I18N_NAMESPACES.EMPLOYEES]: viEmployees,
+    [I18N_NAMESPACES.LEAVE]: viLeave,
     [I18N_NAMESPACES.PAYROLL]: viPayroll,
     [I18N_NAMESPACES.PROJECT]: viProject,
     [I18N_NAMESPACES.RECRUITMENT]: viRecruitment,
@@ -58,6 +61,7 @@ export const i18nResources = {
     [I18N_NAMESPACES.AUTH]: enAuth,
     [I18N_NAMESPACES.CHAT]: enChat,
     [I18N_NAMESPACES.EMPLOYEES]: enEmployees,
+    [I18N_NAMESPACES.LEAVE]: enLeave,
     [I18N_NAMESPACES.PAYROLL]: enPayroll,
     [I18N_NAMESPACES.PROJECT]: enProject,
     [I18N_NAMESPACES.RECRUITMENT]: enRecruitment,
@@ -102,6 +106,7 @@ void i18next.use(initReactI18next).init({
     I18N_NAMESPACES.AUTH,
     I18N_NAMESPACES.CHAT,
     I18N_NAMESPACES.EMPLOYEES,
+    I18N_NAMESPACES.LEAVE,
     I18N_NAMESPACES.PAYROLL,
     I18N_NAMESPACES.PROJECT,
     I18N_NAMESPACES.RECRUITMENT,

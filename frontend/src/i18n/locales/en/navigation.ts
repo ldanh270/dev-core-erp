@@ -60,6 +60,8 @@ export const enNavigation: NavigationDictionary = {
     attWeeklySchedules: "Weekly Templates",
     attWeeklyScheduleConfig: "Weekly Schedule Config",
     attShifts: "Working Shifts",
+    attLeaveBalances: "Leave Balances",
+    attLeavePolicy: "Leave Policy",
     attHolidays: "Holidays",
     payrollList: "Payroll Runs",
     payrollComponents: "Salary Components",

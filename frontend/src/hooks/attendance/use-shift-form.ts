@@ -46,6 +46,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       breakStartTime: DEFAULT_BREAK_START_TIME,
       breakEndTime: DEFAULT_BREAK_END_TIME,
       gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
+      workDayValue: "1",
       gpsLat: MAP_INITIAL_CENTER.lat,
       gpsLng: MAP_INITIAL_CENTER.lng,
       gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
@@ -80,6 +81,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
         breakEndTime:
           initialData.breakEndTime == null ? "" : minutesToTime(initialData.breakEndTime),
         gracePeriodMinutes: String(initialData.gracePeriodMinutes),
+        workDayValue: String(initialData.workDayValue ?? 1),
         gpsLat: initialData.gpsLat ?? undefined,
         gpsLng: initialData.gpsLng ?? undefined,
         gpsRadiusMeters: initialData.gpsRadiusMeters ?? undefined,
@@ -93,6 +95,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
         breakStartTime: DEFAULT_BREAK_START_TIME,
         breakEndTime: DEFAULT_BREAK_END_TIME,
         gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
+        workDayValue: "1",
         gpsLat: MAP_INITIAL_CENTER.lat,
         gpsLng: MAP_INITIAL_CENTER.lng,
         gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
@@ -112,6 +115,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       breakStartTime: values.breakStartTime || null,
       breakEndTime: values.breakEndTime || null,
       gracePeriodMinutes: parseInt(values.gracePeriodMinutes, 10) || 0,
+      workDayValue:
+        Number.parseFloat(values.workDayValue) > 0 ? Number.parseFloat(values.workDayValue) : 1,
       isActive: values.isActive,
       ...(gps !== undefined ? { gps } : {}),
     }

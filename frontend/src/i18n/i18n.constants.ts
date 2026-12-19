@@ -38,6 +38,7 @@ export const I18N_NAMESPACES = {
   AUTH: "auth",
   CHAT: "chat",
   EMPLOYEES: "employees",
+  LEAVE: "leave",
   PAYROLL: "payroll",
   PROJECT: "project",
   RECRUITMENT: "recruitment",

@@ -1,5 +1,4 @@
-import { LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
-import { APPLICATION_TYPES, REGIME_TYPE } from "@/config/entities/attendance.config"
+import { APPLICATION_TYPES, LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
 import { useSubmitApplication } from "@/hooks/application/use-submit-application"
 import { toast } from "@/lib/toast"
@@ -13,8 +12,8 @@ export interface ISubmitApplicationFormState {
   endDate: string
   reason: string
   note: string
-  leaveType: string
   leaveRegimeType: "PAID" | "UNPAID"
+  leaveSession: "FULL_DAY" | "MORNING" | "AFTERNOON"
   employeeShiftId: string
   durationMinutes: number
   isLate: boolean
@@ -41,8 +40,8 @@ export function useSubmitApplicationForm({
     endDate: "",
     reason: "",
     note: "",
-    leaveType: LEAVE_TYPE_OPTIONS[0].value as string,
     leaveRegimeType: REGIME_TYPE.PAID,
+    leaveSession: LEAVE_SESSION.FULL_DAY,
     employeeShiftId: "",
     durationMinutes: 30,
     isLate: true,
@@ -67,8 +66,8 @@ export function useSubmitApplicationForm({
     switch (selectedType) {
       case APPLICATION_TYPES.LEAVE.LABEL:
         detail = {
-          leaveType: form.leaveType,
           regimeType: form.leaveRegimeType,
+          session: form.leaveSession,
         }
         break
 

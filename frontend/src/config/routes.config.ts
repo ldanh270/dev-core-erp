@@ -40,6 +40,8 @@ export const ROUTES = {
     SHIFTS: "/attendance/shifts",
     WEEKLY_SCHEDULES: "/attendance/weekly-schedules",
     WEEKLY_SCHEDULE_CONFIG: "/attendance/weekly-schedule-config",
+    LEAVE_POLICY: "/attendance/leave-policy",
+    LEAVE_BALANCES: "/attendance/leave-balances",
     HOLIDAYS: "/attendance/holidays",
   },
   PAYROLL: {

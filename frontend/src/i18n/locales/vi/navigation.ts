@@ -60,6 +60,8 @@ export const viNavigation = {
     attWeeklySchedules: "Lịch hàng tuần",
     attWeeklyScheduleConfig: "Cấu hình lịch tuần",
     attShifts: "Ca làm việc",
+    attLeaveBalances: "Quỹ phép nhân sự",
+    attLeavePolicy: "Chính sách phép năm",
     attHolidays: "Ngày lễ",
     payrollList: "Kỳ lương",
     payrollComponents: "Thành phần lương",

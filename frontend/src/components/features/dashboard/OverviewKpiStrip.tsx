@@ -4,6 +4,7 @@ import { ROUTES } from "@/config/routes.config"
 import { useManageApplications } from "@/hooks/application/use-manage-applications"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
 import { useOverviewMyTasks } from "@/hooks/dashboard/use-overview-my-tasks"
+import { useMyLeaveBalance } from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
 import { getMonthRange } from "@/utils/attendance/get-month-range"
 
@@ -17,9 +18,6 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { Link } from "react-router-dom"
-
-const ANNUAL_LEAVE_ALLOWANCE = 7
-const ANNUAL_LEAVE_USED = 0
 
 /** Props accepted by `OverviewKpiStrip`. */
 export interface IOverviewKpiStripProps {
@@ -52,6 +50,7 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
   })
   const { stats: approvalStats, isLoading: isApprovalLoading } = useManageApplications(true)
   const { openCount, overdueCount } = useOverviewMyTasks()
+  const { data: leaveBalance, isLoading: isLeaveLoading } = useMyLeaveBalance()
 
   const workedShiftCount =
     records?.filter((record) => record.checkInAt && record.checkOutAt).length ?? 0
@@ -71,10 +70,10 @@ export function OverviewKpiStrip({ onCreateLeaveApplication }: IOverviewKpiStrip
     {
       id: "leave",
       label: t("common:overview.leaveInfoTitle"),
-      value: t("common:overview.leaveDaysUnit", {
-        count: ANNUAL_LEAVE_ALLOWANCE - ANNUAL_LEAVE_USED,
-      }),
-      subtitle: `${t("common:overview.leaveUsedLabel")}: ${ANNUAL_LEAVE_USED}/${ANNUAL_LEAVE_ALLOWANCE}`,
+      value: isLeaveLoading
+        ? "…"
+        : t("common:overview.leaveDaysUnit", { count: leaveBalance?.remainingDays ?? 0 }),
+      subtitle: `${t("common:overview.leaveUsedLabel")}: ${leaveBalance?.usedDays ?? 0}/${leaveBalance?.totalDays ?? 0}`,
       to: ROUTES.APPLICATION.LEAVES,
       icon: CalendarDays,
       colorClass: "bg-primary/10 text-primary",

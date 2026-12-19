@@ -1,6 +1,7 @@
-import { LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
+import { LEAVE_SESSION_OPTIONS } from "@/components/attendance/attendance-ui.meta"
 import { DatePicker } from "@/components/common"
 import { ApplicationFileUploader } from "@/components/features/application/ApplicationFileUploader"
+import { Button } from "@/components/ui/button"
 import {
   Select,
   SelectContent,
@@ -8,7 +9,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
+import { useMyLeaveBalance } from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
 
 /** Props accepted by `LeaveApplicationFields`. */
@@ -19,7 +22,10 @@ export interface ILeaveApplicationFieldsProps {
   isEndDateBeforeStart: boolean
 }
 
-/** Leave-specific time range, leave category, reason, and attachment fields. */
+/**
+ * Unified leave request fields: Paid/Unpaid regime, Session scope (full day / morning / afternoon),
+ * date range, live leave balance hint with switch-to-unpaid CTA, reason, and supporting file.
+ */
 export function LeaveApplicationFields({
   form,
   set,
@@ -27,6 +33,10 @@ export function LeaveApplicationFields({
   isEndDateBeforeStart,
 }: ILeaveApplicationFieldsProps) {
   const { t } = useLocale()
+  const { data: balance } = useMyLeaveBalance()
+  const isSingleDay = !form.endDate || form.endDate === form.startDate
+  const isLowBalance =
+    form.leaveRegimeType === REGIME_TYPE.PAID && balance !== undefined && balance.remainingDays <= 0
 
   return (
     <>
@@ -35,9 +45,12 @@ export function LeaveApplicationFields({
           {t("application:createPage.timeSection.leaveFields.heading")}
         </h4>
         <div className="overflow-hidden rounded-md border border-border bg-background">
-          <div className="grid grid-cols-[200px_350px_1fr] border-b border-border bg-muted/30">
+          <div className="grid grid-cols-[180px_160px_330px_1fr] border-b border-border bg-muted/30">
             <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
-              {t("application:createPage.timeSection.leaveFields.leaveTypeCol")}
+              {t("leave:regime.label")}
+            </div>
+            <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
+              {t("leave:session.label")}
             </div>
             <div className="flex items-center px-4 py-3 text-xs font-medium text-muted-foreground">
               {t("application:createPage.timeSection.leaveFields.timeRangeCol")}
@@ -46,25 +59,43 @@ export function LeaveApplicationFields({
               {t("application:createPage.timeSection.leaveFields.reasonCol")}
             </div>
           </div>
-          <div className="grid grid-cols-[200px_350px_1fr]">
+          <div className="grid grid-cols-[180px_160px_330px_1fr]">
             <div className="border-r border-border p-3">
               <Select
-                value={form.leaveType}
+                value={form.leaveRegimeType}
                 onValueChange={(value) => {
-                  set("leaveType", value)
+                  set(
+                    "leaveRegimeType",
+                    value as typeof REGIME_TYPE.PAID | typeof REGIME_TYPE.UNPAID,
+                  )
                 }}
               >
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
-                  <SelectValue
-                    placeholder={t(
-                      "application:createPage.timeSection.leaveFields.leaveTypePlaceholder",
-                    )}
-                  />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {LEAVE_TYPE_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
+                  <SelectItem value={REGIME_TYPE.PAID}>{t("leave:regime.paidShort")}</SelectItem>
+                  <SelectItem value={REGIME_TYPE.UNPAID}>
+                    {t("leave:regime.unpaidShort")}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="border-r border-border p-3">
+              <Select
+                value={isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY}
+                disabled={!isSingleDay}
+                onValueChange={(value) => {
+                  set("leaveSession", value as IApplicationFormState["leaveSession"])
+                }}
+              >
+                <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEAVE_SESSION_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -81,7 +112,7 @@ export function LeaveApplicationFields({
                     "application:createPage.timeSection.leaveFields.fromDatePlaceholder",
                   )}
                   size="sm"
-                  triggerClassName="w-36"
+                  triggerClassName="w-34"
                 />
                 <span className="text-muted-foreground/70">-</span>
                 <DatePicker
@@ -94,7 +125,7 @@ export function LeaveApplicationFields({
                     "application:createPage.timeSection.leaveFields.toDatePlaceholder",
                   )}
                   size="sm"
-                  triggerClassName="w-36"
+                  triggerClassName="w-34"
                 />
               </div>
               {isStartDatePast && (
@@ -121,6 +152,35 @@ export function LeaveApplicationFields({
             </div>
           </div>
         </div>
+
+        {balance && form.leaveRegimeType === REGIME_TYPE.PAID ? (
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs">
+            <span className="text-muted-foreground">
+              {t("leave:balance.remaining")}:{" "}
+              <strong className={isLowBalance ? "text-destructive" : "text-foreground"}>
+                {t("leave:balance.daysUnit", { count: balance.remainingDays })}
+              </strong>
+            </span>
+            {isLowBalance ? (
+              <div className="flex items-center gap-2">
+                <span className="text-warning">
+                  {t("leave:balance.insufficientPrompt", { remaining: balance.remainingDays })}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs"
+                  onClick={() => {
+                    set("leaveRegimeType", REGIME_TYPE.UNPAID)
+                  }}
+                >
+                  {t("leave:balance.switchToUnpaid")}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="mt-4">

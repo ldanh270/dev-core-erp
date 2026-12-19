@@ -142,6 +142,18 @@ export const privateRoutes: IRouteConfig[] = [
     permissions: ["attendance.update"],
   },
   {
+    path: ROUTES.ATTENDANCE.LEAVE_POLICY,
+    component: lazy(() => import("@/pages/attendance/LeavePolicySettings.tsx")),
+    layout: MainLayout,
+    permissions: ["attendance.update"],
+  },
+  {
+    path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
+    component: lazy(() => import("@/pages/attendance/LeaveBalancesManagement.tsx")),
+    layout: MainLayout,
+    permissions: ["attendance.read"],
+  },
+  {
     path: ROUTES.ATTENDANCE.HOLIDAYS,
     component: lazy(() => import("@/pages/attendance/Holidays.tsx")),
     layout: MainLayout,

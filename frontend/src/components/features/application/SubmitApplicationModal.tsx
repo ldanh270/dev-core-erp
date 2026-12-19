@@ -1,21 +1,15 @@
-import { APP_TYPE_META, LEAVE_TYPE_OPTIONS } from "@/components/attendance/attendance-ui.meta"
+import { APP_TYPE_META, LEAVE_SESSION_OPTIONS } from "@/components/attendance/attendance-ui.meta"
 import { DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { APPLICATION_TYPES, REGIME_TYPE } from "@/config/entities/attendance.config"
+import { APPLICATION_TYPES, LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import { ROUTES } from "@/config/routes.config"
 import {
   type ISubmitApplicationFormState,
   useSubmitApplicationForm,
 } from "@/hooks/application/use-submit-application-form"
+import { useMyLeaveBalance } from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
 import { routerNavigate } from "@/lib/router-navigator"
 
@@ -171,6 +165,8 @@ function SubmitApplicationTypeSpecificFields({
   ) => void
 }) {
   const { t } = useLocale()
+  const { data: leaveBalance } = useMyLeaveBalance()
+  const isSingleDay = !form.endDate || form.endDate === form.startDate
 
   return (
     <>
@@ -178,29 +174,7 @@ function SubmitApplicationTypeSpecificFields({
         <>
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-semibold text-muted-foreground">
-              {t("application:submitModal.leaveTypeRequired")}
-            </label>
-            <Select
-              value={form.leaveType}
-              onValueChange={(val) => {
-                setFormField("leaveType", val)
-              }}
-            >
-              <SelectTrigger className="h-10 rounded-full bg-background">
-                <SelectValue placeholder={t("application:submitModal.leaveTypePlaceholder")} />
-              </SelectTrigger>
-              <SelectContent>
-                {LEAVE_TYPE_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-muted-foreground">
-              {t("application:submitModal.salaryRegimeRequired")}
+              {t("leave:regime.label")}
             </label>
             <div className="grid grid-cols-2 gap-2">
               {([REGIME_TYPE.PAID, REGIME_TYPE.UNPAID] as const).map((rt) => (
@@ -211,11 +185,42 @@ function SubmitApplicationTypeSpecificFields({
                   onClick={() => {
                     setFormField("leaveRegimeType", rt)
                   }}
-                  className="rounded-full h-10 text-xs font-semibold"
+                  className="h-10 rounded-full text-xs font-semibold"
                 >
-                  {rt === REGIME_TYPE.PAID
-                    ? t("application:submitModal.paid")
-                    : t("application:submitModal.unpaid")}
+                  {rt === REGIME_TYPE.PAID ? t("leave:regime.paid") : t("leave:regime.unpaid")}
+                </Button>
+              ))}
+            </div>
+            {leaveBalance && form.leaveRegimeType === REGIME_TYPE.PAID ? (
+              <p className="text-xs text-muted-foreground">
+                {t("leave:balance.remaining")}:{" "}
+                <span className="font-semibold text-foreground">
+                  {t("leave:balance.daysUnit", { count: leaveBalance.remainingDays })}
+                </span>
+              </p>
+            ) : null}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold text-muted-foreground">
+              {t("leave:session.label")}
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {LEAVE_SESSION_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  type="button"
+                  disabled={!isSingleDay && option.value !== LEAVE_SESSION.FULL_DAY}
+                  variant={
+                    (isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY) === option.value
+                      ? "default"
+                      : "outline"
+                  }
+                  onClick={() => {
+                    setFormField("leaveSession", option.value)
+                  }}
+                  className="h-9 rounded-full text-xs font-medium"
+                >
+                  {option.label}
                 </Button>
               ))}
             </div>

@@ -1,7 +1,7 @@
 import {
   APPLICATION_STATUS,
   APPLICATION_TYPES,
-  LEAVE_TYPE,
+  LEAVE_SESSION,
 } from "@/config/entities/attendance.config"
 import { i18n } from "@/i18n"
 
@@ -199,48 +199,24 @@ export const STATUS_META: Record<
   },
 }
 
-/** Correct leave type values matching backend LEAVE_TYPE_VALUES enum */
-export const LEAVE_TYPE_OPTIONS = [
+/** Leave session granularity options matching backend `LeaveSession` enum. */
+export const LEAVE_SESSION_OPTIONS = [
   {
-    value: LEAVE_TYPE.ANNUAL_LEAVE,
+    value: LEAVE_SESSION.FULL_DAY,
     get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.annualLeave")
+      return i18n.t("leave:session.fullDay")
     },
   },
   {
-    value: LEAVE_TYPE.SICK_LEAVE,
+    value: LEAVE_SESSION.MORNING,
     get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.sickLeave")
+      return i18n.t("leave:session.morning")
     },
   },
   {
-    value: LEAVE_TYPE.MATERNITY_LEAVE,
+    value: LEAVE_SESSION.AFTERNOON,
     get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.maternityLeave")
-    },
-  },
-  {
-    value: LEAVE_TYPE.BEREAVEMENT_LEAVE,
-    get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.bereavementLeave")
-    },
-  },
-  {
-    value: LEAVE_TYPE.MARRIAGE_LEAVE,
-    get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.marriageLeave")
-    },
-  },
-  {
-    value: LEAVE_TYPE.UNPAID_LEAVE,
-    get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.unpaidLeave")
-    },
-  },
-  {
-    value: LEAVE_TYPE.OTHER,
-    get label(): string {
-      return i18n.t("attendance:recordsSummary.meta.leaveTypes.other")
+      return i18n.t("leave:session.afternoon")
     },
   },
 ] as const

@@ -1,4 +1,4 @@
-import { LEAVE_TYPE, REGIME_TYPE } from "@/config/entities/attendance.config"
+import { LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 
 /** Combines local date and time inputs into an ISO timestamp. */
 export const combineDateAndTime = (dateStr: string, timeStr: string) => {
@@ -15,8 +15,9 @@ export interface IApplicationFormState {
   endDate: string
   reason: string
   note: string
-  leaveType: string
   leaveRegimeType: typeof REGIME_TYPE.PAID | typeof REGIME_TYPE.UNPAID
+  leaveSession:
+    typeof LEAVE_SESSION.FULL_DAY | typeof LEAVE_SESSION.MORNING | typeof LEAVE_SESSION.AFTERNOON
   regimeCategoryId: string
   regimeLateMinutes: number
   regimeEarlyMinutes: number
@@ -44,8 +45,8 @@ export const getInitialFormState = (): IApplicationFormState => ({
   endDate: "",
   reason: "",
   note: "",
-  leaveType: LEAVE_TYPE.ANNUAL_LEAVE as string,
   leaveRegimeType: REGIME_TYPE.PAID,
+  leaveSession: LEAVE_SESSION.FULL_DAY,
   regimeCategoryId: "",
   regimeLateMinutes: 0,
   regimeEarlyMinutes: 0,

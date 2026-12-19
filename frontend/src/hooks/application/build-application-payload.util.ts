@@ -14,8 +14,8 @@ export function buildApplicationPayload(
     switch (type) {
       case APPLICATION_TYPES.LEAVE.LABEL:
         detail = {
-          leaveType: form.leaveType,
           regimeType: form.leaveRegimeType,
+          session: form.leaveSession,
           documentUrl: form.documentUrl || undefined,
         }
         break

@@ -34,6 +34,8 @@ const NAV_PATH_KEY_MAP = new Map<string, string>([
   [ROUTES.ATTENDANCE.WEEKLY_SCHEDULES, "navigation:items.attWeeklySchedules"],
   [ROUTES.ATTENDANCE.WEEKLY_SCHEDULE_CONFIG, "navigation:items.attWeeklyScheduleConfig"],
   [ROUTES.ATTENDANCE.SHIFTS, "navigation:items.attShifts"],
+  [ROUTES.ATTENDANCE.LEAVE_BALANCES, "navigation:items.attLeaveBalances"],
+  [ROUTES.ATTENDANCE.LEAVE_POLICY, "navigation:items.attLeavePolicy"],
   [ROUTES.ATTENDANCE.HOLIDAYS, "navigation:items.attHolidays"],
   [ROUTES.PAYROLL.LIST, "navigation:items.payrollList"],
   [ROUTES.PAYROLL.SALARY_COMPONENTS, "navigation:items.payrollComponents"],

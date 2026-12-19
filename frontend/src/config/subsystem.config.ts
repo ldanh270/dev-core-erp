@@ -285,6 +285,22 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
       },
       {
         get name(): string {
+          return i18n.t("navigation:items.attLeaveBalances")
+        },
+        path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
+        icon: CalendarDays,
+        permissions: ["attendance.read"],
+      },
+      {
+        get name(): string {
+          return i18n.t("navigation:items.attLeavePolicy")
+        },
+        path: ROUTES.ATTENDANCE.LEAVE_POLICY,
+        icon: Settings2,
+        permissions: ["attendance.update"],
+      },
+      {
+        get name(): string {
           return i18n.t("navigation:items.attHolidays")
         },
         path: ROUTES.ATTENDANCE.HOLIDAYS,

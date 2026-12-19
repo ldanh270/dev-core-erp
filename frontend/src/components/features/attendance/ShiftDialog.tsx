@@ -149,7 +149,28 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
+        <FormField
+          control={form.control}
+          name="workDayValue"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{t("leave:shiftWorkDayValue.label")}</FormLabel>
+              <FormControl>
+                <Input
+                  type="number"
+                  step="0.25"
+                  min={0.25}
+                  max={5}
+                  className="h-11 rounded-full"
+                  placeholder="1.0"
+                  {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
         <FormField
           control={form.control}
           name="gracePeriodMinutes"

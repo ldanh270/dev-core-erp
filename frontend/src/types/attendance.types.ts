@@ -53,6 +53,7 @@ export interface IWorkingShift {
   breakStartTime?: number | null
   breakEndTime?: number | null
   gracePeriodMinutes: number
+  workDayValue?: number | string
   gpsLat?: number
   gpsLng?: number
   gpsRadiusMeters?: number
@@ -72,6 +73,7 @@ export interface ICreateShiftPayload {
   breakStartTime?: string | null
   breakEndTime?: string | null
   gracePeriodMinutes?: number
+  workDayValue?: number
   /** null clears GPS geofence when updating a working shift. */
   gps?: IGpsConfig | null
   isActive?: boolean
