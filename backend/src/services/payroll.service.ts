@@ -34,6 +34,7 @@ import {
 import { IApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { evaluateFormula } from "@/utils/formula-engine.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 import {
   pickPartTimePayrollContext,
@@ -50,7 +51,6 @@ import {
   Prisma,
   PrismaClient,
 } from "@prisma/client"
-import * as math from "mathjs"
 
 const PAYROLL_TX_MAX_WAIT_MS = 10_000
 const PAYROLL_TX_TIMEOUT_MS = 30_000
@@ -479,7 +479,7 @@ export class PayrollService implements IPayrollService {
     attendance.lateMinutes = Math.max(0, attendance.lateMinutes - excusedLateMinutes)
     attendance.earlyLeaveMinutes = Math.max(0, attendance.earlyLeaveMinutes - excusedEarlyMinutes)
 
-    const context: Record<string, unknown> = {
+    const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
       workingDays: 22,
       actualWorkingDays: attendance.workingDays,
@@ -490,8 +490,6 @@ export class PayrollService implements IPayrollService {
       holidayDays: attendance.holidayDays,
       totalWorkMinutes: attendance.totalWorkMinutes,
       totalWorkHours: attendance.totalWorkMinutes / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR,
-      MAX: Math.max,
-      MIN: Math.min,
       ...variablesContext,
     }
 
@@ -506,7 +504,7 @@ export class PayrollService implements IPayrollService {
       const formula = tc.overrideFormula ?? tc.component.formula
       let rawValue = 0
       try {
-        rawValue = math.evaluate(formula, context)
+        rawValue = evaluateFormula(formula, context)
       } catch (err) {
         logger.error("Error evaluating formula:", formula, "Context:", context)
         throw err
@@ -1027,7 +1025,7 @@ export class PayrollService implements IPayrollService {
       type: ComponentType
       value: number
     }> = []
-    const context: Record<string, unknown> = {
+    const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
       workingDays: 22,
       actualWorkingDays: attendance.workingDays,
@@ -1038,8 +1036,6 @@ export class PayrollService implements IPayrollService {
       holidayDays: attendance.holidayDays,
       totalWorkMinutes: attendance.totalWorkMinutes,
       totalWorkHours: attendance.totalWorkMinutes / ATTENDANCE_TIME_RULES.MINUTES_PER_HOUR,
-      MAX: Math.max,
-      MIN: Math.min,
       ...variablesContext,
     }
     let totalAdditions = new Prisma.Decimal(0)
@@ -1049,7 +1045,7 @@ export class PayrollService implements IPayrollService {
       context.totalAdditions = Number(totalAdditions)
       context.totalDeductions = Number(totalDeductions)
       const value = new Prisma.Decimal(
-        Math.max(0, math.evaluate(tc.overrideFormula ?? tc.component.formula, context)),
+        Math.max(0, evaluateFormula(tc.overrideFormula ?? tc.component.formula, context)),
       )
       details.push({
         componentId: tc.component.id,

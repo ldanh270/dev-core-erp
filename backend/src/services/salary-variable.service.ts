@@ -8,6 +8,7 @@ import {
   IUpdateSalaryVariableDTO,
 } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { extractFormulaIdentifiers } from "@/utils/formula-engine.util.ts"
 
 import { SalaryVariable } from "@prisma/client"
 
@@ -118,10 +119,9 @@ export class SalaryVariableService implements ISalaryVariableService {
     }
 
     const activeFormulas = await this.repo.findActiveComponentFormulas()
-    const isReferenced = activeFormulas.some((formula) => {
-      const identifiers: string[] = formula.match(/[a-zA-Z_][a-zA-Z0-9_]*/g) ?? []
-      return identifiers.includes(existing.code)
-    })
+    const isReferenced = activeFormulas.some((formula) =>
+      extractFormulaIdentifiers(formula).includes(existing.code),
+    )
     if (isReferenced) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_VARIABLE_IN_USE,
