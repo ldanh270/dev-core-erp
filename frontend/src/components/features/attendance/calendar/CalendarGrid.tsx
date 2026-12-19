@@ -153,17 +153,21 @@ export function CalendarGrid({
       ) : null}
 
       {isEmpty && !isLoading ? (
-        <div className="flex min-h-40 items-center justify-center rounded-lg border border-dashed border-border/80 bg-muted/20 px-4 py-8">
-          <EmptyState
-            className="py-0"
-            message={
-              activeTab === "planned"
-                ? t("attendance:scannerCalendar.calendar.emptyPlanned")
-                : t("attendance:scannerCalendar.calendar.emptyActual")
-            }
-          />
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-center px-4">
+          <div className="rounded-xl border border-border/80 bg-card/95 px-4 py-3 shadow-sm backdrop-blur-xs">
+            <EmptyState
+              className="py-0"
+              message={
+                activeTab === "planned"
+                  ? t("attendance:scannerCalendar.calendar.emptyPlanned")
+                  : t("attendance:scannerCalendar.calendar.emptyActual")
+              }
+            />
+          </div>
         </div>
-      ) : compact ? (
+      ) : null}
+
+      {compact ? (
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
           {compactSegments.map((segmentDays, index) => (
             <CalendarGridSegment key={index} weekDays={segmentDays} {...segmentProps} />
