@@ -88,36 +88,43 @@ export default function OverviewDashboard() {
           </div>
         }
         chartsSection={
-          <PageCard padding="sm">
-            <ProjectGridCards
-              projects={projects}
-              isLoading={isLoadingProjects}
-              currentUserId={user?.id}
-              hasAnyPermission={hasAnyPermission}
-              maxItems={4}
-              gridColsClassName="grid-cols-1 md:grid-cols-2 2xl:grid-cols-4"
-              action={
-                <Link
-                  to={ROUTES.PROJECT.LIST}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
-                >
-                  <span>{t("common:overview.viewAll")}</span>
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              }
-              onSelectProject={(projectId) => {
-                sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
-                navigate(`/project/${projectId}/overview`)
-              }}
-            />
-          </PageCard>
+          <WeeklyScheduleCalendar
+            title={t("common:overview.weeklyScheduleTitle")}
+            className="max-h-140"
+          />
         }
       >
         <SplitLayout
-          ratio="wide-left"
+          ratio="wide-right"
           gapClassName="gap-4"
           className="flex-none items-stretch"
           left={
+            <PageCard padding="sm" className="flex h-full flex-col">
+              <ProjectGridCards
+                projects={projects}
+                isLoading={isLoadingProjects}
+                currentUserId={user?.id}
+                hasAnyPermission={hasAnyPermission}
+                maxItems={3}
+                gridColsClassName="grid-cols-1"
+                className="flex min-h-0 flex-1 flex-col"
+                action={
+                  <Link
+                    to={ROUTES.PROJECT.LIST}
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
+                  >
+                    <span>{t("common:overview.viewAll")}</span>
+                    <ArrowRight className="size-3.5" />
+                  </Link>
+                }
+                onSelectProject={(projectId) => {
+                  sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
+                  navigate(`/project/${projectId}/overview`)
+                }}
+              />
+            </PageCard>
+          }
+          right={
             <DashboardTaskTablesLayout
               className="h-full"
               density="compact"
@@ -146,13 +153,6 @@ export default function OverviewDashboard() {
               }}
               onRowContextMenu={handleRowContextMenu}
               activeContextMenuTaskId={contextMenu.isOpen ? contextMenu.task?.id : null}
-            />
-          }
-          right={
-            <WeeklyScheduleCalendar
-              compact
-              title={t("common:overview.weeklyScheduleTitle")}
-              className="h-full max-h-150"
             />
           }
         />
