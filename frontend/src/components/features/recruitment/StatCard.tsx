@@ -1,37 +1,17 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { TYPOGRAPHY } from "@/config/typography.config"
+import { StatCard as SharedStatCard } from "@/components/common"
+
+import type { LucideIcon } from "lucide-react"
 
 /** Props accepted by `StatCard`. */
 export interface IStatCardProps {
   title: string
   value: number | string
   description?: string
-  icon: React.ComponentType<{ className?: string }>
+  icon: LucideIcon
   onClick?: () => void
 }
 
-/** Metric summary card rendered on the recruitment dashboard. */
-export function StatCard({ title, value, description, icon: Icon, onClick }: IStatCardProps) {
-  return (
-    <Card
-      className="cursor-pointer rounded-xl border border-border/60 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
-      onClick={onClick}
-    >
-      <CardHeader className="flex flex-row items-center justify-between pb-2">
-        <CardTitle className={TYPOGRAPHY.TABLE_HEADER}>{title}</CardTitle>
-        <div className="flex size-9  items-center justify-center rounded-full bg-primary/10 transition-transform hover:scale-110">
-          <Icon className="size-4.5  text-primary" />
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="text-2xl font-bold text-foreground">{value}</div>
-        {description && (
-          <p className="mt-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
-            <span className="size-1.5  rounded-full bg-primary" />
-            {description}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  )
+/** Metric summary card rendered on the recruitment dashboard via shared `StatCard`. */
+export function StatCard({ title, value, description, icon, onClick }: IStatCardProps) {
+  return <SharedStatCard label={title} value={value} description={description} icon={icon} onClick={onClick} />
 }

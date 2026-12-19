@@ -1,4 +1,4 @@
-import { TYPOGRAPHY } from "@/config/typography.config"
+import { StatCard } from "@/components/common"
 import { useLocale } from "@/hooks/use-locale"
 
 import { Calendar as CalendarIcon, CheckCircle2, Clock, Layers } from "lucide-react"
@@ -11,7 +11,7 @@ export interface IMyInterviewsStatsRowProps {
 }
 
 /**
- * Pure UI presenter rendering quick summary statistic cards for personal interview workload.
+ * Pure UI presenter rendering quick summary statistic cards via shared `StatCard`.
  */
 export function MyInterviewsStatsRow({
   totalCount,
@@ -21,67 +21,57 @@ export function MyInterviewsStatsRow({
 }: IMyInterviewsStatsRowProps) {
   const { t } = useLocale()
 
+  const items = [
+    {
+      id: "total",
+      label: t("recruitment:interviewsOffers.myInterviews.stats.totalLabel"),
+      value: totalCount,
+      description: t("recruitment:interviewsOffers.myInterviews.stats.totalSubtitle"),
+      icon: Layers,
+      iconClassName: "bg-primary/10 text-primary",
+    },
+    {
+      id: "today",
+      label: t("recruitment:interviewsOffers.myInterviews.stats.todayLabel"),
+      value: todayCount,
+      description: t("recruitment:interviewsOffers.myInterviews.stats.todaySubtitle"),
+      icon: Clock,
+      iconClassName: "bg-warning/10 text-warning",
+      valueClassName: "text-warning",
+    },
+    {
+      id: "upcoming",
+      label: t("recruitment:interviewsOffers.myInterviews.stats.upcomingLabel"),
+      value: pendingCount,
+      description: t("recruitment:interviewsOffers.myInterviews.stats.upcomingSubtitle"),
+      icon: CalendarIcon,
+      iconClassName: "bg-info/10 text-info",
+      valueClassName: "text-info",
+    },
+    {
+      id: "completed",
+      label: t("recruitment:interviewsOffers.myInterviews.stats.completedLabel"),
+      value: completedCount,
+      description: t("recruitment:interviewsOffers.myInterviews.stats.completedSubtitle"),
+      icon: CheckCircle2,
+      iconClassName: "bg-success/10 text-success",
+      valueClassName: "text-success",
+    },
+  ]
+
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 shrink-0">
-      <div className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-primary/40 hover:shadow-xs space-y-1.5">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span className={TYPOGRAPHY.TABLE_HEADER}>
-            {t("recruitment:interviewsOffers.myInterviews.stats.totalLabel")}
-          </span>
-          <Layers className="size-4 text-primary" />
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold text-foreground">{totalCount}</span>
-          <span className="text-xs font-medium text-muted-foreground">
-            {t("recruitment:interviewsOffers.myInterviews.stats.totalSubtitle")}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-warning/40 hover:shadow-xs space-y-1.5">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span className={TYPOGRAPHY.TABLE_HEADER}>
-            {t("recruitment:interviewsOffers.myInterviews.stats.todayLabel")}
-          </span>
-          <Clock className="size-4 text-warning" />
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold text-warning">{todayCount}</span>
-          <span className="text-xs font-medium text-muted-foreground">
-            {t("recruitment:interviewsOffers.myInterviews.stats.todaySubtitle")}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-info/40 hover:shadow-xs space-y-1.5">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span className={TYPOGRAPHY.TABLE_HEADER}>
-            {t("recruitment:interviewsOffers.myInterviews.stats.upcomingLabel")}
-          </span>
-          <CalendarIcon className="size-4 text-info" />
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold text-info">{pendingCount}</span>
-          <span className="text-xs font-medium text-muted-foreground">
-            {t("recruitment:interviewsOffers.myInterviews.stats.upcomingSubtitle")}
-          </span>
-        </div>
-      </div>
-
-      <div className="rounded-xl border border-border/60 bg-card p-3.5 transition-all hover:border-success/40 hover:shadow-xs space-y-1.5">
-        <div className="flex items-center justify-between text-muted-foreground">
-          <span className={TYPOGRAPHY.TABLE_HEADER}>
-            {t("recruitment:interviewsOffers.myInterviews.stats.completedLabel")}
-          </span>
-          <CheckCircle2 className="size-4 text-success" />
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold text-success">{completedCount}</span>
-          <span className="text-xs font-medium text-muted-foreground">
-            {t("recruitment:interviewsOffers.myInterviews.stats.completedSubtitle")}
-          </span>
-        </div>
-      </div>
+    <div className="grid shrink-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {items.map((item) => (
+        <StatCard
+          key={item.id}
+          label={item.label}
+          value={item.value}
+          description={item.description}
+          icon={item.icon}
+          iconClassName={item.iconClassName}
+          valueClassName={item.valueClassName}
+        />
+      ))}
     </div>
   )
 }
