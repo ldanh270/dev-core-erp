@@ -64,6 +64,7 @@ export class PrismaWorkingShiftRepository
         breakStartTime: this.parseTime(data.breakStartTime ?? undefined),
         breakEndTime: this.parseTime(data.breakEndTime ?? undefined),
         gracePeriodMinutes: data.gracePeriodMinutes || 0,
+        workDayValue: data.workDayValue ?? 1,
         gpsLat: gps?.lat,
         gpsLng: gps?.lng,
         gpsRadiusMeters: gps?.radiusMeters,
@@ -97,6 +98,9 @@ export class PrismaWorkingShiftRepository
     }
     if (data.gracePeriodMinutes !== undefined) {
       updateData.gracePeriodMinutes = data.gracePeriodMinutes
+    }
+    if (data.workDayValue !== undefined) {
+      updateData.workDayValue = data.workDayValue
     }
     if (data.isActive !== undefined) updateData.isActive = data.isActive
 

@@ -138,46 +138,6 @@ export const DEFAULT_REGIME_CATEGORIES = [
   { NAME: "Không lương", MAX_LATE_MINUTES: 0, MAX_EARLY_MINUTES: 0 },
 ] as const
 
-export const LEAVE_TYPE = {
-  ANNUAL_LEAVE: "ANNUAL_LEAVE",
-  SICK_LEAVE: "SICK_LEAVE",
-  MATERNITY_LEAVE: "MATERNITY_LEAVE",
-  BEREAVEMENT_LEAVE: "BEREAVEMENT_LEAVE",
-  MARRIAGE_LEAVE: "MARRIAGE_LEAVE",
-  UNPAID_LEAVE: "UNPAID_LEAVE",
-  OTHER: "OTHER",
-} as const
-
-export const LEAVE_TYPE_VALUES = [
-  LEAVE_TYPE.ANNUAL_LEAVE,
-  LEAVE_TYPE.SICK_LEAVE,
-  LEAVE_TYPE.MATERNITY_LEAVE,
-  LEAVE_TYPE.BEREAVEMENT_LEAVE,
-  LEAVE_TYPE.MARRIAGE_LEAVE,
-  LEAVE_TYPE.UNPAID_LEAVE,
-  LEAVE_TYPE.OTHER,
-] as const
-export type ILeaveType = (typeof LEAVE_TYPE_VALUES)[number]
-
-// Leave types that consume from paid leave balance
-export const PAID_LEAVE_TYPES: ILeaveType[] = [
-  LEAVE_TYPE.ANNUAL_LEAVE,
-  LEAVE_TYPE.SICK_LEAVE,
-  LEAVE_TYPE.BEREAVEMENT_LEAVE,
-  LEAVE_TYPE.MARRIAGE_LEAVE,
-]
-
-// Leave balance quota (working days per year) — configurable
-export const LEAVE_BALANCE_DEFAULTS: Record<ILeaveType, number> = {
-  ANNUAL_LEAVE: 12,
-  SICK_LEAVE: 30,
-  MATERNITY_LEAVE: 180,
-  BEREAVEMENT_LEAVE: 3,
-  MARRIAGE_LEAVE: 3,
-  UNPAID_LEAVE: 0, // unlimited (no balance check)
-  OTHER: 0, // unlimited
-}
-
 /** 0 = Sunday … 6 = Saturday (matches JS Date#getDay). */
 export const DAY_OF_WEEK_VALUES = [0, 1, 2, 3, 4, 5, 6] as const
 export type IDayOfWeek = (typeof DAY_OF_WEEK_VALUES)[number]

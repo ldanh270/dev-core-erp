@@ -22,6 +22,7 @@ import employeeContractRoutes from "@/routes/employee-contract.route.ts"
 import employeeSalaryConfigRoutes from "@/routes/employee-salary-config.route.ts"
 import employeeRoutes from "@/routes/employee.route.ts"
 import holidayRoutes from "@/routes/holiday.route.ts"
+import leaveBalanceRoutes from "@/routes/leave-balance.route.ts"
 import notificationRoutes from "@/routes/notification.route.ts"
 import partTimeAvailabilityRoutes from "@/routes/part-time-availability.route.ts"
 import payrollRoutes from "@/routes/payroll.route.ts"
@@ -115,6 +116,7 @@ app.use("/api/shifts", shiftRoutes)
 app.use("/api/schedules", scheduleRoutes)
 app.use("/api/attendance", attendanceRoutes)
 app.use("/api/applications", applicationRoutes)
+app.use("/api/leaves", leaveBalanceRoutes)
 app.use("/api/shift-change-requests", shiftChangeRequestRoutes)
 app.use("/api/holidays", holidayRoutes)
 app.use("/api/regime-categories", regimeCategoryRoutes)

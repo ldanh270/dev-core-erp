@@ -6,9 +6,9 @@ import {
   HOLIDAY_SCOPE,
   HOLIDAY_SCOPE_VALUES,
   HOLIDAY_TYPES,
-  LEAVE_TYPE_VALUES,
   REGIME_TYPES,
 } from "@/configs/entities/attendance.config.ts"
+import { LEAVE_SESSION_VALUES } from "@/configs/entities/leave.config.ts"
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { APPLICATION_RULES } from "@/configs/rules/attendance.config.ts"
 
@@ -93,15 +93,15 @@ const baseApplicationFields = {
 
 // TYPE-SPECIFIC APPLICATION SCHEMAS
 
-/** leave: nghỉ phép — requires leaveType + regimeType */
+/** leave: nghỉ phép — unified PAID/UNPAID pool with optional session scope */
 const leaveApplicationSchema = z
   .object({
     type: z.literal("LEAVE"),
     ...baseApplicationFields,
     endDate: dateString, // required for leave
     detail: z.object({
-      leaveType: z.enum(LEAVE_TYPE_VALUES),
       regimeType: z.enum(REGIME_TYPES),
+      session: z.enum(LEAVE_SESSION_VALUES).optional().default("FULL_DAY"),
       documentUrl: z.string().url("Invalid URL format").optional(),
     }),
   })

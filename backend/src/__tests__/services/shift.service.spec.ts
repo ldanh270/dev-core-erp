@@ -69,6 +69,7 @@ const createMockShift = (overrides: Partial<ShiftEntity> = {}): ShiftEntity => (
   createdAt: new Date("2024-01-01T00:00:00.000Z"),
   updatedAt: new Date("2024-01-01T00:00:00.000Z"),
   gracePeriodMinutes: 15,
+  workDayValue: { toNumber: () => 1 } as unknown as ShiftEntity["workDayValue"],
   gpsLat: null,
   gpsLng: null,
   gpsRadiusMeters: 100,

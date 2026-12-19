@@ -5,15 +5,16 @@ import {
   IAttendanceStatus,
   ICheckInVarianceStatus,
   IHolidayType,
-  ILeaveType,
   IRegimeType,
 } from "@/configs/entities/attendance.config.ts"
+import type { ILeaveSession } from "@/configs/entities/leave.config.ts"
 
 import type {
   Application,
   ApplicationForgotCardDetail,
   ApplicationShiftSwapDetail,
   HolidayCalendar,
+  Prisma,
 } from "@prisma/client"
 
 export interface IApplicationEntity extends Application {
@@ -27,7 +28,7 @@ export type {
   IApplicationType,
   IAttendanceStatus,
   IHolidayType,
-  ILeaveType,
+  ILeaveSession,
   IRegimeType,
 }
 
@@ -110,8 +111,8 @@ export interface IAttendanceMatrixDTO {
 // APPLICATION DETAIL DTOs
 
 export interface ILeaveDetailDTO {
-  leaveType: ILeaveType
   regimeType: IRegimeType
+  session?: ILeaveSession
   documentUrl?: string
 }
 
@@ -285,6 +286,8 @@ export interface IRealShiftDTO {
   actualEndTime?: number | null
   isMatched: boolean
   isPaidLeave?: boolean
+  isUnpaidLeave?: boolean
+  leaveWorkDayValue?: Prisma.Decimal | number | null
 }
 
 export interface IRealShiftUpsertDTO {
@@ -430,7 +433,14 @@ export interface IApplicationRepository {
     startDate: string | Date,
     endDate: string | Date,
   ): Promise<Set<string>>
-  getUsedLeaveDays(employeeId: string, leaveType: ILeaveType, year: number): Promise<number>
+  submitLeaveWithAllocations?(
+    data: ISubmitApplicationDTO,
+    allocations: Array<{ year: number; days: number }>,
+    options: {
+      requireBalanceCheck: boolean
+      baseQuotaByYear: Map<number, { baseQuotaDays: number; carryOverDays: number }>
+    },
+  ): Promise<IApplicationEntity>
 }
 
 /**

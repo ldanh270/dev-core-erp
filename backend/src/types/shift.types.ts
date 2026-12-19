@@ -25,6 +25,7 @@ export interface ICreateWorkingShiftDTO {
   breakStartTime?: string | null
   breakEndTime?: string | null
   gracePeriodMinutes?: number
+  workDayValue?: number
   /** null on PATCH removes geofence; optional on create. */
   gps?: IGpsLocationDTO | null
   isActive?: boolean

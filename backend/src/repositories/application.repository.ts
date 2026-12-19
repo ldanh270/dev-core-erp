@@ -1,11 +1,14 @@
-import { APPLICATION_TYPES, PAID_LEAVE_TYPES } from "@/configs/entities/attendance.config.ts"
+import { APPLICATION_TYPES } from "@/configs/entities/attendance.config.ts"
+import { type ILeaveSession, LEAVE_SESSION } from "@/configs/entities/leave.config.ts"
+import { APPLICATION_ERROR_MESSAGES } from "@/configs/messages/application.message.ts"
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   IApplicationEntity,
   IApplicationListResultDTO,
   IApplicationRepository,
   IAttendanceMetricsDTO,
-  ILeaveType,
   IListApplicationsQueryDTO,
   ISubmitApplicationDTO,
 } from "@/types/attendance.types.ts"
@@ -15,14 +18,18 @@ import {
   getShiftDateTimes,
   isActualShiftMatched,
 } from "@/utils/attendance/attendance-shift.util.ts"
+import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
 import {
   ApplicationStatus,
   ApplicationType,
   AttendanceStatus,
-  LeaveType,
+  HolidayScope,
+  LeaveSession,
+  Prisma,
   PrismaClient,
+  RegimeType,
 } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
@@ -35,6 +42,7 @@ const APPLICATION_INCLUDE = {
   assignedTo: { select: { id: true, fullName: true } },
   approvedBy: { select: { id: true, fullName: true } },
   leaveDetail: true,
+  leaveAllocations: true,
   overtimeDetail: { include: { employeeShift: { include: { shift: true } } } },
   workFromHomeDetail: true,
   shiftSwapDetail: {
@@ -453,6 +461,155 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 })
               }
             }
+          } else if (app.type === ApplicationType.LEAVE && app.leaveDetail) {
+            const isPaidLeave = app.leaveDetail.regimeType === RegimeType.PAID
+            const session = app.leaveDetail.session as ILeaveSession
+
+            // 2a. Lock and consume leave balance rows sorted by year ASC to avoid deadlocks.
+            if (isPaidLeave && app.leaveAllocations.length > 0) {
+              const sortedAllocations = [...app.leaveAllocations].sort((a, b) => a.year - b.year)
+              for (const alloc of sortedAllocations) {
+                const allocDays = Number(alloc.days)
+                if (allocDays <= 0) continue
+                const lockedRows = await tx.$queryRaw<
+                  Array<{ totalDays: Prisma.Decimal; usedDays: Prisma.Decimal }>
+                >`
+                  SELECT "totalDays", "usedDays"
+                  FROM "EmployeeLeaveBalance"
+                  WHERE "employeeId" = ${app.employeeId} AND "year" = ${alloc.year}
+                  FOR UPDATE
+                `
+                if (lockedRows[0]) {
+                  const totalDays = Number(lockedRows[0].totalDays)
+                  const usedDays = Number(lockedRows[0].usedDays)
+                  if (usedDays + allocDays > totalDays) {
+                    throw new AppError(
+                      APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(
+                        totalDays,
+                        usedDays,
+                        allocDays,
+                      ),
+                      HttpStatusCode.BAD_REQUEST,
+                      ErrorLayer.SERVICE,
+                      "INSUFFICIENT_LEAVE_BALANCE",
+                    )
+                  }
+                  await tx.employeeLeaveBalance.update({
+                    where: {
+                      employeeId_year: { employeeId: app.employeeId, year: alloc.year },
+                    },
+                    data: { usedDays: { increment: allocDays } },
+                  })
+                }
+              }
+            }
+
+            // 2b. Sync AttendanceRecord + RealShift for scheduled shifts (never overwriting actual check-ins).
+            const startUtc = new Date(
+              Date.UTC(
+                app.startDate.getUTCFullYear(),
+                app.startDate.getUTCMonth(),
+                app.startDate.getUTCDate(),
+              ),
+            )
+            const endUtc = new Date(
+              Date.UTC(
+                app.endDate.getUTCFullYear(),
+                app.endDate.getUTCMonth(),
+                app.endDate.getUTCDate(),
+              ),
+            )
+            const isSingleDay = startUtc.getTime() === endUtc.getTime()
+            const isHalfDay = isSingleDay && session !== LEAVE_SESSION.FULL_DAY
+
+            const [employee, shifts, holidays] = await Promise.all([
+              tx.employee.findUnique({
+                where: { id: app.employeeId },
+                select: { positionId: true },
+              }),
+              tx.employeeShift.findMany({
+                where: {
+                  employeeId: app.employeeId,
+                  assignedDate: { gte: startUtc, lte: endUtc },
+                },
+                include: { shift: true },
+              }),
+              tx.holidayCalendar.findMany({
+                where: { date: { gte: startUtc, lte: endUtc } },
+                select: {
+                  date: true,
+                  scope: true,
+                  positionId: true,
+                  assignees: { select: { employeeId: true } },
+                },
+              }),
+            ])
+
+            const holidayKeys = new Set<string>()
+            for (const h of holidays) {
+              const applies =
+                h.scope === HolidayScope.ALL ||
+                (h.scope === HolidayScope.POSITION &&
+                  Boolean(employee?.positionId) &&
+                  h.positionId === employee?.positionId) ||
+                (h.scope === HolidayScope.EMPLOYEES &&
+                  h.assignees.some((a) => a.employeeId === app.employeeId))
+              if (applies) {
+                holidayKeys.add(h.date.toISOString().slice(0, 10))
+              }
+            }
+
+            for (const es of shifts) {
+              const dateKey = es.assignedDate.toISOString().slice(0, 10)
+              if (holidayKeys.has(dateKey)) continue
+
+              const existingRecord = await tx.attendanceRecord.findUnique({
+                where: { employeeShiftId: es.id },
+              })
+              if (existingRecord?.checkInAt) continue
+
+              const rawWorkDay = Number(es.shift.workDayValue)
+              const leaveWeight = isHalfDay
+                ? Math.round((rawWorkDay / 2) * 100) / 100
+                : Math.round(rawWorkDay * 100) / 100
+
+              const record = await tx.attendanceRecord.upsert({
+                where: { employeeShiftId: es.id },
+                create: {
+                  employeeId: app.employeeId,
+                  employeeShiftId: es.id,
+                  date: es.assignedDate,
+                  status: AttendanceStatus.ABSENT,
+                  note: isPaidLeave ? "PAID_LEAVE" : "UNPAID_LEAVE",
+                  correctedByApplicationId: app.id,
+                },
+                update: {
+                  status: AttendanceStatus.ABSENT,
+                  note: isPaidLeave ? "PAID_LEAVE" : "UNPAID_LEAVE",
+                  correctedByApplicationId: app.id,
+                },
+              })
+
+              await tx.realShift.upsert({
+                where: { attendanceRecordId: record.id },
+                create: {
+                  employeeId: app.employeeId,
+                  attendanceRecordId: record.id,
+                  date: es.assignedDate,
+                  actualStartTime: es.shift.startTime,
+                  actualEndTime: es.shift.endTime,
+                  isMatched: false,
+                  isPaidLeave,
+                  isUnpaidLeave: !isPaidLeave,
+                  leaveWorkDayValue: leaveWeight,
+                },
+                update: {
+                  isPaidLeave,
+                  isUnpaidLeave: !isPaidLeave,
+                  leaveWorkDayValue: leaveWeight,
+                },
+              })
+            }
           }
 
           // The pending guard rolls back side effects when another processor decides first.
@@ -470,6 +627,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         { timeout: 15000, maxWait: 15000 },
       )
     } catch (err) {
+      if (err instanceof AppError) throw err
       logger.error("[ApplicationRepository.approve] Failed:", err)
       return null
     }
@@ -604,41 +762,125 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   }
 
   /**
-   * Calculates the total number of approved leave days used by an employee for a specific leave type in a given year.
-   *
-   * @param employeeId - The employee's ID.
-   * @param leaveType - The type of leave.
-   * @param year - The calendar year.
-   * @returns A promise that resolves to the number of used leave days.
+   * Atomically validates leave overlap, locks annual balance rows (`FOR UPDATE` sorted by year ASC),
+   * verifies remaining days (including pending reservations), and persists the leave application
+   * along with its per-year allocation rows.
    */
-  async getUsedLeaveDays(employeeId: string, leaveType: ILeaveType, year: number): Promise<number> {
-    // Only count if it's a paid leave type that has a quota
-    if (!PAID_LEAVE_TYPES.includes(leaveType)) return 0
+  async submitLeaveWithAllocations(
+    data: ISubmitApplicationDTO,
+    allocations: Array<{ year: number; days: number }>,
+    options: {
+      requireBalanceCheck: boolean
+      baseQuotaByYear: Map<number, { baseQuotaDays: number; carryOverDays: number }>
+    },
+  ): Promise<IApplicationEntity> {
+    const startDate = new Date(data.startDate)
+    const endDate = new Date(data.endDate ?? data.startDate)
 
-    const yearStart = new Date(year, 0, 1)
-    const yearEnd = new Date(year, 11, 31, 23, 59, 59)
+    return this.prisma.$transaction(
+      async (tx) => {
+        const overlapping = await tx.application.findFirst({
+          where: {
+            employeeId: data.employeeId,
+            type: ApplicationType.LEAVE,
+            status: { in: [ApplicationStatus.PENDING, ApplicationStatus.APPROVED] },
+            startDate: { lte: endDate },
+            endDate: { gte: startDate },
+          },
+          select: { id: true },
+        })
+        if (overlapping) {
+          throw new AppError(
+            APPLICATION_ERROR_MESSAGES.LEAVE_OVERLAP,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.SERVICE,
+            "LEAVE_OVERLAP",
+          )
+        }
 
-    // Query ApplicationLeaveDetail directly — cleaner than include + type-cast
-    const leaveDetails = await this.prisma.applicationLeaveDetail.findMany({
-      where: {
-        leaveType: leaveType as unknown as LeaveType,
-        application: {
-          employeeId,
-          status: ApplicationStatus.APPROVED,
-          startDate: { gte: yearStart },
-          endDate: { lte: yearEnd },
-        },
+        if (options.requireBalanceCheck) {
+          const sortedAllocations = [...allocations].sort((a, b) => a.year - b.year)
+          for (const alloc of sortedAllocations) {
+            const quota = options.baseQuotaByYear.get(alloc.year) ?? {
+              baseQuotaDays: 0,
+              carryOverDays: 0,
+            }
+
+            // Ensure balance row exists before taking the row-level FOR UPDATE lock.
+            await tx.employeeLeaveBalance.upsert({
+              where: { employeeId_year: { employeeId: data.employeeId, year: alloc.year } },
+              create: {
+                employeeId: data.employeeId,
+                year: alloc.year,
+                baseQuotaDays: quota.baseQuotaDays,
+                carryOverDays: quota.carryOverDays,
+                adjustmentDays: 0,
+                totalDays: quota.baseQuotaDays + quota.carryOverDays,
+                usedDays: 0,
+              },
+              update: {},
+            })
+
+            const locked = await tx.$queryRaw<
+              Array<{ totalDays: Prisma.Decimal; usedDays: Prisma.Decimal }>
+            >`
+              SELECT "totalDays", "usedDays"
+              FROM "EmployeeLeaveBalance"
+              WHERE "employeeId" = ${data.employeeId} AND "year" = ${alloc.year}
+              FOR UPDATE
+            `
+            const pendingAgg = await tx.applicationLeaveAllocation.aggregate({
+              where: {
+                year: alloc.year,
+                application: {
+                  employeeId: data.employeeId,
+                  type: ApplicationType.LEAVE,
+                  status: ApplicationStatus.PENDING,
+                  leaveDetail: { regimeType: RegimeType.PAID },
+                },
+              },
+              _sum: { days: true },
+            })
+
+            const totalDays = Number(locked[0]?.totalDays ?? 0)
+            const usedDays = Number(locked[0]?.usedDays ?? 0)
+            const pendingDays = Number(pendingAgg._sum.days ?? 0)
+
+            if (usedDays + pendingDays + alloc.days > totalDays) {
+              throw new AppError(
+                APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(
+                  totalDays,
+                  usedDays + pendingDays,
+                  alloc.days,
+                ),
+                HttpStatusCode.BAD_REQUEST,
+                ErrorLayer.SERVICE,
+                "INSUFFICIENT_LEAVE_BALANCE",
+              )
+            }
+          }
+        }
+
+        return tx.application.create({
+          data: {
+            employeeId: data.employeeId,
+            type: ApplicationType.LEAVE,
+            status: ApplicationStatus.PENDING,
+            startDate,
+            endDate,
+            reason: data.reason,
+            note: data.note,
+            assignedToId: data.assignedToId ?? null,
+            ...this._buildDetailCreate(data),
+            leaveAllocations: {
+              create: allocations.map((a) => ({ year: a.year, days: a.days })),
+            },
+          },
+          include: APPLICATION_INCLUDE,
+        })
       },
-      include: { application: { select: { startDate: true, endDate: true } } },
-    })
-
-    // Sum calendar days (simplified; can integrate holiday calendar for working-day count)
-    return leaveDetails.reduce((total, detail) => {
-      const { startDate, endDate } = detail.application
-      const diffMs = endDate.getTime() - startDate.getTime()
-      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24)) + 1
-      return total + diffDays
-    }, 0)
+      { timeout: 15000, maxWait: 10000 },
+    )
   }
 
   /**
@@ -653,8 +895,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         return {
           leaveDetail: {
             create: {
-              leaveType: data.detail.leaveType,
               regimeType: data.detail.regimeType,
+              session: (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as LeaveSession,
               documentUrl: data.detail.documentUrl ?? null,
             },
           },

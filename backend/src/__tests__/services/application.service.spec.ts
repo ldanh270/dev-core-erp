@@ -22,8 +22,6 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
     RESIGNATION: { LABEL: "RESIGNATION" },
     FORGOT_CARD: { LABEL: "FORGOT_CARD" },
   },
-  LEAVE_BALANCE_DEFAULTS: {},
-  PAID_LEAVE_TYPES: {},
 }))
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
@@ -156,7 +154,7 @@ describe("ApplicationService", () => {
       partnerConfirm: jest.fn(),
       partnerReject: jest.fn(),
       findLeaveOverlappingEmployees: jest.fn(),
-      getUsedLeaveDays: jest.fn(),
+      submitLeaveWithAllocations: jest.fn(),
     }
 
     mockPositionService = {

@@ -1,13 +1,10 @@
-import {
-  APPLICATION_STATUS,
-  APPLICATION_TYPES,
-  LEAVE_BALANCE_DEFAULTS,
-  PAID_LEAVE_TYPES,
-} from "@/configs/entities/attendance.config.ts"
+import { APPLICATION_STATUS, APPLICATION_TYPES } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { type ILeaveSession, LEAVE_SESSION } from "@/configs/entities/leave.config.ts"
 import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { PROJECT_STATUS } from "@/configs/entities/project.config.ts"
 import { APPLICATION_ERROR_MESSAGES } from "@/configs/messages/application.message.ts"
+import { LEAVE_MESSAGES } from "@/configs/messages/leave.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database.ts"
@@ -26,6 +23,11 @@ import {
   IListApplicationsQueryDTO,
   ISubmitApplicationDTO,
 } from "@/types/attendance.types.ts"
+import type {
+  ILeaveBalanceRepository,
+  ILeaveBalanceService,
+  ILeaveYearAllocation,
+} from "@/types/leave.types.ts"
 import { IPositionService } from "@/types/position.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -37,6 +39,8 @@ export class ApplicationService implements IApplicationService {
   constructor(
     private applicationRepo: IApplicationRepository,
     private positionService?: IPositionService,
+    private leaveBalanceService?: ILeaveBalanceService,
+    private leaveBalanceRepo?: ILeaveBalanceRepository,
   ) {}
 
   /**
@@ -72,9 +76,9 @@ export class ApplicationService implements IApplicationService {
       case APPLICATION_TYPES.LEAVE.LABEL:
         await this._validateLeaveApplication(
           data.employeeId,
-          data.detail.leaveType,
           startDate,
           endDate,
+          (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession,
         )
         break
 
@@ -126,6 +130,51 @@ export class ApplicationService implements IApplicationService {
    */
   async submitApplication(data: ISubmitApplicationDTO): Promise<unknown> {
     await this._validateApplicationSubmission(data)
+
+    if (
+      data.type === APPLICATION_TYPES.LEAVE.LABEL &&
+      this.leaveBalanceService &&
+      this.applicationRepo.submitLeaveWithAllocations
+    ) {
+      const startDate = new Date(data.startDate)
+      const endDate = new Date(data.endDate ?? data.startDate)
+      const session = (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession
+      const calc = await this.leaveBalanceService.calculateLeaveAllocations(
+        data.employeeId,
+        startDate,
+        endDate,
+        session,
+      )
+      if (calc.totalDays <= 0) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.LEAVE_DAYS_ZERO,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "VALIDATION_ERROR",
+        )
+      }
+
+      const requireBalanceCheck = data.detail.regimeType === "PAID"
+      const baseQuotaByYear = new Map<number, { baseQuotaDays: number; carryOverDays: number }>()
+      if (requireBalanceCheck) {
+        for (const alloc of calc.allocations) {
+          const bal = await this.leaveBalanceService.getEmployeeBalance(data.employeeId, alloc.year)
+          baseQuotaByYear.set(alloc.year, {
+            baseQuotaDays: bal.baseQuotaDays,
+            carryOverDays: bal.carryOverDays,
+          })
+        }
+      }
+
+      const result = await this.applicationRepo.submitLeaveWithAllocations(
+        data,
+        calc.allocations as ILeaveYearAllocation[],
+        { requireBalanceCheck, baseQuotaByYear },
+      )
+      notifyApplicationSubmitted(result)
+      return result
+    }
+
     const result = await this.applicationRepo.submit(data)
     notifyApplicationSubmitted(result)
     return result
@@ -468,19 +517,14 @@ export class ApplicationService implements IApplicationService {
   }
 
   /**
-   * §V4: Leave application validator. Checks for date overlaps and leave balance quotas.
-   *
-   * @param employeeId - The ID of the employee submitting the leave.
-   * @param leaveType - The type of leave (annual, sick, etc.).
-   * @param startDate - The starting date of the leave.
-   * @param endDate - The ending date of the leave.
-   * @throws {AppError} If overlap is detected or the employee has insufficient leave balance.
+   * §V4: Leave application validator enforcing date overlap, locked payroll period,
+   * backdate/cutoff rules, and full-day actual check-in conflicts.
    */
   private async _validateLeaveApplication(
     employeeId: string,
-    leaveType: string,
     startDate: Date,
     endDate: Date,
+    session: ILeaveSession,
   ): Promise<void> {
     // §V4a: no overlap with pending/approved leave
     const hasOverlap = await this.applicationRepo.checkLeaveOverlap(employeeId, startDate, endDate)
@@ -491,6 +535,66 @@ export class ApplicationService implements IApplicationService {
         ErrorLayer.SERVICE,
         "LEAVE_OVERLAP",
       )
+    }
+
+    if (!this.leaveBalanceRepo || !this.leaveBalanceService) return
+
+    // §V4b: hard guard against locked/paid payroll periods
+    const lockedPayroll = await this.leaveBalanceRepo.hasLockedPayrollOverlap(startDate, endDate)
+    if (lockedPayroll) {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.PAYROLL_PERIOD_LOCKED(lockedPayroll.month, lockedPayroll.year),
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+        "PAYROLL_PERIOD_LOCKED",
+      )
+    }
+
+    // §V4c: policy-controlled backdate / cutoff rules
+    const policy = await this.leaveBalanceService.getEffectivePolicy()
+    const now = new Date()
+    const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    const startUtcMs = Date.UTC(
+      startDate.getUTCFullYear(),
+      startDate.getUTCMonth(),
+      startDate.getUTCDate(),
+    )
+    const daysPast = Math.floor((todayUtcMs - startUtcMs) / (1000 * 60 * 60 * 24))
+
+    if (daysPast > 0) {
+      if (!policy.allowBackdatedLeave) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.BACKDATE_NOT_ALLOWED,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "BACKDATE_NOT_ALLOWED",
+        )
+      }
+      if (daysPast > policy.maxBackdateDays) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.BACKDATE_LIMIT_EXCEEDED(policy.maxBackdateDays),
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "BACKDATE_LIMIT_EXCEEDED",
+        )
+      }
+    }
+
+    // §V4d: hard guard against FULL_DAY leave on days already worked
+    if (session === LEAVE_SESSION.FULL_DAY) {
+      const hasWorked = await this.leaveBalanceRepo.hasWorkedAttendanceInRange(
+        employeeId,
+        startDate,
+        endDate,
+      )
+      if (hasWorked) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.SHIFT_ALREADY_WORKED,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.SERVICE,
+          "SHIFT_ALREADY_WORKED",
+        )
+      }
     }
   }
 

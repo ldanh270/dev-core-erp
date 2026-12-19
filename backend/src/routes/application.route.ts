@@ -6,9 +6,11 @@ import { authenticate } from "@/middlewares/auth.middleware.ts"
 import { requireAnyPermission, requirePermission } from "@/middlewares/permission.middleware.ts"
 import { PrismaApplicationRepository } from "@/repositories/application.repository.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
+import { PrismaLeaveBalanceRepository } from "@/repositories/leave-balance.repository.ts"
 import { PrismaPositionRepository } from "@/repositories/position.repository.ts"
 import { PrismaProjectRepository } from "@/repositories/project.repository.ts"
 import { ApplicationService } from "@/services/application.service.ts"
+import { LeaveBalanceService } from "@/services/leave-balance.service.ts"
 import { PositionService } from "@/services/position.service.ts"
 
 import express from "express"
@@ -32,7 +34,14 @@ const positionService = new PositionService(
   projectRepository,
   prisma,
 )
-const service = new ApplicationService(repository, positionService)
+const leaveBalanceRepository = new PrismaLeaveBalanceRepository(prisma)
+const leaveBalanceService = new LeaveBalanceService(leaveBalanceRepository)
+const service = new ApplicationService(
+  repository,
+  positionService,
+  leaveBalanceService,
+  leaveBalanceRepository,
+)
 const controller = new ApplicationController(service)
 
 // All routes require authentication
