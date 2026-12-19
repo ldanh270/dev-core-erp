@@ -64,7 +64,7 @@ export const PublicRoute = ({ children }: IPublicRouteProps) => {
       <div className="size-12  animate-spin rounded-full border-4 border-primary border-t-transparent" />
     </div>
   ) : hasValidSession ? (
-    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+    <Navigate to={ROUTES.DASHBOARD} replace />
   ) : (
     <>{children}</>
   )

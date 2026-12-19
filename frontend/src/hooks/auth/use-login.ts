@@ -33,7 +33,7 @@ export const useLogin = () => {
   const onSubmit = async (data: LoginSchemaType) => {
     try {
       await login(data)
-      navigate(ROUTES.ATTENDANCE.MY_SCHEDULE)
+      navigate(ROUTES.DASHBOARD)
     } catch (error) {
       const err = error as {
         response?: { data?: { error?: { message?: string }; message?: string } }

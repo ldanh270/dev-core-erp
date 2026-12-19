@@ -72,7 +72,7 @@ export const ProtectedRoute = ({
   ) : !isAuthenticated ? (
     <Navigate to={ROUTES.AUTH.LOGIN} replace />
   ) : !hasPermission || !hasRole ? (
-    <Navigate to={ROUTES.ATTENDANCE.MY_SCHEDULE} replace />
+    <Navigate to={ROUTES.DASHBOARD} replace />
   ) : (
     <>{children}</>
   )

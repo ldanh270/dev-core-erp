@@ -19,7 +19,7 @@ export function useNotFoundPage() {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
 
   const handleGoHome = useCallback(() => {
-    navigate(isAuthenticated ? ROUTES.HRM.EMPLOYEES : ROUTES.AUTH.LOGIN)
+    navigate(isAuthenticated ? ROUTES.DASHBOARD : ROUTES.AUTH.LOGIN)
   }, [isAuthenticated, navigate])
 
   const handleGoBack = useCallback(() => {
