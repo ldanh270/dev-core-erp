@@ -1,4 +1,4 @@
-import { DashboardLayout, PageCard } from "@/components/common"
+import { DashboardLayout, PageCard, SplitLayout } from "@/components/common"
 import { SubmitApplicationModal } from "@/components/features/application/SubmitApplicationModal"
 import { WeeklyScheduleCalendar } from "@/components/features/attendance/WeeklyScheduleCalendar"
 import { OverviewKpiStrip } from "@/components/features/dashboard/OverviewKpiStrip"
@@ -113,41 +113,49 @@ export default function OverviewDashboard() {
           </PageCard>
         }
       >
-        <div className="space-y-4">
-          <DashboardTaskTablesLayout
-            className="flex-none"
-            taskColumns={taskColumns}
-            assignedTasks={assignedTasks}
-            assignedTotal={assignedTasksData?.meta.total || 0}
-            assignedTotalPages={assignedTasksData?.meta.totalPages || 0}
-            assignedPage={assignedPage}
-            assignedLimit={assignedLimit}
-            isLoadingAssigned={isLoadingAssigned}
-            onAssignedPageChange={setAssignedPage}
-            onAssignedLimitChange={(newLimit) => {
-              setAssignedLimit(newLimit)
-              setAssignedPage(1)
-            }}
-            reportedTasks={reportedTasks}
-            reportedTotal={reportedTasksData?.meta.total || 0}
-            reportedTotalPages={reportedTasksData?.meta.totalPages || 0}
-            reportedPage={reportedPage}
-            reportedLimit={reportedLimit}
-            isLoadingReported={isLoadingReported}
-            onReportedPageChange={setReportedPage}
-            onReportedLimitChange={(newLimit) => {
-              setReportedLimit(newLimit)
-              setReportedPage(1)
-            }}
-            onRowContextMenu={handleRowContextMenu}
-            activeContextMenuTaskId={contextMenu.isOpen ? contextMenu.task?.id : null}
-          />
-
-          <WeeklyScheduleCalendar
-            title={t("common:overview.weeklyScheduleTitle")}
-            className="max-h-140"
-          />
-        </div>
+        <SplitLayout
+          ratio="wide-left"
+          gapClassName="gap-4"
+          className="flex-none items-stretch"
+          left={
+            <DashboardTaskTablesLayout
+              className="h-full"
+              density="compact"
+              taskColumns={taskColumns}
+              assignedTasks={assignedTasks}
+              assignedTotal={assignedTasksData?.meta.total || 0}
+              assignedTotalPages={assignedTasksData?.meta.totalPages || 0}
+              assignedPage={assignedPage}
+              assignedLimit={assignedLimit}
+              isLoadingAssigned={isLoadingAssigned}
+              onAssignedPageChange={setAssignedPage}
+              onAssignedLimitChange={(newLimit) => {
+                setAssignedLimit(newLimit)
+                setAssignedPage(1)
+              }}
+              reportedTasks={reportedTasks}
+              reportedTotal={reportedTasksData?.meta.total || 0}
+              reportedTotalPages={reportedTasksData?.meta.totalPages || 0}
+              reportedPage={reportedPage}
+              reportedLimit={reportedLimit}
+              isLoadingReported={isLoadingReported}
+              onReportedPageChange={setReportedPage}
+              onReportedLimitChange={(newLimit) => {
+                setReportedLimit(newLimit)
+                setReportedPage(1)
+              }}
+              onRowContextMenu={handleRowContextMenu}
+              activeContextMenuTaskId={contextMenu.isOpen ? contextMenu.task?.id : null}
+            />
+          }
+          right={
+            <WeeklyScheduleCalendar
+              compact
+              title={t("common:overview.weeklyScheduleTitle")}
+              className="h-full max-h-150"
+            />
+          }
+        />
       </DashboardLayout>
 
       <TaskContextMenu

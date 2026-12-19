@@ -30,6 +30,7 @@ import { useQuery } from "@tanstack/react-query"
 
 interface IWeeklyScheduleCalendarProps {
   className?: string
+  compact?: boolean
   showAllShifts?: boolean
   showTabs?: boolean
   title?: string
@@ -39,6 +40,7 @@ interface IWeeklyScheduleCalendarProps {
 /** Displays the authenticated employee's resolved week, including overrides and holidays. */
 export function WeeklyScheduleCalendar({
   className,
+  compact = false,
   showAllShifts = false,
   showTabs = false,
   title,
@@ -166,6 +168,7 @@ export function WeeklyScheduleCalendar({
         showAllShifts={showAllShifts}
         isLoading={isCalendarLoading}
         isEmpty={isCalendarEmpty}
+        compact={compact}
         scheduleDaysByDay={scheduleDaysByDay}
         recordsByDate={recordsByDate}
         holidaysByDate={holidaysByDate}

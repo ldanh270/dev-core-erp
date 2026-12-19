@@ -111,6 +111,8 @@ interface ICalendarGridProps {
   showAllShifts: boolean
   isLoading: boolean
   isEmpty: boolean
+  /** Forces the 2-row (4+3 day) layout when rendered inside a narrow split pane. */
+  compact?: boolean
   scheduleDaysByDay: Map<number, IScheduleDay>
   recordsByDate: Map<string, IAttendanceRecord>
   holidaysByDate: Map<string, IHoliday>
@@ -124,6 +126,7 @@ export function CalendarGrid({
   showAllShifts,
   isLoading,
   isEmpty,
+  compact = false,
   scheduleDaysByDay,
   recordsByDate,
   holidaysByDate,
@@ -159,6 +162,12 @@ export function CalendarGrid({
                 : t("attendance:scannerCalendar.calendar.emptyActual")
             }
           />
+        </div>
+      ) : compact ? (
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
+          {compactSegments.map((segmentDays, index) => (
+            <CalendarGridSegment key={index} weekDays={segmentDays} {...segmentProps} />
+          ))}
         </div>
       ) : (
         <>

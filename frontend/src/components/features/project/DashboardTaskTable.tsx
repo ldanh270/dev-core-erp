@@ -12,6 +12,7 @@ export interface IDashboardTaskTableProps {
   description: string
   cardIconClassName?: string
   className?: string
+  density?: "normal" | "compact"
   tabs?: IDataTablePageProps<ITask>["tabs"]
   columns: IDataTableColumn<ITask>[]
   data: ITask[]
@@ -34,6 +35,7 @@ export function DashboardTaskTable({
   description,
   cardIconClassName,
   className,
+  density,
   tabs,
   columns,
   data,
@@ -53,6 +55,7 @@ export function DashboardTaskTable({
     <DataTablePage<ITask>
       variant="card"
       className={className ?? "h-full"}
+      density={density}
       cardIcon={ClipboardList}
       cardIconClassName={cardIconClassName}
       title={title}

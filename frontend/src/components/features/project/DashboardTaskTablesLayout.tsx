@@ -26,6 +26,7 @@ export interface IDashboardTaskTablesLayoutProps {
   onReportedLimitChange: (limit: number) => void
   onRowContextMenu: (e: React.MouseEvent, task: ITask) => void
   activeContextMenuTaskId?: string | null
+  density?: "normal" | "compact"
   className?: string
 }
 
@@ -56,6 +57,7 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
   onReportedLimitChange,
   onRowContextMenu,
   activeContextMenuTaskId,
+  density,
   className,
 }) => {
   const { t } = useLocale()
@@ -67,6 +69,7 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
   return (
     <DashboardTaskTable
       className={className}
+      density={density}
       title={t("common:overview.myTasksTitle")}
       description={
         isAssignedTab
