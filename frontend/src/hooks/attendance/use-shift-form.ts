@@ -21,7 +21,6 @@ const {
   DEFAULT_BREAK_END_TIME,
   DEFAULT_BREAK_START_TIME,
   DEFAULT_END_TIME,
-  DEFAULT_GRACE_PERIOD_MINUTES,
   DEFAULT_START_TIME,
 } = WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
@@ -45,7 +44,6 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       endTime: DEFAULT_END_TIME,
       breakStartTime: DEFAULT_BREAK_START_TIME,
       breakEndTime: DEFAULT_BREAK_END_TIME,
-      gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
       workDayValue: "1",
       gpsLat: MAP_INITIAL_CENTER.lat,
       gpsLng: MAP_INITIAL_CENTER.lng,
@@ -80,7 +78,6 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
           initialData.breakStartTime == null ? "" : minutesToTime(initialData.breakStartTime),
         breakEndTime:
           initialData.breakEndTime == null ? "" : minutesToTime(initialData.breakEndTime),
-        gracePeriodMinutes: String(initialData.gracePeriodMinutes),
         workDayValue: String(initialData.workDayValue ?? 1),
         gpsLat: initialData.gpsLat ?? undefined,
         gpsLng: initialData.gpsLng ?? undefined,
@@ -94,7 +91,6 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
         endTime: DEFAULT_END_TIME,
         breakStartTime: DEFAULT_BREAK_START_TIME,
         breakEndTime: DEFAULT_BREAK_END_TIME,
-        gracePeriodMinutes: String(DEFAULT_GRACE_PERIOD_MINUTES),
         workDayValue: "1",
         gpsLat: MAP_INITIAL_CENTER.lat,
         gpsLng: MAP_INITIAL_CENTER.lng,
@@ -114,7 +110,6 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       endTime: values.endTime,
       breakStartTime: values.breakStartTime || null,
       breakEndTime: values.breakEndTime || null,
-      gracePeriodMinutes: parseInt(values.gracePeriodMinutes, 10) || 0,
       workDayValue:
         Number.parseFloat(values.workDayValue) > 0 ? Number.parseFloat(values.workDayValue) : 1,
       isActive: values.isActive,

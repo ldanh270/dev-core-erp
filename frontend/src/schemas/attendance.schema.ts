@@ -16,7 +16,6 @@ export const shiftFormSchema = z
     endTime: z.string().regex(TIME_INPUT_PATTERN, SHIFT_FORM.TIME_FORMAT),
     breakStartTime: z.string(),
     breakEndTime: z.string(),
-    gracePeriodMinutes: z.string(),
     workDayValue: z.string(),
     gpsLat: z.number({ message: SHIFT_FORM.LATITUDE_NUMBER }).optional(),
     gpsLng: z.number({ message: SHIFT_FORM.LONGITUDE_NUMBER }).optional(),

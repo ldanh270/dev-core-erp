@@ -194,45 +194,28 @@ export const attendanceApi = {
     return res.data.data
   },
 
-  /** Manually records a check-in event. */
-  checkIn: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
-      API_ENDPOINTS.ATTENDANCE.CHECK_IN,
-      {
-        location: {
-          lat: Number(data.location.lat),
-          lng: Number(data.location.lng),
-        },
+  /** Single-button fingerprint/scanner punch endpoint used by VirtualScanner. */
+  scan: async (
+    data: ICheckInOutRequest,
+  ): Promise<{
+    punch: { id: string; punchedAt: string }
+    resolvedAction: "IN" | "OUT" | null
+    record: IAttendanceRecord | null
+    records: IAttendanceRecord[]
+  }> => {
+    const res = await apiClient.post<
+      IApiResponse<{
+        punch: { id: string; punchedAt: string }
+        resolvedAction: "IN" | "OUT" | null
+        record: IAttendanceRecord | null
+        records: IAttendanceRecord[]
+      }>
+    >(API_ENDPOINTS.ATTENDANCE.SCAN, {
+      location: {
+        lat: Number(data.location.lat),
+        lng: Number(data.location.lng),
       },
-    )
-    return res.data.data
-  },
-
-  /** Manually records a check-out event. */
-  checkOut: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
-      API_ENDPOINTS.ATTENDANCE.CHECK_OUT,
-      {
-        location: {
-          lat: Number(data.location.lat),
-          lng: Number(data.location.lng),
-        },
-      },
-    )
-    return res.data.data
-  },
-
-  /** Universal scan method (Check-In or Check-Out based on context) used by VirtualScanner. */
-  scan: async (data: ICheckInOutRequest): Promise<IAttendanceRecord> => {
-    const res = await apiClient.post<IApiResponse<IAttendanceRecord>>(
-      API_ENDPOINTS.ATTENDANCE.SCAN,
-      {
-        location: {
-          lat: Number(data.location.lat),
-          lng: Number(data.location.lng),
-        },
-      },
-    )
+    })
     return res.data.data
   },
 

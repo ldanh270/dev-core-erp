@@ -68,6 +68,12 @@ export function AttendanceRecordsTableRow({
         />
       </TableCell>
       <TableCell className="p-4  text-xs text-muted-foreground hidden lg:table-cell whitespace-nowrap">
+        {record.punchIssue === "MISSING_CHECK_IN" && (
+          <span className="text-destructive font-medium mr-1">Thiếu In</span>
+        )}
+        {record.punchIssue === "MISSING_CHECK_OUT" && (
+          <span className="text-destructive font-medium mr-1">Thiếu Out</span>
+        )}
         {record.lateMinutes > 0 && (
           <span className="text-warning mr-1">
             {t("attendance:recordsSummary.recordsTableRow.lateMinutes", {
@@ -89,7 +95,11 @@ export function AttendanceRecordsTableRow({
             })}
           </span>
         )}
-        {!record.lateMinutes && !record.earlyLeaveMinutes && !record.overtimeMinutes && "—"}
+        {!record.lateMinutes &&
+          !record.earlyLeaveMinutes &&
+          !record.overtimeMinutes &&
+          (!record.punchIssue || record.punchIssue === "NONE") &&
+          "—"}
       </TableCell>
       <TableCell className="p-4 ">
         {record.correctedByApplication ? (

@@ -19,7 +19,6 @@ export function mapPlannedWeekToScheduleDays(
         name: primary.shift.name,
         startTime: primary.shift.startTime,
         endTime: primary.shift.endTime,
-        gracePeriodMinutes: primary.shift.gracePeriodMinutes,
         gpsLat: primary.shift.gpsLat ?? undefined,
         gpsLng: primary.shift.gpsLng ?? undefined,
         gpsRadiusMeters: primary.shift.gpsRadiusMeters ?? undefined,

@@ -28,8 +28,6 @@ export const API_ENDPOINTS = {
   },
   ATTENDANCE: {
     BASE: "/attendance",
-    CHECK_IN: "/attendance/check-in",
-    CHECK_OUT: "/attendance/check-out",
     SCAN: "/attendance/scan",
     EXPORT: "/attendance/export",
     MATRIX: "/attendance/matrix",

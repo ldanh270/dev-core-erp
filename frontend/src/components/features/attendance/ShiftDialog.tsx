@@ -19,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
+import { ATTENDANCE_GPS_RULES } from "@/config/rules/attendance.config"
 import { useShiftForm } from "@/hooks/attendance/use-shift-form"
 import { useLocale } from "@/hooks/use-locale"
 import type { ShiftFormValues } from "@/schemas/attendance.schema"
@@ -28,7 +28,6 @@ import type { IWorkingShift } from "@/types/attendance.types"
 import { Clock, Info, MapPin } from "lucide-react"
 import type { UseFormReturn } from "react-hook-form"
 
-const { MAX_GRACE_PERIOD_MINUTES, MIN_GRACE_PERIOD_MINUTES } = WORKING_SHIFT_FORM_RULES
 const { MIN_GEOFENCE_RADIUS_METERS } = ATTENDANCE_GPS_RULES
 
 function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> }) {
@@ -149,7 +148,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
         />
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
         <FormField
           control={form.control}
           name="workDayValue"
@@ -164,25 +163,6 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
                   max={5}
                   className="h-11 rounded-full"
                   placeholder="1.0"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="gracePeriodMinutes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.gracePeriodLabel")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  min={MIN_GRACE_PERIOD_MINUTES}
-                  max={MAX_GRACE_PERIOD_MINUTES}
-                  className="h-11 rounded-full"
                   {...field}
                 />
               </FormControl>

@@ -141,12 +141,12 @@ export function useVirtualScanner(): {
       const finalLocation = await getCurrentScannerLocation()
       setLocation(finalLocation)
       persistScannerLocation(finalLocation)
-      await attendanceApi.scan({ location: finalLocation })
+      const result = await attendanceApi.scan({ location: finalLocation })
       await queryClient.invalidateQueries({ queryKey: ATTENDANCE_KEY })
       toast.success(
-        nextAction === "check_in"
-          ? ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS
-          : ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_SUCCESS,
+        result.resolvedAction === "OUT"
+          ? ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_SUCCESS
+          : ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS,
       )
     } catch (error) {
       console.error("Scan error:", error)

@@ -102,20 +102,6 @@ export function getShiftColumns({
       ),
     },
     {
-      id: "gracePeriod",
-      header: i18n.t("attendance:holidaysShifts.shifts.columns.gracePeriod", lngOptions),
-      width: getTableColWidthPx("CODE"),
-      minWidth: `${TABLE_COL_WIDTH.CODE}px`,
-      cell: (shift) => (
-        <span className={cn("whitespace-nowrap", TYPOGRAPHY.CELL_SECONDARY)}>
-          {i18n.t("attendance:holidaysShifts.shifts.columns.graceMinutes", {
-            ...lngOptions,
-            minutes: shift.gracePeriodMinutes,
-          })}
-        </span>
-      ),
-    },
-    {
       id: "gps",
       header: i18n.t("attendance:holidaysShifts.shifts.columns.gps", lngOptions),
       width: getTableColWidthPx("CODE"),
