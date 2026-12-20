@@ -16,7 +16,6 @@ export interface IPlannedWeekShift {
     name: string
     startTime: number
     endTime: number
-    gracePeriodMinutes: number
     gpsLat: number | null
     gpsLng: number | null
     gpsRadiusMeters: number | null
@@ -46,7 +45,6 @@ function mapEmployeeShift(row: IEmployeeShiftWithShift): IPlannedWeekShift {
       name: row.shift.name,
       startTime: row.shift.startTime,
       endTime: row.shift.endTime,
-      gracePeriodMinutes: row.shift.gracePeriodMinutes,
       gpsLat: row.shift.gpsLat,
       gpsLng: row.shift.gpsLng,
       gpsRadiusMeters: row.shift.gpsRadiusMeters,
@@ -69,7 +67,6 @@ function mapTemplateShift(
       name: shift.name ?? "Ca làm",
       startTime: shift.startTime,
       endTime: shift.endTime,
-      gracePeriodMinutes: WEEKLY_SCHEDULE_PLANNING.DEFAULT_GRACE_PERIOD_MINUTES,
       gpsLat: null,
       gpsLng: null,
       gpsRadiusMeters: null,

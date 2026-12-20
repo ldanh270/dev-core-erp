@@ -44,13 +44,13 @@ export function resolveAttendanceMatrixRange(query: IAttendanceMatrixQueryDTO) {
   return { startDate: dateKey(start), endDate: dateKey(end) }
 }
 
-/** Classifies a check-in delta using the configured attendance grace period. */
+/** Classifies a check-in delta with zero grace period. */
 export function classifyCheckInVariance(minutes?: number): ICheckInVarianceStatus {
   if (minutes === undefined) return CHECK_IN_VARIANCE_STATUS.UNAVAILABLE
-  if (minutes < -ATTENDANCE_MATRIX_RULES.CHECK_IN_GRACE_MINUTES) {
+  if (minutes < 0) {
     return CHECK_IN_VARIANCE_STATUS.EARLY
   }
-  if (minutes > ATTENDANCE_MATRIX_RULES.CHECK_IN_GRACE_MINUTES) {
+  if (minutes > 0) {
     return CHECK_IN_VARIANCE_STATUS.LATE
   }
   return CHECK_IN_VARIANCE_STATUS.ON_TIME
@@ -94,6 +94,10 @@ export function buildAttendanceMatrix(
     }
 
     const variance = varianceMinutes(record)
+    const status =
+      record.lateMinutes > 0
+        ? CHECK_IN_VARIANCE_STATUS.LATE
+        : classifyCheckInVariance(variance)
     day.shifts.push({
       id: record.id,
       shiftName: record.employeeShift?.shift?.name,
@@ -101,7 +105,7 @@ export function buildAttendanceMatrix(
       checkInAt: record.checkInAt ? new Date(record.checkInAt).toISOString() : undefined,
       checkOutAt: record.checkOutAt ? new Date(record.checkOutAt).toISOString() : undefined,
       checkInVarianceMinutes: variance,
-      status: classifyCheckInVariance(variance),
+      status,
     })
   }
 

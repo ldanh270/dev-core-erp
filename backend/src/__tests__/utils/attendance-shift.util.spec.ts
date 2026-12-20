@@ -1,34 +1,29 @@
-import type { IAttendanceRecordDTO, IAttendanceShiftDTO } from "@/types/attendance.types.ts"
-import { isBeforeCheckOutWindow } from "@/utils/attendance/attendance-shift.util.ts"
+import type { IAttendanceShiftDTO } from "@/types/attendance.types.ts"
+import {
+  getShiftDateTimes,
+  getShiftDurationMinutes,
+  isActualShiftMatched,
+  isOvernightShift,
+} from "@/utils/attendance/attendance-shift.util.ts"
 
-function attendanceInstant(
-  year: number,
-  monthIndex: number,
-  day: number,
-  hour: number,
-  minute = 0,
-) {
-  return new Date(Date.UTC(year, monthIndex, day, hour - 7, minute))
-}
+const dayShift: IAttendanceShiftDTO = { startTime: 8 * 60, endTime: 17 * 60 }
+const nightShift: IAttendanceShiftDTO = { startTime: 22 * 60, endTime: 6 * 60 }
 
-const record = {
-  id: "attendance-1",
-  employeeId: "employee-1",
-  employeeShiftId: "employee-shift-1",
-  date: new Date(Date.UTC(2026, 7, 2)),
-  checkInAt: attendanceInstant(2026, 7, 2, 8),
-  checkOutAt: null,
-} as IAttendanceRecordDTO
+describe("attendance-shift.util", () => {
+  it("computes shift duration for regular and overnight shifts", () => {
+    expect(getShiftDurationMinutes(dayShift.startTime, dayShift.endTime)).toBe(540)
+    expect(getShiftDurationMinutes(nightShift.startTime, nightShift.endTime)).toBe(480)
+  })
 
-const shift = {
-  startTime: 8 * 60,
-  endTime: 17 * 60,
-  gracePeriodMinutes: 15,
-} satisfies IAttendanceShiftDTO
+  it("advances end date by one day for overnight shifts", () => {
+    const { start, end } = getShiftDateTimes(new Date(Date.UTC(2026, 7, 2)), nightShift)
+    expect(end.getTime() - start.getTime()).toBe(8 * 60 * 60 * 1000)
+    expect(isOvernightShift(nightShift)).toBe(true)
+    expect(isOvernightShift(dayShift)).toBe(false)
+  })
 
-describe("attendance shift checkout window", () => {
-  it("requires the scheduled shift end time before checkout opens", () => {
-    expect(isBeforeCheckOutWindow(attendanceInstant(2026, 7, 2, 16, 45), record, shift)).toBe(true)
-    expect(isBeforeCheckOutWindow(attendanceInstant(2026, 7, 2, 17), record, shift)).toBe(false)
+  it("matches exact scheduled boundaries", () => {
+    expect(isActualShiftMatched(8 * 60, 17 * 60, dayShift)).toBe(true)
+    expect(isActualShiftMatched(8 * 60 + 1, 17 * 60, dayShift)).toBe(false)
   })
 })

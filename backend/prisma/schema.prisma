@@ -100,6 +100,7 @@ model Employee {
   auditLogsActed                 AuthorizationAuditLog[]      @relation("AuditLogActor")
   auditLogsTargeted              AuthorizationAuditLog[]      @relation("AuditLogTarget")
   attendanceRecords              AttendanceRecord[]
+  attendancePunches              AttendancePunch[]
   realShifts                     RealShift[]
   employeeShifts                 EmployeeShift[]              @relation("EmployeeShiftEmployee")
   employeeShiftsCreated          EmployeeShift[]              @relation("EmployeeShiftCreator")
@@ -266,8 +267,28 @@ enum AttendanceStatus {
   ON_TIME
   LATE
   EARLY_LEAVE
+  LATE_AND_EARLY_LEAVE
   ABSENT
   OVERTIME
+}
+
+/// Origin of a raw attendance punch event.
+enum AttendancePunchSource {
+  DEVICE
+  FORGOT_CARD
+}
+
+/// Explicitly pinned punch direction (used by approved forgot-card corrections).
+enum AttendancePunchDirection {
+  IN
+  OUT
+}
+
+/// Missing punch warning attached to an attendance record.
+enum AttendancePunchIssue {
+  NONE
+  MISSING_CHECK_IN
+  MISSING_CHECK_OUT
 }
 
 /// Review states for an employee's weekly part-time availability submission.
@@ -286,7 +307,6 @@ model WorkingShift {
   endTime            Int
   breakStartTime     Int?
   breakEndTime       Int?
-  gracePeriodMinutes Int      @default(15)
   workDayValue       Decimal  @default(1.0) @db.Decimal(4, 2)
   gpsLat             Float?
   gpsLng             Float?
@@ -427,6 +447,7 @@ model EmployeeShift {
   updatedAt DateTime @updatedAt
 
   attendanceRecord    AttendanceRecord?
+  attendancePunches   AttendancePunch[]
   overtimeDetails     ApplicationOvertimeDetail[]     @relation("ApplicationOvertimeShift")
   swapDetails         ApplicationShiftSwapDetail[]    @relation("ApplicationEmployeeShift")
   swapWithDetails     ApplicationShiftSwapDetail[]    @relation("ApplicationSwapWithShift")
@@ -511,10 +532,11 @@ model AttendanceRecord {
   checkOutLng Float?
 
   status            AttendanceStatus
-  lateMinutes       Int              @default(0)
-  earlyLeaveMinutes Int              @default(0)
-  overtimeMinutes   Int              @default(0)
-  totalWorkMinutes  Int              @default(0)
+  punchIssue        AttendancePunchIssue @default(NONE)
+  lateMinutes       Int                  @default(0)
+  earlyLeaveMinutes Int                  @default(0)
+  overtimeMinutes   Int                  @default(0)
+  totalWorkMinutes  Int                  @default(0)
   note              String?
 
   correctedByApplicationId String?      @unique
@@ -550,6 +572,27 @@ model RealShift {
 
   @@index([employeeId, date(sort: Desc)])
   @@index([isMatched, date(sort: Desc)])
+}
+
+/// Immutable raw biometric/scanner punch events reconciled into AttendanceRecord rows.
+model AttendancePunch {
+  id              String                    @id @default(cuid())
+  employeeId      String
+  employee        Employee                  @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  punchedAt       DateTime
+  lat             Float?
+  lng             Float?
+  source          AttendancePunchSource     @default(DEVICE)
+  employeeShiftId String?
+  employeeShift   EmployeeShift?            @relation(fields: [employeeShiftId], references: [id], onDelete: SetNull)
+  direction       AttendancePunchDirection?
+  applicationId   String?
+  application     Application?              @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  createdAt       DateTime                  @default(now())
+
+  @@index([employeeId, punchedAt])
+  @@index([employeeShiftId])
+  @@index([applicationId])
 }
 
 // Module: Employee applications and leave
@@ -639,6 +682,7 @@ model Application {
   forgotCardDetail           ApplicationForgotCardDetail?
   recruitmentDetail          ApplicationRecruitmentDetail?
   attendanceRecordCorrection AttendanceRecord?              @relation("AttendanceRecordCorrection")
+  attendancePunches          AttendancePunch[]
 
   @@index([employeeId, status])
   @@index([employeeId, createdAt(sort: Desc)])

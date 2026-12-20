@@ -21,7 +21,6 @@ export class WorkingShiftsSeeder implements ISeeder {
         name: "Morning Shift (08:00 - 17:00)",
         startTime: 8 * 60, // 480
         endTime: 17 * 60, // 1020
-        gracePeriodMinutes: 15,
         // Shared campus geofence keeps seeded shifts aligned with the map picker default.
         gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
         gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
@@ -33,7 +32,6 @@ export class WorkingShiftsSeeder implements ISeeder {
         name: "Afternoon Shift (13:00 - 21:00)",
         startTime: 13 * 60, // 780
         endTime: 21 * 60, // 1260
-        gracePeriodMinutes: 15,
         gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
         gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
         gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,
@@ -44,7 +42,6 @@ export class WorkingShiftsSeeder implements ISeeder {
         name: "Night Shift (22:00 - 06:00)",
         startTime: 22 * 60, // 1320
         endTime: 6 * 60, // 360 (next day implicitly handled by logic)
-        gracePeriodMinutes: 15,
         gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
         gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
         gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,

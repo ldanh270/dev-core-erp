@@ -24,7 +24,6 @@ export interface ICreateWorkingShiftDTO {
   /** Optional unpaid break. Both fields must be set together and remain inside the shift. */
   breakStartTime?: string | null
   breakEndTime?: string | null
-  gracePeriodMinutes?: number
   workDayValue?: number
   /** null on PATCH removes geofence; optional on create. */
   gps?: IGpsLocationDTO | null
@@ -150,7 +149,6 @@ export interface IPlannedWeekShift {
     name: string
     startTime: number
     endTime: number
-    gracePeriodMinutes: number
     gpsLat: number | null
     gpsLng: number | null
     gpsRadiusMeters: number | null
@@ -222,6 +220,12 @@ export interface IEmployeeShiftRepository {
     date: string | Date,
     options?: { atMinutes?: number },
   ): Promise<IEmployeeShiftWithShift | null>
+  /** Lists shifts for one employee within a date range (inclusive). */
+  listByEmployeeAndDateRange?(
+    employeeId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IEmployeeShiftWithShift[]>
   /** Lists shifts for multiple employees within a date range. */
   listByEmployeesAndDateRange(
     employeeIds: string[],

@@ -1,3 +1,4 @@
+import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { WEEKLY_SCHEDULE_PLANNING } from "@/configs/entities/attendance.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
@@ -15,8 +16,10 @@ import {
   IPlannedWeek,
   IScheduleService,
   IShiftScheduleRepository,
+  IWorkingShiftRepository,
   ShiftGenerateItemStatus,
 } from "@/types/shift.types.ts"
+import { hasOverlappingShifts } from "@/utils/attendance/attendance-shift-regions.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import {
   eachScheduleDate,
@@ -33,6 +36,7 @@ export class ScheduleService implements IScheduleService {
   constructor(
     private scheduleRepo: IShiftScheduleRepository,
     private employeeShiftRepo: IEmployeeShiftRepository,
+    private workingShiftRepo?: IWorkingShiftRepository,
   ) {}
 
   async assignSchedule(data: IAssignShiftScheduleDTO): Promise<IShiftScheduleWithTemplate> {
@@ -81,6 +85,49 @@ export class ScheduleService implements IScheduleService {
   }
 
   async overrideEmployeeShift(data: IOverrideEmployeeShiftDTO): Promise<unknown> {
+    if (this.workingShiftRepo) {
+      const candidateShift = await this.workingShiftRepo.findById(data.shiftId)
+      if (candidateShift) {
+        const targetDate = normalizeScheduleDate(new Date(data.assignedDate))
+        const prevDate = new Date(targetDate)
+        prevDate.setUTCDate(prevDate.getUTCDate() - 1)
+        const nextDate = new Date(targetDate)
+        nextDate.setUTCDate(nextDate.getUTCDate() + 1)
+
+        const existing = await this.employeeShiftRepo.listByEmployeesAndDateRange(
+          [data.employeeId],
+          prevDate,
+          nextDate,
+        )
+        const filtered = existing.filter(
+          (row) =>
+            !(
+              row.shiftId === data.shiftId &&
+              normalizeScheduleDate(new Date(row.assignedDate)).getTime() === targetDate.getTime()
+            ),
+        )
+        const overlap = hasOverlappingShifts([
+          ...filtered.map((row) => ({
+            employeeShiftId: row.id,
+            date: row.assignedDate,
+            shift: row.shift,
+          })),
+          {
+            employeeShiftId: "candidate",
+            date: targetDate,
+            shift: candidateShift,
+          },
+        ])
+        if (overlap) {
+          throw new AppError(
+            ATTENDANCE_ERROR_MESSAGES.SHIFT_OVERLAP_CONFLICT,
+            HttpStatusCode.CONFLICT,
+            "ScheduleService",
+          )
+        }
+      }
+    }
+
     return this.employeeShiftRepo.overrideShift(data)
   }
 

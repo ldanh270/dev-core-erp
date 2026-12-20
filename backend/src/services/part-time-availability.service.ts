@@ -3,6 +3,7 @@ import {
   PART_TIME_AVAILABILITY_STATUS,
   PART_TIME_SUGGESTION_DECISION,
 } from "@/configs/entities/part-time-availability.config.ts"
+import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { PART_TIME_AVAILABILITY_MESSAGES } from "@/configs/messages/part-time-availability.message.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IEmployeeRepository } from "@/types/employee.types.ts"
@@ -16,6 +17,7 @@ import {
   IUpsertPartTimeAvailabilityDTO,
 } from "@/types/part-time-availability.types.ts"
 import { IEmployeeShiftRepository, IWorkingShiftRepository } from "@/types/shift.types.ts"
+import { hasOverlappingShifts } from "@/utils/attendance/attendance-shift-regions.util.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
 import { parseUtcDateOnly } from "@/utils/date.util.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
@@ -252,6 +254,29 @@ export class PartTimeAvailabilityService implements IPartTimeAvailabilityService
         createdById: data.createdById,
       })
       assigned++
+    }
+
+    if (pendingOverrides.length > 1) {
+      const shiftTemplates = await this.workingShiftRepo.listAll()
+      const shiftById = new Map(shiftTemplates.map((shift) => [shift.id, shift]))
+      const candidates = pendingOverrides
+        .map((override, index) => {
+          const shift = shiftById.get(override.shiftId)
+          if (!shift) return null
+          return {
+            employeeShiftId: `pending-${index}`,
+            date: new Date(override.assignedDate),
+            shift,
+          }
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null)
+      if (hasOverlappingShifts(candidates)) {
+        throw new AppError(
+          ATTENDANCE_ERROR_MESSAGES.SHIFT_OVERLAP_CONFLICT,
+          HttpStatusCode.CONFLICT,
+          PART_TIME_AVAILABILITY_LAYERS.SERVICE,
+        )
+      }
     }
 
     // Empty payload clears the week — still transactional so delete is never left half-applied.

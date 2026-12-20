@@ -1,6 +1,7 @@
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { PORT, validateStartupEnv } from "@/configs/system/server.config.ts"
+import { initAttendanceCron } from "@/libs/attendance-cron.ts"
 import { initCapacityCopilotCron } from "@/libs/capacity-copilot-cron.ts"
 import { attachChatSocket } from "@/libs/chat-socket.ts"
 import { checkDatabaseHealth, connectDB, disconnectDB } from "@/libs/database.ts"
@@ -232,6 +233,7 @@ void connectDB()
       logger.info(`Server started on port ${PORT}`)
       initCronJobs()
       initWeeklyScheduleCron()
+      initAttendanceCron()
       // Capacity Copilot refreshes weekly forecasts in the background; UI reads advisory results.
       initCapacityCopilotCron()
     })

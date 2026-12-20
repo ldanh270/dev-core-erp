@@ -115,10 +115,11 @@ export class AttendanceRecordsSeeder implements ISeeder {
         checkInAt = checkInDate
         checkOutAt = checkOutDate
 
-        totalWorkMinutes =
-          getShiftDurationMinutes(workingShift.startTime, workingShift.endTime) -
-          lateMinutes +
-          overtimeMinutes
+        // Keep regular work minutes strictly inside the shift; OT is never auto-added without approval.
+        totalWorkMinutes = Math.max(
+          0,
+          getShiftDurationMinutes(workingShift.startTime, workingShift.endTime) - lateMinutes,
+        )
       }
 
       recordsToCreate.push({
@@ -132,6 +133,7 @@ export class AttendanceRecordsSeeder implements ISeeder {
         checkOutLat: checkOutAt ? workingShift.gpsLat : null,
         checkOutLng: checkOutAt ? workingShift.gpsLng : null,
         status,
+        punchIssue: "NONE" as const,
         lateMinutes,
         earlyLeaveMinutes: 0,
         overtimeMinutes: 0,

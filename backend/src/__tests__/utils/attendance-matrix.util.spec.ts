@@ -3,7 +3,6 @@ import {
   ATTENDANCE_MATRIX_VIEW,
   CHECK_IN_VARIANCE_STATUS,
 } from "@/configs/entities/attendance.config.ts"
-import { ATTENDANCE_MATRIX_RULES } from "@/configs/rules/attendance.config.ts"
 import {
   classifyCheckInVariance,
   resolveAttendanceMatrixRange,
@@ -28,12 +27,10 @@ describe("attendance matrix utilities", () => {
     ).toEqual({ startDate: "2026-06-01", endDate: "2026-06-30" })
   })
 
-  it("classifies check-in variance at the configured grace boundaries", () => {
-    const grace = ATTENDANCE_MATRIX_RULES.CHECK_IN_GRACE_MINUTES
-
+  it("classifies check-in variance with zero grace period", () => {
     expect(classifyCheckInVariance()).toBe(CHECK_IN_VARIANCE_STATUS.UNAVAILABLE)
-    expect(classifyCheckInVariance(-grace - 1)).toBe(CHECK_IN_VARIANCE_STATUS.EARLY)
-    expect(classifyCheckInVariance(grace)).toBe(CHECK_IN_VARIANCE_STATUS.ON_TIME)
-    expect(classifyCheckInVariance(grace + 1)).toBe(CHECK_IN_VARIANCE_STATUS.LATE)
+    expect(classifyCheckInVariance(-1)).toBe(CHECK_IN_VARIANCE_STATUS.EARLY)
+    expect(classifyCheckInVariance(0)).toBe(CHECK_IN_VARIANCE_STATUS.ON_TIME)
+    expect(classifyCheckInVariance(1)).toBe(CHECK_IN_VARIANCE_STATUS.LATE)
   })
 })

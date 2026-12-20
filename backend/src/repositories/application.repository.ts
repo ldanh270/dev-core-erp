@@ -1,23 +1,23 @@
-import { APPLICATION_TYPES } from "@/configs/entities/attendance.config.ts"
+import {
+  APPLICATION_TYPES,
+  ATTENDANCE_PUNCH_DIRECTION,
+  ATTENDANCE_PUNCH_SOURCE,
+} from "@/configs/entities/attendance.config.ts"
 import { type ILeaveSession, LEAVE_SESSION } from "@/configs/entities/leave.config.ts"
 import { APPLICATION_ERROR_MESSAGES } from "@/configs/messages/application.message.ts"
-import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { PrismaAttendancePunchRepository } from "@/repositories/attendance-punch.repository.ts"
+import { PrismaAttendanceRepository } from "@/repositories/attendance.repository.ts"
+import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
+import { AttendanceRecomputeService } from "@/services/attendance-recompute.service.ts"
 import {
   IApplicationEntity,
   IApplicationListResultDTO,
   IApplicationRepository,
-  IAttendanceMetricsDTO,
   IListApplicationsQueryDTO,
   ISubmitApplicationDTO,
 } from "@/types/attendance.types.ts"
-import { computeAttendanceMetrics } from "@/utils/attendance/attendance-metrics.util.ts"
-import {
-  getMinutesFromDateTime,
-  getShiftDateTimes,
-  isActualShiftMatched,
-} from "@/utils/attendance/attendance-shift.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
@@ -275,7 +275,14 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
    */
   async approve(id: string, approvedBy: string): Promise<IApplicationEntity | null> {
     try {
-      return await this.prisma.$transaction(
+      let recomputeTarget: {
+        employeeId: string
+        date: Date
+        correctedApplicationId?: string
+        correctedEmployeeShiftId?: string
+      } | null = null
+
+      const approvedApp = await this.prisma.$transaction(
         async (tx) => {
           // 1. Fetch application to check type and details
           const app = await tx.application.findUnique({
@@ -324,141 +331,51 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             }
           } else if (app.type === ApplicationType.OVERTIME && app.overtimeDetail) {
             const detail = app.overtimeDetail
-            const start = new Date(app.startDate).getTime()
-            const end = new Date(app.endDate).getTime()
-            const minutes = Math.max(
-              0,
-              Math.round((end - start) / ATTENDANCE_TIME_RULES.MILLISECONDS_PER_MINUTE),
-            )
-
-            if (minutes > 0) {
-              const shift = await tx.employeeShift.findUnique({
-                where: { id: detail.employeeShiftId },
-              })
-              if (shift) {
-                await tx.attendanceRecord.upsert({
-                  where: { employeeShiftId: shift.id },
-                  create: {
-                    employeeId: shift.employeeId,
-                    employeeShiftId: shift.id,
-                    date: shift.assignedDate,
-                    status: AttendanceStatus.OVERTIME,
-                    overtimeMinutes: minutes,
-                  },
-                  update: {
-                    overtimeMinutes: { increment: minutes },
-                  },
-                })
+            const shift = await tx.employeeShift.findUnique({
+              where: { id: detail.employeeShiftId },
+            })
+            if (shift) {
+              // Recompute after commit so approved OT is capped by actual post-shift stay.
+              recomputeTarget = {
+                employeeId: shift.employeeId,
+                date: shift.assignedDate,
               }
             }
           } else if (app.type === ApplicationType.FORGOT_CARD && app.forgotCardDetail) {
             const detail = app.forgotCardDetail
             const shift = await tx.employeeShift.findUnique({
               where: { id: detail.employeeShiftId },
-              include: { shift: true },
             })
             if (shift) {
-              const existingRecord = await tx.attendanceRecord.findUnique({
-                where: { employeeShiftId: shift.id },
-              })
-
-              const newCheckInAt = detail.checkInAt
-                ? new Date(detail.checkInAt)
-                : (existingRecord?.checkInAt ?? null)
-              const newCheckOutAt = detail.checkOutAt
-                ? new Date(detail.checkOutAt)
-                : (existingRecord?.checkOutAt ?? null)
-
-              let metrics: IAttendanceMetricsDTO = {
-                status: AttendanceStatus.ON_TIME,
-                lateMinutes: 0,
-                earlyLeaveMinutes: 0,
-                overtimeMinutes: 0,
-                totalWorkMinutes: 0,
-              }
-
-              if (newCheckInAt && newCheckOutAt) {
-                const tempRecord = {
-                  checkInAt: newCheckInAt,
-                  date: shift.assignedDate,
-                }
-                metrics = computeAttendanceMetrics(tempRecord, shift.shift, newCheckOutAt)
-              } else if (newCheckInAt && !newCheckOutAt) {
-                const gracePeriod = shift.shift.gracePeriodMinutes ?? 0
-                const { start: scheduledStart } = getShiftDateTimes(
-                  new Date(shift.assignedDate),
-                  shift.shift,
-                )
-                const minutesLate = Math.max(
-                  0,
-                  Math.round(
-                    (newCheckInAt.getTime() - scheduledStart.getTime()) /
-                      ATTENDANCE_TIME_RULES.MILLISECONDS_PER_MINUTE,
-                  ) - gracePeriod,
-                )
-                metrics = {
-                  status: minutesLate > 0 ? AttendanceStatus.LATE : AttendanceStatus.ON_TIME,
-                  lateMinutes: minutesLate,
-                  earlyLeaveMinutes: 0,
-                  overtimeMinutes: 0,
-                  totalWorkMinutes: 0,
-                }
-              }
-
-              const record = await tx.attendanceRecord.upsert({
-                where: { employeeShiftId: shift.id },
-                create: {
-                  employeeId: shift.employeeId,
-                  employeeShiftId: shift.id,
-                  date: shift.assignedDate,
-                  checkInAt: newCheckInAt,
-                  checkOutAt: newCheckOutAt,
-                  status: metrics.status ?? AttendanceStatus.ON_TIME,
-                  lateMinutes: metrics.lateMinutes ?? 0,
-                  earlyLeaveMinutes: metrics.earlyLeaveMinutes ?? 0,
-                  overtimeMinutes: metrics.overtimeMinutes ?? 0,
-                  totalWorkMinutes: metrics.totalWorkMinutes ?? 0,
-                  correctedByApplicationId: app.id,
-                },
-                update: {
-                  checkInAt: newCheckInAt,
-                  checkOutAt: newCheckOutAt,
-                  status: metrics.status ?? AttendanceStatus.ON_TIME,
-                  lateMinutes: metrics.lateMinutes ?? 0,
-                  earlyLeaveMinutes: metrics.earlyLeaveMinutes ?? 0,
-                  overtimeMinutes: metrics.overtimeMinutes ?? 0,
-                  totalWorkMinutes: metrics.totalWorkMinutes ?? 0,
-                  correctedByApplicationId: app.id,
-                },
-              })
-
-              if (newCheckInAt && newCheckOutAt) {
-                const actualStartTime = getMinutesFromDateTime(newCheckInAt)
-                const actualEndTime = getMinutesFromDateTime(newCheckOutAt)
-                await tx.realShift.upsert({
-                  where: { attendanceRecordId: record.id },
-                  update: {
-                    actualStartTime: actualStartTime ?? 0,
-                    actualEndTime: actualEndTime ?? 0,
-                    isMatched: isActualShiftMatched(
-                      actualStartTime ?? 0,
-                      actualEndTime ?? 0,
-                      shift.shift,
-                    ),
-                  },
-                  create: {
+              if (detail.checkInAt) {
+                await tx.attendancePunch.create({
+                  data: {
                     employeeId: shift.employeeId,
-                    attendanceRecordId: record.id,
-                    date: shift.assignedDate,
-                    actualStartTime: actualStartTime ?? 0,
-                    actualEndTime: actualEndTime ?? 0,
-                    isMatched: isActualShiftMatched(
-                      actualStartTime ?? 0,
-                      actualEndTime ?? 0,
-                      shift.shift,
-                    ),
+                    punchedAt: new Date(detail.checkInAt),
+                    source: ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD,
+                    employeeShiftId: shift.id,
+                    direction: ATTENDANCE_PUNCH_DIRECTION.IN,
+                    applicationId: app.id,
                   },
                 })
+              }
+              if (detail.checkOutAt) {
+                await tx.attendancePunch.create({
+                  data: {
+                    employeeId: shift.employeeId,
+                    punchedAt: new Date(detail.checkOutAt),
+                    source: ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD,
+                    employeeShiftId: shift.id,
+                    direction: ATTENDANCE_PUNCH_DIRECTION.OUT,
+                    applicationId: app.id,
+                  },
+                })
+              }
+              recomputeTarget = {
+                employeeId: shift.employeeId,
+                date: shift.assignedDate,
+                correctedApplicationId: app.id,
+                correctedEmployeeShiftId: shift.id,
               }
             }
           } else if (app.type === ApplicationType.LEAVE && app.leaveDetail) {
@@ -626,6 +543,34 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         },
         { timeout: 15000, maxWait: 15000 },
       )
+
+      if (recomputeTarget) {
+        const target = recomputeTarget as {
+          employeeId: string
+          date: Date
+          correctedApplicationId?: string
+          correctedEmployeeShiftId?: string
+        }
+        const recomputeService = new AttendanceRecomputeService(
+          this.prisma,
+          new PrismaAttendanceRepository(this.prisma),
+          new PrismaAttendancePunchRepository(this.prisma),
+          new PrismaEmployeeShiftRepository(this.prisma),
+        )
+        await recomputeService.recomputeForEmployeeDate({
+          employeeId: target.employeeId,
+          date: target.date,
+          targetDateOnly: target.date,
+        })
+        if (target.correctedApplicationId && target.correctedEmployeeShiftId) {
+          await this.prisma.attendanceRecord.updateMany({
+            where: { employeeShiftId: target.correctedEmployeeShiftId },
+            data: { correctedByApplicationId: target.correctedApplicationId },
+          })
+        }
+      }
+
+      return approvedApp
     } catch (err) {
       if (err instanceof AppError) throw err
       logger.error("[ApplicationRepository.approve] Failed:", err)

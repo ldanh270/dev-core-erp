@@ -10,13 +10,13 @@ import {
   attendanceMatrixQuerySchema,
   attendanceRecordQuerySchema,
   checkInSchema,
-  checkOutSchema,
 } from "@/schemas/attendance.schema.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import { IApiResponse } from "@/types"
 import {
   IAttendanceMatrixDTO,
   IAttendanceRecordDTO,
+  IAttendanceScanResultDTO,
   IAttendanceService,
 } from "@/types/attendance.types.ts"
 import { formatAttendanceClockTime } from "@/utils/attendance/attendance-time-zone.util.ts"
@@ -35,58 +35,11 @@ export class AttendanceController {
   constructor(private service: IAttendanceService) {}
 
   /**
-   * Handles check-in requests.
+   * Handles single-button fingerprint/scanner punch requests.
    * @param req - The authenticated request.
    * @param res - The API response.
    */
-  checkIn = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
-
-    const employeeId = await resolvePersonalEmployeeId(accountId)
-    const { location } = checkInSchema.parse(req.body)
-    const record = await this.service.checkIn(employeeId, location, accountId)
-    res.status(HttpStatusCode.OK).json({ data: record, error: null })
-  }
-
-  /**
-   * Handles check-out requests.
-   * @param req - The authenticated request.
-   * @param res - The API response.
-   */
-  checkOut = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
-
-    const employeeId = await resolvePersonalEmployeeId(accountId)
-    const { location } = checkOutSchema.parse(req.body)
-
-    const record = await this.service.checkOut(employeeId, location)
-    res.status(HttpStatusCode.OK).json({ data: record, error: null })
-  }
-
-  /**
-   * Handles scan requests (either check-in or check-out depending on today's status).
-   * @param req - The authenticated request.
-   * @param res - The API response.
-   */
-  scan = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO>>) => {
+  scan = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceScanResultDTO>>) => {
     const accountId = req.user?.empId
     if (!accountId) {
       return res.status(HttpStatusCode.UNAUTHORIZED).json({
@@ -188,6 +141,7 @@ export class AttendanceController {
         checkInStr,
         checkOutStr,
         record.status || "N/A",
+        record.punchIssue || "NONE",
         record.lateMinutes ?? 0,
         record.earlyLeaveMinutes ?? 0,
         record.overtimeMinutes ?? 0,

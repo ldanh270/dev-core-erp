@@ -63,7 +63,6 @@ export class PrismaWorkingShiftRepository
         // Undefined persists as SQL NULL, preserving legacy shifts without an unpaid break.
         breakStartTime: this.parseTime(data.breakStartTime ?? undefined),
         breakEndTime: this.parseTime(data.breakEndTime ?? undefined),
-        gracePeriodMinutes: data.gracePeriodMinutes || 0,
         workDayValue: data.workDayValue ?? 1,
         gpsLat: gps?.lat,
         gpsLng: gps?.lng,
@@ -95,9 +94,6 @@ export class PrismaWorkingShiftRepository
       // Both break fields are validated as a pair at the Zod boundary.
       updateData.breakEndTime =
         data.breakEndTime === null ? null : this.parseTime(data.breakEndTime)
-    }
-    if (data.gracePeriodMinutes !== undefined) {
-      updateData.gracePeriodMinutes = data.gracePeriodMinutes
     }
     if (data.workDayValue !== undefined) {
       updateData.workDayValue = data.workDayValue

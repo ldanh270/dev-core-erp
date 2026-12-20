@@ -6,6 +6,7 @@ import { authenticate } from "@/middlewares/auth.middleware.ts"
 import { requirePermission } from "@/middlewares/permission.middleware.ts"
 import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
 import { PrismaShiftScheduleRepository } from "@/repositories/schedule.repository.ts"
+import { PrismaWorkingShiftRepository } from "@/repositories/shift.repository.ts"
 import { PrismaSystemSettingsRepository } from "@/repositories/system-settings.repository.ts"
 import { ScheduleService } from "@/services/schedule.service.ts"
 import { SystemSettingsService } from "@/services/system-settings.service.ts"
@@ -16,7 +17,8 @@ const scheduleRoutes = express.Router()
 
 const scheduleRepo = new PrismaShiftScheduleRepository(prisma)
 const employeeShiftRepo = new PrismaEmployeeShiftRepository(prisma)
-const service = new ScheduleService(scheduleRepo, employeeShiftRepo)
+const workingShiftRepo = new PrismaWorkingShiftRepository(prisma)
+const service = new ScheduleService(scheduleRepo, employeeShiftRepo, workingShiftRepo)
 const controller = new ScheduleController(service)
 
 const settingsRepo = new PrismaSystemSettingsRepository(prisma)

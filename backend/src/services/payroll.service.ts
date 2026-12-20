@@ -1173,8 +1173,14 @@ export class PayrollService implements IPayrollService {
       holidayDays: 0,
     }
     records.forEach((record) => {
-      if (record.status === ATTENDANCE_STATUS.ON_TIME || record.status === ATTENDANCE_STATUS.LATE)
+      if (
+        record.status === ATTENDANCE_STATUS.ON_TIME ||
+        record.status === ATTENDANCE_STATUS.LATE ||
+        record.status === ATTENDANCE_STATUS.EARLY_LEAVE ||
+        record.status === ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE
+      ) {
         attendance.workingDays += 1
+      }
       if (record.status === ATTENDANCE_STATUS.ABSENT) {
         const leaveWeight = Number(record.realShift?.leaveWorkDayValue ?? 1)
         if (record.realShift?.isPaidLeave) {
@@ -1296,6 +1302,7 @@ export class PayrollService implements IPayrollService {
     if (records.length === 0) return "no_record"
     const priorities = [
       ATTENDANCE_STATUS.ABSENT,
+      ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE,
       ATTENDANCE_STATUS.LATE,
       ATTENDANCE_STATUS.EARLY_LEAVE,
       ATTENDANCE_STATUS.OVERTIME,
