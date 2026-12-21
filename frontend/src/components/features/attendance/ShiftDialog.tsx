@@ -195,22 +195,61 @@ function ShiftGpsSection({
   gpsLat,
   gpsLng,
   gpsRadiusMeters,
+  requireGps,
   onMapLocationChange,
 }: {
   form: UseFormReturn<ShiftFormValues>
   gpsLat?: number
   gpsLng?: number
   gpsRadiusMeters?: number
+  requireGps: boolean
   onMapLocationChange: (location: { lat: number; lng: number }) => void
 }) {
   const { t } = useLocale()
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
-        <MapPin size={16} />
-        <span>{t("attendance:holidaysShifts.shifts.dialog.gpsSectionTitle")}</span>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
+          <MapPin size={16} />
+          <span>{t("attendance:holidaysShifts.shifts.dialog.gpsSectionTitle")}</span>
+        </div>
+        <FormField
+          control={form.control}
+          name="requireGps"
+          render={({ field }) => (
+            <FormItem className="flex items-center gap-2 space-y-0">
+              <FormControl>
+                <Switch checked={field.value} onCheckedChange={field.onChange} />
+              </FormControl>
+              <FormLabel className="mt-0! cursor-pointer text-xs font-medium">
+                Yêu cầu GPS
+              </FormLabel>
+            </FormItem>
+          )}
+        />
       </div>
+
+      <FormField
+        control={form.control}
+        name="timezone"
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>Múi giờ (IANA)</FormLabel>
+            <FormControl>
+              <Input
+                placeholder="Tự gợi ý theo tọa độ GPS (vd: Asia/Ho_Chi_Minh)"
+                className="h-11"
+                {...field}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+
+      {requireGps && (
+        <>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <FormField
@@ -292,6 +331,8 @@ function ShiftGpsSection({
           </FormItem>
         )}
       />
+        </>
+      )}
     </div>
   )
 }
@@ -308,8 +349,16 @@ export interface IShiftDialogProps {
  */
 export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogProps) {
   const { t } = useLocale()
-  const { form, isPending, gpsLat, gpsLng, gpsRadiusMeters, handleMapLocationChange, onSubmit } =
-    useShiftForm({ open, onOpenChange, initialData })
+  const {
+    form,
+    isPending,
+    gpsLat,
+    gpsLng,
+    gpsRadiusMeters,
+    requireGps,
+    handleMapLocationChange,
+    onSubmit,
+  } = useShiftForm({ open, onOpenChange, initialData })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -336,6 +385,7 @@ export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogPro
               gpsLat={gpsLat}
               gpsLng={gpsLng}
               gpsRadiusMeters={gpsRadiusMeters}
+              requireGps={requireGps}
               onMapLocationChange={handleMapLocationChange}
             />
             <FormActionFooter

@@ -48,6 +48,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       gpsLat: MAP_INITIAL_CENTER.lat,
       gpsLng: MAP_INITIAL_CENTER.lng,
       gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
+      requireGps: true,
+      timezone: "",
       isActive: true,
     },
   })
@@ -58,6 +60,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
   const gpsLat = useWatch({ control: form.control, name: "gpsLat" })
   const gpsLng = useWatch({ control: form.control, name: "gpsLng" })
   const gpsRadiusMeters = useWatch({ control: form.control, name: "gpsRadiusMeters" })
+  const requireGps = useWatch({ control: form.control, name: "requireGps" })
 
   const handleMapLocationChange = useCallback(
     (location: { lat: number; lng: number }) => {
@@ -82,6 +85,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
         gpsLat: initialData.gpsLat ?? undefined,
         gpsLng: initialData.gpsLng ?? undefined,
         gpsRadiusMeters: initialData.gpsRadiusMeters ?? undefined,
+        requireGps: initialData.requireGps ?? initialData.gpsLat != null,
+        timezone: initialData.timezone ?? "",
         isActive: initialData.isActive,
       })
     } else {
@@ -95,6 +100,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
         gpsLat: MAP_INITIAL_CENTER.lat,
         gpsLng: MAP_INITIAL_CENTER.lng,
         gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
+        requireGps: true,
+        timezone: "",
         isActive: true,
       })
     }
@@ -112,6 +119,8 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       breakEndTime: values.breakEndTime || null,
       workDayValue:
         Number.parseFloat(values.workDayValue) > 0 ? Number.parseFloat(values.workDayValue) : 1,
+      requireGps: values.requireGps,
+      ...(values.timezone.trim() ? { timezone: values.timezone.trim() } : {}),
       isActive: values.isActive,
       ...(gps !== undefined ? { gps } : {}),
     }
@@ -144,6 +153,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
     gpsLat,
     gpsLng,
     gpsRadiusMeters,
+    requireGps,
     handleMapLocationChange,
     onSubmit,
   }

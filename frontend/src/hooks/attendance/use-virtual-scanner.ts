@@ -1,4 +1,5 @@
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
+import { ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
 import { ATTENDANCE_KEY } from "@/hooks/attendance/use-attendance"
 import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi, schedulesApi } from "@/lib/api/attendance.api"
@@ -27,6 +28,19 @@ import { useEffect, useMemo, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
+function formatDateInTimeZone(date: Date, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date)
+  } catch {
+    return formatDateParam(date)
+  }
+}
+
 export function useVirtualScanner(): {
   user: User | null
   currentTime: Date
@@ -51,8 +65,8 @@ export function useVirtualScanner(): {
   )
   const [locating, setLocating] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
-  const today = formatDateParam(currentTime)
-  const yesterday = formatDateParam(addDays(currentTime, -1))
+  const today = formatDateInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
+  const yesterday = formatDateInTimeZone(addDays(currentTime, -1), ATTENDANCE_TIME_RULES.TIME_ZONE)
   const weekStartIso = formatDateParam(getWeekStart(currentTime))
   const { data: plannedWeek, isLoading: isPlannedWeekLoading } = useQuery({
     queryKey: ["my-planned-week", weekStartIso],

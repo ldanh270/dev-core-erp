@@ -22,6 +22,8 @@ export function mapPlannedWeekToScheduleDays(
         gpsLat: primary.shift.gpsLat ?? undefined,
         gpsLng: primary.shift.gpsLng ?? undefined,
         gpsRadiusMeters: primary.shift.gpsRadiusMeters ?? undefined,
+        requireGps: primary.shift.requireGps,
+        timezone: primary.shift.timezone,
       },
     })
   }

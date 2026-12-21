@@ -23,9 +23,21 @@ export const shiftFormSchema = z
       .number({ message: SHIFT_FORM.RADIUS_NUMBER })
       .min(MIN_GEOFENCE_RADIUS_METERS, `Minimum radius is ${MIN_GEOFENCE_RADIUS_METERS}m`)
       .optional(),
+    requireGps: z.boolean(),
+    timezone: z.string().trim(),
     isActive: z.boolean(),
   })
   .superRefine((values, context) => {
+    if (
+      values.requireGps &&
+      (values.gpsLat == null || values.gpsLng == null || values.gpsRadiusMeters == null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["gpsLat"],
+        message: "Vui lòng cấu hình tọa độ và bán kính GPS khi bật yêu cầu GPS",
+      })
+    }
     const hasStart = values.breakStartTime !== ""
     const hasEnd = values.breakEndTime !== ""
     if (hasStart !== hasEnd) {
@@ -65,6 +77,9 @@ export function buildGpsPayload(
   values: ShiftFormValues,
   options: { isUpdate: boolean; hadGps: boolean },
 ): IGpsConfig | null | undefined {
+  if (!values.requireGps) {
+    return options.isUpdate || options.hadGps ? null : undefined
+  }
   const { gpsLat, gpsLng, gpsRadiusMeters } = values
   if (gpsLat != null && gpsLng != null && gpsRadiusMeters != null) {
     return { lat: gpsLat, lng: gpsLng, radiusMeters: gpsRadiusMeters }

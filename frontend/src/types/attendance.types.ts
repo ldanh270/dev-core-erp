@@ -54,9 +54,11 @@ export interface IWorkingShift {
   breakStartTime?: number | null
   breakEndTime?: number | null
   workDayValue?: number | string
-  gpsLat?: number
-  gpsLng?: number
-  gpsRadiusMeters?: number
+  gpsLat?: number | null
+  gpsLng?: number | null
+  gpsRadiusMeters?: number | null
+  requireGps?: boolean
+  timezone?: string
   isActive: boolean
   createdById: string
   createdAt: string
@@ -75,6 +77,8 @@ export interface ICreateShiftPayload {
   workDayValue?: number
   /** null clears GPS geofence when updating a working shift. */
   gps?: IGpsConfig | null
+  requireGps?: boolean
+  timezone?: string
   isActive?: boolean
 }
 
@@ -96,6 +100,8 @@ export interface IScheduleDay {
     | "gpsLat"
     | "gpsLng"
     | "gpsRadiusMeters"
+    | "requireGps"
+    | "timezone"
   >
 }
 
@@ -123,6 +129,8 @@ export interface IPlannedWeekShift {
     | "gpsLat"
     | "gpsLng"
     | "gpsRadiusMeters"
+    | "requireGps"
+    | "timezone"
   >
 }
 

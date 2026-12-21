@@ -1,5 +1,6 @@
 /** Time conversion constants mirrored from backend attendance rules. */
 export const ATTENDANCE_TIME_RULES = {
+  TIME_ZONE: "Asia/Ho_Chi_Minh",
   MINUTES_PER_HOUR: 60,
   MINUTES_PER_DAY: 1440,
 } as const
