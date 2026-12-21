@@ -18,6 +18,8 @@ import {
   IListApplicationsQueryDTO,
   ISubmitApplicationDTO,
 } from "@/types/attendance.types.ts"
+import { hasOverlappingShifts } from "@/utils/attendance/attendance-shift-regions.util.ts"
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
@@ -275,12 +277,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
    */
   async approve(id: string, approvedBy: string): Promise<IApplicationEntity | null> {
     try {
-      let recomputeTarget: {
+      const recomputeTargets: Array<{
         employeeId: string
         date: Date
         correctedApplicationId?: string
         correctedEmployeeShiftId?: string
-      } | null = null
+      }> = []
 
       const approvedApp = await this.prisma.$transaction(
         async (tx) => {
@@ -295,39 +297,120 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
           // 2. Execute side-effects
           if (app.type === ApplicationType.SHIFT_SWAP && app.shiftSwapDetail) {
             const detail = app.shiftSwapDetail
+            const addSwapRecomputeTarget = (employeeId: string, date: Date) => {
+              recomputeTargets.push({ employeeId, date })
+            }
+            const assertNoSwapOverlap = async (params: {
+              employeeId: string
+              excludedShiftId: string
+              candidateDate: Date
+              candidateShift: {
+                id: string
+                name: string
+                startTime: number
+                endTime: number
+                timezone?: string
+              }
+            }) => {
+              const rangeStart = new Date(params.candidateDate)
+              rangeStart.setUTCDate(rangeStart.getUTCDate() - 1)
+              const rangeEnd = new Date(params.candidateDate)
+              rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1)
+              const siblings = await tx.employeeShift.findMany({
+                where: {
+                  employeeId: params.employeeId,
+                  id: { not: params.excludedShiftId },
+                  assignedDate: { gte: rangeStart, lte: rangeEnd },
+                  status: { not: "CANCELLED" },
+                },
+                include: { shift: true },
+              })
+              const overlap = hasOverlappingShifts([
+                ...siblings.map((row) => ({
+                  employeeShiftId: row.id,
+                  date: row.assignedDate,
+                  shift: row.shift,
+                })),
+                {
+                  employeeShiftId: "swap-candidate",
+                  date: params.candidateDate,
+                  shift: params.candidateShift,
+                },
+              ])
+              if (overlap) {
+                throw new AppError(
+                  APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_OVERLAP_CONFLICT,
+                  HttpStatusCode.CONFLICT,
+                  ErrorLayer.SERVICE,
+                  "SHIFT_OVERLAP_CONFLICT",
+                )
+              }
+            }
+
             if (detail.swapWithShiftId && detail.swapWithEmployeeId) {
               // Swapping two existing employee shifts
               const shift1 = await tx.employeeShift.findUnique({
                 where: { id: detail.employeeShiftId },
+                include: { shift: true },
               })
               const shift2 = await tx.employeeShift.findUnique({
                 where: { id: detail.swapWithShiftId },
+                include: { shift: true },
               })
 
               if (shift1 && shift2) {
-                const tempDate = new Date(Date.now() + 1000000 + (Date.now() % 100000))
-                // Step 1: Move shift1 to a temp date to avoid unique constraint violations [employeeId, assignedDate]
+                await assertNoSwapOverlap({
+                  employeeId: shift1.employeeId,
+                  excludedShiftId: shift1.id,
+                  candidateDate: shift2.assignedDate,
+                  candidateShift: shift2.shift,
+                })
+                await assertNoSwapOverlap({
+                  employeeId: shift2.employeeId,
+                  excludedShiftId: shift2.id,
+                  candidateDate: shift1.assignedDate,
+                  candidateShift: shift1.shift,
+                })
+
+                // Deterministic sentinel date avoids @@unique([employeeId, assignedDate, shiftId]) collisions.
+                const tempDate = new Date("1970-01-01T00:00:00.000Z")
                 await tx.employeeShift.update({
                   where: { id: shift1.id },
                   data: { assignedDate: tempDate },
                 })
-                // Step 2: Update shift2 with shift1's original shiftId and date
                 await tx.employeeShift.update({
                   where: { id: shift2.id },
                   data: { shiftId: shift1.shiftId, assignedDate: shift1.assignedDate },
                 })
-                // Step 3: Update shift1 with shift2's original shiftId and date
                 await tx.employeeShift.update({
                   where: { id: shift1.id },
                   data: { shiftId: shift2.shiftId, assignedDate: shift2.assignedDate },
                 })
+
+                addSwapRecomputeTarget(shift1.employeeId, shift1.assignedDate)
+                addSwapRecomputeTarget(shift1.employeeId, shift2.assignedDate)
+                addSwapRecomputeTarget(shift2.employeeId, shift2.assignedDate)
+                addSwapRecomputeTarget(shift2.employeeId, shift1.assignedDate)
               }
             } else if (detail.workingShiftId) {
               // Swapping to a different working shift on the same day
-              await tx.employeeShift.update({
-                where: { id: detail.employeeShiftId },
-                data: { shiftId: detail.workingShiftId },
-              })
+              const [existingShift, targetWorkingShift] = await Promise.all([
+                tx.employeeShift.findUnique({ where: { id: detail.employeeShiftId } }),
+                tx.workingShift.findUnique({ where: { id: detail.workingShiftId } }),
+              ])
+              if (existingShift && targetWorkingShift) {
+                await assertNoSwapOverlap({
+                  employeeId: existingShift.employeeId,
+                  excludedShiftId: existingShift.id,
+                  candidateDate: existingShift.assignedDate,
+                  candidateShift: targetWorkingShift,
+                })
+                await tx.employeeShift.update({
+                  where: { id: detail.employeeShiftId },
+                  data: { shiftId: detail.workingShiftId },
+                })
+                addSwapRecomputeTarget(existingShift.employeeId, existingShift.assignedDate)
+              }
             }
           } else if (app.type === ApplicationType.OVERTIME && app.overtimeDetail) {
             const detail = app.overtimeDetail
@@ -336,10 +419,10 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             })
             if (shift) {
               // Recompute after commit so approved OT is capped by actual post-shift stay.
-              recomputeTarget = {
+              recomputeTargets.push({
                 employeeId: shift.employeeId,
                 date: shift.assignedDate,
-              }
+              })
             }
           } else if (app.type === ApplicationType.FORGOT_CARD && app.forgotCardDetail) {
             const detail = app.forgotCardDetail
@@ -371,12 +454,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   },
                 })
               }
-              recomputeTarget = {
+              recomputeTargets.push({
                 employeeId: shift.employeeId,
                 date: shift.assignedDate,
                 correctedApplicationId: app.id,
                 correctedEmployeeShiftId: shift.id,
-              }
+              })
             }
           } else if (app.type === ApplicationType.LEAVE && app.leaveDetail) {
             const isPaidLeave = app.leaveDetail.regimeType === RegimeType.PAID
@@ -422,20 +505,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             }
 
             // 2b. Sync AttendanceRecord + RealShift for scheduled shifts (never overwriting actual check-ins).
-            const startUtc = new Date(
-              Date.UTC(
-                app.startDate.getUTCFullYear(),
-                app.startDate.getUTCMonth(),
-                app.startDate.getUTCDate(),
-              ),
-            )
-            const endUtc = new Date(
-              Date.UTC(
-                app.endDate.getUTCFullYear(),
-                app.endDate.getUTCMonth(),
-                app.endDate.getUTCDate(),
-              ),
-            )
+            const startUtc = getAttendanceDateOnly(app.startDate)
+            const endUtc = getAttendanceDateOnly(app.endDate)
             const isSingleDay = startUtc.getTime() === endUtc.getTime()
             const isHalfDay = isSingleDay && session !== LEAVE_SESSION.FULL_DAY
 
@@ -544,29 +615,30 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
         { timeout: 15000, maxWait: 15000 },
       )
 
-      if (recomputeTarget) {
-        const target = recomputeTarget as {
-          employeeId: string
-          date: Date
-          correctedApplicationId?: string
-          correctedEmployeeShiftId?: string
-        }
+      if (recomputeTargets.length > 0) {
         const recomputeService = new AttendanceRecomputeService(
           this.prisma,
           new PrismaAttendanceRepository(this.prisma),
           new PrismaAttendancePunchRepository(this.prisma),
           new PrismaEmployeeShiftRepository(this.prisma),
         )
-        await recomputeService.recomputeForEmployeeDate({
-          employeeId: target.employeeId,
-          date: target.date,
-          targetDateOnly: target.date,
-        })
-        if (target.correctedApplicationId && target.correctedEmployeeShiftId) {
-          await this.prisma.attendanceRecord.updateMany({
-            where: { employeeShiftId: target.correctedEmployeeShiftId },
-            data: { correctedByApplicationId: target.correctedApplicationId },
-          })
+        const seenKeys = new Set<string>()
+        for (const target of recomputeTargets) {
+          const dedupeKey = `${target.employeeId}:${target.date.toISOString().slice(0, 10)}`
+          if (!seenKeys.has(dedupeKey)) {
+            seenKeys.add(dedupeKey)
+            await recomputeService.recomputeForEmployeeDate({
+              employeeId: target.employeeId,
+              date: target.date,
+              targetDateOnly: target.date,
+            })
+          }
+          if (target.correctedApplicationId && target.correctedEmployeeShiftId) {
+            await this.prisma.attendanceRecord.updateMany({
+              where: { employeeShiftId: target.correctedEmployeeShiftId },
+              data: { correctedByApplicationId: target.correctedApplicationId },
+            })
+          }
         }
       }
 

@@ -105,11 +105,24 @@ export class ApplicationService implements IApplicationService {
         }
         break
 
-      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
         await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
         break
 
-      // work_from_home, business_trip, regime, resignation — no extra ownership checks
+      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+        await this._validateForgotCardNotOnApprovedLeave(data.detail.employeeShiftId)
+        break
+
+      case APPLICATION_TYPES.REGIME.LABEL:
+        await this._validateRegimeApplication(
+          data.detail.regimeCategoryId,
+          data.detail.lateMinutes ?? 0,
+          data.detail.earlyMinutes ?? 0,
+        )
+        break
+
+      // resignation, recruitment — no extra shift ownership checks
       case APPLICATION_TYPES.RESIGNATION.LABEL:
       default:
         break
@@ -595,6 +608,53 @@ export class ApplicationService implements IApplicationService {
           "SHIFT_ALREADY_WORKED",
         )
       }
+    }
+  }
+
+  /** Rejects forgot-card corrections for shifts already locked by an approved leave record. */
+  private async _validateForgotCardNotOnApprovedLeave(employeeShiftId: string): Promise<void> {
+    const existing = await prisma.attendanceRecord.findUnique({
+      where: { employeeShiftId },
+      include: { realShift: { select: { isPaidLeave: true, isUnpaidLeave: true } } },
+    })
+    if (existing?.realShift?.isPaidLeave || existing?.realShift?.isUnpaidLeave) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.FORGOT_CARD_ON_LEAVE_SHIFT,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+        "FORGOT_CARD_ON_LEAVE_SHIFT",
+      )
+    }
+  }
+
+  /** Ensures requested regime allowance minutes do not exceed the chosen category limits. */
+  private async _validateRegimeApplication(
+    regimeCategoryId: string,
+    lateMinutes: number,
+    earlyMinutes: number,
+  ): Promise<void> {
+    const category = await prisma.regimeCategory.findUnique({
+      where: { id: regimeCategoryId },
+      select: { maxLateMinutes: true, maxEarlyMinutes: true },
+    })
+    if (!category) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REGIME_CATEGORY_NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "REGIME_CATEGORY_NOT_FOUND",
+      )
+    }
+    if (lateMinutes > category.maxLateMinutes || earlyMinutes > category.maxEarlyMinutes) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REGIME_MINUTES_EXCEED_LIMIT(
+          category.maxLateMinutes,
+          category.maxEarlyMinutes,
+        ),
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "REGIME_MINUTES_EXCEED_LIMIT",
+      )
     }
   }
 

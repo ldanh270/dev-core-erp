@@ -17,8 +17,10 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
   APPLICATION_TYPES: {
     LEAVE: { LABEL: "LEAVE" },
     OVERTIME: { LABEL: "OVERTIME" },
+    WORK_FROM_HOME: { LABEL: "WORK_FROM_HOME" },
     LATE_EARLY: { LABEL: "LATE_EARLY" },
     SHIFT_SWAP: { LABEL: "SHIFT_SWAP" },
+    REGIME: { LABEL: "REGIME" },
     RESIGNATION: { LABEL: "RESIGNATION" },
     FORGOT_CARD: { LABEL: "FORGOT_CARD" },
   },

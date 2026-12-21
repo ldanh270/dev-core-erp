@@ -1,3 +1,4 @@
+import { APPLICATION_STATUS } from "@/configs/entities/attendance.config.ts"
 import {
   IAttendanceReconcileUpsertDTO,
   IAttendanceRecordDTO,
@@ -6,7 +7,7 @@ import {
 } from "@/types/attendance.types.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
-import { AttendanceStatus, Prisma, PrismaClient } from "@prisma/client"
+import { ApplicationType, AttendanceStatus, Prisma, PrismaClient } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
@@ -170,5 +171,18 @@ export class PrismaAttendanceRepository extends BaseRepository implements IAtten
     })
 
     return records.map(withDisplayTotals)
+  }
+
+  /** Returns true when an approved WORK_FROM_HOME application covers this shift. */
+  async hasApprovedWorkFromHomeForShift(employeeShiftId: string): Promise<boolean> {
+    const match = await this.prisma.application.findFirst({
+      where: {
+        type: ApplicationType.WORK_FROM_HOME,
+        status: APPLICATION_STATUS.APPROVED,
+        workFromHomeDetail: { employeeShiftId },
+      },
+      select: { id: true },
+    })
+    return Boolean(match)
   }
 }

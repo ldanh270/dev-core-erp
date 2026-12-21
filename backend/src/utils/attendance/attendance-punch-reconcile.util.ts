@@ -110,15 +110,27 @@ export function reconcileShiftPunches(params: {
 
   const results: IReconciledShiftResult[] = regions.map((region) => {
     const bucket = buckets.get(region.employeeShiftId)!
-    const sortedIn = [...bucket.inCandidates].sort(
-      (a, b) => new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime(),
-    )
-    const sortedOut = [...bucket.outCandidates].sort(
-      (a, b) => new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime(),
-    )
+    const sortByPunchedAt = (list: IAttendancePunchDTO[]) =>
+      [...list].sort((a, b) => new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime())
+    const isPinned = (punch: IAttendancePunchDTO) =>
+      punch.source === ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD || punch.employeeShiftId != null
 
-    const checkInPunch = sortedIn[0] ?? null
-    const checkOutPunch = sortedOut[sortedOut.length - 1] ?? null
+    const sortedIn = sortByPunchedAt(bucket.inCandidates)
+    const sortedOut = sortByPunchedAt(bucket.outCandidates)
+    const pinnedIn = sortedIn.filter(isPinned)
+    const pinnedOut = sortedOut.filter(isPinned)
+
+    // Approved FORGOT_CARD corrections override erroneous raw DEVICE punches for the same direction.
+    const latestCreated = (list: IAttendancePunchDTO[]) =>
+      [...list].sort((a, b) => {
+        const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+        const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+        return createdA - createdB || new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime()
+      })[list.length - 1] ?? null
+
+    const checkInPunch = pinnedIn.length > 0 ? latestCreated(pinnedIn) : (sortedIn[0] ?? null)
+    const checkOutPunch =
+      pinnedOut.length > 0 ? latestCreated(pinnedOut) : (sortedOut[sortedOut.length - 1] ?? null)
     const hasPunches = Boolean(checkInPunch || checkOutPunch)
     const isRegionClosed = now.getTime() >= region.regionEnd.getTime()
 

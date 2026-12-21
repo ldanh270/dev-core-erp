@@ -226,4 +226,36 @@ describe("reconcileShiftPunches (full matrix from plan 1.4)", () => {
     expect(results[0].metrics.punchIssue).toBe(ATTENDANCE_PUNCH_ISSUE.MISSING_CHECK_IN)
     expect(results[0].metrics.status).toBe(ATTENDANCE_STATUS.ABSENT)
   })
+
+  it("prioritizes approved FORGOT_CARD correction over earlier erroneous DEVICE IN and later DEVICE OUT", () => {
+    const regions = buildShiftRegions([
+      { employeeShiftId: "es-full", date: dateOnly(10), shift: fullDay },
+    ])
+    const { results } = reconcileShiftPunches({
+      regions,
+      punches: [
+        punch("dev-in", atLocal(10, 7, 50)),
+        punch("dev-out", atLocal(10, 17, 30)),
+        punch("fc-in", atLocal(10, 8, 20), {
+          source: ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD,
+          employeeShiftId: "es-full",
+          direction: ATTENDANCE_PUNCH_DIRECTION.IN,
+          createdAt: atLocal(10, 18, 0),
+        }),
+        punch("fc-out", atLocal(10, 16, 40), {
+          source: ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD,
+          employeeShiftId: "es-full",
+          direction: ATTENDANCE_PUNCH_DIRECTION.OUT,
+          createdAt: atLocal(10, 18, 0),
+        }),
+      ],
+      now: endOfDay,
+    })
+
+    expect(results[0].checkInPunch?.id).toBe("fc-in")
+    expect(results[0].checkOutPunch?.id).toBe("fc-out")
+    expect(results[0].metrics.lateMinutes).toBe(20)
+    expect(results[0].metrics.earlyLeaveMinutes).toBe(20)
+    expect(results[0].metrics.status).toBe(ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE)
+  })
 })

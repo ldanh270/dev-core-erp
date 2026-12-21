@@ -57,6 +57,7 @@ const employeeShiftRow = {
 function buildService(overrides?: {
   shifts?: unknown[]
   isHoliday?: boolean
+  hasApprovedWfh?: boolean
   latestPunch?: { id: string; employeeId: string; punchedAt: Date; source: "DEVICE" } | null
   employee?: { id: string; workSchedule?: string } | null
 }) {
@@ -64,6 +65,7 @@ function buildService(overrides?: {
     upsertReconciledRecord: jest.fn(),
     findByEmployeeAndDate: jest.fn(),
     queryRecords: jest.fn(),
+    hasApprovedWorkFromHomeForShift: jest.fn(async () => overrides?.hasApprovedWfh ?? false),
   } as unknown as jest.Mocked<IAttendanceRepository>
 
   const punchRepo = {
@@ -187,5 +189,61 @@ describe("AttendanceService.scan (raw punch + midpoint)", () => {
       service.scan("emp-1", { lat: 16.5, lng: 108.9 }, "emp-1", atLocal(10, 8, 0)),
     ).rejects.toThrow(ATTENDANCE_ERROR_MESSAGES.OUTSIDE_GPS_RADIUS)
     expect(punchRepo.create).not.toHaveBeenCalled()
+  })
+
+  it("bypasses GPS geofence when shift has an approved WORK_FROM_HOME application", async () => {
+    const { service, punchRepo } = buildService({ hasApprovedWfh: true })
+
+    const result = await service.scan(
+      "emp-1",
+      { lat: 21.0285, lng: 105.8542 },
+      "emp-1",
+      atLocal(10, 8, 0),
+    )
+
+    expect(punchRepo.create).toHaveBeenCalledTimes(1)
+    expect(result.record?.employeeShiftId).toBe("es-1")
+  })
+
+  it("rejects scans when requireGps is true but shift coordinates are missing", async () => {
+    const { service, punchRepo } = buildService({
+      shifts: [
+        {
+          ...employeeShiftRow,
+          shift: {
+            ...morningShift,
+            requireGps: true,
+            gpsLat: null,
+            gpsLng: null,
+            gpsRadiusMeters: null,
+          },
+        },
+      ],
+    })
+
+    await expect(service.scan("emp-1", campus, "emp-1", atLocal(10, 8, 0))).rejects.toThrow(
+      ATTENDANCE_ERROR_MESSAGES.SHIFT_GPS_NOT_CONFIGURED,
+    )
+    expect(punchRepo.create).not.toHaveBeenCalled()
+  })
+
+  it("allows scans from any location when requireGps is explicitly false", async () => {
+    const { service, punchRepo } = buildService({
+      shifts: [
+        {
+          ...employeeShiftRow,
+          shift: {
+            ...morningShift,
+            requireGps: false,
+            gpsLat: null,
+            gpsLng: null,
+            gpsRadiusMeters: null,
+          },
+        },
+      ],
+    })
+
+    await service.scan("emp-1", { lat: 21.0285, lng: 105.8542 }, "emp-1", atLocal(10, 8, 0))
+    expect(punchRepo.create).toHaveBeenCalledTimes(1)
   })
 })

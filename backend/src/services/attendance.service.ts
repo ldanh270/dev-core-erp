@@ -154,7 +154,12 @@ export class AttendanceService implements IAttendanceService {
       )
     }
 
-    assertWithinShiftGps(location, targetRegion.shift)
+    const hasApprovedWfh = this.attendanceRepo.hasApprovedWorkFromHomeForShift
+      ? await this.attendanceRepo.hasApprovedWorkFromHomeForShift(targetRegion.employeeShiftId)
+      : false
+    if (!hasApprovedWfh) {
+      assertWithinShiftGps(location, targetRegion.shift)
+    }
 
     const latestPunch = await this.punchRepo.findLatestByEmployee(employeeId)
     if (latestPunch) {
