@@ -1,7 +1,19 @@
+const DEFAULT_TIMEZONE_FALLBACK = "Asia/Ho_Chi_Minh"
+
+function resolveDefaultAttendanceTimeZone(): string {
+  const configured = process.env.DEFAULT_TIMEZONE?.trim()
+  if (!configured) return DEFAULT_TIMEZONE_FALLBACK
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: configured })
+    return configured
+  } catch {
+    return DEFAULT_TIMEZONE_FALLBACK
+  }
+}
+
 /** Time constants for attendance duration math and punch deduplication. */
 export const ATTENDANCE_TIME_RULES = {
-  TIME_ZONE: "Asia/Bangkok",
-  UTC_OFFSET_MINUTES: 420,
+  TIME_ZONE: resolveDefaultAttendanceTimeZone(),
   /** Suppress duplicate biometric/scanner taps inside this window. */
   DUPLICATE_PUNCH_DEBOUNCE_SECONDS: 60,
   /** Canonical conversion used by attendance totals and payroll formula context. */

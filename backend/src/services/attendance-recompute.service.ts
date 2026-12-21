@@ -203,8 +203,9 @@ export class AttendanceRecomputeService {
 
       const checkInAt = result.checkInPunch ? new Date(result.checkInPunch.punchedAt) : null
       const checkOutAt = result.checkOutPunch ? new Date(result.checkOutPunch.punchedAt) : null
-      const actualStartTime = checkInAt ? getMinutesFromDateTime(checkInAt) : null
-      const actualEndTime = checkOutAt ? getMinutesFromDateTime(checkOutAt) : null
+      const shiftTimeZone = result.region.shift.timezone
+      const actualStartTime = checkInAt ? getMinutesFromDateTime(checkInAt, shiftTimeZone) : null
+      const actualEndTime = checkOutAt ? getMinutesFromDateTime(checkOutAt, shiftTimeZone) : null
 
       const upserted = await this.attendanceRepo.upsertReconciledRecord({
         employeeId,

@@ -24,14 +24,17 @@ export interface IShiftRegion extends IShiftRegionInput {
   regionEnd: Date
 }
 
-function getLocalDayStart(instant: Date): Date {
-  return toAttendanceInstant(getAttendanceDateOnly(instant), 0)
+function getLocalDayStart(instant: Date, timeZone?: string | null): Date {
+  const tz = timeZone ?? undefined
+  return toAttendanceInstant(getAttendanceDateOnly(instant, tz), 0, tz)
 }
 
-function getLocalDayEnd(instant: Date): Date {
+function getLocalDayEnd(instant: Date, timeZone?: string | null): Date {
+  const tz = timeZone ?? undefined
   return toAttendanceInstant(
-    getAttendanceDateOnly(instant),
+    getAttendanceDateOnly(instant, tz),
     ATTENDANCE_TIME_RULES.MINUTES_PER_DAY,
+    tz,
   )
 }
 
@@ -71,16 +74,16 @@ export function buildShiftRegions(inputs: IShiftRegionInput[]): IShiftRegion[] {
 
   const regions: IShiftRegion[] = items.map((item) => ({
     ...item,
-    regionStart: getLocalDayStart(item.start),
-    regionEnd: getLocalDayEnd(item.end),
+    regionStart: getLocalDayStart(item.start, item.shift.timezone),
+    regionEnd: getLocalDayEnd(item.end, item.shift.timezone),
   }))
 
   for (let i = 0; i < regions.length - 1; i++) {
     const curr = regions[i]
     const next = regions[i + 1]
     const rawMid = Math.round((curr.end.getTime() + next.start.getTime()) / 2)
-    const currDayEnd = getLocalDayEnd(curr.end).getTime()
-    const nextDayStart = getLocalDayStart(next.start).getTime()
+    const currDayEnd = getLocalDayEnd(curr.end, curr.shift.timezone).getTime()
+    const nextDayStart = getLocalDayStart(next.start, next.shift.timezone).getTime()
 
     const boundary = Math.min(rawMid, currDayEnd)
     curr.regionEnd = new Date(boundary)

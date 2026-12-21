@@ -72,6 +72,8 @@ const createMockShift = (overrides: Partial<ShiftEntity> = {}): ShiftEntity => (
   gpsLat: null,
   gpsLng: null,
   gpsRadiusMeters: 100,
+  requireGps: false,
+  timezone: "Asia/Ho_Chi_Minh",
   isActive: true,
   createdById: "user-1",
   ...overrides,

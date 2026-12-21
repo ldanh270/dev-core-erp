@@ -25,8 +25,12 @@ export interface ICreateWorkingShiftDTO {
   breakStartTime?: string | null
   breakEndTime?: string | null
   workDayValue?: number
-  /** null on PATCH removes geofence; optional on create. */
+  /** null on PATCH removes geofence; required on create when requireGps is not false. */
   gps?: IGpsLocationDTO | null
+  /** Explicit opt-out when false. Defaults to true. */
+  requireGps?: boolean
+  /** IANA timezone identifier. Auto-suggested from GPS coordinates when omitted. */
+  timezone?: string
   isActive?: boolean
   createdById: string
 }
@@ -152,6 +156,8 @@ export interface IPlannedWeekShift {
     gpsLat: number | null
     gpsLng: number | null
     gpsRadiusMeters: number | null
+    requireGps?: boolean
+    timezone?: string
   }
 }
 

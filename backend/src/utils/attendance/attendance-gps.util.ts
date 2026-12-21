@@ -1,8 +1,5 @@
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
-import {
-  ATTENDANCE_GPS_RULES,
-  DEFAULT_ATTENDANCE_LOCATION,
-} from "@/configs/rules/attendance.config.ts"
+import { ATTENDANCE_GPS_RULES } from "@/configs/rules/attendance.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ATTENDANCE_LAYERS } from "@/constants/attendance.constants.ts"
 import type { IAttendanceShiftDTO } from "@/types/attendance.types.ts"
@@ -31,7 +28,11 @@ function getDistanceMeters(
   )
 }
 
-/** Rejects check-in/out when client GPS is outside the shift geofence. */
+/**
+ * Enforces geofence checks for shifts that require GPS.
+ * - `requireGps === false`: explicit opt-out, skips check.
+ * - Missing lat/lng/radius when GPS is required: fails loudly instead of falling back to test coordinates.
+ */
 export function assertWithinShiftGps(
   location: { lat: number; lng: number },
   shift: IAttendanceShiftDTO | null | undefined,
@@ -40,11 +41,19 @@ export function assertWithinShiftGps(
     return
   }
 
-  // Legacy/demo shifts may not persist GPS. Keep enforcement deterministic by falling back
-  // to the company default location instead of silently disabling geofence validation.
-  const gpsLat = shift.gpsLat ?? DEFAULT_ATTENDANCE_LOCATION.LATITUDE
-  const gpsLng = shift.gpsLng ?? DEFAULT_ATTENDANCE_LOCATION.LONGITUDE
-  const gpsRadiusMeters = shift.gpsRadiusMeters ?? DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS
+  if (shift.requireGps === false) {
+    return
+  }
+
+  const { gpsLat, gpsLng, gpsRadiusMeters } = shift
+  if (gpsLat == null || gpsLng == null || gpsRadiusMeters == null) {
+    throw new AppError(
+      ATTENDANCE_ERROR_MESSAGES.SHIFT_GPS_NOT_CONFIGURED,
+      HttpStatusCode.UNPROCESSABLE_ENTITY,
+      ATTENDANCE_LAYERS.SERVICE,
+    )
+  }
+
   const distanceMeters = getDistanceMeters(location, {
     lat: gpsLat,
     lng: gpsLng,

@@ -25,9 +25,9 @@ export function isWithinShiftWindow(
   return currentMinutes >= startTime || currentMinutes <= endTime
 }
 
-/** Extract minutes-since-midnight from a Date in the attendance timezone. */
-export function getMinutesFromDateTime(date: Date): number {
-  return getAttendanceClockMinutes(date)
+/** Extract minutes-since-midnight from a Date in the specified or default timezone. */
+export function getMinutesFromDateTime(date: Date, timeZone?: string | null): number {
+  return getAttendanceClockMinutes(date, timeZone ?? undefined)
 }
 
 /** Exact match check for scheduled vs actual start/end — drives RealShift.isMatched. */
@@ -46,15 +46,18 @@ export function isOvernightShift(
   return Boolean(shift && shift.endTime < shift.startTime)
 }
 
-/** Convert minute-based shift template to concrete Date objects on a calendar day. */
+/** Convert minute-based shift template to concrete Date objects in the shift timezone. */
 export function getShiftDateTimes(
   baseDate: Date,
   shift: IAttendanceShiftDTO,
 ): { start: Date; end: Date } {
-  const start = toAttendanceInstant(baseDate, shift.startTime)
-  const end = toAttendanceInstant(baseDate, shift.endTime)
+  const tz = shift.timezone ?? undefined
+  const start = toAttendanceInstant(baseDate, shift.startTime, tz)
+  let end = toAttendanceInstant(baseDate, shift.endTime, tz)
   if (shift.endTime < shift.startTime) {
-    end.setUTCDate(end.getUTCDate() + 1)
+    const nextDay = new Date(baseDate)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+    end = toAttendanceInstant(nextDay, shift.endTime, tz)
   }
 
   return { start, end }

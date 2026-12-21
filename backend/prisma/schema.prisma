@@ -310,7 +310,9 @@ model WorkingShift {
   workDayValue       Decimal  @default(1.0) @db.Decimal(4, 2)
   gpsLat             Float?
   gpsLng             Float?
-  gpsRadiusMeters    Float    @default(100)
+  gpsRadiusMeters    Float?
+  requireGps         Boolean  @default(true)
+  timezone           String   @default("Asia/Ho_Chi_Minh")
   isActive           Boolean  @default(true)
   createdById        String
   createdBy          Employee @relation(fields: [createdById], references: [id], onDelete: Restrict)

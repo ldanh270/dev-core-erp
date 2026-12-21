@@ -5,6 +5,8 @@ import {
   IOverrideEmployeeShiftDTO,
 } from "@/types/shift.types.ts"
 
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
+
 import { PrismaClient, ShiftStatus } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
@@ -19,7 +21,7 @@ function toUtcMidnight(date: Date | string): Date {
   ) {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
   }
-  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  return getAttendanceDateOnly(d)
 }
 
 /**

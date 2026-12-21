@@ -39,6 +39,7 @@ function getBreakDateTimes(
 ): { breakStart: Date; breakEnd: Date } | null {
   if (shift.breakStartTime == null || shift.breakEndTime == null) return null
 
+  const tz = shift.timezone ?? undefined
   const baseDate = new Date(
     Date.UTC(
       scheduledStart.getUTCFullYear(),
@@ -47,20 +48,24 @@ function getBreakDateTimes(
     ),
   )
   // Handle local date shift when UTC midnight differs from local midnight.
-  const shiftStartInstant = toAttendanceInstant(baseDate, shift.startTime)
+  const shiftStartInstant = toAttendanceInstant(baseDate, shift.startTime, tz)
   const dateOffsetDays = Math.round(
     (scheduledStart.getTime() - shiftStartInstant.getTime()) /
       ATTENDANCE_TIME_RULES.MILLISECONDS_PER_DAY,
   )
   baseDate.setUTCDate(baseDate.getUTCDate() + dateOffsetDays)
 
-  const breakStart = toAttendanceInstant(baseDate, shift.breakStartTime)
-  const breakEnd = toAttendanceInstant(baseDate, shift.breakEndTime)
+  let breakStart = toAttendanceInstant(baseDate, shift.breakStartTime, tz)
+  let breakEnd = toAttendanceInstant(baseDate, shift.breakEndTime, tz)
   if (shift.breakStartTime < shift.startTime) {
-    breakStart.setUTCDate(breakStart.getUTCDate() + 1)
+    const nextDay = new Date(baseDate)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+    breakStart = toAttendanceInstant(nextDay, shift.breakStartTime, tz)
   }
   if (shift.breakEndTime < shift.startTime) {
-    breakEnd.setUTCDate(breakEnd.getUTCDate() + 1)
+    const nextDay = new Date(baseDate)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+    breakEnd = toAttendanceInstant(nextDay, shift.breakEndTime, tz)
   }
   return { breakStart, breakEnd }
 }

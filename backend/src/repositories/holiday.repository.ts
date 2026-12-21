@@ -7,6 +7,7 @@ import {
   IListHolidaysQueryDTO,
   IUpdateHolidayDTO,
 } from "@/types/attendance.types.ts"
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { expandDateRange } from "@/utils/holiday/expand-date-range.util.ts"
 
 import { HolidayScope, HolidayType, Prisma, PrismaClient, ShiftStatus } from "@prisma/client"
@@ -219,10 +220,8 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
     })
   }
 
-  /** Strips the time component so holiday persistence compares calendar dates only. */
+  /** Resolves calendar dates in the attendance timezone and persists them as UTC midnight. */
   private normalizeDate(date: string | Date): Date {
-    const normalizedDate = new Date(date)
-    normalizedDate.setHours(0, 0, 0, 0)
-    return normalizedDate
+    return getAttendanceDateOnly(date)
   }
 }

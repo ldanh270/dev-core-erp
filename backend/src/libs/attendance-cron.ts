@@ -1,10 +1,8 @@
-import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PrismaAttendancePunchRepository } from "@/repositories/attendance-punch.repository.ts"
 import { PrismaAttendanceRepository } from "@/repositories/attendance.repository.ts"
 import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
 import { AttendanceRecomputeService } from "@/services/attendance-recompute.service.ts"
-import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
 import { ShiftStatus } from "@prisma/client"
@@ -20,26 +18,31 @@ const recomputeService = new AttendanceRecomputeService(
   employeeShiftRepo,
 )
 
-/** Recomputes yesterday's scheduled shifts, closing missing punches and marking ABSENT rows. */
+/**
+ * Recomputes recently ended scheduled shifts across all shift timezones.
+ * Each shift is closed strictly when `now >= region.regionEnd` in its own IANA timezone.
+ */
 export async function runEndOfDayAttendanceClose(now = new Date()): Promise<number> {
-  const today = getAttendanceDateOnly(now)
-  const yesterday = new Date(today)
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()))
+  const rangeStart = new Date(todayUtc)
+  rangeStart.setUTCDate(rangeStart.getUTCDate() - 2)
+  const rangeEnd = new Date(todayUtc)
+  rangeEnd.setUTCDate(rangeEnd.getUTCDate() + 1)
 
   const shifts = await prisma.employeeShift.findMany({
     where: {
-      assignedDate: yesterday,
-      status: { not: ShiftStatus.CANCELLED },
+      assignedDate: { gte: rangeStart, lte: rangeEnd },
+      status: { notIn: [ShiftStatus.CANCELLED, ShiftStatus.HOLIDAY_PENDING] },
     },
-    select: { employeeId: true },
-    distinct: ["employeeId"],
+    select: { employeeId: true, assignedDate: true },
+    distinct: ["employeeId", "assignedDate"],
   })
 
-  for (const { employeeId } of shifts) {
+  for (const { employeeId, assignedDate } of shifts) {
     await recomputeService.recomputeForEmployeeDate({
       employeeId,
-      date: yesterday,
-      targetDateOnly: yesterday,
+      date: assignedDate,
+      targetDateOnly: assignedDate,
       now,
       createAbsentForMissing: true,
     })
@@ -48,20 +51,20 @@ export async function runEndOfDayAttendanceClose(now = new Date()): Promise<numb
   return shifts.length
 }
 
-/** Schedules daily end-of-day attendance close at 00:10 in the attendance timezone. */
+/** Schedules hourly attendance close in UTC so multi-timezone shifts close accurately. */
 export const initAttendanceCron = () => {
   cron.schedule(
-    "10 0 * * *",
+    "0 * * * *",
     async () => {
       try {
         const processed = await runEndOfDayAttendanceClose()
-        logger.info(`[CRON] End-of-day attendance close completed for ${processed} employees.`)
+        logger.info(`[CRON] Hourly attendance close completed for ${processed} employee-dates.`)
       } catch (error) {
-        logger.error("[CRON] Error during end-of-day attendance close:", error)
+        logger.error("[CRON] Error during hourly attendance close:", error)
       }
     },
-    { timezone: ATTENDANCE_TIME_RULES.TIME_ZONE },
+    { timezone: "UTC" },
   )
 
-  logger.info("[CRON] Attendance end-of-day ABSENT close job scheduled (00:10 local).")
+  logger.info("[CRON] Attendance hourly ABSENT close job scheduled (UTC).")
 }

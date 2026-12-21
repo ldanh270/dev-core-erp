@@ -49,6 +49,7 @@
     "send": "^1.2.1",
     "socket.io": "^4.8.4",
     "swagger-ui-express": "^5.0.1",
+    "tz-lookup": "^6.1.25",
     "yamljs": "^0.3.0",
     "zod": "^4.4.3"
   },

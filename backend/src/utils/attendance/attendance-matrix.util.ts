@@ -14,7 +14,7 @@ import type {
   IAttendanceMatrixQueryDTO,
   IAttendanceRecordDTO,
 } from "@/types/attendance.types.ts"
-import { getAttendanceClockMinutes } from "@/utils/attendance/attendance-time-zone.util.ts"
+import { getShiftDateTimes } from "@/utils/attendance/attendance-shift.util.ts"
 
 /** Returns a stable ISO calendar key without leaking server timezone behavior. */
 function dateKey(date: Date | string): string {
@@ -57,9 +57,14 @@ export function classifyCheckInVariance(minutes?: number): ICheckInVarianceStatu
 }
 
 function varianceMinutes(record: IAttendanceRecordDTO): number | undefined {
-  const scheduledStart = record.employeeShift?.shift?.startTime
-  if (!record.checkInAt || scheduledStart === undefined) return undefined
-  return getAttendanceClockMinutes(record.checkInAt) - scheduledStart
+  const shift = record.employeeShift?.shift
+  if (!record.checkInAt || !shift) return undefined
+  // Compare absolute instants so overnight shifts checked in past midnight stay positive (late).
+  const { start } = getShiftDateTimes(new Date(record.date), shift)
+  return Math.round(
+    (new Date(record.checkInAt).getTime() - start.getTime()) /
+      ATTENDANCE_TIME_RULES.MILLISECONDS_PER_MINUTE,
+  )
 }
 
 /** Groups attendance records by employee and calendar day for matrix rendering. */

@@ -332,9 +332,14 @@ export interface IAttendanceShiftDTO {
   /** Optional unpaid break, represented as minutes from local midnight. */
   breakStartTime?: number | null
   breakEndTime?: number | null
+  workDayValue?: Prisma.Decimal | number | null
   gpsLat?: number | null
   gpsLng?: number | null
   gpsRadiusMeters?: number | null
+  /** When false, GPS geofencing is explicitly opted out for this shift. */
+  requireGps?: boolean
+  /** IANA timezone identifier resolved for this shift's location. */
+  timezone?: string
   isActive?: boolean
 }
 
@@ -448,6 +453,8 @@ export interface IAttendanceRepository {
   findByEmployeeShiftId?(employeeShiftId: string): Promise<IAttendanceRecordDTO | null>
   /** Queries records with filters. */
   queryRecords(query: IAttendanceRecordQueryDTO): Promise<IAttendanceRecordDTO[]>
+  /** Returns true when an approved WORK_FROM_HOME application exists for the shift. */
+  hasApprovedWorkFromHomeForShift?(employeeShiftId: string): Promise<boolean>
 }
 
 /**
