@@ -94,16 +94,15 @@ export default function OverviewDashboard() {
         <SplitLayout
           ratio="wide-right"
           gapClassName="gap-4"
-          className="flex-none items-stretch"
+          className="flex-none items-stretch lg:h-170"
           left={
             <ProjectGridCards
               projects={projects}
               isLoading={isLoadingProjects}
               currentUserId={user?.id}
               hasAnyPermission={hasAnyPermission}
-              maxItems={3}
               gridColsClassName="grid-cols-1"
-              className="h-full"
+              className="h-full max-h-170 lg:max-h-none"
               actionLink={{
                 label: t("common:overview.viewAll"),
                 to: ROUTES.PROJECT.LIST,

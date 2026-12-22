@@ -42,7 +42,7 @@ export function ProjectGridCards({
       count={projects.length}
       headerActionLink={actionLink}
       className={className}
-      bodyClassName="flex min-h-0 flex-col"
+      bodyClassName="flex min-h-0 flex-col overflow-y-auto"
     >
       <CardsGrid<IProject>
         items={visibleProjects}
