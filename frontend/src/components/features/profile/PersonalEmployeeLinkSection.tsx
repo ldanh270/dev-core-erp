@@ -17,6 +17,7 @@ import { useUpdatePersonalEmployeeLink } from "@/hooks/use-profile"
 import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 import type { IProfileDto } from "@/types/profile.types"
+import { extractErrorMessage } from "@/utils/error-helper"
 
 import { useState } from "react"
 
@@ -33,9 +34,6 @@ interface IPersonalEmployeeLinkFormProps {
   initialEmployeeId: string
 }
 
-/**
- * PersonalEmployeeLinkForm Component.
- */
 function PersonalEmployeeLinkForm({
   profile,
   employees,
@@ -46,6 +44,7 @@ function PersonalEmployeeLinkForm({
   const updateLink = useUpdatePersonalEmployeeLink()
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(initialEmployeeId)
   const activeEmployees = employees.filter((employee) => employee.status === EMPLOYEE_STATUS.ACTIVE)
+  const isUnchanged = selectedEmployeeId === initialEmployeeId
 
   const handleSave = () => {
     const personalEmployeeId =
@@ -57,22 +56,20 @@ function PersonalEmployeeLinkForm({
       },
       onError: (error) => {
         toast.error(
-          error instanceof Error
-            ? error.message
-            : t("auth:profile.employeeLink.toasts.updateFailed"),
+          extractErrorMessage(error) || t("auth:profile.employeeLink.toasts.updateFailed"),
         )
       },
     })
   }
 
   return (
-    <div className="space-y-3 max-w-xl">
+    <div className="space-y-3">
       <Select
         value={selectedEmployeeId}
         onValueChange={setSelectedEmployeeId}
         disabled={isEmployeesLoading || updateLink.isPending}
       >
-        <SelectTrigger className="rounded-full">
+        <SelectTrigger className="w-full rounded-full">
           <SelectValue placeholder={t("auth:profile.employeeLink.selectPlaceholder")} />
         </SelectTrigger>
         <SelectContent>
@@ -87,7 +84,7 @@ function PersonalEmployeeLinkForm({
         </SelectContent>
       </Select>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {profile.personalEmployee
           ? t("auth:profile.employeeLink.currentlyLinked", {
               fullName: profile.personalEmployee.fullName,
@@ -97,11 +94,11 @@ function PersonalEmployeeLinkForm({
 
       <Button
         type="button"
-        className="rounded-full"
+        className="w-full rounded-full cursor-pointer"
         onClick={handleSave}
-        disabled={updateLink.isPending || isEmployeesLoading}
+        disabled={updateLink.isPending || isEmployeesLoading || isUnchanged}
       >
-        {updateLink.isPending ? <Loader2 className="size-4  animate-spin" /> : null}
+        {updateLink.isPending ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
         {t("auth:profile.employeeLink.saveButton")}
       </Button>
     </div>
@@ -109,24 +106,32 @@ function PersonalEmployeeLinkForm({
 }
 
 /**
- * PersonalEmployeeLinkSection Component.
+ * Links an admin account to a physical HR employee record for schedule and attendance scanning.
+ * Only queries the employee list when the signed-in user holds `employee.update`.
  */
 export function PersonalEmployeeLinkSection({ profile }: IPersonalEmployeeLinkSectionProps) {
   const { t } = useLocale()
   const { hasPermission } = usePermission()
   const canManageLink = hasPermission("employee.update")
-  const { data: employeeData, isLoading: isEmployeesLoading } = useEmployees({
-    page: 1,
-    limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT,
-  })
+  const { data: employeeData, isLoading: isEmployeesLoading } = useEmployees(
+    {
+      page: 1,
+      limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT,
+    },
+    { enabled: canManageLink },
+  )
+
+  if (!canManageLink) return null
 
   const employees = employeeData?.data ?? []
   const linkKey = profile.personalEmployee?.id ?? PERSONAL_EMPLOYEE_LINK_SELF
 
-  return !canManageLink ? null : (
-    <PageCard title={t("auth:profile.employeeLink.title")} bodyClassName="space-y-4">
-      <p className="text-sm text-muted-foreground">{t("auth:profile.employeeLink.description")}</p>
-
+  return (
+    <PageCard
+      title={t("auth:profile.employeeLink.title")}
+      description={t("auth:profile.employeeLink.description")}
+      bodyClassName="space-y-4"
+    >
       <PersonalEmployeeLinkForm
         key={linkKey}
         profile={profile}
