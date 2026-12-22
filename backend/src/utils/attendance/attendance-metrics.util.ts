@@ -167,16 +167,6 @@ export function computeAttendanceMetrics(
   const shiftBreakMinutes = getBreakDurationMinutes(scheduledStart, shift)
   const shiftNetMinutes = Math.max(0, shiftGrossMinutes - shiftBreakMinutes)
 
-  const effStart = new Date(Math.max(checkInAt.getTime(), scheduledStart.getTime()))
-  const effEnd = new Date(Math.min(checkOutAt.getTime(), scheduledEnd.getTime()))
-  const inShiftGross = Math.max(
-    0,
-    Math.round((effEnd.getTime() - effStart.getTime()) / ATTENDANCE_TIME_RULES.MILLISECONDS_PER_MINUTE),
-  )
-  const inShiftBreak =
-    inShiftGross > 0 ? getBreakOverlapMinutes(effStart, effEnd, scheduledStart, shift) : 0
-  const totalWorkMinutes = Math.min(shiftNetMinutes, Math.max(0, inShiftGross - inShiftBreak))
-
   const rawLate = Math.max(
     0,
     Math.round(
@@ -198,6 +188,9 @@ export function computeAttendanceMetrics(
   const earlyBreak =
     rawEarly > 0 ? getBreakOverlapMinutes(checkOutAt, scheduledEnd, scheduledStart, shift) : 0
   const earlyLeaveMinutes = Math.min(shiftNetMinutes, Math.max(0, rawEarly - earlyBreak))
+
+  // Derive in-shift work from shiftNet - late - early to prevent ±1 min independent rounding drift.
+  const totalWorkMinutes = Math.max(0, shiftNetMinutes - lateMinutes - earlyLeaveMinutes)
 
   const actualAfterShiftMinutes = Math.max(
     0,

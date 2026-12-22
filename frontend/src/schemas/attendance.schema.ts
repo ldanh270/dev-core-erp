@@ -48,19 +48,28 @@ export const shiftFormSchema = z
       })
       return
     }
-    if (
-      hasStart &&
-      !(
-        values.startTime < values.breakStartTime &&
-        values.breakStartTime < values.breakEndTime &&
-        values.breakEndTime < values.endTime
-      )
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["breakStartTime"],
-        message: SHIFT_FORM.BREAK_OUTSIDE_SHIFT,
-      })
+    if (hasStart) {
+      const toMinutes = (hhmm: string) => {
+        const [hours, minutes] = hhmm.split(":").map(Number)
+        return hours * 60 + minutes
+      }
+      const start = toMinutes(values.startTime)
+      const end = toMinutes(values.endTime)
+      const breakStart = toMinutes(values.breakStartTime)
+      const breakEnd = toMinutes(values.breakEndTime)
+      const dayMinutes = 1440
+      const shiftDuration = end >= start ? end - start : dayMinutes - start + end
+      const breakStartOffset = (breakStart - start + dayMinutes) % dayMinutes
+      const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
+      if (
+        !(breakStartOffset > 0 && breakStartOffset < breakEndOffset && breakEndOffset < shiftDuration)
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: ["breakStartTime"],
+          message: SHIFT_FORM.BREAK_OUTSIDE_SHIFT,
+        })
+      }
     }
   })
 

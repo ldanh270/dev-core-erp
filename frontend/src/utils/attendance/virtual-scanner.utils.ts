@@ -62,12 +62,15 @@ export function buildTodayShiftInfo(
   const radius = scheduleShift.gpsRadiusMeters
   const lat = scheduleShift.gpsLat
   const lng = scheduleShift.gpsLng
+  const durationMinutes =
+    endTime >= startTime ? endTime - startTime : 1440 - startTime + endTime
+  const midpointMinutes = (startTime + Math.round(durationMinutes / 2)) % 1440
 
   return {
     name: shiftName,
     workWindow: `${minutesToDayTime(startTime)} - ${minutesToDayTime(endTime)}`,
-    checkInWindow: `${minutesToDayTime(startTime)} - ${minutesToDayTime(endTime)}`,
-    checkOutWindow: `${ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_FROM} ${minutesToDayTime(endTime)}`,
+    checkInWindow: `${minutesToDayTime(startTime)} - ${minutesToDayTime(midpointMinutes)}`,
+    checkOutWindow: `${ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_FROM} ${minutesToDayTime(midpointMinutes)}`,
     gpsLabel: buildScannerGpsLabel(radius, lat, lng, scheduleShift.requireGps),
     timezone: scheduleShift.timezone ?? ATTENDANCE_TIME_RULES.TIME_ZONE,
   }
@@ -83,7 +86,7 @@ function buildScannerGpsLabel(
     return "Không yêu cầu GPS"
   }
   if (radius == null || lat == null || lng == null) {
-    return "Chưa cấu hình GPS"
+    return ATTENDANCE_MESSAGES.SCANNER.NO_GPS_CONFIGURED
   }
 
   // Show the campus name for the configured default geofence; raw coordinates are only

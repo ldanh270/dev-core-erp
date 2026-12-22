@@ -65,8 +65,11 @@ export function useVirtualScanner(): {
   )
   const [locating, setLocating] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
-  const today = formatDateInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
-  const yesterday = formatDateInTimeZone(addDays(currentTime, -1), ATTENDANCE_TIME_RULES.TIME_ZONE)
+  const defaultToday = formatDateInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
+  const defaultYesterday = formatDateInTimeZone(
+    addDays(currentTime, -1),
+    ATTENDANCE_TIME_RULES.TIME_ZONE,
+  )
   const weekStartIso = formatDateParam(getWeekStart(currentTime))
   const { data: plannedWeek, isLoading: isPlannedWeekLoading } = useQuery({
     queryKey: ["my-planned-week", weekStartIso],
@@ -74,14 +77,8 @@ export function useVirtualScanner(): {
     enabled: Boolean(user),
   })
   const { data: schedule, isLoading: isScheduleLoading } = useQuery({
-    queryKey: ["my-schedule", today],
-    queryFn: () => schedulesApi.getMy(today),
-    enabled: Boolean(user),
-  })
-  const { data: records, isLoading: isRecordsLoading } = useQuery({
-    queryKey: [...ATTENDANCE_KEY, "scanner", yesterday, today],
-    queryFn: () =>
-      attendanceApi.getRecords({ startDate: yesterday, endDate: today, personalOnly: true }),
+    queryKey: ["my-schedule", defaultToday],
+    queryFn: () => schedulesApi.getMy(defaultToday),
     enabled: Boolean(user),
   })
   const todayShift = useMemo(() => {
@@ -97,6 +94,18 @@ export function useVirtualScanner(): {
     const scheduleDay = resolveScheduleDay(schedule, currentTime)
     return buildTodayShiftInfo(scheduleDay?.shift)
   }, [currentTime, locale, plannedWeek, schedule])
+  const activeTimeZone = todayShift?.timezone ?? ATTENDANCE_TIME_RULES.TIME_ZONE
+  const today = formatDateInTimeZone(currentTime, activeTimeZone)
+  const yesterday =
+    activeTimeZone === ATTENDANCE_TIME_RULES.TIME_ZONE
+      ? defaultYesterday
+      : formatDateInTimeZone(addDays(currentTime, -1), activeTimeZone)
+  const { data: records, isLoading: isRecordsLoading } = useQuery({
+    queryKey: [...ATTENDANCE_KEY, "scanner", yesterday, today],
+    queryFn: () =>
+      attendanceApi.getRecords({ startDate: yesterday, endDate: today, personalOnly: true }),
+    enabled: Boolean(user),
+  })
   const todayRecord = useMemo(
     () => records?.find((record) => record.date.slice(0, 10) === today) ?? null,
     [records, today],

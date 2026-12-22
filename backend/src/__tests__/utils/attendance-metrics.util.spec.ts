@@ -136,4 +136,17 @@ describe("computeAttendanceMetrics (no grace, clamped, break-aware)", () => {
     expect(metrics.lateMinutes).toBe(1)
     expect(metrics.status).toBe(ATTENDANCE_STATUS.LATE)
   })
+
+  it("keeps work + late + early consistent with shiftNet on odd-second punches", () => {
+    const metrics = computeAttendanceMetrics({
+      checkInAt: new Date(Date.UTC(2026, 11, 16, 1, 0, 30)),
+      checkOutAt: new Date(Date.UTC(2026, 11, 16, 9, 59, 30)),
+      shift: fullDayShift,
+      shiftDate,
+    })
+    expect(metrics.lateMinutes).toBe(1)
+    expect(metrics.earlyLeaveMinutes).toBe(1)
+    expect(metrics.totalWorkMinutes).toBe(478)
+    expect(metrics.totalWorkMinutes + metrics.lateMinutes + metrics.earlyLeaveMinutes).toBe(480)
+  })
 })
