@@ -22,16 +22,11 @@ export function AttendanceAttentionCards({
   const { t } = useLocale()
 
   return (
-    <PageCard padding="lg" className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold text-foreground">
-            {t("attendance:recordsSummary.attentionCards.title")}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t("attendance:recordsSummary.attentionCards.subtitle")}
-          </p>
-        </div>
+    <PageCard
+      padding="lg"
+      title={t("attendance:recordsSummary.attentionCards.title")}
+      description={t("attendance:recordsSummary.attentionCards.subtitle")}
+      headerAction={
         <div className="flex flex-wrap gap-2">
           <StatusPill
             label={t("attendance:recordsSummary.attentionCards.openCheckoutPill", {
@@ -46,7 +41,9 @@ export function AttendanceAttentionCards({
             variant="info"
           />
         </div>
-      </div>
+      }
+      bodyClassName="space-y-4"
+    >
 
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-xl border bg-muted/30 p-4">
