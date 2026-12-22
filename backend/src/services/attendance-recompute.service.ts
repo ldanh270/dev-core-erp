@@ -15,7 +15,7 @@ import {
 } from "@/utils/attendance/attendance-shift.util.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
-import { ApplicationType, PrismaClient } from "@prisma/client"
+import { ApplicationType, PrismaClient, ShiftStatus } from "@prisma/client"
 
 export interface IRecomputeAttendanceResult {
   records: IAttendanceRecordDTO[]
@@ -59,16 +59,21 @@ export class AttendanceRecomputeService {
     const rangeStart = addDays(anchor, -2)
     const rangeEnd = addDays(anchor, 1)
 
-    const shifts = this.employeeShiftRepo.listByEmployeeAndDateRange
+    const rawShifts = this.employeeShiftRepo.listByEmployeeAndDateRange
       ? await this.employeeShiftRepo.listByEmployeeAndDateRange(employeeId, rangeStart, rangeEnd)
       : await this.prisma.employeeShift.findMany({
           where: {
             employeeId,
             assignedDate: { gte: rangeStart, lte: rangeEnd },
-            status: { not: "CANCELLED" },
+            status: { notIn: [ShiftStatus.CANCELLED, ShiftStatus.HOLIDAY_PENDING] },
           },
           include: { shift: true },
         })
+    // Guard against HOLIDAY_PENDING shifts polluting midpoint regions or generating ABSENT rows.
+    const shifts = rawShifts.filter(
+      (item) =>
+        item.status !== ShiftStatus.CANCELLED && item.status !== ShiftStatus.HOLIDAY_PENDING,
+    )
 
     if (shifts.length === 0) {
       return { records: [], resolvedActionByPunchId: new Map() }

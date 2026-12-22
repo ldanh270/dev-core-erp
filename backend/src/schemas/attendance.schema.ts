@@ -162,20 +162,40 @@ const forgotCardApplicationSchema = z
   .object({
     type: z.literal("FORGOT_CARD"),
     ...baseApplicationFields,
-    detail: z.object({
-      employeeShiftId: z.string().cuid("Invalid shift ID"),
-      checkInAt: z
-        .string()
-        .refine((val) => !isNaN(Date.parse(val)), { message: "Invalid check-in time format" })
-        .nullable()
-        .optional(),
-      checkOutAt: z
-        .string()
-        .refine((val) => !isNaN(Date.parse(val)), { message: "Invalid check-out time format" })
-        .nullable()
-        .optional(),
-      documentUrl: z.string().url("Invalid URL format").nullable().optional(),
-    }),
+    detail: z
+      .object({
+        employeeShiftId: z.string().cuid("Invalid shift ID"),
+        checkInAt: z
+          .string()
+          .refine((val) => !isNaN(Date.parse(val)), { message: "Invalid check-in time format" })
+          .nullable()
+          .optional(),
+        checkOutAt: z
+          .string()
+          .refine((val) => !isNaN(Date.parse(val)), { message: "Invalid check-out time format" })
+          .nullable()
+          .optional(),
+        documentUrl: z.string().url("Invalid URL format").nullable().optional(),
+      })
+      .superRefine((detail, ctx) => {
+        if (!detail.checkInAt && !detail.checkOutAt) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ["checkInAt"],
+            message: "Cần cung cấp ít nhất thời gian check-in hoặc check-out",
+          })
+          return
+        }
+        if (detail.checkInAt && detail.checkOutAt) {
+          if (new Date(detail.checkOutAt).getTime() <= new Date(detail.checkInAt).getTime()) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: ["checkOutAt"],
+              message: "Thời gian check-out phải sau thời gian check-in",
+            })
+          }
+        }
+      }),
   })
   .strict()
 

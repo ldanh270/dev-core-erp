@@ -59,9 +59,13 @@ function validateBreakTime(
   const end = timeToMinutes(data.endTime)
   const breakStart = timeToMinutes(breakStartTime)
   const breakEnd = timeToMinutes(breakEndTime)
+  const dayMinutes = ATTENDANCE_TIME_RULES.MINUTES_PER_DAY
+  const shiftDuration = end >= start ? end - start : dayMinutes - start + end
+  const breakStartOffset = (breakStart - start + dayMinutes) % dayMinutes
+  const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
 
-  // Strict inequalities prevent zero-length breaks and breaks touching shift boundaries.
-  if (!(start < breakStart && breakStart < breakEnd && breakEnd < end)) {
+  // Relative offsets support both daytime and cross-midnight overnight shifts.
+  if (!(breakStartOffset > 0 && breakStartOffset < breakEndOffset && breakEndOffset < shiftDuration)) {
     context.addIssue({
       code: "custom",
       path: ["breakStartTime"],

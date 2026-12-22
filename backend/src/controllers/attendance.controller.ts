@@ -128,8 +128,12 @@ export class AttendanceController {
         scheduledHours = `${startHours}:${startMins} - ${endHours}:${endMins}`
       }
 
-      const checkInStr = record.checkInAt ? formatAttendanceClockTime(record.checkInAt) : ""
-      const checkOutStr = record.checkOutAt ? formatAttendanceClockTime(record.checkOutAt) : ""
+      const checkInStr = record.checkInAt
+        ? formatAttendanceClockTime(record.checkInAt, shift?.timezone)
+        : ""
+      const checkOutStr = record.checkOutAt
+        ? formatAttendanceClockTime(record.checkOutAt, shift?.timezone)
+        : ""
 
       const row = [
         dateStr,
