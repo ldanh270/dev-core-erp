@@ -32,6 +32,7 @@ import {
   Prisma,
   PrismaClient,
   RegimeType,
+  ShiftStatus,
 } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
@@ -351,14 +352,25 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
               // Swapping two existing employee shifts
               const shift1 = await tx.employeeShift.findUnique({
                 where: { id: detail.employeeShiftId },
-                include: { shift: true },
+                include: { shift: true, attendanceRecord: { include: { realShift: true } } },
               })
               const shift2 = await tx.employeeShift.findUnique({
                 where: { id: detail.swapWithShiftId },
-                include: { shift: true },
+                include: { shift: true, attendanceRecord: { include: { realShift: true } } },
               })
 
               if (shift1 && shift2) {
+                const hasLeaveRecord = (rec: typeof shift1.attendanceRecord) =>
+                  Boolean(rec?.realShift?.isPaidLeave || rec?.realShift?.isUnpaidLeave)
+                if (hasLeaveRecord(shift1.attendanceRecord) || hasLeaveRecord(shift2.attendanceRecord)) {
+                  throw new AppError(
+                    APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_LEAVE_CONFLICT,
+                    HttpStatusCode.CONFLICT,
+                    ErrorLayer.SERVICE,
+                    "SHIFT_SWAP_LEAVE_CONFLICT",
+                  )
+                }
+
                 await assertNoSwapOverlap({
                   employeeId: shift1.employeeId,
                   excludedShiftId: shift1.id,
@@ -370,6 +382,18 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   excludedShiftId: shift2.id,
                   candidateDate: shift1.assignedDate,
                   candidateShift: shift1.shift,
+                })
+
+                // Detach stale non-leave AttendanceRecord rows and FORGOT_CARD pins before moving shifts.
+                await tx.attendanceRecord.deleteMany({
+                  where: { employeeShiftId: { in: [shift1.id, shift2.id] } },
+                })
+                await tx.attendancePunch.updateMany({
+                  where: {
+                    employeeShiftId: { in: [shift1.id, shift2.id] },
+                    source: ATTENDANCE_PUNCH_SOURCE.FORGOT_CARD,
+                  },
+                  data: { employeeShiftId: null },
                 })
 
                 // Deterministic sentinel date avoids @@unique([employeeId, assignedDate, shiftId]) collisions.
@@ -395,10 +419,24 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             } else if (detail.workingShiftId) {
               // Swapping to a different working shift on the same day
               const [existingShift, targetWorkingShift] = await Promise.all([
-                tx.employeeShift.findUnique({ where: { id: detail.employeeShiftId } }),
+                tx.employeeShift.findUnique({
+                  where: { id: detail.employeeShiftId },
+                  include: { attendanceRecord: { include: { realShift: true } } },
+                }),
                 tx.workingShift.findUnique({ where: { id: detail.workingShiftId } }),
               ])
               if (existingShift && targetWorkingShift) {
+                if (
+                  existingShift.attendanceRecord?.realShift?.isPaidLeave ||
+                  existingShift.attendanceRecord?.realShift?.isUnpaidLeave
+                ) {
+                  throw new AppError(
+                    APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_LEAVE_CONFLICT,
+                    HttpStatusCode.CONFLICT,
+                    ErrorLayer.SERVICE,
+                    "SHIFT_SWAP_LEAVE_CONFLICT",
+                  )
+                }
                 await assertNoSwapOverlap({
                   employeeId: existingShift.employeeId,
                   excludedShiftId: existingShift.id,
@@ -519,6 +557,7 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                 where: {
                   employeeId: app.employeeId,
                   assignedDate: { gte: startUtc, lte: endUtc },
+                  status: { notIn: [ShiftStatus.CANCELLED, ShiftStatus.HOLIDAY_PENDING] },
                 },
                 include: { shift: true },
               }),

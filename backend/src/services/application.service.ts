@@ -94,6 +94,14 @@ export class ApplicationService implements IApplicationService {
       case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
         await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
         if (data.detail.swapWithEmployeeId) {
+          if (data.detail.swapWithEmployeeId === data.employeeId) {
+            throw new AppError(
+              APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_SELF_FORBIDDEN,
+              HttpStatusCode.BAD_REQUEST,
+              ErrorLayer.SERVICE,
+              "SHIFT_SWAP_SELF_FORBIDDEN",
+            )
+          }
           await this._validateEmployeeExists(data.detail.swapWithEmployeeId)
         }
         if (data.detail.swapWithShiftId && data.detail.swapWithEmployeeId) {
@@ -703,13 +711,18 @@ export class ApplicationService implements IApplicationService {
    * @throws {AppError} If either the start or end date does not match the shift's assigned date.
    */
   private async _validateOvertimeDates(
-    employeeShiftId: string,
+    _employeeShiftId: string,
     startDate: Date,
     endDate: Date,
   ): Promise<void> {
-    // Date validation removed to avoid timezone mismatch issues between client and server.
-    // The frontend already filters shifts by the selected date, and ownership is validated.
-    return
+    if (endDate.getTime() <= startDate.getTime()) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.OVERTIME_INVALID_RANGE,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "OVERTIME_INVALID_RANGE",
+      )
+    }
   }
 
   /**

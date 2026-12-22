@@ -523,8 +523,8 @@ export interface IHolidayRepository {
   updateHoliday(id: string, data: IUpdateHolidayDTO): Promise<IHolidayCalendarDTO>
   /** Deletes a holiday record (and batch siblings when batchId set). */
   deleteHoliday(id: string, deleteBatch?: boolean): Promise<void>
-  /** Checks if a specific date is a company-wide holiday. */
-  checkIsHoliday(date: string | Date): Promise<boolean>
+  /** Checks if a specific date is a holiday (all-scope, or matching employee scope when employeeId is provided). */
+  checkIsHoliday(date: string | Date, employeeId?: string): Promise<boolean>
   /** Checks whether an active (non-deleted) position exists by ID. */
   positionExists(positionId: string): Promise<boolean>
   /** Counts active/on-leave employees matching the provided unique IDs. */

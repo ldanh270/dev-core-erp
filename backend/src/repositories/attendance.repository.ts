@@ -52,6 +52,7 @@ export class PrismaAttendanceRepository extends BaseRepository implements IAtten
           totalWorkMinutes: data.totalWorkMinutes,
         },
         update: {
+          date: data.date,
           checkInAt: data.checkInAt,
           checkInLat: data.checkInLat,
           checkInLng: data.checkInLng,
@@ -83,9 +84,19 @@ export class PrismaAttendanceRepository extends BaseRepository implements IAtten
             isMatched: data.realShift.isMatched,
           },
           update: {
+            date: data.date,
             actualStartTime: data.realShift.actualStartTime,
             actualEndTime: data.realShift.actualEndTime,
             isMatched: data.realShift.isMatched,
+          },
+        })
+      } else {
+        // Remove stale non-leave RealShift when a recomputed record loses its check-in punch.
+        await tx.realShift.deleteMany({
+          where: {
+            attendanceRecordId: record.id,
+            isPaidLeave: false,
+            isUnpaidLeave: false,
           },
         })
       }

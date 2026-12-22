@@ -39,8 +39,8 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
 
     if (query?.year) {
       where.date = {
-        gte: new Date(query.year, 0, 1),
-        lte: new Date(query.year, 11, 31),
+        gte: new Date(Date.UTC(query.year, 0, 1)),
+        lte: new Date(Date.UTC(query.year, 11, 31)),
       }
     }
 
@@ -147,28 +147,117 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
     })
   }
 
-  /** Deletes one holiday or its complete range batch by default. */
+  /** Deletes one holiday or its complete range batch and restores HOLIDAY_PENDING shifts no longer covered. */
   async deleteHoliday(id: string, deleteBatch = true): Promise<void> {
-    const holiday = await this.prisma.holidayCalendar.findUnique({ where: { id } })
-    if (!holiday) return
+    await this.prisma.$transaction(async (tx) => {
+      const holiday = await tx.holidayCalendar.findUnique({
+        where: { id },
+        include: { assignees: { select: { employeeId: true } } },
+      })
+      if (!holiday) return
 
-    // Range holidays default to atomic deletion to avoid leaving partial ranges behind.
-    if (deleteBatch && holiday.batchId) {
-      await this.prisma.holidayCalendar.deleteMany({ where: { batchId: holiday.batchId } })
-      return
-    }
+      const toDelete =
+        deleteBatch && holiday.batchId
+          ? await tx.holidayCalendar.findMany({
+              where: { batchId: holiday.batchId },
+              include: { assignees: { select: { employeeId: true } } },
+            })
+          : [holiday]
 
-    await this.prisma.holidayCalendar.delete({ where: { id } })
+      const deleteIds = toDelete.map((row) => row.id)
+      await tx.holidayCalendar.deleteMany({ where: { id: { in: deleteIds } } })
+
+      const affectedDates = Array.from(
+        new Set(toDelete.map((row) => row.date.toISOString().slice(0, 10))),
+      ).map((key) => new Date(`${key}T00:00:00.000Z`))
+
+      const remainingHolidays = await tx.holidayCalendar.findMany({
+        where: { date: { in: affectedDates } },
+        select: {
+          date: true,
+          scope: true,
+          positionId: true,
+          assignees: { select: { employeeId: true } },
+        },
+      })
+
+      const remainingByDate = new Map<string, typeof remainingHolidays>()
+      for (const rem of remainingHolidays) {
+        const key = rem.date.toISOString().slice(0, 10)
+        const bucket = remainingByDate.get(key) ?? []
+        bucket.push(rem)
+        remainingByDate.set(key, bucket)
+      }
+
+      const pendingShifts = await tx.employeeShift.findMany({
+        where: {
+          assignedDate: { in: affectedDates },
+          status: EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as ShiftStatus,
+        },
+        select: {
+          id: true,
+          employeeId: true,
+          assignedDate: true,
+          employee: { select: { positionId: true } },
+        },
+      })
+
+      const shiftIdsToRestore: string[] = []
+      for (const shift of pendingShifts) {
+        const key = shift.assignedDate.toISOString().slice(0, 10)
+        const remForDate = remainingByDate.get(key) ?? []
+        const stillCovered = remForDate.some(
+          (rem) =>
+            rem.scope === HolidayScope.ALL ||
+            (rem.scope === HolidayScope.POSITION &&
+              Boolean(shift.employee.positionId) &&
+              rem.positionId === shift.employee.positionId) ||
+            (rem.scope === HolidayScope.EMPLOYEES &&
+              rem.assignees.some((a) => a.employeeId === shift.employeeId)),
+        )
+        if (!stillCovered) {
+          shiftIdsToRestore.push(shift.id)
+        }
+      }
+
+      if (shiftIdsToRestore.length > 0) {
+        await tx.employeeShift.updateMany({
+          where: { id: { in: shiftIdsToRestore } },
+          data: { status: ShiftStatus.SCHEDULED },
+        })
+      }
+    })
   }
 
-  /** Checks whether the date is configured as a company-wide holiday. */
-  async checkIsHoliday(date: string | Date): Promise<boolean> {
+  /** Checks whether the date is a holiday (all-scope, or matching employee's position/assignment). */
+  async checkIsHoliday(date: string | Date, employeeId?: string): Promise<boolean> {
     const checkDate = this.normalizeDate(date)
+    if (!employeeId) {
+      const holiday = await this.prisma.holidayCalendar.findFirst({
+        where: { date: checkDate, scope: HolidayScope.ALL },
+        select: { id: true },
+      })
+      return Boolean(holiday)
+    }
+
+    const employee = await this.prisma.employee.findUnique({
+      where: { id: employeeId },
+      select: { positionId: true },
+    })
+
+    const orFilters: Prisma.HolidayCalendarWhereInput[] = [
+      { scope: HolidayScope.ALL },
+      { scope: HolidayScope.EMPLOYEES, assignees: { some: { employeeId } } },
+    ]
+    if (employee?.positionId) {
+      orFilters.push({ scope: HolidayScope.POSITION, positionId: employee.positionId })
+    }
+
     const holiday = await this.prisma.holidayCalendar.findFirst({
-      where: { date: checkDate, scope: HolidayScope.ALL },
+      where: { date: checkDate, OR: orFilters },
       select: { id: true },
     })
-    return !!holiday
+    return Boolean(holiday)
   }
 
   /** Moves affected scheduled assignments to holiday-pending without deleting audit history. */

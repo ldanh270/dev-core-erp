@@ -82,38 +82,47 @@ export class AttendanceService implements IAttendanceService {
     punchedAt?: Date,
   ): Promise<IAttendanceScanResultDTO> {
     const now = punchedAt ?? new Date()
-    const today = getAttendanceDateOnly(now)
-    const rangeStart = addUtcDays(today, -2)
-    const rangeEnd = addUtcDays(today, 1)
+    const defaultToday = getAttendanceDateOnly(now)
+    const rangeStart = addUtcDays(defaultToday, -2)
+    const rangeEnd = addUtcDays(defaultToday, 2)
 
-    const [employee, isHoliday] = await Promise.all([
+    const [employee, initialShifts] = await Promise.all([
       this.employeeRepo.findById(employeeId),
-      this.holidayRepo.checkIsHoliday(today),
+      this.employeeShiftRepo.listByEmployeeAndDateRange
+        ? this.employeeShiftRepo.listByEmployeeAndDateRange(employeeId, rangeStart, rangeEnd)
+        : Promise.resolve([]),
     ])
     const isPartTime = Boolean(employee && isPartTimeWorkSchedule(employee))
+    let shifts = initialShifts
+    let today = defaultToday
+    let isHoliday = await this.holidayRepo.checkIsHoliday(today, employeeId)
 
-    let shifts = this.employeeShiftRepo.listByEmployeeAndDateRange
-      ? await this.employeeShiftRepo.listByEmployeeAndDateRange(employeeId, rangeStart, rangeEnd)
-      : []
-
-    const hasShiftToday = shifts.some(
-      (item) => getAttendanceDateOnly(item.assignedDate).getTime() === today.getTime(),
-    )
+    const hasShiftOnDate = (target: Date) =>
+      shifts.some(
+        (item) => getAttendanceDateOnly(item.assignedDate, item.shift.timezone).getTime() === target.getTime(),
+      )
 
     // FT employees fall back to their weekly template when not on a holiday and no row exists yet.
-    if (!isPartTime && !hasShiftToday && !isHoliday) {
-      const schedule = await this.scheduleRepo.getScheduleByEmployee(employeeId, today)
-      const shiftId = this.resolveShiftIdFromSchedule(schedule, today)
+    if (!isPartTime) {
+      const schedule = await this.scheduleRepo.getScheduleByEmployee(employeeId, defaultToday)
+      const shiftId = this.resolveShiftIdFromSchedule(schedule, defaultToday)
       if (shiftId) {
-        const shift = await this.workingShiftRepo.findById(shiftId)
-        if (shift) {
-          const materialized = await this.employeeShiftRepo.ensureShiftForEmployeeDate(
-            employeeId,
-            today,
-            shiftId,
-            createdById,
-          )
-          shifts = [...shifts, materialized]
+        const templateShift = await this.workingShiftRepo.findById(shiftId)
+        if (templateShift) {
+          const shiftToday = getAttendanceDateOnly(now, templateShift.timezone)
+          if (shiftToday.getTime() !== today.getTime()) {
+            today = shiftToday
+            isHoliday = await this.holidayRepo.checkIsHoliday(today, employeeId)
+          }
+          if (!hasShiftOnDate(today) && !isHoliday) {
+            const materialized = await this.employeeShiftRepo.ensureShiftForEmployeeDate(
+              employeeId,
+              today,
+              shiftId,
+              createdById,
+            )
+            shifts = [...shifts, materialized]
+          }
         }
       }
     }
@@ -128,9 +137,7 @@ export class AttendanceService implements IAttendanceService {
     const targetRegion = resolveRegionForInstant(now, regions)
 
     if (!targetRegion) {
-      const stillNoShiftToday = !shifts.some(
-        (item) => getAttendanceDateOnly(item.assignedDate).getTime() === today.getTime(),
-      )
+      const stillNoShiftToday = !hasShiftOnDate(today)
       if (isHoliday && stillNoShiftToday) {
         throw new AppError(
           ATTENDANCE_ERROR_MESSAGES.HOLIDAY_NO_SHIFT,

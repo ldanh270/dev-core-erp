@@ -155,8 +155,8 @@ export class PayrollService implements IPayrollService {
           })
         ).data
 
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const periodStart = new Date(Date.UTC(year, month - 1, 1))
+    const periodEnd = new Date(Date.UTC(year, month, 0))
 
     const allEmployeeIds = employees.map((e) => e.id)
     const ptEmployeeIds: string[] = []
@@ -987,8 +987,8 @@ export class PayrollService implements IPayrollService {
     details: Array<{ componentId: string; name: string; type: ComponentType; value: number }>
     dailyWorkLogs: IPayslipDailyWorkLog[]
   } | null> {
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const periodStart = new Date(Date.UTC(year, month - 1, 1))
+    const periodEnd = new Date(Date.UTC(year, month, 0))
     const config = await this.salaryConfigRepo.findActiveByEmployee(employeeId, periodStart)
     if (!config) return null
 
