@@ -89,6 +89,16 @@ export interface IContractListQuery {
   limit?: number
 }
 
+export interface IContractStatusStats {
+  total: number
+  DRAFT: number
+  PENDING_SIGNATURE: number
+  ACTIVE: number
+  EXPIRED: number
+  TERMINATED: number
+  RENEWED: number
+}
+
 export interface IPaginatedContracts {
   data: IEmployeeContract[]
   meta: {
@@ -97,4 +107,5 @@ export interface IPaginatedContracts {
     limit: number
     totalPages: number
   }
+  stats: IContractStatusStats
 }

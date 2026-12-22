@@ -74,9 +74,11 @@ export function useContractsManagement() {
   const [selectedContract, setSelectedContract] = useState<IContract | null>(null)
 
   // Query contracts with active tab filter
-  const { data: contractsResponse, isLoading } = useContracts(
-    activeTab !== "all" ? { status: activeTab, limit: 100 } : { limit: 100 },
-  )
+  const {
+    data: contractsResponse,
+    isLoading,
+    isFetching,
+  } = useContracts(activeTab !== "all" ? { status: activeTab, limit: 100 } : { limit: 100 })
   const contracts = contractsResponse?.data ?? EMPTY_CONTRACTS
   const updateMutation = useUpdateContract()
 
@@ -208,16 +210,35 @@ export function useContractsManagement() {
 
   const getTabCount = useCallback(
     (tabId: ContractStatus | "all") => {
-      if (tabId === "all") return contracts.length
-      return contracts.filter((c) => c.status === tabId).length
+      const stats = contractsResponse?.stats
+      if (!stats) return 0
+      switch (tabId) {
+        case "all":
+          return stats.total
+        case CONTRACT_STATUS.DRAFT:
+          return stats.DRAFT
+        case CONTRACT_STATUS.PENDING_SIGNATURE:
+          return stats.PENDING_SIGNATURE
+        case CONTRACT_STATUS.ACTIVE:
+          return stats.ACTIVE
+        case CONTRACT_STATUS.EXPIRED:
+          return stats.EXPIRED
+        case CONTRACT_STATUS.TERMINATED:
+          return stats.TERMINATED
+        case CONTRACT_STATUS.RENEWED:
+          return stats.RENEWED
+        default:
+          return 0
+      }
     },
-    [contracts],
+    [contractsResponse?.stats],
   )
 
   return {
     contracts: pagedContracts,
     rawContracts: contracts,
     isLoading,
+    isFetching,
     totalItems: filteredContracts.length,
     totalPages,
     currentPage: page,

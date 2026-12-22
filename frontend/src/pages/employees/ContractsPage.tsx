@@ -25,6 +25,7 @@ export default function ContractsPage() {
   const {
     contracts,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     currentPage,
@@ -93,7 +94,7 @@ export default function ContractsPage() {
         keyExtractor={(contract) => contract.id}
         onRowClick={handleEdit}
         activeRowKey={modalMode ? (selectedContract?.id ?? null) : null}
-        isLoading={isLoading}
+        isLoading={isLoading || isFetching}
         emptyState={{
           title: t("employees:contractsInsurance.contractsPage.emptyTitle"),
           description: t("employees:contractsInsurance.contractsPage.emptyDescription"),
