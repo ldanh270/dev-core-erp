@@ -43,7 +43,9 @@ function PersonalEmployeeLinkForm({
   const { t } = useLocale()
   const updateLink = useUpdatePersonalEmployeeLink()
   const [selectedEmployeeId, setSelectedEmployeeId] = useState(initialEmployeeId)
-  const activeEmployees = employees.filter((employee) => employee.status === EMPLOYEE_STATUS.ACTIVE)
+  const activeEmployees = employees.filter(
+    (employee) => employee.status === EMPLOYEE_STATUS.ACTIVE && employee.id !== profile.id,
+  )
   const isUnchanged = selectedEmployeeId === initialEmployeeId
 
   const handleSave = () => {
