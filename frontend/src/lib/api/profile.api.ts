@@ -82,7 +82,7 @@ export const updatePersonalEmployeeLink = async (
   personalEmployeeId: string | null,
 ): Promise<IProfileDto> => {
   const response = await apiClient.patch<IApiResponse<IProfileDto>>(
-    "/profile/me/personal-employee",
+    "/profile/me/personal-employee-link",
     {
       personalEmployeeId,
     },
