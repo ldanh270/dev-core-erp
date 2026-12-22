@@ -1,4 +1,4 @@
-import { IconBox, PageCard, SectionHeader, StatusPill } from "@/components/common"
+import { IconBox, PageCard, StatusPill } from "@/components/common"
 import {
   EMPLOYEE_STATUS,
   EMPLOYEE_TYPE,
@@ -96,9 +96,8 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
   return (
     <div className="space-y-6">
       {/* Personal & Identity Card */}
-      <PageCard>
-        <SectionHeader title={t("auth:profile.overview.personalInfoTitle")} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
+      <PageCard title={t("auth:profile.overview.personalInfoTitle")}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox icon={User} colorClass="bg-primary/10 text-primary" size="sm" />
             <div>
@@ -162,9 +161,8 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
       </PageCard>
 
       {/* Contact Information Card */}
-      <PageCard>
-        <SectionHeader title={t("auth:profile.overview.contactInfoTitle")} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
+      <PageCard title={t("auth:profile.overview.contactInfoTitle")}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox
               icon={Mail}
@@ -198,9 +196,8 @@ export function ProfileOverviewSection({ profile }: IProfileOverviewSectionProps
       </PageCard>
 
       {/* Job & Contract Configuration Card */}
-      <PageCard>
-        <SectionHeader title={t("auth:profile.overview.jobInfoTitle")} />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6 mt-2">
+      <PageCard title={t("auth:profile.overview.jobInfoTitle")}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
           <div className="flex items-center gap-3 py-1 border-b border-border/20 md:border-none">
             <IconBox
               icon={Briefcase}

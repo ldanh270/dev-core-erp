@@ -4,7 +4,11 @@
  */
 export { PageCard } from "./PageCard"
 export { PageContainer, type PageContainerVariant } from "./PageContainer"
-export { SectionHeader } from "./SectionHeader"
+export {
+  SectionHeader,
+  type ISectionHeaderLinkAction,
+  type ISectionHeaderProps,
+} from "./SectionHeader"
 export { StatRow } from "./StatRow"
 export { StatCard, type IStatCardProps } from "./StatCard"
 export { IconBox } from "./IconBox"

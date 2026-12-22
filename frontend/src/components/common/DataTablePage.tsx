@@ -3,15 +3,12 @@ import { AppPagination } from "@/components/common/AppPagination"
 import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
 import { SearchInput } from "@/components/common/SearchInput"
-import { SectionHeader } from "@/components/common/SectionHeader"
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/use-locale"
 import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
-import { type ReactNode, useCallback, useMemo, useState } from "react"
-
-import type { LucideIcon } from "lucide-react"
+import { useCallback, useMemo, useState } from "react"
 
 import type { IDataTableColumn, IDataTablePageProps, IDataTableTabItem } from "./data-table.types"
 import { DataTableGrid } from "./data-table/DataTableGrid"
@@ -27,33 +24,6 @@ export type {
   IDataTableDetailDrawerConfig,
   IDataTablePageProps,
 } from "./data-table.types"
-
-interface IDataTableHeaderCardProps {
-  title?: string
-  description?: string
-  cardIcon?: LucideIcon
-  cardIconClassName?: string
-  headerActions?: ReactNode
-}
-
-function DataTableHeaderCard({
-  title,
-  description,
-  cardIcon: CardIcon,
-  cardIconClassName,
-  headerActions,
-}: IDataTableHeaderCardProps) {
-  return (
-    <SectionHeader
-      title={title ?? ""}
-      description={description}
-      icon={CardIcon}
-      iconClassName={cardIconClassName}
-      action={headerActions}
-      className="mb-0 shrink-0 border-b border-border bg-card px-5 py-3.5"
-    />
-  )
-}
 
 interface IDataTableTabsProps {
   items: IDataTableTabItem[]
@@ -116,8 +86,6 @@ export function DataTablePage<T>({
   headerActions,
   subHeader,
   variant = "viewport",
-  cardIcon,
-  cardIconClassName,
   className,
   containerClassName,
   density = "normal",
@@ -236,24 +204,21 @@ export function DataTablePage<T>({
     toolbarActions || (variant !== "card" && (headerActions || renderedPrimaryAction)),
   )
 
+  const showCardHeader = variant === "card" && Boolean(title || headerActions)
+
   const cardElement = (
     <PageCard
       padding="none"
+      title={showCardHeader ? title : undefined}
+      description={showCardHeader ? description : undefined}
+      headerAction={showCardHeader ? headerActions : undefined}
       className={cn(
-        "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-border bg-card shadow-xs",
+        "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden",
+        variant !== "card" && "border border-border shadow-xs",
         className,
       )}
+      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      {/* Header section when rendered as an embedded card */}
-      {variant === "card" && (title || headerActions) && (
-        <DataTableHeaderCard
-          title={title}
-          description={description}
-          cardIcon={cardIcon}
-          cardIconClassName={cardIconClassName}
-          headerActions={headerActions}
-        />
-      )}
 
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (

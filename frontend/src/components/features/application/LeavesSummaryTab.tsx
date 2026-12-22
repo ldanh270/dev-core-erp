@@ -3,7 +3,6 @@ import {
   EmptyState,
   type IDataTableColumn,
   PageCard,
-  SectionHeader,
 } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TYPOGRAPHY } from "@/config/typography.config"
@@ -186,8 +185,7 @@ export function LeavesSummaryTab({
       keyExtractor={(row) => row.id}
       extraContent={
         <div className="space-y-4">
-          <PageCard padding="sm" className="space-y-3">
-            <SectionHeader title={t("leave:balance.historyTitle")} />
+          <PageCard padding="sm" title={t("leave:balance.historyTitle")} bodyClassName="space-y-3">
             {adjustments.length === 0 ? (
               <EmptyState
                 className="py-6"

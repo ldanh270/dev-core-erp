@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { PersonalEmployeeLinkSection } from "@/components/features/profile/PersonalEmployeeLinkSection"
 import { useLocale } from "@/hooks/use-locale"
 import type { IProfileDto } from "@/types/profile.types"
@@ -88,8 +88,7 @@ export function ProfileOverviewSidebar({
       </PageCard>
 
       {/* Account Settings Card */}
-      <PageCard>
-        <SectionHeader title={t("auth:profile.sidebar.systemAccountTitle")} />
+      <PageCard title={t("auth:profile.sidebar.systemAccountTitle")}>
         <div className="space-y-3.5">
           <div className="flex justify-between items-center py-1.5 border-b border-border/20">
             <span className="text-xs text-muted-foreground font-medium">

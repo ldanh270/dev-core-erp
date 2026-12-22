@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { Label } from "@/components/ui/label"
 import {
   Select,
@@ -47,11 +47,11 @@ export function ApplicantIntakeSourceCard({
   const { t, locale } = useLocale()
 
   return (
-    <PageCard className="min-w-0">
-      <SectionHeader
-        title={t("recruitment:postingsIntake.applicantIntake.sourceCard.title")}
-        description={t("recruitment:postingsIntake.applicantIntake.sourceCard.description")}
-      />
+    <PageCard
+      title={t("recruitment:postingsIntake.applicantIntake.sourceCard.title")}
+      description={t("recruitment:postingsIntake.applicantIntake.sourceCard.description")}
+      className="min-w-0"
+    >
       <div className="grid gap-5 md:grid-cols-2">
         <div className="grid gap-2">
           <Label className={TYPOGRAPHY.FORM_LABEL}>

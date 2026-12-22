@@ -7,7 +7,6 @@ import { formatDateTime } from "@/utils/formatters"
 
 import {
   AlertTriangle,
-  BrainCircuit,
   CalendarDays,
   CheckCircle2,
   Inbox,
@@ -40,25 +39,20 @@ export function ProjectCapacityBoard() {
   return !canForecast ? null : (
     <PageCard className="p-6 flex-1 min-h-0 flex flex-col overflow-hidden">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between shrink-0">
-        <SectionHeader
-          hideDivider
-          icon={BrainCircuit}
-          title={t("project:coreDashboard.capacityCopilot.boardTitle")}
-          description={
-            <>
-              <p className="max-w-2xl text-sm text-muted-foreground">
-                {t("project:coreDashboard.capacityCopilot.boardDescription")}
-              </p>
-              {generatedAt ? (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("project:coreDashboard.capacityCopilot.lastUpdated", {
-                    time: formatDateTime(generatedAt),
-                  })}
-                </p>
-              ) : null}
-            </>
-          }
-        />
+        <div className="min-w-0">
+          <SectionHeader
+            hideDivider
+            title={t("project:coreDashboard.capacityCopilot.boardTitle")}
+            description={t("project:coreDashboard.capacityCopilot.boardDescription")}
+          />
+          {generatedAt ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t("project:coreDashboard.capacityCopilot.lastUpdated", {
+                time: formatDateTime(generatedAt),
+              })}
+            </p>
+          ) : null}
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button

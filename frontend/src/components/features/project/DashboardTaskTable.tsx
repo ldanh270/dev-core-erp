@@ -1,12 +1,10 @@
 import { DataTablePage, type IDataTableColumn, type IDataTablePageProps } from "@/components/common"
 import type { ITask } from "@/types/task.types"
 
-import { ClipboardList, Inbox } from "lucide-react"
+import { Inbox } from "lucide-react"
 
 export interface IDashboardTaskTableProps {
   title: string
-  description: string
-  cardIconClassName?: string
   className?: string
   density?: "normal" | "compact"
   tabs?: IDataTablePageProps<ITask>["tabs"]
@@ -28,8 +26,6 @@ export interface IDashboardTaskTableProps {
 /** Paginated task list table for the Project Dashboard view. */
 export function DashboardTaskTable({
   title,
-  description,
-  cardIconClassName,
   className,
   density,
   tabs,
@@ -52,10 +48,7 @@ export function DashboardTaskTable({
       variant="card"
       className={className ?? "h-full"}
       density={density}
-      cardIcon={ClipboardList}
-      cardIconClassName={cardIconClassName}
       title={title}
-      description={description}
       tabs={tabs}
       columns={columns}
       data={data}

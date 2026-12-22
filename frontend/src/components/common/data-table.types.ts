@@ -103,8 +103,6 @@ export interface IDataTablePageProps<T> {
   headerActions?: ReactNode
   subHeader?: ReactNode
   variant?: "viewport" | "fluid" | "card"
-  cardIcon?: LucideIcon
-  cardIconClassName?: string
   className?: string
   // Optional className forwarded to the outer PageContainer wrapper.
   containerClassName?: string

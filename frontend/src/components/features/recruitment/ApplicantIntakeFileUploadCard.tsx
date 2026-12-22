@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { APPLICANT_IMPORT_MAX_FILE_SIZE_LABEL } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
@@ -21,11 +21,10 @@ export function ApplicantIntakeFileUploadCard({
   const { t } = useLocale()
 
   return (
-    <PageCard>
-      <SectionHeader
-        title={t("recruitment:postingsIntake.applicantIntake.fileUpload.title")}
-        description={t("recruitment:postingsIntake.applicantIntake.fileUpload.description")}
-      />
+    <PageCard
+      title={t("recruitment:postingsIntake.applicantIntake.fileUpload.title")}
+      description={t("recruitment:postingsIntake.applicantIntake.fileUpload.description")}
+    >
       <input
         ref={fileRef}
         type="file"

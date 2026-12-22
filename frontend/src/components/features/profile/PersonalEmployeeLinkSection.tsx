@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   Select,
@@ -124,8 +124,7 @@ export function PersonalEmployeeLinkSection({ profile }: IPersonalEmployeeLinkSe
   const linkKey = profile.personalEmployee?.id ?? PERSONAL_EMPLOYEE_LINK_SELF
 
   return !canManageLink ? null : (
-    <PageCard className="space-y-4">
-      <SectionHeader title={t("auth:profile.employeeLink.title")} />
+    <PageCard title={t("auth:profile.employeeLink.title")} bodyClassName="space-y-4">
       <p className="text-sm text-muted-foreground">{t("auth:profile.employeeLink.description")}</p>
 
       <PersonalEmployeeLinkForm

@@ -10,7 +10,7 @@ import type { IProjectMember } from "@/types/project.types"
 
 import { useMemo } from "react"
 
-import { FolderKanban, Plus } from "lucide-react"
+import { Plus } from "lucide-react"
 
 function ProjectKanbanSkeleton() {
   return (
@@ -109,7 +109,6 @@ export function ProjectKanbanTab({ projectId, teamLeader, user }: IProjectKanban
           toolbarLeft={
             <SectionHeader
               hideDivider
-              icon={FolderKanban}
               title={t("project:tasksKanban.kanban.board.title")}
               description={t("project:tasksKanban.kanban.board.subtitle")}
             />

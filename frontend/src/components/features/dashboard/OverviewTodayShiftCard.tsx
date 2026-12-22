@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { useVirtualScanner } from "@/hooks/attendance/use-virtual-scanner"
@@ -72,22 +72,23 @@ export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodaySh
   const progressPercent = Math.min(100, Math.round((workedMinutes / targetMinutes) * 100))
 
   return (
-    <PageCard padding="sm" className="flex h-full flex-col justify-between gap-4">
+    <PageCard
+      padding="sm"
+      title={ATTENDANCE_MESSAGES.SCANNER.TODAY_SHIFT}
+      headerAction={
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-mono text-xs font-semibold text-foreground tabular-nums">
+          <Clock className="size-3.5 text-primary" />
+          {currentTime.toLocaleTimeString(dateLocale, {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          })}
+        </span>
+      }
+      className="h-full"
+      bodyClassName="flex flex-col justify-between gap-4"
+    >
       <div className="space-y-3.5">
-        <SectionHeader
-          title={ATTENDANCE_MESSAGES.SCANNER.TODAY_SHIFT}
-          action={
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-mono text-xs font-semibold text-foreground tabular-nums">
-              <Clock className="size-3.5 text-primary" />
-              {currentTime.toLocaleTimeString(dateLocale, {
-                hour: "2-digit",
-                minute: "2-digit",
-                second: "2-digit",
-              })}
-            </span>
-          }
-        />
-
         <div className="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-2.5">
           <p className="text-xs font-medium text-muted-foreground">{formattedDate}</p>
           <p className="mt-0.5 truncate text-sm font-semibold text-foreground">

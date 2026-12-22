@@ -125,7 +125,7 @@ export const viProjectCoreDashboard = {
     emptyTasksTitle: "Không có công việc nào",
     emptyAssignedDescription: "Không có công việc nào được giao cho bạn.",
     emptyReportedDescription: "Chưa có công việc nào do bạn tạo hoặc báo cáo.",
-    myProjectsTitle: "Dự án của tôi ({{count}})",
+    myProjectsTitle: "Dự án của tôi",
     myProjectsDescription: "Các dự án bạn tham gia hoặc quản lý",
     emptyProjectsTitle: "Chưa có dự án nào",
     emptyProjectsDescription: "Bạn chưa được tham gia vào dự án nào.",

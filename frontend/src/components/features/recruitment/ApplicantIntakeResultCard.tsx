@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { ResultMetric } from "@/components/features/recruitment/ResultMetric"
 import { useLocale } from "@/hooks/use-locale"
 import type { IApplicantImportResult } from "@/types/recruitment.types"
@@ -13,8 +13,7 @@ export function ApplicantIntakeResultCard({ result }: IApplicantIntakeResultCard
   const { t } = useLocale()
 
   return (
-    <PageCard>
-      <SectionHeader title={t("recruitment:postingsIntake.applicantIntake.result.title")} />
+    <PageCard title={t("recruitment:postingsIntake.applicantIntake.result.title")}>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <ResultMetric
           label={t("recruitment:postingsIntake.applicantIntake.result.metrics.total")}

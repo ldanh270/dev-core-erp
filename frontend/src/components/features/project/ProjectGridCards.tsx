@@ -1,8 +1,6 @@
-import { CardsGrid, SectionHeader } from "@/components/common"
+import { CardsGrid, type ISectionHeaderLinkAction, PageCard } from "@/components/common"
 import { useLocale } from "@/hooks/use-locale"
 import type { IProject } from "@/types/project.types"
-
-import type { ReactNode } from "react"
 
 import { Folder } from "lucide-react"
 
@@ -17,7 +15,7 @@ export interface IProjectGridCardsProps {
   maxHeight?: string
   maxItems?: number
   gridColsClassName?: string
-  action?: ReactNode
+  actionLink?: ISectionHeaderLinkAction
   className?: string
 }
 
@@ -31,22 +29,21 @@ export function ProjectGridCards({
   maxHeight,
   maxItems,
   gridColsClassName,
-  action,
+  actionLink,
   className,
 }: IProjectGridCardsProps) {
   const { t } = useLocale()
   const visibleProjects = maxItems ? projects.slice(0, maxItems) : projects
 
   return (
-    <div className={className ? `shrink-0 space-y-3 ${className}` : "shrink-0 space-y-3"}>
-      <SectionHeader
-        icon={Folder}
-        title={t("project:coreDashboard.dashboard.myProjectsTitle", { count: projects.length })}
-        description={t("project:coreDashboard.dashboard.myProjectsDescription")}
-        action={action}
-        className="mb-0"
-      />
-
+    <PageCard
+      padding="sm"
+      title={t("project:coreDashboard.dashboard.myProjectsTitle")}
+      count={projects.length}
+      headerActionLink={actionLink}
+      className={className}
+      bodyClassName="flex min-h-0 flex-col"
+    >
       <CardsGrid<IProject>
         items={visibleProjects}
         isLoading={isLoading}
@@ -70,6 +67,6 @@ export function ProjectGridCards({
           />
         )}
       />
-    </div>
+    </PageCard>
   )
 }

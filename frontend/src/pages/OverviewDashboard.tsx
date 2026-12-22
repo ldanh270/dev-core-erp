@@ -1,4 +1,4 @@
-import { DashboardLayout, PageCard, SplitLayout } from "@/components/common"
+import { DashboardLayout, SplitLayout } from "@/components/common"
 import { SubmitApplicationModal } from "@/components/features/application/SubmitApplicationModal"
 import { WeeklyScheduleCalendar } from "@/components/features/attendance/WeeklyScheduleCalendar"
 import { OverviewKpiStrip } from "@/components/features/dashboard/OverviewKpiStrip"
@@ -15,9 +15,6 @@ import { useProjectDashboard } from "@/hooks/project/use-project-dashboard"
 import { useLocale } from "@/hooks/use-locale"
 
 import { useState } from "react"
-
-import { ArrowRight } from "lucide-react"
-import { Link } from "react-router-dom"
 
 /**
  * Native DevCore ERP Personal Overview Dashboard powered by `DashboardLayout`.
@@ -99,30 +96,23 @@ export default function OverviewDashboard() {
           gapClassName="gap-4"
           className="flex-none items-stretch"
           left={
-            <PageCard padding="sm" className="flex h-full flex-col">
-              <ProjectGridCards
-                projects={projects}
-                isLoading={isLoadingProjects}
-                currentUserId={user?.id}
-                hasAnyPermission={hasAnyPermission}
-                maxItems={3}
-                gridColsClassName="grid-cols-1"
-                className="flex min-h-0 flex-1 flex-col"
-                action={
-                  <Link
-                    to={ROUTES.PROJECT.LIST}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
-                  >
-                    <span>{t("common:overview.viewAll")}</span>
-                    <ArrowRight className="size-3.5" />
-                  </Link>
-                }
-                onSelectProject={(projectId) => {
-                  sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
-                  navigate(`/project/${projectId}/overview`)
-                }}
-              />
-            </PageCard>
+            <ProjectGridCards
+              projects={projects}
+              isLoading={isLoadingProjects}
+              currentUserId={user?.id}
+              hasAnyPermission={hasAnyPermission}
+              maxItems={3}
+              gridColsClassName="grid-cols-1"
+              className="h-full"
+              actionLink={{
+                label: t("common:overview.viewAll"),
+                to: ROUTES.PROJECT.LIST,
+              }}
+              onSelectProject={(projectId) => {
+                sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
+                navigate(`/project/${projectId}/overview`)
+              }}
+            />
           }
           right={
             <DashboardTaskTablesLayout
