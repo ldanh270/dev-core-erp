@@ -296,7 +296,7 @@ function HistoryTableRow({
         {isDraft ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="size-8  p-0 rounded-full">
+              <Button variant="ghost" className="relative size-8 p-0 rounded-full">
                 <span className="sr-only">
                   {t("payroll:managementPayslips.historyTable.openMenu")}
                 </span>
