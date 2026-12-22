@@ -1,9 +1,4 @@
-import {
-  DataTablePage,
-  EmptyState,
-  type IDataTableColumn,
-  PageCard,
-} from "@/components/common"
+import { DataTablePage, type IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useMyLeaveBalance } from "@/hooks/leave/use-leave"
@@ -164,6 +159,61 @@ export function LeavesSummaryTab({
 
   const adjustments = balance?.adjustments ?? []
 
+  const adjustmentColumns = useMemo<IDataTableColumn<ILeaveBalanceAdjustment>[]>(
+    () => [
+      {
+        id: "createdAt",
+        header: t("leave:balance.colDate"),
+        className: "text-xs tabular-nums text-muted-foreground whitespace-nowrap",
+        cell: (adj) => formatDate(adj.createdAt),
+      },
+      {
+        id: "type",
+        header: t("leave:balance.colType"),
+        cell: (adj) => (
+          <Badge variant="secondary" className="text-[11px]">
+            {getAdjustmentTypeLabel(adj.type, t)}
+          </Badge>
+        ),
+      },
+      {
+        id: "days",
+        header: t("leave:balance.colDays"),
+        align: "right",
+        cell: (adj) => (
+          <span
+            className={cn(
+              "text-xs font-bold tabular-nums",
+              adj.days > 0 ? "text-success" : "text-destructive",
+            )}
+          >
+            {adj.days > 0 ? `+${adj.days}` : adj.days}
+          </span>
+        ),
+      },
+      {
+        id: "reason",
+        header: t("leave:balance.colReason"),
+        className: "text-xs text-foreground",
+        cell: (adj) => adj.reason,
+      },
+      {
+        id: "period",
+        header: t("leave:balance.colPeriod"),
+        className: "text-xs text-muted-foreground tabular-nums whitespace-nowrap",
+        cell: (adj) =>
+          adj.payrollMonth && adj.payrollYear ? `${adj.payrollMonth}/${adj.payrollYear}` : "—",
+      },
+      {
+        id: "createdByName",
+        header: t("leave:balance.colActor"),
+        className: "text-xs text-muted-foreground whitespace-nowrap",
+        cell: (adj) => adj.createdByName,
+      },
+    ],
+    [t],
+  )
+
   return (
     <DataTablePage<ILeaveSummaryRow>
       title={t("leave:balance.title", { year: currentYear })}
@@ -185,60 +235,18 @@ export function LeavesSummaryTab({
       keyExtractor={(row) => row.id}
       extraContent={
         <div className="space-y-4">
-          <PageCard padding="sm" title={t("leave:balance.historyTitle")} bodyClassName="space-y-3">
-            {adjustments.length === 0 ? (
-              <EmptyState
-                className="py-6"
-                message={t("leave:balance.historyEmpty", { year: currentYear })}
-              />
-            ) : (
-              <div className="overflow-x-auto rounded-lg border border-border/60">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-border/60 bg-muted/40 text-muted-foreground">
-                      <th className="px-3 py-2 font-semibold">{t("leave:balance.colDate")}</th>
-                      <th className="px-3 py-2 font-semibold">{t("leave:balance.colType")}</th>
-                      <th className="px-3 py-2 text-right font-semibold">
-                        {t("leave:balance.colDays")}
-                      </th>
-                      <th className="px-3 py-2 font-semibold">{t("leave:balance.colReason")}</th>
-                      <th className="px-3 py-2 font-semibold">{t("leave:balance.colPeriod")}</th>
-                      <th className="px-3 py-2 font-semibold">{t("leave:balance.colActor")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border/50">
-                    {adjustments.map((adj) => (
-                      <tr key={adj.id} className="hover:bg-muted/20">
-                        <td className="px-3 py-2 tabular-nums text-muted-foreground">
-                          {formatDate(adj.createdAt)}
-                        </td>
-                        <td className="px-3 py-2">
-                          <Badge variant="secondary" className="text-[11px]">
-                            {getAdjustmentTypeLabel(adj.type, t)}
-                          </Badge>
-                        </td>
-                        <td
-                          className={cn(
-                            "px-3 py-2 text-right font-bold tabular-nums",
-                            adj.days > 0 ? "text-success" : "text-destructive",
-                          )}
-                        >
-                          {adj.days > 0 ? `+${adj.days}` : adj.days}
-                        </td>
-                        <td className="px-3 py-2 text-foreground">{adj.reason}</td>
-                        <td className="px-3 py-2 text-muted-foreground tabular-nums">
-                          {adj.payrollMonth && adj.payrollYear
-                            ? `${adj.payrollMonth}/${adj.payrollYear}`
-                            : "—"}
-                        </td>
-                        <td className="px-3 py-2 text-muted-foreground">{adj.createdByName}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </PageCard>
+          <DataTablePage<ILeaveBalanceAdjustment>
+            variant="card"
+            density="compact"
+            title={t("leave:balance.historyTitle")}
+            columns={adjustmentColumns}
+            data={adjustments}
+            isLoading={isLoading}
+            keyExtractor={(adj) => adj.id}
+            emptyState={{
+              title: t("leave:balance.historyEmpty", { year: currentYear }),
+            }}
+          />
           {extraContent}
         </div>
       }

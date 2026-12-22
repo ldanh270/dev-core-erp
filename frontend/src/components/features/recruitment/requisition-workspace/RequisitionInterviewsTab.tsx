@@ -1,18 +1,20 @@
-import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/StatusPill"
+import { DataTablePage, type IDataTableColumn, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { getInterviewRoundStatusLabel } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IKanbanApplication } from "@/types/recruitment.types"
 import { formatDateTime } from "@/utils/formatters"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import { Plus } from "lucide-react"
 
 import { ScheduleInterviewDialog } from "../ScheduleInterviewDialog"
-import { EmptyRow } from "./EmptyRow"
-import { WorkspaceHeader } from "./WorkspaceHeader"
+
+interface IRequisitionInterviewRow {
+  application: IKanbanApplication
+  interview: NonNullable<IKanbanApplication["interviewRounds"]>[number]
+}
 
 interface IRequisitionInterviewsTabProps {
   applications: IKanbanApplication[]
@@ -21,8 +23,8 @@ interface IRequisitionInterviewsTabProps {
 }
 
 /**
- * Pure UI presentational tab presenting aggregated interview schedules
- * for all candidates under the current job requisition.
+ * Tab presenting aggregated interview schedules for all candidates
+ * under the current job requisition, powered by DataTablePage.
  */
 export function RequisitionInterviewsTab({
   applications,
@@ -31,88 +33,98 @@ export function RequisitionInterviewsTab({
 }: IRequisitionInterviewsTabProps) {
   const { t } = useLocale()
   const [isScheduleOpen, setIsScheduleOpen] = useState(false)
-  const interviews = applications.flatMap((application) =>
-    (application.interviewRounds ?? []).map((interview) => ({ application, interview })),
+
+  const interviews = useMemo<IRequisitionInterviewRow[]>(
+    () =>
+      applications.flatMap((application) =>
+        (application.interviewRounds ?? []).map((interview) => ({ application, interview })),
+      ),
+    [applications],
+  )
+
+  const columns = useMemo<IDataTableColumn<IRequisitionInterviewRow>[]>(
+    () => [
+      {
+        id: "candidate",
+        header: t("recruitment:coreDashboard.requisitionDetail.interviews.candidateCol"),
+        cell: ({ application }) => (
+          <div>
+            <p className="font-medium">{application.candidate.fullName}</p>
+            <p className="text-xs text-muted-foreground">{application.candidate.email}</p>
+          </div>
+        ),
+      },
+      {
+        id: "round",
+        header: t("recruitment:coreDashboard.requisitionDetail.interviews.roundCol"),
+        cell: ({ interview }) => (
+          <div>
+            <p className="font-medium">{interview.title}</p>
+            <p className="text-xs text-muted-foreground">
+              {t("recruitment:coreDashboard.requisitionDetail.interviews.roundMeta", {
+                round: interview.roundNumber,
+                minutes: interview.durationMinutes,
+              })}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "time",
+        header: t("recruitment:coreDashboard.requisitionDetail.interviews.timeCol"),
+        className: "text-muted-foreground",
+        cell: ({ interview }) => formatDateTime(interview.scheduledAt),
+      },
+      {
+        id: "status",
+        header: t("recruitment:coreDashboard.requisitionDetail.interviews.statusCol"),
+        cell: ({ interview }) => (
+          <StatusPill label={getInterviewRoundStatusLabel(interview.status)} variant="info" />
+        ),
+      },
+    ],
+    [t],
   )
 
   return (
-    <PageCard padding="sm">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <WorkspaceHeader
-          title={t("recruitment:coreDashboard.requisitionDetail.interviews.title")}
-          description={t("recruitment:coreDashboard.requisitionDetail.interviews.description")}
-          count={interviews.length}
-        />
-        {canSchedule && (
-          <Button
-            className="rounded-full"
-            onClick={() => {
-              setIsScheduleOpen(true)
-            }}
-          >
-            <Plus className="mr-2 size-4" />
-            {t("recruitment:coreDashboard.requisitionDetail.interviews.scheduleButton")}
-          </Button>
-        )}
-      </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b text-left text-muted-foreground">
-            <tr>
-              <th className="p-3">
-                {t("recruitment:coreDashboard.requisitionDetail.interviews.candidateCol")}
-              </th>
-              <th className="p-3">
-                {t("recruitment:coreDashboard.requisitionDetail.interviews.roundCol")}
-              </th>
-              <th className="p-3">
-                {t("recruitment:coreDashboard.requisitionDetail.interviews.timeCol")}
-              </th>
-              <th className="p-3">
-                {t("recruitment:coreDashboard.requisitionDetail.interviews.statusCol")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {interviews.map(({ application, interview }) => (
-              <tr key={interview.id} className="border-b last:border-0">
-                <td className="p-3">
-                  <p className="font-medium">{application.candidate.fullName}</p>
-                  <p className="text-xs text-muted-foreground">{application.candidate.email}</p>
-                </td>
-                <td className="p-3">
-                  <p className="font-medium">{interview.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {t("recruitment:coreDashboard.requisitionDetail.interviews.roundMeta", {
-                      round: interview.roundNumber,
-                      minutes: interview.durationMinutes,
-                    })}
-                  </p>
-                </td>
-                <td className="p-3 text-muted-foreground">
-                  {formatDateTime(interview.scheduledAt)}
-                </td>
-                <td className="p-3">
-                  <StatusPill
-                    label={getInterviewRoundStatusLabel(interview.status)}
-                    variant="info"
-                  />
-                </td>
-              </tr>
-            ))}
-            <EmptyRow
-              visible={interviews.length === 0}
-              message={t("recruitment:coreDashboard.requisitionDetail.interviews.empty")}
-            />
-          </tbody>
-        </table>
-      </div>
+    <>
+      <DataTablePage<IRequisitionInterviewRow>
+        variant="card"
+        title={t("recruitment:coreDashboard.requisitionDetail.interviews.title")}
+        description={t("recruitment:coreDashboard.requisitionDetail.interviews.description")}
+        headerActions={
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-muted-foreground">
+              {t("recruitment:coreDashboard.workspaceHeader.itemsCount", {
+                count: interviews.length,
+              })}
+            </span>
+            {canSchedule && (
+              <Button
+                className="rounded-full"
+                onClick={() => {
+                  setIsScheduleOpen(true)
+                }}
+              >
+                <Plus className="mr-2 size-4" />
+                {t("recruitment:coreDashboard.requisitionDetail.interviews.scheduleButton")}
+              </Button>
+            )}
+          </div>
+        }
+        columns={columns}
+        data={interviews}
+        keyExtractor={({ interview }) => interview.id}
+        emptyState={{
+          title: t("recruitment:coreDashboard.requisitionDetail.interviews.empty"),
+        }}
+      />
       <ScheduleInterviewDialog
         applications={applications}
         open={isScheduleOpen}
         onOpenChange={setIsScheduleOpen}
         onCreated={onCreated}
       />
-    </PageCard>
+    </>
   )
 }

@@ -2,8 +2,8 @@ import { DetailNotFound, PageCard, PageContainer } from "@/components/common"
 import { StatusPill } from "@/components/common/StatusPill"
 import { RecruitmentWorkspaceSkeleton } from "@/components/features/recruitment/RecruitmentWorkspaceSkeleton"
 import { CreateCandidateDialog } from "@/components/features/recruitment/job-posting-detail/CreateCandidateDialog"
+import { JobPostingApplicantsTab } from "@/components/features/recruitment/job-posting-detail/JobPostingApplicantsTab"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ROUTES } from "@/config/routes.config"
 import { useJobPostingDetail } from "@/hooks/recruitment/use-job-posting-detail"
@@ -18,9 +18,7 @@ import {
   ArrowLeft,
   ExternalLink,
   FileSpreadsheet,
-  Plus,
   RefreshCw,
-  Search,
   Users,
 } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
@@ -196,88 +194,16 @@ export default function JobPostingDetailPage() {
         </TabsContent>
 
         <TabsContent value="applicants">
-          <PageCard padding="sm">
-            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="relative max-w-sm flex-1">
-                <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-                <Input
-                  value={query}
-                  onChange={(event) => {
-                    setQuery(event.target.value, { replace: true })
-                  }}
-                  className="h-9 rounded-full pl-9 text-xs"
-                  placeholder={t(
-                    "recruitment:postingsIntake.postingDetail.applicants.searchPlaceholder",
-                  )}
-                />
-              </div>
-              <Button
-                className="rounded-full text-xs font-bold"
-                onClick={() => {
-                  setIsCreateOpen(true)
-                }}
-              >
-                <Plus className="mr-1.5 size-3.5" />
-                {t("recruitment:postingsIntake.postingDetail.applicants.addButton")}
-              </Button>
-            </div>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b text-left text-muted-foreground">
-                  <tr>
-                    <th className="p-3">
-                      {t("recruitment:postingsIntake.postingDetail.applicants.columns.candidate")}
-                    </th>
-                    <th className="p-3">
-                      {t("recruitment:postingsIntake.postingDetail.applicants.columns.contact")}
-                    </th>
-                    <th className="p-3">
-                      {t("recruitment:postingsIntake.postingDetail.applicants.columns.stage")}
-                    </th>
-                    <th className="p-3">
-                      {t("recruitment:postingsIntake.postingDetail.applicants.columns.assignee")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredCandidates.map((application) => (
-                    <tr key={application.id} className="border-b last:border-0">
-                      <td className="p-3 font-medium">
-                        {application.candidate.fullName}
-                        <p className="mt-0.5 font-mono text-xs font-normal text-muted-foreground">
-                          #{application.id.substring(0, 6)}
-                        </p>
-                      </td>
-                      <td className="p-3 text-muted-foreground">
-                        {application.candidate.email}
-                        <p className="mt-0.5 text-xs">{application.candidate.phone ?? ""}</p>
-                      </td>
-                      <td className="p-3">
-                        <StatusPill
-                          label={
-                            application.pipelineStage?.name ??
-                            t("recruitment:postingsIntake.postingDetail.applicants.defaultStage")
-                          }
-                          variant="info"
-                        />
-                      </td>
-                      <td className="p-3 text-muted-foreground">
-                        {application.assignedTo?.fullName ??
-                          t("recruitment:postingsIntake.postingDetail.applicants.unassigned")}
-                      </td>
-                    </tr>
-                  ))}
-                  {filteredCandidates.length === 0 && (
-                    <tr>
-                      <td colSpan={4} className="p-10 text-center text-muted-foreground">
-                        {t("recruitment:postingsIntake.postingDetail.applicants.empty")}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </PageCard>
+          <JobPostingApplicantsTab
+            candidates={filteredCandidates}
+            searchQuery={query}
+            onSearchChange={(value) => {
+              setQuery(value, { replace: true })
+            }}
+            onAddCandidate={() => {
+              setIsCreateOpen(true)
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="kanban">
