@@ -1,6 +1,6 @@
 import type { IDataTableTabItem } from "@/components/common"
 import { RECRUITMENT_OFFER_STATUS, getOfferStatusLabel } from "@/config/entities/recruitment.config"
-import { useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
+import { useOfferStats, useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
@@ -37,6 +37,7 @@ export interface IUseOffersManagementReturn {
   handleViewDetails: (offer: IRecruitmentOffer) => void
   filteredOffers: IRecruitmentOffer[]
   isLoading: boolean
+  isFetching: boolean
   totalItems: number
   totalPages: number
   hasPermission: (permission: string) => boolean
@@ -44,7 +45,7 @@ export interface IUseOffersManagementReturn {
 }
 
 /**
- * Custom hook managing state, pagination, tab filtering, and view modals for OffersPage.
+ * Custom hook managing server-side pagination, status tabs, search, and detail modals for OffersPage.
  * Decouples state from UI presentation per Tier 1 orchestration rules.
  */
 export function useOffersManagement(): IUseOffersManagementReturn {
@@ -77,19 +78,17 @@ export function useOffersManagement(): IUseOffersManagementReturn {
     setPage(1)
   }, [])
 
-  const { data, isLoading } = useOffers({ page, pageSize })
+  const { data, isLoading, isFetching } = useOffers({
+    status: activeTab !== "all" ? activeTab : undefined,
+    search: keyword.trim() || undefined,
+    page,
+    pageSize,
+  })
+  const { data: stats } = useOfferStats()
   const sendOffer = useSendOffer()
 
   const offers = useMemo(() => data?.data ?? [], [data?.data])
   const meta = data?.meta
-
-  const tabCounts = useMemo(() => {
-    const counts = new Map<string, number>([["all", offers.length]])
-    for (const offer of offers) {
-      counts.set(offer.status, (counts.get(offer.status) ?? 0) + 1)
-    }
-    return counts
-  }, [offers])
 
   const tabsConfig = useMemo(
     () => ({
@@ -99,35 +98,20 @@ export function useOffersManagement(): IUseOffersManagementReturn {
           tabId === "all"
             ? t("recruitment:interviewsOffers.offersPage.tabs.all")
             : getOfferStatusLabel(tabId),
-        count: tabCounts.get(tabId) ?? 0,
+        count:
+          tabId === "all"
+            ? (stats?.total ?? 0)
+            : (((stats?.byStatus ? Reflect.get(stats.byStatus, tabId) : 0) as number | undefined) ??
+              0),
       })),
       activeTab,
       onTabChange: handleTabChange,
     }),
-    [activeTab, tabCounts, handleTabChange, t],
+    [activeTab, stats, handleTabChange, t],
   )
 
-  const filteredOffers = useMemo(() => {
-    return offers.filter((offer) => {
-      if (activeTab !== "all" && offer.status !== activeTab) return false
-
-      const searchStr = keyword.toLowerCase().trim()
-      if (!searchStr) return true
-
-      const candidateName = (offer.candidateName ?? offer.candidate?.fullName ?? "").toLowerCase()
-      const jobTitle = (offer.jobTitle ?? "").toLowerCase()
-      const department = (offer.department ?? "").toLowerCase()
-
-      return (
-        candidateName.includes(searchStr) ||
-        jobTitle.includes(searchStr) ||
-        department.includes(searchStr)
-      )
-    })
-  }, [offers, activeTab, keyword])
-
   const hasActiveFilters = activeTab !== "all" || keyword.trim().length > 0
-  const totalItems = meta?.total ?? filteredOffers.length
+  const totalItems = meta?.total ?? offers.length
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
 
   return {
@@ -144,8 +128,9 @@ export function useOffersManagement(): IUseOffersManagementReturn {
     viewOfferOpen,
     setViewOfferOpen,
     handleViewDetails,
-    filteredOffers,
+    filteredOffers: offers,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     hasPermission,

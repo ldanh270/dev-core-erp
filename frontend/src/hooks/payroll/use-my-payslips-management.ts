@@ -23,10 +23,10 @@ export function useMyPayslipsManagement() {
   )
 
   useEffect(() => {
-    if (linkedPayrollId && !linkedPayslip) {
+    if (linkedPayrollId && !isLoading && !linkedPayslip) {
       void refetch()
     }
-  }, [linkedPayrollId, linkedPayslip, refetch])
+  }, [linkedPayrollId, isLoading, linkedPayslip, refetch])
 
   const [view, setView] = useState<"list" | "detail">("list")
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslip | null>(null)
@@ -78,17 +78,18 @@ export function useMyPayslipsManagement() {
     })
   }, [payslips, searchTerm])
 
-  const paginatedPayslips = useMemo(() => {
-    return filteredPayslips.slice((page - 1) * limit, page * limit)
-  }, [filteredPayslips, page, limit])
-
   const totalPages = Math.ceil(filteredPayslips.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
+
+  const paginatedPayslips = useMemo(() => {
+    return filteredPayslips.slice((safePage - 1) * limit, safePage * limit)
+  }, [filteredPayslips, safePage, limit])
 
   return {
     view: isDetailView ? ("detail" as const) : ("list" as const),
     selectedPayslip: activePayslip,
     searchTerm,
-    page,
+    page: safePage,
     limit,
     isLoading,
     paginatedPayslips,

@@ -52,7 +52,8 @@ export function ApplicationList({
   const { t } = useLocale()
   const {
     applications,
-    showLoading,
+    isLoading,
+    isFetching,
     statusFilter,
     typeFilter,
     keyword,
@@ -110,7 +111,8 @@ export function ApplicationList({
       columns={columns}
       data={applications}
       keyExtractor={(app) => app.id}
-      isLoading={showLoading}
+      isLoading={isLoading}
+      isFetching={isFetching}
       onRowClick={onRowClick}
       activeRowKey={activeRowKey}
       detailDrawer={detailDrawer}

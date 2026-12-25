@@ -30,6 +30,7 @@ export default function BackgroundChecksPage() {
     handleViewDetails,
     filteredChecks,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     tabCounts,
@@ -90,6 +91,7 @@ export default function BackgroundChecksPage() {
       data={filteredChecks}
       columns={columns}
       isLoading={isLoading}
+      isFetching={isFetching}
       tabs={tabsConfig}
       keyExtractor={(bgc) => bgc.id}
       onRowClick={handleViewDetails}

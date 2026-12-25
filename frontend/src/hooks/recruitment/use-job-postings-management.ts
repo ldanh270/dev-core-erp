@@ -128,10 +128,16 @@ export function useJobPostingsManagement() {
   }, [postings, activeTab, keyword])
 
   const totalPages = Math.ceil(filteredPostings.length / pageSize) || 1
+  const safeCurrentPage = Math.min(Math.max(page, 1), totalPages)
+
+  const handlePageSizeChange = useCallback((nextSize: number) => {
+    setPageSize(nextSize)
+    setPage(1)
+  }, [])
 
   const paginatedPostings = useMemo(() => {
-    return filteredPostings.slice((page - 1) * pageSize, page * pageSize)
-  }, [filteredPostings, page, pageSize])
+    return filteredPostings.slice((safeCurrentPage - 1) * pageSize, safeCurrentPage * pageSize)
+  }, [filteredPostings, safeCurrentPage, pageSize])
 
   return {
     postings: paginatedPostings,
@@ -139,12 +145,13 @@ export function useJobPostingsManagement() {
     requisitions,
     isLoading,
     canManage,
+    keyword,
     totalItems: filteredPostings.length,
     totalPages,
-    currentPage: page,
+    currentPage: safeCurrentPage,
     setCurrentPage: setPage,
     pageSize,
-    setPageSize,
+    setPageSize: handlePageSizeChange,
     activeTab,
     tabCounts,
     createModalOpen,

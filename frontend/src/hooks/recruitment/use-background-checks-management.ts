@@ -1,4 +1,5 @@
 import {
+  useBackgroundCheckStats,
   useBackgroundChecks,
   useCompleteBackgroundCheck,
   useStartBackgroundCheck,
@@ -24,6 +25,7 @@ export interface IUseBackgroundChecksManagementReturn {
   backgroundChecks: IBackgroundCheck[]
   filteredChecks: IBackgroundCheck[]
   isLoading: boolean
+  isFetching: boolean
   totalItems: number
   totalPages: number
   tabCounts: Record<string, number | undefined>
@@ -33,8 +35,8 @@ export interface IUseBackgroundChecksManagementReturn {
 }
 
 /**
- * Hook managing state, filtering, tab counts, pagination, and modal dialogs for BackgroundChecksPage.
- * Adheres to Tier 1 separation of concerns: keeps page components purely declarative.
+ * Hook managing server-side pagination, status tabs, search, and modal dialogs for BackgroundChecksPage.
+ * Uses `useBackgroundCheckStats` so tab badges remain accurate and never flash to zero on tab switch.
  */
 export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementReturn {
   const { hasPermission } = usePermission()
@@ -50,11 +52,13 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
     setViewBgcOpen(true)
   }, [])
 
-  const { data, isLoading } = useBackgroundChecks({
+  const { data, isLoading, isFetching } = useBackgroundChecks({
     status: activeTab !== "all" ? activeTab : undefined,
+    search: keyword.trim() || undefined,
     page,
     pageSize,
   })
+  const { data: stats } = useBackgroundCheckStats()
 
   const startBgc = useStartBackgroundCheck()
   const completeBgc = useCompleteBackgroundCheck()
@@ -62,28 +66,13 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
   const backgroundChecks = useMemo(() => data?.data ?? [], [data?.data])
   const meta = data?.meta
 
-  const tabCounts = useMemo(() => {
-    const counts: Record<string, number | undefined> = { all: backgroundChecks.length }
-    for (const item of backgroundChecks) {
-      counts[item.status] = (counts[item.status] || 0) + 1
-    }
-    return counts
-  }, [backgroundChecks])
-
-  const filteredChecks = useMemo(() => {
-    return backgroundChecks.filter((bgc) => {
-      const searchStr = keyword.toLowerCase().trim()
-      if (!searchStr) return true
-      const candidateName = (bgc.candidateName || "").toLowerCase()
-      const candidateEmail = (bgc.candidateEmail || "").toLowerCase()
-      const verifiedByName = (bgc.checkedBy?.fullName || bgc.verifiedByName || "").toLowerCase()
-      return (
-        candidateName.includes(searchStr) ||
-        candidateEmail.includes(searchStr) ||
-        verifiedByName.includes(searchStr)
-      )
-    })
-  }, [backgroundChecks, keyword])
+  const tabCounts = useMemo<Record<string, number | undefined>>(
+    () => ({
+      all: stats?.total ?? 0,
+      ...(stats?.byStatus ?? {}),
+    }),
+    [stats],
+  )
 
   const handleSearch = useCallback((val: string) => {
     setKeyword(val)
@@ -96,7 +85,7 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
   }, [])
 
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / pageSize)) : 1
-  const totalItems = meta?.total ?? filteredChecks.length
+  const totalItems = meta?.total ?? backgroundChecks.length
 
   return {
     activeTab,
@@ -112,8 +101,9 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
     setViewBgcOpen,
     handleViewDetails,
     backgroundChecks,
-    filteredChecks,
+    filteredChecks: backgroundChecks,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     tabCounts,

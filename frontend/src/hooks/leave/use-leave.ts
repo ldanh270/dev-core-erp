@@ -5,7 +5,7 @@ import {
   leaveApi,
 } from "@/lib/api/leave.api"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export const LEAVE_QUERY_KEYS = {
   ALL: ["leaves"] as const,
@@ -53,6 +53,7 @@ export function useCompanyLeaveBalances(year: number) {
   return useQuery({
     queryKey: LEAVE_QUERY_KEYS.COMPANY_BALANCES(year),
     queryFn: () => leaveApi.listCompanyBalances(year),
+    placeholderData: keepPreviousData,
   })
 }
 

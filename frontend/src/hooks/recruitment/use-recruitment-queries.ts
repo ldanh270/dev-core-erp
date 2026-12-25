@@ -14,7 +14,7 @@ import {
 } from "@/lib/api/recruitment.api"
 import { toast } from "@/lib/toast"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 interface IRecruitmentApiError {
   response?: {
@@ -151,12 +151,14 @@ export function useRequisitions(query?: {
   status?: string
   department?: string
   priority?: string
+  search?: string
   page?: number
   pageSize?: number
 }) {
   return useQuery({
     queryKey: ["recruitment", "requisitions", query],
     queryFn: () => requisitionApi.list(query),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -275,6 +277,7 @@ export function useCloseRequisition() {
 export function useCandidates(query?: {
   status?: string
   source?: string
+  search?: string
   keyword?: string
   page?: number
   pageSize?: number
@@ -282,6 +285,7 @@ export function useCandidates(query?: {
   return useQuery({
     queryKey: ["recruitment", "candidates", query],
     queryFn: () => candidateApi.list(query),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -557,10 +561,16 @@ export function useUpdateScorecard() {
 
 // Offer Hooks
 
-export function useOffers(query?: { page?: number; pageSize?: number }) {
+export function useOffers(query?: {
+  status?: string
+  search?: string
+  page?: number
+  pageSize?: number
+}) {
   return useQuery({
     queryKey: ["recruitment", "offers", query],
     queryFn: () => offerApi.list(query),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -630,10 +640,16 @@ export function useRespondToOffer() {
 
 // Background Check Hooks
 
-export function useBackgroundChecks(query?: { status?: string; page?: number; pageSize?: number }) {
+export function useBackgroundChecks(query?: {
+  status?: string
+  search?: string
+  page?: number
+  pageSize?: number
+}) {
   return useQuery({
     queryKey: ["recruitment", "background-checks", query],
     queryFn: () => backgroundCheckApi.list(query),
+    placeholderData: keepPreviousData,
   })
 }
 

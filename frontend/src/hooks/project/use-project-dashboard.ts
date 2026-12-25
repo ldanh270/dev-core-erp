@@ -7,7 +7,7 @@ import type { ITask } from "@/types/task.types"
 
 import { useCallback, useEffect, useState } from "react"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "react-router-dom"
 
 export interface IContextMenuState {
@@ -46,6 +46,7 @@ export function useProjectDashboard() {
     queryKey: ["tasks", "assigned", user?.id, assignedPage, assignedLimit],
     queryFn: () => taskApi.list({ assigneeId: user?.id, page: assignedPage, limit: assignedLimit }),
     enabled: !!user?.id,
+    placeholderData: keepPreviousData,
   })
 
   const { data: reportedTasksData, isLoading: isLoadingReported } = useQuery({
@@ -53,6 +54,7 @@ export function useProjectDashboard() {
     queryFn: () =>
       taskApi.list({ createdById: user?.id, page: reportedPage, limit: reportedLimit }),
     enabled: !!user?.id,
+    placeholderData: keepPreviousData,
   })
 
   const { data: projectsData, isLoading: isLoadingProjects } = useQuery({

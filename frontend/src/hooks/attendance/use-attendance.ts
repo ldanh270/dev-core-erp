@@ -1,7 +1,7 @@
 import { attendanceApi } from "@/lib/api/attendance.api"
 import type { IAttendanceMatrixQuery, IAttendanceQuery } from "@/types/attendance.types"
 
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 export const ATTENDANCE_KEY = ["attendance"] as const
 
@@ -10,6 +10,7 @@ export function useAttendanceRecords(query?: IAttendanceQuery) {
   return useQuery({
     queryKey: [...ATTENDANCE_KEY, query],
     queryFn: () => attendanceApi.getRecords(query),
+    placeholderData: keepPreviousData,
   })
 }
 
@@ -18,5 +19,6 @@ export function useAttendanceMatrix(query: IAttendanceMatrixQuery) {
   return useQuery({
     queryKey: [...ATTENDANCE_KEY, "matrix", query],
     queryFn: () => attendanceApi.getMatrix(query),
+    placeholderData: keepPreviousData,
   })
 }

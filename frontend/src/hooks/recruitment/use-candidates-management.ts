@@ -1,5 +1,4 @@
 import { useCandidates } from "@/hooks/recruitment/use-recruitment-queries"
-import { useDebounce } from "@/hooks/use-debounce"
 import { usePermission } from "@/hooks/use-permission"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { ICandidate } from "@/types/recruitment.types"
@@ -7,20 +6,19 @@ import type { ICandidate } from "@/types/recruitment.types"
 import { useCallback, useState } from "react"
 
 /**
- * Manages candidates directory state, query debouncing, pagination,
+ * Manages candidates directory state, server-side search/pagination,
  * and view navigation to preserve Tier 1 separation of concerns.
  */
 export function useCandidatesManagement() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(20)
   const [keyword, setKeyword] = useState("")
-  const debouncedKeyword = useDebounce(keyword, 400)
   const [selectedCandidate, setSelectedCandidate] = useState<ICandidate | null>(null)
   const [viewCandidateOpen, setViewCandidateOpen] = useState(false)
   const { hasPermission } = usePermission()
 
-  const { data, isLoading } = useCandidates({
-    keyword: debouncedKeyword || undefined,
+  const { data, isLoading, isFetching } = useCandidates({
+    search: keyword.trim() || undefined,
     page,
     pageSize,
   })
@@ -60,6 +58,7 @@ export function useCandidatesManagement() {
     handleSearch,
     candidates,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     selectedCandidate,

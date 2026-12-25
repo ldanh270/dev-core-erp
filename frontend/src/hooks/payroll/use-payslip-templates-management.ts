@@ -76,11 +76,12 @@ export function usePayslipTemplatesManagement() {
     return templates.filter((template) => template.name.toLowerCase().includes(s))
   }, [templates, searchTerm])
 
-  const paginatedTemplates = useMemo(() => {
-    return filteredTemplates.slice((page - 1) * limit, page * limit)
-  }, [filteredTemplates, page, limit])
-
   const totalPages = Math.ceil(filteredTemplates.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
+
+  const paginatedTemplates = useMemo(() => {
+    return filteredTemplates.slice((safePage - 1) * limit, safePage * limit)
+  }, [filteredTemplates, safePage, limit])
 
   return {
     view,
@@ -91,7 +92,7 @@ export function usePayslipTemplatesManagement() {
     templateToAssign,
     setTemplateToAssign,
     searchTerm,
-    page,
+    page: safePage,
     limit,
     isLoading,
     isDeleting,

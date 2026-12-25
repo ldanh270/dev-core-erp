@@ -62,7 +62,7 @@ export function RoleMembersPanel({
   return (
     <div className="flex h-full min-h-0 flex-col justify-between">
       <div className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-none">
-        {isLoading || isPlaceholderData ? (
+        {isLoading ? (
           <div className="flex flex-col items-center justify-center py-12">
             <RefreshCw className="size-7 animate-spin text-muted-foreground" />
             <p className="mt-3 text-xs text-muted-foreground">
@@ -100,7 +100,12 @@ export function RoleMembersPanel({
             </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div
+            className={cn(
+              "space-y-3 transition-opacity duration-150",
+              isPlaceholderData && "opacity-60",
+            )}
+          >
             {members.map((employee) => (
               <div
                 key={employee.id}

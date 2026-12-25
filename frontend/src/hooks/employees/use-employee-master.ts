@@ -325,9 +325,14 @@ export const useEmployeeMaster = () => {
   )
 
   const handleResetFilters = useCallback(() => {
-    setQuery((prev) => ({ ...prev, page: 1, search: "" }))
-    handleTabChange("all")
-  }, [handleTabChange, setQuery])
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete("search")
+      next.set("tab", "all")
+      next.set("page", "1")
+      return next
+    })
+  }, [setSearchParams])
 
   return {
     // State

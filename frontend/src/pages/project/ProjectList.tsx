@@ -22,6 +22,7 @@ export default function ProjectList() {
     employees,
     trackersList,
     isLoading,
+    isFetching,
     isManager,
     totalItems,
     totalPages,
@@ -68,6 +69,7 @@ export default function ProjectList() {
         data={projects}
         keyExtractor={(project) => project.id}
         isLoading={isLoading}
+        isFetching={isFetching}
         onRowClick={(project) => routerNavigate(`/project/${project.id}`)}
         pagination={{
           currentPage,

@@ -106,6 +106,7 @@ export function DataTablePage<T>({
   detailDrawer,
   activeRowKey,
   isLoading = false,
+  isFetching = false,
   loadingRowsCount = 8,
   emptyState,
   pagination,
@@ -219,7 +220,6 @@ export function DataTablePage<T>({
       )}
       bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (
         <div className="relative z-30 flex min-h-row-toolbar flex-col gap-2.5 border-b border-border px-toolbar-x py-2 sm:flex-row sm:items-center justify-between bg-card shrink-0">
@@ -263,6 +263,7 @@ export function DataTablePage<T>({
         stickyColumns={stickyColumns}
         data={data}
         isLoading={isLoading}
+        isFetching={isFetching}
         loadingRowsCount={loadingRowsCount}
         density={density}
         keyExtractor={keyExtractor}

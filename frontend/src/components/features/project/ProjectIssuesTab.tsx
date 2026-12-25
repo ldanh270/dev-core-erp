@@ -50,6 +50,7 @@ export function ProjectIssuesTab(props: IProjectIssuesTabProps) {
 
         <IssuesTable
           isLoadingTasks={tab.isLoadingTasks}
+          isFetchingTasks={tab.isFetchingTasks}
           tasks={tab.tasks}
           displayColumns={tab.displayColumns}
           statuses={tab.statuses}
@@ -68,7 +69,6 @@ export function ProjectIssuesTab(props: IProjectIssuesTabProps) {
                   },
                   onItemsPerPageChange: (size) => {
                     tab.setPageSize(size)
-                    tab.setCurrentPage(1)
                   },
                   pageSizeOptions: [10, 25, 50, 100],
                 }

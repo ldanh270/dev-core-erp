@@ -68,48 +68,71 @@ export function useTaskUrlFilters() {
     setPageSizeState(Number(searchParams.get("limit")) || 25)
   }, [searchParams])
 
-  const setIssueSearch = (val: string) => {
-    setIssueSearchState(val)
-    updateUrlParams({ search: val, page: 1 })
-  }
+  const setIssueSearch = useCallback(
+    (val: string) => {
+      setIssueSearchState(val)
+      updateUrlParams({ search: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setTrackerFilter = (val: string) => {
-    setTrackerFilterState(val)
-    updateUrlParams({ tracker: val, page: 1 })
-  }
+  const setTrackerFilter = useCallback(
+    (val: string) => {
+      setTrackerFilterState(val)
+      updateUrlParams({ tracker: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setStatusFilter = (val: string) => {
-    setStatusFilterState(val)
-    updateUrlParams({ statusId: val, page: 1 })
-  }
+  const setStatusFilter = useCallback(
+    (val: string) => {
+      setStatusFilterState(val)
+      updateUrlParams({ statusId: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setPriorityFilter = (val: string) => {
-    setPriorityFilterState(val)
-    updateUrlParams({ priority: val, page: 1 })
-  }
+  const setPriorityFilter = useCallback(
+    (val: string) => {
+      setPriorityFilterState(val)
+      updateUrlParams({ priority: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setAssigneeFilter = (val: string) => {
-    setAssigneeFilterState(val)
-    updateUrlParams({ assigneeId: val, page: 1 })
-  }
+  const setAssigneeFilter = useCallback(
+    (val: string) => {
+      setAssigneeFilterState(val)
+      updateUrlParams({ assigneeId: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setCreatedByIdFilter = (val: string) => {
-    setCreatedByIdFilterState(val)
-    updateUrlParams({ createdById: val, page: 1 })
-  }
+  const setCreatedByIdFilter = useCallback(
+    (val: string) => {
+      setCreatedByIdFilterState(val)
+      updateUrlParams({ createdById: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
-  const setCurrentPage = (val: number | ((prev: number) => number)) => {
-    setCurrentPageState((prev) => {
-      const next = typeof val === "function" ? val(prev) : val
+  const setCurrentPage = useCallback(
+    (val: number | ((prev: number) => number)) => {
+      const next = typeof val === "function" ? val(currentPage) : val
+      setCurrentPageState(next)
       updateUrlParams({ page: next })
-      return next
-    })
-  }
+    },
+    [currentPage, updateUrlParams],
+  )
 
-  const setPageSize = (val: number) => {
-    setPageSizeState(val)
-    updateUrlParams({ limit: val, page: 1 })
-  }
+  const setPageSize = useCallback(
+    (val: number) => {
+      setPageSizeState(val)
+      setCurrentPageState(1)
+      updateUrlParams({ limit: val, page: 1 })
+    },
+    [updateUrlParams],
+  )
 
   return {
     issueSearch,

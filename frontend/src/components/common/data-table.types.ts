@@ -139,7 +139,10 @@ export interface IDataTablePageProps<T> {
   detailDrawer?: IDataTableDetailDrawerConfig<T>
   /** Highlights the currently selected row (e.g. when a controlled detail drawer is open). */
   activeRowKey?: string | number | null
+  /** Initial loading state when no rows are available yet; renders skeleton rows. */
   isLoading?: boolean
+  /** Background or transition refetch state while previous rows remain visible; shows subtle progress without replacing rows with skeletons. */
+  isFetching?: boolean
   loadingRowsCount?: number
   emptyState?: {
     icon?: LucideIcon

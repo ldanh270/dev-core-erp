@@ -53,14 +53,18 @@ export function useOAuthAccountsManagement() {
 
   const filteredAccounts = useMemo(() => {
     return accounts.filter((acc) => {
-      if (activeTab === "google_form" && acc.channel !== "GOOGLE_FORM") return false
-      if (activeTab === "linkedin" && acc.channel !== "linkedin") return false
-      if (activeTab === "facebook" && acc.channel !== "facebook") return false
-      if (activeTab === "other" && ["google_form", "linkedin", "facebook"].includes(acc.channel)) {
+      const normalizedChannel = acc.channel.toUpperCase()
+      if (activeTab === "google_form" && normalizedChannel !== "GOOGLE_FORM") return false
+      if (activeTab === "linkedin" && normalizedChannel !== "LINKEDIN") return false
+      if (activeTab === "facebook" && normalizedChannel !== "FACEBOOK") return false
+      if (
+        activeTab === "other" &&
+        ["GOOGLE_FORM", "LINKEDIN", "FACEBOOK"].includes(normalizedChannel)
+      ) {
         return false
       }
 
-      if (channelFilter !== "all" && acc.channel !== channelFilter) return false
+      if (channelFilter !== "all" && normalizedChannel !== channelFilter.toUpperCase()) return false
 
       const searchStr = keyword.toLowerCase().trim()
       if (!searchStr) return true
@@ -83,9 +87,10 @@ export function useOAuthAccountsManagement() {
     }
 
     for (const acc of accounts) {
-      if (acc.channel === "GOOGLE_FORM") counts.google_form++
-      else if (acc.channel === "linkedin") counts.linkedin++
-      else if (acc.channel === "facebook") counts.facebook++
+      const normalizedChannel = acc.channel.toUpperCase()
+      if (normalizedChannel === "GOOGLE_FORM") counts.google_form++
+      else if (normalizedChannel === "LINKEDIN") counts.linkedin++
+      else if (normalizedChannel === "FACEBOOK") counts.facebook++
       else counts.other++
     }
 
@@ -114,7 +119,7 @@ export function useOAuthAccountsManagement() {
       return
     }
 
-    if (selectedChannel === "google_form") {
+    if (selectedChannel.toUpperCase() === "GOOGLE_FORM") {
       setIsConnecting(true)
       try {
         const queryParams = new URLSearchParams({

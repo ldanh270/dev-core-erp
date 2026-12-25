@@ -288,6 +288,21 @@ export interface IListRequisitionsQuery {
   status?: RequisitionStatus
   department?: string
   priority?: RequisitionPriority
+  search?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface IListOffersQuery {
+  status?: OfferStatus
+  search?: string
+  page?: number
+  pageSize?: number
+}
+
+export interface IListBackgroundChecksQuery {
+  status?: BgcStatus
+  search?: string
   page?: number
   pageSize?: number
 }

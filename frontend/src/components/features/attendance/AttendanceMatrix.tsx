@@ -48,7 +48,7 @@ export function AttendanceMatrix() {
     () => ({ view, anchor, search: search.trim() || undefined }),
     [view, anchor, search],
   )
-  const { data, isLoading } = useAttendanceMatrix(query)
+  const { data, isLoading, isFetching } = useAttendanceMatrix(query)
   const dates = useMemo(() => (data ? getMatrixDates(data.rangeStart, data.rangeEnd) : []), [data])
 
   const periodLabel = data
@@ -69,7 +69,7 @@ export function AttendanceMatrix() {
 
   const handlePeriodChange = (value: string) => {
     if (!value) return
-    setAnchor(view === ATTENDANCE_MATRIX_VIEW.MONTH ? `${value}-01` : value)
+    setAnchor(value)
   }
 
   const columns = useMemo<IDataTableColumn<IAttendanceMatrixEmployee>[]>(() => {
@@ -215,6 +215,7 @@ export function AttendanceMatrix() {
       data={data?.employees ?? []}
       keyExtractor={(emp) => emp.employeeId}
       isLoading={isLoading}
+      isFetching={isFetching}
       emptyState={{
         title: search
           ? t("attendance:recordsSummary.matrix.emptySearchTitle")

@@ -1,9 +1,8 @@
-import { interviewApi } from "@/lib/api/recruitment.api"
+import { useUpcomingInterviews } from "@/hooks/recruitment/use-recruitment-queries"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-import { useQuery } from "@tanstack/react-query"
 import { addDays, eachDayOfInterval, endOfWeek, isSameDay, startOfWeek, subDays } from "date-fns"
 
 /**
@@ -19,10 +18,7 @@ export function useMyInterviews() {
     startOfWeek(new Date(), { weekStartsOn: 1 }),
   )
 
-  const { data: interviews = [], isLoading } = useQuery({
-    queryKey: ["recruitment", "upcoming-interviews"],
-    queryFn: () => interviewApi.getUpcoming(),
-  })
+  const { data: interviews = [], isLoading } = useUpcomingInterviews(7)
 
   const weekDays = useMemo(() => {
     const start = startOfWeek(currentWeekStart, { weekStartsOn: 1 })
@@ -41,7 +37,7 @@ export function useMyInterviews() {
       if (!matchesSearch) return false
 
       if (activeTab === "upcoming") return interview.status === "SCHEDULED"
-      if (activeTab === "COMPLETED") return interview.status === "COMPLETED"
+      if (activeTab.toUpperCase() === "COMPLETED") return interview.status === "COMPLETED"
       return true
     })
   }, [interviews, searchQuery, activeTab])

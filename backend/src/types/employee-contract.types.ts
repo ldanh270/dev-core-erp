@@ -85,6 +85,7 @@ export interface IContractListQuery {
   employeeId?: string
   status?: ContractStatus
   type?: ContractType
+  search?: string
   page?: number
   limit?: number
 }

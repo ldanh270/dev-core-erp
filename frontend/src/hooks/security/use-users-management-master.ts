@@ -2,7 +2,6 @@ import { type IUsersManagementTab, USERS_MANAGEMENT_TABS } from "@/config/entiti
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLockedAccounts, useUnlockAccount } from "@/hooks/security/queries/use-security-query"
-import { useDebounce } from "@/hooks/use-debounce"
 import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
 import type { IEmployeeListQuery } from "@/types/employee.types"
@@ -11,41 +10,45 @@ import { useCallback, useMemo, useState } from "react"
 
 /**
  * Master hook for the Users Management dashboard page.
- * Combines logic for viewing all employees, filtering locked accounts,
- * unlocking accounts, handling tabs, and client/server-side pagination.
+ * Keeps `all` tab server-side pagination/search decoupled from `locked` tab client-side pagination/search
+ * so interacting with locked accounts never triggers redundant `GET /employees` requests.
  */
 export function useUsersManagementMaster() {
   const { t } = useLocale()
   const [activeTab, setActiveTab] = useState<IUsersManagementTab>(USERS_MANAGEMENT_TABS.ALL)
-  const [search, setSearch] = useState("")
-  const debouncedSearch = useDebounce(search, 400)
+  const [allSearch, setAllSearch] = useState("")
+  const [lockedSearch, setLockedSearch] = useState("")
 
-  const [query, setQuery] = useState<IEmployeeListQuery>({
+  const [allQuery, setAllQuery] = useState<IEmployeeListQuery>({
+    page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
+    limit: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
+  const [lockedQuery, setLockedQuery] = useState<{ page: number; limit: number }>({
     page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
     limit: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
   })
 
-  // Queries
   const {
     data: allUsers,
     isLoading: isLoadingAll,
+    isFetching: isFetchingAll,
     isError: isErrorAll,
     refetch: refetchAll,
   } = useEmployees({
-    ...query,
-    search: debouncedSearch || undefined,
+    ...allQuery,
+    search: allSearch.trim() || undefined,
   })
 
   const {
     data: lockedUsers,
     isLoading: isLoadingLocked,
+    isFetching: isFetchingLocked,
     isError: isErrorLocked,
     refetch: refetchLocked,
   } = useLockedAccounts()
 
   const unlockMutation = useUnlockAccount()
 
-  // Unlock user handler (preserves pagination query state)
   const handleUnlock = useCallback(
     async (id: string) => {
       try {
@@ -58,79 +61,86 @@ export function useUsersManagementMaster() {
     [unlockMutation, t],
   )
 
-  // Filters locked users based on search
   const filteredLockedUsers = useMemo(() => {
     if (!lockedUsers) return []
-    if (!search) return lockedUsers
-    const lower = search.toLowerCase()
+    const lower = lockedSearch.trim().toLowerCase()
+    if (!lower) return lockedUsers
     return lockedUsers.filter(
       (u) =>
         (u.employeeName || "").toLowerCase().includes(lower) ||
         (u.email || "").toLowerCase().includes(lower),
     )
-  }, [lockedUsers, search])
+  }, [lockedUsers, lockedSearch])
 
-  // Paginates locked users on the client side
+  const lockedTotalPages = Math.max(1, Math.ceil(filteredLockedUsers.length / lockedQuery.limit))
+  const safeLockedPage = Math.min(Math.max(lockedQuery.page, 1), lockedTotalPages)
+
   const paginatedLockedUsers = useMemo(() => {
-    const limit = query.limit || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-    const start = ((query.page || 1) - 1) * limit
-    const end = start + limit
-    return filteredLockedUsers.slice(start, end)
-  }, [filteredLockedUsers, query.page, query.limit])
+    const start = (safeLockedPage - 1) * lockedQuery.limit
+    return filteredLockedUsers.slice(start, start + lockedQuery.limit)
+  }, [filteredLockedUsers, safeLockedPage, lockedQuery.limit])
 
-  // Reset pagination on search input changes
-  const handleSearch = useCallback((valueOrEvent: React.ChangeEvent<HTMLInputElement> | string) => {
-    const val = typeof valueOrEvent === "string" ? valueOrEvent : valueOrEvent.target.value
-    setSearch(val)
-    setQuery((prev) => ({ ...prev, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
-  }, [])
+  const isAllTab = activeTab === USERS_MANAGEMENT_TABS.ALL
+  const search = isAllTab ? allSearch : lockedSearch
 
-  // Reset pagination on tab switches
+  const handleSearch = useCallback(
+    (valueOrEvent: React.ChangeEvent<HTMLInputElement> | string) => {
+      const val = typeof valueOrEvent === "string" ? valueOrEvent : valueOrEvent.target.value
+      if (activeTab === USERS_MANAGEMENT_TABS.ALL) {
+        setAllSearch(val)
+        setAllQuery((prev) => ({ ...prev, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
+      } else {
+        setLockedSearch(val)
+        setLockedQuery((prev) => ({ ...prev, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
+      }
+    },
+    [activeTab],
+  )
+
+  const setQuery = useCallback(
+    (updater: React.SetStateAction<IEmployeeListQuery>) => {
+      if (activeTab === USERS_MANAGEMENT_TABS.ALL) {
+        setAllQuery(updater)
+      } else {
+        setLockedQuery((prev) => {
+          const next = typeof updater === "function" ? updater(prev) : updater
+          return {
+            page: next.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
+            limit: next.limit || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+          }
+        })
+      }
+    },
+    [activeTab],
+  )
+
   const handleTabChange = useCallback((tab: IUsersManagementTab) => {
     setActiveTab(tab)
-    setQuery((prev) => ({ ...prev, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
   }, [])
 
-  // Unified loading & error states
-  const isLoading = activeTab === USERS_MANAGEMENT_TABS.ALL ? isLoadingAll : isLoadingLocked
-  const isError = activeTab === USERS_MANAGEMENT_TABS.ALL ? isErrorAll : isErrorLocked
-  const refetch = activeTab === USERS_MANAGEMENT_TABS.ALL ? refetchAll : refetchLocked
+  const isLoading = isAllTab ? isLoadingAll : isLoadingLocked
+  const isFetching = isAllTab ? isFetchingAll : isFetchingLocked
+  const isError = isAllTab ? isErrorAll : isErrorLocked
+  const refetch = isAllTab ? refetchAll : refetchLocked
 
-  // Paginated display data selection
-  const displayData =
-    activeTab === USERS_MANAGEMENT_TABS.ALL ? allUsers?.data : paginatedLockedUsers
+  const displayData = isAllTab ? allUsers?.data : paginatedLockedUsers
 
-  // Pagination metrics
-  const total =
-    activeTab === USERS_MANAGEMENT_TABS.ALL
-      ? (allUsers?.meta.total ?? SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT)
-      : filteredLockedUsers.length
-  const totalPages =
-    activeTab === USERS_MANAGEMENT_TABS.ALL
-      ? (allUsers?.meta.totalPages ?? SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT)
-      : Math.ceil(
-          filteredLockedUsers.length / (query.limit || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT),
-        )
+  const total = isAllTab
+    ? (allUsers?.meta.total ?? SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT)
+    : filteredLockedUsers.length
+  const totalPages = isAllTab
+    ? (allUsers?.meta.totalPages ?? SYSTEM_CONFIG.PAGINATION.EMPTY_COUNT)
+    : lockedTotalPages
 
-  const limit = query.limit || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const pageStart =
-    ((query.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE) - 1) * limit +
-    (displayData?.length ? 1 : 0)
-  const pageEnd =
-    ((query.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE) - 1) * limit + (displayData?.length || 0)
-
-  const currentPage = query.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE
-  const pageSize = limit
-
-  const visiblePages = useMemo(() => {
-    return Array.from(
-      { length: Math.min(SYSTEM_CONFIG.PAGINATION.MAX_VISIBLE_PAGES, totalPages) },
-      (_, i) => i + 1,
-    )
-  }, [totalPages])
+  const currentPage = isAllTab
+    ? allQuery.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE
+    : safeLockedPage
+  const pageSize = isAllTab
+    ? allQuery.limit || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+    : lockedQuery.limit
 
   return {
-    query,
+    query: isAllTab ? allQuery : lockedQuery,
     setQuery,
     currentPage,
     pageSize,
@@ -142,14 +152,12 @@ export function useUsersManagementMaster() {
     allUsers,
     lockedUsers,
     isLoading,
+    isFetching,
     isError,
     refetch,
     handleUnlock,
     unlockMutation,
     total,
     totalPages,
-    pageStart,
-    pageEnd,
-    visiblePages,
   }
 }

@@ -11,7 +11,7 @@ import { i18n } from "@/i18n"
 import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useState } from "react"
 
 import { useSearchParams } from "react-router-dom"
 
@@ -73,12 +73,17 @@ export function useContractsManagement() {
   const [modalMode, setModalMode] = useState<ContractModalMode | null>(null)
   const [selectedContract, setSelectedContract] = useState<IContract | null>(null)
 
-  // Query contracts with active tab filter
+  // Query contracts server-side with active tab, search, and pagination
   const {
     data: contractsResponse,
     isLoading,
     isFetching,
-  } = useContracts(activeTab !== "all" ? { status: activeTab, limit: 100 } : { limit: 100 })
+  } = useContracts({
+    ...(activeTab !== "all" ? { status: activeTab } : {}),
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+    page,
+    limit,
+  })
   const contracts = contractsResponse?.data ?? EMPTY_CONTRACTS
   const updateMutation = useUpdateContract()
 
@@ -139,25 +144,25 @@ export function useContractsManagement() {
   )
 
   // Modal action handlers
-  const handleEdit = useCallback((contract: IContract) => {
+  const handleEdit = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("edit")
-  }, [])
+  }
 
-  const handleRenew = useCallback((contract: IContract) => {
+  const handleRenew = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("renew")
-  }, [])
+  }
 
-  const handleTerminate = useCallback((contract: IContract) => {
+  const handleTerminate = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("terminate")
-  }, [])
+  }
 
-  const handleCloseModal = useCallback(() => {
+  const handleCloseModal = () => {
     setModalMode(null)
     setSelectedContract(null)
-  }, [])
+  }
 
   // Formal contract signing flow
   const handleSignContract = useCallback(
@@ -191,22 +196,8 @@ export function useContractsManagement() {
     [t, updateMutation],
   )
 
-  // Search keyword filtering and pagination calculations
-  const filteredContracts = useMemo(() => {
-    if (!searchTerm) return contracts
-    const term = searchTerm.toLowerCase()
-    return contracts.filter(
-      (c) =>
-        c.contractNumber.toLowerCase().includes(term) ||
-        (c.title && c.title.toLowerCase().includes(term)),
-    )
-  }, [contracts, searchTerm])
-
-  const pagedContracts = useMemo(
-    () => filteredContracts.slice((page - 1) * limit, page * limit),
-    [filteredContracts, page, limit],
-  )
-  const totalPages = Math.ceil(filteredContracts.length / limit) || 1
+  const totalItems = contractsResponse?.meta.total ?? 0
+  const totalPages = contractsResponse?.meta.totalPages || 1
 
   const getTabCount = useCallback(
     (tabId: ContractStatus | "all") => {
@@ -235,11 +226,11 @@ export function useContractsManagement() {
   )
 
   return {
-    contracts: pagedContracts,
+    contracts,
     rawContracts: contracts,
     isLoading,
     isFetching,
-    totalItems: filteredContracts.length,
+    totalItems,
     totalPages,
     currentPage: page,
     pageSize: limit,

@@ -122,6 +122,7 @@ export function usePayrollManagement() {
     payrolls: paginatedData,
     rawPayrolls: payrolls,
     isLoading,
+    searchTerm,
     totalItems,
     totalPages,
     currentPage,

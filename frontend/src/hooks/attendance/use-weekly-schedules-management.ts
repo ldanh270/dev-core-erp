@@ -21,7 +21,9 @@ export function useWeeklySchedulesManagement() {
   const { hasPermission } = usePermission()
   const canReadSchedules = hasPermission("attendance.weekly_schedule.read")
 
-  const { data: templates = [], isLoading } = useWeeklyScheduleTemplates()
+  const { data: templates = [], isLoading } = useWeeklyScheduleTemplates({
+    enabled: canReadSchedules,
+  })
   const deleteMutation = useDeleteWeeklyScheduleTemplate()
 
   const [searchQuery, setSearchQuery] = useState("")
@@ -91,6 +93,7 @@ export function useWeeklySchedulesManagement() {
   return {
     templates: paginatedData,
     isLoading,
+    searchQuery,
     totalItems,
     totalPages,
     currentPage,

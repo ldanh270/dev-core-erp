@@ -63,6 +63,11 @@ export function useSalaryComponentsManagement() {
     setPage(1)
   }, [])
 
+  const handlePageSizeChange = useCallback((nextLimit: number) => {
+    setLimit(nextLimit)
+    setPage(1)
+  }, [])
+
   const filteredComponents = useMemo(() => {
     if (!components) return []
     const s = searchTerm.toLowerCase().trim()
@@ -72,21 +77,23 @@ export function useSalaryComponentsManagement() {
     )
   }, [components, searchTerm])
 
-  const paginatedComponents = useMemo(() => {
-    return filteredComponents.slice((page - 1) * limit, page * limit)
-  }, [filteredComponents, page, limit])
-
   const totalPages = Math.ceil(filteredComponents.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
+
+  const paginatedComponents = useMemo(() => {
+    return filteredComponents.slice((safePage - 1) * limit, safePage * limit)
+  }, [filteredComponents, safePage, limit])
 
   return {
     components: paginatedComponents,
     isLoading,
+    searchTerm,
     totalItems: filteredComponents.length,
     totalPages,
-    currentPage: page,
+    currentPage: safePage,
     setCurrentPage: setPage,
     pageSize: limit,
-    setPageSize: setLimit,
+    setPageSize: handlePageSizeChange,
     view,
     selectedComponent,
     componentToDelete,

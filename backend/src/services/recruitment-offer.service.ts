@@ -1,7 +1,11 @@
 import { getBgcGroupForLevel } from "@/configs/rules/recruitment.config"
 import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
 import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
-import type { ICreateOfferInput, ICreateOfferVersionInput } from "@/types/recruitment.types"
+import type {
+  ICreateOfferInput,
+  ICreateOfferVersionInput,
+  IListOffersQuery,
+} from "@/types/recruitment.types"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"
@@ -38,7 +42,7 @@ export class RecruitmentOfferService {
     return recruitmentOfferRepository.findByApplication(applicationId)
   }
 
-  async list(query?: { page?: number; pageSize?: number }) {
+  async list(query?: IListOffersQuery) {
     return recruitmentOfferRepository.list(query)
   }
 

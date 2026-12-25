@@ -129,6 +129,7 @@ export interface IDataTableGridProps<T> {
   stickyColumns?: DataTableStickyColumnsProp
   data: T[]
   isLoading?: boolean
+  isFetching?: boolean
   loadingRowsCount?: number
   density?: "normal" | "compact"
   keyExtractor?: (item: T, index: number) => string | number
@@ -157,6 +158,7 @@ export function DataTableGrid<T>({
   stickyColumns,
   data,
   isLoading = false,
+  isFetching = false,
   loadingRowsCount = 8,
   density = "normal",
   keyExtractor,
@@ -207,6 +209,7 @@ export function DataTableGrid<T>({
   )
 
   const isEmpty = !isLoading && data.length === 0
+  const isBackgroundFetching = !isLoading && isFetching
 
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
@@ -215,6 +218,7 @@ export function DataTableGrid<T>({
         className="relative flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-auto"
       >
         <table
+          aria-busy={isLoading || isFetching || undefined}
           className={cn(
             "w-full shrink-0 border-separate border-spacing-0 text-left",
             stickyLayout.totalMinWidth && "table-fixed",
@@ -268,7 +272,12 @@ export function DataTableGrid<T>({
           </thead>
 
           {!isEmpty && (
-            <tbody className="divide-y divide-border">
+            <tbody
+              className={cn(
+                "divide-y divide-border transition-opacity duration-150",
+                isBackgroundFetching && "opacity-60",
+              )}
+            >
               {isLoading ? (
                 <DataTableLoadingRow
                   count={loadingRowsCount}

@@ -1,6 +1,6 @@
 import { REQUISITION_STATUS, getRequisitionStatusLabel } from "@/config/entities/recruitment.config"
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
-import { useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
+import { useRequisitionStats, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { i18n } from "@/i18n"
@@ -54,8 +54,8 @@ export const TAB_DEFINITIONS = [
 ]
 
 /**
- * Orchestrates job requisition filtering, pagination, drawer lifecycle,
- * and permission guards in compliance with Clean Architecture Tier 1.
+ * Orchestrates server-side job requisition filtering, pagination, status stats,
+ * drawer lifecycle, and permission guards in compliance with Clean Architecture Tier 1.
  */
 export function useRequisitionsManagement() {
   const [page, setPage] = useState(1)
@@ -73,39 +73,18 @@ export function useRequisitionsManagement() {
   const { t } = useLocale()
   const employeeId = usePersonalEmployeeId()
 
-  const { data, isLoading } = useRequisitions({ page: 1, pageSize: 100 })
-  const allRequisitions = useMemo(() => data?.data ?? [], [data?.data])
+  const { data, isLoading, isFetching } = useRequisitions({
+    status: activeTab !== "all" ? activeTab : undefined,
+    priority: priorityFilter !== "all" ? priorityFilter : undefined,
+    search: keyword.trim() || undefined,
+    page,
+    pageSize,
+  })
+  const { data: stats } = useRequisitionStats()
 
-  const tabCounts = useMemo(() => {
-    const counts = new Map<string, number>([["all", allRequisitions.length]])
-    for (const req of allRequisitions) {
-      counts.set(req.status, (counts.get(req.status) ?? 0) + 1)
-    }
-    return counts
-  }, [allRequisitions])
-
-  const filteredRequisitions = useMemo(() => {
-    return allRequisitions.filter((req) => {
-      if (activeTab !== "all" && req.status !== activeTab) return false
-      if (priorityFilter !== "all" && req.priority !== priorityFilter) return false
-
-      const normalizedKeyword = keyword.trim().toLowerCase()
-      if (normalizedKeyword) {
-        const matches = [req.code, req.title, req.department, req.approver?.fullName]
-          .filter(Boolean)
-          .some((val) => val?.toLowerCase().includes(normalizedKeyword))
-        if (!matches) return false
-      }
-      return true
-    })
-  }, [allRequisitions, activeTab, priorityFilter, keyword])
-
-  const totalItems = filteredRequisitions.length
+  const requisitions = useMemo(() => data?.data ?? [], [data?.data])
+  const totalItems = data?.meta.total ?? requisitions.length
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
-  const paginatedRequisitions = useMemo(() => {
-    const start = (page - 1) * pageSize
-    return filteredRequisitions.slice(start, start + pageSize)
-  }, [filteredRequisitions, page, pageSize])
 
   const hasActiveFilters = activeTab !== "all" || priorityFilter !== "all" || keyword.trim() !== ""
 
@@ -159,7 +138,11 @@ export function useRequisitionsManagement() {
           tab.id === "all"
             ? t("recruitment:coreDashboard.requisitions.tabs.all")
             : getRequisitionStatusLabel(tab.id),
-        count: tabCounts.get(tab.id) ?? 0,
+        count:
+          tab.id === "all"
+            ? (stats?.total ?? 0)
+            : (((stats?.byStatus ? Reflect.get(stats.byStatus, tab.id) : 0) as
+                number | undefined) ?? 0),
       })),
       activeTab,
       onTabChange: (id: string) => {
@@ -167,7 +150,7 @@ export function useRequisitionsManagement() {
         setPage(1)
       },
     }),
-    [activeTab, t, tabCounts],
+    [activeTab, t, stats],
   )
 
   return {
@@ -179,9 +162,10 @@ export function useRequisitionsManagement() {
     priorityFilter,
     hasActiveFilters,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
-    paginatedRequisitions,
+    paginatedRequisitions: requisitions,
     tabsConfig,
     hasPermission,
     employeeId,

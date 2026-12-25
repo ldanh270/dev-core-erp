@@ -9,10 +9,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 export const WEEKLY_SCHEDULE_TEMPLATES_KEY = ["weekly-schedule-templates"] as const
 
-export function useWeeklyScheduleTemplates() {
+export function useWeeklyScheduleTemplates(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: WEEKLY_SCHEDULE_TEMPLATES_KEY,
     queryFn: weeklyScheduleTemplatesApi.getAll,
+    ...options,
   })
 }
 

@@ -24,7 +24,8 @@ export class EmployeeContractController {
   constructor(private readonly service: IEmployeeContractService) {}
 
   list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedContracts>>) => {
-    const { employeeId, status, type, page, limit } = req.query as Record<string, unknown>
+    const { employeeId, status, type, search, page, limit } = req.query as Record<string, unknown>
+    const normalizedSearch = typeof search === "string" && search.trim() ? search.trim() : undefined
     const result = await this.service.listContracts({
       employeeId: employeeId as string,
       status:
@@ -35,6 +36,7 @@ export class EmployeeContractController {
         type && (CONTRACT_TYPES as readonly string[]).includes(type as string)
           ? (type as IContractType)
           : undefined,
+      search: normalizedSearch,
       page: page ? Number(page) : 1,
       limit: limit ? Number(limit) : 50,
     })

@@ -26,6 +26,7 @@ export default function CandidatesPage() {
     handleSearch,
     candidates,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     selectedCandidate,
@@ -49,6 +50,7 @@ export default function CandidatesPage() {
         data={candidates}
         columns={columns}
         isLoading={isLoading}
+        isFetching={isFetching}
         keyExtractor={(candidate) => candidate.id}
         search={{
           value: keyword,

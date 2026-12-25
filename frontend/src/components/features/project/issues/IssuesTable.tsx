@@ -17,6 +17,7 @@ const columnMetadataMap = new Map(Object.entries(COLUMN_METADATA))
 
 interface IIssuesTableProps {
   isLoadingTasks: boolean
+  isFetchingTasks?: boolean
   tasks: ITask[]
   displayColumns: string[]
   statuses: { id: string; name: string; isCompleted: boolean }[]
@@ -27,6 +28,7 @@ interface IIssuesTableProps {
 /** Table presentation component rendering project issues using the shared DataTablePage primitive. */
 export function IssuesTable({
   isLoadingTasks,
+  isFetchingTasks = false,
   tasks,
   displayColumns,
   statuses,
@@ -85,6 +87,7 @@ export function IssuesTable({
       columns={columns}
       data={tasks}
       isLoading={isLoadingTasks}
+      isFetching={isFetchingTasks}
       keyExtractor={(task) => task.id}
       rowClassName={() => "cursor-pointer"}
       onRowContextMenu={(e, task) => {

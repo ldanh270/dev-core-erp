@@ -23,10 +23,14 @@ export function useEmployeeSalaryManagement() {
   const [selectedEmployee, setSelectedEmployee] = useState<ISelectedSalaryEmployee | null>(null)
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false)
 
-  const { data: employeeData, isLoading: isEmployeesLoading } = useEmployees({
+  const {
+    data: employeeData,
+    isLoading: isEmployeesLoading,
+    isFetching: isEmployeesFetching,
+  } = useEmployees({
     page,
     limit,
-    search: searchQuery,
+    search: searchQuery.trim() || undefined,
   })
 
   const { data: templates } = usePayslipTemplates()
@@ -63,6 +67,7 @@ export function useEmployeeSalaryManagement() {
     totalItems: employeeData?.meta.total || 0,
     totalPages: employeeData?.meta.totalPages || 1,
     isEmployeesLoading,
+    isEmployeesFetching,
     templates,
     configDialogOpen,
     setConfigDialogOpen,

@@ -1,17 +1,31 @@
 import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { APPLICATION_QUERY_KEYS, type StatusFilter } from "@/hooks/application/use-my-applications"
 import {
   type IApplicationListItem,
+  type IApplicationStatusStats,
   type IListApplicationsQuery,
   applicationApi,
 } from "@/lib/api/application.api"
 import { toast } from "@/lib/toast"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
+
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
+
+export type { StatusFilter }
 
 const { ERRORS, SUCCESS } = APPLICATION_MESSAGES
 
-export type StatusFilter = "all" | (typeof APPLICATION_STATUS)[keyof typeof APPLICATION_STATUS]
+const EMPTY_APPLICATIONS: IApplicationListItem[] = []
+const EMPTY_STATS: IApplicationStatusStats = {
+  pending: 0,
+  approved: 0,
+  rejected: 0,
+  cancelled: 0,
+  total: 0,
+}
 
 interface IUseManageApplicationsReturn {
   applications: IApplicationListItem[]
@@ -30,13 +44,7 @@ interface IUseManageApplicationsReturn {
   totalPages: number
   total: number
   refetch: () => void
-  stats: {
-    pending: number
-    approved: number
-    rejected: number
-    cancelled: number
-    total: number
-  }
+  stats: IApplicationStatusStats
   processingId: string | null
   handleApprove: (id: string) => Promise<void>
   handleReject: (id: string, reason: string) => Promise<void>
@@ -44,99 +52,57 @@ interface IUseManageApplicationsReturn {
   handleSwapReject: (id: string, reason: string) => Promise<void>
 }
 
-/** Fetches and manages applications assigned to the current approver. */
+/** Fetches and manages applications assigned to the current approver via TanStack Query. */
 export function useManageApplications(enabled: boolean = true): IUseManageApplicationsReturn {
-  const [applications, setApplications] = useState<IApplicationListItem[]>([])
-  const [isLoading, setIsLoading] = useState(enabled)
-  const [prevEnabled, setPrevEnabled] = useState(enabled)
-
-  if (enabled !== prevEnabled) {
-    setPrevEnabled(enabled)
-    setIsLoading(enabled)
-  }
-
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("PENDING") // Default to pending for managers
+  const queryClient = useQueryClient()
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(APPLICATION_STATUS.PENDING)
   const [typeFilter, setTypeFilter] = useState<string>("all")
   const [keyword, setKeyword] = useState<string>("")
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
-  const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState<number>(SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE)
+  const [pageSize, setPageSize] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
   const [processingId, setProcessingId] = useState<string | null>(null)
-  const [stats, setStats] = useState({
-    pending: 0,
-    approved: 0,
-    rejected: 0,
-    cancelled: 0,
-    total: 0,
+
+  const query = useMemo<IListApplicationsQuery>(() => {
+    const params: IListApplicationsQuery = { page, pageSize }
+    if (statusFilter !== "all") params.status = statusFilter
+    if (typeFilter !== "all") params.type = typeFilter
+    if (keyword.trim() !== "") params.keyword = keyword.trim()
+    return params
+  }, [statusFilter, typeFilter, keyword, page, pageSize])
+
+  const {
+    data,
+    isLoading,
+    isFetching,
+    refetch: triggerRefetch,
+  } = useQuery({
+    queryKey: APPLICATION_QUERY_KEYS.MANAGE(query),
+    queryFn: () => applicationApi.listApprovals(query),
+    enabled,
+    placeholderData: keepPreviousData,
   })
-  const activeRef = useRef(true)
 
-  const fetchApplications = useCallback(
-    async (isInitial = false) => {
-      if (!isInitial) {
-        setIsRefreshing(true)
-      }
-
-      try {
-        const query: IListApplicationsQuery = {
-          page,
-          pageSize,
-        }
-
-        if (statusFilter !== "all") query.status = statusFilter
-        if (typeFilter !== "all") query.type = typeFilter
-        if (keyword.trim() !== "") query.keyword = keyword.trim()
-
-        const { data, meta } = await applicationApi.listApprovals(query)
-
-        if (!activeRef.current) return
-
-        setApplications(data)
-        if (meta) {
-          setTotalPages(meta.totalPages ?? 1)
-          setTotal(meta.total ?? data.length)
-          setStats(meta.stats)
-        }
-      } catch (error) {
-        const err = error as { response?: { data?: { error?: { message?: string } } } }
-        toast.error(err.response?.data?.error?.message ?? ERRORS.FETCH_PENDING_FAILED)
-      } finally {
-        if (activeRef.current) {
-          setIsLoading(false)
-          setIsRefreshing(false)
-        }
-      }
-    },
-    [statusFilter, typeFilter, keyword, page, pageSize],
-  )
-
-  useEffect(() => {
-    if (!enabled) return
-
-    activeRef.current = true
-    const timer = setTimeout(() => {
-      if (activeRef.current) {
-        void fetchApplications(false)
-      }
-    }, 0)
-    return () => {
-      activeRef.current = false
-      clearTimeout(timer)
-    }
-  }, [fetchApplications, enabled])
+  const applications = data?.data ?? EMPTY_APPLICATIONS
+  const stats = data?.meta?.stats ?? EMPTY_STATS
+  const totalPages = data?.meta?.totalPages ?? 1
+  const total = data?.meta?.total ?? applications.length
 
   const refetch = useCallback(() => {
-    fetchApplications(false)
-  }, [fetchApplications])
+    if (!enabled) return
+    void triggerRefetch()
+  }, [enabled, triggerRefetch])
+
+  const invalidateAll = useCallback(
+    () => queryClient.invalidateQueries({ queryKey: APPLICATION_QUERY_KEYS.ALL }),
+    [queryClient],
+  )
 
   const handleApprove = async (id: string) => {
     setProcessingId(id)
     try {
       await applicationApi.approve(id)
       toast.success(SUCCESS.APPROVE)
-      refetch()
+      await invalidateAll()
     } catch (error) {
       const err = error as { response?: { data?: { error?: { message?: string } } } }
       toast.error(err.response?.data?.error?.message ?? ERRORS.APPROVE_FAILED)
@@ -150,7 +116,7 @@ export function useManageApplications(enabled: boolean = true): IUseManageApplic
     try {
       await applicationApi.reject(id, reason)
       toast.success(SUCCESS.REJECT)
-      refetch()
+      await invalidateAll()
     } catch (error) {
       const err = error as { response?: { data?: { error?: { message?: string } } } }
       toast.error(err.response?.data?.error?.message ?? ERRORS.REJECT_FAILED)
@@ -164,7 +130,7 @@ export function useManageApplications(enabled: boolean = true): IUseManageApplic
     try {
       await applicationApi.swapConfirm(id)
       toast.success(SUCCESS.SWAP_CONFIRM)
-      refetch()
+      await invalidateAll()
     } catch (error) {
       const err = error as { response?: { data?: { error?: { message?: string } } } }
       toast.error(err.response?.data?.error?.message ?? ERRORS.SWAP_CONFIRM_FAILED)
@@ -178,7 +144,7 @@ export function useManageApplications(enabled: boolean = true): IUseManageApplic
     try {
       await applicationApi.swapReject(id, reason)
       toast.success(SUCCESS.SWAP_REJECT)
-      refetch()
+      await invalidateAll()
     } catch (error) {
       const err = error as { response?: { data?: { error?: { message?: string } } } }
       toast.error(err.response?.data?.error?.message ?? ERRORS.SWAP_REJECT_FAILED)
@@ -190,7 +156,7 @@ export function useManageApplications(enabled: boolean = true): IUseManageApplic
   return {
     applications,
     isLoading,
-    isRefreshing,
+    isRefreshing: isFetching,
     statusFilter,
     setStatusFilter,
     typeFilter,

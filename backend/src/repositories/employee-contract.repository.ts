@@ -134,7 +134,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
   }
 
   async list(query: IContractListQuery): Promise<IPaginatedContracts> {
-    const { employeeId, status, type, page = 1, limit = 50 } = query
+    const { employeeId, status, type, search, page = 1, limit = 50 } = query
     const skip = (page - 1) * limit
 
     const statsWhere: Prisma.EmployeeContractWhereInput = { deletedAt: null }
@@ -143,6 +143,12 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
 
     const where: Prisma.EmployeeContractWhereInput = { ...statsWhere }
     if (status) where.status = status
+    if (search) {
+      where.OR = [
+        { contractNumber: { contains: search, mode: "insensitive" } },
+        { title: { contains: search, mode: "insensitive" } },
+      ]
+    }
 
     const [data, total, groupedCounts] = await this.prisma.$transaction([
       this.prisma.employeeContract.findMany({

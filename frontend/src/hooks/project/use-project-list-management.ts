@@ -6,11 +6,11 @@ import { usePermission } from "@/hooks/use-permission"
 import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { projectApi } from "@/lib/api/project.api"
-import type { IProject } from "@/types/project.types"
+import type { IProjectListQuery, ProjectStatus } from "@/types/project.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-import { useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
 /**
@@ -56,7 +56,7 @@ export const PROJECT_STATUS_TABS = [
 ] as const
 
 /**
- * Custom hook to encapsulate ProjectList state, pagination, tabs, and data querying.
+ * Custom hook to encapsulate ProjectList state, URL sync, and server-side querying/pagination.
  * Adheres strictly to Single Responsibility Principle (SRP) and Dependency Inversion (DIP).
  */
 export function useProjectListManagement() {
@@ -71,24 +71,42 @@ export function useProjectListManagement() {
   const isManager = hasPermission("project.create")
   const [isOpenCreateModal, setIsOpenCreateModal] = useState(false)
 
-  const { data: projectsData, isLoading } = useQuery({
-    queryKey: ["projects"],
-    queryFn: () => projectApi.list({ limit: 100 }),
+  const listQuery = useMemo<IProjectListQuery>(
+    () => ({
+      page,
+      limit,
+      search: searchTerm.trim() || undefined,
+      status: statusFilter !== "all" ? (statusFilter as ProjectStatus) : undefined,
+    }),
+    [page, limit, searchTerm, statusFilter],
+  )
+
+  const {
+    data: projectsData,
+    isLoading,
+    isFetching,
+  } = useQuery({
+    queryKey: ["projects", listQuery],
+    queryFn: () => projectApi.list(listQuery),
+    placeholderData: keepPreviousData,
   })
   const projects = useMemo(() => projectsData?.data || [], [projectsData?.data])
 
   const { data: employeesData } = useQuery({
-    queryKey: ["employees"],
+    queryKey: ["employees", "project-create-select"],
     queryFn: () => employeeApi.list({ limit: 200 }),
     enabled: isOpenCreateModal,
   })
   const employees = useMemo(() => employeesData?.data || [], [employeesData?.data])
 
-  const firstProjectId = projects[0]?.id || ""
+  const firstProjectId = isOpenCreateModal ? projects[0]?.id || "" : ""
   const { data: dbTrackers = [] } = useProjectTrackers(firstProjectId)
   const trackersList = useMemo(() => {
     if (dbTrackers.length > 0) {
-      return dbTrackers.map((t) => ({ key: t.code, label: `${t.name} (${t.code})` }))
+      return dbTrackers.map((tracker) => ({
+        key: tracker.code,
+        label: `${tracker.name} (${tracker.code})`,
+      }))
     }
     return [
       { key: "feature", label: t("project:hooks.list.defaultTrackerFeature") },
@@ -115,16 +133,19 @@ export function useProjectListManagement() {
 
   const handleSearch = useCallback(
     (keyword: string) => {
-      setSearchParams((prev) => {
-        const next = new URLSearchParams(prev)
-        if (keyword.trim()) {
-          next.set("search", keyword.trim())
-        } else {
-          next.delete("search")
-        }
-        next.set("page", "1")
-        return next
-      })
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+          if (keyword.trim()) {
+            next.set("search", keyword.trim())
+          } else {
+            next.delete("search")
+          }
+          next.set("page", "1")
+          return next
+        },
+        { replace: true },
+      )
     },
     [setSearchParams],
   )
@@ -152,31 +173,18 @@ export function useProjectListManagement() {
     [setSearchParams],
   )
 
-  const filteredProjects = useMemo(() => {
-    return projects.filter((p: IProject) => {
-      const matchesSearch =
-        p.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        (p.description && p.description.toLowerCase().includes(searchTerm.toLowerCase()))
-      const matchesStatus = statusFilter === "all" || p.status === statusFilter
-      return matchesSearch && matchesStatus
-    })
-  }, [projects, searchTerm, statusFilter])
-
-  const totalPages = Math.ceil(filteredProjects.length / limit) || 1
-
-  const paginatedProjects = useMemo(() => {
-    const start = (page - 1) * limit
-    return filteredProjects.slice(start, start + limit)
-  }, [filteredProjects, page, limit])
+  const totalItems = projectsData?.meta.total ?? 0
+  const totalPages = projectsData?.meta.totalPages || 1
 
   return {
-    projects: paginatedProjects,
+    projects,
     rawProjects: projects,
     employees,
     trackersList,
     isLoading,
+    isFetching,
     isManager,
-    totalItems: filteredProjects.length,
+    totalItems,
     totalPages,
     currentPage: page,
     pageSize: limit,

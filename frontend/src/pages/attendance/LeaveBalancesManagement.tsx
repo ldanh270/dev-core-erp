@@ -63,6 +63,7 @@ function getAdjustmentLabel(
 export default function LeaveBalancesManagement() {
   const { t } = useLocale()
   const currentYear = new Date().getFullYear()
+  const [yearInput, setYearInput] = useState(String(currentYear))
   const [year, setYear] = useState(currentYear)
   const [searchTerm, setSearchTerm] = useState("")
   const [targetRow, setTargetRow] = useState<IEmployeeLeaveBalanceRow | null>(null)
@@ -73,7 +74,7 @@ export default function LeaveBalancesManagement() {
   const [payrollYear, setPayrollYear] = useState(String(currentYear))
   const [payrollMonth, setPayrollMonth] = useState(String(new Date().getMonth() + 1))
 
-  const { data: rows = [], isLoading } = useCompanyLeaveBalances(year)
+  const { data: rows = [], isLoading, isFetching } = useCompanyLeaveBalances(year)
   const adjustMutation = useCreateLeaveAdjustment()
 
   const filteredRows = useMemo(() => {
@@ -232,9 +233,14 @@ export default function LeaveBalancesManagement() {
             <Input
               type="number"
               className="h-9 w-24"
-              value={year}
+              value={yearInput}
               onChange={(e) => {
-                setYear(Number(e.target.value) || currentYear)
+                const raw = e.target.value
+                setYearInput(raw)
+                const parsed = Number(raw)
+                if (/^\d{4}$/.test(raw) && parsed >= 2000 && parsed <= 2100) {
+                  setYear(parsed)
+                }
               }}
             />
             <Button asChild size="sm" variant="outline" className="gap-1.5">
@@ -248,6 +254,7 @@ export default function LeaveBalancesManagement() {
         columns={columns}
         data={filteredRows}
         isLoading={isLoading}
+        isFetching={isFetching}
         keyExtractor={(row) => row.employeeId}
       />
 

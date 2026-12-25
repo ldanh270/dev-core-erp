@@ -73,6 +73,7 @@ export function useShiftManagement() {
   return {
     shifts: paginatedData,
     isLoading,
+    searchQuery,
     totalItems,
     totalPages,
     currentPage,

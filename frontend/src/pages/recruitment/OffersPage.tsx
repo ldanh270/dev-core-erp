@@ -35,6 +35,7 @@ export default function OffersPage() {
     handleViewDetails,
     filteredOffers,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     hasPermission,
@@ -65,6 +66,7 @@ export default function OffersPage() {
       data={filteredOffers}
       columns={columns}
       isLoading={isLoading}
+      isFetching={isFetching}
       tabs={tabsConfig}
       keyExtractor={(offer) => offer.id}
       onRowClick={handleViewDetails}

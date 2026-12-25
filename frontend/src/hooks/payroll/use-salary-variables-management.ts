@@ -147,12 +147,23 @@ export function useSalaryVariablesManagement() {
     })
   }, [allVariables, activeTab, searchTerm])
 
+  const handleTabChange = useCallback((tab: string) => {
+    setActiveTab(tab)
+    setPage(1)
+  }, [])
+
+  const handlePageSizeChange = useCallback((nextLimit: number) => {
+    setLimit(nextLimit)
+    setPage(1)
+  }, [])
+
   const totalPages = Math.ceil(filteredVariables.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
 
   const paginatedVariables = useMemo(() => {
-    const start = (page - 1) * limit
+    const start = (safePage - 1) * limit
     return filteredVariables.slice(start, start + limit)
-  }, [filteredVariables, page, limit])
+  }, [filteredVariables, safePage, limit])
 
   const systemCount = systemVariables.length
   const customCount = userVariables?.length ?? 0
@@ -161,14 +172,15 @@ export function useSalaryVariablesManagement() {
   return {
     variables: paginatedVariables,
     isLoading,
+    searchTerm,
     totalItems: filteredVariables.length,
     totalPages,
-    currentPage: page,
+    currentPage: safePage,
     setCurrentPage: setPage,
     pageSize: limit,
-    setPageSize: setLimit,
+    setPageSize: handlePageSizeChange,
     activeTab,
-    setActiveTab,
+    setActiveTab: handleTabChange,
     view,
     selectedVariable,
     systemCount,

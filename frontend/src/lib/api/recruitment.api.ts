@@ -87,6 +87,7 @@ export const requisitionApi = {
     status?: string
     department?: string
     priority?: string
+    search?: string
     page?: number
     pageSize?: number
   }) => {
@@ -428,13 +429,15 @@ export const candidateApi = {
   list: async (query?: {
     status?: string
     source?: string
+    search?: string
     keyword?: string
     page?: number
     pageSize?: number
   }) => {
+    const { keyword, search, ...rest } = query ?? {}
     const response = await apiClient.get<{ data: IPaginatedPayload<ICandidate> }>(
       "/recruitment/candidates",
-      { params: query },
+      { params: { ...rest, search: search ?? keyword } },
     )
     return toPaginatedResult(response.data.data)
   },
@@ -730,7 +733,7 @@ export interface IRespondToOfferDto {
 }
 
 export const offerApi = {
-  list: async (query?: { page?: number; pageSize?: number }) => {
+  list: async (query?: { status?: string; search?: string; page?: number; pageSize?: number }) => {
     const response = await apiClient.get<{ data: IPaginatedPayload<IRecruitmentOffer> }>(
       "/recruitment/offers",
       { params: query },
@@ -822,7 +825,7 @@ export interface IUpdateBackgroundCheckDto {
 }
 
 export const backgroundCheckApi = {
-  list: async (query?: { status?: string; page?: number; pageSize?: number }) => {
+  list: async (query?: { status?: string; search?: string; page?: number; pageSize?: number }) => {
     const response = await apiClient.get<{ data: IPaginatedPayload<IBackgroundCheck> }>(
       "/recruitment/background-checks",
       { params: query },

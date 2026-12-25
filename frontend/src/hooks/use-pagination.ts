@@ -41,11 +41,12 @@ export function useClientPagination<T>(items: T[], options: IUseClientPagination
 
   const totalItems = items.length
   const totalPages = Math.ceil(totalItems / pageSize) || 1
+  const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages)
 
   const paginatedItems = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize
+    const startIndex = (safeCurrentPage - 1) * pageSize
     return items.slice(startIndex, startIndex + pageSize)
-  }, [items, currentPage, pageSize])
+  }, [items, safeCurrentPage, pageSize])
 
   const resetPage = useCallback(() => {
     setCurrentPage(1)
@@ -58,7 +59,7 @@ export function useClientPagination<T>(items: T[], options: IUseClientPagination
 
   const paginationConfig: IDataTablePaginationConfig = useMemo(
     () => ({
-      currentPage,
+      currentPage: safeCurrentPage,
       totalPages,
       totalItems,
       itemsPerPage: pageSize,
@@ -66,12 +67,12 @@ export function useClientPagination<T>(items: T[], options: IUseClientPagination
       onItemsPerPageChange: handleItemsPerPageChange,
       ...(pageSizeOptions ? { pageSizeOptions } : {}),
     }),
-    [currentPage, handleItemsPerPageChange, pageSize, pageSizeOptions, totalItems, totalPages],
+    [safeCurrentPage, handleItemsPerPageChange, pageSize, pageSizeOptions, totalItems, totalPages],
   )
 
   return {
     paginatedItems,
-    currentPage,
+    currentPage: safeCurrentPage,
     setCurrentPage,
     pageSize,
     setPageSize: handleItemsPerPageChange,
