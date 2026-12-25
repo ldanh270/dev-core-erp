@@ -1,6 +1,7 @@
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { APPLICATION_QUERY_KEYS, type StatusFilter } from "@/hooks/application/use-my-applications"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import {
   type IApplicationListItem,
   type IApplicationStatusStats,
@@ -32,6 +33,7 @@ interface IUseAllApplicationsReturn {
   isRefreshing: boolean
   statusFilter: StatusFilter
   setStatusFilter: (v: StatusFilter) => void
+  prefetchStatusTab: (status: StatusFilter) => void
   typeFilter: string
   setTypeFilter: (v: string) => void
   keyword: string
@@ -51,15 +53,41 @@ interface IUseAllApplicationsReturn {
   handleSwapReject: (id: string, reason: string) => Promise<void>
 }
 
-/** Fetches and manages the organization-wide application list via TanStack Query. */
+/** Fetches and manages the organization-wide application list via URL-synced TanStack Query. */
 export function useAllApplications(enabled: boolean = true): IUseAllApplicationsReturn {
   const queryClient = useQueryClient()
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
-  const [typeFilter, setTypeFilter] = useState<string>("all")
-  const [keyword, setKeyword] = useState<string>("")
-  const [page, setPage] = useState<number>(SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE)
-  const [pageSize, setPageSize] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    search: keyword,
+    setSearch: setKeyword,
+    activeTab,
+    setActiveTab,
+    getParam,
+    setParam,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+    tabParamKey: QUERY_PARAMS.STATUS,
+  })
+  const statusFilter = activeTab as StatusFilter
+  const typeFilter = getParam(QUERY_PARAMS.TYPE, "all")
   const [processingId, setProcessingId] = useState<string | null>(null)
+
+  const setStatusFilter = useCallback(
+    (v: StatusFilter) => {
+      setActiveTab(v)
+    },
+    [setActiveTab],
+  )
+
+  const setTypeFilter = useCallback(
+    (v: string) => {
+      setParam(QUERY_PARAMS.TYPE, v, "all")
+    },
+    [setParam],
+  )
 
   const query = useMemo<IListApplicationsQuery>(() => {
     const params: IListApplicationsQuery = { page, pageSize }
@@ -80,6 +108,21 @@ export function useAllApplications(enabled: boolean = true): IUseAllApplications
     enabled,
     placeholderData: keepPreviousData,
   })
+
+  const prefetchStatusTab = useCallback(
+    (nextStatus: StatusFilter) => {
+      if (!enabled) return
+      const nextQuery: IListApplicationsQuery = { page: 1, pageSize }
+      if (nextStatus !== "all") nextQuery.status = nextStatus
+      if (typeFilter !== "all") nextQuery.type = typeFilter
+      if (keyword.trim() !== "") nextQuery.keyword = keyword.trim()
+      void queryClient.prefetchQuery({
+        queryKey: APPLICATION_QUERY_KEYS.ALL_LIST(nextQuery),
+        queryFn: () => applicationApi.listAll(nextQuery),
+      })
+    },
+    [enabled, keyword, pageSize, queryClient, typeFilter],
+  )
 
   const applications = data?.data ?? EMPTY_APPLICATIONS
   const stats = data?.meta?.stats ?? EMPTY_STATS
@@ -158,6 +201,7 @@ export function useAllApplications(enabled: boolean = true): IUseAllApplications
     isRefreshing: isFetching,
     statusFilter,
     setStatusFilter,
+    prefetchStatusTab,
     typeFilter,
     setTypeFilter,
     keyword,

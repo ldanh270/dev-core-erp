@@ -1,5 +1,5 @@
-import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { WEEKLY_SCHEDULE_PLANNING } from "@/configs/entities/attendance.config.ts"
+import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
   IShiftScheduleWithDays,
@@ -82,6 +82,82 @@ export class ScheduleService implements IScheduleService {
       employeeShifts,
       getScheduleForDate: (date) => this.scheduleRepo.getScheduleByEmployee(employeeId, date),
     })
+  }
+
+  /**
+   * Batch-computes planned weekly schedules for multiple employees in two queries
+   * (one for EmployeeShift overrides and one for ShiftSchedule patterns), eliminating N+1 queries.
+   *
+   * @param employeeIds - Deduplicated list of employee IDs on the active roster page.
+   * @param weekStart - Start date of the requested calendar week.
+   * @returns Map of employee ID to their merged `IPlannedWeek`.
+   */
+  async getPlannedWeeksForEmployees(
+    employeeIds: string[],
+    weekStart: string | Date,
+  ): Promise<Record<string, IPlannedWeek>> {
+    const uniqueIds = Array.from(new Set(employeeIds.filter(Boolean)))
+    if (uniqueIds.length === 0) return {}
+
+    const start = normalizeScheduleDate(new Date(weekStart))
+    const end = new Date(start)
+    end.setDate(end.getDate() + WEEKLY_SCHEDULE_PLANNING.WEEK_END_OFFSET_DAYS)
+
+    const [allShifts, allSchedules] = await Promise.all([
+      this.employeeShiftRepo.listByEmployeesAndDateRange(uniqueIds, start, end),
+      this.scheduleRepo.listSchedulesByEmployeesForRange
+        ? this.scheduleRepo.listSchedulesByEmployeesForRange(uniqueIds, start, end)
+        : Promise.resolve(null),
+    ])
+
+    const shiftsByEmployee = new Map<string, IEmployeeShiftWithShift[]>()
+    for (const shift of allShifts) {
+      const bucket = shiftsByEmployee.get(shift.employeeId)
+      if (bucket) {
+        bucket.push(shift)
+      } else {
+        shiftsByEmployee.set(shift.employeeId, [shift])
+      }
+    }
+
+    const schedulesByEmployee = new Map<string, IShiftScheduleWithDays[]>()
+    if (allSchedules) {
+      for (const schedule of allSchedules) {
+        const bucket = schedulesByEmployee.get(schedule.employeeId)
+        if (bucket) {
+          bucket.push(schedule)
+        } else {
+          schedulesByEmployee.set(schedule.employeeId, [schedule])
+        }
+      }
+    }
+
+    const entries = await Promise.all(
+      uniqueIds.map(async (employeeId) => {
+        const employeeShifts = shiftsByEmployee.get(employeeId) ?? []
+        const employeeSchedules = schedulesByEmployee.get(employeeId) ?? []
+        const plannedWeek = await buildPlannedWeek({
+          weekStart: start,
+          employeeShifts,
+          getScheduleForDate: async (date) => {
+            if (!allSchedules) {
+              return this.scheduleRepo.getScheduleByEmployee(employeeId, date)
+            }
+            const targetTime = date.getTime()
+            return (
+              employeeSchedules.find((schedule) => {
+                const fromTime = new Date(schedule.validFrom).getTime()
+                const toTime = schedule.validTo ? new Date(schedule.validTo).getTime() : Infinity
+                return fromTime <= targetTime && targetTime <= toTime
+              }) ?? null
+            )
+          },
+        })
+        return [employeeId, plannedWeek] as const
+      }),
+    )
+
+    return Object.fromEntries(entries)
   }
 
   async overrideEmployeeShift(data: IOverrideEmployeeShiftDTO): Promise<unknown> {

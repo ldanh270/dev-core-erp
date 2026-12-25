@@ -1,3 +1,4 @@
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import {
   useBackgroundCheckStats,
   useBackgroundChecks,
@@ -5,13 +6,18 @@ import {
   useStartBackgroundCheck,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
+import { backgroundCheckApi } from "@/lib/api/recruitment.api"
 import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
+import { useQueryClient } from "@tanstack/react-query"
+
 export interface IUseBackgroundChecksManagementReturn {
   activeTab: string
   setActiveTab: (tab: string) => void
+  handleTabHover: (tab: string) => void
   keyword: string
   handleSearch: (val: string) => void
   page: number
@@ -35,15 +41,25 @@ export interface IUseBackgroundChecksManagementReturn {
 }
 
 /**
- * Hook managing server-side pagination, status tabs, search, and modal dialogs for BackgroundChecksPage.
- * Uses `useBackgroundCheckStats` so tab badges remain accurate and never flash to zero on tab switch.
+ * Hook managing URL-synced server-side pagination, status tabs with hover prefetch,
+ * search, and modal dialogs for BackgroundChecksPage.
  */
 export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementReturn {
   const { hasPermission } = usePermission()
-  const [activeTab, setActiveTab] = useState("all")
-  const [keyword, setKeyword] = useState("")
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(10)
+  const queryClient = useQueryClient()
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize: handlePageSizeChange,
+    search: keyword,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+    tabParamKey: QUERY_PARAMS.STATUS,
+  })
   const [selectedBgc, setSelectedBgc] = useState<IBackgroundCheck | null>(null)
   const [viewBgcOpen, setViewBgcOpen] = useState(false)
 
@@ -74,15 +90,21 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
     [stats],
   )
 
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handlePageSizeChange = useCallback((size: number) => {
-    setPageSize(size)
-    setPage(1)
-  }, [])
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextQuery = {
+        status: tabId !== "all" ? tabId : undefined,
+        search: keyword.trim() || undefined,
+        page: 1,
+        pageSize,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: ["recruitment", "background-checks", nextQuery],
+        queryFn: () => backgroundCheckApi.list(nextQuery),
+      })
+    },
+    [keyword, pageSize, queryClient],
+  )
 
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / pageSize)) : 1
   const totalItems = meta?.total ?? backgroundChecks.length
@@ -90,6 +112,7 @@ export function useBackgroundChecksManagement(): IUseBackgroundChecksManagementR
   return {
     activeTab,
     setActiveTab,
+    handleTabHover,
     keyword,
     handleSearch,
     page,

@@ -1,6 +1,7 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePayslipTemplates } from "@/hooks/payroll/use-employee-salary-config"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 
 import { useCallback, useState } from "react"
 
@@ -13,11 +14,18 @@ export interface ISelectedSalaryEmployee {
   position?: string
 }
 
-/** Custom hook orchestrating employee salary query, search filters, modal states, and pagination. */
+/** Custom hook orchestrating URL-synced employee salary query, search filters, modal states, and pagination. */
 export function useEmployeeSalaryManagement() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
+  const {
+    page,
+    setPage: handlePageChange,
+    pageSize: limit,
+    setPageSize: handleLimitChange,
+    search: searchQuery,
+    setSearch: handleSearch,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
 
   const [configDialogOpen, setConfigDialogOpen] = useState(false)
   const [selectedEmployee, setSelectedEmployee] = useState<ISelectedSalaryEmployee | null>(null)
@@ -43,20 +51,6 @@ export function useEmployeeSalaryManagement() {
   const handleOpenHistoryDialog = useCallback((emp: ISelectedSalaryEmployee) => {
     setSelectedEmployee(emp)
     setHistoryDialogOpen(true)
-  }, [])
-
-  const handleSearch = useCallback((val: string) => {
-    setSearchQuery(val)
-    setPage(1)
-  }, [])
-
-  const handlePageChange = useCallback((nextPage: number) => {
-    setPage(nextPage)
-  }, [])
-
-  const handleLimitChange = useCallback((nextLimit: number) => {
-    setLimit(nextLimit)
-    setPage(1)
   }, [])
 
   return {

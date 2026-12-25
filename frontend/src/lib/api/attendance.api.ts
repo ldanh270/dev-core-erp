@@ -143,6 +143,24 @@ export const schedulesApi = {
     return res.data.data
   },
 
+  /** Batch-fetches merged planned shifts for multiple employees in one request. */
+  getEmployeesPlannedWeeks: async (
+    employeeIds: string[],
+    weekStart: string,
+  ): Promise<Record<string, IPlannedWeek>> => {
+    if (employeeIds.length === 0) return {}
+    const res = await apiClient.get<IApiResponse<Record<string, IPlannedWeek>>>(
+      API_ENDPOINTS.SCHEDULES.EMPLOYEES_WEEK,
+      {
+        params: {
+          employeeIds: employeeIds.join(","),
+          [ATTENDANCE_QUERY_PARAMS.WEEK_START]: weekStart,
+        },
+      },
+    )
+    return res.data.data
+  },
+
   /** Fetches all schedule assignments for a specific employee. */
   getAllByEmployee: async (employeeId: string): Promise<ISchedule[]> => {
     const res = await apiClient.get<IApiResponse<ISchedule[]>>(

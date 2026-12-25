@@ -65,6 +65,7 @@ export function ApplicationList({
     handleResetFilters,
     handleTypeFilterChange,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handleClearSearch,
     handlePageChange,
@@ -86,6 +87,7 @@ export function ApplicationList({
               items: statusTabs,
               activeTab: statusFilter,
               onTabChange: handleTabChange,
+              onTabHover: handleTabHover,
             }
           : undefined
       }

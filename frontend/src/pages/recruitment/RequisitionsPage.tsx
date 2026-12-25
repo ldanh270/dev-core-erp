@@ -108,10 +108,7 @@ export default function RequisitionsPage() {
           totalItems,
           itemsPerPage: pageSize,
           onPageChange: setPage,
-          onItemsPerPageChange: (value) => {
-            setPageSize(value)
-            setPage(1)
-          },
+          onItemsPerPageChange: setPageSize,
         }}
       />
 

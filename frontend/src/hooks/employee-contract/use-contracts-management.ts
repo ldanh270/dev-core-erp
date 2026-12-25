@@ -1,5 +1,6 @@
 import type { ContractModalMode } from "@/components/features/employee-contract/ContractModal"
 import {
+  CONTRACT_QUERY_KEYS,
   CONTRACT_STATUS,
   CONTRACT_STATUS_LABELS,
   type ContractStatus,
@@ -8,11 +9,13 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useContracts, useUpdateContract } from "@/hooks/employee-contract/use-contracts"
 import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
+import { getContracts } from "@/lib/api/employee-contract.api"
 import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
 import { useCallback, useState } from "react"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
 export const CONTRACT_STATUS_TABS: { id: ContractStatus | "all"; label: string }[] = [
@@ -64,6 +67,7 @@ const EMPTY_CONTRACTS: IContract[] = []
  */
 export function useContractsManagement() {
   const { t } = useLocale()
+  const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
@@ -225,6 +229,22 @@ export function useContractsManagement() {
     [contractsResponse?.stats],
   )
 
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextParams = {
+        ...(tabId !== "all" ? { status: tabId } : {}),
+        ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+        page: 1,
+        limit,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: [...CONTRACT_QUERY_KEYS.LIST, nextParams],
+        queryFn: () => getContracts(nextParams),
+      })
+    },
+    [limit, queryClient, searchTerm],
+  )
+
   return {
     contracts,
     rawContracts: contracts,
@@ -244,6 +264,7 @@ export function useContractsManagement() {
     handleCloseModal,
     getTabCount,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,

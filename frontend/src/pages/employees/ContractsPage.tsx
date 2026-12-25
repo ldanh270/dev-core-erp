@@ -40,6 +40,7 @@ export default function ContractsPage() {
     handleCloseModal,
     getTabCount,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,
@@ -66,8 +67,9 @@ export default function ContractsPage() {
       })),
       activeTab,
       onTabChange: handleTabChange,
+      onTabHover: handleTabHover,
     }),
-    [activeTab, getTabCount, handleTabChange, t],
+    [activeTab, getTabCount, handleTabChange, handleTabHover, t],
   )
 
   return (

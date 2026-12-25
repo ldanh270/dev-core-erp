@@ -28,6 +28,7 @@ export function CompanyWorkSchedulesView() {
     schedulesMap,
     holidaysByDate,
     isOverallLoading,
+    isOverallFetching,
   } = useCompanyWorkSchedules()
 
   const columns = useCompanyWorkSchedulesColumns({
@@ -58,6 +59,7 @@ export function CompanyWorkSchedulesView() {
       data={employees}
       keyExtractor={(employee) => employee.id}
       isLoading={isOverallLoading}
+      isFetching={isOverallFetching}
       emptyState={{
         title: employeeSearch
           ? t("attendance:scannerCalendar.companySchedules.emptySearchTitle")

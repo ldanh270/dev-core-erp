@@ -1,14 +1,15 @@
 import { POSTING_STATUS } from "@/config/entities/recruitment.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { usePermission } from "@/hooks/use-permission"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { i18n } from "@/i18n"
 import type { SupportedLocale } from "@/i18n/i18n.constants"
 import type { IJobPosting } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 export const JOB_POSTING_TAB_IDS = [
   "all",
@@ -65,15 +66,23 @@ export function getPostingStatusLabel(status: string, locale?: SupportedLocale):
  */
 export function useJobPostingsManagement() {
   const navigate = useNavigate()
-  const [params] = useSearchParams()
-
-  const [keyword, setKeyword] = useState("")
-  const [activeTab, setActiveTab] = useState("all")
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState<number>(SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT)
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize: handlePageSizeChange,
+    search: keyword,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab: handleTabChange,
+    getParam,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
+    tabParamKey: QUERY_PARAMS.STATUS,
+  })
   const [createModalOpen, setCreateModalOpen] = useState(false)
   const [initialRequisitionId, setInitialRequisitionId] = useState<string | undefined>(
-    params.get("reqId") ?? undefined,
+    () => getParam("reqId") || undefined,
   )
 
   const { hasPermission } = usePermission()
@@ -94,16 +103,6 @@ export function useJobPostingsManagement() {
   const handleCreateNew = useCallback(() => {
     setInitialRequisitionId(undefined)
     setCreateModalOpen(true)
-  }, [])
-
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handleTabChange = useCallback((tabId: string) => {
-    setActiveTab(tabId)
-    setPage(1)
   }, [])
 
   const tabCounts = useMemo(() => {
@@ -129,11 +128,6 @@ export function useJobPostingsManagement() {
 
   const totalPages = Math.ceil(filteredPostings.length / pageSize) || 1
   const safeCurrentPage = Math.min(Math.max(page, 1), totalPages)
-
-  const handlePageSizeChange = useCallback((nextSize: number) => {
-    setPageSize(nextSize)
-    setPage(1)
-  }, [])
 
   const paginatedPostings = useMemo(() => {
     return filteredPostings.slice((safeCurrentPage - 1) * pageSize, safeCurrentPage * pageSize)

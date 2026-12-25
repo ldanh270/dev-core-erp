@@ -10,7 +10,7 @@ import type { IProjectListQuery, ProjectStatus } from "@/types/project.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
 /**
@@ -61,6 +61,7 @@ export const PROJECT_STATUS_TABS = [
  */
 export function useProjectListManagement() {
   const { t } = useLocale()
+  const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
@@ -173,6 +174,22 @@ export function useProjectListManagement() {
     [setSearchParams],
   )
 
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextQuery: IProjectListQuery = {
+        page: 1,
+        limit,
+        search: searchTerm.trim() || undefined,
+        status: tabId !== "all" ? (tabId as ProjectStatus) : undefined,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: ["projects", nextQuery],
+        queryFn: () => projectApi.list(nextQuery),
+      })
+    },
+    [limit, queryClient, searchTerm],
+  )
+
   const totalItems = projectsData?.meta.total ?? 0
   const totalPages = projectsData?.meta.totalPages || 1
 
@@ -193,6 +210,7 @@ export function useProjectListManagement() {
     isOpenCreateModal,
     setIsOpenCreateModal,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,

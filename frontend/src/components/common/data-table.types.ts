@@ -111,6 +111,8 @@ export interface IDataTablePageProps<T> {
     items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
+    /** Optional hover/focus callback to prefetch an inactive tab's server query before click. */
+    onTabHover?: (id: string) => void
   }
   search?: {
     placeholder?: string

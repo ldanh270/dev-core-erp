@@ -1,17 +1,19 @@
 import { useConfirm } from "@/components/common"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
 import {
   useDeleteOAuthAccount,
   useOAuthAccounts,
 } from "@/hooks/recruitment/use-recruitment-queries"
 import { useLocale } from "@/hooks/use-locale"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import apiClient from "@/lib/api-client"
 import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 import { toast } from "@/lib/toast"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { useSearchParams } from "react-router-dom"
+const CHANNEL_QUERY_PARAM = "channel"
 
 type OAuthTabId = "all" | "google_form" | "linkedin" | "facebook" | "other"
 
@@ -21,17 +23,27 @@ type OAuthTabId = "all" | "google_form" | "linkedin" | "facebook" | "other"
  */
 export function useOAuthAccountsManagement() {
   const { t, locale } = useLocale()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize: handlePageSizeChange,
+    search: keyword,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab,
+    getParam,
+    setParam,
+    resetParams,
+    searchParams,
+    setSearchParams,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
+  const channelFilter = getParam(CHANNEL_QUERY_PARAM, "all")
   const { data: accounts = [], isLoading } = useOAuthAccounts()
   const deleteMutation = useDeleteOAuthAccount()
   const confirm = useConfirm()
-
-  const [activeTab, setActiveTab] = useState<string>("all")
-  const [keyword, setKeyword] = useState<string>("")
-  const [channelFilter, setChannelFilter] = useState<string>("all")
-
-  const [page, setPage] = useState<number>(1)
-  const [pageSize, setPageSize] = useState<number>(10)
 
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false)
   const [selectedChannel, setSelectedChannel] = useState<string>("google_form")
@@ -44,10 +56,18 @@ export function useOAuthAccountsManagement() {
     const success = searchParams.get("success")
     if (error) {
       toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.connectFailed", { error }))
-      setSearchParams({})
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete("error")
+        return next
+      })
     } else if (success === "connected") {
       toast.success(t("recruitment:postingsIntake.oauthAccounts.toasts.googleConnected"))
-      setSearchParams({})
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev)
+        next.delete("success")
+        return next
+      })
     }
   }, [searchParams, setSearchParams, t])
 
@@ -98,11 +118,8 @@ export function useOAuthAccountsManagement() {
   }, [accounts])
 
   const handleResetFilters = useCallback(() => {
-    setActiveTab("all")
-    setChannelFilter("all")
-    setKeyword("")
-    setPage(1)
-  }, [])
+    resetParams([CHANNEL_QUERY_PARAM])
+  }, [resetParams])
 
   const hasActiveFilters = activeTab !== "all" || channelFilter !== "all" || keyword.trim() !== ""
 
@@ -176,20 +193,12 @@ export function useOAuthAccountsManagement() {
     [confirm, deleteMutation, t],
   )
 
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handleChannelFilterChange = useCallback((val: string) => {
-    setChannelFilter(val)
-    setPage(1)
-  }, [])
-
-  const handlePageSizeChange = useCallback((val: number) => {
-    setPageSize(val)
-    setPage(1)
-  }, [])
+  const handleChannelFilterChange = useCallback(
+    (val: string) => {
+      setParam(CHANNEL_QUERY_PARAM, val, "all")
+    },
+    [setParam],
+  )
 
   const tabsConfig = useMemo(() => {
     const tabItems: Array<{ id: OAuthTabId; label: string; count: number }> = [
@@ -222,16 +231,16 @@ export function useOAuthAccountsManagement() {
     return {
       items: tabItems,
       activeTab,
-      onTabChange: (id: string) => {
-        setActiveTab(id)
-        setPage(1)
-      },
+      onTabChange: setActiveTab,
     }
-  }, [activeTab, t, tabCounts])
+  }, [activeTab, setActiveTab, t, tabCounts])
+
+  const totalPages = Math.max(1, Math.ceil(filteredAccounts.length / pageSize))
+  const safePage = Math.min(Math.max(page, 1), totalPages)
 
   const paginatedAccounts: IOAuthAccount[] = useMemo(() => {
-    return filteredAccounts.slice((page - 1) * pageSize, page * pageSize)
-  }, [filteredAccounts, page, pageSize])
+    return filteredAccounts.slice((safePage - 1) * pageSize, safePage * pageSize)
+  }, [filteredAccounts, safePage, pageSize])
 
   return {
     accounts: paginatedAccounts,
@@ -240,7 +249,7 @@ export function useOAuthAccountsManagement() {
     activeTab,
     keyword,
     channelFilter,
-    page,
+    page: safePage,
     setPage,
     pageSize,
     handlePageSizeChange,

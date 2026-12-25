@@ -5,25 +5,33 @@ import {
   useDeleteSalaryComponent,
   useSalaryComponents,
 } from "@/hooks/payroll/use-salary-components"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { toast } from "@/lib/toast"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 /**
- * Custom hook to encapsulate SalaryComponents management view state and pagination.
- * Adheres strictly to Single Responsibility Principle (SRP).
+ * Custom hook to encapsulate URL-synced SalaryComponents management view state and pagination.
  */
 export function useSalaryComponentsManagement() {
   const { data: components, isLoading } = useSalaryComponents()
   const { mutateAsync: deleteComponent, isPending: isDeleting } = useDeleteSalaryComponent()
 
+  const {
+    page,
+    setPage,
+    pageSize: limit,
+    setPageSize: handlePageSizeChange,
+    search: searchTerm,
+    setSearch: handleSearch,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
+
   const [view, setView] = useState<FormViewMode>(FORM_VIEW_MODE.LIST)
   const [selectedComponent, setSelectedComponent] = useState<ISalaryComponent | null>(null)
   const [componentToDelete, setComponentToDelete] = useState<ISalaryComponent | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const handleCreate = useCallback(() => {
     setSelectedComponent(null)
@@ -57,16 +65,6 @@ export function useSalaryComponentsManagement() {
       )
     }
   }, [componentToDelete, deleteComponent])
-
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
-  }, [])
-
-  const handlePageSizeChange = useCallback((nextLimit: number) => {
-    setLimit(nextLimit)
-    setPage(1)
-  }, [])
 
   const filteredComponents = useMemo(() => {
     if (!components) return []

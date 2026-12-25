@@ -35,6 +35,11 @@ scheduleRoutes.get("/my/all", controller.listEmployeeSchedules)
 
 // Admin roster reads and writes stay permission-gated under attendance scopes.
 scheduleRoutes.get(
+  "/employees/week",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
+  controller.getEmployeesPlannedWeeks,
+)
+scheduleRoutes.get(
   "/employee/:employeeId",
   requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
   controller.getEmployeeScheduleById,

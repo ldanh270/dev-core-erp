@@ -14,7 +14,11 @@ export const listAuditQuerySchema = z.object({
   targetEmployeeId: z.string().optional(),
   targetRoleId: z.string().optional(),
   action: z.string().optional(),
+  actionType: z.string().optional(),
   category: z.string().optional(),
+  search: z.string().trim().optional(),
+  fromDate: z.string().optional(),
+  toDate: z.string().optional(),
 })
 
 export type ListAuditQuerySchemaType = z.infer<typeof listAuditQuerySchema>

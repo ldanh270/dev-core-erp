@@ -11,6 +11,7 @@ export interface IActivityLogItem {
 
 export interface IActivityLogQuery {
   employeeId?: string
+  search?: string
   category?: string
   actionType?: string
   fromDate?: string

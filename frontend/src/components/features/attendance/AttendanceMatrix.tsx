@@ -8,10 +8,11 @@ import {
 } from "@/config/entities/attendance.config"
 import { useAttendanceMatrix } from "@/hooks/attendance/use-attendance"
 import { useLocale } from "@/hooks/use-locale"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import type { IAttendanceMatrixEmployee } from "@/types/attendance.types"
 import { getMatrixDates } from "@/utils/attendance/attendance-matrix.util"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import dayjs from "dayjs"
 import { ChevronLeft, ChevronRight } from "lucide-react"
@@ -40,9 +41,22 @@ function getShortWeekdayKey(dayIndex: number) {
 /** Admin workforce attendance matrix powered by enterprise master primitive DataTablePage. */
 export function AttendanceMatrix() {
   const { t } = useLocale()
-  const [view, setView] = useState<IAttendanceMatrixView>(ATTENDANCE_MATRIX_VIEW.WEEK)
-  const [anchor, setAnchor] = useState(() => dayjs().format("YYYY-MM-DD"))
-  const [search, setSearch] = useState("")
+  const { search, setSearch, getParam, setParam } = useTableUrlState()
+  const rawView = getParam("view", ATTENDANCE_MATRIX_VIEW.WEEK)
+  const view: IAttendanceMatrixView =
+    rawView === ATTENDANCE_MATRIX_VIEW.MONTH
+      ? ATTENDANCE_MATRIX_VIEW.MONTH
+      : ATTENDANCE_MATRIX_VIEW.WEEK
+  const defaultAnchor = useMemo(() => dayjs().format("YYYY-MM-DD"), [])
+  const anchor = getParam("anchor", defaultAnchor)
+
+  const setView = (nextView: IAttendanceMatrixView) => {
+    setParam("view", nextView, ATTENDANCE_MATRIX_VIEW.WEEK)
+  }
+
+  const setAnchor = (nextAnchor: string) => {
+    setParam("anchor", nextAnchor, defaultAnchor)
+  }
 
   const query = useMemo(
     () => ({ view, anchor, search: search.trim() || undefined }),

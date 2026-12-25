@@ -202,6 +202,12 @@ export interface IShiftScheduleRepository {
   ): Promise<IShiftScheduleWithDays | null>
   /** Lists patterns for an employee. */
   listSchedulesByEmployee(employeeId: string): Promise<IShiftScheduleWithDays[]>
+  /** Batch-lists overlapping schedules for multiple employees within a date range. */
+  listSchedulesByEmployeesForRange?(
+    employeeIds: string[],
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IShiftScheduleWithDays[]>
   /** Employee IDs with an active template-based schedule on a date. */
   findEmployeeIdsWithActiveTemplateSchedule(date: Date): Promise<string[]>
 }
@@ -300,4 +306,9 @@ export interface IScheduleService {
   generateShifts(data: IGenerateShiftsDTO): Promise<IGenerateShiftsResult>
   /** Week view merging EmployeeShift overrides with template fallback. */
   getPlannedWeekForEmployee(employeeId: string, weekStart: string | Date): Promise<IPlannedWeek>
+  /** Batch week view for multiple employees in two database queries (eliminates N+1). */
+  getPlannedWeeksForEmployees(
+    employeeIds: string[],
+    weekStart: string | Date,
+  ): Promise<Record<string, IPlannedWeek>>
 }

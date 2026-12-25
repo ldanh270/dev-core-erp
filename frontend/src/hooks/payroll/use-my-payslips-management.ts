@@ -2,19 +2,30 @@ import {
   PAYROLL_DETAIL_SEARCH_PARAM,
   PAYROLL_STATUS_LABELS,
 } from "@/config/entities/payroll.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useMyPayslips } from "@/hooks/payroll/use-my-payslips"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import type { IPayslip } from "@/types/payroll.types"
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 
-import { useSearchParams } from "react-router-dom"
-
 /**
- * Custom hook orchestrating employee personal payslip list, filters, and detail preview modal.
+ * Custom hook orchestrating URL-synced employee personal payslip list, filters, and detail preview modal.
  */
 export function useMyPayslipsManagement() {
   const { data: payslips, isLoading, refetch } = useMyPayslips()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const {
+    page,
+    setPage: handlePageChange,
+    pageSize: limit,
+    setPageSize: handleLimitChange,
+    search: searchTerm,
+    setSearch: handleSearch,
+    searchParams,
+    setSearchParams,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
 
   const linkedPayrollId = searchParams.get(PAYROLL_DETAIL_SEARCH_PARAM)
   const linkedPayslip = useMemo(
@@ -30,9 +41,6 @@ export function useMyPayslipsManagement() {
 
   const [view, setView] = useState<"list" | "detail">("list")
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslip | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState(10)
 
   const activePayslip = linkedPayslip ?? selectedPayslip
   const isDetailView = Boolean(linkedPayslip) || view === "detail"
@@ -50,20 +58,6 @@ export function useMyPayslipsManagement() {
   const handleSelectPayslip = useCallback((payslip: IPayslip) => {
     setSelectedPayslip(payslip)
     setView("detail")
-  }, [])
-
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
-  }, [])
-
-  const handlePageChange = useCallback((nextPage: number) => {
-    setPage(nextPage)
-  }, [])
-
-  const handleLimitChange = useCallback((nextLimit: number) => {
-    setLimit(nextLimit)
-    setPage(1)
   }, [])
 
   const filteredPayslips = useMemo(() => {

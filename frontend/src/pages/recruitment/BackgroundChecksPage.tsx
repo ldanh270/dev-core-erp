@@ -18,6 +18,7 @@ export default function BackgroundChecksPage() {
   const {
     activeTab,
     setActiveTab,
+    handleTabHover,
     keyword,
     handleSearch,
     page,
@@ -78,10 +79,10 @@ export default function BackgroundChecksPage() {
       activeTab,
       onTabChange: (id: string) => {
         setActiveTab(id)
-        setPage(1)
       },
+      onTabHover: handleTabHover,
     }
-  }, [activeTab, tabCounts, setActiveTab, setPage, t])
+  }, [activeTab, tabCounts, setActiveTab, handleTabHover, t])
 
   return (
     <DataTablePage<IBackgroundCheck>

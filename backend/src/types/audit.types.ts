@@ -51,7 +51,11 @@ export interface IAuditLogQuery {
   targetEmployeeId?: string
   targetRoleId?: string
   action?: string
+  actionType?: string
   category?: string
+  search?: string
+  fromDate?: string
+  toDate?: string
 }
 
 export interface IPaginatedAuditLogsDto {

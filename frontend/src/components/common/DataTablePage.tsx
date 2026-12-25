@@ -29,9 +29,10 @@ interface IDataTableTabsProps {
   items: IDataTableTabItem[]
   activeTab: string
   onTabChange: (id: string) => void
+  onTabHover?: (id: string) => void
 }
 
-function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
+function DataTableTabs({ items, activeTab, onTabChange, onTabHover }: IDataTableTabsProps) {
   const { locale } = useLocale()
   return (
     <nav className="flex items-center gap-1 border-b border-border bg-card px-0 overflow-x-auto overflow-y-hidden scrollbar-none [&::-webkit-scrollbar]:hidden shrink-0 relative">
@@ -45,6 +46,20 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
             onClick={() => {
               onTabChange(tab.id)
             }}
+            onMouseEnter={
+              onTabHover && !isActive
+                ? () => {
+                    onTabHover(tab.id)
+                  }
+                : undefined
+            }
+            onFocus={
+              onTabHover && !isActive
+                ? () => {
+                    onTabHover(tab.id)
+                  }
+                : undefined
+            }
             className={cn(
               "relative flex h-row-tabs items-center gap-2 px-4 text-sm/5 font-medium  transition-colors whitespace-nowrap cursor-pointer",
               isActive
@@ -254,6 +269,7 @@ export function DataTablePage<T>({
           items={tabs.items}
           activeTab={tabs.activeTab}
           onTabChange={tabs.onTabChange}
+          onTabHover={tabs.onTabHover}
         />
       )}
 

@@ -12,7 +12,7 @@ import { toast } from "@/lib/toast"
 
 import { startTransition, useCallback, useEffect, useState } from "react"
 
-import { useLocation, useSearchParams } from "react-router-dom"
+import { useLocation } from "react-router-dom"
 
 const { ERRORS } = APPLICATION_MESSAGES
 
@@ -53,7 +53,6 @@ export function useApplicationDashboard(): IUseApplicationDashboardReturn {
   const [rejectTarget, setRejectTarget] = useState<IApplication | null>(null)
   const [swapConfirmTarget, setSwapConfirmTarget] = useState<IApplication | null>(null)
 
-  const [searchParams] = useSearchParams()
   const location = useLocation()
 
   let activeTab: "mine" | "leaves" | "manage" | "all" = "mine"
@@ -61,25 +60,16 @@ export function useApplicationDashboard(): IUseApplicationDashboardReturn {
   else if (location.pathname.startsWith(ROUTES.APPLICATION.MANAGE)) activeTab = "manage"
   else if (location.pathname.startsWith(ROUTES.APPLICATION.ALL)) activeTab = "all"
 
-  const activeType = searchParams.get("type") || "all"
-
   const myApps = useMyApplications(activeTab === "mine")
   const manageApps = useManageApplications(activeTab === "manage")
   const allApps = useAllApplications(activeTab === "all")
-
-  const { setTypeFilter: setMyTypeFilter } = myApps
-  const { setTypeFilter: setManageTypeFilter } = manageApps
-  const { setTypeFilter: setAllTypeFilter } = allApps
 
   useEffect(() => {
     startTransition(() => {
       setView("list")
       setSelectedApp(null)
     })
-    setMyTypeFilter(activeType)
-    setManageTypeFilter(activeType)
-    setAllTypeFilter(activeType)
-  }, [activeTab, activeType, setManageTypeFilter, setMyTypeFilter, setAllTypeFilter])
+  }, [activeTab])
 
   const handleRejectConfirm = useCallback(
     async (reason: string) => {

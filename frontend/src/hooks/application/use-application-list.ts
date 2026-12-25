@@ -27,6 +27,7 @@ export function useApplicationList(hookState: ApplicationListHookState) {
     isRefreshing,
     statusFilter,
     setStatusFilter,
+    prefetchStatusTab,
     typeFilter,
     setTypeFilter,
     keyword,
@@ -82,23 +83,27 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   const handleTabChange = useCallback(
     (id: string) => {
       setStatusFilter(id as StatusFilter)
-      setPage(1)
     },
-    [setPage, setStatusFilter],
+    [setStatusFilter],
+  )
+
+  const handleTabHover = useCallback(
+    (id: string) => {
+      prefetchStatusTab(id as StatusFilter)
+    },
+    [prefetchStatusTab],
   )
 
   const handleSearch = useCallback(
     (value: string) => {
       setKeyword(value)
-      setPage(1)
     },
-    [setKeyword, setPage],
+    [setKeyword],
   )
 
   const handleClearSearch = useCallback(() => {
     setKeyword("")
-    setPage(1)
-  }, [setKeyword, setPage])
+  }, [setKeyword])
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
@@ -110,9 +115,8 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   const handleItemsPerPageChange = useCallback(
     (nextPageSize: number) => {
       setPageSize(nextPageSize)
-      setPage(1)
     },
-    [setPage, setPageSize],
+    [setPageSize],
   )
 
   return {
@@ -130,6 +134,7 @@ export function useApplicationList(hookState: ApplicationListHookState) {
     handleResetFilters,
     handleTypeFilterChange,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handleClearSearch,
     handlePageChange,

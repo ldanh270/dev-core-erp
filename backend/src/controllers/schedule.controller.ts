@@ -229,6 +229,41 @@ export class ScheduleController {
   }
 
   /**
+   * Admin: batch planned weeks for multiple employees in one request (eliminates roster N+1).
+   *
+   * @param req - Query containing comma-separated `employeeIds` and `weekStart` (YYYY-MM-DD).
+   * @param res - Map of employee ID to `IPlannedWeek`.
+   */
+  getEmployeesPlannedWeeks = async (
+    req: Request,
+    res: Response<IApiResponse<Record<string, IPlannedWeek>>>,
+  ) => {
+    const weekStart = String(req.query.weekStart ?? "")
+    if (!weekStart) {
+      return res.status(HttpStatusCode.BAD_REQUEST).json({
+        data: null,
+        error: {
+          message: SCHEDULE_VALIDATION_MESSAGES.WEEK_START_REQUIRED,
+          code: ErrorCode.VALIDATION_ERROR,
+        },
+      })
+    }
+
+    const rawIds = req.query.employeeIds
+    const employeeIds = (
+      Array.isArray(rawIds)
+        ? rawIds.flatMap((item) => String(item).split(","))
+        : String(rawIds ?? "").split(",")
+    )
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .slice(0, 100)
+
+    const plannedWeeks = await this.service.getPlannedWeeksForEmployees(employeeIds, weekStart)
+    res.status(HttpStatusCode.OK).json({ data: plannedWeeks, error: null })
+  }
+
+  /**
    * Overrides an employee's shift for a specific date.
    * @param req - Authenticated request with override data in body.
    * @param res - API response with the created override.

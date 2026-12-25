@@ -1,12 +1,19 @@
 import { REQUISITION_STATUS, getRequisitionStatusLabel } from "@/config/entities/recruitment.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { usePersonalEmployeeId } from "@/hooks/attendance/use-personal-employee-id"
 import { useRequisitionStats, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { i18n } from "@/i18n"
+import { requisitionApi } from "@/lib/api/recruitment.api"
 import type { IJobRequisition } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
+
+import { useQueryClient } from "@tanstack/react-query"
+
+const PRIORITY_QUERY_PARAM = "priority"
 
 export const TAB_DEFINITIONS = [
   {
@@ -54,15 +61,28 @@ export const TAB_DEFINITIONS = [
 ]
 
 /**
- * Orchestrates server-side job requisition filtering, pagination, status stats,
- * drawer lifecycle, and permission guards in compliance with Clean Architecture Tier 1.
+ * Orchestrates URL-synced server-side job requisition filtering, pagination, status stats,
+ * hover prefetching, drawer lifecycle, and permission guards.
  */
 export function useRequisitionsManagement() {
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-  const [keyword, setKeyword] = useState("")
-  const [activeTab, setActiveTab] = useState("all")
-  const [priorityFilter, setPriorityFilter] = useState("all")
+  const queryClient = useQueryClient()
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    search: keyword,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab,
+    getParam,
+    setParam,
+    resetParams,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
+    tabParamKey: QUERY_PARAMS.STATUS,
+  })
+  const priorityFilter = getParam(PRIORITY_QUERY_PARAM, "all")
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [selectedRequisition, setSelectedRequisition] = useState<IJobRequisition | null>(null)
@@ -89,21 +109,15 @@ export function useRequisitionsManagement() {
   const hasActiveFilters = activeTab !== "all" || priorityFilter !== "all" || keyword.trim() !== ""
 
   const handleResetFilters = useCallback(() => {
-    setActiveTab("all")
-    setPriorityFilter("all")
-    setKeyword("")
-    setPage(1)
-  }, [])
+    resetParams([PRIORITY_QUERY_PARAM])
+  }, [resetParams])
 
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handlePriorityChange = useCallback((val: string) => {
-    setPriorityFilter(val)
-    setPage(1)
-  }, [])
+  const handlePriorityChange = useCallback(
+    (val: string) => {
+      setParam(PRIORITY_QUERY_PARAM, val, "all")
+    },
+    [setParam],
+  )
 
   const handleOpenCreate = useCallback(() => {
     setIsCreateOpen(true)
@@ -130,6 +144,23 @@ export function useRequisitionsManagement() {
     setViewingRequisitionId(null)
   }, [])
 
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextQuery = {
+        status: tabId !== "all" ? tabId : undefined,
+        priority: priorityFilter !== "all" ? priorityFilter : undefined,
+        search: keyword.trim() || undefined,
+        page: 1,
+        pageSize,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: ["recruitment", "requisitions", nextQuery],
+        queryFn: () => requisitionApi.list(nextQuery),
+      })
+    },
+    [keyword, pageSize, priorityFilter, queryClient],
+  )
+
   const tabsConfig = useMemo(
     () => ({
       items: TAB_DEFINITIONS.map((tab) => ({
@@ -145,12 +176,10 @@ export function useRequisitionsManagement() {
                 number | undefined) ?? 0),
       })),
       activeTab,
-      onTabChange: (id: string) => {
-        setActiveTab(id)
-        setPage(1)
-      },
+      onTabChange: setActiveTab,
+      onTabHover: handleTabHover,
     }),
-    [activeTab, t, stats],
+    [activeTab, handleTabHover, setActiveTab, t, stats],
   )
 
   return {

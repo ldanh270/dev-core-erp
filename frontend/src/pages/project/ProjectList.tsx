@@ -33,6 +33,7 @@ export default function ProjectList() {
     isOpenCreateModal,
     setIsOpenCreateModal,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,
@@ -59,6 +60,7 @@ export default function ProjectList() {
           items: PROJECT_STATUS_TABS.map((tab) => ({ id: tab.id, label: tab.label })),
           activeTab: statusFilter,
           onTabChange: handleTabChange,
+          onTabHover: handleTabHover,
         }}
         search={{
           placeholder: t("project:coreDashboard.list.searchPlaceholder"),

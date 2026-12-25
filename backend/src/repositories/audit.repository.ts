@@ -93,7 +93,11 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
       targetEmployeeId,
       targetRoleId,
       action,
+      actionType,
       category,
+      search,
+      fromDate,
+      toDate,
     } = query
     const skip = (page - 1) * limit
     const where: Prisma.AuthorizationAuditLogWhereInput = {}
@@ -102,10 +106,31 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
     if (targetEmployeeId) where.targetEmployeeId = targetEmployeeId
     if (targetRoleId) where.targetRoleId = targetRoleId
 
-    if (action) {
-      where.action = action
-    } else if (category) {
-      if (category === "role") {
+    if (fromDate || toDate) {
+      const createdAt: Prisma.DateTimeFilter = {}
+      if (fromDate) {
+        const parsedFrom = new Date(fromDate)
+        if (!Number.isNaN(parsedFrom.getTime())) createdAt.gte = parsedFrom
+      }
+      if (toDate) {
+        const parsedTo = new Date(toDate)
+        if (!Number.isNaN(parsedTo.getTime())) {
+          // Include the entire end calendar day when an ISO date-only string is supplied.
+          if (/^\d{4}-\d{2}-\d{2}$/.test(toDate)) {
+            parsedTo.setUTCHours(23, 59, 59, 999)
+          }
+          createdAt.lte = parsedTo
+        }
+      }
+      if (createdAt.gte || createdAt.lte) where.createdAt = createdAt
+    }
+
+    const effectiveAction = action || actionType
+    if (effectiveAction) {
+      where.action = effectiveAction
+    } else if (category && category.toUpperCase() !== "ALL") {
+      const normalizedCategory = category.toUpperCase()
+      if (normalizedCategory === "ROLE") {
         where.action = {
           in: [
             "ROLE_ASSIGNED",
@@ -116,7 +141,7 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
             "ROLE_DELETED",
           ],
         }
-      } else if (category === "permission") {
+      } else if (normalizedCategory === "PERMISSION") {
         where.action = {
           in: [
             "PERMISSION_ASSIGNED",
@@ -127,9 +152,40 @@ export class PrismaAuditRepository extends BaseRepository implements IAuditRepos
             "PERMISSION_DELETED",
           ],
         }
-      } else if (category === "employee") {
+      } else if (normalizedCategory === "EMPLOYEE" || normalizedCategory === "HRM") {
         where.action = { in: ["EMPLOYEE_DEACTIVATED", "EMPLOYEE_DELETED"] }
+      } else if (normalizedCategory === "SECURITY") {
+        where.action = {
+          in: [
+            "ROLE_ASSIGNED",
+            "ROLE_REVOKED",
+            "ROLE_REPLACED",
+            "ROLE_CREATED",
+            "ROLE_UPDATED",
+            "ROLE_DELETED",
+            "PERMISSION_ASSIGNED",
+            "PERMISSION_REVOKED",
+            "PERMISSION_REPLACED",
+            "PERMISSION_CREATED",
+            "PERMISSION_UPDATED",
+            "PERMISSION_DELETED",
+          ],
+        }
+      } else if (normalizedCategory === "ATTENDANCE") {
+        where.action = { in: ["PART_TIME_SHIFTS_ASSIGNED"] }
+      } else if (normalizedCategory === "AUTH" || normalizedCategory === "SYSTEM") {
+        where.action = { startsWith: normalizedCategory }
       }
+    }
+
+    if (search) {
+      where.OR = [
+        { actorId: search },
+        { action: { contains: search, mode: "insensitive" } },
+        { actor: { fullName: { contains: search, mode: "insensitive" } } },
+        { actor: { email: { contains: search, mode: "insensitive" } } },
+        { targetEmployee: { fullName: { contains: search, mode: "insensitive" } } },
+      ]
     }
 
     const [data, total] = await Promise.all([

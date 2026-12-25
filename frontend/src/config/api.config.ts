@@ -48,6 +48,7 @@ export const API_ENDPOINTS = {
     SETTINGS: "/schedules/settings",
     EMPLOYEE: (employeeId: string) => `/schedules/employee/${employeeId}`,
     EMPLOYEE_WEEK: (employeeId: string) => `/schedules/employee/${employeeId}/week`,
+    EMPLOYEES_WEEK: "/schedules/employees/week",
     EMPLOYEE_ALL: (employeeId: string) => `/schedules/employee/${employeeId}/all`,
     EMPLOYEE_SHIFTS: (employeeId: string) => `/schedules/employee/${employeeId}/shifts`,
   },
