@@ -1,6 +1,6 @@
 import {
   PAYROLL_DETAIL_SEARCH_PARAM,
-  PAYROLL_STATUS_LABELS,
+  getPayrollStatusLabel,
 } from "@/config/entities/payroll.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useMyPayslips } from "@/hooks/payroll/use-my-payslips"
@@ -67,7 +67,7 @@ export function useMyPayslipsManagement() {
     return payslips.filter((p) => {
       const periodStr = `${p.periodMonth}/${p.periodYear}`
       const periodStrZero = `${String(p.periodMonth).padStart(2, "0")}/${p.periodYear}`
-      const statusStr = p.status ? (PAYROLL_STATUS_LABELS[p.status] ?? "").toLowerCase() : ""
+      const statusStr = p.status ? getPayrollStatusLabel(p.status).toLowerCase() : ""
       return periodStr.includes(s) || periodStrZero.includes(s) || statusStr.includes(s)
     })
   }, [payslips, searchTerm])
