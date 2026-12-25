@@ -168,8 +168,8 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
       await tx.holidayCalendar.deleteMany({ where: { id: { in: deleteIds } } })
 
       const affectedDates = Array.from(
-        new Set(toDelete.map((row) => row.date.toISOString().slice(0, 10))),
-      ).map((key) => new Date(`${key}T00:00:00.000Z`))
+        new Set<string>(toDelete.map((row) => row.date.toISOString().slice(0, 10))),
+      ).map((key: string) => new Date(`${key}T00:00:00.000Z`))
 
       const remainingHolidays = await tx.holidayCalendar.findMany({
         where: { date: { in: affectedDates } },

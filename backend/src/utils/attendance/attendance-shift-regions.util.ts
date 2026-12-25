@@ -45,7 +45,9 @@ export function hasOverlappingShifts(shifts: IShiftRegionInput[]): boolean {
     .sort((a, b) => a.start.getTime() - b.start.getTime() || a.end.getTime() - b.end.getTime())
 
   for (let i = 0; i < sorted.length - 1; i++) {
-    if (sorted[i].end.getTime() > sorted[i + 1].start.getTime()) {
+    const curr = sorted.at(i)
+    const next = sorted.at(i + 1)
+    if (curr && next && curr.end.getTime() > next.start.getTime()) {
       return true
     }
   }
@@ -79,8 +81,9 @@ export function buildShiftRegions(inputs: IShiftRegionInput[]): IShiftRegion[] {
   }))
 
   for (let i = 0; i < regions.length - 1; i++) {
-    const curr = regions[i]
-    const next = regions[i + 1]
+    const curr = regions.at(i)
+    const next = regions.at(i + 1)
+    if (!curr || !next) continue
     const rawMid = Math.round((curr.end.getTime() + next.start.getTime()) / 2)
     const currDayEnd = getLocalDayEnd(curr.end, curr.shift.timezone).getTime()
     const nextDayStart = getLocalDayStart(next.start, next.shift.timezone).getTime()
@@ -88,8 +91,7 @@ export function buildShiftRegions(inputs: IShiftRegionInput[]): IShiftRegion[] {
     const boundary = Math.min(rawMid, currDayEnd)
     curr.regionEnd = new Date(boundary)
     // Preserve day-off gaps (nextDayStart > currDayEnd) so punches on days off stay rejected.
-    next.regionStart =
-      nextDayStart > currDayEnd ? new Date(nextDayStart) : new Date(boundary)
+    next.regionStart = nextDayStart > currDayEnd ? new Date(nextDayStart) : new Date(boundary)
   }
 
   return regions

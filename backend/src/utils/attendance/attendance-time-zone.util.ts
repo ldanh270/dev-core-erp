@@ -62,15 +62,15 @@ export function getAttendanceLocalParts(
   const readNum = (type: Intl.DateTimeFormatPartTypes) =>
     Number(parts.find((part) => part.type === type)?.value ?? 0)
   const weekday = parts.find((part) => part.type === "weekday")?.value ?? "Sun"
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-  }
+  const weekdayMap = new Map<string, number>([
+    ["Sun", 0],
+    ["Mon", 1],
+    ["Tue", 2],
+    ["Wed", 3],
+    ["Thu", 4],
+    ["Fri", 5],
+    ["Sat", 6],
+  ])
 
   return {
     year: readNum("year"),
@@ -79,7 +79,7 @@ export function getAttendanceLocalParts(
     hour: readNum("hour"),
     minute: readNum("minute"),
     second: readNum("second"),
-    dayOfWeek: weekdayMap[weekday] ?? 0,
+    dayOfWeek: weekdayMap.get(weekday) ?? 0,
   }
 }
 

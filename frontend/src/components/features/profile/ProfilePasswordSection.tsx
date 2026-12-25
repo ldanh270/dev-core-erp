@@ -53,7 +53,9 @@ function ProfilePasswordField({
         />
         <button
           type="button"
-          onClick={() => setIsVisible((prev) => !prev)}
+          onClick={() => {
+            setIsVisible((prev) => !prev)
+          }}
           aria-label={isVisible ? t("auth:login.hidePassword") : t("auth:login.showPassword")}
           className="absolute right-3.5 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer"
           tabIndex={-1}

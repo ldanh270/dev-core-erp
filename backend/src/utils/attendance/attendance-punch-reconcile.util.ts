@@ -6,9 +6,9 @@ import {
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
 import type { IAttendancePunchDTO } from "@/types/attendance.types.ts"
 import {
+  type IComputedAttendanceMetrics,
   classifyPunchDirectionByMidpoint,
   computeAttendanceMetrics,
-  type IComputedAttendanceMetrics,
 } from "@/utils/attendance/attendance-metrics.util.ts"
 import {
   type IShiftRegion,
@@ -88,7 +88,7 @@ export function reconcileShiftPunches(params: {
   for (const punch of cleanPunches) {
     const punchedAt = new Date(punch.punchedAt)
     const targetRegion = punch.employeeShiftId
-      ? regionByShiftId.get(punch.employeeShiftId) ?? null
+      ? (regionByShiftId.get(punch.employeeShiftId) ?? null)
       : resolveRegionForInstant(punchedAt, regions)
 
     if (!targetRegion) continue
@@ -109,7 +109,10 @@ export function reconcileShiftPunches(params: {
   }
 
   const results: IReconciledShiftResult[] = regions.map((region) => {
-    const bucket = buckets.get(region.employeeShiftId)!
+    const bucket = buckets.get(region.employeeShiftId) ?? {
+      inCandidates: [] as IAttendancePunchDTO[],
+      outCandidates: [] as IAttendancePunchDTO[],
+    }
     const sortByPunchedAt = (list: IAttendancePunchDTO[]) =>
       [...list].sort((a, b) => new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime())
     const isPinned = (punch: IAttendancePunchDTO) =>
@@ -125,7 +128,9 @@ export function reconcileShiftPunches(params: {
       [...list].sort((a, b) => {
         const createdA = a.createdAt ? new Date(a.createdAt).getTime() : 0
         const createdB = b.createdAt ? new Date(b.createdAt).getTime() : 0
-        return createdA - createdB || new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime()
+        return (
+          createdA - createdB || new Date(a.punchedAt).getTime() - new Date(b.punchedAt).getTime()
+        )
       })[list.length - 1] ?? null
 
     const checkInPunch = pinnedIn.length > 0 ? latestCreated(pinnedIn) : (sortedIn[0] ?? null)
