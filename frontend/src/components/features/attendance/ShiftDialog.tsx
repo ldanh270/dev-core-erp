@@ -250,87 +250,90 @@ function ShiftGpsSection({
 
       {requireGps && (
         <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="gpsLat"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t("attendance:holidaysShifts.shifts.dialog.latitudeLabel")}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="any"
+                      placeholder="10.7769"
+                      className="h-11"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <FormField
-          control={form.control}
-          name="gpsLat"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.latitudeLabel")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="10.7769"
-                  className="h-11"
-                  {...field}
-                  value={field.value ?? ""}
-                  onChange={(e) => {
-                    field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+            <FormField
+              control={form.control}
+              name="gpsLng"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t("attendance:holidaysShifts.shifts.dialog.longitudeLabel")}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="any"
+                      placeholder="106.7009"
+                      className="h-11"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-        <FormField
-          control={form.control}
-          name="gpsLng"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.longitudeLabel")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="106.7009"
-                  className="h-11"
-                  {...field}
-                  value={field.value ?? ""}
-                  onChange={(e) => {
-                    field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
+          <GpsMapPicker
+            lat={gpsLat}
+            lng={gpsLng}
+            radiusMeters={gpsRadiusMeters}
+            onChange={onMapLocationChange}
+          />
 
-      <GpsMapPicker
-        lat={gpsLat}
-        lng={gpsLng}
-        radiusMeters={gpsRadiusMeters}
-        onChange={onMapLocationChange}
-      />
-
-      <FormField
-        control={form.control}
-        name="gpsRadiusMeters"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.radiusLabel")}</FormLabel>
-            <FormControl>
-              <Input
-                type="number"
-                min={MIN_GEOFENCE_RADIUS_METERS}
-                placeholder={t("attendance:holidaysShifts.shifts.dialog.radiusPlaceholder")}
-                className="h-11"
-                {...field}
-                value={field.value ?? ""}
-                onChange={(e) => {
-                  field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                }}
-              />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+          <FormField
+            control={form.control}
+            name="gpsRadiusMeters"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.radiusLabel")}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    min={MIN_GEOFENCE_RADIUS_METERS}
+                    placeholder={t("attendance:holidaysShifts.shifts.dialog.radiusPlaceholder")}
+                    className="h-11"
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => {
+                      field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
         </>
       )}
     </div>

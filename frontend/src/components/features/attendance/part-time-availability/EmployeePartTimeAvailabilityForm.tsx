@@ -232,7 +232,6 @@ export function EmployeePartTimeAvailabilityForm({
         }
         bodyClassName="space-y-5"
       >
-
         <AvailabilityWeekGrid
           weekStart={weekStart}
           days={days}

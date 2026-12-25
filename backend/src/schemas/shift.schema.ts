@@ -65,7 +65,11 @@ function validateBreakTime(
   const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
 
   // Relative offsets support both daytime and cross-midnight overnight shifts.
-  if (!(breakStartOffset > 0 && breakStartOffset < breakEndOffset && breakEndOffset < shiftDuration)) {
+  if (!(
+    breakStartOffset > 0 &&
+    breakStartOffset < breakEndOffset &&
+    breakEndOffset < shiftDuration
+  )) {
     context.addIssue({
       code: "custom",
       path: ["breakStartTime"],

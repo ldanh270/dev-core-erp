@@ -82,8 +82,16 @@ describe("attendance-shift-regions.util", () => {
 
   it("handles adjacent shifts without gap (12:00 goes to second shift)", () => {
     const regions = buildShiftRegions([
-      { employeeShiftId: "es-1", date: dateOnly(10), shift: { startTime: 8 * 60, endTime: 12 * 60 } },
-      { employeeShiftId: "es-2", date: dateOnly(10), shift: { startTime: 12 * 60, endTime: 16 * 60 } },
+      {
+        employeeShiftId: "es-1",
+        date: dateOnly(10),
+        shift: { startTime: 8 * 60, endTime: 12 * 60 },
+      },
+      {
+        employeeShiftId: "es-2",
+        date: dateOnly(10),
+        shift: { startTime: 12 * 60, endTime: 16 * 60 },
+      },
     ])
 
     expect(resolveRegionForInstant(atLocal(10, 11, 59), regions)?.employeeShiftId).toBe("es-1")
@@ -93,15 +101,27 @@ describe("attendance-shift-regions.util", () => {
   it("detects overlapping shifts accurately", () => {
     expect(
       hasOverlappingShifts([
-        { employeeShiftId: "a", date: dateOnly(10), shift: { startTime: 8 * 60, endTime: 13 * 60 } },
-        { employeeShiftId: "b", date: dateOnly(10), shift: { startTime: 12 * 60, endTime: 17 * 60 } },
+        {
+          employeeShiftId: "a",
+          date: dateOnly(10),
+          shift: { startTime: 8 * 60, endTime: 13 * 60 },
+        },
+        {
+          employeeShiftId: "b",
+          date: dateOnly(10),
+          shift: { startTime: 12 * 60, endTime: 17 * 60 },
+        },
       ]),
     ).toBe(true)
 
     expect(
       hasOverlappingShifts([
         { employeeShiftId: "a", date: dateOnly(10), shift: morningShift },
-        { employeeShiftId: "b", date: dateOnly(10), shift: { startTime: 12 * 60, endTime: 16 * 60 } },
+        {
+          employeeShiftId: "b",
+          date: dateOnly(10),
+          shift: { startTime: 12 * 60, endTime: 16 * 60 },
+        },
       ]),
     ).toBe(false)
   })

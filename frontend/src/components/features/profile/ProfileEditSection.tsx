@@ -69,7 +69,11 @@ export function ProfileEditSection({
         </div>
       }
     >
-      <form id={PROFILE_EDIT_FORM_ID} onSubmit={onSubmit} className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <form
+        id={PROFILE_EDIT_FORM_ID}
+        onSubmit={onSubmit}
+        className="grid grid-cols-1 gap-5 md:grid-cols-2"
+      >
         <div className="space-y-1.5">
           <Label htmlFor="fullName">
             {t("auth:profile.fields.fullName")} <span className="text-destructive">*</span>
@@ -79,9 +83,7 @@ export function ProfileEditSection({
             {...register("fullName")}
             className={errors.fullName ? "border-destructive rounded-full" : "rounded-full"}
           />
-          {errors.fullName && (
-            <p className="text-xs text-destructive">{errors.fullName.message}</p>
-          )}
+          {errors.fullName && <p className="text-xs text-destructive">{errors.fullName.message}</p>}
         </div>
 
         <div className="space-y-1.5">

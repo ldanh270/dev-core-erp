@@ -30,11 +30,7 @@ export function ProfileHeaderAvatar({
     <div className="relative shrink-0">
       <div className="size-16 rounded-full border border-primary/20 bg-primary/10 flex items-center justify-center text-primary font-bold text-xl overflow-hidden">
         {profile.avatar?.url ? (
-          <img
-            src={profile.avatar.url}
-            alt={profile.fullName}
-            className="size-full object-cover"
-          />
+          <img src={profile.avatar.url} alt={profile.fullName} className="size-full object-cover" />
         ) : (
           <span>{getProfileInitials(profile.fullName)}</span>
         )}

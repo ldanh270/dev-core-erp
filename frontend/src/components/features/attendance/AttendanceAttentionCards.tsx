@@ -44,7 +44,6 @@ export function AttendanceAttentionCards({
       }
       bodyClassName="space-y-4"
     >
-
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-xl border bg-muted/30 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">

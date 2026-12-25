@@ -16,7 +16,11 @@ function dateOnly(day: number) {
   return new Date(Date.UTC(2026, 11, day))
 }
 
-function punch(id: string, punchedAt: Date, overrides: Partial<IAttendancePunchDTO> = {}): IAttendancePunchDTO {
+function punch(
+  id: string,
+  punchedAt: Date,
+  overrides: Partial<IAttendancePunchDTO> = {},
+): IAttendancePunchDTO {
   return {
     id,
     employeeId: "emp-1",

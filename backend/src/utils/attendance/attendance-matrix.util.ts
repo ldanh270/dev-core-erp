@@ -100,9 +100,7 @@ export function buildAttendanceMatrix(
 
     const variance = varianceMinutes(record)
     const status =
-      record.lateMinutes > 0
-        ? CHECK_IN_VARIANCE_STATUS.LATE
-        : classifyCheckInVariance(variance)
+      record.lateMinutes > 0 ? CHECK_IN_VARIANCE_STATUS.LATE : classifyCheckInVariance(variance)
     day.shifts.push({
       id: record.id,
       shiftName: record.employeeShift?.shift?.name,

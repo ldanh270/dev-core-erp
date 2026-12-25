@@ -2,7 +2,9 @@ import { ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
 import type { IAttendanceRecordDTO } from "@/types/attendance.types.ts"
 import { resolveExcusedAttendanceMinutes } from "@/utils/payroll/resolve-excused-attendance-minutes.util.ts"
 
-function record(overrides: Partial<IAttendanceRecordDTO> & { employeeShiftId: string; date: string }): IAttendanceRecordDTO {
+function record(
+  overrides: Partial<IAttendanceRecordDTO> & { employeeShiftId: string; date: string },
+): IAttendanceRecordDTO {
   return {
     id: `rec-${overrides.employeeShiftId}`,
     employeeId: "emp-1",

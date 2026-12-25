@@ -1,13 +1,13 @@
 import { DetailPageLayout, PageContainer, QueryState, StatusPill } from "@/components/common"
-import {
-  getProfileStatusLabel,
-  getProfileStatusVariant,
-} from "@/components/features/profile/profile.helpers"
 import { ProfileEditSection } from "@/components/features/profile/ProfileEditSection"
 import { ProfileHeaderAvatar } from "@/components/features/profile/ProfileHeaderAvatar"
 import { ProfileOverviewSection } from "@/components/features/profile/ProfileOverviewSection"
 import { ProfileOverviewSidebar } from "@/components/features/profile/ProfileOverviewSidebar"
 import { ProfilePasswordSection } from "@/components/features/profile/ProfilePasswordSection"
+import {
+  getProfileStatusLabel,
+  getProfileStatusVariant,
+} from "@/components/features/profile/profile.helpers"
 import { Button } from "@/components/ui/button"
 import { PROFILE_TAB, useProfileMaster } from "@/hooks/profile/use-profile-master"
 import { useLocale } from "@/hooks/use-locale"

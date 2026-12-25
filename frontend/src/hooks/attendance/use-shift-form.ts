@@ -17,12 +17,8 @@ import { useCallback, useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-const {
-  DEFAULT_BREAK_END_TIME,
-  DEFAULT_BREAK_START_TIME,
-  DEFAULT_END_TIME,
-  DEFAULT_START_TIME,
-} = WORKING_SHIFT_FORM_RULES
+const { DEFAULT_BREAK_END_TIME, DEFAULT_BREAK_START_TIME, DEFAULT_END_TIME, DEFAULT_START_TIME } =
+  WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
 
 interface IUseShiftFormOptions {

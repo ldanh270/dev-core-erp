@@ -61,9 +61,11 @@ export const shiftFormSchema = z
       const shiftDuration = end >= start ? end - start : dayMinutes - start + end
       const breakStartOffset = (breakStart - start + dayMinutes) % dayMinutes
       const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
-      if (
-        !(breakStartOffset > 0 && breakStartOffset < breakEndOffset && breakEndOffset < shiftDuration)
-      ) {
+      if (!(
+        breakStartOffset > 0 &&
+        breakStartOffset < breakEndOffset &&
+        breakEndOffset < shiftDuration
+      )) {
         context.addIssue({
           code: "custom",
           path: ["breakStartTime"],

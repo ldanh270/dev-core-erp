@@ -362,7 +362,10 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
               if (shift1 && shift2) {
                 const hasLeaveRecord = (rec: typeof shift1.attendanceRecord) =>
                   Boolean(rec?.realShift?.isPaidLeave || rec?.realShift?.isUnpaidLeave)
-                if (hasLeaveRecord(shift1.attendanceRecord) || hasLeaveRecord(shift2.attendanceRecord)) {
+                if (
+                  hasLeaveRecord(shift1.attendanceRecord) ||
+                  hasLeaveRecord(shift2.attendanceRecord)
+                ) {
                   throw new AppError(
                     APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_LEAVE_CONFLICT,
                     HttpStatusCode.CONFLICT,

@@ -13,14 +13,7 @@ import { formatDate, formatDateTime } from "@/utils/formatters"
 
 import type { ReactNode } from "react"
 
-import {
-  Archive,
-  ArrowLeft,
-  ExternalLink,
-  FileSpreadsheet,
-  RefreshCw,
-  Users,
-} from "lucide-react"
+import { Archive, ArrowLeft, ExternalLink, FileSpreadsheet, RefreshCw, Users } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
 import KanbanPage from "./KanbanPage"

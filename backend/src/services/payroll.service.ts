@@ -1,7 +1,4 @@
-import {
-  APPLICATION_STATUS,
-  ATTENDANCE_STATUS,
-} from "@/configs/entities/attendance.config.ts"
+import { APPLICATION_STATUS, ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { LEAVE_ADJUSTMENT_TYPE } from "@/configs/entities/leave.config.ts"
 import {
@@ -458,7 +455,11 @@ export class PayrollService implements IPayrollService {
     attendanceRecords: IAttendanceRecordDTO[],
     approvedApps: Array<
       Application & {
-        lateEarlyDetail: { employeeShiftId: string; isLate: boolean; durationMinutes: number } | null
+        lateEarlyDetail: {
+          employeeShiftId: string
+          isLate: boolean
+          durationMinutes: number
+        } | null
         regimeDetail: { lateMinutes: number; earlyMinutes: number } | null
       }
     >,

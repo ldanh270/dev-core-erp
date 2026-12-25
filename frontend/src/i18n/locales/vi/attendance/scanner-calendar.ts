@@ -158,7 +158,8 @@ export const viAttendanceScannerCalendar = {
   reminders: {
     title: "Nhắc nhở",
     officeAreaOnly: "Chỉ có thể Check In khi đang ở trong khu vực văn phòng.",
-    lateGracePeriod: "Chấm công sau giờ bắt đầu ca sẽ được ghi nhận là Đi Muộn (không có thời gian ân hạn).",
+    lateGracePeriod:
+      "Chấm công sau giờ bắt đầu ca sẽ được ghi nhận là Đi Muộn (không có thời gian ân hạn).",
     rememberCheckOut: "Nhớ Check Out khi về để tính tổng giờ làm.",
   },
 } as const

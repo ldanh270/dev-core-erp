@@ -62,8 +62,7 @@ export function buildTodayShiftInfo(
   const radius = scheduleShift.gpsRadiusMeters
   const lat = scheduleShift.gpsLat
   const lng = scheduleShift.gpsLng
-  const durationMinutes =
-    endTime >= startTime ? endTime - startTime : 1440 - startTime + endTime
+  const durationMinutes = endTime >= startTime ? endTime - startTime : 1440 - startTime + endTime
   const midpointMinutes = (startTime + Math.round(durationMinutes / 2)) % 1440
 
   return {

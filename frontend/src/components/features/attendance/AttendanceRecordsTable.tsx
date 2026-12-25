@@ -198,12 +198,7 @@ export function AttendanceRecordsTable({
 
   const headerFilters = (
     <div className="flex flex-wrap items-center gap-2">
-      <DateRangePicker
-        startDate={startDate}
-        endDate={endDate}
-        onChange={onDateChange}
-        size="sm"
-      />
+      <DateRangePicker startDate={startDate} endDate={endDate} onChange={onDateChange} size="sm" />
 
       <Select
         value={statusFilter}

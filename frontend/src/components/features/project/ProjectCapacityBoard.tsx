@@ -5,13 +5,7 @@ import { useProjectCapacityBoard } from "@/hooks/project/use-project-capacity-bo
 import { useLocale } from "@/hooks/use-locale"
 import { formatDateTime } from "@/utils/formatters"
 
-import {
-  AlertTriangle,
-  CalendarDays,
-  CheckCircle2,
-  Inbox,
-  RefreshCw,
-} from "lucide-react"
+import { AlertTriangle, CalendarDays, CheckCircle2, Inbox, RefreshCw } from "lucide-react"
 
 import { CapacityBoardProjectColumn } from "./CapacityBoardProjectColumn"
 

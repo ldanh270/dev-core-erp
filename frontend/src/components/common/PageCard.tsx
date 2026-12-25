@@ -98,11 +98,7 @@ export function PageCard({
 
   return (
     <div
-      className={cn(
-        pageCardVariants({ padding: "none", noBorder }),
-        "flex flex-col",
-        className,
-      )}
+      className={cn(pageCardVariants({ padding: "none", noBorder }), "flex flex-col", className)}
       {...props}
     >
       <div

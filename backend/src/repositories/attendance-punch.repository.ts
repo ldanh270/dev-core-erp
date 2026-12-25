@@ -3,10 +3,7 @@ import {
   type IAttendancePunchDirection,
   type IAttendancePunchSource,
 } from "@/configs/entities/attendance.config.ts"
-import type {
-  IAttendancePunchDTO,
-  IAttendancePunchRepository,
-} from "@/types/attendance.types.ts"
+import type { IAttendancePunchDTO, IAttendancePunchRepository } from "@/types/attendance.types.ts"
 
 import { PrismaClient } from "@prisma/client"
 

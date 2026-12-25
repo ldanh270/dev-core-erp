@@ -167,7 +167,11 @@ export default function LeavePolicySettings() {
         </PageCard>
       ) : (
         <div className="space-y-4">
-          <PageCard padding="sm" title={t("leave:policyPage.annualSectionTitle")} bodyClassName="space-y-4">
+          <PageCard
+            padding="sm"
+            title={t("leave:policyPage.annualSectionTitle")}
+            bodyClassName="space-y-4"
+          >
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-muted-foreground">
@@ -227,7 +231,11 @@ export default function LeavePolicySettings() {
             </div>
           </PageCard>
 
-          <PageCard padding="sm" title={t("leave:policyPage.carryOverSectionTitle")} bodyClassName="space-y-4">
+          <PageCard
+            padding="sm"
+            title={t("leave:policyPage.carryOverSectionTitle")}
+            bodyClassName="space-y-4"
+          >
             <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/20 px-4 py-3">
               <span className="text-sm font-medium text-foreground">
                 {t("leave:policyPage.carryOverEnabledLabel")}
@@ -285,7 +293,11 @@ export default function LeavePolicySettings() {
             </div>
           </PageCard>
 
-          <PageCard padding="sm" title={t("leave:policyPage.timingSectionTitle")} bodyClassName="space-y-4">
+          <PageCard
+            padding="sm"
+            title={t("leave:policyPage.timingSectionTitle")}
+            bodyClassName="space-y-4"
+          >
             <div className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/20 px-4 py-3">
               <span className="text-sm font-medium text-foreground">
                 {t("leave:policyPage.allowBackdatedLabel")}
@@ -324,7 +336,11 @@ export default function LeavePolicySettings() {
             </div>
           </PageCard>
 
-          <PageCard padding="sm" title={t("leave:policyPage.previewTitle")} bodyClassName="space-y-4">
+          <PageCard
+            padding="sm"
+            title={t("leave:policyPage.previewTitle")}
+            bodyClassName="space-y-4"
+          >
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-muted-foreground">

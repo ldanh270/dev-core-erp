@@ -99,7 +99,9 @@ export class AttendanceService implements IAttendanceService {
 
     const hasShiftOnDate = (target: Date) =>
       shifts.some(
-        (item) => getAttendanceDateOnly(item.assignedDate, item.shift.timezone).getTime() === target.getTime(),
+        (item) =>
+          getAttendanceDateOnly(item.assignedDate, item.shift.timezone).getTime() ===
+          target.getTime(),
       )
 
     // FT employees fall back to their weekly template when not on a holiday and no row exists yet.

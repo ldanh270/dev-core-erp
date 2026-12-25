@@ -91,11 +91,7 @@ export const ATTENDANCE_STATUSES = [
 ] as const
 export type IAttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 
-export const ATTENDANCE_PUNCH_ISSUES = [
-  "NONE",
-  "MISSING_CHECK_IN",
-  "MISSING_CHECK_OUT",
-] as const
+export const ATTENDANCE_PUNCH_ISSUES = ["NONE", "MISSING_CHECK_IN", "MISSING_CHECK_OUT"] as const
 export type IAttendancePunchIssue = (typeof ATTENDANCE_PUNCH_ISSUES)[number]
 
 /** Mirrored from the backend attendance matrix contract. */

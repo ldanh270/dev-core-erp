@@ -4,10 +4,7 @@ import {
   ATTENDANCE_STATUS,
 } from "@/configs/entities/attendance.config.ts"
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
-import type {
-  IAttendanceMetricsDTO,
-  IAttendanceShiftDTO,
-} from "@/types/attendance.types.ts"
+import type { IAttendanceMetricsDTO, IAttendanceShiftDTO } from "@/types/attendance.types.ts"
 import {
   getShiftDateTimes,
   getShiftDurationMinutes,
@@ -115,10 +112,7 @@ export function computeAttendanceMetrics(
     isRegionClosed = false,
   } = params
 
-  const { start: scheduledStart, end: scheduledEnd } = getShiftDateTimes(
-    new Date(shiftDate),
-    shift,
-  )
+  const { start: scheduledStart, end: scheduledEnd } = getShiftDateTimes(new Date(shiftDate), shift)
 
   if (!checkInAt && !checkOutAt) {
     return {
