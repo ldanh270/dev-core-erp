@@ -92,6 +92,8 @@ export const enAttendanceHolidaysShifts: AttendanceHolidaysShiftsDictionary = {
       name: "Shift name",
       workingHours: "Working hours",
       breakHours: "Break hours",
+      workDayValue: "Work days",
+      workDayUnit: "{{value}} d",
       gracePeriod: "Grace period",
       gps: "GPS",
       status: "Status",

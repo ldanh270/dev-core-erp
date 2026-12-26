@@ -18,6 +18,7 @@ jest.mock("@/configs/entities/attendance.config.ts", () => ({
     ABSENT: "ABSENT",
     OVERTIME: "OVERTIME",
     EARLY_LEAVE: "EARLY_LEAVE",
+    LATE_AND_EARLY_LEAVE: "LATE_AND_EARLY_LEAVE",
   },
   EMPLOYEE_SHIFT_STATUS: {
     HOLIDAY_PENDING: "HOLIDAY_PENDING",
@@ -122,6 +123,9 @@ jest.mock("@prisma/client", () => {
     }
     toFixed(n: number): string {
       return this.val.toFixed(n)
+    }
+    valueOf(): number {
+      return this.val
     }
   }
   return {
@@ -474,6 +478,137 @@ describe("PayrollService", () => {
 
       // Act & Assert
       await expect(service.generatePayroll(10, 2023)).rejects.toThrow("Math error")
+    })
+
+    it("weights worked days, paid/unpaid leave, and unexcused absences by shift workDayValue and evaluates additions before deductions", async () => {
+      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
+      mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
+      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
+        data: [{ id: "emp-1", employeeType: EMPLOYEE_TYPE.FULL_TIME }],
+      })
+      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([
+        { code: "standardWorkingDays", value: "20" },
+      ])
+      mockPrismaClient.application.findMany.mockResolvedValue([])
+      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
+        id: "cfg-1",
+        baseSalary: 20_000_000,
+        template: {
+          components: [
+            {
+              component: {
+                id: "c-ded",
+                name: "Tax",
+                type: SALARY_COMPONENT_TYPES[1],
+                formula: "totalAdditions * 0.1",
+              },
+            },
+            {
+              component: {
+                id: "c-add",
+                name: "Base Salary",
+                type: SALARY_COMPONENT_TYPES[0],
+                formula: "baseSalary * (actualWorkingDays / workingDays)",
+              },
+            },
+          ],
+        },
+      })
+      mockAttendanceRepo.queryRecords.mockResolvedValue([
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-1",
+          date: new Date("2023-10-02T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.ON_TIME,
+          totalWorkMinutes: 240,
+          employeeShift: { shift: { workDayValue: 0.5 } },
+        },
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-2",
+          date: new Date("2023-10-03T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE,
+          totalWorkMinutes: 460,
+          employeeShift: { shift: { workDayValue: 1.0 } },
+        },
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-3",
+          date: new Date("2023-10-04T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.ON_TIME,
+          totalWorkMinutes: 660,
+          employeeShift: { shift: { workDayValue: 1.5 } },
+        },
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-4",
+          date: new Date("2023-10-05T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.ABSENT,
+          totalWorkMinutes: 0,
+          employeeShift: { shift: { workDayValue: 0.5 } },
+          realShift: null,
+        },
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-5",
+          date: new Date("2023-10-06T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.ABSENT,
+          totalWorkMinutes: 0,
+          employeeShift: { shift: { workDayValue: 1.0 } },
+          realShift: { isPaidLeave: true, isUnpaidLeave: false, leaveWorkDayValue: 0.5 },
+        },
+        {
+          employeeId: "emp-1",
+          employeeShiftId: "es-6",
+          date: new Date("2023-10-07T00:00:00.000Z"),
+          status: ATTENDANCE_STATUS.ABSENT,
+          totalWorkMinutes: 0,
+          employeeShift: { shift: { workDayValue: 1.0 } },
+          realShift: { isPaidLeave: false, isUnpaidLeave: true, leaveWorkDayValue: 0.5 },
+        },
+      ])
+
+      const evaluatedScopes: Array<{ formula: string; scope: Record<string, number> }> = []
+      ;(math.evaluate as jest.Mock).mockImplementation(
+        (formula: string, scope: Record<string, number>) => {
+          evaluatedScopes.push({ formula, scope: { ...scope } })
+          if (formula === "baseSalary * (actualWorkingDays / workingDays)") {
+            return scope.baseSalary * (scope.actualWorkingDays / scope.workingDays)
+          }
+          return scope.totalAdditions * 0.1
+        },
+      )
+
+      await service.generatePayroll(10, 2023)
+
+      expect(evaluatedScopes.map((entry) => entry.formula)).toEqual([
+        "baseSalary * (actualWorkingDays / workingDays)",
+        "totalAdditions * 0.1",
+      ])
+      expect(evaluatedScopes[0].scope).toEqual(
+        expect.objectContaining({
+          workingDays: 20,
+          actualWorkingDays: 3.5,
+          absentDays: 0.5,
+          paidLeaveDays: 0.5,
+          unpaidLeaveDays: 0.5,
+        }),
+      )
+      expect(evaluatedScopes[1].scope.totalAdditions).toBe(3_500_000)
+      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: [
+            expect.objectContaining({
+              employeeId: "emp-1",
+              workingDays: 3.5,
+              absentDays: 0.5,
+              totalAdditions: 3_500_000,
+              totalDeductions: 350_000,
+              netSalary: 3_150_000,
+            }),
+          ],
+        }),
+      )
     })
   })
 

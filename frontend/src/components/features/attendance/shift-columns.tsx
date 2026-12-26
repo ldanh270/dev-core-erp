@@ -102,6 +102,25 @@ export function getShiftColumns({
       ),
     },
     {
+      id: "workDayValue",
+      header: i18n.t("attendance:holidaysShifts.shifts.columns.workDayValue", lngOptions),
+      width: getTableColWidthPx("CODE"),
+      minWidth: `${TABLE_COL_WIDTH.CODE}px`,
+      align: "center",
+      cell: (shift) => {
+        const parsed = Number(shift.workDayValue ?? 1)
+        const formatted = Number.isFinite(parsed) ? Number(parsed.toFixed(2)).toString() : "1"
+        return (
+          <span className={cn("whitespace-nowrap font-medium", TYPOGRAPHY.CELL_SECONDARY)}>
+            {i18n.t("attendance:holidaysShifts.shifts.columns.workDayUnit", {
+              ...lngOptions,
+              value: formatted,
+            })}
+          </span>
+        )
+      },
+    },
+    {
       id: "gps",
       header: i18n.t("attendance:holidaysShifts.shifts.columns.gps", lngOptions),
       width: getTableColWidthPx("CODE"),

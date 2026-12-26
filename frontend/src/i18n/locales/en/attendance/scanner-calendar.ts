@@ -11,6 +11,7 @@ export const enAttendanceScannerCalendar: AttendanceScannerCalendarDictionary = 
       timeFormat: "Time must be in HH:mm format",
       breakPairRequired: "Please enter both break start and end times",
       breakOutsideShift: "Break time must fall completely within the shift",
+      workDayValueRange: "Work-day value must be greater than 0 and at most 5 (up to 2 decimals)",
       latitudeNumber: "Latitude must be a number",
       longitudeNumber: "Longitude must be a number",
       radiusNumber: "Radius must be a number",

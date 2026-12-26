@@ -40,4 +40,38 @@ describe("seeded payroll attendance summary", () => {
       totalWorkMinutes: 1540,
     })
   })
+
+  it("weights workingDays and absentDays by shift workDayValue", () => {
+    const records = [
+      {
+        status: ATTENDANCE_STATUS.ON_TIME,
+        realShift: null,
+        totalWorkMinutes: 240,
+        employeeShift: { shift: { workDayValue: 0.5 } },
+      },
+      {
+        status: ATTENDANCE_STATUS.ON_TIME,
+        realShift: null,
+        totalWorkMinutes: 660,
+        employeeShift: { shift: { workDayValue: 1.5 } },
+      },
+      {
+        status: ATTENDANCE_STATUS.ABSENT,
+        realShift: null,
+        totalWorkMinutes: 0,
+        employeeShift: { shift: { workDayValue: 0.5 } },
+      },
+    ].map((record) => ({
+      overtimeMinutes: 0,
+      lateMinutes: 0,
+      earlyLeaveMinutes: 0,
+      ...record,
+    })) as PayrollDemoAttendanceRecord[]
+
+    expect(summarizePayrollDemoAttendance(records)).toMatchObject({
+      workingDays: 2,
+      absentDays: 0.5,
+      totalWorkMinutes: 900,
+    })
+  })
 })

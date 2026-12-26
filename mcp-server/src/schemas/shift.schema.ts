@@ -2,6 +2,9 @@ export interface CreateShiftInput {
   name: string
   startTime: string
   endTime: string
+  breakStartTime?: string | null
+  breakEndTime?: string | null
+  workDayValue?: number
   color?: string
   isActive?: boolean
 }
@@ -10,6 +13,9 @@ export interface UpdateShiftInput {
   name?: string
   startTime?: string
   endTime?: string
+  breakStartTime?: string | null
+  breakEndTime?: string | null
+  workDayValue?: number
   color?: string
   isActive?: boolean
 }

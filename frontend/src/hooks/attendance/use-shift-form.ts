@@ -17,8 +17,13 @@ import { useCallback, useEffect } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 
-const { DEFAULT_BREAK_END_TIME, DEFAULT_BREAK_START_TIME, DEFAULT_END_TIME, DEFAULT_START_TIME } =
-  WORKING_SHIFT_FORM_RULES
+const {
+  DEFAULT_BREAK_END_TIME,
+  DEFAULT_BREAK_START_TIME,
+  DEFAULT_END_TIME,
+  DEFAULT_START_TIME,
+  DEFAULT_WORK_DAY_VALUE,
+} = WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
 
 interface IUseShiftFormOptions {
@@ -40,7 +45,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       endTime: DEFAULT_END_TIME,
       breakStartTime: DEFAULT_BREAK_START_TIME,
       breakEndTime: DEFAULT_BREAK_END_TIME,
-      workDayValue: "1",
+      workDayValue: DEFAULT_WORK_DAY_VALUE,
       gpsLat: MAP_INITIAL_CENTER.lat,
       gpsLng: MAP_INITIAL_CENTER.lng,
       gpsRadiusMeters: ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS,
@@ -113,8 +118,7 @@ export function useShiftForm({ open, onOpenChange, initialData }: IUseShiftFormO
       endTime: values.endTime,
       breakStartTime: values.breakStartTime || null,
       breakEndTime: values.breakEndTime || null,
-      workDayValue:
-        Number.parseFloat(values.workDayValue) > 0 ? Number.parseFloat(values.workDayValue) : 1,
+      workDayValue: Number(values.workDayValue),
       requireGps: values.requireGps,
       ...(values.timezone.trim() ? { timezone: values.timezone.trim() } : {}),
       isActive: values.isActive,

@@ -53,7 +53,7 @@ export class PayslipsSeeder implements ISeeder {
         const attendance = summarizePayrollDemoAttendance(
           await prisma.attendanceRecord.findMany({
             where: { employeeId: employee.id, date: { gte: periodStart, lt: nextPeriodStart } },
-            include: { realShift: true },
+            include: { realShift: true, employeeShift: { include: { shift: true } } },
           }),
         )
         if (!attendance) continue

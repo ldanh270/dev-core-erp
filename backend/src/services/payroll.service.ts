@@ -9,7 +9,7 @@ import {
 } from "@/configs/entities/payroll.config.ts"
 import { SPENT_TIME_WORK_TIME_TYPE } from "@/configs/entities/project.config.ts"
 import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
-import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
+import { ATTENDANCE_TIME_RULES, WORKING_SHIFT_RULES } from "@/configs/rules/attendance.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type { PayrollNotificationService } from "@/services/payroll-notification.service.ts"
@@ -53,6 +53,28 @@ import {
 const PAYROLL_TX_MAX_WAIT_MS = 10_000
 const PAYROLL_TX_TIMEOUT_MS = 30_000
 const MAX_ACTIVE_EMPLOYEES_FALLBACK_LIMIT = 100_000
+const DEFAULT_STANDARD_WORKING_DAYS = 22
+
+function roundWorkDays(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+function resolveShiftWorkDayValue(record: IAttendanceRecordDTO): number {
+  const parsed = Number(
+    record.employeeShift?.shift?.workDayValue ?? WORKING_SHIFT_RULES.DEFAULT_WORK_DAY_VALUE,
+  )
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : WORKING_SHIFT_RULES.DEFAULT_WORK_DAY_VALUE
+}
+
+function orderComponentsAdditionsFirst<
+  T extends { component: { type: ComponentType } },
+>(components: readonly T[]): T[] {
+  return [...components].sort((a, b) => {
+    const aOrder = a.component.type === SALARY_COMPONENT_TYPES[0] ? 0 : 1
+    const bOrder = b.component.type === SALARY_COMPONENT_TYPES[0] ? 0 : 1
+    return aOrder - bOrder
+  })
+}
 
 type ComputedPayslipDraftBase = {
   employeeId: string
@@ -478,7 +500,7 @@ export class PayrollService implements IPayrollService {
 
     const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
-      workingDays: 22,
+      workingDays: variablesContext.standardWorkingDays ?? DEFAULT_STANDARD_WORKING_DAYS,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
       paidLeaveDays: attendance.paidLeaveDays,
@@ -497,7 +519,7 @@ export class PayrollService implements IPayrollService {
     let totalAdditions = new Prisma.Decimal(0)
     let totalDeductions = new Prisma.Decimal(0)
 
-    for (const tc of config.template.components) {
+    for (const tc of orderComponentsAdditionsFirst(config.template.components)) {
       context.totalAdditions = Number(totalAdditions)
       context.totalDeductions = Number(totalDeductions)
 
@@ -1046,7 +1068,7 @@ export class PayrollService implements IPayrollService {
     }> = []
     const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
-      workingDays: 22,
+      workingDays: variablesContext.standardWorkingDays ?? DEFAULT_STANDARD_WORKING_DAYS,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
       paidLeaveDays: attendance.paidLeaveDays,
@@ -1063,7 +1085,7 @@ export class PayrollService implements IPayrollService {
     let totalAdditions = new Prisma.Decimal(0)
     let totalDeductions = new Prisma.Decimal(0)
 
-    for (const tc of config.template.components) {
+    for (const tc of orderComponentsAdditionsFirst(config.template.components)) {
       context.totalAdditions = Number(totalAdditions)
       context.totalDeductions = Number(totalDeductions)
       const value = new Prisma.Decimal(
@@ -1189,7 +1211,7 @@ export class PayrollService implements IPayrollService {
       holidayDays: 0,
     }
     records.forEach((record) => {
-      const shiftWorkDayValue = Number(record.employeeShift?.shift?.workDayValue ?? 1)
+      const shiftWorkDayValue = resolveShiftWorkDayValue(record)
       if (
         record.status === ATTENDANCE_STATUS.ON_TIME ||
         record.status === ATTENDANCE_STATUS.LATE ||
@@ -1208,7 +1230,7 @@ export class PayrollService implements IPayrollService {
           // Track approved unpaid leave separately so formulas do not double-deduct or count as unexcused.
           attendance.unpaidLeaveDays += leaveWeight
         } else {
-          attendance.absentDays += 1
+          attendance.absentDays += shiftWorkDayValue
         }
       }
       attendance.overtimeMinutes += record.overtimeMinutes || 0
@@ -1216,9 +1238,10 @@ export class PayrollService implements IPayrollService {
       attendance.earlyLeaveMinutes += record.earlyLeaveMinutes || 0
       attendance.totalWorkMinutes += this.resolveRecordWorkMinutes(record)
     })
-    attendance.workingDays = Math.round(attendance.workingDays * 100) / 100
-    attendance.paidLeaveDays = Math.round(attendance.paidLeaveDays * 100) / 100
-    attendance.unpaidLeaveDays = Math.round(attendance.unpaidLeaveDays * 100) / 100
+    attendance.workingDays = roundWorkDays(attendance.workingDays)
+    attendance.absentDays = roundWorkDays(attendance.absentDays)
+    attendance.paidLeaveDays = roundWorkDays(attendance.paidLeaveDays)
+    attendance.unpaidLeaveDays = roundWorkDays(attendance.unpaidLeaveDays)
     return attendance
   }
 

@@ -6,8 +6,20 @@ import { isAxiosError } from "axios"
 import { z } from "zod"
 
 const { MIN_GEOFENCE_RADIUS_METERS } = ATTENDANCE_GPS_RULES
-const { TIME_INPUT_PATTERN } = WORKING_SHIFT_FORM_RULES
+const { MAX_WORK_DAY_VALUE, TIME_INPUT_PATTERN } = WORKING_SHIFT_FORM_RULES
 const { SHIFT_FORM } = ATTENDANCE_MESSAGES
+
+function isValidWorkDayValueInput(raw: string): boolean {
+  if (!raw || raw.includes("e") || raw.includes("E")) return false
+  const parts = raw.split(".")
+  if (parts.length > 2) return false
+  const [whole, fraction] = parts
+  if (!whole || (fraction !== undefined && (fraction.length === 0 || fraction.length > 2))) {
+    return false
+  }
+  const num = Number(raw)
+  return Number.isFinite(num) && num > 0 && num <= MAX_WORK_DAY_VALUE
+}
 
 export const shiftFormSchema = z
   .object({
@@ -16,7 +28,10 @@ export const shiftFormSchema = z
     endTime: z.string().regex(TIME_INPUT_PATTERN, SHIFT_FORM.TIME_FORMAT),
     breakStartTime: z.string(),
     breakEndTime: z.string(),
-    workDayValue: z.string(),
+    workDayValue: z
+      .string()
+      .trim()
+      .refine(isValidWorkDayValueInput, { message: SHIFT_FORM.WORK_DAY_VALUE_RANGE }),
     gpsLat: z.number({ message: SHIFT_FORM.LATITUDE_NUMBER }).optional(),
     gpsLng: z.number({ message: SHIFT_FORM.LONGITUDE_NUMBER }).optional(),
     gpsRadiusMeters: z

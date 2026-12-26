@@ -11,6 +11,7 @@ export const viAttendanceScannerCalendar = {
       timeFormat: "Thời gian phải theo định dạng HH:mm",
       breakPairRequired: "Vui lòng nhập đủ giờ bắt đầu và kết thúc nghỉ",
       breakOutsideShift: "Thời gian nghỉ phải nằm hoàn toàn trong ca",
+      workDayValueRange: "Giá trị ngày công phải lớn hơn 0 và tối đa 5 (tối đa 2 chữ số thập phân)",
       latitudeNumber: "Vĩ độ phải là một số",
       longitudeNumber: "Kinh độ phải là một số",
       radiusNumber: "Bán kính phải là một số",
