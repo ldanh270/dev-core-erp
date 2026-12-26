@@ -219,6 +219,12 @@ export const LEAVE_SESSION_OPTIONS = [
       return i18n.t("leave:session.afternoon")
     },
   },
+  {
+    value: LEAVE_SESSION.CUSTOM,
+    get label(): string {
+      return i18n.t("leave:session.custom")
+    },
+  },
 ] as const
 
 export const REGIME_TYPE_OPTIONS = [

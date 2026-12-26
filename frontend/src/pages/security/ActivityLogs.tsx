@@ -1,13 +1,17 @@
-import { DataTablePage } from "@/components/common"
+import { DataTablePage, ExportButton } from "@/components/common"
 import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
 import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
 import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
 import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
+import { ExportLogsModal } from "@/components/features/security/ExportLogsModal"
 import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useActivityLogsMaster } from "@/hooks/security/use-activity-logs-master"
 import { useLocale } from "@/hooks/use-locale"
 import type { IActivityLogItem } from "@/types/security.types"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
+
+import { useState } from "react"
 
 /**
  * Standardized ActivityLogs component powered by DataTablePage master component.
@@ -15,6 +19,8 @@ import type { IActivityLogItem } from "@/types/security.types"
  */
 export default function ActivityLogs() {
   const { t } = useLocale()
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false)
+  const [exportFormat, setExportFormat] = useState<ExportFormat>(EXPORT_FORMAT.XLSX)
   const {
     query,
     setQuery,
@@ -40,12 +46,21 @@ export default function ActivityLogs() {
       title={t("security:accessLogs.activityLogs.title")}
       description={t("security:accessLogs.activityLogs.description")}
       headerActions={
-        <ActivityLogsHeaderActions
-          isFetching={isFetching}
-          onRefresh={() => {
-            void refetch()
-          }}
-        />
+        <div className="flex items-center gap-2">
+          <ExportButton
+            onExport={(format) => {
+              setExportFormat(format)
+              setIsExportModalOpen(true)
+            }}
+            disabled={isLoading}
+          />
+          <ActivityLogsHeaderActions
+            isFetching={isFetching}
+            onRefresh={() => {
+              void refetch()
+            }}
+          />
+        </div>
       }
       search={{
         placeholder: t("security:accessLogs.activityLogs.searchPlaceholder"),
@@ -115,6 +130,16 @@ export default function ActivityLogs() {
         },
         pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
       }}
+      extraContent={
+        <ExportLogsModal
+          isOpen={isExportModalOpen}
+          onClose={() => {
+            setIsExportModalOpen(false)
+          }}
+          query={query}
+          format={exportFormat}
+        />
+      }
     />
   )
 }

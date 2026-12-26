@@ -19,6 +19,7 @@ const PROFILE_PERSONAL_EMPLOYEE_SELECT = {
 
 const PROFILE_BASE_SELECT = {
   id: true,
+  employeeCode: true,
   fullName: true,
   username: true,
   email: true,
@@ -28,6 +29,7 @@ const PROFILE_BASE_SELECT = {
   address: true,
   position: true,
   positionId: true,
+  managerId: true,
   employeeType: true,
   workScheduleType: true,
   status: true,
@@ -70,6 +72,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
   ): IProfileEmployeeDocument {
     return {
       id: employee.id,
+      employeeCode: employee.employeeCode ?? null,
       fullName: employee.fullName,
       username: employee.username,
       email: employee.email,
@@ -79,6 +82,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
       address: employee.address,
       position: employee.position,
       positionId: employee.positionId,
+      managerId: employee.managerId ?? null,
       employeeType: employee.employeeType,
       workScheduleType: employee.workScheduleType, // PT vs full-time scheduling model
       status: employee.status,
@@ -151,7 +155,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
       })
 
       return this.mapToProfile(employee)
-    } catch (error) {
+    } catch (_error) {
       return null
     }
   }
@@ -174,7 +178,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
       })
 
       return this.mapToProfile(employee)
-    } catch (error) {
+    } catch (_error) {
       return null
     }
   }

@@ -11,6 +11,7 @@ export type EmployeeRole = string
 
 export interface IProfileDto {
   id: string
+  employeeCode?: string | null
   fullName: string
   username: string
   email: string
@@ -20,6 +21,7 @@ export interface IProfileDto {
   address: string | null
   position: string | null
   positionId: string | null
+  managerId?: string | null
   roles: EmployeeRole[]
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // exposed on profile for PT vs full-time UX

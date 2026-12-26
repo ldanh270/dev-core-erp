@@ -48,13 +48,10 @@ The backend follows `Route → Controller → Service → Repository → Prisma/
 
 ## Local setup
 
-1. Copy environment templates and supply local secrets:
+1. Copy the root environment template and supply local secrets:
 
    ```powershell
-   Copy-Item backend/.env.example backend/.env
-   Copy-Item frontend/.env.example frontend/.env
-   Copy-Item mcp-server/.env.example mcp-server/.env
-   Copy-Item agent-gateway/.env.example agent-gateway/.env
+   Copy-Item .env.example .env
    ```
 
 2. Install each package using `ni` (or the package manager indicated by its lockfile):

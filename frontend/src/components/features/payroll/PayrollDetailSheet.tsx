@@ -1,4 +1,4 @@
-import { StatusPill } from "@/components/common"
+import { ExportButton, StatusPill } from "@/components/common"
 import { PayslipDetailPage } from "@/components/features/payroll/PayslipDetailPage"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/table"
 import { PAYROLL_STATUS, PAYROLL_STATUS_LABELS } from "@/config/entities/payroll.config"
 import { usePayrollDetails } from "@/hooks/payroll/use-payrolls"
-import type { IPayrollWithPayslips, IPayslipWithEmployee } from "@/types/payroll.types"
-import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
+import type { IPayslipWithEmployee } from "@/types/payroll.types"
 import { formatCurrency } from "@/utils/formatters"
+import { exportPayrollDetails } from "@/utils/payroll/payroll-export.util"
 
 import { useState } from "react"
 
@@ -31,29 +31,6 @@ const getPayrollStatusVariant = (status: string): "info" | "success" | "danger" 
     default:
       return "neutral"
   }
-}
-
-/** Utility function formatting payroll line items into downloadable CSV text. */
-function exportPayrollToCsv(payroll: IPayrollWithPayslips) {
-  if (!payroll || !payroll.payslips) return
-
-  const columns = [
-    {
-      header: "Employee Name",
-      accessor: (ps: IPayslipWithEmployee) => ps.employee?.fullName || "",
-    },
-    { header: "Email", accessor: (ps: IPayslipWithEmployee) => ps.employee?.email || "" },
-    { header: "Total Additions", accessor: (ps: IPayslipWithEmployee) => ps.totalAdditions },
-    { header: "Total Deductions", accessor: (ps: IPayslipWithEmployee) => ps.totalDeductions },
-    { header: "Net Salary", accessor: (ps: IPayslipWithEmployee) => ps.netSalary },
-  ]
-
-  const headers = buildCSVHeaders(columns)
-  const body = buildCSVChunk(payroll.payslips, columns)
-  downloadCSVFromChunks(
-    [headers, body],
-    `payroll_${payroll.periodMonth}_${payroll.periodYear}_details.csv`,
-  )
 }
 
 interface IPayrollDetailSheetProps {
@@ -106,16 +83,11 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                     </span>
                   </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    exportPayrollToCsv(payroll)
-                  }}
-                  className="rounded-full shrink-0"
-                >
-                  Export CSV
-                </Button>
+                <ExportButton
+                  onExport={(format) => exportPayrollDetails(payroll, format)}
+                  disabled={!payroll.payslips || payroll.payslips.length === 0}
+                  className="shrink-0"
+                />
               </div>
 
               <DetailPayslipsTable

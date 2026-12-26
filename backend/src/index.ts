@@ -1,3 +1,4 @@
+import "@/configs/system/env.ts"
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { PORT, validateStartupEnv } from "@/configs/system/server.config.ts"
@@ -52,7 +53,6 @@ import {
 } from "@/utils/startup-assertion.util.ts"
 
 import cookieParser from "cookie-parser"
-import dotenv from "dotenv"
 import express from "express"
 import { createServer } from "node:http"
 
@@ -64,7 +64,6 @@ const SERVICE_NAME = "devcore-backend"
 /**
  * Server configurations
  */
-dotenv.config() // Create config for using .env variables
 validateStartupEnv()
 const app = express()
 const httpServer = createServer(app)

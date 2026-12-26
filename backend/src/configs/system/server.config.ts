@@ -1,7 +1,9 @@
+import "@/configs/system/env.ts"
+
 import { z } from "zod"
 
 /** HTTP server listening port from environment with local fallback. */
-export const PORT = process.env.PORT || 5000
+export const PORT = process.env.BACKEND_PORT || process.env.PORT || 5000
 /** Active Node runtime environment string. */
 export const ENV_ENVIRONMENT = process.env.NODE_ENV
 
@@ -32,6 +34,7 @@ const startupEnvSchema = z.object({
   ACCESS_TOKEN_SECRET: z.string().min(1, "ACCESS_TOKEN_SECRET is required"),
   REFRESH_TOKEN_SECRET: z.string().min(1, "REFRESH_TOKEN_SECRET is required"),
   PORT: z.string().regex(/^\d+$/, "PORT must be a valid port number").optional(),
+  BACKEND_PORT: z.string().regex(/^\d+$/, "BACKEND_PORT must be a valid port number").optional(),
 })
 
 /**

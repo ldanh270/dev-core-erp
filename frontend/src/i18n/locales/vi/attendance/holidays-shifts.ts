@@ -93,6 +93,8 @@ export const viAttendanceHolidaysShifts = {
       name: "Tên ca",
       workingHours: "Giờ làm",
       breakHours: "Giờ nghỉ",
+      workDayValue: "Ngày công",
+      workDayUnit: "{{value}} công",
       gracePeriod: "Ân hạn",
       gps: "GPS",
       status: "Trạng thái",

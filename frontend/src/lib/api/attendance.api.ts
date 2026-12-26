@@ -1,4 +1,4 @@
-import { API_BASE_URL, API_ENDPOINTS } from "@/config/api.config"
+import { API_ENDPOINTS } from "@/config/api.config"
 import { ATTENDANCE_QUERY_PARAMS } from "@/constants/attendance.constants"
 import apiClient from "@/lib/api-client"
 import type {
@@ -237,15 +237,18 @@ export const attendanceApi = {
     return res.data.data
   },
 
-  /** Generates a full URL for the CSV export endpoint, including query parameters. */
-  exportCsv: (query?: IAttendanceQuery): string => {
-    const params = new URLSearchParams()
-    if (query?.startDate) params.set(ATTENDANCE_QUERY_PARAMS.START_DATE, query.startDate)
-    if (query?.endDate) params.set(ATTENDANCE_QUERY_PARAMS.END_DATE, query.endDate)
-    if (query?.employeeId) params.set(ATTENDANCE_QUERY_PARAMS.EMPLOYEE_ID, query.employeeId)
-    if (query?.status) params.set(ATTENDANCE_QUERY_PARAMS.STATUS, query.status)
-    const qs = params.toString()
-    return `${API_BASE_URL}${API_ENDPOINTS.ATTENDANCE.EXPORT}${qs ? `?${qs}` : ""}`
+  /** Downloads the attendance CSV export via cookie-authenticated `apiClient`. */
+  downloadExportCsv: async (query?: IAttendanceQuery): Promise<Blob> => {
+    const params: Record<string, string> = {}
+    if (query?.startDate) params[ATTENDANCE_QUERY_PARAMS.START_DATE] = query.startDate
+    if (query?.endDate) params[ATTENDANCE_QUERY_PARAMS.END_DATE] = query.endDate
+    if (query?.employeeId) params[ATTENDANCE_QUERY_PARAMS.EMPLOYEE_ID] = query.employeeId
+    if (query?.status) params[ATTENDANCE_QUERY_PARAMS.STATUS] = query.status
+    const res = await apiClient.get<Blob>(API_ENDPOINTS.ATTENDANCE.EXPORT, {
+      params,
+      responseType: "blob",
+    })
+    return res.data
   },
 }
 

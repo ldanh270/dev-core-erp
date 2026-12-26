@@ -8,11 +8,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  EMPLOYMENT_CATEGORY_TYPES,
+  WORK_SCHEDULE_TYPE,
+  getEmployeeTypeLabel,
+} from "@/config/entities/employee.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
 import { useLocale } from "@/hooks/use-locale"
+import { usePositions } from "@/hooks/use-position-query"
 import { getJobFieldError } from "@/lib/employee-form-validation"
 import { cn } from "@/lib/utils"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
+import type { IEmployee } from "@/types/employee.types"
 import type { IRole } from "@/types/security.types"
 
 import { useState } from "react"
@@ -32,6 +41,12 @@ export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabPro
   useLocale()
   const { data: rolesData } = useRoles()
   const roles = Array.isArray(rolesData?.data) ? rolesData.data : []
+  const { data: positions = [] } = usePositions()
+  const { data: employeesPage } = useEmployees({
+    limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT,
+    status: "ACTIVE",
+  })
+  const managerCandidates = employeesPage?.data ?? []
 
   const [touchedFields, setTouchedFields] = useState<Record<string, boolean>>({})
   const handleBlur = (field: string) => {
@@ -49,6 +64,8 @@ export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabPro
       <JobInfoSection
         formData={formData}
         updateField={updateField}
+        positions={positions}
+        managerCandidates={managerCandidates}
         touchedFields={touchedFields}
         handleBlur={handleBlur}
         hasAttemptedSubmit={hasAttemptedSubmit}
@@ -67,6 +84,8 @@ export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabPro
 function JobInfoSection({
   formData,
   updateField,
+  positions,
+  managerCandidates,
   touchedFields,
   handleBlur,
   hasAttemptedSubmit,
@@ -81,6 +100,8 @@ function JobInfoSection({
     field: K,
     value: IEmployeeWizardFormData[K],
   ) => void
+  positions: Array<{ id: string; name: string }>
+  managerCandidates: IEmployee[]
   touchedFields: Record<string, boolean>
   handleBlur: (field: string) => void
   hasAttemptedSubmit?: boolean
@@ -237,23 +258,36 @@ function JobInfoSection({
               {t("employees:directoryWizard.wizard.job.positionLabel")}{" "}
               <span className="text-destructive">*</span>
             </Label>
-            <Input
-              placeholder={t("employees:directoryWizard.wizard.job.positionPlaceholder")}
-              value={formData.positionId}
-              onChange={(e) => {
-                updateField("positionId", e.target.value)
-              }}
-              onBlur={() => {
+            <Select
+              value={formData.positionId || undefined}
+              onValueChange={(val) => {
+                updateField("positionId", val)
                 handleBlur("positionId")
               }}
-              className={cn(
-                "rounded-full",
-                (touchedFields.positionId || hasAttemptedSubmit) &&
-                  positionError &&
-                  "border-destructive ring-1 ring-destructive",
-              )}
-              required
-            />
+            >
+              <SelectTrigger
+                onBlur={() => {
+                  handleBlur("positionId")
+                }}
+                className={cn(
+                  "rounded-full",
+                  (touchedFields.positionId || hasAttemptedSubmit) &&
+                    positionError &&
+                    "border-destructive ring-1 ring-destructive",
+                )}
+              >
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.wizard.job.positionPlaceholder")}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {positions.map((pos) => (
+                  <SelectItem key={pos.id} value={pos.id}>
+                    {pos.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {(touchedFields.positionId || hasAttemptedSubmit) && positionError && (
               <p className="text-xs text-destructive font-medium mt-1">{positionError}</p>
             )}
@@ -279,11 +313,37 @@ function JobInfoSection({
 
           <div className="space-y-1.5">
             <Label className="text-xs font-medium">
+              {t("employees:directoryWizard.jobFields.employeeTypeLabel")}{" "}
+              <span className="text-destructive">*</span>
+            </Label>
+            <Select
+              value={formData.employeeType || EMPLOYMENT_CATEGORY_TYPES[0]}
+              onValueChange={(val) => {
+                updateField("employeeType", val)
+              }}
+            >
+              <SelectTrigger className="rounded-full">
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.jobFields.employeeTypePlaceholder")}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {EMPLOYMENT_CATEGORY_TYPES.map((typeKey) => (
+                  <SelectItem key={typeKey} value={typeKey}>
+                    {getEmployeeTypeLabel(typeKey)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">
               {t("employees:directoryWizard.wizard.job.workScheduleLabel")}{" "}
               <span className="text-destructive">*</span>
             </Label>
             <Select
-              value={formData.workScheduleType}
+              value={formData.workScheduleType || WORK_SCHEDULE_TYPE.FULL_TIME}
               onValueChange={(val) => {
                 updateField("workScheduleType", val)
               }}
@@ -294,28 +354,43 @@ function JobInfoSection({
                 />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="full_time">
+                <SelectItem value={WORK_SCHEDULE_TYPE.FULL_TIME}>
                   {t("employees:directoryWizard.wizard.job.workSchedules.fullTime")}
                 </SelectItem>
-                <SelectItem value="part_time">
+                <SelectItem value={WORK_SCHEDULE_TYPE.PART_TIME}>
                   {t("employees:directoryWizard.wizard.job.workSchedules.partTime")}
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div className="space-y-1.5 md:col-span-2">
+          <div className="space-y-1.5">
             <Label className="text-xs font-medium">
               {t("employees:directoryWizard.wizard.job.directManagerLabel")}
             </Label>
-            <Input
-              placeholder={t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
-              value={formData.managerId}
-              onChange={(e) => {
-                updateField("managerId", e.target.value)
+            <Select
+              value={formData.managerId || "none"}
+              onValueChange={(val) => {
+                updateField("managerId", val === "none" ? "" : val)
               }}
-              className="rounded-full"
-            />
+            >
+              <SelectTrigger className="rounded-full">
+                <SelectValue
+                  placeholder={t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">
+                  {t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
+                </SelectItem>
+                {managerCandidates.map((emp) => (
+                  <SelectItem key={emp.id} value={emp.id}>
+                    {emp.fullName}
+                    {emp.employeeCode ? ` (${emp.employeeCode})` : ` (${emp.username})`}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       )}
@@ -419,13 +494,13 @@ function JobAccountSection({
                     ))
                   ) : (
                     <>
-                      <SelectItem value="EMPLOYEE">
+                      <SelectItem value="employee">
                         {t("employees:directoryWizard.wizard.job.fallbackRoles.employee")}
                       </SelectItem>
-                      <SelectItem value="HR_MANAGER">
+                      <SelectItem value="hr_manager">
                         {t("employees:directoryWizard.wizard.job.fallbackRoles.hrManager")}
                       </SelectItem>
-                      <SelectItem value="ADMIN">
+                      <SelectItem value="admin">
                         {t("employees:directoryWizard.wizard.job.fallbackRoles.admin")}
                       </SelectItem>
                     </>

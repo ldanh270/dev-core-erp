@@ -45,9 +45,9 @@ export async function bootstrapAdmin(): Promise<void> {
 
   logger.warn("No active administrators found in the database. Bootstrapping fail-safe admin...")
 
-  // Ensure administrative dynamic role 'admin' exists
+  // Ensure system dynamic role 'admin' exists and holds all active permissions
   let adminRole = await prisma.appRole.findFirst({
-    where: { name: "admin", deletedAt: null },
+    where: { name: { equals: "admin", mode: "insensitive" }, deletedAt: null },
   })
 
   if (!adminRole) {
@@ -56,17 +56,30 @@ export async function bootstrapAdmin(): Promise<void> {
         name: "admin",
         description: "Bootstrap fail-safe system administrator access",
         isSystem: true,
-        isAdministrative: true,
         isActive: true,
       },
     })
     logger.info("[created] system role 'admin'.")
-  } else if (!adminRole.isAdministrative) {
+  } else if (!adminRole.isActive) {
     await prisma.appRole.update({
       where: { id: adminRole.id },
-      data: { isAdministrative: true },
+      data: { isActive: true, isSystem: true },
     })
-    logger.info("[updated] system role 'admin' to administrative.")
+    logger.info("[updated] system role 'admin' reactivated.")
+  }
+
+  const activePermissions = await prisma.permission.findMany({
+    where: { isActive: true, deletedAt: null },
+    select: { id: true },
+  })
+  if (activePermissions.length > 0) {
+    await prisma.rolePermission.createMany({
+      data: activePermissions.map((p) => ({
+        roleId: adminRole.id,
+        permissionId: p.id,
+      })),
+      skipDuplicates: true,
+    })
   }
 
   // Ensure active employee 'admin' exists
@@ -79,6 +92,7 @@ export async function bootstrapAdmin(): Promise<void> {
     const defaultPasswordHash = await HashUtil.hash(defaultPassword)
     adminEmployee = await prisma.employee.create({
       data: {
+        employeeCode: "Emp0001",
         fullName: "System Administrator",
         username: "admin",
         email: "admin@company.com",

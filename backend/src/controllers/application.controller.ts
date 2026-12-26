@@ -1,4 +1,3 @@
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
@@ -7,6 +6,8 @@ import {
   cancelApplicationSchema,
   listApplicationsQuerySchema,
   rejectApplicationSchema,
+  rejectLeaveRevokeSchema,
+  requestLeaveRevokeSchema,
   submitApplicationSchema,
   submitBulkApplicationsSchema,
   swapRejectApplicationSchema,
@@ -305,6 +306,45 @@ export class ApplicationController {
       String(req.params.id),
       partnerId,
       rejectReason || "",
+    )
+    res.status(HttpStatusCode.OK).json({ data: app, error: null })
+  }
+
+  /**
+   * Submits a revocation request for an approved leave application (`revokeStatus = PENDING`).
+   */
+  requestRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    if (!req.user)
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+    const requesterId = req.user.empId
+    const { reason } = requestLeaveRevokeSchema.parse(req.body)
+    const app = await this.service.requestLeaveRevoke(String(req.params.id), requesterId, reason)
+    res.status(HttpStatusCode.OK).json({ data: app, error: null })
+  }
+
+  /**
+   * Approves a pending leave revocation request, refunding leave days and unlocking attendance.
+   */
+  approveRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    if (!req.user)
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+    const reviewerId = req.user.empId
+    const app = await this.service.approveLeaveRevoke(String(req.params.id), reviewerId)
+    res.status(HttpStatusCode.OK).json({ data: app, error: null })
+  }
+
+  /**
+   * Rejects a pending leave revocation request, keeping the leave approved.
+   */
+  rejectRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
+    if (!req.user)
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+    const reviewerId = req.user.empId
+    const { rejectReason } = rejectLeaveRevokeSchema.parse(req.body)
+    const app = await this.service.rejectLeaveRevoke(
+      String(req.params.id),
+      reviewerId,
+      rejectReason,
     )
     res.status(HttpStatusCode.OK).json({ data: app, error: null })
   }

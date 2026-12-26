@@ -23,6 +23,7 @@ import {
   Prisma,
   PrismaClient,
   RegimeType,
+  ShiftStatus,
 } from "@prisma/client"
 
 function toPolicyDto(row: {
@@ -138,30 +139,48 @@ export class PrismaLeaveBalanceRepository implements ILeaveBalanceRepository {
   }
 
   async findEmployeeForLeave(employeeId: string): Promise<ILeaveEmployeeSnapshot | null> {
-    return this.prisma.employee.findUnique({
-      where: { id: employeeId },
+    return this.prisma.employee.findFirst({
+      where: { id: employeeId, deletedAt: null },
       select: {
         id: true,
+        employeeCode: true,
         fullName: true,
         email: true,
         employeeType: true,
+        workScheduleType: true,
         positionId: true,
         startDate: true,
       },
     })
   }
 
-  async listActiveEmployeesForLeave(): Promise<ILeaveEmployeeSnapshot[]> {
+  async listActiveEmployeesForLeave(options?: {
+    employeeIds?: string[]
+    search?: string
+  }): Promise<ILeaveEmployeeSnapshot[]> {
+    const trimmedSearch = options?.search?.trim()
     return this.prisma.employee.findMany({
       where: {
         deletedAt: null,
         status: { in: [EmployeeStatus.ACTIVE, EmployeeStatus.ON_LEAVE] },
+        ...(options?.employeeIds ? { id: { in: options.employeeIds } } : {}),
+        ...(trimmedSearch
+          ? {
+              OR: [
+                { fullName: { contains: trimmedSearch, mode: "insensitive" } },
+                { email: { contains: trimmedSearch, mode: "insensitive" } },
+                { employeeCode: { contains: trimmedSearch, mode: "insensitive" } },
+              ],
+            }
+          : {}),
       },
       select: {
         id: true,
+        employeeCode: true,
         fullName: true,
         email: true,
         employeeType: true,
+        workScheduleType: true,
         positionId: true,
         startDate: true,
       },
@@ -305,6 +324,63 @@ export class PrismaLeaveBalanceRepository implements ILeaveBalanceRepository {
     return map
   }
 
+  /**
+   * Sums approved paid leave days allocated in `year` for requests starting on or before `cutoffMonth`.
+   * Used for FIFO carry-over expiration so carry-over days already consumed before the deadline do not expire.
+   */
+  async getUsedAllocatedDaysBeforeMonth(
+    employeeId: string,
+    year: number,
+    cutoffMonth: number,
+  ): Promise<number> {
+    const cutoffEndUtc = new Date(Date.UTC(year, cutoffMonth, 0, 23, 59, 59, 999))
+    const agg = await this.prisma.applicationLeaveAllocation.aggregate({
+      where: {
+        year,
+        application: {
+          employeeId,
+          type: ApplicationType.LEAVE,
+          status: ApplicationStatus.APPROVED,
+          startDate: { lte: cutoffEndUtc },
+          leaveDetail: { regimeType: RegimeType.PAID },
+        },
+      },
+      _sum: { days: true },
+    })
+    return Number(agg._sum.days ?? 0)
+  }
+
+  /**
+   * Batch version of `getUsedAllocatedDaysBeforeMonth` keyed by `employeeId`.
+   */
+  async getUsedAllocatedDaysBeforeMonthByYear(
+    year: number,
+    cutoffMonth: number,
+  ): Promise<Map<string, number>> {
+    const cutoffEndUtc = new Date(Date.UTC(year, cutoffMonth, 0, 23, 59, 59, 999))
+    const rows = await this.prisma.applicationLeaveAllocation.findMany({
+      where: {
+        year,
+        application: {
+          type: ApplicationType.LEAVE,
+          status: ApplicationStatus.APPROVED,
+          startDate: { lte: cutoffEndUtc },
+          leaveDetail: { regimeType: RegimeType.PAID },
+        },
+      },
+      select: {
+        days: true,
+        application: { select: { employeeId: true } },
+      },
+    })
+    const map = new Map<string, number>()
+    for (const row of rows) {
+      const empId = row.application.employeeId
+      map.set(empId, (map.get(empId) ?? 0) + Number(row.days))
+    }
+    return map
+  }
+
   async listAdjustments(employeeId: string, year: number): Promise<ILeaveBalanceAdjustmentDTO[]> {
     const rows = await this.prisma.leaveBalanceAdjustment.findMany({
       where: { employeeId, year },
@@ -405,12 +481,21 @@ export class PrismaLeaveBalanceRepository implements ILeaveBalanceRepository {
       where: {
         employeeId,
         assignedDate: { gte: startDate, lte: endDate },
+        status: { notIn: [ShiftStatus.CANCELLED, ShiftStatus.HOLIDAY_PENDING] },
       },
       select: {
         id: true,
         shiftId: true,
         assignedDate: true,
-        shift: { select: { startTime: true, endTime: true, workDayValue: true } },
+        shift: {
+          select: {
+            startTime: true,
+            endTime: true,
+            breakStartTime: true,
+            breakEndTime: true,
+            workDayValue: true,
+          },
+        },
       },
       orderBy: { assignedDate: "asc" },
     })

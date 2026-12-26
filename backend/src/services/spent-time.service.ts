@@ -34,7 +34,10 @@ export class SpentTimeService implements ISpentTimeService {
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.spent_time.approve.all") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**

@@ -21,6 +21,13 @@ export function filterNavItems(
       return false
     }
 
+    if (
+      item.anyPermissions &&
+      (!user || !item.anyPermissions.some((permission) => user.permissions?.includes(permission)))
+    ) {
+      return false
+    }
+
     if (item.roles?.length) {
       const userRoles = new Set(user?.roles ?? [])
       if (!item.roles.some((role) => userRoles.has(role))) return false

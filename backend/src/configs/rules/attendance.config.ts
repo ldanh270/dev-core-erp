@@ -36,6 +36,8 @@ export const WORKING_SHIFT_RULES = {
   MIN_MINUTES_FROM_MIDNIGHT: 0,
   MAX_MINUTES_FROM_MIDNIGHT: 1440,
   TIME_INPUT_PATTERN: /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/,
+  DEFAULT_WORK_DAY_VALUE: 1,
+  MAX_WORK_DAY_VALUE: 5,
 } as const
 
 /** Default onsite attendance point: FPT University Da Nang campus. */

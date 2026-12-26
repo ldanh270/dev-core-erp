@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast"
 import type { IActivityLogItem, IActivityLogQuery } from "@/types/security.types"
 import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
 import { normalizeApiError } from "@/utils/error-helper"
+import { EXPORT_FORMAT, type ExportFormat, exportTabularData } from "@/utils/export"
 import { formatDateTime } from "@/utils/formatters"
 
 import { useRef, useState } from "react"
@@ -28,7 +29,10 @@ interface IExportProgress {
  * @param baseQuery The filter and sorting query to base the export on.
  * @returns State and methods to control the export progress.
  */
-export function useActivityExport(baseQuery: IActivityLogQuery) {
+export function useActivityExport(
+  baseQuery: IActivityLogQuery,
+  format: ExportFormat = EXPORT_FORMAT.XLSX,
+) {
   const { t, locale } = useLocale()
   const numberLocale = locale === "en" ? "en-US" : "vi-VN"
 
@@ -131,8 +135,9 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
         fetchedRows: 0,
         errorMsg: null,
       })
-      const chunks: string[] = []
-      chunks.push(buildCSVHeaders(columns))
+      const isXlsx = format === EXPORT_FORMAT.XLSX
+      const chunks: string[] = isXlsx ? [] : [buildCSVHeaders(columns)]
+      const allLogs: IActivityLogItem[] = []
 
       let currentPage = 1
       let hasMore = true
@@ -151,7 +156,11 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
         const logs = batchResponse.data
         if (logs.length === 0) break // Safety exit
 
-        chunks.push(buildCSVChunk(logs, columns))
+        if (isXlsx) {
+          allLogs.push(...logs)
+        } else {
+          chunks.push(buildCSVChunk(logs, columns))
+        }
         fetched += logs.length
 
         setProgress((prev) => ({ ...prev, fetchedRows: fetched }))
@@ -169,8 +178,18 @@ export function useActivityExport(baseQuery: IActivityLogQuery) {
       // Allow UI to render the 'building' state before freezing main thread for Blob creation
       await new Promise((resolve) => setTimeout(resolve, 50))
 
-      const filename = `activity_logs_${new Date().toISOString().slice(0, 10)}.csv`
-      downloadCSVFromChunks(chunks, filename)
+      const dateStamp = new Date().toISOString().slice(0, 10)
+      if (isXlsx) {
+        await exportTabularData({
+          data: allLogs,
+          columns,
+          filename: `activity_logs_${dateStamp}`,
+          format: EXPORT_FORMAT.XLSX,
+          sheetName: "Activity Logs",
+        })
+      } else {
+        downloadCSVFromChunks(chunks, `activity_logs_${dateStamp}.csv`)
+      }
 
       setProgress({
         status: EXPORT_STATUS.SUCCESS,

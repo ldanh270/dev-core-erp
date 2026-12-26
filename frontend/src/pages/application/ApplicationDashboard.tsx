@@ -138,6 +138,11 @@ export default function ApplicationDashboard() {
               handleBackToList()
             }}
             onSwapReject={setSwapConfirmTarget}
+            onRevokeMutated={() => {
+              myApps.refetch()
+              manageApps.refetch()
+              allApps.refetch()
+            }}
           />
         ),
       }}

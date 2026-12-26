@@ -46,6 +46,16 @@ employeeRoutes.get(
 employeeRoutes.get("/approvers", controller.listApprovers as express.RequestHandler)
 
 /**
+ * GET /employees/next-code
+ * Returns the next sequential employee code (`Emp0001`, `Emp0002`, ...) for onboarding wizard prefill.
+ */
+employeeRoutes.get(
+  "/next-code",
+  requirePermission(PERMISSION_CODE.EMPLOYEE_CREATE),
+  controller.getNextCode as express.RequestHandler,
+)
+
+/**
  * GET /employees/:id
  * Retrieve details of a specific employee by ID.
  * Accessible to all authenticated users.

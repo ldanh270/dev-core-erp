@@ -325,9 +325,9 @@ export class RoleService implements IRoleService {
 
     if (PROTECTED_PERMISSIONS.includes(permission.code) && actorId) {
       const actorContext = await authorizationService.getAuthorizationContext(actorId)
-      if (!actorContext.isDynamicAdmin) {
+      if (!actorContext.permissions.has(permission.code)) {
         throw new AppError(
-          "Only administrators can assign protected permissions.",
+          "You cannot grant a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
           "RoleService",
           "FORBIDDEN",
@@ -358,9 +358,9 @@ export class RoleService implements IRoleService {
 
     if (perm && PROTECTED_PERMISSIONS.includes(perm.code) && actorId) {
       const actorContext = await authorizationService.getAuthorizationContext(actorId)
-      if (!actorContext.isDynamicAdmin) {
+      if (!actorContext.permissions.has(perm.code)) {
         throw new AppError(
-          "Only administrators can revoke protected permissions.",
+          "You cannot revoke a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
           "RoleService",
           "FORBIDDEN",
@@ -432,12 +432,13 @@ export class RoleService implements IRoleService {
         }
       }
 
-      const hasProtected = affectedCodes.some((code) => PROTECTED_PERMISSIONS.includes(code))
-      if (hasProtected) {
+      const protectedAffected = affectedCodes.filter((code) => PROTECTED_PERMISSIONS.includes(code))
+      if (protectedAffected.length > 0) {
         const actorContext = await authorizationService.getAuthorizationContext(actorId)
-        if (!actorContext.isDynamicAdmin) {
+        const missingOwn = protectedAffected.some((code) => !actorContext.permissions.has(code))
+        if (missingOwn) {
           throw new AppError(
-            "Only administrators can assign protected permissions.",
+            "You cannot modify protected permissions that you do not currently hold.",
             HttpStatusCode.FORBIDDEN,
             "RoleService",
             "FORBIDDEN",

@@ -8,7 +8,8 @@ import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payrol
 import { useLocale } from "@/hooks/use-locale"
 import { useTableUrlState } from "@/hooks/use-table-url-state"
 import type { IPayroll } from "@/types/payroll.types"
-import { exportPayrollsToCSV } from "@/utils/export.util"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
+import { exportPayrolls } from "@/utils/payroll/payroll-export.util"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -50,11 +51,14 @@ export function usePayrollManagement() {
     }
   }, [linkedPayrollId, searchParams, setSearchParams])
 
-  const handleExport = useCallback(() => {
-    if (payrolls && payrolls.length > 0) {
-      exportPayrollsToCSV(payrolls, `payroll_export_${Date.now()}.csv`)
-    }
-  }, [payrolls])
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      if (payrolls && payrolls.length > 0) {
+        await exportPayrolls(payrolls, format)
+      }
+    },
+    [payrolls],
+  )
 
   const handleApprove = useCallback(
     (id: string) => {

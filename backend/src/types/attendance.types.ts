@@ -16,7 +16,6 @@ import type {
   Application,
   ApplicationForgotCardDetail,
   ApplicationShiftSwapDetail,
-  HolidayCalendar,
   Prisma,
 } from "@prisma/client"
 
@@ -100,6 +99,7 @@ export interface IAttendanceMatrixEmployeeDTO {
 /** Minimal employee projection required to build empty matrix rows. */
 export interface IAttendanceMatrixEmployeeProfileDTO {
   id: string
+  employeeCode?: string | null
   username: string
   fullName: string
   email: string
@@ -119,6 +119,8 @@ export interface IAttendanceMatrixDTO {
 export interface ILeaveDetailDTO {
   regimeType: IRegimeType
   session?: ILeaveSession
+  startMinute?: number | null
+  endMinute?: number | null
   documentUrl?: string
 }
 
@@ -217,6 +219,8 @@ export interface IApplicationListItemDTO {
   employee: { id: string; fullName: string }
   assignedTo: { id: string; fullName: string } | null
   approvedBy: { id: string; fullName: string } | null
+  revokeStatus?: "PENDING" | "APPROVED" | "REJECTED" | null
+  revokeReason?: string | null
 }
 
 export interface IApplicationStatusStatsDTO {
@@ -317,6 +321,8 @@ export interface IRealShiftDTO {
   isPaidLeave?: boolean
   isUnpaidLeave?: boolean
   leaveWorkDayValue?: Prisma.Decimal | number | null
+  leaveStartMinute?: number | null
+  leaveEndMinute?: number | null
 }
 
 export interface IRealShiftUpsertDTO {
@@ -509,6 +515,25 @@ export interface IApplicationRepository {
       baseQuotaByYear: Map<number, { baseQuotaDays: number; carryOverDays: number }>
     },
   ): Promise<IApplicationEntity>
+  submitBulkWithLeaveAllocations?(
+    items: Array<{
+      data: ISubmitApplicationDTO
+      allocations?: Array<{ year: number; days: number }>
+      requireBalanceCheck?: boolean
+    }>,
+    baseQuotaByEmpYear: Map<string, { baseQuotaDays: number; carryOverDays: number }>,
+  ): Promise<IApplicationEntity[]>
+  requestLeaveRevoke?(
+    id: string,
+    requestedById: string,
+    reason: string,
+  ): Promise<IApplicationEntity | null>
+  approveLeaveRevoke?(id: string, reviewerId: string): Promise<IApplicationEntity | null>
+  rejectLeaveRevoke?(
+    id: string,
+    reviewerId: string,
+    rejectReason: string,
+  ): Promise<IApplicationEntity | null>
 }
 
 /**
@@ -575,6 +600,12 @@ export interface IApplicationService {
   confirmSwapPartner(id: string, partnerId: string): Promise<unknown>
   /** Partner rejects a shift swap (partner_pending → rejected). */
   rejectSwapPartner(id: string, partnerId: string, rejectReason: string): Promise<unknown>
+  /** Submits a revocation request for an approved leave application. */
+  requestLeaveRevoke(id: string, requesterId: string, reason: string): Promise<unknown>
+  /** Approves a pending leave revocation request, refunding usedDays and unlocking attendance. */
+  approveLeaveRevoke(id: string, reviewerId: string): Promise<unknown>
+  /** Rejects a pending leave revocation request, keeping the leave approved. */
+  rejectLeaveRevoke(id: string, reviewerId: string, rejectReason: string): Promise<unknown>
   /** @deprecated Use approveApplication / rejectApplication instead. */
   processApplication(
     id: string,

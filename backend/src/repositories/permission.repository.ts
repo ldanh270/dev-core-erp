@@ -145,14 +145,32 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
    * @returns The newly created Permission domain object.
    */
   async createPermission(data: ICreatePermissionDto): Promise<IPermission> {
-    const permission = await this.prisma.permission.create({
-      data: {
-        name: data.name,
-        code: data.code,
-        module: data.module,
-        description: data.description || null,
-        createdBy: data.createdBy || null,
-      },
+    const permission = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.permission.create({
+        data: {
+          name: data.name,
+          code: data.code,
+          module: data.module,
+          description: data.description || null,
+          createdBy: data.createdBy || null,
+        },
+      })
+      const adminRole = await tx.appRole.findFirst({
+        where: { name: { equals: "admin", mode: "insensitive" }, isSystem: true, deletedAt: null },
+        select: { id: true },
+      })
+      if (adminRole) {
+        await tx.rolePermission.upsert({
+          where: { roleId_permissionId: { roleId: adminRole.id, permissionId: created.id } },
+          create: {
+            roleId: adminRole.id,
+            permissionId: created.id,
+            assignedBy: data.createdBy || null,
+          },
+          update: {},
+        })
+      }
+      return created
     })
     return this.mapToDomain(permission)
   }

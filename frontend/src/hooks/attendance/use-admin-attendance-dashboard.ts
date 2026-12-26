@@ -1,9 +1,16 @@
 import { type IAttendanceStatus } from "@/config/entities/attendance.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
+import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import type { IAttendanceRecord } from "@/types/attendance.types"
 import { getCurrentMonthRange } from "@/utils/attendance/get-current-month-range"
+import {
+  EXPORT_FORMAT,
+  type ExportFormat,
+  convertCsvBlobToXlsxBlob,
+  downloadBlob,
+} from "@/utils/export"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -28,6 +35,7 @@ export function toSelectedEmployee(record: IAttendanceRecord): ISelectedEmployee
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useAdminAttendanceDashboard() {
+  const { t } = useLocale()
   const [startDate, setStartDate] = useState(() => getCurrentMonthRange().startDate)
   const [endDate, setEndDate] = useState(() => getCurrentMonthRange().endDate)
   const [statusFilter, setStatusFilter] = useState<IAttendanceStatus | "all">("all")
@@ -66,36 +74,28 @@ export function useAdminAttendanceDashboard() {
     )
   }, [records])
 
-  const handleExport = useCallback(async () => {
-    const url = attendanceApi.exportCsv({
-      startDate,
-      endDate,
-      ...(statusFilter !== "all" ? { status: statusFilter } : {}),
-    })
-
-    try {
-      const token = localStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.AUTH_TOKEN)
-      const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (!response.ok) throw new Error("Export failed")
-
-      const blob = await response.blob()
-      const downloadUrl = window.URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = downloadUrl
-      link.setAttribute("download", `attendance_export_${startDate}_to_${endDate}.csv`)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.URL.revokeObjectURL(downloadUrl)
-    } catch {
-      // Handle error gracefully
-    }
-  }, [startDate, endDate, statusFilter])
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      try {
+        const csvBlob = await attendanceApi.downloadExportCsv({
+          startDate,
+          endDate,
+          ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+        })
+        const baseName = `attendance_export_${startDate}_to_${endDate}`
+        if (format === EXPORT_FORMAT.XLSX) {
+          const xlsxBlob = await convertCsvBlobToXlsxBlob(csvBlob, "Attendance")
+          downloadBlob(xlsxBlob, `${baseName}.xlsx`)
+        } else {
+          downloadBlob(csvBlob, `${baseName}.csv`)
+        }
+        toast.success(t("actions.exportSuccess"))
+      } catch {
+        toast.error(t("actions.exportError"))
+      }
+    },
+    [startDate, endDate, statusFilter, t],
+  )
 
   return {
     startDate,

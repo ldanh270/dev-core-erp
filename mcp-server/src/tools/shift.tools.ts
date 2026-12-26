@@ -49,6 +49,14 @@ export const registerShiftTools = () => {
       name: z.string().min(1).describe("Shift name"),
       startTime: z.string().describe("Start time (HH:mm)"),
       endTime: z.string().describe("End time (HH:mm)"),
+      breakStartTime: z.string().nullable().optional().describe("Break start time (HH:mm)"),
+      breakEndTime: z.string().nullable().optional().describe("Break end time (HH:mm)"),
+      workDayValue: z
+        .number()
+        .gt(0)
+        .max(5)
+        .optional()
+        .describe("Work-day weight for this shift (e.g. 0.5, 1.0, 1.5)"),
       color: z.string().optional().describe("Hex color code for UI"),
       isActive: z.boolean().optional(),
     },
@@ -72,6 +80,9 @@ export const registerShiftTools = () => {
       name: z.string().optional(),
       startTime: z.string().optional(),
       endTime: z.string().optional(),
+      breakStartTime: z.string().nullable().optional(),
+      breakEndTime: z.string().nullable().optional(),
+      workDayValue: z.number().gt(0).max(5).optional(),
       color: z.string().optional(),
       isActive: z.boolean().optional(),
     },

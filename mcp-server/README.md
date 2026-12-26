@@ -40,15 +40,16 @@ The current SSE implementation keeps one active transport. A new connection clos
 
 ## Local setup
 
+Configure the MCP section in the root `.env` (copied from `../.env.example`), then install and run:
+
 ```powershell
-Copy-Item .env.example .env
 pnpm install
 pnpm dev
 ```
 
 | Variable | Purpose |
 |---|---|
-| `PORT` | HTTP server port; default 3001 |
+| `MCP_PORT` (or `PORT`) | HTTP server port; default 3001 |
 | `DEVCORE_API_BASE_URL` | Backend base URL |
 | `PUBLIC_BASE_URL` | Public browser-login URL base; required for generated login URLs |
 | `DEBUG` | Enables verbose diagnostics |

@@ -11,8 +11,9 @@ import { EXPORT_STATUS, getActivityCategoryLabel } from "@/config/entities/secur
 import { useActivityExport } from "@/hooks/security/use-activity-export"
 import { useLocale } from "@/hooks/use-locale"
 import type { IActivityLogQuery } from "@/types/security.types"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 
-import { Download, FileWarning, Loader2 } from "lucide-react"
+import { FileDown, FileWarning, Loader2 } from "lucide-react"
 
 /**
  * Props for ExportLogsModal component.
@@ -21,14 +22,20 @@ interface IExportLogsModalProps {
   isOpen: boolean
   onClose: () => void
   query: IActivityLogQuery
+  format?: ExportFormat
 }
 
 /**
  * Modal dialog for initiating, monitoring, and downloading exported activity logs.
  */
-export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProps) {
+export function ExportLogsModal({
+  isOpen,
+  onClose,
+  query,
+  format = EXPORT_FORMAT.XLSX,
+}: IExportLogsModalProps) {
   const { t, locale } = useLocale()
-  const { progress, startExport, cancelExport } = useActivityExport(query)
+  const { progress, startExport, cancelExport } = useActivityExport(query, format)
   const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
   const numberLocale = locale === "en" ? "en-US" : "vi-VN"
 
@@ -87,6 +94,12 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
                   {query.category
                     ? getActivityCategoryLabel(query.category)
                     : t("security:accessLogs.categories.allShort")}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span>{t("common:actions.exportFormatLabel")}</span>
+                <span className="font-mono font-semibold text-foreground uppercase text-xs">
+                  .{format}
                 </span>
               </div>
             </div>
@@ -152,7 +165,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
           {progress.status === EXPORT_STATUS.SUCCESS && (
             <div className="flex flex-col items-center justify-center py-6 gap-3 text-center">
               <div className="size-12  rounded-full bg-emerald-500/10 flex items-center justify-center">
-                <Download className="size-6  text-emerald-500" />
+                <FileDown className="size-6  text-emerald-500" />
               </div>
               <p className="text-sm font-bold text-emerald-600">
                 {t("security:accessLogs.export.success")}
@@ -177,7 +190,7 @@ export function ExportLogsModal({ isOpen, onClose, query }: IExportLogsModalProp
                   disabled={!query.fromDate || !query.toDate}
                   className="gap-2"
                 >
-                  <Download size={14} />
+                  <FileDown className="size-4" />
                   {progress.status === EXPORT_STATUS.ERROR
                     ? t("security:accessLogs.common.retry")
                     : t("security:accessLogs.export.confirmDownload")}

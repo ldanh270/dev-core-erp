@@ -1,5 +1,8 @@
 import { ROUTES } from "@/config/routes.config"
-import { useCreateEmployee } from "@/hooks/employees/queries/use-employee-query"
+import {
+  useCreateEmployee,
+  useNextEmployeeCode,
+} from "@/hooks/employees/queries/use-employee-query"
 import { useLocale } from "@/hooks/use-locale"
 import {
   getBioFieldError,
@@ -15,8 +18,9 @@ import type {
   IFamilyMemberItem,
   WizardTab,
 } from "@/types/employee-wizard.types"
+import type { EmployeeType, WorkScheduleType } from "@/types/employee.types"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import {
   createEducationItem,
@@ -37,13 +41,22 @@ export function useEmployeeCreateWizard() {
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false)
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
 
-  const [defaultEmployeeCode] = useState(
-    () => `Outfiz${10000 + (window.crypto.getRandomValues(new Uint32Array(1))[0] % 90000)}`,
-  )
+  const DEFAULT_FALLBACK_CODE = "Emp0001"
+  const { data: fetchedNextCode } = useNextEmployeeCode()
+  const [hasEditedCode, setHasEditedCode] = useState(false)
 
   const [formData, setFormData] = useState<IEmployeeWizardFormData>(() =>
-    getInitialWizardFormData(defaultEmployeeCode),
+    getInitialWizardFormData(DEFAULT_FALLBACK_CODE),
   )
+
+  useEffect(() => {
+    if (!fetchedNextCode || hasEditedCode) return
+    setFormData((prev) => ({
+      ...prev,
+      employeeCode: fetchedNextCode,
+      ...(prev.autoGenUsername ? { username: fetchedNextCode.toLowerCase() } : {}),
+    }))
+  }, [fetchedNextCode, hasEditedCode])
 
   const createEmployeeMutation = useCreateEmployee()
 
@@ -51,13 +64,17 @@ export function useEmployeeCreateWizard() {
     field: K,
     value: IEmployeeWizardFormData[K],
   ) => {
+    if (field === "employeeCode") {
+      setHasEditedCode(true)
+    }
     setFormData((prev) => {
       const next = { ...prev, [field]: value }
+      const effectiveCode = prev.employeeCode || fetchedNextCode || DEFAULT_FALLBACK_CODE
       if (field === "autoGenUsername" && value === true) {
-        next.username = prev.employeeCode || defaultEmployeeCode
+        next.username = effectiveCode.toLowerCase()
       }
       if (field === "employeeCode" && prev.autoGenUsername) {
-        next.username = String(value)
+        next.username = String(value).trim().toLowerCase()
       }
       return next
     })
@@ -183,15 +200,18 @@ export function useEmployeeCreateWizard() {
     }
 
     try {
+      const normalizedUsername = formData.username.trim().toLowerCase()
       await createEmployeeMutation.mutateAsync({
         fullName: formData.fullName,
-        email: formData.email || `${formData.username}@company.com`,
-        username: formData.username,
+        email: formData.email || `${normalizedUsername}@company.com`,
+        username: normalizedUsername,
+        employeeCode: formData.employeeCode.trim() || undefined,
+        managerId: formData.managerId || undefined,
         password: formData.password || "Password@123",
         phone: formData.phone,
         positionId: formData.positionId || undefined,
-        employeeType: "FULL_TIME",
-        workScheduleType: formData.workScheduleType as "FULL_TIME" | "PART_TIME",
+        employeeType: (formData.employeeType || "FULL_TIME") as EmployeeType,
+        workScheduleType: (formData.workScheduleType || "FULL_TIME") as WorkScheduleType,
         role: formData.role,
         nationalId: formData.nationalId || undefined,
         address: formData.permanentAddress || formData.currentAddress || undefined,

@@ -19,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import { ATTENDANCE_GPS_RULES } from "@/config/rules/attendance.config"
+import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
 import { useShiftForm } from "@/hooks/attendance/use-shift-form"
 import { useLocale } from "@/hooks/use-locale"
 import type { ShiftFormValues } from "@/schemas/attendance.schema"
@@ -29,6 +29,7 @@ import { Clock, Info, MapPin } from "lucide-react"
 import type { UseFormReturn } from "react-hook-form"
 
 const { MIN_GEOFENCE_RADIUS_METERS } = ATTENDANCE_GPS_RULES
+const { MAX_WORK_DAY_VALUE, MIN_WORK_DAY_VALUE, WORK_DAY_VALUE_STEP } = WORKING_SHIFT_FORM_RULES
 
 function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> }) {
   const { t } = useLocale()
@@ -148,7 +149,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
         />
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
         <FormField
           control={form.control}
           name="workDayValue"
@@ -158,14 +159,15 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
               <FormControl>
                 <Input
                   type="number"
-                  step="0.25"
-                  min={0.25}
-                  max={5}
+                  step={WORK_DAY_VALUE_STEP}
+                  min={MIN_WORK_DAY_VALUE}
+                  max={MAX_WORK_DAY_VALUE}
                   className="h-11 rounded-full"
                   placeholder="1.0"
                   {...field}
                 />
               </FormControl>
+              <p className="text-xs text-muted-foreground">{t("leave:shiftWorkDayValue.hint")}</p>
               <FormMessage />
             </FormItem>
           )}
@@ -175,7 +177,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
           control={form.control}
           name="isActive"
           render={({ field }) => (
-            <FormItem className="flex items-center gap-3 bg-muted/30 p-3 rounded-2xl border border-border/50 h-11">
+            <FormItem className="flex items-center gap-3 bg-muted/30 p-3 rounded-2xl border border-border/50 h-11 sm:mt-6">
               <FormControl>
                 <Switch checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>

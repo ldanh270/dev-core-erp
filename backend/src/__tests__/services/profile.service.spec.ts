@@ -110,6 +110,7 @@ describe("ProfileService", () => {
       expect(authorizationService.getAuthorizationContext).toHaveBeenCalledWith("emp-123")
       expect(result).toEqual({
         id: "emp-123",
+        employeeCode: null,
         fullName: "Test User",
         username: "testuser",
         email: "test@example.com",
@@ -119,6 +120,7 @@ describe("ProfileService", () => {
         address: null,
         position: null,
         positionId: null,
+        managerId: null,
         roles: ["employee", "staff"],
         employeeType: "FULL_TIME",
         workScheduleType: undefined,
@@ -555,9 +557,8 @@ describe("ProfileService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValueOnce(mockEmployee)
       ;(authorizationService.getAuthorizationContext as jest.Mock).mockResolvedValue({
-        roles: new Set(),
-        isDynamicAdmin: true,
-        permissions: new Set(),
+        roles: new Set(["admin"]),
+        permissions: new Set(["employee.profile.update.all"]),
       })
       mockRepo.updatePersonalEmployeeLink.mockResolvedValue(null)
 

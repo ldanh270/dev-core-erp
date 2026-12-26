@@ -14,6 +14,18 @@ export const employeeKeys = {
   list: (query: IEmployeeListQuery) => [...employeeKeys.lists(), query] as const,
   details: () => [...employeeKeys.all, "detail"] as const,
   detail: (id: string) => [...employeeKeys.details(), id] as const,
+  nextCode: () => [...employeeKeys.all, "next-code"] as const,
+}
+
+/**
+ * Fetches the next sequential employee code (`Emp0001`, `Emp0002`, ...) from the backend.
+ */
+export function useNextEmployeeCode(enabled = true) {
+  return useQuery({
+    queryKey: employeeKeys.nextCode(),
+    queryFn: () => employeeApi.getNextCode(),
+    enabled,
+  })
 }
 
 /**
@@ -53,6 +65,7 @@ export function useCreateEmployee() {
   return useMutation({
     mutationFn: (data: ICreateEmployeeDto) => employeeApi.create(data),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: employeeKeys.nextCode() })
       return queryClient.invalidateQueries({ queryKey: employeeKeys.lists() })
     },
   })

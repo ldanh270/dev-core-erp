@@ -1,4 +1,5 @@
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { assertCloudinaryConfigured, cloudinary } from "@/configs/system/cloudinary.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
@@ -6,7 +7,6 @@ import { authorizationService } from "@/services/authorization.service.ts"
 import type {
   IProfileDto,
   IProfileEmployeeDocument,
-  IProfileEmployeeDocumentWithPassword,
   IProfileRepository,
   IProfileService,
   IUpdatePersonalEmployeeLinkDto,
@@ -34,6 +34,7 @@ async function toProfileDto(emp: IProfileEmployeeDocument): Promise<IProfileDto>
 
   return {
     id: emp.id,
+    employeeCode: emp.employeeCode ?? null,
     fullName: emp.fullName,
     username: emp.username,
     email: emp.email,
@@ -43,6 +44,7 @@ async function toProfileDto(emp: IProfileEmployeeDocument): Promise<IProfileDto>
     address: emp.address ?? null,
     position: emp.position ?? null,
     positionId: emp.positionId ?? null,
+    managerId: emp.managerId ?? null,
     roles,
     employeeType: emp.employeeType,
     workScheduleType: emp.workScheduleType, // drives PT nav/features on profile
@@ -116,7 +118,7 @@ export class ProfileService implements IProfileService {
    * @returns Updated employee profile DTO with new avatar URL
    * @throws {AppError} When Cloudinary is misconfigured or upload fails
    */
-  async uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<IProfileDto> {
+  async uploadAvatar(empId: string, fileBuffer: Buffer, _mimeType: string): Promise<IProfileDto> {
     // Check if Cloudinary is configured
     try {
       assertCloudinaryConfigured()
@@ -208,9 +210,11 @@ export class ProfileService implements IProfileService {
     }
 
     const authContext = await authorizationService.getAuthorizationContext(empId)
-    const isManager = authContext.isDynamicAdmin || authContext.permissions.has("employee.update")
+    const canManagePersonalLink =
+      authContext.permissions.has(PERMISSION_CODE.EMPLOYEE_PROFILE_UPDATE_ALL) ||
+      authContext.permissions.has(PERMISSION_CODE.EMPLOYEE_UPDATE)
 
-    if (!isManager) {
+    if (!canManagePersonalLink) {
       throw new AppError(
         "Chỉ tài khoản quản trị mới được liên kết hồ sơ chấm công",
         HttpStatusCode.FORBIDDEN,

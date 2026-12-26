@@ -16,43 +16,63 @@ export class WorkingShiftsSeeder implements ISeeder {
       throw new Error("Admin ID is missing in context.")
     }
 
+    const sharedLocation = {
+      // Shared campus geofence keeps seeded shifts aligned with the map picker default.
+      gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
+      gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
+      gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,
+      requireGps: true,
+      timezone: "Asia/Ho_Chi_Minh",
+      isActive: true,
+      createdById: adminId,
+    }
+
     const shiftsToCreate = [
       {
         name: "Morning Shift (08:00 - 17:00)",
         startTime: 8 * 60, // 480
         endTime: 17 * 60, // 1020
-        // Shared campus geofence keeps seeded shifts aligned with the map picker default.
-        gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
-        gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
-        gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,
-        requireGps: true,
-        timezone: "Asia/Ho_Chi_Minh",
-        isActive: true,
-        createdById: adminId,
+        breakStartTime: 12 * 60, // 720
+        breakEndTime: 13 * 60, // 780
+        workDayValue: 1.0,
+        ...sharedLocation,
       },
       {
         name: "Afternoon Shift (13:00 - 21:00)",
         startTime: 13 * 60, // 780
         endTime: 21 * 60, // 1260
-        gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
-        gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
-        gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,
-        requireGps: true,
-        timezone: "Asia/Ho_Chi_Minh",
-        isActive: true,
-        createdById: adminId,
+        workDayValue: 1.0,
+        ...sharedLocation,
       },
       {
         name: "Night Shift (22:00 - 06:00)",
         startTime: 22 * 60, // 1320
         endTime: 6 * 60, // 360 (next day implicitly handled by logic)
-        gpsLat: DEFAULT_ATTENDANCE_LOCATION.LATITUDE,
-        gpsLng: DEFAULT_ATTENDANCE_LOCATION.LONGITUDE,
-        gpsRadiusMeters: DEFAULT_ATTENDANCE_LOCATION.RADIUS_METERS,
-        requireGps: true,
-        timezone: "Asia/Ho_Chi_Minh",
-        isActive: true,
-        createdById: adminId,
+        workDayValue: 1.0,
+        ...sharedLocation,
+      },
+      {
+        name: "Half-Day Morning (08:00 - 12:00)",
+        startTime: 8 * 60, // 480
+        endTime: 12 * 60, // 720
+        workDayValue: 0.5,
+        ...sharedLocation,
+      },
+      {
+        name: "Half-Day Afternoon (13:00 - 17:00)",
+        startTime: 13 * 60, // 780
+        endTime: 17 * 60, // 1020
+        workDayValue: 0.5,
+        ...sharedLocation,
+      },
+      {
+        name: "Extended Shift (08:00 - 20:00)",
+        startTime: 8 * 60, // 480
+        endTime: 20 * 60, // 1200
+        breakStartTime: 12 * 60, // 720
+        breakEndTime: 13 * 60, // 780
+        workDayValue: 1.5,
+        ...sharedLocation,
       },
     ]
 

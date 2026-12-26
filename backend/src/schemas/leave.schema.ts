@@ -1,4 +1,7 @@
-import { LEAVE_ADJUSTMENT_TYPE_VALUES } from "@/configs/entities/leave.config.ts"
+import {
+  LEAVE_ADJUSTMENT_TYPE_VALUES,
+  LEAVE_BALANCE_PAGINATION,
+} from "@/configs/entities/leave.config.ts"
 
 import { EmployeeType } from "@prisma/client"
 import { z } from "zod"
@@ -12,6 +15,18 @@ const EMPLOYEE_TYPE_VALUES = [
 
 export const leaveYearQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
+})
+
+export const listLeaveBalancesQuerySchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100).optional(),
+  page: z.coerce.number().int().min(1).default(LEAVE_BALANCE_PAGINATION.DEFAULT_PAGE),
+  pageSize: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(LEAVE_BALANCE_PAGINATION.MAX_PAGE_SIZE)
+    .default(LEAVE_BALANCE_PAGINATION.DEFAULT_PAGE_SIZE),
+  search: z.string().trim().max(100).optional(),
 })
 
 export const updateLeavePolicySchema = z.object({

@@ -85,7 +85,7 @@ const workingShiftFields = {
   endTime: timeFieldSchema,
   breakStartTime: z.union([timeFieldSchema, z.null()]).optional(),
   breakEndTime: z.union([timeFieldSchema, z.null()]).optional(),
-  workDayValue: z.coerce.number().gt(0).max(5).optional(),
+  workDayValue: z.coerce.number().gt(0).max(WORKING_SHIFT_RULES.MAX_WORK_DAY_VALUE).optional(),
   gps: gpsFieldSchema,
   requireGps: z.boolean().optional(),
   timezone: timezoneFieldSchema.optional(),

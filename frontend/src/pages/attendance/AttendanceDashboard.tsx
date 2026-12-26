@@ -1,13 +1,11 @@
-import { DashboardLayout } from "@/components/common"
+import { DashboardLayout, ExportButton } from "@/components/common"
 import { AttendanceDashboardStats } from "@/components/features/attendance/AttendanceDashboardStats"
-import { AttendanceExportAction } from "@/components/features/attendance/AttendanceExportAction"
 import { AttendanceMatrix } from "@/components/features/attendance/AttendanceMatrix"
 import {
   AttendanceAttentionCards,
   AttendanceRecordsTable,
 } from "@/components/features/attendance/AttendanceRecordsTable"
 import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/EmployeeAttendanceSummarySheet"
-import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import { useAdminAttendanceDashboard } from "@/hooks/attendance/use-admin-attendance-dashboard"
 import { useLocale } from "@/hooks/use-locale"
@@ -21,8 +19,8 @@ import { Navigate } from "react-router-dom"
  * Route guard wrapper around AdminAttendanceDashboard.
  */
 export default function AttendanceDashboard() {
-  const { hasPermission, hasRole } = usePermission()
-  const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
+  const { hasPermission } = usePermission()
+  const isAuthorized = hasPermission("attendance.read.all")
 
   return !isAuthorized ? <Navigate to={ROUTES.DASHBOARD} replace /> : <AdminAttendanceDashboard />
 }
@@ -60,7 +58,7 @@ function AdminAttendanceDashboard() {
       <DashboardLayout
         title={t("attendance:recordsSummary.dashboardPage.title")}
         description={t("attendance:recordsSummary.dashboardPage.description")}
-        actions={<AttendanceExportAction onExport={handleExport} />}
+        actions={<ExportButton onExport={handleExport} />}
         statsSection={
           <AttendanceDashboardStats
             totalRecords={records?.length}

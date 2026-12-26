@@ -13,8 +13,6 @@ import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
 
-import { Plus } from "lucide-react"
-
 /**
  * Tier 2 Page Orchestrator for upcoming interview rounds.
  * Switches between table and card grid presentations via pure prop-binding.
@@ -54,12 +52,6 @@ export default function InterviewsPage() {
     onItemsPerPageChange: handlePageSizeChange,
   }
 
-  const primaryAction = {
-    label: t("recruitment:interviewsOffers.interviewsPage.createAction"),
-    icon: Plus,
-    onClick: () => {},
-  }
-
   const viewToggle = <InterviewsViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
 
   return viewMode === "cards" ? (
@@ -67,7 +59,6 @@ export default function InterviewsPage() {
       <InterviewsCardsView
         title={t("recruitment:interviewsOffers.interviewsPage.title")}
         description={t("recruitment:interviewsOffers.interviewsPage.description")}
-        primaryAction={primaryAction}
         viewToggle={viewToggle}
         tabs={tabsConfig}
         searchQuery={keyword}
@@ -101,7 +92,6 @@ export default function InterviewsPage() {
         placeholder: t("recruitment:interviewsOffers.interviewsPage.searchPlaceholder"),
       }}
       filters={viewToggle}
-      primaryAction={primaryAction}
       onRowClick={handleViewDetails}
       detailDrawer={{
         isOpen: viewInterviewOpen,

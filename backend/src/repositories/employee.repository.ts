@@ -1,4 +1,5 @@
-import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { EMPLOYEE_CODE_CONFIG, EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { ADMIN_LOCKOUT_GUARD_PERMISSIONS } from "@/configs/entities/permission.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
@@ -36,12 +37,21 @@ const EMPLOYEE_ROLE_SELECT = {
 
 const EMPLOYEE_DOMAIN_SELECT = {
   id: true,
+  employeeCode: true,
   fullName: true,
   username: true,
   email: true,
   phone: true,
   position: true,
   positionId: true,
+  managerId: true,
+  manager: {
+    select: {
+      id: true,
+      fullName: true,
+      email: true,
+    },
+  },
   employeeType: true,
   workScheduleType: true,
   status: true,
@@ -74,6 +84,8 @@ function buildEmployeeOrderBy(
   switch (sortBy) {
     case "id":
       return { id: direction }
+    case "employeeCode":
+      return { employeeCode: direction }
     case "fullName":
       return { fullName: direction }
     case "username":
@@ -128,12 +140,15 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
 
     return {
       id: employee.id,
+      employeeCode: employee.employeeCode ?? null,
       fullName: employee.fullName,
       username: employee.username,
       email: employee.email,
       phone: employee.phone,
       position: employee.position,
       positionId: employee.positionId,
+      managerId: employee.managerId ?? null,
+      manager: employee.manager ?? null,
       employeeType: employee.employeeType,
       workScheduleType: employee.workScheduleType,
       status: employee.status,
@@ -187,12 +202,13 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       }
     }
 
-    // Apply text search on full name, email, or username (case-insensitive)
+    // Apply text search on full name, email, username, or employeeCode (case-insensitive)
     if (search) {
       statsWhere.OR = [
         { fullName: { contains: search, mode: "insensitive" } },
         { email: { contains: search, mode: "insensitive" } },
         { username: { contains: search, mode: "insensitive" } },
+        { employeeCode: { contains: search, mode: "insensitive" } },
       ]
     }
 
@@ -332,13 +348,32 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
   }
 
   /**
+   * Computes the next sequential employee code (`Emp0001`, `Emp0002`, ...) from existing records.
+   *
+   * @param tx - Optional transaction client for atomic code allocation.
+   * @returns Formatted next employee code string.
+   */
+  async getNextEmployeeCode(tx?: Prisma.TransactionClient): Promise<string> {
+    const client = tx ?? this.prisma
+    const rows = await client.$queryRaw<Array<{ max_num: number | null }>>`
+      SELECT MAX((SUBSTRING("employeeCode" FROM '^Emp([0-9]+)$'))::int) AS max_num
+      FROM "Employee"
+      WHERE "employeeCode" ~ '^Emp[0-9]+$'
+    `
+    const nextNum = (Number(rows[0]?.max_num ?? 0) || 0) + 1
+    return `${EMPLOYEE_CODE_CONFIG.PREFIX}${String(nextNum).padStart(EMPLOYEE_CODE_CONFIG.PAD_LENGTH, "0")}`
+  }
+
+  /**
    * Persists a new employee record in the database.
    * @param data DTO containing the initial employee details along with their password hash.
    * @returns The newly created Employee domain object.
    */
   async createEmployee(data: ICreateEmployeeDto & { passwordHash: string }): Promise<IEmployee> {
+    const resolvedCode = data.employeeCode?.trim() || (await this.getNextEmployeeCode())
     const employee = await this.prisma.employee.create({
       data: {
+        employeeCode: resolvedCode,
         fullName: data.fullName,
         email: data.email,
         username: data.username,
@@ -346,6 +381,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         phone: data.phone,
         position: data.position,
         positionId: data.positionId,
+        managerId: data.managerId ?? null,
         employeeType: data.employeeType,
         workScheduleType: data.workScheduleType,
         status: data.status,
@@ -394,6 +430,8 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       phone: data.phone,
       position: data.position,
       positionId: data.positionId,
+      ...(data.employeeCode !== undefined ? { employeeCode: data.employeeCode } : {}),
+      ...(data.managerId !== undefined ? { managerId: data.managerId } : {}),
       employeeType: data.employeeType,
       workScheduleType: data.workScheduleType,
       status: data.status,
@@ -476,7 +514,6 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       description: role.description,
       isSystem: role.isSystem,
       isActive: role.isActive,
-      isAdministrative: role.isAdministrative,
       isDefault: role.isDefault,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
@@ -613,22 +650,8 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         },
       })
 
-      // Count active administrators
-      const adminCount = await tx.employee.count({
-        where: {
-          status: "ACTIVE",
-          deletedAt: null,
-          employeeRoles: {
-            some: {
-              role: {
-                isAdministrative: true,
-                isActive: true,
-                deletedAt: null,
-              },
-            },
-          },
-        },
-      })
+      // Count active governance keyholders (employees holding all ADMIN_LOCKOUT_GUARD_PERMISSIONS)
+      const adminCount = await this.countActiveAdmins(tx)
 
       if (adminCount === 0) {
         throw new AppError(
@@ -641,7 +664,8 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
   }
 
   /**
-   * Counts all active employees holding an active administrative role.
+   * Counts active employees holding all governance lockout-guard permissions
+   * (`role.permission.update`, `employee.role.update`, `security.update`).
    */
   async countActiveAdmins(tx?: Prisma.TransactionClient): Promise<number> {
     const client = tx || this.prisma
@@ -649,15 +673,25 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
       where: {
         status: "ACTIVE",
         deletedAt: null,
-        employeeRoles: {
-          some: {
-            role: {
-              isAdministrative: true,
-              isActive: true,
-              deletedAt: null,
+        AND: ADMIN_LOCKOUT_GUARD_PERMISSIONS.map((code) => ({
+          employeeRoles: {
+            some: {
+              role: {
+                isActive: true,
+                deletedAt: null,
+                permissions: {
+                  some: {
+                    permission: {
+                      code,
+                      isActive: true,
+                      deletedAt: null,
+                    },
+                  },
+                },
+              },
             },
           },
-        },
+        })),
       },
     })
   }

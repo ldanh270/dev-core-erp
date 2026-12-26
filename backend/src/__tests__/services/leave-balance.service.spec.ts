@@ -61,6 +61,8 @@ function createMockRepo(): jest.Mocked<ILeaveBalanceRepository> {
     incrementUsedDays: jest.fn(),
     getPendingAllocatedDays: jest.fn().mockResolvedValue(0),
     getPendingAllocatedDaysByYear: jest.fn().mockResolvedValue(new Map()),
+    getUsedAllocatedDaysBeforeMonth: jest.fn().mockResolvedValue(0),
+    getUsedAllocatedDaysBeforeMonthByYear: jest.fn().mockResolvedValue(new Map()),
     listAdjustments: jest.fn().mockResolvedValue([]),
     createAdjustment: jest.fn(),
     getEncashedDaysByEmployeeIds: jest.fn().mockResolvedValue(new Map()),
@@ -103,6 +105,25 @@ describe("LeaveBalanceService", () => {
         { annualQuotaDays: 12, eligibleEmployeeTypes: [EmployeeType.FULL_TIME] },
       )
       expect(ctxLate.workedMonthsInYear).toBe(5)
+    })
+
+    it("computes anniversary-aware seniorityYears so Dec-31 hires do not gain 5-year bonus on Jan-1", () => {
+      const dec31Hire = new Date(Date.UTC(2021, 11, 31))
+      const onJan1 = buildLeaveQuotaContext(
+        { startDate: dec31Hire, employeeType: EmployeeType.FULL_TIME },
+        2026,
+        { annualQuotaDays: 12, eligibleEmployeeTypes: [EmployeeType.FULL_TIME] },
+        { month: 1, day: 1 },
+      )
+      expect(onJan1.seniorityYears).toBe(4)
+
+      const onDec31 = buildLeaveQuotaContext(
+        { startDate: dec31Hire, employeeType: EmployeeType.FULL_TIME },
+        2026,
+        { annualQuotaDays: 12, eligibleEmployeeTypes: [EmployeeType.FULL_TIME] },
+        { month: 12, day: 31 },
+      )
+      expect(onDec31.seniorityYears).toBe(5)
     })
   })
 
@@ -167,6 +188,79 @@ describe("LeaveBalanceService", () => {
       expect(summary.baseQuotaDays).toBe(0)
       expect(summary.carryOverDays).toBe(0)
     })
+
+    it("expires only unused carry-over days (FIFO) and clamps totalDays >= usedDays to prevent DB check crash", async () => {
+      repo.getPolicy.mockResolvedValue(createMockPolicy({ carryOverExpiryMonth: 3 }))
+      repo.findEmployeeForLeave.mockResolvedValue({
+        id: "emp-fifo",
+        fullName: "FIFO Employee",
+        email: "fifo@example.com",
+        employeeType: EmployeeType.FULL_TIME,
+        positionId: null,
+        startDate: new Date(Date.UTC(2024, 0, 1)),
+      })
+      repo.findBalance.mockImplementation(async (_empId, year) => {
+        if (year === 2025) {
+          return {
+            id: "b-2025",
+            employeeId: "emp-fifo",
+            year: 2025,
+            baseQuotaDays: 12,
+            carryOverDays: 0,
+            adjustmentDays: 0,
+            totalDays: 12,
+            usedDays: 5, // 7 unused -> capped at 5 raw carry-over
+          }
+        }
+        return {
+          id: "b-2026",
+          employeeId: "emp-fifo",
+          year: 2026,
+          baseQuotaDays: 12,
+          carryOverDays: 5,
+          adjustmentDays: 0,
+          totalDays: 17,
+          usedDays: 14, // 14 used total (exceeds baseQuota 12)
+        }
+      })
+      // Suppose 3 days were taken in Q1 before March 31 expiry -> 3 carry-over days survive, 2 expire
+      ;(repo.getUsedAllocatedDaysBeforeMonth as jest.Mock).mockResolvedValue(3)
+
+      const summary = await service.getEmployeeBalance("emp-fifo", 2026)
+      expect(summary.carryOverDays).toBe(3)
+      // Base 12 + surviving carryOver 3 = 15 >= usedDays 14 (no DB CHECK violation)
+      expect(summary.totalDays).toBe(15)
+      expect(summary.remainingDays).toBe(1)
+
+      // Even if employee turns PART_TIME mid-year with usedDays = 14, totalDays clamps to 14 instead of crashing
+      repo.findEmployeeForLeave.mockResolvedValue({
+        id: "emp-fifo",
+        fullName: "FIFO Employee",
+        email: "fifo@example.com",
+        employeeType: EmployeeType.PART_TIME,
+        positionId: null,
+        startDate: new Date(Date.UTC(2024, 0, 1)),
+      })
+      const clampedSummary = await service.getEmployeeBalance("emp-fifo", 2026)
+      expect(clampedSummary.totalDays).toBe(14)
+      expect(clampedSummary.remainingDays).toBe(0)
+    })
+
+    it("materializes prior-year balance automatically when employed in year-1 with no row yet", async () => {
+      repo.findEmployeeForLeave.mockResolvedValue({
+        id: "emp-unvisited",
+        fullName: "Never Visited 2025",
+        email: "nv@example.com",
+        employeeType: EmployeeType.FULL_TIME,
+        positionId: null,
+        startDate: new Date(Date.UTC(2025, 0, 1)),
+      })
+      repo.findBalance.mockResolvedValue(null)
+
+      const summary = await service.getEmployeeBalance("emp-unvisited", 2026)
+      expect(summary.carryOverDays).toBe(5) // 12 from 2025 capped at 5
+      expect(summary.totalDays).toBe(17)
+    })
   })
 
   describe("updatePolicy", () => {
@@ -192,6 +286,49 @@ describe("LeaveBalanceService", () => {
   })
 
   describe("createAdjustment", () => {
+    it("blocks self-adjustment with 403 SELF_ADJUSTMENT_FORBIDDEN", async () => {
+      await expect(
+        service.createAdjustment(
+          "hr-1",
+          {
+            year: 2026,
+            days: 3,
+            type: LEAVE_ADJUSTMENT_TYPE.BONUS,
+            reason: "Self bonus",
+          },
+          "hr-1",
+        ),
+      ).rejects.toMatchObject({ statusCode: 403, errorCode: "SELF_ADJUSTMENT_FORBIDDEN" })
+    })
+
+    it("blocks ENCASHMENT onto an already locked/paid payroll period", async () => {
+      repo.findEmployeeForLeave.mockResolvedValue({
+        id: "emp-1",
+        fullName: "Nguyen Van A",
+        email: "a@example.com",
+        employeeType: EmployeeType.FULL_TIME,
+        workScheduleType: "FULL_TIME",
+        positionId: null,
+        startDate: new Date(Date.UTC(2025, 0, 1)),
+      })
+      repo.hasLockedPayrollOverlap.mockResolvedValue({ month: 11, year: 2026 })
+
+      await expect(
+        service.createAdjustment(
+          "emp-1",
+          {
+            year: 2026,
+            days: 1,
+            type: LEAVE_ADJUSTMENT_TYPE.ENCASHMENT,
+            reason: "Locked month payout",
+            payrollYear: 2026,
+            payrollMonth: 11,
+          },
+          "hr-1",
+        ),
+      ).rejects.toMatchObject({ statusCode: 409, errorCode: "PAYROLL_PERIOD_LOCKED" })
+    })
+
     it("requires payrollYear and payrollMonth for ENCASHMENT adjustments", async () => {
       await expect(
         service.createAdjustment(
@@ -358,6 +495,50 @@ describe("LeaveBalanceService", () => {
       expect(result.totalDays).toBe(0.5)
       expect(result.allocations).toEqual([{ year: 2026, days: 0.5 }])
       expect(result.matchedShifts[0].isHalfDay).toBe(true)
+    })
+
+    it("falls back per unscheduled weekday and computes custom minute-window ratios accurately", async () => {
+      repo.findEmployeeForLeave.mockResolvedValue({
+        id: "emp-1",
+        fullName: "Nguyen Van A",
+        email: "a@example.com",
+        employeeType: EmployeeType.FULL_TIME,
+        positionId: null,
+        startDate: new Date(Date.UTC(2025, 0, 1)),
+      })
+      // Only Wed 2026-06-10 has a shift generated; Thu 2026-06-11 & Fri 2026-06-12 must still fall back to 1 day each
+      repo.getEmployeeShiftsInRange.mockResolvedValue([
+        {
+          id: "s1",
+          shiftId: "ws-full",
+          assignedDate: new Date(Date.UTC(2026, 5, 10)),
+          shift: {
+            startTime: 480,
+            endTime: 1020,
+            breakStartTime: 720,
+            breakEndTime: 780,
+            workDayValue: new Prisma.Decimal(1),
+          },
+        },
+      ])
+
+      const partialSchedule = await service.calculateLeaveAllocations(
+        "emp-1",
+        new Date(Date.UTC(2026, 5, 10)),
+        new Date(Date.UTC(2026, 5, 12)),
+        LEAVE_SESSION.FULL_DAY,
+      )
+      expect(partialSchedule.totalDays).toBe(3)
+
+      // Custom 2-hour leave window (08:00–10:00 = 120m out of 480m net shift = 0.25 workDayValue)
+      const customQuarter = await service.calculateLeaveAllocations(
+        "emp-1",
+        new Date(Date.UTC(2026, 5, 10)),
+        new Date(Date.UTC(2026, 5, 10)),
+        LEAVE_SESSION.CUSTOM,
+        { startMinute: 480, endMinute: 600 },
+      )
+      expect(customQuarter.totalDays).toBe(0.25)
     })
   })
 })

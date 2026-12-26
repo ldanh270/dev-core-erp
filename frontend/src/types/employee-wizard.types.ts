@@ -65,6 +65,7 @@ export interface IEmployeeWizardFormData {
   department: string
   positionId: string
   startDate: string
+  employeeType: string
   workScheduleType: string
   managerId: string
 

@@ -16,6 +16,8 @@ import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { toast } from "@/lib/toast"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
+import { exportEmployees, fetchAllEmployeesForExport } from "@/utils/employee/employee-export.util"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -139,7 +141,6 @@ export const useEmployeeMaster = () => {
     [limit, page, search, searchParams, setSearchParams],
   )
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editEmployee, setEditEmployee] = useState<IEmployee | null>(null)
   const [viewingEmployeeId, setViewingEmployeeId] = useState<string | null>(null)
   // Auth context to check permission roles
@@ -362,6 +363,27 @@ export const useEmployeeMaster = () => {
     })
   }, [setSearchParams])
 
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      try {
+        const employeesToExport = await fetchAllEmployeesForExport({
+          search: query.search,
+          status: query.status,
+          type: query.type,
+        })
+        if (employeesToExport.length === 0) {
+          toast.info(t("actions.exportEmpty"))
+          return
+        }
+        await exportEmployees(employeesToExport, format)
+        toast.success(t("actions.exportSuccess"))
+      } catch {
+        toast.error(t("actions.exportError"))
+      }
+    },
+    [query.search, query.status, query.type, t],
+  )
+
   return {
     // State
     query,
@@ -369,8 +391,6 @@ export const useEmployeeMaster = () => {
     activeTab,
     tabsConfig,
     paginationConfig,
-    isCreateModalOpen,
-    setIsCreateModalOpen,
     editEmployee,
     setEditEmployee,
     viewingEmployeeId,
@@ -383,6 +403,7 @@ export const useEmployeeMaster = () => {
     handleSearch,
     handleSearchKeyword,
     handleResetFilters,
+    handleExport,
     handleTabChange,
     handleStatusChange,
     handleDelete,

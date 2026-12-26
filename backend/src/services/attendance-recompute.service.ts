@@ -7,10 +7,15 @@ import type {
   IAttendanceRepository,
 } from "@/types/attendance.types.ts"
 import type { IEmployeeShiftRepository } from "@/types/shift.types.ts"
+import { computeAttendanceMetrics } from "@/utils/attendance/attendance-metrics.util.ts"
 import { reconcileShiftPunches } from "@/utils/attendance/attendance-punch-reconcile.util.ts"
-import { buildShiftRegions } from "@/utils/attendance/attendance-shift-regions.util.ts"
+import {
+  type IShiftRegion,
+  buildShiftRegions,
+} from "@/utils/attendance/attendance-shift-regions.util.ts"
 import {
   getMinutesFromDateTime,
+  getShiftDateTimes,
   isActualShiftMatched,
 } from "@/utils/attendance/attendance-shift.util.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
@@ -150,8 +155,67 @@ export class AttendanceRecomputeService {
       existingRecords.map((record) => [record.employeeShiftId, record]),
     )
 
+    // Adjust shift boundaries for partial-shift leave so midpoint classification and late/early
+    // metrics evaluate strictly against the remaining non-leave work interval.
+    const adjustedRegions: IShiftRegion[] = regions.map((region) => {
+      const existing = existingByShiftId.get(region.employeeShiftId)
+      const rs = existing?.realShift
+      const hasLeaveFlag = Boolean(rs?.isPaidLeave || rs?.isUnpaidLeave)
+      if (!hasLeaveFlag) return region
+
+      const shiftWorkDay = Number(region.shift.workDayValue ?? 1)
+      const leaveWeight = Number(rs?.leaveWorkDayValue ?? shiftWorkDay)
+      if (leaveWeight >= shiftWorkDay - 0.001) {
+        return region
+      }
+
+      const leaveStart = rs?.leaveStartMinute
+      const leaveEnd = rs?.leaveEndMinute
+      if (leaveStart == null || leaveEnd == null) {
+        return region
+      }
+
+      let reqStart = region.shift.startTime
+      let reqEnd = region.shift.endTime
+      const bStart = region.shift.breakStartTime
+      const bEnd = region.shift.breakEndTime
+
+      if (leaveStart <= region.shift.startTime) {
+        reqStart =
+          bStart != null && bEnd != null && leaveEnd >= bStart && leaveEnd <= bEnd ? bEnd : leaveEnd
+      }
+      if (leaveEnd >= region.shift.endTime) {
+        reqEnd =
+          bStart != null && bEnd != null && leaveStart >= bStart && leaveStart <= bEnd
+            ? bStart
+            : leaveStart
+      }
+      if (reqEnd <= reqStart) {
+        return region
+      }
+
+      const effectiveShift = {
+        ...region.shift,
+        startTime: reqStart,
+        endTime: reqEnd,
+        ...(bStart != null && bEnd != null && (bEnd <= reqStart || bStart >= reqEnd)
+          ? { breakStartTime: null, breakEndTime: null }
+          : {}),
+      }
+      const { start: effStart, end: effEnd } = getShiftDateTimes(region.date, effectiveShift)
+      const effMidpoint = new Date(Math.round((effStart.getTime() + effEnd.getTime()) / 2))
+
+      return {
+        ...region,
+        shift: effectiveShift,
+        scheduledStart: effStart,
+        scheduledEnd: effEnd,
+        midpoint: effMidpoint,
+      }
+    })
+
     const { results, resolvedActionByPunchId } = reconcileShiftPunches({
-      regions,
+      regions: adjustedRegions,
       punches: [...punchesById.values()],
       approvedOvertimeByShiftId,
       now,
@@ -167,12 +231,25 @@ export class AttendanceRecomputeService {
       }
 
       const existing = existingByShiftId.get(result.region.employeeShiftId)
-      // Never overwrite approved leave records during punch reconciliation or ABSENT backfill.
-      if (existing?.realShift?.isPaidLeave || existing?.realShift?.isUnpaidLeave) {
+      const rs = existing?.realShift
+      const hasLeaveFlag = Boolean(rs?.isPaidLeave || rs?.isUnpaidLeave)
+      const origShift =
+        regions.find((r) => r.employeeShiftId === result.region.employeeShiftId)?.shift ??
+        result.region.shift
+      const shiftWorkDay = Number(origShift.workDayValue ?? 1)
+      const leaveWeight = hasLeaveFlag ? Number(rs?.leaveWorkDayValue ?? shiftWorkDay) : 0
+      const isFullShiftLeave = hasLeaveFlag && leaveWeight >= shiftWorkDay - 0.001
+
+      // Full-shift approved leave locks the shift record completely; partial-shift leave reconciles punches.
+      if (isFullShiftLeave) {
         continue
       }
 
       if (!result.hasPunches) {
+        if (hasLeaveFlag) {
+          // Keep existing partial-leave ABSENT placeholder intact until punches arrive.
+          continue
+        }
         if (!createAbsentForMissing) continue
         const isClosed = now.getTime() >= result.region.regionEnd.getTime()
         if (!isClosed || existing) continue
@@ -211,6 +288,18 @@ export class AttendanceRecomputeService {
       const shiftTimeZone = result.region.shift.timezone
       const actualStartTime = checkInAt ? getMinutesFromDateTime(checkInAt, shiftTimeZone) : null
       const actualEndTime = checkOutAt ? getMinutesFromDateTime(checkOutAt, shiftTimeZone) : null
+      const isRegionClosed = now.getTime() >= result.region.regionEnd.getTime()
+      const effectiveMetrics = hasLeaveFlag
+        ? computeAttendanceMetrics({
+            checkInAt,
+            checkOutAt,
+            shift: result.region.shift,
+            shiftDate: result.region.date,
+            approvedOvertimeMinutes:
+              approvedOvertimeByShiftId.get(result.region.employeeShiftId) ?? 0,
+            isRegionClosed,
+          })
+        : result.metrics
 
       const upserted = await this.attendanceRepo.upsertReconciledRecord({
         employeeId,
@@ -222,12 +311,12 @@ export class AttendanceRecomputeService {
         checkOutAt,
         checkOutLat: result.checkOutPunch?.lat ?? null,
         checkOutLng: result.checkOutPunch?.lng ?? null,
-        status: result.metrics.status,
-        punchIssue: result.metrics.punchIssue,
-        lateMinutes: result.metrics.lateMinutes,
-        earlyLeaveMinutes: result.metrics.earlyLeaveMinutes,
-        overtimeMinutes: result.metrics.overtimeMinutes,
-        totalWorkMinutes: result.metrics.totalWorkMinutes,
+        status: effectiveMetrics.status,
+        punchIssue: effectiveMetrics.punchIssue,
+        lateMinutes: effectiveMetrics.lateMinutes,
+        earlyLeaveMinutes: effectiveMetrics.earlyLeaveMinutes,
+        overtimeMinutes: effectiveMetrics.overtimeMinutes,
+        totalWorkMinutes: effectiveMetrics.totalWorkMinutes,
         realShift:
           actualStartTime !== null
             ? {
