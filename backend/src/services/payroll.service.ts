@@ -53,7 +53,6 @@ import {
 const PAYROLL_TX_MAX_WAIT_MS = 10_000
 const PAYROLL_TX_TIMEOUT_MS = 30_000
 const MAX_ACTIVE_EMPLOYEES_FALLBACK_LIMIT = 100_000
-const DEFAULT_STANDARD_WORKING_DAYS = 22
 
 function roundWorkDays(value: number): number {
   return Math.round(value * 100) / 100
@@ -500,7 +499,7 @@ export class PayrollService implements IPayrollService {
 
     const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
-      workingDays: variablesContext.standardWorkingDays ?? DEFAULT_STANDARD_WORKING_DAYS,
+      workingDays: variablesContext.standardWorkingDays,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
       paidLeaveDays: attendance.paidLeaveDays,
@@ -1068,7 +1067,7 @@ export class PayrollService implements IPayrollService {
     }> = []
     const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
-      workingDays: variablesContext.standardWorkingDays ?? DEFAULT_STANDARD_WORKING_DAYS,
+      workingDays: variablesContext.standardWorkingDays,
       actualWorkingDays: attendance.workingDays,
       absentDays: attendance.absentDays,
       paidLeaveDays: attendance.paidLeaveDays,

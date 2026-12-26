@@ -1,30 +1,17 @@
 import dotenv from "dotenv"
-import fs from "node:fs"
-import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 
-const MAX_ENV_SEARCH_DEPTH = 4
-
-function resolveEnvFilePath(startDir: string): string | undefined {
-  let currentDir = startDir
-  for (let depth = 0; depth <= MAX_ENV_SEARCH_DEPTH; depth += 1) {
-    const candidate = path.join(currentDir, ".env")
-    if (fs.existsSync(candidate)) {
-      return candidate
-    }
-    const parentDir = path.dirname(currentDir)
-    if (parentDir === currentDir) break
-    currentDir = parentDir
-  }
-  return undefined
-}
-
-const currentDir = path.dirname(fileURLToPath(import.meta.url))
-const envPath = resolveEnvFilePath(currentDir) ?? resolveEnvFilePath(process.cwd())
-if (envPath) {
-  dotenv.config({ path: envPath })
-}
+// Load the shared monorepo root `.env` first, then fall back to package/cwd-relative candidates.
+dotenv.config({
+  path: [
+    fileURLToPath(new URL("../../../.env", import.meta.url)),
+    fileURLToPath(new URL("../../.env", import.meta.url)),
+    ".env",
+    "../.env",
+  ],
+  quiet: true,
+})
 
 // Schema
 const EnvSchema = z.object({

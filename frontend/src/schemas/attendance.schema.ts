@@ -14,7 +14,7 @@ function isValidWorkDayValueInput(raw: string): boolean {
   const parts = raw.split(".")
   if (parts.length > 2) return false
   const [whole, fraction] = parts
-  if (!whole || (fraction !== undefined && (fraction.length === 0 || fraction.length > 2))) {
+  if (!whole || (parts.length === 2 && (fraction.length === 0 || fraction.length > 2))) {
     return false
   }
   const num = Number(raw)

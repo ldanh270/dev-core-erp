@@ -75,7 +75,12 @@ export function useCompanyLeaveBalancesPaginated(params: IListCompanyLeaveBalanc
 export function useEmployeeLeaveBalanceDetail(employeeId: string | null, year: number) {
   return useQuery({
     queryKey: LEAVE_QUERY_KEYS.EMPLOYEE_BALANCE(employeeId ?? "", year),
-    queryFn: () => leaveApi.getEmployeeBalance(employeeId!, year),
+    queryFn: () => {
+      if (!employeeId) {
+        return Promise.reject(new Error("Employee ID is required"))
+      }
+      return leaveApi.getEmployeeBalance(employeeId, year)
+    },
     enabled: Boolean(employeeId),
   })
 }

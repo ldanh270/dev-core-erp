@@ -642,8 +642,18 @@ export class LeaveBalanceService implements ILeaveBalanceService {
         )
       }
 
-      const periodStart = new Date(Date.UTC(input.payrollYear!, input.payrollMonth! - 1, 1))
-      const periodEnd = new Date(Date.UTC(input.payrollYear!, input.payrollMonth!, 0))
+      const { payrollYear, payrollMonth } = input
+      if (!payrollYear || !payrollMonth) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.ENCASHMENT_PERIOD_REQUIRED,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "VALIDATION_ERROR",
+        )
+      }
+
+      const periodStart = new Date(Date.UTC(payrollYear, payrollMonth - 1, 1))
+      const periodEnd = new Date(Date.UTC(payrollYear, payrollMonth, 0))
       const lockedPayroll = await this.repo.hasLockedPayrollOverlap(periodStart, periodEnd)
       if (lockedPayroll) {
         throw new AppError(

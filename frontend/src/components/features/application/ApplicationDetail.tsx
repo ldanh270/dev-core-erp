@@ -94,7 +94,7 @@ export function ApplicationDetailFooterActions({
       onClose()
     } catch (err) {
       const msg =
-        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+        (err as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error
           ?.message ?? "Failed to request revocation"
       toast.error(msg)
     } finally {
@@ -113,7 +113,7 @@ export function ApplicationDetailFooterActions({
       onClose()
     } catch (err) {
       const msg =
-        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+        (err as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error
           ?.message ?? "Failed to approve revocation"
       toast.error(msg)
     } finally {
@@ -133,7 +133,7 @@ export function ApplicationDetailFooterActions({
       onClose()
     } catch (err) {
       const msg =
-        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+        (err as { response?: { data?: { error?: { message?: string } } } }).response?.data?.error
           ?.message ?? "Failed to reject revocation"
       toast.error(msg)
     } finally {

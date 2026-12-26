@@ -32,7 +32,7 @@ export function useCreateApplicationForm(type: string) {
   const [employees, setEmployees] = useState<IEmployee[]>([])
 
   useEffect(() => {
-    Promise.all([
+    void Promise.all([
       employeeApi.getApprovers().catch(() => [] as IApprover[]),
       getMyProfile().catch(() => null),
     ]).then(([loadedApprovers, myProfile]) => {
