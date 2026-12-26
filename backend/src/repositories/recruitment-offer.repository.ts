@@ -1,7 +1,17 @@
 import { prisma } from "@/libs/database"
-import type { ICreateOfferInput, ICreateOfferVersionInput } from "@/types/recruitment.types"
+import type {
+  ICreateOfferInput,
+  ICreateOfferVersionInput,
+  IListOffersQuery,
+} from "@/types/recruitment.types"
 
-import { type BgcGroup, type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
+import {
+  type BgcGroup,
+  type EmployeeType,
+  Prisma,
+  type PrismaClient,
+  type RecruitmentOfferStatus,
+} from "@prisma/client"
 
 export class RecruitmentOfferRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
@@ -66,12 +76,26 @@ export class RecruitmentOfferRepository {
     })
   }
 
-  async list(query?: { page?: number; pageSize?: number }) {
-    const { page = 1, pageSize = 20 } = query ?? {}
+  async list(query?: IListOffersQuery) {
+    const { page = 1, pageSize = 20, status, search } = query ?? {}
     const skip = (page - 1) * pageSize
+
+    const where: Prisma.RecruitmentOfferWhereInput = {}
+    if (status) where.status = status as RecruitmentOfferStatus
+    if (search) {
+      where.OR = [
+        { jobTitle: { contains: search, mode: "insensitive" } },
+        { department: { contains: search, mode: "insensitive" } },
+        { candidate: { fullName: { contains: search, mode: "insensitive" } } },
+        { candidate: { email: { contains: search, mode: "insensitive" } } },
+        { application: { candidate: { fullName: { contains: search, mode: "insensitive" } } } },
+        { application: { requisition: { title: { contains: search, mode: "insensitive" } } } },
+      ]
+    }
 
     const [items, total] = await Promise.all([
       this.db.recruitmentOffer.findMany({
+        where,
         skip,
         take: pageSize,
         orderBy: { createdAt: "desc" },
@@ -86,7 +110,7 @@ export class RecruitmentOfferRepository {
           createdBy: { select: { id: true, fullName: true } },
         },
       }),
-      this.db.recruitmentOffer.count(),
+      this.db.recruitmentOffer.count({ where }),
     ])
 
     return { items, total, page, pageSize }

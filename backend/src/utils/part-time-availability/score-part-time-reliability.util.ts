@@ -29,6 +29,7 @@ export function scorePartTimeReliability(
     ATTENDANCE_STATUS.ON_TIME,
     ATTENDANCE_STATUS.LATE,
     ATTENDANCE_STATUS.EARLY_LEAVE,
+    ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE,
     ATTENDANCE_STATUS.OVERTIME,
   ])
 
@@ -44,7 +45,11 @@ export function scorePartTimeReliability(
     }
     if (presentStatuses.has(record.status)) {
       presentCount++
-      if (record.status === ATTENDANCE_STATUS.LATE || record.lateMinutes > 0) {
+      if (
+        record.status === ATTENDANCE_STATUS.LATE ||
+        record.status === ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE ||
+        record.lateMinutes > 0
+      ) {
         lateCount++
         lateMinutesSum += record.lateMinutes
       }

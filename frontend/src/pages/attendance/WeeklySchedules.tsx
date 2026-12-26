@@ -19,6 +19,7 @@ export default function WeeklySchedules() {
   const {
     templates,
     isLoading,
+    searchQuery,
     paginationConfig,
     dialogOpen,
     setDialogOpen,
@@ -55,6 +56,7 @@ export default function WeeklySchedules() {
         }}
         search={{
           placeholder: t("attendance:holidaysShifts.weeklySchedules.page.searchPlaceholder"),
+          value: searchQuery,
           onSearch: handleSearch,
         }}
         columns={columns}

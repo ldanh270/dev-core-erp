@@ -4,7 +4,7 @@ import {
   IEmployeeShiftWithShift,
   IOverrideEmployeeShiftDTO,
 } from "@/types/shift.types.ts"
-import { isWithinShiftSelectionWindow } from "@/utils/attendance/attendance-shift.util.ts"
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
 import { PrismaClient, ShiftStatus } from "@prisma/client"
 
@@ -20,7 +20,7 @@ function toUtcMidnight(date: Date | string): Date {
   ) {
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
   }
-  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
+  return getAttendanceDateOnly(d)
 }
 
 /**
@@ -167,35 +167,44 @@ export class PrismaEmployeeShiftRepository
 
   /**
    * Gets a shift assignment for an employee on a specific date.
-   * When atMinutes is provided, prefers the shift whose check-in window contains that time.
+   * Returns the first non-cancelled shift ordered by override provenance then creation time.
    */
   async getShiftForEmployeeDate(
     employeeId: string,
     date: string | Date,
-    options?: { atMinutes?: number },
+    _options?: { atMinutes?: number },
   ): Promise<IEmployeeShiftWithShift | null> {
     const targetDate = toUtcMidnight(date)
 
-    const rows = await this.prisma.employeeShift.findMany({
+    return this.prisma.employeeShift.findFirst({
       where: {
         employeeId,
         assignedDate: targetDate,
+        status: { not: ShiftStatus.CANCELLED },
       },
       include: { shift: true },
       orderBy: [{ isOverride: "desc" }, { createdAt: "asc" }],
     })
+  }
 
-    if (rows.length === 0) return null
+  /** Lists non-cancelled shifts for one employee inside an inclusive date range. */
+  async listByEmployeeAndDateRange(
+    employeeId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IEmployeeShiftWithShift[]> {
+    const start = toUtcMidnight(startDate)
+    const end = toUtcMidnight(endDate)
 
-    if (options?.atMinutes === undefined) {
-      return rows[0]
-    }
-
-    const matching = rows.filter((row) =>
-      isWithinShiftSelectionWindow(options.atMinutes!, row.shift),
-    )
-
-    return matching[0] ?? rows[0]
+    return this.prisma.employeeShift.findMany({
+      where: {
+        employeeId,
+        assignedDate: { gte: start, lte: end },
+        status: { not: ShiftStatus.CANCELLED },
+      },
+      include: { shift: true },
+      orderBy: [{ assignedDate: "asc" }, { createdAt: "asc" }],
+    })
   }
 
   async listByEmployeesAndDateRange(

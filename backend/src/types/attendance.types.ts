@@ -2,6 +2,9 @@ import {
   IApplicationStatus,
   IApplicationType,
   IAttendanceMatrixView,
+  IAttendancePunchDirection,
+  IAttendancePunchIssue,
+  IAttendancePunchSource,
   IAttendanceStatus,
   ICheckInVarianceStatus,
   IHolidayType,
@@ -26,6 +29,9 @@ export interface IApplicationEntity extends Application {
 export type {
   IApplicationStatus,
   IApplicationType,
+  IAttendancePunchDirection,
+  IAttendancePunchIssue,
+  IAttendancePunchSource,
   IAttendanceStatus,
   IHolidayType,
   ILeaveSession,
@@ -269,8 +275,31 @@ export interface IHolidayCalendarDTO {
 }
 
 // REPOSITORY INTERFACES
+export interface IAttendancePunchDTO {
+  id: string
+  employeeId: string
+  punchedAt: Date | string
+  lat?: number | null
+  lng?: number | null
+  source: IAttendancePunchSource
+  employeeShiftId?: string | null
+  direction?: IAttendancePunchDirection | null
+  applicationId?: string | null
+  createdAt?: Date | string
+}
+
+export interface IAttendanceScanResultDTO {
+  punch: IAttendancePunchDTO
+  resolvedAction: IAttendancePunchDirection | null
+  /** Primary attendance record matching the region containing the punch (if any). */
+  record: IAttendanceRecordDTO | null
+  /** All attendance records recomputed for the affected window. */
+  records: IAttendanceRecordDTO[]
+}
+
 export interface IAttendanceMetricsDTO {
   status?: IAttendanceStatus
+  punchIssue?: IAttendancePunchIssue
   lateMinutes?: number
   earlyLeaveMinutes?: number
   overtimeMinutes?: number
@@ -303,10 +332,14 @@ export interface IAttendanceShiftDTO {
   /** Optional unpaid break, represented as minutes from local midnight. */
   breakStartTime?: number | null
   breakEndTime?: number | null
-  gracePeriodMinutes?: number | null
+  workDayValue?: Prisma.Decimal | number | null
   gpsLat?: number | null
   gpsLng?: number | null
   gpsRadiusMeters?: number | null
+  /** When false, GPS geofencing is explicitly opted out for this shift. */
+  requireGps?: boolean
+  /** IANA timezone identifier resolved for this shift's location. */
+  timezone?: string
   isActive?: boolean
 }
 
@@ -347,46 +380,81 @@ export interface IAttendanceRecordDTO {
   checkOutLat?: number | null
   checkOutLng?: number | null
   status: IAttendanceStatus
+  punchIssue?: IAttendancePunchIssue
   lateMinutes: number
   earlyLeaveMinutes: number
   overtimeMinutes: number
   totalWorkMinutes: number
+  /** Display-only sum of regular in-shift minutes + approved overtime minutes. */
+  totalPaidMinutes?: number
   note?: string | null
   employee?: IAttendanceEmployeeDTO | null
   employeeShift?: IAttendanceEmployeeShiftDTO | null
   realShift?: IRealShiftDTO | null
 }
 
+export interface IAttendanceReconcileUpsertDTO {
+  employeeId: string
+  employeeShiftId: string
+  date: Date
+  checkInAt: Date | null
+  checkInLat: number | null
+  checkInLng: number | null
+  checkOutAt: Date | null
+  checkOutLat: number | null
+  checkOutLng: number | null
+  status: IAttendanceStatus
+  punchIssue: IAttendancePunchIssue
+  lateMinutes: number
+  earlyLeaveMinutes: number
+  overtimeMinutes: number
+  totalWorkMinutes: number
+  realShift?: {
+    actualStartTime: number
+    actualEndTime: number | null
+    isMatched: boolean
+  } | null
+}
+
+/**
+ * Repository for immutable raw attendance punch events.
+ */
+export interface IAttendancePunchRepository {
+  create(data: {
+    employeeId: string
+    punchedAt: Date
+    lat?: number | null
+    lng?: number | null
+    source?: IAttendancePunchSource
+    employeeShiftId?: string | null
+    direction?: IAttendancePunchDirection | null
+    applicationId?: string | null
+  }): Promise<IAttendancePunchDTO>
+  findLatestByEmployee(employeeId: string): Promise<IAttendancePunchDTO | null>
+  listByEmployeeBetween(
+    employeeId: string,
+    startInclusive: Date,
+    endExclusive: Date,
+  ): Promise<IAttendancePunchDTO[]>
+}
+
 /**
  * Repository for managing attendance records.
  */
 export interface IAttendanceRepository {
-  /** Records a check-in. */
-  checkIn(
-    employeeId: string,
-    location: IGpsScanDTO,
-    employeeShiftId: string,
-    metrics?: IAttendanceMetricsDTO,
-  ): Promise<IAttendanceRecordDTO>
-  /** Records a check-out. */
-  checkOut(
-    recordId: string,
-    location: IGpsScanDTO,
-    metrics?: IAttendanceMetricsDTO,
-    realShift?: IRealShiftUpsertDTO,
-  ): Promise<IAttendanceRecordDTO>
+  /** Upserts a reconciled attendance record and matching RealShift from raw punches. */
+  upsertReconciledRecord(data: IAttendanceReconcileUpsertDTO): Promise<IAttendanceRecordDTO>
   /** Finds record by employee and date. */
   findByEmployeeAndDate(
     employeeId: string,
     date: string | Date,
   ): Promise<IAttendanceRecordDTO | null>
-  /** Finds an open attendance record by employee and date. */
-  findOpenByEmployeeAndDate?(
-    employeeId: string,
-    date: string | Date,
-  ): Promise<IAttendanceRecordDTO | null>
+  /** Finds record by employeeShiftId. */
+  findByEmployeeShiftId?(employeeShiftId: string): Promise<IAttendanceRecordDTO | null>
   /** Queries records with filters. */
   queryRecords(query: IAttendanceRecordQueryDTO): Promise<IAttendanceRecordDTO[]>
+  /** Returns true when an approved WORK_FROM_HOME application exists for the shift. */
+  hasApprovedWorkFromHomeForShift?(employeeShiftId: string): Promise<boolean>
 }
 
 /**
@@ -455,8 +523,8 @@ export interface IHolidayRepository {
   updateHoliday(id: string, data: IUpdateHolidayDTO): Promise<IHolidayCalendarDTO>
   /** Deletes a holiday record (and batch siblings when batchId set). */
   deleteHoliday(id: string, deleteBatch?: boolean): Promise<void>
-  /** Checks if a specific date is a company-wide holiday. */
-  checkIsHoliday(date: string | Date): Promise<boolean>
+  /** Checks if a specific date is a holiday (all-scope, or matching employee scope when employeeId is provided). */
+  checkIsHoliday(date: string | Date, employeeId?: string): Promise<boolean>
   /** Checks whether an active (non-deleted) position exists by ID. */
   positionExists(positionId: string): Promise<boolean>
   /** Counts active/on-leave employees matching the provided unique IDs. */
@@ -467,20 +535,13 @@ export interface IHolidayRepository {
  * Service for attendance operations.
  */
 export interface IAttendanceService {
-  /** Handles check-in process. */
-  checkIn(
-    employeeId: string,
-    location: IGpsScanDTO,
-    createdById: string,
-  ): Promise<IAttendanceRecordDTO>
-  /** Handles check-out process. */
-  checkOut(employeeId: string, location: IGpsScanDTO): Promise<IAttendanceRecordDTO>
-  /** Handles smart scan process. */
+  /** Records a raw fingerprint/scanner punch and reconciles affected shift records. */
   scan(
     employeeId: string,
     location: IGpsScanDTO,
     createdById: string,
-  ): Promise<IAttendanceRecordDTO>
+    punchedAt?: Date,
+  ): Promise<IAttendanceScanResultDTO>
   /** Queries attendance records. */
   getAttendanceRecords(query: IAttendanceRecordQueryDTO): Promise<IAttendanceRecordDTO[]>
   getAttendanceMatrix(query: IAttendanceMatrixQueryDTO): Promise<IAttendanceMatrixDTO>

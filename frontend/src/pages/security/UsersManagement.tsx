@@ -30,6 +30,7 @@ export default function UsersManagement() {
     allUsers,
     lockedUsers,
     isLoading,
+    isFetching,
     handleUnlock,
     unlockMutation,
     total,
@@ -77,6 +78,7 @@ export default function UsersManagement() {
       data={rows}
       columns={columns}
       isLoading={isLoading}
+      isFetching={isFetching}
       tabs={tabsConfig}
       keyExtractor={(user) => user.id || user.employeeId || ""}
       search={{

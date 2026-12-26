@@ -4,6 +4,7 @@ import {
   ATTENDANCE_TIME_RULES,
   WORKING_SHIFT_RULES,
 } from "@/configs/rules/attendance.config.ts"
+import { isValidTimeZone } from "@/utils/attendance/attendance-time-zone.util.ts"
 
 import { z } from "zod"
 
@@ -11,8 +12,13 @@ const gpsSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   /** Same floor as shift UI — geofence for full-time shifts and onsite PT check-in. */
-  radiusMeters: z.number().min(ATTENDANCE_GPS_RULES.MIN_GEOFENCE_RADIUS_METERS).optional(),
+  radiusMeters: z.number().min(ATTENDANCE_GPS_RULES.MIN_GEOFENCE_RADIUS_METERS),
 })
+
+const timezoneFieldSchema = z
+  .string()
+  .trim()
+  .refine(isValidTimeZone, ATTENDANCE_ERROR_MESSAGES.INVALID_TIMEZONE)
 
 /** null clears GPS on PATCH; omitted leaves existing geofence unchanged. */
 const gpsFieldSchema = z.union([gpsSchema, z.null()]).optional()
@@ -53,9 +59,17 @@ function validateBreakTime(
   const end = timeToMinutes(data.endTime)
   const breakStart = timeToMinutes(breakStartTime)
   const breakEnd = timeToMinutes(breakEndTime)
+  const dayMinutes = ATTENDANCE_TIME_RULES.MINUTES_PER_DAY
+  const shiftDuration = end >= start ? end - start : dayMinutes - start + end
+  const breakStartOffset = (breakStart - start + dayMinutes) % dayMinutes
+  const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
 
-  // Strict inequalities prevent zero-length breaks and breaks touching shift boundaries.
-  if (!(start < breakStart && breakStart < breakEnd && breakEnd < end)) {
+  // Relative offsets support both daytime and cross-midnight overnight shifts.
+  if (!(
+    breakStartOffset > 0 &&
+    breakStartOffset < breakEndOffset &&
+    breakEndOffset < shiftDuration
+  )) {
     context.addIssue({
       code: "custom",
       path: ["breakStartTime"],
@@ -71,13 +85,10 @@ const workingShiftFields = {
   endTime: timeFieldSchema,
   breakStartTime: z.union([timeFieldSchema, z.null()]).optional(),
   breakEndTime: z.union([timeFieldSchema, z.null()]).optional(),
-  gracePeriodMinutes: z
-    .number()
-    .min(WORKING_SHIFT_RULES.MIN_MINUTES_FROM_MIDNIGHT)
-    .max(WORKING_SHIFT_RULES.MAX_GRACE_PERIOD_MINUTES)
-    .optional(),
   workDayValue: z.coerce.number().gt(0).max(5).optional(),
   gps: gpsFieldSchema,
+  requireGps: z.boolean().optional(),
+  timezone: timezoneFieldSchema.optional(),
   isActive: z.boolean().optional(),
 }
 
@@ -85,6 +96,16 @@ export const createWorkingShiftSchema = z
   .object(workingShiftFields)
   .strict()
   .superRefine(validateBreakTime)
+  .superRefine((data, ctx) => {
+    const requireGps = data.requireGps ?? true
+    if (requireGps && !data.gps) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["gps"],
+        message: ATTENDANCE_ERROR_MESSAGES.SHIFT_GPS_REQUIRED,
+      })
+    }
+  })
 
 export type CreateWorkingShiftSchemaType = z.infer<typeof createWorkingShiftSchema>
 
@@ -93,6 +114,15 @@ export const updateWorkingShiftSchema = z
   .partial()
   .strict()
   .superRefine(validateBreakTime)
+  .superRefine((data, ctx) => {
+    if (data.requireGps === true && data.gps === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["gps"],
+        message: ATTENDANCE_ERROR_MESSAGES.SHIFT_GPS_REQUIRED,
+      })
+    }
+  })
 
 export type UpdateWorkingShiftSchemaType = z.infer<typeof updateWorkingShiftSchema>
 

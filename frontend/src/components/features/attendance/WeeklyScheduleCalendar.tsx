@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { CalendarGrid } from "@/components/features/attendance/calendar/CalendarGrid"
 import { CalendarLegend } from "@/components/features/attendance/calendar/CalendarLegend"
 import { WeekPickerActions } from "@/components/features/attendance/calendar/WeekPickerActions"
@@ -127,19 +127,19 @@ export function WeeklyScheduleCalendar({
       : !hasPlannedSchedule && !hasActualRecords && !hasHoliday
 
   return (
-    <PageCard padding="sm" className={cn("flex min-h-0 flex-col gap-3", className)}>
-      <SectionHeader
-        title={resolvedTitle}
-        className="shrink-0"
-        action={
-          <WeekPickerActions
-            weekStartIso={weekStartIso}
-            weekRangeLabel={weekRangeLabel}
-            onWeekStartChange={setWeekStart}
-          />
-        }
-      />
-
+    <PageCard
+      padding="sm"
+      title={resolvedTitle}
+      headerAction={
+        <WeekPickerActions
+          weekStartIso={weekStartIso}
+          weekRangeLabel={weekRangeLabel}
+          onWeekStartChange={setWeekStart}
+        />
+      }
+      className={cn("min-h-0", className)}
+      bodyClassName="flex min-h-0 flex-col gap-3"
+    >
       {showTabs ? (
         <Tabs
           value={selectedTab}

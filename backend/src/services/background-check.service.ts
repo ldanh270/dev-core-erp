@@ -4,6 +4,7 @@ import { backgroundCheckRepository } from "@/repositories/background-check.repos
 import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
 import type {
   ICreateBackgroundCheckInput,
+  IListBackgroundChecksQuery,
   IUpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
@@ -40,7 +41,7 @@ export class BackgroundCheckService {
     return backgroundCheckRepository.findByCandidate(candidateId)
   }
 
-  async list(query?: { page?: number; pageSize?: number; status?: string }) {
+  async list(query?: IListBackgroundChecksQuery) {
     return backgroundCheckRepository.list(query)
   }
 

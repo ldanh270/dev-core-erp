@@ -23,6 +23,7 @@ export const ATTENDANCE_REPORT_HEADERS = [
   "Check In",
   "Check Out",
   "Status",
+  "Punch Issue",
   "Late (min)",
   "Early Leave (min)",
   "Overtime (min)",

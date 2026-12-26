@@ -1,6 +1,6 @@
-/** Check-in/out grace windows — mirrored from backend attendance rules. */
+/** Time conversion constants mirrored from backend attendance rules. */
 export const ATTENDANCE_TIME_RULES = {
-  DEFAULT_WINDOW_MINUTES: 15,
+  TIME_ZONE: "Asia/Ho_Chi_Minh",
   MINUTES_PER_HOUR: 60,
   MINUTES_PER_DAY: 1440,
 } as const
@@ -17,10 +17,7 @@ export const WORKING_SHIFT_FORM_RULES = {
   DEFAULT_END_TIME: "17:00",
   DEFAULT_BREAK_START_TIME: "12:00",
   DEFAULT_BREAK_END_TIME: "13:00",
-  DEFAULT_GRACE_PERIOD_MINUTES: 15,
-  MIN_GRACE_PERIOD_MINUTES: 0,
-  MAX_GRACE_PERIOD_MINUTES: 120,
-  TABLE_COLUMN_COUNT: 8,
+  TABLE_COLUMN_COUNT: 7,
 } as const
 
 /** GPS geofence floor for shift setup UI — must stay in sync with backend. */

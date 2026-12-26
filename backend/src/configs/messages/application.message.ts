@@ -33,4 +33,14 @@ export const APPLICATION_ERROR_MESSAGES = {
   APPROVE_FAILED: "Duyệt đơn thất bại",
   REJECT_FAILED: "Từ chối đơn thất bại",
   SHIFT_NOT_FOUND: (id: string) => `Không tìm thấy ca làm việc: '${id}'`,
+  FORGOT_CARD_ON_LEAVE_SHIFT: "Không thể gửi đơn quên chấm công cho ngày đã nghỉ phép được duyệt",
+  REGIME_CATEGORY_NOT_FOUND: "Không tìm thấy loại chế độ",
+  REGIME_MINUTES_EXCEED_LIMIT: (maxLate: number, maxEarly: number) =>
+    `Số phút xin chế độ vượt giới hạn cho phép (đi muộn tối đa ${maxLate}p, về sớm tối đa ${maxEarly}p)`,
+  SHIFT_SWAP_OVERLAP_CONFLICT: "Không thể đổi ca vì bị chồng giờ với ca làm việc khác",
+  SHIFT_SWAP_SELF_FORBIDDEN: "Không thể tự đổi ca với chính mình",
+  SHIFT_SWAP_LEAVE_CONFLICT: "Không thể đổi ca đã có bản ghi nghỉ phép được duyệt",
+  OVERTIME_INVALID_RANGE: "Thời gian làm thêm giờ phải lớn hơn 0 và kết thúc sau thời gian bắt đầu",
+  FORGOT_CARD_TIME_REQUIRED: "Cần cung cấp ít nhất thời gian check-in hoặc check-out",
+  FORGOT_CARD_INVALID_ORDER: "Thời gian check-out phải sau thời gian check-in",
 } as const

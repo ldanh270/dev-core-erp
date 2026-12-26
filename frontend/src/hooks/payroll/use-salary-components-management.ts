@@ -5,25 +5,33 @@ import {
   useDeleteSalaryComponent,
   useSalaryComponents,
 } from "@/hooks/payroll/use-salary-components"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { toast } from "@/lib/toast"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
 
 /**
- * Custom hook to encapsulate SalaryComponents management view state and pagination.
- * Adheres strictly to Single Responsibility Principle (SRP).
+ * Custom hook to encapsulate URL-synced SalaryComponents management view state and pagination.
  */
 export function useSalaryComponentsManagement() {
   const { data: components, isLoading } = useSalaryComponents()
   const { mutateAsync: deleteComponent, isPending: isDeleting } = useDeleteSalaryComponent()
 
+  const {
+    page,
+    setPage,
+    pageSize: limit,
+    setPageSize: handlePageSizeChange,
+    search: searchTerm,
+    setSearch: handleSearch,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
+
   const [view, setView] = useState<FormViewMode>(FORM_VIEW_MODE.LIST)
   const [selectedComponent, setSelectedComponent] = useState<ISalaryComponent | null>(null)
   const [componentToDelete, setComponentToDelete] = useState<ISalaryComponent | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const handleCreate = useCallback(() => {
     setSelectedComponent(null)
@@ -58,11 +66,6 @@ export function useSalaryComponentsManagement() {
     }
   }, [componentToDelete, deleteComponent])
 
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
-  }, [])
-
   const filteredComponents = useMemo(() => {
     if (!components) return []
     const s = searchTerm.toLowerCase().trim()
@@ -72,21 +75,23 @@ export function useSalaryComponentsManagement() {
     )
   }, [components, searchTerm])
 
-  const paginatedComponents = useMemo(() => {
-    return filteredComponents.slice((page - 1) * limit, page * limit)
-  }, [filteredComponents, page, limit])
-
   const totalPages = Math.ceil(filteredComponents.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
+
+  const paginatedComponents = useMemo(() => {
+    return filteredComponents.slice((safePage - 1) * limit, safePage * limit)
+  }, [filteredComponents, safePage, limit])
 
   return {
     components: paginatedComponents,
     isLoading,
+    searchTerm,
     totalItems: filteredComponents.length,
     totalPages,
-    currentPage: page,
+    currentPage: safePage,
     setCurrentPage: setPage,
     pageSize: limit,
-    setPageSize: setLimit,
+    setPageSize: handlePageSizeChange,
     view,
     selectedComponent,
     componentToDelete,

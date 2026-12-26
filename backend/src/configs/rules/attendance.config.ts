@@ -1,11 +1,25 @@
-/** Time-window constants for check-in/out grace periods and duration math. */
+const DEFAULT_TIMEZONE_FALLBACK = "Asia/Ho_Chi_Minh"
+
+function resolveDefaultAttendanceTimeZone(): string {
+  const configured = process.env.DEFAULT_TIMEZONE?.trim()
+  if (!configured) return DEFAULT_TIMEZONE_FALLBACK
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: configured })
+    return configured
+  } catch {
+    return DEFAULT_TIMEZONE_FALLBACK
+  }
+}
+
+/** Time constants for attendance duration math and punch deduplication. */
 export const ATTENDANCE_TIME_RULES = {
-  TIME_ZONE: "Asia/Bangkok",
-  UTC_OFFSET_MINUTES: 420,
-  DEFAULT_WINDOW_MINUTES: 15,
+  TIME_ZONE: resolveDefaultAttendanceTimeZone(),
+  /** Suppress duplicate biometric/scanner taps inside this window. */
+  DUPLICATE_PUNCH_DEBOUNCE_SECONDS: 60,
   /** Canonical conversion used by attendance totals and payroll formula context. */
   MINUTES_PER_HOUR: 60,
   MINUTES_PER_DAY: 1440,
+  MILLISECONDS_PER_SECOND: 1000,
   MILLISECONDS_PER_MINUTE: 60000,
   MILLISECONDS_PER_DAY: 86_400_000,
 } as const
@@ -13,7 +27,6 @@ export const ATTENDANCE_TIME_RULES = {
 /** Bounded workforce load for the admin attendance matrix. */
 export const ATTENDANCE_MATRIX_RULES = {
   MAX_EMPLOYEES: 10000,
-  CHECK_IN_GRACE_MINUTES: 5,
   DAYS_PER_WEEK: 7,
   MONDAY_OFFSET_BASE: 6,
 } as const
@@ -22,7 +35,6 @@ export const ATTENDANCE_MATRIX_RULES = {
 export const WORKING_SHIFT_RULES = {
   MIN_MINUTES_FROM_MIDNIGHT: 0,
   MAX_MINUTES_FROM_MIDNIGHT: 1440,
-  MAX_GRACE_PERIOD_MINUTES: 120,
   TIME_INPUT_PATTERN: /^([0-1][0-9]|2[0-3]):[0-5][0-9]$/,
 } as const
 

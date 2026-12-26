@@ -4,7 +4,6 @@ import type { IProjectMember } from "@/types/project.types"
 
 import { CreateCustomQueryDialog } from "./issues/CreateCustomQueryDialog"
 import { IssuesFilterToolbar } from "./issues/IssuesFilterToolbar"
-import { IssuesPagination } from "./issues/IssuesPagination"
 import { IssuesSidebarQueries } from "./issues/IssuesSidebarQueries"
 import { IssuesTable } from "./issues/IssuesTable"
 import { useProjectIssuesTab } from "./issues/use-project-issues-tab"
@@ -49,28 +48,33 @@ export function ProjectIssuesTab(props: IProjectIssuesTabProps) {
           members={members}
         />
 
-        <div className="space-y-4">
-          <IssuesTable
-            isLoadingTasks={tab.isLoadingTasks}
-            tasks={tab.tasks}
-            displayColumns={tab.displayColumns}
-            statuses={tab.statuses}
-            onOpenContextMenu={(task, x, y) => {
-              tab.setContextMenu({ isOpen: true, x, y, task })
-            }}
-          />
-
-          <IssuesPagination
-            currentPage={tab.currentPage}
-            setCurrentPage={tab.setCurrentPage}
-            pageSize={tab.pageSize}
-            setPageSize={tab.setPageSize}
-            totalItems={tab.totalItems}
-            totalPages={tab.totalPages}
-            startRange={tab.startRange}
-            endRange={tab.endRange}
-          />
-        </div>
+        <IssuesTable
+          isLoadingTasks={tab.isLoadingTasks}
+          isFetchingTasks={tab.isFetchingTasks}
+          tasks={tab.tasks}
+          displayColumns={tab.displayColumns}
+          statuses={tab.statuses}
+          onOpenContextMenu={(task, x, y) => {
+            tab.setContextMenu({ isOpen: true, x, y, task })
+          }}
+          pagination={
+            tab.totalItems > 0
+              ? {
+                  currentPage: tab.currentPage,
+                  totalPages: tab.totalPages,
+                  totalItems: tab.totalItems,
+                  itemsPerPage: tab.pageSize,
+                  onPageChange: (page) => {
+                    tab.setCurrentPage(page)
+                  },
+                  onItemsPerPageChange: (size) => {
+                    tab.setPageSize(size)
+                  },
+                  pageSizeOptions: [10, 25, 50, 100],
+                }
+              : undefined
+          }
+        />
       </div>
 
       {/* Sidebar Queries filters section */}

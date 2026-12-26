@@ -28,8 +28,6 @@ export const API_ENDPOINTS = {
   },
   ATTENDANCE: {
     BASE: "/attendance",
-    CHECK_IN: "/attendance/check-in",
-    CHECK_OUT: "/attendance/check-out",
     SCAN: "/attendance/scan",
     EXPORT: "/attendance/export",
     MATRIX: "/attendance/matrix",
@@ -50,6 +48,7 @@ export const API_ENDPOINTS = {
     SETTINGS: "/schedules/settings",
     EMPLOYEE: (employeeId: string) => `/schedules/employee/${employeeId}`,
     EMPLOYEE_WEEK: (employeeId: string) => `/schedules/employee/${employeeId}/week`,
+    EMPLOYEES_WEEK: "/schedules/employees/week",
     EMPLOYEE_ALL: (employeeId: string) => `/schedules/employee/${employeeId}/all`,
     EMPLOYEE_SHIFTS: (employeeId: string) => `/schedules/employee/${employeeId}/shifts`,
   },

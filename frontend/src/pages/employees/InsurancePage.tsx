@@ -15,6 +15,7 @@ export default function InsurancePage() {
   const {
     employees,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     currentPage,
@@ -48,6 +49,7 @@ export default function InsurancePage() {
       data={employees}
       keyExtractor={(employee) => employee.id}
       isLoading={isLoading}
+      isFetching={isFetching}
       pagination={{
         currentPage,
         totalPages,

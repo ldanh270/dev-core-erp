@@ -20,6 +20,7 @@ export default function PayrollManagement() {
     payrolls,
     rawPayrolls,
     isLoading,
+    searchTerm,
     paginationConfig,
     selectedPayrollId,
     setSelectedPayrollId,
@@ -51,6 +52,7 @@ export default function PayrollManagement() {
         }
         search={{
           placeholder: t("payroll:managementPayslips.management.searchPlaceholder"),
+          value: searchTerm,
           debounceMs: SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS,
           onSearch: handleSearch,
         }}

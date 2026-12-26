@@ -8,12 +8,20 @@ import {
 import { i18n } from "@/i18n"
 import type { SupportedLocale } from "@/i18n/i18n.constants"
 import { toast } from "@/lib/toast"
+import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useMemo, useRef, useState } from "react"
+import { type ChangeEvent, useMemo, useRef, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
+
+export const PROFILE_TAB = {
+  PROFILE: "profile",
+  PASSWORD: "password",
+} as const
+
+export type ProfileTab = (typeof PROFILE_TAB)[keyof typeof PROFILE_TAB]
 
 function createProfileFormSchema(lng?: SupportedLocale) {
   const options = lng ? { lng } : {}
@@ -69,17 +77,14 @@ export type PasswordFormValues = z.infer<typeof passwordFormSchema>
 
 export const useProfileMaster = () => {
   const { t, locale } = useLocale()
-  const { data: profile, isLoading, isError } = useProfile()
+  const { data: profile, isLoading, isError, error, refetch } = useProfile()
   const updateProfile = useUpdateProfile()
   const uploadAvatar = useUploadAvatar()
   const changePasswordMut = useChangePassword()
 
-  const [activeTab, setActiveTab] = useState<"profile" | "password">("profile")
+  const [activeTab, setActiveTab] = useState<ProfileTab>(PROFILE_TAB.PROFILE)
   const [isEditing, setIsEditing] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState<string | null>(null)
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null)
 
   const activeProfileSchema = useMemo(() => createProfileFormSchema(locale), [locale])
   const activePasswordSchema = useMemo(() => createPasswordFormSchema(locale), [locale])
@@ -111,31 +116,27 @@ export const useProfileMaster = () => {
   }
 
   const onProfileSubmit = (data: ProfileFormValues) => {
-    const updateData = {
-      fullName: data.fullName,
-      phone: data.phone || undefined,
-      dateOfBirth: data.dateOfBirth || undefined,
-      nationalId: data.nationalId || undefined,
-      address: data.address || undefined,
-    }
-
-    updateProfile.mutate(updateData, {
-      onSuccess: () => {
-        setIsEditing(false)
-        toast.success(t("auth:profile.toasts.profileUpdateSuccess"))
+    updateProfile.mutate(
+      {
+        fullName: data.fullName,
+        phone: data.phone || undefined,
+        dateOfBirth: data.dateOfBirth || undefined,
+        nationalId: data.nationalId || undefined,
+        address: data.address || undefined,
       },
-      onError: (err) => {
-        const errorObj = err as { response?: { data?: { message?: string } } }
-        const errorMsg =
-          errorObj.response?.data?.message || t("auth:profile.toasts.profileUpdateFailed")
-        toast.error(errorMsg)
+      {
+        onSuccess: () => {
+          setIsEditing(false)
+          toast.success(t("auth:profile.toasts.profileUpdateSuccess"))
+        },
+        onError: (err) => {
+          toast.error(extractErrorMessage(err) || t("auth:profile.toasts.profileUpdateFailed"))
+        },
       },
-    })
+    )
   }
 
   const onPasswordSubmit = (data: PasswordFormValues) => {
-    setPasswordSuccessMsg(null)
-    setPasswordErrorMsg(null)
     changePasswordMut.mutate(
       {
         oldPassword: data.oldPassword,
@@ -143,23 +144,17 @@ export const useProfileMaster = () => {
       },
       {
         onSuccess: () => {
-          const successText = t("auth:profile.toasts.passwordChangeSuccess")
-          setPasswordSuccessMsg(successText)
-          toast.success(successText)
+          toast.success(t("auth:profile.toasts.passwordChangeSuccess"))
           passwordForm.reset()
         },
         onError: (err) => {
-          const errorObj = err as { response?: { data?: { message?: string } } }
-          const errorMsg =
-            errorObj.response?.data?.message || t("auth:profile.toasts.passwordChangeFailed")
-          setPasswordErrorMsg(errorMsg)
-          toast.error(errorMsg)
+          toast.error(extractErrorMessage(err) || t("auth:profile.toasts.passwordChangeFailed"))
         },
       },
     )
   }
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
 
@@ -169,32 +164,26 @@ export const useProfileMaster = () => {
         toast.success(t("auth:profile.toasts.avatarUploadSuccess"))
       },
       onError: (err) => {
-        const errorObj = err as { response?: { data?: { message?: string } } }
-        const errorMsg =
-          errorObj.response?.data?.message || t("auth:profile.toasts.avatarUploadFailed")
-        toast.error(errorMsg)
+        if (fileInputRef.current) fileInputRef.current.value = ""
+        toast.error(extractErrorMessage(err) || t("auth:profile.toasts.avatarUploadFailed"))
       },
     })
   }
 
-  const handleTabChange = (v: string) => {
-    setActiveTab(v as "profile" | "password")
+  const handleTabChange = (nextTab: string) => {
+    setActiveTab(nextTab === PROFILE_TAB.PASSWORD ? PROFILE_TAB.PASSWORD : PROFILE_TAB.PROFILE)
     setIsEditing(false)
-    if (v === "password") {
-      setPasswordSuccessMsg(null)
-      setPasswordErrorMsg(null)
-    }
   }
 
   return {
     profile,
     isLoading,
     isError,
+    error,
+    refetch,
     activeTab,
     isEditing,
     fileInputRef,
-    passwordSuccessMsg,
-    passwordErrorMsg,
     profileForm,
     passwordForm,
     handleEditClick,

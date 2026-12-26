@@ -102,26 +102,14 @@ export function getShiftColumns({
       ),
     },
     {
-      id: "gracePeriod",
-      header: i18n.t("attendance:holidaysShifts.shifts.columns.gracePeriod", lngOptions),
-      width: getTableColWidthPx("CODE"),
-      minWidth: `${TABLE_COL_WIDTH.CODE}px`,
-      cell: (shift) => (
-        <span className={cn("whitespace-nowrap", TYPOGRAPHY.CELL_SECONDARY)}>
-          {i18n.t("attendance:holidaysShifts.shifts.columns.graceMinutes", {
-            ...lngOptions,
-            minutes: shift.gracePeriodMinutes,
-          })}
-        </span>
-      ),
-    },
-    {
       id: "gps",
       header: i18n.t("attendance:holidaysShifts.shifts.columns.gps", lngOptions),
       width: getTableColWidthPx("CODE"),
       minWidth: `${TABLE_COL_WIDTH.CODE}px`,
       cell: (shift) =>
-        shift.gpsLat ? (
+        shift.requireGps === false ? (
+          <span className={cn("text-muted-foreground", TYPOGRAPHY.CELL_SECONDARY)}>Không GPS</span>
+        ) : shift.gpsLat != null && shift.gpsLng != null && shift.gpsRadiusMeters != null ? (
           <span
             className={cn(
               "inline-flex items-center gap-1 text-primary whitespace-nowrap font-medium",
@@ -132,7 +120,7 @@ export function getShiftColumns({
             {shift.gpsRadiusMeters}m
           </span>
         ) : (
-          <span className={cn("text-muted-foreground", TYPOGRAPHY.CELL_SECONDARY)}>—</span>
+          <span className={cn("text-destructive", TYPOGRAPHY.CELL_SECONDARY)}>Thiếu GPS</span>
         ),
     },
     {

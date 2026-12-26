@@ -1,16 +1,24 @@
-/** Normalizes a date to midnight local time. */
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
+
+/** Normalizes a date to UTC midnight (resolving non-midnight instants in Asia/Ho_Chi_Minh). */
 export function normalizeScheduleDate(date: Date): Date {
-  const normalized = new Date(date)
-  normalized.setHours(0, 0, 0, 0)
-  return normalized
+  if (
+    date.getUTCHours() === 0 &&
+    date.getUTCMinutes() === 0 &&
+    date.getUTCSeconds() === 0 &&
+    date.getUTCMilliseconds() === 0
+  ) {
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()))
+  }
+  return getAttendanceDateOnly(date)
 }
 
-/** ISO date key (YYYY-MM-DD) in local time. */
+/** ISO date key (YYYY-MM-DD) normalized in UTC / attendance timezone. */
 export function formatScheduleDateKey(date: Date): string {
   const normalized = normalizeScheduleDate(date)
-  const year = normalized.getFullYear()
-  const month = String(normalized.getMonth() + 1).padStart(2, "0")
-  const day = String(normalized.getDate()).padStart(2, "0")
+  const year = normalized.getUTCFullYear()
+  const month = String(normalized.getUTCMonth() + 1).padStart(2, "0")
+  const day = String(normalized.getUTCDate()).padStart(2, "0")
   return `${year}-${month}-${day}`
 }
 
@@ -34,6 +42,11 @@ export interface ISchedulePatternDay {
     name?: string
     startTime: number
     endTime: number
+    gpsLat?: number | null
+    gpsLng?: number | null
+    gpsRadiusMeters?: number | null
+    requireGps?: boolean
+    timezone?: string
   } | null
 }
 
@@ -56,7 +69,7 @@ export function resolveShiftFromSchedule(
     cycleWeeks > 1 && schedule.validFrom
       ? getCycleWeekIndex(date, new Date(schedule.validFrom), cycleWeeks)
       : 0
-  const dayOfWeek = date.getDay()
+  const dayOfWeek = normalizeScheduleDate(date).getUTCDay()
 
   return (
     schedule.days.find(
@@ -65,13 +78,13 @@ export function resolveShiftFromSchedule(
   )
 }
 
-/** Iterates each calendar day from start through end (inclusive). */
+/** Iterates each calendar day from start through end (inclusive) in UTC. */
 export function* eachScheduleDate(start: Date, end: Date): Generator<Date> {
   const cursor = normalizeScheduleDate(start)
   const last = normalizeScheduleDate(end)
 
   while (cursor <= last) {
     yield new Date(cursor)
-    cursor.setDate(cursor.getDate() + 1)
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
   }
 }

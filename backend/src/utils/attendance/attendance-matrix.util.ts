@@ -14,7 +14,7 @@ import type {
   IAttendanceMatrixQueryDTO,
   IAttendanceRecordDTO,
 } from "@/types/attendance.types.ts"
-import { getAttendanceClockMinutes } from "@/utils/attendance/attendance-time-zone.util.ts"
+import { getShiftDateTimes } from "@/utils/attendance/attendance-shift.util.ts"
 
 /** Returns a stable ISO calendar key without leaking server timezone behavior. */
 function dateKey(date: Date | string): string {
@@ -44,22 +44,27 @@ export function resolveAttendanceMatrixRange(query: IAttendanceMatrixQueryDTO) {
   return { startDate: dateKey(start), endDate: dateKey(end) }
 }
 
-/** Classifies a check-in delta using the configured attendance grace period. */
+/** Classifies a check-in delta with zero grace period. */
 export function classifyCheckInVariance(minutes?: number): ICheckInVarianceStatus {
   if (minutes === undefined) return CHECK_IN_VARIANCE_STATUS.UNAVAILABLE
-  if (minutes < -ATTENDANCE_MATRIX_RULES.CHECK_IN_GRACE_MINUTES) {
+  if (minutes < 0) {
     return CHECK_IN_VARIANCE_STATUS.EARLY
   }
-  if (minutes > ATTENDANCE_MATRIX_RULES.CHECK_IN_GRACE_MINUTES) {
+  if (minutes > 0) {
     return CHECK_IN_VARIANCE_STATUS.LATE
   }
   return CHECK_IN_VARIANCE_STATUS.ON_TIME
 }
 
 function varianceMinutes(record: IAttendanceRecordDTO): number | undefined {
-  const scheduledStart = record.employeeShift?.shift?.startTime
-  if (!record.checkInAt || scheduledStart === undefined) return undefined
-  return getAttendanceClockMinutes(record.checkInAt) - scheduledStart
+  const shift = record.employeeShift?.shift
+  if (!record.checkInAt || !shift) return undefined
+  // Compare absolute instants so overnight shifts checked in past midnight stay positive (late).
+  const { start } = getShiftDateTimes(new Date(record.date), shift)
+  return Math.round(
+    (new Date(record.checkInAt).getTime() - start.getTime()) /
+      ATTENDANCE_TIME_RULES.MILLISECONDS_PER_MINUTE,
+  )
 }
 
 /** Groups attendance records by employee and calendar day for matrix rendering. */
@@ -94,6 +99,8 @@ export function buildAttendanceMatrix(
     }
 
     const variance = varianceMinutes(record)
+    const status =
+      record.lateMinutes > 0 ? CHECK_IN_VARIANCE_STATUS.LATE : classifyCheckInVariance(variance)
     day.shifts.push({
       id: record.id,
       shiftName: record.employeeShift?.shift?.name,
@@ -101,7 +108,7 @@ export function buildAttendanceMatrix(
       checkInAt: record.checkInAt ? new Date(record.checkInAt).toISOString() : undefined,
       checkOutAt: record.checkOutAt ? new Date(record.checkOutAt).toISOString() : undefined,
       checkInVarianceMinutes: variance,
-      status: classifyCheckInVariance(variance),
+      status,
     })
   }
 

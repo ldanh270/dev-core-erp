@@ -79,6 +79,7 @@ export const enAttendanceScannerCalendar: AttendanceScannerCalendarDictionary = 
     onTime: "On time",
     late: "Late",
     earlyLeave: "Early leave",
+    lateAndEarlyLeave: "Late & early leave",
     absent: "Absent",
     overtime: "Overtime",
   },
@@ -157,7 +158,7 @@ export const enAttendanceScannerCalendar: AttendanceScannerCalendarDictionary = 
   reminders: {
     title: "Reminders",
     officeAreaOnly: "You can only check in while inside the office area.",
-    lateGracePeriod: "Checking in past the grace period will be recorded as Late.",
+    lateGracePeriod: "Punching after the shift start time is recorded as Late (no grace period).",
     rememberCheckOut: "Remember to check out before leaving so total working hours are calculated.",
   },
 }

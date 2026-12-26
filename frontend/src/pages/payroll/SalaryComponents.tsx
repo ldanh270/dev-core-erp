@@ -26,6 +26,7 @@ export default function SalaryComponents() {
   const {
     components,
     isLoading,
+    searchTerm,
     totalItems,
     totalPages,
     currentPage,
@@ -70,6 +71,7 @@ export default function SalaryComponents() {
         }}
         search={{
           placeholder: t("payroll:salaryTemplates.salaryComponents.page.searchPlaceholder"),
+          value: searchTerm,
           onSearch: handleSearch,
         }}
         columns={columns}

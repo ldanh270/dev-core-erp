@@ -1,5 +1,6 @@
 import type { ContractModalMode } from "@/components/features/employee-contract/ContractModal"
 import {
+  CONTRACT_QUERY_KEYS,
   CONTRACT_STATUS,
   CONTRACT_STATUS_LABELS,
   type ContractStatus,
@@ -8,11 +9,13 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useContracts, useUpdateContract } from "@/hooks/employee-contract/use-contracts"
 import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
+import { getContracts } from "@/lib/api/employee-contract.api"
 import { toast } from "@/lib/toast"
 import type { IContract } from "@/types/employee-contract.types"
 
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useState } from "react"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
 export const CONTRACT_STATUS_TABS: { id: ContractStatus | "all"; label: string }[] = [
@@ -64,6 +67,7 @@ const EMPTY_CONTRACTS: IContract[] = []
  */
 export function useContractsManagement() {
   const { t } = useLocale()
+  const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
@@ -73,10 +77,17 @@ export function useContractsManagement() {
   const [modalMode, setModalMode] = useState<ContractModalMode | null>(null)
   const [selectedContract, setSelectedContract] = useState<IContract | null>(null)
 
-  // Query contracts with active tab filter
-  const { data: contractsResponse, isLoading } = useContracts(
-    activeTab !== "all" ? { status: activeTab, limit: 100 } : { limit: 100 },
-  )
+  // Query contracts server-side with active tab, search, and pagination
+  const {
+    data: contractsResponse,
+    isLoading,
+    isFetching,
+  } = useContracts({
+    ...(activeTab !== "all" ? { status: activeTab } : {}),
+    ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+    page,
+    limit,
+  })
   const contracts = contractsResponse?.data ?? EMPTY_CONTRACTS
   const updateMutation = useUpdateContract()
 
@@ -137,25 +148,25 @@ export function useContractsManagement() {
   )
 
   // Modal action handlers
-  const handleEdit = useCallback((contract: IContract) => {
+  const handleEdit = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("edit")
-  }, [])
+  }
 
-  const handleRenew = useCallback((contract: IContract) => {
+  const handleRenew = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("renew")
-  }, [])
+  }
 
-  const handleTerminate = useCallback((contract: IContract) => {
+  const handleTerminate = (contract: IContract) => {
     setSelectedContract(contract)
     setModalMode("terminate")
-  }, [])
+  }
 
-  const handleCloseModal = useCallback(() => {
+  const handleCloseModal = () => {
     setModalMode(null)
     setSelectedContract(null)
-  }, [])
+  }
 
   // Formal contract signing flow
   const handleSignContract = useCallback(
@@ -189,36 +200,57 @@ export function useContractsManagement() {
     [t, updateMutation],
   )
 
-  // Search keyword filtering and pagination calculations
-  const filteredContracts = useMemo(() => {
-    if (!searchTerm) return contracts
-    const term = searchTerm.toLowerCase()
-    return contracts.filter(
-      (c) =>
-        c.contractNumber.toLowerCase().includes(term) ||
-        (c.title && c.title.toLowerCase().includes(term)),
-    )
-  }, [contracts, searchTerm])
-
-  const pagedContracts = useMemo(
-    () => filteredContracts.slice((page - 1) * limit, page * limit),
-    [filteredContracts, page, limit],
-  )
-  const totalPages = Math.ceil(filteredContracts.length / limit) || 1
+  const totalItems = contractsResponse?.meta.total ?? 0
+  const totalPages = contractsResponse?.meta.totalPages || 1
 
   const getTabCount = useCallback(
     (tabId: ContractStatus | "all") => {
-      if (tabId === "all") return contracts.length
-      return contracts.filter((c) => c.status === tabId).length
+      const stats = contractsResponse?.stats
+      if (!stats) return 0
+      switch (tabId) {
+        case "all":
+          return stats.total
+        case CONTRACT_STATUS.DRAFT:
+          return stats.DRAFT
+        case CONTRACT_STATUS.PENDING_SIGNATURE:
+          return stats.PENDING_SIGNATURE
+        case CONTRACT_STATUS.ACTIVE:
+          return stats.ACTIVE
+        case CONTRACT_STATUS.EXPIRED:
+          return stats.EXPIRED
+        case CONTRACT_STATUS.TERMINATED:
+          return stats.TERMINATED
+        case CONTRACT_STATUS.RENEWED:
+          return stats.RENEWED
+        default:
+          return 0
+      }
     },
-    [contracts],
+    [contractsResponse?.stats],
+  )
+
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextParams = {
+        ...(tabId !== "all" ? { status: tabId } : {}),
+        ...(searchTerm.trim() ? { search: searchTerm.trim() } : {}),
+        page: 1,
+        limit,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: [...CONTRACT_QUERY_KEYS.LIST, nextParams],
+        queryFn: () => getContracts(nextParams),
+      })
+    },
+    [limit, queryClient, searchTerm],
   )
 
   return {
-    contracts: pagedContracts,
+    contracts,
     rawContracts: contracts,
     isLoading,
-    totalItems: filteredContracts.length,
+    isFetching,
+    totalItems,
     totalPages,
     currentPage: page,
     pageSize: limit,
@@ -232,6 +264,7 @@ export function useContractsManagement() {
     handleCloseModal,
     getTabCount,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,

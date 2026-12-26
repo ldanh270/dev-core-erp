@@ -109,19 +109,11 @@ export const ROUTE_MANIFEST: IRouteManifestEntry[] = [
     permissions: null,
   },
   {
-    name: "Thực hiện /check-in",
-    description: "API endpoint cho Điểm danh",
+    name: "Thực hiện /scan",
+    description: "Chấm công một nút (tự động nhận diện vào/ra theo midpoint)",
     method: "POST",
-    path: "/api/attendance/check-in",
-    authRequired: false,
-    permissions: null,
-  },
-  {
-    name: "Thực hiện /check-out",
-    description: "API endpoint cho Điểm danh",
-    method: "POST",
-    path: "/api/attendance/check-out",
-    authRequired: false,
+    path: "/api/attendance/scan",
+    authRequired: true,
     permissions: null,
   },
   {

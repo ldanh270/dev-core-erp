@@ -1,4 +1,5 @@
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { i18n } from "@/i18n"
 
 import type { ReactNode } from "react"
@@ -11,6 +12,7 @@ const queryClient = new QueryClient({
     queries: {
       retry: false,
       refetchOnWindowFocus: false,
+      staleTime: SYSTEM_CONFIG.QUERY.STALE_TIME_MS,
     },
   },
 })

@@ -283,13 +283,20 @@ export class JobRequisitionRepository {
   }
 
   async list(query: IListRequisitionsQuery) {
-    const { status, department, priority, page = 1, pageSize = 20 } = query
+    const { status, department, priority, search, page = 1, pageSize = 20 } = query
     const skip = (page - 1) * pageSize
 
     const where: Prisma.JobRequisitionWhereInput = {}
     if (status) where.status = status
-    if (department) where.department = { contains: department }
+    if (department) where.department = { contains: department, mode: "insensitive" }
     if (priority) where.priority = priority
+    if (search) {
+      where.OR = [
+        { code: { contains: search, mode: "insensitive" } },
+        { title: { contains: search, mode: "insensitive" } },
+        { department: { contains: search, mode: "insensitive" } },
+      ]
+    }
 
     const [items, total] = await Promise.all([
       this.db.jobRequisition.findMany({
@@ -472,13 +479,20 @@ export class JobRequisitionRepository {
   }
 
   async getStats() {
-    const [total, open, pending, approved] = await Promise.all([
+    const [total, byStatusRows] = await Promise.all([
       this.db.jobRequisition.count(),
-      this.db.jobRequisition.count({ where: { status: "APPROVED" } }),
-      this.db.jobRequisition.count({ where: { status: "PENDING_APPROVAL" } }),
-      this.db.jobRequisition.count({ where: { status: "APPROVED" } }),
+      this.db.jobRequisition.groupBy({
+        by: ["status"],
+        _count: { id: true },
+      }),
     ])
-    return { total, open, pending, approved }
+    const byStatus = byStatusRows.reduce(
+      (acc, { status, _count }) => ({ ...acc, [status]: _count.id }),
+      {} as Record<string, number>,
+    )
+    const approved = byStatus.APPROVED ?? 0
+    const pending = byStatus.PENDING_APPROVAL ?? 0
+    return { total, open: approved, pending, approved, byStatus }
   }
 }
 

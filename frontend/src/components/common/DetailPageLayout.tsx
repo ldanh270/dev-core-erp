@@ -138,14 +138,23 @@ export function DetailPageLayout({
       {/* Main content body with optional sidebar */}
       <div className="flex-1">
         {sidebar ? (
-          <div
-            className={cn(
-              "grid grid-cols-1 lg:grid-cols-12 gap-section",
-              sidebarPosition === "right" && "lg:flex lg:flex-row-reverse",
-            )}
-          >
-            <div className="lg:col-span-4 xl:col-span-3 space-y-section">{sidebar}</div>
-            <div className="lg:col-span-8 xl:col-span-9">{children}</div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-section">
+            <div
+              className={cn(
+                "lg:col-span-4 xl:col-span-3 space-y-section",
+                sidebarPosition === "right" && "lg:order-2",
+              )}
+            >
+              {sidebar}
+            </div>
+            <div
+              className={cn(
+                "lg:col-span-8 xl:col-span-9",
+                sidebarPosition === "right" && "lg:order-1",
+              )}
+            >
+              {children}
+            </div>
           </div>
         ) : (
           <div className="w-full">{children}</div>

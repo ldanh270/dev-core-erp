@@ -19,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
+import { ATTENDANCE_GPS_RULES } from "@/config/rules/attendance.config"
 import { useShiftForm } from "@/hooks/attendance/use-shift-form"
 import { useLocale } from "@/hooks/use-locale"
 import type { ShiftFormValues } from "@/schemas/attendance.schema"
@@ -28,7 +28,6 @@ import type { IWorkingShift } from "@/types/attendance.types"
 import { Clock, Info, MapPin } from "lucide-react"
 import type { UseFormReturn } from "react-hook-form"
 
-const { MAX_GRACE_PERIOD_MINUTES, MIN_GRACE_PERIOD_MINUTES } = WORKING_SHIFT_FORM_RULES
 const { MIN_GEOFENCE_RADIUS_METERS } = ATTENDANCE_GPS_RULES
 
 function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> }) {
@@ -149,7 +148,7 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
         />
       </div>
 
-      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2">
         <FormField
           control={form.control}
           name="workDayValue"
@@ -164,25 +163,6 @@ function ShiftBasicInfoSection({ form }: { form: UseFormReturn<ShiftFormValues> 
                   max={5}
                   className="h-11 rounded-full"
                   placeholder="1.0"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="gracePeriodMinutes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.gracePeriodLabel")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  min={MIN_GRACE_PERIOD_MINUTES}
-                  max={MAX_GRACE_PERIOD_MINUTES}
-                  className="h-11 rounded-full"
                   {...field}
                 />
               </FormControl>
@@ -215,103 +195,147 @@ function ShiftGpsSection({
   gpsLat,
   gpsLng,
   gpsRadiusMeters,
+  requireGps,
   onMapLocationChange,
 }: {
   form: UseFormReturn<ShiftFormValues>
   gpsLat?: number
   gpsLng?: number
   gpsRadiusMeters?: number
+  requireGps: boolean
   onMapLocationChange: (location: { lat: number; lng: number }) => void
 }) {
   const { t } = useLocale()
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
-        <MapPin size={16} />
-        <span>{t("attendance:holidaysShifts.shifts.dialog.gpsSectionTitle")}</span>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-wider">
+          <MapPin size={16} />
+          <span>{t("attendance:holidaysShifts.shifts.dialog.gpsSectionTitle")}</span>
+        </div>
         <FormField
           control={form.control}
-          name="gpsLat"
+          name="requireGps"
           render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.latitudeLabel")}</FormLabel>
+            <FormItem className="flex items-center gap-2 space-y-0">
               <FormControl>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="10.7769"
-                  className="h-11"
-                  {...field}
-                  value={field.value ?? ""}
-                  onChange={(e) => {
-                    field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                  }}
-                />
+                <Switch checked={field.value} onCheckedChange={field.onChange} />
               </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="gpsLng"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.longitudeLabel")}</FormLabel>
-              <FormControl>
-                <Input
-                  type="number"
-                  step="any"
-                  placeholder="106.7009"
-                  className="h-11"
-                  {...field}
-                  value={field.value ?? ""}
-                  onChange={(e) => {
-                    field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                  }}
-                />
-              </FormControl>
-              <FormMessage />
+              <FormLabel className="mt-0! cursor-pointer text-xs font-medium">
+                Yêu cầu GPS
+              </FormLabel>
             </FormItem>
           )}
         />
       </div>
-
-      <GpsMapPicker
-        lat={gpsLat}
-        lng={gpsLng}
-        radiusMeters={gpsRadiusMeters}
-        onChange={onMapLocationChange}
-      />
 
       <FormField
         control={form.control}
-        name="gpsRadiusMeters"
+        name="timezone"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.radiusLabel")}</FormLabel>
+            <FormLabel>Múi giờ (IANA)</FormLabel>
             <FormControl>
               <Input
-                type="number"
-                min={MIN_GEOFENCE_RADIUS_METERS}
-                placeholder={t("attendance:holidaysShifts.shifts.dialog.radiusPlaceholder")}
+                placeholder="Tự gợi ý theo tọa độ GPS (vd: Asia/Ho_Chi_Minh)"
                 className="h-11"
                 {...field}
-                value={field.value ?? ""}
-                onChange={(e) => {
-                  field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
-                }}
               />
             </FormControl>
             <FormMessage />
           </FormItem>
         )}
       />
+
+      {requireGps && (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="gpsLat"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t("attendance:holidaysShifts.shifts.dialog.latitudeLabel")}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="any"
+                      placeholder="10.7769"
+                      className="h-11"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="gpsLng"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>
+                    {t("attendance:holidaysShifts.shifts.dialog.longitudeLabel")}
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      step="any"
+                      placeholder="106.7009"
+                      className="h-11"
+                      {...field}
+                      value={field.value ?? ""}
+                      onChange={(e) => {
+                        field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <GpsMapPicker
+            lat={gpsLat}
+            lng={gpsLng}
+            radiusMeters={gpsRadiusMeters}
+            onChange={onMapLocationChange}
+          />
+
+          <FormField
+            control={form.control}
+            name="gpsRadiusMeters"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("attendance:holidaysShifts.shifts.dialog.radiusLabel")}</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    min={MIN_GEOFENCE_RADIUS_METERS}
+                    placeholder={t("attendance:holidaysShifts.shifts.dialog.radiusPlaceholder")}
+                    className="h-11"
+                    {...field}
+                    value={field.value ?? ""}
+                    onChange={(e) => {
+                      field.onChange(e.target.value === "" ? undefined : Number(e.target.value))
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
+      )}
     </div>
   )
 }
@@ -328,8 +352,16 @@ export interface IShiftDialogProps {
  */
 export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogProps) {
   const { t } = useLocale()
-  const { form, isPending, gpsLat, gpsLng, gpsRadiusMeters, handleMapLocationChange, onSubmit } =
-    useShiftForm({ open, onOpenChange, initialData })
+  const {
+    form,
+    isPending,
+    gpsLat,
+    gpsLng,
+    gpsRadiusMeters,
+    requireGps,
+    handleMapLocationChange,
+    onSubmit,
+  } = useShiftForm({ open, onOpenChange, initialData })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -356,6 +388,7 @@ export function ShiftDialog({ open, onOpenChange, initialData }: IShiftDialogPro
               gpsLat={gpsLat}
               gpsLng={gpsLng}
               gpsRadiusMeters={gpsRadiusMeters}
+              requireGps={requireGps}
               onMapLocationChange={handleMapLocationChange}
             />
             <FormActionFooter

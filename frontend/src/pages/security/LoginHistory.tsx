@@ -1,79 +1,77 @@
-import { AppPagination, PageCard, PageContainer, PageHeader } from "@/components/common"
-import { ActivityLogDetailDrawer } from "@/components/features/security/ActivityLogDetailDrawer"
-import { ActivityLogsTable } from "@/components/features/security/ActivityLogsTable"
-import { Button } from "@/components/ui/button"
+import { DataTablePage } from "@/components/common"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
+import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
+import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useLoginHistoryMaster } from "@/hooks/security/use-login-history-master"
 import { useLocale } from "@/hooks/use-locale"
+import type { IActivityLogItem } from "@/types/security.types"
 
-import { History, RefreshCw } from "lucide-react"
+import { useMemo } from "react"
 
 /**
- * LoginHistory page — Personal view of login/logout activities
+ * LoginHistory page — Personal view of login/logout activities.
+ * Powered by the shared DataTablePage master component.
  */
 export default function LoginHistory() {
   const { t } = useLocale()
   const { query, setQuery, viewingLogId, setViewingLogId, data, isLoading, isFetching, refetch } =
     useLoginHistoryMaster()
 
+  const allColumns = useActivityLogsColumns(setViewingLogId)
+  const columns = useMemo(
+    () => allColumns.filter((column) => column.id !== "employee"),
+    [allColumns],
+  )
+
   return (
-    <PageContainer variant="table">
-      <PageHeader
-        title={t("security:accessLogs.loginHistory.title")}
-        description={t("security:accessLogs.loginHistory.description")}
-      />
-
-      <PageCard padding="none" className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        <div className="flex flex-col flex-1 min-h-0">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card shrink-0">
-            <div className="flex items-center gap-2">
-              <History className="size-4 text-primary" />
-              <h2 className="font-semibold text-xs uppercase tracking-wider text-muted-foreground">
-                {t("security:accessLogs.loginHistory.sectionTitle")}
-              </h2>
-            </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                void refetch()
-              }}
-              disabled={isLoading || isFetching}
-              className="gap-2 rounded-full"
-            >
-              <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
-              {t("security:accessLogs.common.refresh")}
-            </Button>
-          </div>
-
-          <ActivityLogsTable
-            logs={data?.data || []}
-            onViewDetail={setViewingLogId}
-            hideEmployee={true}
-          />
-
-          <AppPagination
-            currentPage={query.page || 1}
-            totalPages={data?.meta.totalPages || 1}
-            totalItems={data?.meta.total ?? 0}
-            itemsPerPage={query.limit || 10}
-            onPageChange={(page: number) => {
-              setQuery((prev) => ({ ...prev, page }))
-            }}
-            onItemsPerPageChange={(limit: number) => {
-              setQuery((prev) => ({ ...prev, limit, page: 1 }))
-            }}
-          />
-        </div>
-      </PageCard>
-
-      {/* Detail Drawer */}
-      <ActivityLogDetailDrawer
-        logId={viewingLogId}
-        onClose={() => {
+    <DataTablePage<IActivityLogItem>
+      title={t("security:accessLogs.loginHistory.title")}
+      description={t("security:accessLogs.loginHistory.description")}
+      headerActions={
+        <ActivityLogsHeaderActions
+          isFetching={isFetching}
+          onRefresh={() => {
+            void refetch()
+          }}
+        />
+      }
+      columns={columns}
+      data={data?.data || []}
+      keyExtractor={(log) => log.id}
+      onRowClick={(log) => {
+        setViewingLogId(log.id)
+      }}
+      activeRowKey={viewingLogId}
+      detailDrawer={{
+        isOpen: Boolean(viewingLogId),
+        onClose: () => {
           setViewingLogId(null)
-        }}
-        scope="me"
-      />
-    </PageContainer>
+        },
+        title: () => t("security:accessLogs.activityLogs.detail.drawerTitle"),
+        description: () => t("security:accessLogs.activityLogs.detail.pageDrawerDescription"),
+        render: () => <ActivityLogDetailContent logId={viewingLogId} scope="me" />,
+        widthClassName: "w-full sm:max-w-lg",
+      }}
+      isLoading={isLoading}
+      isFetching={isFetching}
+      emptyState={{
+        title: t("security:accessLogs.activityLogs.empty.title"),
+        description: t("security:accessLogs.activityLogs.empty.description"),
+      }}
+      pagination={{
+        currentPage: query.page || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
+        totalPages: data?.meta.totalPages || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
+        totalItems: data?.meta.total ?? 0,
+        itemsPerPage: query.limit || 10,
+        onPageChange: (page) => {
+          setQuery((prev) => ({ ...prev, page }))
+        },
+        onItemsPerPageChange: (limit) => {
+          setQuery((prev) => ({ ...prev, limit, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
+        },
+        pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
+      }}
+    />
   )
 }

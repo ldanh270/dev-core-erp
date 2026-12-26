@@ -25,6 +25,7 @@ export default function JobPostingsPage() {
     requisitions,
     isLoading,
     canManage,
+    keyword,
     totalItems,
     totalPages,
     currentPage,
@@ -105,6 +106,7 @@ export default function JobPostingsPage() {
         tabs={tabsConfig}
         search={{
           placeholder: t("recruitment:postingsIntake.postingsList.page.searchPlaceholder"),
+          value: keyword,
           onSearch: handleSearch,
         }}
         columns={columns}

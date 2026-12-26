@@ -1,12 +1,16 @@
-import { PageCard } from "@/components/common"
-import { StatusPill } from "@/components/common/StatusPill"
+import {
+  DataTablePage,
+  type IDataTableColumn,
+  StatusPill,
+  TABLE_COL_WIDTH,
+} from "@/components/common"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentApplication } from "@/types/recruitment.types"
 
-import { Plus, Search } from "lucide-react"
+import { useMemo } from "react"
+
+import { Plus } from "lucide-react"
 
 interface IJobPostingApplicantsTabProps {
   candidates: IRecruitmentApplication[]
@@ -16,8 +20,8 @@ interface IJobPostingApplicantsTabProps {
 }
 
 /**
- * Pure UI presentational tab listing applicants assigned to a specific job posting,
- * with search filtering, stage pills, and manual candidate addition trigger.
+ * Tab listing applicants assigned to a specific job posting,
+ * powered by the shared DataTablePage primitive.
  */
 export function JobPostingApplicantsTab({
   candidates,
@@ -27,82 +31,83 @@ export function JobPostingApplicantsTab({
 }: IJobPostingApplicantsTabProps) {
   const { t } = useLocale()
 
-  return (
-    <PageCard padding="sm">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative max-w-sm flex-1">
-          <Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" />
-          <Input
-            value={searchQuery}
-            onChange={(event) => {
-              onSearchChange(event.target.value)
-            }}
-            className="h-9 rounded-full pl-9 text-xs"
-            placeholder={t("recruitment:postingsIntake.postingDetail.applicants.searchPlaceholder")}
+  const columns = useMemo<IDataTableColumn<IRecruitmentApplication>[]>(
+    () => [
+      {
+        id: "candidate",
+        header: t("recruitment:postingsIntake.postingDetail.applicants.columns.candidate"),
+        width: `${TABLE_COL_WIDTH.TITLE}px`,
+        cell: (application) => (
+          <div>
+            <span className="font-medium text-foreground">{application.candidate.fullName}</span>
+            <p className="mt-0.5 font-mono text-[10px] font-normal text-muted-foreground">
+              #{application.id.substring(0, 6)}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "contact",
+        header: t("recruitment:postingsIntake.postingDetail.applicants.columns.contact"),
+        width: `${TABLE_COL_WIDTH.CONTACT}px`,
+        cell: (application) => (
+          <div className="text-muted-foreground">
+            <span>{application.candidate.email}</span>
+            <p className="mt-0.5 text-xs">{application.candidate.phone ?? ""}</p>
+          </div>
+        ),
+      },
+      {
+        id: "stage",
+        header: t("recruitment:postingsIntake.postingDetail.applicants.columns.stage"),
+        width: `${TABLE_COL_WIDTH.STATUS}px`,
+        cell: (application) => (
+          <StatusPill
+            label={
+              application.pipelineStage?.name ??
+              t("recruitment:postingsIntake.postingDetail.applicants.defaultStage")
+            }
+            variant="info"
           />
-        </div>
+        ),
+      },
+      {
+        id: "assignee",
+        header: t("recruitment:postingsIntake.postingDetail.applicants.columns.assignee"),
+        width: `${TABLE_COL_WIDTH.EMPLOYEE}px`,
+        className: "text-muted-foreground",
+        cell: (application) =>
+          application.assignedTo?.fullName ??
+          t("recruitment:postingsIntake.postingDetail.applicants.unassigned"),
+      },
+    ],
+    [t],
+  )
+
+  return (
+    <DataTablePage<IRecruitmentApplication>
+      variant="card"
+      title=""
+      search={{
+        placeholder: t("recruitment:postingsIntake.postingDetail.applicants.searchPlaceholder"),
+        value: searchQuery,
+        onSearch: onSearchChange,
+        onClear: () => {
+          onSearchChange("")
+        },
+      }}
+      toolbarActions={
         <Button className="rounded-full text-xs font-bold" onClick={onAddCandidate}>
           <Plus className="mr-1.5 size-3.5" />
           {t("recruitment:postingsIntake.postingDetail.applicants.addButton")}
         </Button>
-      </div>
-
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="border-b border-border text-left text-muted-foreground">
-            <tr>
-              <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.TITLE}px` }}>
-                {t("recruitment:postingsIntake.postingDetail.applicants.columns.candidate")}
-              </th>
-              <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.CONTACT}px` }}>
-                {t("recruitment:postingsIntake.postingDetail.applicants.columns.contact")}
-              </th>
-              <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.STATUS}px` }}>
-                {t("recruitment:postingsIntake.postingDetail.applicants.columns.stage")}
-              </th>
-              <th className="p-3" style={{ width: `${TABLE_COL_WIDTH.EMPLOYEE}px` }}>
-                {t("recruitment:postingsIntake.postingDetail.applicants.columns.assignee")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {candidates.map((application) => (
-              <tr key={application.id} className="border-b border-border last:border-0">
-                <td className="p-3 font-medium">
-                  <span className="text-foreground">{application.candidate.fullName}</span>
-                  <p className="mt-0.5 font-mono text-[10px] font-normal text-muted-foreground">
-                    #{application.id.substring(0, 6)}
-                  </p>
-                </td>
-                <td className="p-3 text-muted-foreground">
-                  <span>{application.candidate.email}</span>
-                  <p className="mt-0.5 text-xs">{application.candidate.phone ?? ""}</p>
-                </td>
-                <td className="p-3">
-                  <StatusPill
-                    label={
-                      application.pipelineStage?.name ??
-                      t("recruitment:postingsIntake.postingDetail.applicants.defaultStage")
-                    }
-                    variant="info"
-                  />
-                </td>
-                <td className="p-3 text-muted-foreground">
-                  {application.assignedTo?.fullName ??
-                    t("recruitment:postingsIntake.postingDetail.applicants.unassigned")}
-                </td>
-              </tr>
-            ))}
-            {candidates.length === 0 && (
-              <tr>
-                <td colSpan={4} className="p-10 text-center text-muted-foreground">
-                  {t("recruitment:postingsIntake.postingDetail.applicants.empty")}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </PageCard>
+      }
+      columns={columns}
+      data={candidates}
+      keyExtractor={(application) => application.id}
+      emptyState={{
+        title: t("recruitment:postingsIntake.postingDetail.applicants.empty"),
+      }}
+    />
   )
 }

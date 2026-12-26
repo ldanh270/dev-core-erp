@@ -12,7 +12,7 @@ import type { IHoliday, IHolidayPayload } from "@/types/attendance.types"
 
 import { useCallback, useState } from "react"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { isAxiosError } from "axios"
 
 const { HOLIDAYS: HOLIDAY_MSGS } = ATTENDANCE_MESSAGES
@@ -52,6 +52,7 @@ export function useHolidaysManagement() {
   const { data: holidays, isLoading } = useQuery({
     queryKey: holidaysQueryKey,
     queryFn: () => holidaysApi.getAll({ year }),
+    placeholderData: keepPreviousData,
   })
 
   const invalidateHolidays = useCallback(() => {

@@ -328,6 +328,21 @@ export const listRequisitionsQuerySchema = z.object({
   status: z.enum(REQUISITION_STATUSES).optional(),
   department: z.string().optional(),
   priority: z.enum(REQUISITION_PRIORITIES).optional(),
+  search: z.string().trim().optional(),
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce.number().int().positive().max(100).default(20),
+})
+
+export const listOffersQuerySchema = z.object({
+  status: z.enum(RECRUITMENT_OFFER_STATUSES).optional(),
+  search: z.string().trim().optional(),
+  page: z.coerce.number().int().positive().default(1),
+  pageSize: z.coerce.number().int().positive().max(100).default(20),
+})
+
+export const listBackgroundChecksQuerySchema = z.object({
+  status: z.enum(BGC_STATUSES).optional(),
+  search: z.string().trim().optional(),
   page: z.coerce.number().int().positive().default(1),
   pageSize: z.coerce.number().int().positive().max(100).default(20),
 })

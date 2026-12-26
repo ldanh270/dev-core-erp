@@ -3,15 +3,12 @@ import { AppPagination } from "@/components/common/AppPagination"
 import { PageCard } from "@/components/common/PageCard"
 import { PageContainer } from "@/components/common/PageContainer"
 import { SearchInput } from "@/components/common/SearchInput"
-import { SectionHeader } from "@/components/common/SectionHeader"
 import { Button } from "@/components/ui/button"
 import { useLocale } from "@/hooks/use-locale"
 import { translateUiLabel } from "@/i18n/translate-ui-label"
 import { cn } from "@/lib/utils"
 
-import { type ReactNode, useCallback, useMemo, useState } from "react"
-
-import type { LucideIcon } from "lucide-react"
+import { useCallback, useMemo, useState } from "react"
 
 import type { IDataTableColumn, IDataTablePageProps, IDataTableTabItem } from "./data-table.types"
 import { DataTableGrid } from "./data-table/DataTableGrid"
@@ -28,40 +25,14 @@ export type {
   IDataTablePageProps,
 } from "./data-table.types"
 
-interface IDataTableHeaderCardProps {
-  title?: string
-  description?: string
-  cardIcon?: LucideIcon
-  cardIconClassName?: string
-  headerActions?: ReactNode
-}
-
-function DataTableHeaderCard({
-  title,
-  description,
-  cardIcon: CardIcon,
-  cardIconClassName,
-  headerActions,
-}: IDataTableHeaderCardProps) {
-  return (
-    <SectionHeader
-      title={title ?? ""}
-      description={description}
-      icon={CardIcon}
-      iconClassName={cardIconClassName}
-      action={headerActions}
-      className="mb-0 shrink-0 border-b border-border bg-card px-5 py-3.5"
-    />
-  )
-}
-
 interface IDataTableTabsProps {
   items: IDataTableTabItem[]
   activeTab: string
   onTabChange: (id: string) => void
+  onTabHover?: (id: string) => void
 }
 
-function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
+function DataTableTabs({ items, activeTab, onTabChange, onTabHover }: IDataTableTabsProps) {
   const { locale } = useLocale()
   return (
     <nav className="flex items-center gap-1 border-b border-border bg-card px-0 overflow-x-auto overflow-y-hidden scrollbar-none [&::-webkit-scrollbar]:hidden shrink-0 relative">
@@ -75,6 +46,20 @@ function DataTableTabs({ items, activeTab, onTabChange }: IDataTableTabsProps) {
             onClick={() => {
               onTabChange(tab.id)
             }}
+            onMouseEnter={
+              onTabHover && !isActive
+                ? () => {
+                    onTabHover(tab.id)
+                  }
+                : undefined
+            }
+            onFocus={
+              onTabHover && !isActive
+                ? () => {
+                    onTabHover(tab.id)
+                  }
+                : undefined
+            }
             className={cn(
               "relative flex h-row-tabs items-center gap-2 px-4 text-sm/5 font-medium  transition-colors whitespace-nowrap cursor-pointer",
               isActive
@@ -116,8 +101,6 @@ export function DataTablePage<T>({
   headerActions,
   subHeader,
   variant = "viewport",
-  cardIcon,
-  cardIconClassName,
   className,
   containerClassName,
   density = "normal",
@@ -138,6 +121,7 @@ export function DataTablePage<T>({
   detailDrawer,
   activeRowKey,
   isLoading = false,
+  isFetching = false,
   loadingRowsCount = 8,
   emptyState,
   pagination,
@@ -236,25 +220,21 @@ export function DataTablePage<T>({
     toolbarActions || (variant !== "card" && (headerActions || renderedPrimaryAction)),
   )
 
+  const showCardHeader = variant === "card" && Boolean(title || headerActions)
+
   const cardElement = (
     <PageCard
       padding="none"
+      title={showCardHeader ? title : undefined}
+      description={showCardHeader ? description : undefined}
+      headerAction={showCardHeader ? headerActions : undefined}
       className={cn(
-        "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden rounded-card border border-border bg-card shadow-xs",
+        "flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden",
+        variant !== "card" && "border border-border shadow-xs",
         className,
       )}
+      bodyClassName="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      {/* Header section when rendered as an embedded card */}
-      {variant === "card" && (title || headerActions) && (
-        <DataTableHeaderCard
-          title={title}
-          description={description}
-          cardIcon={cardIcon}
-          cardIconClassName={cardIconClassName}
-          headerActions={headerActions}
-        />
-      )}
-
       {/* Toolbar & filters */}
       {(search || filters || hasRightToolbarActions) && (
         <div className="relative z-30 flex min-h-row-toolbar flex-col gap-2.5 border-b border-border px-toolbar-x py-2 sm:flex-row sm:items-center justify-between bg-card shrink-0">
@@ -289,6 +269,7 @@ export function DataTablePage<T>({
           items={tabs.items}
           activeTab={tabs.activeTab}
           onTabChange={tabs.onTabChange}
+          onTabHover={tabs.onTabHover}
         />
       )}
 
@@ -298,6 +279,7 @@ export function DataTablePage<T>({
         stickyColumns={stickyColumns}
         data={data}
         isLoading={isLoading}
+        isFetching={isFetching}
         loadingRowsCount={loadingRowsCount}
         density={density}
         keyExtractor={keyExtractor}

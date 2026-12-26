@@ -71,12 +71,6 @@ export const DashboardTaskTablesLayout: React.FC<IDashboardTaskTablesLayoutProps
       className={className}
       density={density}
       title={t("common:overview.myTasksTitle")}
-      description={
-        isAssignedTab
-          ? t("project:coreDashboard.dashboard.assignedDescription")
-          : t("project:coreDashboard.dashboard.reportedDescription")
-      }
-      cardIconClassName={isAssignedTab ? undefined : "bg-indigo-500/10 text-indigo-500"}
       tabs={{
         activeTab,
         onTabChange: (id) => {

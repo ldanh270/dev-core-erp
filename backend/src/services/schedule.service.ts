@@ -1,4 +1,5 @@
 import { WEEKLY_SCHEDULE_PLANNING } from "@/configs/entities/attendance.config.ts"
+import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
   IShiftScheduleWithDays,
@@ -15,8 +16,10 @@ import {
   IPlannedWeek,
   IScheduleService,
   IShiftScheduleRepository,
+  IWorkingShiftRepository,
   ShiftGenerateItemStatus,
 } from "@/types/shift.types.ts"
+import { hasOverlappingShifts } from "@/utils/attendance/attendance-shift-regions.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import {
   eachScheduleDate,
@@ -33,6 +36,7 @@ export class ScheduleService implements IScheduleService {
   constructor(
     private scheduleRepo: IShiftScheduleRepository,
     private employeeShiftRepo: IEmployeeShiftRepository,
+    private workingShiftRepo?: IWorkingShiftRepository,
   ) {}
 
   async assignSchedule(data: IAssignShiftScheduleDTO): Promise<IShiftScheduleWithTemplate> {
@@ -80,7 +84,126 @@ export class ScheduleService implements IScheduleService {
     })
   }
 
+  /**
+   * Batch-computes planned weekly schedules for multiple employees in two queries
+   * (one for EmployeeShift overrides and one for ShiftSchedule patterns), eliminating N+1 queries.
+   *
+   * @param employeeIds - Deduplicated list of employee IDs on the active roster page.
+   * @param weekStart - Start date of the requested calendar week.
+   * @returns Map of employee ID to their merged `IPlannedWeek`.
+   */
+  async getPlannedWeeksForEmployees(
+    employeeIds: string[],
+    weekStart: string | Date,
+  ): Promise<Record<string, IPlannedWeek>> {
+    const uniqueIds = Array.from(new Set(employeeIds.filter(Boolean)))
+    if (uniqueIds.length === 0) return {}
+
+    const start = normalizeScheduleDate(new Date(weekStart))
+    const end = new Date(start)
+    end.setDate(end.getDate() + WEEKLY_SCHEDULE_PLANNING.WEEK_END_OFFSET_DAYS)
+
+    const [allShifts, allSchedules] = await Promise.all([
+      this.employeeShiftRepo.listByEmployeesAndDateRange(uniqueIds, start, end),
+      this.scheduleRepo.listSchedulesByEmployeesForRange
+        ? this.scheduleRepo.listSchedulesByEmployeesForRange(uniqueIds, start, end)
+        : Promise.resolve(null),
+    ])
+
+    const shiftsByEmployee = new Map<string, IEmployeeShiftWithShift[]>()
+    for (const shift of allShifts) {
+      const bucket = shiftsByEmployee.get(shift.employeeId)
+      if (bucket) {
+        bucket.push(shift)
+      } else {
+        shiftsByEmployee.set(shift.employeeId, [shift])
+      }
+    }
+
+    const schedulesByEmployee = new Map<string, IShiftScheduleWithDays[]>()
+    if (allSchedules) {
+      for (const schedule of allSchedules) {
+        const bucket = schedulesByEmployee.get(schedule.employeeId)
+        if (bucket) {
+          bucket.push(schedule)
+        } else {
+          schedulesByEmployee.set(schedule.employeeId, [schedule])
+        }
+      }
+    }
+
+    const entries = await Promise.all(
+      uniqueIds.map(async (employeeId) => {
+        const employeeShifts = shiftsByEmployee.get(employeeId) ?? []
+        const employeeSchedules = schedulesByEmployee.get(employeeId) ?? []
+        const plannedWeek = await buildPlannedWeek({
+          weekStart: start,
+          employeeShifts,
+          getScheduleForDate: async (date) => {
+            if (!allSchedules) {
+              return this.scheduleRepo.getScheduleByEmployee(employeeId, date)
+            }
+            const targetTime = date.getTime()
+            return (
+              employeeSchedules.find((schedule) => {
+                const fromTime = new Date(schedule.validFrom).getTime()
+                const toTime = schedule.validTo ? new Date(schedule.validTo).getTime() : Infinity
+                return fromTime <= targetTime && targetTime <= toTime
+              }) ?? null
+            )
+          },
+        })
+        return [employeeId, plannedWeek] as const
+      }),
+    )
+
+    return Object.fromEntries(entries)
+  }
+
   async overrideEmployeeShift(data: IOverrideEmployeeShiftDTO): Promise<unknown> {
+    if (this.workingShiftRepo) {
+      const candidateShift = await this.workingShiftRepo.findById(data.shiftId)
+      if (candidateShift) {
+        const targetDate = normalizeScheduleDate(new Date(data.assignedDate))
+        const prevDate = new Date(targetDate)
+        prevDate.setUTCDate(prevDate.getUTCDate() - 1)
+        const nextDate = new Date(targetDate)
+        nextDate.setUTCDate(nextDate.getUTCDate() + 1)
+
+        const existing = await this.employeeShiftRepo.listByEmployeesAndDateRange(
+          [data.employeeId],
+          prevDate,
+          nextDate,
+        )
+        const filtered = existing.filter(
+          (row) =>
+            !(
+              row.shiftId === data.shiftId &&
+              normalizeScheduleDate(new Date(row.assignedDate)).getTime() === targetDate.getTime()
+            ),
+        )
+        const overlap = hasOverlappingShifts([
+          ...filtered.map((row) => ({
+            employeeShiftId: row.id,
+            date: row.assignedDate,
+            shift: row.shift,
+          })),
+          {
+            employeeShiftId: "candidate",
+            date: targetDate,
+            shift: candidateShift,
+          },
+        ])
+        if (overlap) {
+          throw new AppError(
+            ATTENDANCE_ERROR_MESSAGES.SHIFT_OVERLAP_CONFLICT,
+            HttpStatusCode.CONFLICT,
+            "ScheduleService",
+          )
+        }
+      }
+    }
+
     return this.employeeShiftRepo.overrideShift(data)
   }
 

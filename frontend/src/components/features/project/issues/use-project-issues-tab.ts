@@ -1,4 +1,6 @@
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useTaskUrlFilters } from "@/hooks/project/use-task-url-filters"
+import { useDebounce } from "@/hooks/use-debounce"
 import { i18n } from "@/i18n"
 import { projectTaskStatusApi } from "@/lib/api/project-task-status.api"
 import { taskApi } from "@/lib/api/task.api"
@@ -7,9 +9,9 @@ import type { IProjectMember } from "@/types/project.types"
 import type { ITask, TaskPriority, TaskTracker } from "@/types/task.types"
 import { extractErrorMessage } from "@/utils/error-helper"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
 import { useIssuesCustomQueries } from "./use-issues-custom-queries"
@@ -129,26 +131,20 @@ export function useProjectIssuesTab({ projectId, user }: IUseProjectIssuesTabPro
     enabled: !!projectId,
   })
 
-  useEffect(() => {
-    setCurrentPage(1)
-  }, [
-    issueSearch,
-    trackerFilter,
-    statusFilter,
-    priorityFilter,
-    assigneeFilter,
-    createdByIdFilter,
-    setCurrentPage,
-  ])
+  const debouncedIssueSearch = useDebounce(issueSearch, SYSTEM_CONFIG.SEARCH.DEBOUNCE_MS)
 
-  const { data: tasksData, isLoading: isLoadingTasks } = useQuery({
+  const {
+    data: tasksData,
+    isLoading: isLoadingTasks,
+    isFetching: isFetchingTasks,
+  } = useQuery({
     queryKey: [
       "tasks",
       "project",
       projectId,
       currentPage,
       pageSize,
-      issueSearch,
+      debouncedIssueSearch,
       trackerFilter,
       statusFilter,
       priorityFilter,
@@ -162,7 +158,7 @@ export function useProjectIssuesTab({ projectId, user }: IUseProjectIssuesTabPro
         projectId,
         page: currentPage,
         limit: pageSize,
-        search: issueSearch || undefined,
+        search: debouncedIssueSearch.trim() || undefined,
         tracker: trackerFilter === ALL_FILTER_VALUE ? undefined : (trackerFilter as TaskTracker),
         statusId: statusFilter === ALL_FILTER_VALUE ? undefined : statusFilter,
         priority:
@@ -173,6 +169,7 @@ export function useProjectIssuesTab({ projectId, user }: IUseProjectIssuesTabPro
         sortOrder: sortOrder as "asc" | "desc",
       }),
     enabled: !!projectId,
+    placeholderData: keepPreviousData,
   })
 
   const tasks = tasksData?.data || []
@@ -216,6 +213,7 @@ export function useProjectIssuesTab({ projectId, user }: IUseProjectIssuesTabPro
     tasks,
     statuses,
     isLoadingTasks,
+    isFetchingTasks,
     currentPage,
     setCurrentPage,
     pageSize,

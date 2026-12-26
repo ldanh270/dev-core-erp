@@ -1,3 +1,4 @@
+import { ATTENDANCE_STATUS, IAttendanceStatus } from "@/configs/entities/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { isPayrollDemoAttendanceDate } from "@/scripts/seeders/payroll-demo.config.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
@@ -92,15 +93,15 @@ export class AttendanceRecordsSeeder implements ISeeder {
       let checkOutAt = null
       let lateMinutes = 0
       let totalWorkMinutes = 0
-      let status = "on_time" as any
+      let status: IAttendanceStatus = ATTENDANCE_STATUS.ON_TIME
 
       if (isAbsent) {
-        status = "absent" as any
+        status = ATTENDANCE_STATUS.ABSENT
       } else {
         if (isLate) {
           lateMinutes = faker.number.int({ min: 15, max: 45 })
           checkInDate.setMinutes(checkInDate.getMinutes() + lateMinutes)
-          status = "late" as any
+          status = ATTENDANCE_STATUS.LATE
         }
 
         if (isOvertime) {
@@ -114,10 +115,11 @@ export class AttendanceRecordsSeeder implements ISeeder {
         checkInAt = checkInDate
         checkOutAt = checkOutDate
 
-        totalWorkMinutes =
-          getShiftDurationMinutes(workingShift.startTime, workingShift.endTime) -
-          lateMinutes +
-          overtimeMinutes
+        // Keep regular work minutes strictly inside the shift; OT is never auto-added without approval.
+        totalWorkMinutes = Math.max(
+          0,
+          getShiftDurationMinutes(workingShift.startTime, workingShift.endTime) - lateMinutes,
+        )
       }
 
       recordsToCreate.push({
@@ -131,6 +133,7 @@ export class AttendanceRecordsSeeder implements ISeeder {
         checkOutLat: checkOutAt ? workingShift.gpsLat : null,
         checkOutLng: checkOutAt ? workingShift.gpsLng : null,
         status,
+        punchIssue: "NONE" as const,
         lateMinutes,
         earlyLeaveMinutes: 0,
         overtimeMinutes: 0,

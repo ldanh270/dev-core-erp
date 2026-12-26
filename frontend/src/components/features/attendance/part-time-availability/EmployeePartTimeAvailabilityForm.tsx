@@ -1,4 +1,4 @@
-import { PageCard, PageHeader, SectionHeader } from "@/components/common"
+import { PageCard, PageHeader } from "@/components/common"
 import { WeekPickerActions } from "@/components/features/attendance/calendar/WeekPickerActions"
 import { AvailabilityWeekGrid } from "@/components/features/attendance/part-time-availability/AvailabilityWeekGrid"
 import { Button } from "@/components/ui/button"
@@ -190,48 +190,48 @@ export function EmployeePartTimeAvailabilityForm({
 
       <EmployeeAvailabilityStatusAlerts availability={availability} />
 
-      <PageCard padding="lg" className="space-y-5">
-        <SectionHeader
-          title={t("attendance:partTime.employeeForm.scheduleTitle")}
-          action={
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-8  rounded-full"
-                disabled={!canGoToPreviousWeek}
-                onClick={() => {
-                  onShiftWeek(-1)
-                }}
-                aria-label={t("attendance:partTime.weekNav.previousWeek")}
-              >
-                <ChevronLeft className="size-4 " />
-              </Button>
-              <WeekPickerActions
-                weekStartIso={weekStartKey}
-                weekRangeLabel={weekRangeLabel}
-                minWeekStartIso={earliestWeekStartKey}
-                defaultWeekStart={earliestWeekStart}
-                defaultWeekLabel={t("attendance:partTime.weekNav.nextUpcomingWeek")}
-                onWeekStartChange={onWeekStartChange}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-8  rounded-full"
-                onClick={() => {
-                  onShiftWeek(1)
-                }}
-                aria-label={t("attendance:partTime.weekNav.nextWeek")}
-              >
-                <ChevronRight className="size-4 " />
-              </Button>
-            </div>
-          }
-        />
-
+      <PageCard
+        padding="lg"
+        title={t("attendance:partTime.employeeForm.scheduleTitle")}
+        headerAction={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-8  rounded-full"
+              disabled={!canGoToPreviousWeek}
+              onClick={() => {
+                onShiftWeek(-1)
+              }}
+              aria-label={t("attendance:partTime.weekNav.previousWeek")}
+            >
+              <ChevronLeft className="size-4 " />
+            </Button>
+            <WeekPickerActions
+              weekStartIso={weekStartKey}
+              weekRangeLabel={weekRangeLabel}
+              minWeekStartIso={earliestWeekStartKey}
+              defaultWeekStart={earliestWeekStart}
+              defaultWeekLabel={t("attendance:partTime.weekNav.nextUpcomingWeek")}
+              onWeekStartChange={onWeekStartChange}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="size-8  rounded-full"
+              onClick={() => {
+                onShiftWeek(1)
+              }}
+              aria-label={t("attendance:partTime.weekNav.nextWeek")}
+            >
+              <ChevronRight className="size-4 " />
+            </Button>
+          </div>
+        }
+        bodyClassName="space-y-5"
+      >
         <AvailabilityWeekGrid
           weekStart={weekStart}
           days={days}

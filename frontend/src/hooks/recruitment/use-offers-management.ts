@@ -1,11 +1,16 @@
 import type { IDataTableTabItem } from "@/components/common"
 import { RECRUITMENT_OFFER_STATUS, getOfferStatusLabel } from "@/config/entities/recruitment.config"
-import { useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
+import { useOfferStats, useOffers, useSendOffer } from "@/hooks/recruitment/use-recruitment-queries"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
+import { offerApi } from "@/lib/api/recruitment.api"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
 
 import { useCallback, useMemo, useState } from "react"
+
+import { useQueryClient } from "@tanstack/react-query"
 
 const OFFER_TAB_IDS = [
   "all",
@@ -30,6 +35,7 @@ export interface IUseOffersManagementReturn {
     items: IDataTableTabItem[]
     activeTab: string
     onTabChange: (id: string) => void
+    onTabHover: (id: string) => void
   }
   selectedOffer: IRecruitmentOffer | null
   viewOfferOpen: boolean
@@ -37,6 +43,7 @@ export interface IUseOffersManagementReturn {
   handleViewDetails: (offer: IRecruitmentOffer) => void
   filteredOffers: IRecruitmentOffer[]
   isLoading: boolean
+  isFetching: boolean
   totalItems: number
   totalPages: number
   hasPermission: (permission: string) => boolean
@@ -44,16 +51,26 @@ export interface IUseOffersManagementReturn {
 }
 
 /**
- * Custom hook managing state, pagination, tab filtering, and view modals for OffersPage.
- * Decouples state from UI presentation per Tier 1 orchestration rules.
+ * Custom hook managing URL-synced server-side pagination, status tabs with hover prefetch,
+ * search, and detail modals for OffersPage.
  */
 export function useOffersManagement(): IUseOffersManagementReturn {
   const { t } = useLocale()
   const { hasPermission } = usePermission()
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-  const [keyword, setKeyword] = useState("")
-  const [activeTab, setActiveTab] = useState("all")
+  const queryClient = useQueryClient()
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize: handlePageSizeChange,
+    search: keyword,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab: handleTabChange,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
+    tabParamKey: QUERY_PARAMS.STATUS,
+  })
   const [selectedOffer, setSelectedOffer] = useState<IRecruitmentOffer | null>(null)
   const [viewOfferOpen, setViewOfferOpen] = useState(false)
 
@@ -62,34 +79,33 @@ export function useOffersManagement(): IUseOffersManagementReturn {
     setViewOfferOpen(true)
   }, [])
 
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handleTabChange = useCallback((tab: string) => {
-    setActiveTab(tab)
-    setPage(1)
-  }, [])
-
-  const handlePageSizeChange = useCallback((size: number) => {
-    setPageSize(size)
-    setPage(1)
-  }, [])
-
-  const { data, isLoading } = useOffers({ page, pageSize })
+  const { data, isLoading, isFetching } = useOffers({
+    status: activeTab !== "all" ? activeTab : undefined,
+    search: keyword.trim() || undefined,
+    page,
+    pageSize,
+  })
+  const { data: stats } = useOfferStats()
   const sendOffer = useSendOffer()
 
   const offers = useMemo(() => data?.data ?? [], [data?.data])
   const meta = data?.meta
 
-  const tabCounts = useMemo(() => {
-    const counts = new Map<string, number>([["all", offers.length]])
-    for (const offer of offers) {
-      counts.set(offer.status, (counts.get(offer.status) ?? 0) + 1)
-    }
-    return counts
-  }, [offers])
+  const handleTabHover = useCallback(
+    (tabId: string) => {
+      const nextQuery = {
+        status: tabId !== "all" ? tabId : undefined,
+        search: keyword.trim() || undefined,
+        page: 1,
+        pageSize,
+      }
+      void queryClient.prefetchQuery({
+        queryKey: ["recruitment", "offers", nextQuery],
+        queryFn: () => offerApi.list(nextQuery),
+      })
+    },
+    [keyword, pageSize, queryClient],
+  )
 
   const tabsConfig = useMemo(
     () => ({
@@ -99,35 +115,21 @@ export function useOffersManagement(): IUseOffersManagementReturn {
           tabId === "all"
             ? t("recruitment:interviewsOffers.offersPage.tabs.all")
             : getOfferStatusLabel(tabId),
-        count: tabCounts.get(tabId) ?? 0,
+        count:
+          tabId === "all"
+            ? (stats?.total ?? 0)
+            : (((stats?.byStatus ? Reflect.get(stats.byStatus, tabId) : 0) as number | undefined) ??
+              0),
       })),
       activeTab,
       onTabChange: handleTabChange,
+      onTabHover: handleTabHover,
     }),
-    [activeTab, tabCounts, handleTabChange, t],
+    [activeTab, stats, handleTabChange, handleTabHover, t],
   )
 
-  const filteredOffers = useMemo(() => {
-    return offers.filter((offer) => {
-      if (activeTab !== "all" && offer.status !== activeTab) return false
-
-      const searchStr = keyword.toLowerCase().trim()
-      if (!searchStr) return true
-
-      const candidateName = (offer.candidateName ?? offer.candidate?.fullName ?? "").toLowerCase()
-      const jobTitle = (offer.jobTitle ?? "").toLowerCase()
-      const department = (offer.department ?? "").toLowerCase()
-
-      return (
-        candidateName.includes(searchStr) ||
-        jobTitle.includes(searchStr) ||
-        department.includes(searchStr)
-      )
-    })
-  }, [offers, activeTab, keyword])
-
   const hasActiveFilters = activeTab !== "all" || keyword.trim().length > 0
-  const totalItems = meta?.total ?? filteredOffers.length
+  const totalItems = meta?.total ?? offers.length
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
 
   return {
@@ -144,8 +146,9 @@ export function useOffersManagement(): IUseOffersManagementReturn {
     viewOfferOpen,
     setViewOfferOpen,
     handleViewDetails,
-    filteredOffers,
+    filteredOffers: offers,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     hasPermission,

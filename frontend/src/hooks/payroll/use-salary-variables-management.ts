@@ -3,6 +3,7 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useDeleteSalaryVariable, useSalaryVariables } from "@/hooks/payroll/use-salary-variable"
 import type { ISalaryVariable } from "@/hooks/payroll/use-salary-variable"
 import { useLocale } from "@/hooks/use-locale"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -14,20 +15,28 @@ export type VariableRow = Omit<ISalaryVariable, "value"> & {
 const SYSTEM_VARIABLE_TIMESTAMP = new Date().toISOString()
 
 /**
- * Custom hook to encapsulate SalaryVariables state, pagination, and deletion logic.
- * Adheres strictly to Single Responsibility Principle (SRP).
+ * Custom hook to encapsulate URL-synced SalaryVariables state, pagination, and deletion logic.
  */
 export function useSalaryVariablesManagement() {
   const { t } = useLocale()
   const { data: userVariables, isLoading } = useSalaryVariables()
   const deleteMutation = useDeleteSalaryVariable()
 
-  const [activeTab, setActiveTab] = useState<string>("all")
+  const {
+    page,
+    setPage,
+    pageSize: limit,
+    setPageSize: handlePageSizeChange,
+    search: searchTerm,
+    setSearch: handleSearch,
+    activeTab,
+    setActiveTab: handleTabChange,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
+
   const [view, setView] = useState<FormViewMode>(FORM_VIEW_MODE.LIST)
   const [selectedVariable, setSelectedVariable] = useState<ISalaryVariable | null>(null)
-  const [searchTerm, setSearchTerm] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
 
   const handleCreate = useCallback(() => {
     setSelectedVariable(null)
@@ -44,11 +53,6 @@ export function useSalaryVariablesManagement() {
   const handleCloseForm = useCallback(() => {
     setView(FORM_VIEW_MODE.LIST)
     setSelectedVariable(null)
-  }, [])
-
-  const handleSearch = useCallback((val: string) => {
-    setSearchTerm(val)
-    setPage(1)
   }, [])
 
   const systemVariables: VariableRow[] = useMemo(
@@ -148,11 +152,12 @@ export function useSalaryVariablesManagement() {
   }, [allVariables, activeTab, searchTerm])
 
   const totalPages = Math.ceil(filteredVariables.length / limit) || 1
+  const safePage = Math.min(Math.max(page, 1), totalPages)
 
   const paginatedVariables = useMemo(() => {
-    const start = (page - 1) * limit
+    const start = (safePage - 1) * limit
     return filteredVariables.slice(start, start + limit)
-  }, [filteredVariables, page, limit])
+  }, [filteredVariables, safePage, limit])
 
   const systemCount = systemVariables.length
   const customCount = userVariables?.length ?? 0
@@ -161,14 +166,15 @@ export function useSalaryVariablesManagement() {
   return {
     variables: paginatedVariables,
     isLoading,
+    searchTerm,
     totalItems: filteredVariables.length,
     totalPages,
-    currentPage: page,
+    currentPage: safePage,
     setCurrentPage: setPage,
     pageSize: limit,
-    setPageSize: setLimit,
+    setPageSize: handlePageSizeChange,
     activeTab,
-    setActiveTab,
+    setActiveTab: handleTabChange,
     view,
     selectedVariable,
     systemCount,

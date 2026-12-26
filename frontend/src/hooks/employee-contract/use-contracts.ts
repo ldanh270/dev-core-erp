@@ -19,7 +19,7 @@ import type {
   IUpdateContractPayload,
 } from "@/types/employee-contract.types"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
 const CONTRACT_MESSAGES = {
   get CREATE(): string {
@@ -46,12 +46,14 @@ export function useContracts(params?: {
   employeeId?: string
   status?: string
   type?: string
+  search?: string
   page?: number
   limit?: number
 }) {
   return useQuery({
     queryKey: [...CONTRACT_QUERY_KEYS.LIST, params],
     queryFn: () => getContracts(params),
+    placeholderData: keepPreviousData,
   })
 }
 

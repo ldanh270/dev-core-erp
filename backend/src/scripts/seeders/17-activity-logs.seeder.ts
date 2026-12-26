@@ -1,3 +1,4 @@
+import { ACTIVITY_ACTION } from "@/configs/auth/auth.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
@@ -26,8 +27,8 @@ export class ActivityLogsSeeder implements ISeeder {
       for (let i = 0; i < numLogs; i++) {
         const isLogin = Math.random() > 0.2 // 80% login, 20% something else (like logout or failed)
         const actionType = isLogin
-          ? "login"
-          : faker.helpers.arrayElement(["logout", "failed_login"])
+          ? ACTIVITY_ACTION.LOGIN
+          : faker.helpers.arrayElement([ACTIVITY_ACTION.LOGOUT, ACTIVITY_ACTION.FAILED_LOGIN])
 
         const createdAt = faker.date.recent({ days: 14 })
         const expiresAt = new Date(createdAt)
@@ -35,7 +36,7 @@ export class ActivityLogsSeeder implements ISeeder {
 
         logsToCreate.push({
           employeeId: emp.id,
-          actionType: actionType as any,
+          actionType,
           ipAddress: faker.internet.ipv4(),
           details: {
             userAgent: faker.internet.userAgent(),

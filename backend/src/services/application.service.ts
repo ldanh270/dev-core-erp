@@ -94,6 +94,14 @@ export class ApplicationService implements IApplicationService {
       case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
         await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
         if (data.detail.swapWithEmployeeId) {
+          if (data.detail.swapWithEmployeeId === data.employeeId) {
+            throw new AppError(
+              APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_SELF_FORBIDDEN,
+              HttpStatusCode.BAD_REQUEST,
+              ErrorLayer.SERVICE,
+              "SHIFT_SWAP_SELF_FORBIDDEN",
+            )
+          }
           await this._validateEmployeeExists(data.detail.swapWithEmployeeId)
         }
         if (data.detail.swapWithShiftId && data.detail.swapWithEmployeeId) {
@@ -105,11 +113,24 @@ export class ApplicationService implements IApplicationService {
         }
         break
 
-      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
         await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
         break
 
-      // work_from_home, business_trip, regime, resignation — no extra ownership checks
+      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+        await this._validateForgotCardNotOnApprovedLeave(data.detail.employeeShiftId)
+        break
+
+      case APPLICATION_TYPES.REGIME.LABEL:
+        await this._validateRegimeApplication(
+          data.detail.regimeCategoryId,
+          data.detail.lateMinutes ?? 0,
+          data.detail.earlyMinutes ?? 0,
+        )
+        break
+
+      // resignation, recruitment — no extra shift ownership checks
       case APPLICATION_TYPES.RESIGNATION.LABEL:
       default:
         break
@@ -598,6 +619,53 @@ export class ApplicationService implements IApplicationService {
     }
   }
 
+  /** Rejects forgot-card corrections for shifts already locked by an approved leave record. */
+  private async _validateForgotCardNotOnApprovedLeave(employeeShiftId: string): Promise<void> {
+    const existing = await prisma.attendanceRecord.findUnique({
+      where: { employeeShiftId },
+      include: { realShift: { select: { isPaidLeave: true, isUnpaidLeave: true } } },
+    })
+    if (existing?.realShift?.isPaidLeave || existing?.realShift?.isUnpaidLeave) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.FORGOT_CARD_ON_LEAVE_SHIFT,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+        "FORGOT_CARD_ON_LEAVE_SHIFT",
+      )
+    }
+  }
+
+  /** Ensures requested regime allowance minutes do not exceed the chosen category limits. */
+  private async _validateRegimeApplication(
+    regimeCategoryId: string,
+    lateMinutes: number,
+    earlyMinutes: number,
+  ): Promise<void> {
+    const category = await prisma.regimeCategory.findUnique({
+      where: { id: regimeCategoryId },
+      select: { maxLateMinutes: true, maxEarlyMinutes: true },
+    })
+    if (!category) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REGIME_CATEGORY_NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "REGIME_CATEGORY_NOT_FOUND",
+      )
+    }
+    if (lateMinutes > category.maxLateMinutes || earlyMinutes > category.maxEarlyMinutes) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REGIME_MINUTES_EXCEED_LIMIT(
+          category.maxLateMinutes,
+          category.maxEarlyMinutes,
+        ),
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "REGIME_MINUTES_EXCEED_LIMIT",
+      )
+    }
+  }
+
   /**
    * §V5: Verifies that the specified employeeShift belongs to the requester.
    *
@@ -643,13 +711,18 @@ export class ApplicationService implements IApplicationService {
    * @throws {AppError} If either the start or end date does not match the shift's assigned date.
    */
   private async _validateOvertimeDates(
-    employeeShiftId: string,
+    _employeeShiftId: string,
     startDate: Date,
     endDate: Date,
   ): Promise<void> {
-    // Date validation removed to avoid timezone mismatch issues between client and server.
-    // The frontend already filters shifts by the selected date, and ownership is validated.
-    return
+    if (endDate.getTime() <= startDate.getTime()) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.OVERTIME_INVALID_RANGE,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "OVERTIME_INVALID_RANGE",
+      )
+    }
   }
 
   /**

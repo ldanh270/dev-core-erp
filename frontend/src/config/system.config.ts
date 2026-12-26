@@ -16,6 +16,10 @@ export const SYSTEM_CONFIG = {
   HTTP: {
     TIMEOUT_MS: 30_000,
   },
+  QUERY: {
+    /** Default TanStack Query freshness window so switching back to cached tabs avoids redundant refetches. */
+    STALE_TIME_MS: 30_000,
+  },
   PAGINATION: {
     DEFAULT_PAGE: 1,
     EMPTY_COUNT: 0,

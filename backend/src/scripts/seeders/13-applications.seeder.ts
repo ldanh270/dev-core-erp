@@ -1,3 +1,8 @@
+import {
+  APPLICATION_STATUS,
+  APPLICATION_TYPES,
+  IApplicationType,
+} from "@/configs/entities/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
@@ -25,7 +30,11 @@ export class ApplicationsSeeder implements ISeeder {
     for (let i = 0; i < 15; i++) {
       const emp = faker.helpers.arrayElement(employees)
       const isApproved = Math.random() > 0.3 // 70% approved
-      const types = ["leave", "overtime", "work_from_home"]
+      const types: IApplicationType[] = [
+        APPLICATION_TYPES.LEAVE.LABEL,
+        APPLICATION_TYPES.OVERTIME.LABEL,
+        APPLICATION_TYPES.WORK_FROM_HOME.LABEL,
+      ]
       const type = faker.helpers.arrayElement(types)
 
       const startDate = faker.date.recent({ days: 30 })
@@ -34,8 +43,8 @@ export class ApplicationsSeeder implements ISeeder {
 
       applicationsToCreate.push({
         employeeId: emp.id,
-        type: type as any,
-        status: isApproved ? ("approved" as any) : ("pending" as any),
+        type,
+        status: isApproved ? APPLICATION_STATUS.APPROVED : APPLICATION_STATUS.PENDING,
         startDate,
         endDate,
         reason: faker.lorem.sentence(),

@@ -91,6 +91,7 @@ export default function ActivityLogs() {
         widthClassName: "w-full sm:max-w-lg",
       }}
       isLoading={isLoading}
+      isFetching={isFetching}
       emptyState={{
         title: t("security:accessLogs.activityLogs.empty.title"),
         description: t("security:accessLogs.activityLogs.empty.description"),

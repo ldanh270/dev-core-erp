@@ -93,7 +93,7 @@ function PaginationEllipsis({ className, ...props }: React.ComponentProps<"span"
       aria-hidden
       data-slot="pagination-ellipsis"
       className={cn(
-        "flex aspect-square min-w-8 min-h-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
+        "relative flex aspect-square min-w-8 min-h-8 items-center justify-center [&_svg:not([class*='size-'])]:size-4",
         className,
       )}
       {...props}

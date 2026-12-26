@@ -24,6 +24,7 @@ export default function EmployeeSalary() {
     totalItems,
     totalPages,
     isEmployeesLoading,
+    isEmployeesFetching,
     templates,
     configDialogOpen,
     setConfigDialogOpen,
@@ -54,6 +55,7 @@ export default function EmployeeSalary() {
         data={employees}
         columns={columns}
         isLoading={isEmployeesLoading}
+        isFetching={isEmployeesFetching}
         keyExtractor={(emp) => emp.id}
         search={{
           value: searchQuery,

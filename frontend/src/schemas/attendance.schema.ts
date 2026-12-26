@@ -16,7 +16,6 @@ export const shiftFormSchema = z
     endTime: z.string().regex(TIME_INPUT_PATTERN, SHIFT_FORM.TIME_FORMAT),
     breakStartTime: z.string(),
     breakEndTime: z.string(),
-    gracePeriodMinutes: z.string(),
     workDayValue: z.string(),
     gpsLat: z.number({ message: SHIFT_FORM.LATITUDE_NUMBER }).optional(),
     gpsLng: z.number({ message: SHIFT_FORM.LONGITUDE_NUMBER }).optional(),
@@ -24,9 +23,21 @@ export const shiftFormSchema = z
       .number({ message: SHIFT_FORM.RADIUS_NUMBER })
       .min(MIN_GEOFENCE_RADIUS_METERS, `Minimum radius is ${MIN_GEOFENCE_RADIUS_METERS}m`)
       .optional(),
+    requireGps: z.boolean(),
+    timezone: z.string().trim(),
     isActive: z.boolean(),
   })
   .superRefine((values, context) => {
+    if (
+      values.requireGps &&
+      (values.gpsLat == null || values.gpsLng == null || values.gpsRadiusMeters == null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["gpsLat"],
+        message: "Vui lòng cấu hình tọa độ và bán kính GPS khi bật yêu cầu GPS",
+      })
+    }
     const hasStart = values.breakStartTime !== ""
     const hasEnd = values.breakEndTime !== ""
     if (hasStart !== hasEnd) {
@@ -37,19 +48,30 @@ export const shiftFormSchema = z
       })
       return
     }
-    if (
-      hasStart &&
-      !(
-        values.startTime < values.breakStartTime &&
-        values.breakStartTime < values.breakEndTime &&
-        values.breakEndTime < values.endTime
-      )
-    ) {
-      context.addIssue({
-        code: "custom",
-        path: ["breakStartTime"],
-        message: SHIFT_FORM.BREAK_OUTSIDE_SHIFT,
-      })
+    if (hasStart) {
+      const toMinutes = (hhmm: string) => {
+        const [hours, minutes] = hhmm.split(":").map(Number)
+        return hours * 60 + minutes
+      }
+      const start = toMinutes(values.startTime)
+      const end = toMinutes(values.endTime)
+      const breakStart = toMinutes(values.breakStartTime)
+      const breakEnd = toMinutes(values.breakEndTime)
+      const dayMinutes = 1440
+      const shiftDuration = end >= start ? end - start : dayMinutes - start + end
+      const breakStartOffset = (breakStart - start + dayMinutes) % dayMinutes
+      const breakEndOffset = (breakEnd - start + dayMinutes) % dayMinutes
+      if (!(
+        breakStartOffset > 0 &&
+        breakStartOffset < breakEndOffset &&
+        breakEndOffset < shiftDuration
+      )) {
+        context.addIssue({
+          code: "custom",
+          path: ["breakStartTime"],
+          message: SHIFT_FORM.BREAK_OUTSIDE_SHIFT,
+        })
+      }
     }
   })
 
@@ -66,6 +88,9 @@ export function buildGpsPayload(
   values: ShiftFormValues,
   options: { isUpdate: boolean; hadGps: boolean },
 ): IGpsConfig | null | undefined {
+  if (!values.requireGps) {
+    return options.isUpdate || options.hadGps ? null : undefined
+  }
   const { gpsLat, gpsLng, gpsRadiusMeters } = values
   if (gpsLat != null && gpsLng != null && gpsRadiusMeters != null) {
     return { lat: gpsLat, lng: gpsLng, radiusMeters: gpsRadiusMeters }

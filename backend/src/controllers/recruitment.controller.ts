@@ -22,8 +22,10 @@ import {
   createScorecardSchema,
   importRecruitmentIntakeSchema,
   listApplicationsQuerySchema,
+  listBackgroundChecksQuerySchema,
   listCandidatesQuerySchema,
   listJobPostingsQuerySchema,
+  listOffersQuerySchema,
   listRequisitionsQuerySchema,
   moveKanbanSchema,
   offerActionReasonSchema,
@@ -617,9 +619,8 @@ export class RecruitmentController {
   }
 
   listOffers = async (req: IAuthRequest, res: Response, next: NextFunction) => {
-    const page = req.query.page ? parseInt(req.query.page as string) : undefined
-    const pageSize = req.query.pageSize ? parseInt(req.query.pageSize as string) : undefined
-    const result = await recruitmentOfferService.list({ page, pageSize })
+    const query = this.parseQuery(listOffersQuerySchema, req.query)
+    const result = await recruitmentOfferService.list(query)
     this.sendSuccess(res, result)
   }
 
@@ -684,10 +685,8 @@ export class RecruitmentController {
   }
 
   listBackgroundChecks = async (req: IAuthRequest, res: Response, next: NextFunction) => {
-    const page = req.query.page ? parseInt(req.query.page as string) : undefined
-    const pageSize = req.query.pageSize ? parseInt(req.query.pageSize as string) : undefined
-    const status = req.query.status as string | undefined
-    const result = await backgroundCheckService.list({ page, pageSize, status })
+    const query = this.parseQuery(listBackgroundChecksQuerySchema, req.query)
+    const result = await backgroundCheckService.list(query)
     this.sendSuccess(res, result)
   }
 

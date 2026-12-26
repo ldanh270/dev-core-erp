@@ -1,26 +1,33 @@
+import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useCandidates } from "@/hooks/recruitment/use-recruitment-queries"
-import { useDebounce } from "@/hooks/use-debounce"
 import { usePermission } from "@/hooks/use-permission"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { ICandidate } from "@/types/recruitment.types"
 
 import { useCallback, useState } from "react"
 
 /**
- * Manages candidates directory state, query debouncing, pagination,
+ * Manages candidates directory state, URL-synced server-side search/pagination,
  * and view navigation to preserve Tier 1 separation of concerns.
  */
 export function useCandidatesManagement() {
-  const [page, setPage] = useState(1)
-  const [pageSize, setPageSize] = useState(20)
-  const [keyword, setKeyword] = useState("")
-  const debouncedKeyword = useDebounce(keyword, 400)
+  const {
+    page,
+    setPage,
+    pageSize,
+    setPageSize: handlePageSizeChange,
+    search: keyword,
+    setSearch: handleSearch,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.MEDIUM_LIMIT,
+  })
   const [selectedCandidate, setSelectedCandidate] = useState<ICandidate | null>(null)
   const [viewCandidateOpen, setViewCandidateOpen] = useState(false)
   const { hasPermission } = usePermission()
 
-  const { data, isLoading } = useCandidates({
-    keyword: debouncedKeyword || undefined,
+  const { data, isLoading, isFetching } = useCandidates({
+    search: keyword.trim() || undefined,
     page,
     pageSize,
   })
@@ -38,16 +45,6 @@ export function useCandidatesManagement() {
     }
   }, [])
 
-  const handleSearch = useCallback((val: string) => {
-    setKeyword(val)
-    setPage(1)
-  }, [])
-
-  const handlePageSizeChange = useCallback((val: number) => {
-    setPageSize(val)
-    setPage(1)
-  }, [])
-
   const totalPages = meta ? Math.max(1, Math.ceil(meta.total / pageSize)) : 1
   const totalItems = meta?.total ?? candidates.length
 
@@ -60,6 +57,7 @@ export function useCandidatesManagement() {
     handleSearch,
     candidates,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     selectedCandidate,

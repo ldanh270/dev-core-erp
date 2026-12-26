@@ -37,13 +37,47 @@ interface IBackendAuditLog {
   createdAt: string
 }
 
-interface IPaginatedLogs {
-  data: IBackendAuditLog[]
+interface IBackendActivityLogItem {
+  id: string
+  employeeId?: string | null
+  employeeName?: string | null
+  category: string
+  actionType: string
+  ipAddress?: string | null
+  details?: Record<string, unknown> | string | null
+  createdAt: string
+}
+
+interface IPaginatedLogs<T = IBackendAuditLog> {
+  data: T[]
   meta: {
     total: number
     page: number
     limit: number
     totalPages: number
+  }
+}
+
+/**
+ * Normalizes personal activity log items from `/auth/me/activity-logs` into `IActivityLogItem`.
+ */
+function mapActivityLogItem(log: IBackendActivityLogItem): IActivityLogItem {
+  const details =
+    typeof log.details === "string"
+      ? log.details
+      : log.details
+        ? JSON.stringify(log.details, null, 2)
+        : null
+
+  return {
+    id: log.id,
+    employeeId: log.employeeId ?? null,
+    employeeName: log.employeeName ?? null,
+    category: log.category,
+    actionType: log.actionType,
+    ipAddress: log.ipAddress ?? null,
+    details,
+    createdAt: log.createdAt,
   }
 }
 
@@ -115,7 +149,8 @@ export const securityApi = {
       page: query?.page,
       limit: query?.limit,
       actorId: query?.employeeId,
-      category: query?.category,
+      search: query?.search,
+      category: query?.category && query.category !== "ALL" ? query.category : undefined,
       actionType: query?.actionType,
       fromDate: query?.fromDate,
       toDate: query?.toDate,
@@ -137,13 +172,13 @@ export const securityApi = {
     query?: IActivityLogQuery,
     config?: AxiosRequestConfig,
   ): Promise<IPaginatedActivityLogsDto> => {
-    const response = await apiClient.get<IApiResponse<IPaginatedLogs>>(
+    const response = await apiClient.get<IApiResponse<IPaginatedLogs<IBackendActivityLogItem>>>(
       API_ENDPOINTS.SECURITY.MY_ACTIVITY_LOGS,
       { params: query, ...config },
     )
     const paginated = response.data.data
     return {
-      data: (paginated.data || []).map(mapAuditToActivity),
+      data: (paginated.data || []).map(mapActivityLogItem),
       meta: paginated.meta,
     }
   },
@@ -156,10 +191,10 @@ export const securityApi = {
   },
 
   getMyLogDetail: async (id: string): Promise<IActivityLogItem> => {
-    const response = await apiClient.get<IApiResponse<IBackendAuditLog>>(
+    const response = await apiClient.get<IApiResponse<IBackendActivityLogItem>>(
       API_ENDPOINTS.SECURITY.MY_ACTIVITY_LOG_DETAIL(id),
     )
-    return mapAuditToActivity(response.data.data)
+    return mapActivityLogItem(response.data.data)
   },
 
   listRoles: async (params?: {

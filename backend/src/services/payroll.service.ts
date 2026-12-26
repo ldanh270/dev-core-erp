@@ -1,8 +1,4 @@
-import {
-  APPLICATION_STATUS,
-  ATTENDANCE_STATUS,
-  EMPLOYEE_SHIFT_STATUS,
-} from "@/configs/entities/attendance.config.ts"
+import { APPLICATION_STATUS, ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { LEAVE_ADJUSTMENT_TYPE } from "@/configs/entities/leave.config.ts"
 import {
@@ -32,10 +28,12 @@ import {
   PayslipWithDetails,
 } from "@/types/payroll.types.ts"
 import { IApprovedSpentTimePayrollRow, ISpentTimeRepository } from "@/types/spent-time.types.ts"
+import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-schedule.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { evaluateFormula } from "@/utils/formula-engine.util.ts"
 import { logger } from "@/utils/logger.util.ts"
+import { resolveExcusedAttendanceMinutes } from "@/utils/payroll/resolve-excused-attendance-minutes.util.ts"
 import {
   pickPartTimePayrollContext,
   resolvePartTimePayrollVariables,
@@ -154,8 +152,8 @@ export class PayrollService implements IPayrollService {
           })
         ).data
 
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const periodStart = new Date(Date.UTC(year, month - 1, 1))
+    const periodEnd = new Date(Date.UTC(year, month, 0))
 
     const allEmployeeIds = employees.map((e) => e.id)
     const ptEmployeeIds: string[] = []
@@ -184,11 +182,13 @@ export class PayrollService implements IPayrollService {
             where: {
               employeeId: { in: ftEmployeeIds },
               status: APPLICATION_STATUS.APPROVED,
-              type: { in: [ApplicationType.LEAVE, ApplicationType.LATE_EARLY] },
+              type: {
+                in: [ApplicationType.LEAVE, ApplicationType.LATE_EARLY, ApplicationType.REGIME],
+              },
               startDate: { lte: periodEnd },
               endDate: { gte: periodStart },
             },
-            include: { leaveDetail: true, lateEarlyDetail: true },
+            include: { leaveDetail: true, lateEarlyDetail: true, regimeDetail: true },
           })
         : Promise.resolve([]),
       this.loadActiveSalaryConfigsMap(allEmployeeIds, periodStart),
@@ -454,28 +454,27 @@ export class PayrollService implements IPayrollService {
     config: EmployeeSalaryConfigWithTemplate,
     attendanceRecords: IAttendanceRecordDTO[],
     approvedApps: Array<
-      Application & { lateEarlyDetail: { isLate: boolean; durationMinutes: number } | null }
+      Application & {
+        lateEarlyDetail: {
+          employeeShiftId: string
+          isLate: boolean
+          durationMinutes: number
+        } | null
+        regimeDetail: { lateMinutes: number; earlyMinutes: number } | null
+      }
     >,
     variablesContext: Record<string, number>,
     encashedLeaveDays = 0,
   ): Extract<ComputedPayslipDraft, { kind: "template" }> {
     const attendance = this.summarizeAttendance(attendanceRecords)
+    const excused = resolveExcusedAttendanceMinutes({
+      records: attendanceRecords,
+      approvedLateEarlyApps: approvedApps,
+      approvedRegimeApps: approvedApps,
+    })
 
-    let excusedLateMinutes = 0
-    let excusedEarlyMinutes = 0
-
-    for (const app of approvedApps) {
-      if (app.type === "LATE_EARLY" && app.lateEarlyDetail) {
-        if (app.lateEarlyDetail.isLate) {
-          excusedLateMinutes += app.lateEarlyDetail.durationMinutes
-        } else {
-          excusedEarlyMinutes += app.lateEarlyDetail.durationMinutes
-        }
-      }
-    }
-
-    attendance.lateMinutes = Math.max(0, attendance.lateMinutes - excusedLateMinutes)
-    attendance.earlyLeaveMinutes = Math.max(0, attendance.earlyLeaveMinutes - excusedEarlyMinutes)
+    attendance.lateMinutes = excused.effectiveLateMinutes
+    attendance.earlyLeaveMinutes = excused.effectiveEarlyMinutes
 
     const context: Record<string, number> = {
       baseSalary: Number(config.baseSalary),
@@ -881,8 +880,7 @@ export class PayrollService implements IPayrollService {
       )
     }
 
-    const day = new Date(targetDate)
-    day.setHours(0, 0, 0, 0)
+    const day = getAttendanceDateOnly(targetDate)
     const employeeShift = await this.prisma.employeeShift.findFirst({
       where: { employeeId, assignedDate: day },
       include: { shift: true },
@@ -990,8 +988,8 @@ export class PayrollService implements IPayrollService {
     details: Array<{ componentId: string; name: string; type: ComponentType; value: number }>
     dailyWorkLogs: IPayslipDailyWorkLog[]
   } | null> {
-    const periodStart = new Date(year, month - 1, 1)
-    const periodEnd = new Date(year, month, 0)
+    const periodStart = new Date(Date.UTC(year, month - 1, 1))
+    const periodEnd = new Date(Date.UTC(year, month, 0))
     const config = await this.salaryConfigRepo.findActiveByEmployee(employeeId, periodStart)
     if (!config) return null
 
@@ -1013,15 +1011,33 @@ export class PayrollService implements IPayrollService {
       )
     }
 
-    const [attendanceRecords, encashedMap] = await Promise.all([
+    const [attendanceRecords, approvedApps, encashedMap] = await Promise.all([
       this.attendanceRepo.queryRecords({
         employeeId,
         startDate: periodStart.toISOString(),
         endDate: periodEnd.toISOString(),
       }),
+      this.prisma.application.findMany({
+        where: {
+          employeeId,
+          status: APPLICATION_STATUS.APPROVED,
+          type: { in: [ApplicationType.LATE_EARLY, ApplicationType.REGIME] },
+          startDate: { lte: periodEnd },
+          endDate: { gte: periodStart },
+        },
+        include: { lateEarlyDetail: true, regimeDetail: true },
+      }),
       this.loadEncashedLeaveDaysMap([employeeId], year, month),
     ])
-    const attendance = this.summarizeAttendance(attendanceRecords ?? [])
+    const recordsList = attendanceRecords ?? []
+    const attendance = this.summarizeAttendance(recordsList)
+    const excused = resolveExcusedAttendanceMinutes({
+      records: recordsList,
+      approvedLateEarlyApps: approvedApps,
+      approvedRegimeApps: approvedApps,
+    })
+    attendance.lateMinutes = excused.effectiveLateMinutes
+    attendance.earlyLeaveMinutes = excused.effectiveEarlyMinutes
     const details: Array<{
       componentId: string
       name: string
@@ -1173,10 +1189,18 @@ export class PayrollService implements IPayrollService {
       holidayDays: 0,
     }
     records.forEach((record) => {
-      if (record.status === ATTENDANCE_STATUS.ON_TIME || record.status === ATTENDANCE_STATUS.LATE)
-        attendance.workingDays += 1
+      const shiftWorkDayValue = Number(record.employeeShift?.shift?.workDayValue ?? 1)
+      if (
+        record.status === ATTENDANCE_STATUS.ON_TIME ||
+        record.status === ATTENDANCE_STATUS.LATE ||
+        record.status === ATTENDANCE_STATUS.EARLY_LEAVE ||
+        record.status === ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE ||
+        record.status === ATTENDANCE_STATUS.OVERTIME
+      ) {
+        attendance.workingDays += shiftWorkDayValue
+      }
       if (record.status === ATTENDANCE_STATUS.ABSENT) {
-        const leaveWeight = Number(record.realShift?.leaveWorkDayValue ?? 1)
+        const leaveWeight = Number(record.realShift?.leaveWorkDayValue ?? shiftWorkDayValue)
         if (record.realShift?.isPaidLeave) {
           attendance.paidLeaveDays += leaveWeight
           attendance.workingDays += leaveWeight
@@ -1187,9 +1211,6 @@ export class PayrollService implements IPayrollService {
           attendance.absentDays += 1
         }
       }
-      if (record.status === ATTENDANCE_STATUS.OVERTIME) attendance.workingDays += 1
-      if (record.status === (EMPLOYEE_SHIFT_STATUS.HOLIDAY_PENDING as string))
-        attendance.holidayDays += 1
       attendance.overtimeMinutes += record.overtimeMinutes || 0
       attendance.lateMinutes += record.lateMinutes || 0
       attendance.earlyLeaveMinutes += record.earlyLeaveMinutes || 0
@@ -1296,6 +1317,7 @@ export class PayrollService implements IPayrollService {
     if (records.length === 0) return "no_record"
     const priorities = [
       ATTENDANCE_STATUS.ABSENT,
+      ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE,
       ATTENDANCE_STATUS.LATE,
       ATTENDANCE_STATUS.EARLY_LEAVE,
       ATTENDANCE_STATUS.OVERTIME,

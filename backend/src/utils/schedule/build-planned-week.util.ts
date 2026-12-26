@@ -16,10 +16,11 @@ export interface IPlannedWeekShift {
     name: string
     startTime: number
     endTime: number
-    gracePeriodMinutes: number
     gpsLat: number | null
     gpsLng: number | null
     gpsRadiusMeters: number | null
+    requireGps?: boolean
+    timezone?: string
   }
 }
 
@@ -46,10 +47,11 @@ function mapEmployeeShift(row: IEmployeeShiftWithShift): IPlannedWeekShift {
       name: row.shift.name,
       startTime: row.shift.startTime,
       endTime: row.shift.endTime,
-      gracePeriodMinutes: row.shift.gracePeriodMinutes,
       gpsLat: row.shift.gpsLat,
       gpsLng: row.shift.gpsLng,
       gpsRadiusMeters: row.shift.gpsRadiusMeters,
+      requireGps: row.shift.requireGps,
+      timezone: row.shift.timezone,
     },
   }
 }
@@ -69,10 +71,11 @@ function mapTemplateShift(
       name: shift.name ?? "Ca làm",
       startTime: shift.startTime,
       endTime: shift.endTime,
-      gracePeriodMinutes: WEEKLY_SCHEDULE_PLANNING.DEFAULT_GRACE_PERIOD_MINUTES,
-      gpsLat: null,
-      gpsLng: null,
-      gpsRadiusMeters: null,
+      gpsLat: shift.gpsLat ?? null,
+      gpsLng: shift.gpsLng ?? null,
+      gpsRadiusMeters: shift.gpsRadiusMeters ?? null,
+      requireGps: shift.requireGps,
+      timezone: shift.timezone,
     },
   }
 }
@@ -86,7 +89,7 @@ export function buildPlannedWeek(params: {
   const { weekStart, employeeShifts, getScheduleForDate } = params
   const start = normalizeScheduleDate(weekStart)
   const end = new Date(start)
-  end.setDate(end.getDate() + WEEKLY_SCHEDULE_PLANNING.WEEK_END_OFFSET_DAYS)
+  end.setUTCDate(end.getUTCDate() + WEEKLY_SCHEDULE_PLANNING.WEEK_END_OFFSET_DAYS)
 
   const shiftsByDate = new Map<string, IEmployeeShiftWithShift[]>()
   for (const row of employeeShifts) {
@@ -119,7 +122,7 @@ export function buildPlannedWeek(params: {
 
       days.push({
         date: dateKey,
-        dayOfWeek: date.getDay(),
+        dayOfWeek: date.getUTCDay(),
         shifts,
       })
     }

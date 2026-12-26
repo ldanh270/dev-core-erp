@@ -1,6 +1,6 @@
 import { MAP_INITIAL_CENTER } from "@/config/map.config"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
-import { ATTENDANCE_GPS_RULES, ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
+import { ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import type { IAttendanceRecord, IWorkingShift } from "@/types/attendance.types"
 import { minutesToDayTime } from "@/utils/attendance/minutes-to-day-time"
@@ -17,6 +17,7 @@ export interface ITodayShiftInfo {
   checkInWindow: string
   checkOutWindow: string
   gpsLabel: string
+  timezone: string
 }
 
 export function persistScannerLocation(location: { lat: number; lng: number }) {
@@ -58,18 +59,19 @@ export function buildTodayShiftInfo(
     return null
   }
 
-  const gracePeriod =
-    scheduleShift.gracePeriodMinutes ?? ATTENDANCE_TIME_RULES.DEFAULT_WINDOW_MINUTES
   const radius = scheduleShift.gpsRadiusMeters
   const lat = scheduleShift.gpsLat
   const lng = scheduleShift.gpsLng
+  const durationMinutes = endTime >= startTime ? endTime - startTime : 1440 - startTime + endTime
+  const midpointMinutes = (startTime + Math.round(durationMinutes / 2)) % 1440
 
   return {
     name: shiftName,
     workWindow: `${minutesToDayTime(startTime)} - ${minutesToDayTime(endTime)}`,
-    checkInWindow: `${minutesToDayTime(startTime - gracePeriod)} - ${minutesToDayTime(startTime + gracePeriod)}`,
-    checkOutWindow: `${ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_FROM} ${minutesToDayTime(endTime)}`,
-    gpsLabel: buildScannerGpsLabel(radius, lat, lng),
+    checkInWindow: `${minutesToDayTime(startTime)} - ${minutesToDayTime(midpointMinutes)}`,
+    checkOutWindow: `${ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_FROM} ${minutesToDayTime(midpointMinutes)}`,
+    gpsLabel: buildScannerGpsLabel(radius, lat, lng, scheduleShift.requireGps),
+    timezone: scheduleShift.timezone ?? ATTENDANCE_TIME_RULES.TIME_ZONE,
   }
 }
 
@@ -77,20 +79,24 @@ function buildScannerGpsLabel(
   radius: number | null | undefined,
   lat: number | null | undefined,
   lng: number | null | undefined,
+  requireGps?: boolean,
 ): string {
-  const resolvedRadius = radius ?? ATTENDANCE_GPS_RULES.DEFAULT_RADIUS_METERS
-  const resolvedLat = lat ?? MAP_INITIAL_CENTER.lat
-  const resolvedLng = lng ?? MAP_INITIAL_CENTER.lng
+  if (requireGps === false) {
+    return "Không yêu cầu GPS"
+  }
+  if (radius == null || lat == null || lng == null) {
+    return ATTENDANCE_MESSAGES.SCANNER.NO_GPS_CONFIGURED
+  }
 
   // Show the campus name for the configured default geofence; raw coordinates are only
   // useful for custom locations that HR deliberately configured.
   const locationName =
-    Math.abs(resolvedLat - MAP_INITIAL_CENTER.lat) <= LOCATION_MATCH_PRECISION &&
-    Math.abs(resolvedLng - MAP_INITIAL_CENTER.lng) <= LOCATION_MATCH_PRECISION
+    Math.abs(lat - MAP_INITIAL_CENTER.lat) <= LOCATION_MATCH_PRECISION &&
+    Math.abs(lng - MAP_INITIAL_CENTER.lng) <= LOCATION_MATCH_PRECISION
       ? ATTENDANCE_MESSAGES.SCANNER.DEFAULT_CAMPUS_LOCATION
-      : ATTENDANCE_MESSAGES.SCANNER.GPS_COORDINATE_LABEL(resolvedLat, resolvedLng)
+      : ATTENDANCE_MESSAGES.SCANNER.GPS_COORDINATE_LABEL(lat, lng)
 
-  return ATTENDANCE_MESSAGES.SCANNER.GPS_RADIUS_LABEL(resolvedRadius, locationName)
+  return ATTENDANCE_MESSAGES.SCANNER.GPS_RADIUS_LABEL(radius, locationName)
 }
 
 export function resolveNextScanAction(records?: IAttendanceRecord[]): ScanAction {

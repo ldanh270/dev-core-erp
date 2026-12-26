@@ -26,6 +26,7 @@ export default function RequisitionsPage() {
     priorityFilter,
     hasActiveFilters,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     paginatedRequisitions,
@@ -67,6 +68,7 @@ export default function RequisitionsPage() {
         data={paginatedRequisitions}
         columns={columns}
         isLoading={isLoading}
+        isFetching={isFetching}
         tabs={tabsConfig}
         keyExtractor={(req) => req.id}
         search={{
@@ -106,10 +108,7 @@ export default function RequisitionsPage() {
           totalItems,
           itemsPerPage: pageSize,
           onPageChange: setPage,
-          onItemsPerPageChange: (value) => {
-            setPageSize(value)
-            setPage(1)
-          },
+          onItemsPerPageChange: setPageSize,
         }}
       />
 

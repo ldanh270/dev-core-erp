@@ -13,14 +13,16 @@ import { useLocale } from "@/hooks/use-locale"
 import { useServerPagination } from "@/hooks/use-pagination"
 import { usePermission } from "@/hooks/use-permission"
 import { i18n } from "@/i18n"
+import { employeeApi } from "@/lib/api/employee.api"
 import { toast } from "@/lib/toast"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
 
 import { useCallback, useMemo, useState } from "react"
 
+import { useQueryClient } from "@tanstack/react-query"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
-import { useEmployees, useUpdateEmployeeStatus } from "./queries/use-employee-query"
+import { employeeKeys, useEmployees, useUpdateEmployeeStatus } from "./queries/use-employee-query"
 
 export type ActiveTab =
   | "all"
@@ -88,6 +90,7 @@ export const TAB_DEFINITIONS: ITabDefinition[] = [
 export const useEmployeeMaster = () => {
   const { t, locale } = useLocale()
   const confirm = useConfirm()
+  const queryClient = useQueryClient()
 
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -286,6 +289,30 @@ export const useEmployeeMaster = () => {
     [data?.stats],
   )
 
+  const handleTabHover = useCallback(
+    (tab: string) => {
+      const nextQuery: IEmployeeListQuery = {
+        page: 1,
+        limit,
+        search: search || undefined,
+      }
+      if (tab === "locked") {
+        nextQuery.status = "locked" as unknown as typeof nextQuery.status
+      } else if (tab === EMPLOYEE_STATUS.TERMINATED) {
+        nextQuery.status = EMPLOYEE_STATUS.TERMINATED
+      } else if (tab === EMPLOYEE_LIST_TAB_SCHEDULE_PART_TIME) {
+        nextQuery.type = EMPLOYEE_TYPE.PART_TIME
+      } else if (tab !== "all") {
+        nextQuery.type = tab as EmployeeType
+      }
+      void queryClient.prefetchQuery({
+        queryKey: employeeKeys.list(nextQuery),
+        queryFn: () => employeeApi.list(nextQuery),
+      })
+    },
+    [limit, queryClient, search],
+  )
+
   const tabsConfig = useMemo(
     () => ({
       items: TAB_DEFINITIONS.map((tab) => ({
@@ -297,10 +324,11 @@ export const useEmployeeMaster = () => {
       onTabChange: (id: string) => {
         handleTabChange(id as ActiveTab)
       },
+      onTabHover: handleTabHover,
     }),
     // Re-evaluate reactive TAB_DEFINITIONS getters when active locale changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [activeTab, getTabCount, handleTabChange, locale],
+    [activeTab, getTabCount, handleTabChange, handleTabHover, locale],
   )
 
   const paginationConfig = useServerPagination({
@@ -325,9 +353,14 @@ export const useEmployeeMaster = () => {
   )
 
   const handleResetFilters = useCallback(() => {
-    setQuery((prev) => ({ ...prev, page: 1, search: "" }))
-    handleTabChange("all")
-  }, [handleTabChange, setQuery])
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.delete("search")
+      next.set("tab", "all")
+      next.set("page", "1")
+      return next
+    })
+  }, [setSearchParams])
 
   return {
     // State

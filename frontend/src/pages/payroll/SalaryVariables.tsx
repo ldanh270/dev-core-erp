@@ -20,6 +20,7 @@ export default function SalaryVariables() {
   const {
     variables,
     isLoading,
+    searchTerm,
     totalItems,
     totalPages,
     currentPage,
@@ -88,6 +89,7 @@ export default function SalaryVariables() {
       }}
       search={{
         placeholder: t("payroll:salaryTemplates.salaryVariables.page.searchPlaceholder"),
+        value: searchTerm,
         onSearch: handleSearch,
       }}
       columns={columns}

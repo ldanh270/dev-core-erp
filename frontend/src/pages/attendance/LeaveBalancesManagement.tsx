@@ -21,6 +21,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ROUTES } from "@/config/routes.config"
 import { useCompanyLeaveBalances, useCreateLeaveAdjustment } from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 import type { IEmployeeLeaveBalanceRow, LeaveAdjustmentType } from "@/lib/api/leave.api"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -63,8 +64,13 @@ function getAdjustmentLabel(
 export default function LeaveBalancesManagement() {
   const { t } = useLocale()
   const currentYear = new Date().getFullYear()
-  const [year, setYear] = useState(currentYear)
-  const [searchTerm, setSearchTerm] = useState("")
+  const { search: searchTerm, setSearch: setSearchTerm, getParam, setParam } = useTableUrlState()
+  const parsedUrlYear = Number(getParam("year", String(currentYear)))
+  const year =
+    Number.isInteger(parsedUrlYear) && parsedUrlYear >= 2000 && parsedUrlYear <= 2100
+      ? parsedUrlYear
+      : currentYear
+  const [yearInput, setYearInput] = useState(String(year))
   const [targetRow, setTargetRow] = useState<IEmployeeLeaveBalanceRow | null>(null)
 
   const [adjType, setAdjType] = useState<LeaveAdjustmentType>("CORRECTION")
@@ -73,7 +79,7 @@ export default function LeaveBalancesManagement() {
   const [payrollYear, setPayrollYear] = useState(String(currentYear))
   const [payrollMonth, setPayrollMonth] = useState(String(new Date().getMonth() + 1))
 
-  const { data: rows = [], isLoading } = useCompanyLeaveBalances(year)
+  const { data: rows = [], isLoading, isFetching } = useCompanyLeaveBalances(year)
   const adjustMutation = useCreateLeaveAdjustment()
 
   const filteredRows = useMemo(() => {
@@ -232,9 +238,14 @@ export default function LeaveBalancesManagement() {
             <Input
               type="number"
               className="h-9 w-24"
-              value={year}
+              value={yearInput}
               onChange={(e) => {
-                setYear(Number(e.target.value) || currentYear)
+                const raw = e.target.value
+                setYearInput(raw)
+                const parsed = Number(raw)
+                if (/^\d{4}$/.test(raw) && parsed >= 2000 && parsed <= 2100) {
+                  setParam("year", String(parsed), String(currentYear))
+                }
               }}
             />
             <Button asChild size="sm" variant="outline" className="gap-1.5">
@@ -248,6 +259,7 @@ export default function LeaveBalancesManagement() {
         columns={columns}
         data={filteredRows}
         isLoading={isLoading}
+        isFetching={isFetching}
         keyExtractor={(row) => row.employeeId}
       />
 

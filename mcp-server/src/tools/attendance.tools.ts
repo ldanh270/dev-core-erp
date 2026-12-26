@@ -8,50 +8,10 @@ import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-re
 export const registerAttendanceTools = () => {
   // GROUP A — ATTENDANCE (Chấm công)
 
-  // 1. attendance_check_in
-  mcpServer.tool(
-    "attendance_check_in",
-    "Check in to work for the authenticated employee. Records the check-in time and location.",
-    {
-      sessionId: z.string().describe("Active session ID obtained from login"),
-      lat: z.number().min(-90).max(90).describe("Current GPS latitude (-90 to 90)"),
-      lng: z.number().min(-180).max(180).describe("Current GPS longitude (-180 to 180)"),
-    },
-    async ({ sessionId, lat, lng }) => {
-      try {
-        const session = requireSession(sessionId)
-        const data = await attendanceService.checkIn(session, { lat, lng })
-        return buildSuccess(data)
-      } catch (error: unknown) {
-        return buildError("Check-in failed", extractErrorMessage(error))
-      }
-    },
-  )
-
-  // 2. attendance_check_out
-  mcpServer.tool(
-    "attendance_check_out",
-    "Check out from work for the authenticated employee. Records the check-out time, calculates total work hours, overtime, and early leave.",
-    {
-      sessionId: z.string().describe("Active session ID obtained from login"),
-      lat: z.number().min(-90).max(90).describe("Current GPS latitude (-90 to 90)"),
-      lng: z.number().min(-180).max(180).describe("Current GPS longitude (-180 to 180)"),
-    },
-    async ({ sessionId, lat, lng }) => {
-      try {
-        const session = requireSession(sessionId)
-        const data = await attendanceService.checkOut(session, { lat, lng })
-        return buildSuccess(data)
-      } catch (error: unknown) {
-        return buildError("Check-out failed", extractErrorMessage(error))
-      }
-    },
-  )
-
-  // 3. attendance_scan
+  // 1. attendance_scan
   mcpServer.tool(
     "attendance_scan",
-    "Smart attendance scan: automatically performs check-in if no record exists today, or check-out if already checked in. Returns 409 if both check-in and check-out are already recorded.",
+    "Single-button raw attendance punch: records an immutable punch and reconciles IN/OUT automatically by shift midpoint. Returns 409 on duplicate tap within 60 seconds.",
     {
       sessionId: z.string().describe("Active session ID obtained from login"),
       lat: z.number().min(-90).max(90).describe("Current GPS latitude (-90 to 90)"),

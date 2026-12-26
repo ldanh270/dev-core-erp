@@ -125,7 +125,7 @@ export const enProjectCoreDashboard: ProjectCoreDashboardDictionary = {
     emptyTasksTitle: "No tasks",
     emptyAssignedDescription: "No tasks are currently assigned to you.",
     emptyReportedDescription: "You haven't created or reported any tasks yet.",
-    myProjectsTitle: "My Projects ({{count}})",
+    myProjectsTitle: "My Projects",
     myProjectsDescription: "Projects you participate in or manage",
     emptyProjectsTitle: "No projects yet",
     emptyProjectsDescription: "You have not been added to any projects yet.",

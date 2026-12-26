@@ -81,8 +81,18 @@ export const ATTENDANCE_QUERY_KEYS = {
 
 export const ATTENDANCE_EMPLOYEE_PICKER_LIMIT = 200
 
-export const ATTENDANCE_STATUSES = ["ON_TIME", "LATE", "EARLY_LEAVE", "ABSENT", "OVERTIME"] as const
+export const ATTENDANCE_STATUSES = [
+  "ON_TIME",
+  "LATE",
+  "EARLY_LEAVE",
+  "LATE_AND_EARLY_LEAVE",
+  "ABSENT",
+  "OVERTIME",
+] as const
 export type IAttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
+
+export const ATTENDANCE_PUNCH_ISSUES = ["NONE", "MISSING_CHECK_IN", "MISSING_CHECK_OUT"] as const
+export type IAttendancePunchIssue = (typeof ATTENDANCE_PUNCH_ISSUES)[number]
 
 /** Mirrored from the backend attendance matrix contract. */
 export const ATTENDANCE_MATRIX_VIEW = {
@@ -244,6 +254,11 @@ export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
   get EARLY_LEAVE(): string {
     return i18n.t("attendance:scannerCalendar.attendanceStatus.earlyLeave")
   },
+  get LATE_AND_EARLY_LEAVE(): string {
+    return i18n.t("attendance:scannerCalendar.attendanceStatus.lateAndEarlyLeave", {
+      defaultValue: "Đi trễ & về sớm",
+    })
+  },
   get ABSENT(): string {
     return i18n.t("attendance:scannerCalendar.attendanceStatus.absent")
   },
@@ -259,6 +274,7 @@ export const ATTENDANCE_STATUS_VARIANTS: Record<
   ON_TIME: "success",
   LATE: "warning",
   EARLY_LEAVE: "warning",
+  LATE_AND_EARLY_LEAVE: "danger",
   ABSENT: "danger",
   OVERTIME: "info",
 }

@@ -1,5 +1,4 @@
 import { StatusPill } from "@/components/common"
-import { TableCell } from "@/components/ui/table"
 import { getTaskPriorityVariant, getTaskTrackerVariant } from "@/config/entities/project.config"
 import { getCurrentLocale, i18n } from "@/i18n"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
@@ -163,6 +162,8 @@ export const AVAILABLE_COLUMNS = [
 export interface IColumnDefinition {
   readonly label: string
   className: string
+  cellClassName?: string
+  align?: "left" | "center" | "right"
   render: (
     task: ITask,
     statuses?: { id: string; name: string; isCompleted: boolean }[],
@@ -175,11 +176,8 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.id")
     },
     className: "w-16 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="font-mono text-xs font-semibold text-muted-foreground">
-        {formatShortId(task.id)}
-      </TableCell>
-    ),
+    cellClassName: "font-mono text-xs font-semibold text-muted-foreground whitespace-nowrap",
+    render: (task: ITask) => formatShortId(task.id),
   },
   tracker: {
     get label(): string {
@@ -187,12 +185,10 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => (
-      <TableCell>
-        <StatusPill
-          label={formatTracker(task.tracker)}
-          variant={getTaskTrackerVariant(task.tracker)}
-        />
-      </TableCell>
+      <StatusPill
+        label={formatTracker(task.tracker)}
+        variant={getTaskTrackerVariant(task.tracker)}
+      />
     ),
   },
   title: {
@@ -200,15 +196,14 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.title")
     },
     className: "font-semibold text-xs min-w-[200px]",
+    cellClassName: "max-w-62.5 truncate font-medium",
     render: (task: ITask) => (
-      <TableCell className="max-w-62.5 truncate font-medium">
-        <Link
-          to={`/project/task/${task.id}`}
-          className="text-primary hover:underline flex items-center gap-1"
-        >
-          {task.title}
-        </Link>
-      </TableCell>
+      <Link
+        to={`/project/task/${task.id}`}
+        className="text-primary hover:underline flex items-center gap-1 truncate"
+      >
+        {task.title}
+      </Link>
     ),
   },
   assignee: {
@@ -216,17 +211,15 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.assignee")
     },
     className: "w-28 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-xs">
-        {task.assignee ? (
-          <span className="font-semibold text-foreground">{task.assignee.fullName}</span>
-        ) : (
-          <span className="text-muted-foreground italic">
-            {i18n.t("project:ganttIssues.common.notSpecified")}
-          </span>
-        )}
-      </TableCell>
-    ),
+    cellClassName: "text-xs whitespace-nowrap",
+    render: (task: ITask) =>
+      task.assignee ? (
+        <span className="font-semibold text-foreground">{task.assignee.fullName}</span>
+      ) : (
+        <span className="text-muted-foreground italic">
+          {i18n.t("project:ganttIssues.common.notSpecified")}
+        </span>
+      ),
   },
   status: {
     get label(): string {
@@ -244,11 +237,7 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
         : customStatus?.name.toLowerCase().includes("progress")
           ? "warning"
           : "info"
-      return (
-        <TableCell>
-          <StatusPill label={label} variant={variant} />
-        </TableCell>
-      )
+      return <StatusPill label={label} variant={variant} />
     },
   },
   priority: {
@@ -257,12 +246,10 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-24 font-semibold text-xs",
     render: (task: ITask) => (
-      <TableCell>
-        <StatusPill
-          label={formatPriority(task.priority)}
-          variant={getTaskPriorityVariant(task.priority)}
-        />
-      </TableCell>
+      <StatusPill
+        label={formatPriority(task.priority)}
+        variant={getTaskPriorityVariant(task.priority)}
+      />
     ),
   },
   progress: {
@@ -270,63 +257,53 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       return i18n.t("project:ganttIssues.issues.columns.progress")
     },
     className: "w-16 text-right font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-right font-bold text-xs">{task.progress}%</TableCell>
-    ),
+    cellClassName: "font-bold text-xs tabular-nums",
+    align: "right",
+    render: (task: ITask) => `${task.progress}%`,
   },
   author: {
     get label(): string {
       return i18n.t("project:ganttIssues.issues.columns.author")
     },
     className: "w-28 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-xs text-foreground font-semibold">
-        {task.createdBy ? task.createdBy.fullName : i18n.t("project:ganttIssues.common.unknown")}
-      </TableCell>
-    ),
+    cellClassName: "text-xs text-foreground font-semibold whitespace-nowrap",
+    render: (task: ITask) =>
+      task.createdBy ? task.createdBy.fullName : i18n.t("project:ganttIssues.common.unknown"),
   },
   startDate: {
     get label(): string {
       return i18n.t("project:ganttIssues.issues.columns.startDate")
     },
     className: "w-24 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.startDate ? new Date(task.startDate).toLocaleDateString(getDateLocale()) : "-"}
-      </TableCell>
-    ),
+    cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
+    render: (task: ITask) =>
+      task.startDate ? new Date(task.startDate).toLocaleDateString(getDateLocale()) : "-",
   },
   dueDate: {
     get label(): string {
       return i18n.t("project:ganttIssues.issues.columns.dueDate")
     },
     className: "w-24 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.dueDate ? new Date(task.dueDate).toLocaleDateString(getDateLocale()) : "-"}
-      </TableCell>
-    ),
+    cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
+    render: (task: ITask) =>
+      task.dueDate ? new Date(task.dueDate).toLocaleDateString(getDateLocale()) : "-",
   },
   estimatedTime: {
     get label(): string {
       return i18n.t("project:ganttIssues.issues.columns.estimatedTime")
     },
     className: "w-24 font-semibold text-xs text-right",
-    render: (task: ITask) => (
-      <TableCell className="text-xs text-right font-mono font-semibold">
-        {task.estimatedTime ? `${task.estimatedTime}h` : "-"}
-      </TableCell>
-    ),
+    cellClassName: "text-xs font-mono font-semibold whitespace-nowrap",
+    align: "right",
+    render: (task: ITask) => (task.estimatedTime ? `${task.estimatedTime}h` : "-"),
   },
   updatedAt: {
     get label(): string {
       return i18n.t("project:ganttIssues.issues.columns.updatedAt")
     },
     className: "w-28 font-semibold text-xs",
-    render: (task: ITask) => (
-      <TableCell className="text-xs text-muted-foreground font-mono">
-        {task.updatedAt ? new Date(task.updatedAt).toLocaleDateString(getDateLocale()) : "-"}
-      </TableCell>
-    ),
+    cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
+    render: (task: ITask) =>
+      task.updatedAt ? new Date(task.updatedAt).toLocaleDateString(getDateLocale()) : "-",
   },
 }

@@ -5,7 +5,10 @@ import { Label } from "@/components/ui/label"
 import type { PasswordFormValues } from "@/hooks/profile/use-profile-master"
 import { useLocale } from "@/hooks/use-locale"
 
-import type { FieldErrors, UseFormRegister } from "react-hook-form"
+import { useState } from "react"
+
+import { Eye, EyeOff } from "lucide-react"
+import type { FieldErrors, UseFormRegister, UseFormRegisterReturn } from "react-hook-form"
 
 export interface IProfilePasswordSectionProps {
   register: UseFormRegister<PasswordFormValues>
@@ -13,8 +16,60 @@ export interface IProfilePasswordSectionProps {
   onSubmit: (e: React.FormEvent) => void
   onReset: () => void
   isPending: boolean
-  successMsg?: string | null
-  errorMsg?: string | null
+}
+
+interface IProfilePasswordFieldProps {
+  id: string
+  label: string
+  autoComplete: string
+  registration: UseFormRegisterReturn
+  errorMessage?: string
+  helperText?: string
+}
+
+function ProfilePasswordField({
+  id,
+  label,
+  autoComplete,
+  registration,
+  errorMessage,
+  helperText,
+}: IProfilePasswordFieldProps) {
+  const { t } = useLocale()
+  const [isVisible, setIsVisible] = useState(false)
+
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>
+        {label} <span className="text-destructive">*</span>
+      </Label>
+      <div className="relative flex items-center">
+        <Input
+          id={id}
+          type={isVisible ? "text" : "password"}
+          autoComplete={autoComplete}
+          {...registration}
+          className={errorMessage ? "border-destructive pr-11 rounded-full" : "pr-11 rounded-full"}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setIsVisible((prev) => !prev)
+          }}
+          aria-label={isVisible ? t("auth:login.hidePassword") : t("auth:login.showPassword")}
+          className="absolute right-3.5 text-muted-foreground hover:text-foreground focus:outline-none cursor-pointer"
+          tabIndex={-1}
+        >
+          {isVisible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        </button>
+      </div>
+      {errorMessage ? (
+        <p className="text-xs text-destructive">{errorMessage}</p>
+      ) : helperText ? (
+        <p className="text-xs text-muted-foreground">{helperText}</p>
+      ) : null}
+    </div>
+  )
 }
 
 /**
@@ -26,88 +81,40 @@ export function ProfilePasswordSection({
   onSubmit,
   onReset,
   isPending,
-  successMsg,
-  errorMsg,
 }: IProfilePasswordSectionProps) {
   const { t } = useLocale()
 
   return (
-    <div className="max-w-xl mx-auto">
-      <PageCard>
+    <div className="mx-auto max-w-lg">
+      <PageCard
+        title={t("auth:profile.password.title")}
+        description={t("auth:profile.password.description")}
+      >
         <form onSubmit={onSubmit} className="space-y-5">
-          <div className="border-b border-border/40 pb-3 mb-1">
-            <h3 className="text-sm font-bold text-foreground">
-              {t("auth:profile.password.title")}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {t("auth:profile.password.description")}
-            </p>
-          </div>
+          <ProfilePasswordField
+            id="oldPassword"
+            label={t("auth:profile.password.oldPasswordLabel")}
+            autoComplete="current-password"
+            registration={register("oldPassword")}
+            errorMessage={errors.oldPassword?.message}
+          />
 
-          {successMsg && (
-            <div className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 p-3 rounded-lg text-xs font-semibold">
-              {successMsg}
-            </div>
-          )}
+          <ProfilePasswordField
+            id="newPassword"
+            label={t("auth:profile.password.newPasswordLabel")}
+            autoComplete="new-password"
+            registration={register("newPassword")}
+            errorMessage={errors.newPassword?.message}
+            helperText={t("auth:profile.validation.newPasswordComplexity")}
+          />
 
-          {errorMsg && (
-            <div className="bg-rose-500/10 text-rose-700 dark:text-rose-400 p-3 rounded-lg text-xs font-semibold">
-              {errorMsg}
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Label htmlFor="oldPassword">
-              {t("auth:profile.password.oldPasswordLabel")}{" "}
-              <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="oldPassword"
-              type="password"
-              autoComplete="current-password"
-              {...register("oldPassword")}
-              className={errors.oldPassword ? "border-destructive rounded-full" : "rounded-full"}
-            />
-            {errors.oldPassword && (
-              <p className="text-xs text-destructive mt-1">{errors.oldPassword.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="newPassword">
-              {t("auth:profile.password.newPasswordLabel")}{" "}
-              <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="newPassword"
-              type="password"
-              autoComplete="new-password"
-              {...register("newPassword")}
-              className={errors.newPassword ? "border-destructive rounded-full" : "rounded-full"}
-            />
-            {errors.newPassword && (
-              <p className="text-xs text-destructive mt-1">{errors.newPassword.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword">
-              {t("auth:profile.password.confirmPasswordLabel")}{" "}
-              <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              autoComplete="new-password"
-              {...register("confirmPassword")}
-              className={
-                errors.confirmPassword ? "border-destructive rounded-full" : "rounded-full"
-              }
-            />
-            {errors.confirmPassword && (
-              <p className="text-xs text-destructive mt-1">{errors.confirmPassword.message}</p>
-            )}
-          </div>
+          <ProfilePasswordField
+            id="confirmPassword"
+            label={t("auth:profile.password.confirmPasswordLabel")}
+            autoComplete="new-password"
+            registration={register("confirmPassword")}
+            errorMessage={errors.confirmPassword?.message}
+          />
 
           <div className="flex justify-end gap-3 pt-2">
             <Button

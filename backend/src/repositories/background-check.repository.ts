@@ -2,6 +2,7 @@ import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.c
 import { prisma } from "@/libs/database"
 import type {
   ICreateBackgroundCheckInput,
+  IListBackgroundChecksQuery,
   IUpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
 
@@ -76,12 +77,25 @@ export class BackgroundCheckRepository {
     })
   }
 
-  async list(query?: { page?: number; pageSize?: number; status?: string }) {
-    const { page = 1, pageSize = 20, status } = query ?? {}
+  async list(query?: IListBackgroundChecksQuery) {
+    const { page = 1, pageSize = 20, status, search } = query ?? {}
     const skip = (page - 1) * pageSize
 
     const where: Prisma.BackgroundCheckWhereInput = {}
     if (status) where.status = status as $Enums.BgcStatus
+    if (search) {
+      where.OR = [
+        { candidate: { fullName: { contains: search, mode: "insensitive" } } },
+        { candidate: { email: { contains: search, mode: "insensitive" } } },
+        {
+          offer: {
+            application: {
+              candidate: { fullName: { contains: search, mode: "insensitive" } },
+            },
+          },
+        },
+      ]
+    }
 
     const [items, total] = await Promise.all([
       this.db.backgroundCheck.findMany({

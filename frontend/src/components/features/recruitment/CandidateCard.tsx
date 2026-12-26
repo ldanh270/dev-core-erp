@@ -155,6 +155,7 @@ export function CandidateCard({
 
       {canManageStages && (
         <div
+          className="relative"
           onPointerDown={(event) => {
             event.stopPropagation()
           }}

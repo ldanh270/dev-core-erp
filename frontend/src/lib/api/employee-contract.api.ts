@@ -12,6 +12,7 @@ export const getContracts = async (params?: {
   employeeId?: string
   status?: string
   type?: string
+  search?: string
   page?: number
   limit?: number
 }) => {

@@ -52,7 +52,8 @@ export function ApplicationList({
   const { t } = useLocale()
   const {
     applications,
-    showLoading,
+    isLoading,
+    isFetching,
     statusFilter,
     typeFilter,
     keyword,
@@ -64,6 +65,7 @@ export function ApplicationList({
     handleResetFilters,
     handleTypeFilterChange,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handleClearSearch,
     handlePageChange,
@@ -85,6 +87,7 @@ export function ApplicationList({
               items: statusTabs,
               activeTab: statusFilter,
               onTabChange: handleTabChange,
+              onTabHover: handleTabHover,
             }
           : undefined
       }
@@ -110,7 +113,8 @@ export function ApplicationList({
       columns={columns}
       data={applications}
       keyExtractor={(app) => app.id}
-      isLoading={showLoading}
+      isLoading={isLoading}
+      isFetching={isFetching}
       onRowClick={onRowClick}
       activeRowKey={activeRowKey}
       detailDrawer={detailDrawer}

@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader } from "@/components/common"
+import { PageCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -43,16 +43,14 @@ export function ApplicantIntakePreviewCard({
   const { t } = useLocale()
 
   return (
-    <PageCard padding="sm" className="overflow-hidden p-0">
-      <div className="border-b border-border p-4">
-        <SectionHeader
-          title={t("recruitment:postingsIntake.applicantIntake.preview.title", {
-            count: rows.length,
-          })}
-          description={t("recruitment:postingsIntake.applicantIntake.preview.description")}
-          className="mb-0 border-b-0 pb-0"
-        />
-      </div>
+    <PageCard
+      padding="none"
+      title={t("recruitment:postingsIntake.applicantIntake.preview.title", {
+        count: rows.length,
+      })}
+      description={t("recruitment:postingsIntake.applicantIntake.preview.description")}
+      className="overflow-hidden"
+    >
       <div className="p-4">
         <Textarea
           value={rawCsv}

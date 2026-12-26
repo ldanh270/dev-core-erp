@@ -2,14 +2,14 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import type { IEmployee } from "@/types/employee.types"
 
-import { useCallback, useMemo } from "react"
+import { useCallback } from "react"
 
 import { useSearchParams } from "react-router-dom"
 
 const EMPTY_EMPLOYEES: IEmployee[] = []
 
 /**
- * Custom hook to encapsulate InsurancePage state, URL sync, filtering, and pagination.
+ * Custom hook to encapsulate InsurancePage state, URL sync, and server-side pagination/search.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useInsuranceManagement() {
@@ -18,7 +18,15 @@ export function useInsuranceManagement() {
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
   const searchTerm = searchParams.get("search") || ""
 
-  const { data: paginatedData, isLoading } = useEmployees({ limit: 100 })
+  const {
+    data: paginatedData,
+    isLoading,
+    isFetching,
+  } = useEmployees({
+    page,
+    limit,
+    search: searchTerm.trim() || undefined,
+  })
   const employees = paginatedData?.data ?? EMPTY_EMPLOYEES
 
   const handleSearch = useCallback(
@@ -60,29 +68,12 @@ export function useInsuranceManagement() {
     [setSearchParams],
   )
 
-  const filteredEmployees = useMemo(() => {
-    const normalizedTerm = searchTerm.trim().toLowerCase()
-    if (!normalizedTerm) return employees
-
-    return employees.filter((employee: IEmployee) =>
-      [employee.fullName, employee.username, employee.nationalId]
-        .filter(Boolean)
-        .some((value) => value?.toLowerCase().includes(normalizedTerm)),
-    )
-  }, [employees, searchTerm])
-
-  const totalPages = Math.ceil(filteredEmployees.length / limit) || 1
-
-  const paginatedEmployees = useMemo(
-    () => filteredEmployees.slice((page - 1) * limit, page * limit),
-    [filteredEmployees, page, limit],
-  )
-
   return {
-    employees: paginatedEmployees,
+    employees,
     isLoading,
-    totalItems: filteredEmployees.length,
-    totalPages,
+    isFetching,
+    totalItems: paginatedData?.meta.total ?? 0,
+    totalPages: paginatedData?.meta.totalPages || 1,
     currentPage: page,
     pageSize: limit,
     searchTerm,

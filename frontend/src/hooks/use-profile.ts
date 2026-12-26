@@ -27,17 +27,25 @@ export const useProfile = () => {
 
 /**
  * Mutation hook to update profile personal info with optimistic cache updates.
+ * Syncs updated display name into `useAuthStore` so shared navigation chrome stays fresh.
  *
  * @returns React Query mutation object
  */
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient()
+  const setAuth = useAuthStore((state) => state.setAuth)
+  const user = useAuthStore((state) => state.user)
 
   return useMutation({
     mutationFn: (data: IUpdateProfileDto) => updateMyProfile(data),
     onSuccess: (updatedProfile) => {
-      // Optimistically update the cache with the new profile data
       queryClient.setQueryData(PROFILE_QUERY_KEY, updatedProfile)
+      if (user) {
+        setAuth({
+          ...user,
+          fullName: updatedProfile.fullName,
+        })
+      }
     },
   })
 }

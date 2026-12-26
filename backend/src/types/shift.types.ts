@@ -24,10 +24,13 @@ export interface ICreateWorkingShiftDTO {
   /** Optional unpaid break. Both fields must be set together and remain inside the shift. */
   breakStartTime?: string | null
   breakEndTime?: string | null
-  gracePeriodMinutes?: number
   workDayValue?: number
-  /** null on PATCH removes geofence; optional on create. */
+  /** null on PATCH removes geofence; required on create when requireGps is not false. */
   gps?: IGpsLocationDTO | null
+  /** Explicit opt-out when false. Defaults to true. */
+  requireGps?: boolean
+  /** IANA timezone identifier. Auto-suggested from GPS coordinates when omitted. */
+  timezone?: string
   isActive?: boolean
   createdById: string
 }
@@ -150,10 +153,11 @@ export interface IPlannedWeekShift {
     name: string
     startTime: number
     endTime: number
-    gracePeriodMinutes: number
     gpsLat: number | null
     gpsLng: number | null
     gpsRadiusMeters: number | null
+    requireGps?: boolean
+    timezone?: string
   }
 }
 
@@ -198,6 +202,12 @@ export interface IShiftScheduleRepository {
   ): Promise<IShiftScheduleWithDays | null>
   /** Lists patterns for an employee. */
   listSchedulesByEmployee(employeeId: string): Promise<IShiftScheduleWithDays[]>
+  /** Batch-lists overlapping schedules for multiple employees within a date range. */
+  listSchedulesByEmployeesForRange?(
+    employeeIds: string[],
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IShiftScheduleWithDays[]>
   /** Employee IDs with an active template-based schedule on a date. */
   findEmployeeIdsWithActiveTemplateSchedule(date: Date): Promise<string[]>
 }
@@ -222,6 +232,12 @@ export interface IEmployeeShiftRepository {
     date: string | Date,
     options?: { atMinutes?: number },
   ): Promise<IEmployeeShiftWithShift | null>
+  /** Lists shifts for one employee within a date range (inclusive). */
+  listByEmployeeAndDateRange?(
+    employeeId: string,
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IEmployeeShiftWithShift[]>
   /** Lists shifts for multiple employees within a date range. */
   listByEmployeesAndDateRange(
     employeeIds: string[],
@@ -290,4 +306,9 @@ export interface IScheduleService {
   generateShifts(data: IGenerateShiftsDTO): Promise<IGenerateShiftsResult>
   /** Week view merging EmployeeShift overrides with template fallback. */
   getPlannedWeekForEmployee(employeeId: string, weekStart: string | Date): Promise<IPlannedWeek>
+  /** Batch week view for multiple employees in two database queries (eliminates N+1). */
+  getPlannedWeeksForEmployees(
+    employeeIds: string[],
+    weekStart: string | Date,
+  ): Promise<Record<string, IPlannedWeek>>
 }

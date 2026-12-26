@@ -2,6 +2,7 @@ import type {
   IApplicationStatus,
   IApplicationType,
   IAttendanceMatrixView,
+  IAttendancePunchIssue,
   IAttendanceStatus,
   ICheckInVarianceStatus,
   IHolidayScope,
@@ -52,11 +53,12 @@ export interface IWorkingShift {
   /** Optional unpaid-break bounds in minutes from midnight; null/null means no break. */
   breakStartTime?: number | null
   breakEndTime?: number | null
-  gracePeriodMinutes: number
   workDayValue?: number | string
-  gpsLat?: number
-  gpsLng?: number
-  gpsRadiusMeters?: number
+  gpsLat?: number | null
+  gpsLng?: number | null
+  gpsRadiusMeters?: number | null
+  requireGps?: boolean
+  timezone?: string
   isActive: boolean
   createdById: string
   createdAt: string
@@ -72,10 +74,11 @@ export interface ICreateShiftPayload {
   /** Optional unpaid break; both values must be provided together. */
   breakStartTime?: string | null
   breakEndTime?: string | null
-  gracePeriodMinutes?: number
   workDayValue?: number
   /** null clears GPS geofence when updating a working shift. */
   gps?: IGpsConfig | null
+  requireGps?: boolean
+  timezone?: string
   isActive?: boolean
 }
 
@@ -94,10 +97,11 @@ export interface IScheduleDay {
     | "endTime"
     | "breakStartTime"
     | "breakEndTime"
-    | "gracePeriodMinutes"
     | "gpsLat"
     | "gpsLng"
     | "gpsRadiusMeters"
+    | "requireGps"
+    | "timezone"
   >
 }
 
@@ -122,10 +126,11 @@ export interface IPlannedWeekShift {
     | "endTime"
     | "breakStartTime"
     | "breakEndTime"
-    | "gracePeriodMinutes"
     | "gpsLat"
     | "gpsLng"
     | "gpsRadiusMeters"
+    | "requireGps"
+    | "timezone"
   >
 }
 
@@ -179,10 +184,12 @@ export interface IAttendanceRecord {
   checkOutLat?: number
   checkOutLng?: number
   status: IAttendanceStatus
+  punchIssue?: IAttendancePunchIssue
   lateMinutes: number
   earlyLeaveMinutes: number
   overtimeMinutes: number
   totalWorkMinutes: number
+  totalPaidMinutes?: number
   realShift?: IRealShift | null
   correctedByApplication?: {
     id: string

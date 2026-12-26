@@ -15,34 +15,7 @@ export class AttendanceService extends BaseApiService {
 
   // Attendance (Chấm công)
 
-  /** POST /api/attendance/check-in */
-  async checkIn(session: SessionData, location: LocationInput) {
-    try {
-      const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.ATTENDANCE.CHECK_IN, {
-        location,
-      })
-      return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Check-in failed")
-    }
-  }
-
-  /** POST /api/attendance/check-out */
-  async checkOut(session: SessionData, location: LocationInput) {
-    try {
-      const res = await this.client(session).post(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.ATTENDANCE.CHECK_OUT,
-        {
-          location,
-        },
-      )
-      return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Check-out failed")
-    }
-  }
-
-  /** POST /api/attendance/scan — smart scan (auto check-in or check-out) */
+  /** POST /api/attendance/scan — single-button raw punch (auto IN/OUT by midpoint) */
   async scan(session: SessionData, location: LocationInput) {
     try {
       const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.ATTENDANCE.SCAN, {

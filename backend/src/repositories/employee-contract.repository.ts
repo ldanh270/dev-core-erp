@@ -10,6 +10,7 @@ import {
   ContractStatus,
   ContractType,
   IContractListQuery,
+  IContractStatusStats,
   ICreateContractDto,
   IEmployeeContract,
   IPaginatedContracts,
@@ -133,15 +134,23 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
   }
 
   async list(query: IContractListQuery): Promise<IPaginatedContracts> {
-    const { employeeId, status, type, page = 1, limit = 50 } = query
+    const { employeeId, status, type, search, page = 1, limit = 50 } = query
     const skip = (page - 1) * limit
 
-    const where: Prisma.EmployeeContractWhereInput = { deletedAt: null }
-    if (employeeId) where.employeeId = employeeId
-    if (status) where.status = status
-    if (type) where.contractType = type
+    const statsWhere: Prisma.EmployeeContractWhereInput = { deletedAt: null }
+    if (employeeId) statsWhere.employeeId = employeeId
+    if (type) statsWhere.contractType = type
 
-    const [data, total] = await this.prisma.$transaction([
+    const where: Prisma.EmployeeContractWhereInput = { ...statsWhere }
+    if (status) where.status = status
+    if (search) {
+      where.OR = [
+        { contractNumber: { contains: search, mode: "insensitive" } },
+        { title: { contains: search, mode: "insensitive" } },
+      ]
+    }
+
+    const [data, total, groupedCounts] = await this.prisma.$transaction([
       this.prisma.employeeContract.findMany({
         where,
         orderBy: { createdAt: SORT_ORDER.DESC },
@@ -149,7 +158,48 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
         take: limit,
       }),
       this.prisma.employeeContract.count({ where }),
+      this.prisma.employeeContract.groupBy({
+        by: ["status"],
+        where: statsWhere,
+        _count: { _all: true },
+        orderBy: { status: SORT_ORDER.ASC },
+      }),
     ])
+
+    const stats: IContractStatusStats = {
+      total: 0,
+      [CONTRACT_STATUS.DRAFT]: 0,
+      [CONTRACT_STATUS.PENDING_SIGNATURE]: 0,
+      [CONTRACT_STATUS.ACTIVE]: 0,
+      [CONTRACT_STATUS.EXPIRED]: 0,
+      [CONTRACT_STATUS.TERMINATED]: 0,
+      [CONTRACT_STATUS.RENEWED]: 0,
+    }
+
+    for (const row of groupedCounts) {
+      const count = typeof row._count === "object" && row._count ? (row._count._all ?? 0) : 0
+      stats.total += count
+      switch (row.status) {
+        case CONTRACT_STATUS.DRAFT:
+          stats.DRAFT = count
+          break
+        case CONTRACT_STATUS.PENDING_SIGNATURE:
+          stats.PENDING_SIGNATURE = count
+          break
+        case CONTRACT_STATUS.ACTIVE:
+          stats.ACTIVE = count
+          break
+        case CONTRACT_STATUS.EXPIRED:
+          stats.EXPIRED = count
+          break
+        case CONTRACT_STATUS.TERMINATED:
+          stats.TERMINATED = count
+          break
+        case CONTRACT_STATUS.RENEWED:
+          stats.RENEWED = count
+          break
+      }
+    }
 
     return {
       data: data.map((c) => this.mapToDomain(c)),
@@ -159,6 +209,7 @@ export class PrismaEmployeeContractRepository implements IEmployeeContractReposi
         limit,
         totalPages: Math.ceil(total / limit),
       },
+      stats,
     }
   }
 

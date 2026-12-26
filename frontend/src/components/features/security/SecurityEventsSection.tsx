@@ -1,4 +1,4 @@
-import { PageCard, SectionHeader, StatusPill } from "@/components/common"
+import { PageCard, StatusPill } from "@/components/common"
 import { IconBox } from "@/components/common/IconBox"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
@@ -111,12 +111,12 @@ export function SecurityEventsSection({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <PageCard className="h-full">
-        <SectionHeader
-          title={t("security:accessLogs.dashboard.events.recentSecurityTitle")}
-          action={<History size={16} className="text-muted-foreground" />}
-        />
-        <div className="mt-4 space-y-0 px-1">
+      <PageCard
+        title={t("security:accessLogs.dashboard.events.recentSecurityTitle")}
+        headerAction={<History size={16} className="text-muted-foreground" />}
+        className="h-full"
+      >
+        <div className="space-y-0 px-1">
           {recentSecurityEvents.length === 0 ? (
             <div className="py-12 text-center">
               <ShieldCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />
@@ -149,12 +149,12 @@ export function SecurityEventsSection({
         </div>
       </PageCard>
 
-      <PageCard className="h-full">
-        <SectionHeader
-          title={t("security:accessLogs.dashboard.events.recentRolesTitle")}
-          action={<UserCheck size={16} className="text-muted-foreground" />}
-        />
-        <div className="mt-4 space-y-0 px-1">
+      <PageCard
+        title={t("security:accessLogs.dashboard.events.recentRolesTitle")}
+        headerAction={<UserCheck size={16} className="text-muted-foreground" />}
+        className="h-full"
+      >
+        <div className="space-y-0 px-1">
           {recentRoleEvents.length === 0 ? (
             <div className="py-12 text-center">
               <UserCheck className="size-10  text-muted-foreground/30 mx-auto mb-3" />

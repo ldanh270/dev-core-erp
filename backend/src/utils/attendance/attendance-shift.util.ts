@@ -1,13 +1,9 @@
-import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { ATTENDANCE_LAYERS } from "@/constants/attendance.constants.ts"
-import type { IAttendanceRecordDTO, IAttendanceShiftDTO } from "@/types/attendance.types.ts"
+import type { IAttendanceShiftDTO } from "@/types/attendance.types.ts"
 import {
   getAttendanceClockMinutes,
   toAttendanceInstant,
 } from "@/utils/attendance/attendance-time-zone.util.ts"
-import { AppError } from "@/utils/error.util.ts"
 
 /** Shift duration in minutes — handles overnight shifts that cross midnight. */
 export function getShiftDurationMinutes(startTime: number, endTime: number): number {
@@ -29,23 +25,18 @@ export function isWithinShiftWindow(
   return currentMinutes >= startTime || currentMinutes <= endTime
 }
 
-/** Extract minutes-since-midnight from a Date — used for PT multi-slot day selection. */
-export function getMinutesFromDateTime(date: Date): number {
-  return getAttendanceClockMinutes(date)
+/** Extract minutes-since-midnight from a Date in the specified or default timezone. */
+export function getMinutesFromDateTime(date: Date, timeZone?: string | null): number {
+  return getAttendanceClockMinutes(date, timeZone ?? undefined)
 }
 
-/** Exact match check for scheduled vs actual start/end — drives isMatched flag on checkout. */
+/** Exact match check for scheduled vs actual start/end — drives RealShift.isMatched. */
 export function isActualShiftMatched(
   actualStartTime: number,
   actualEndTime: number,
   shift: IAttendanceShiftDTO | null | undefined,
 ): boolean {
   return Boolean(shift && actualStartTime === shift.startTime && actualEndTime === shift.endTime)
-}
-
-/** Grace period before/after shift boundaries — defaults from ATTENDANCE_TIME_RULES when unset. */
-export function getWindowMinutes(shift?: IAttendanceShiftDTO | null): number {
-  return shift?.gracePeriodMinutes ?? ATTENDANCE_TIME_RULES.DEFAULT_WINDOW_MINUTES
 }
 
 /** Type guard for cross-midnight shifts where endTime < startTime. */
@@ -55,87 +46,19 @@ export function isOvernightShift(
   return Boolean(shift && shift.endTime < shift.startTime)
 }
 
-/** Convert minute-based shift template to concrete Date objects on a calendar day. */
+/** Convert minute-based shift template to concrete Date objects in the shift timezone. */
 export function getShiftDateTimes(
   baseDate: Date,
   shift: IAttendanceShiftDTO,
 ): { start: Date; end: Date } {
-  const start = toAttendanceInstant(baseDate, shift.startTime)
-  const end = toAttendanceInstant(baseDate, shift.endTime)
+  const tz = shift.timezone ?? undefined
+  const start = toAttendanceInstant(baseDate, shift.startTime, tz)
+  let end = toAttendanceInstant(baseDate, shift.endTime, tz)
   if (shift.endTime < shift.startTime) {
-    end.setUTCDate(end.getUTCDate() + 1)
+    const nextDay = new Date(baseDate)
+    nextDay.setUTCDate(nextDay.getUTCDate() + 1)
+    end = toAttendanceInstant(nextDay, shift.endTime, tz)
   }
 
   return { start, end }
-}
-
-/** FT fallback: pick shift whose grace-adjusted window contains the current minute. */
-export function isWithinShiftSelectionWindow(
-  currentMinutes: number,
-  shift: IAttendanceShiftDTO,
-): boolean {
-  const windowStart =
-    (shift.startTime - getWindowMinutes(shift) + ATTENDANCE_TIME_RULES.MINUTES_PER_DAY) %
-    ATTENDANCE_TIME_RULES.MINUTES_PER_DAY
-
-  return isWithinShiftWindow(currentMinutes, windowStart, shift.endTime)
-}
-
-/** Fail-fast when check-in is before grace window or after scheduled shift end. */
-export function assertCheckInWindow(
-  now: Date,
-  date: Date,
-  shift: IAttendanceShiftDTO | null,
-): void {
-  if (!shift) return
-
-  const { start, end } = getShiftDateTimes(date, shift)
-  const windowStart = new Date(start)
-  windowStart.setUTCMinutes(windowStart.getUTCMinutes() - getWindowMinutes(shift))
-
-  if (now.getTime() < windowStart.getTime()) {
-    throw new AppError(
-      ATTENDANCE_ERROR_MESSAGES.CHECK_IN_TOO_EARLY,
-      HttpStatusCode.BAD_REQUEST,
-      ATTENDANCE_LAYERS.SERVICE,
-    )
-  }
-
-  if (now.getTime() > end.getTime()) {
-    throw new AppError(
-      ATTENDANCE_ERROR_MESSAGES.CHECK_IN_TOO_LATE,
-      HttpStatusCode.BAD_REQUEST,
-      ATTENDANCE_LAYERS.SERVICE,
-    )
-  }
-}
-
-/** Block checkout until the scheduled shift end — prevents premature scan/check-out. */
-export function isBeforeCheckOutWindow(
-  now: Date,
-  record: IAttendanceRecordDTO,
-  shift: IAttendanceShiftDTO | null | undefined,
-): boolean {
-  if (!shift) return false
-
-  const { end } = getShiftDateTimes(new Date(record.date), shift)
-
-  return now.getTime() < end.getTime()
-}
-
-/** Extend active session lookup into the next calendar day for overnight shift checkout. */
-export function isWithinOvernightCarryover(
-  now: Date,
-  record: IAttendanceRecordDTO,
-  shift: IAttendanceShiftDTO | null | undefined,
-): boolean {
-  if (!isOvernightShift(shift)) return false
-
-  const { end } = getShiftDateTimes(new Date(record.date), shift)
-  const latestCheckoutAt = new Date(end)
-  latestCheckoutAt.setUTCMinutes(
-    latestCheckoutAt.getUTCMinutes() + getShiftDurationMinutes(shift.startTime, shift.endTime),
-  )
-
-  return now.getTime() <= latestCheckoutAt.getTime()
 }

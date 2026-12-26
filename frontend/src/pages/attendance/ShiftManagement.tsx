@@ -18,6 +18,7 @@ export default function ShiftManagement() {
   const {
     shifts,
     isLoading,
+    searchQuery,
     currentPage,
     pageSize,
     paginationConfig,
@@ -55,6 +56,7 @@ export default function ShiftManagement() {
         }}
         search={{
           placeholder: t("attendance:holidaysShifts.shifts.page.searchPlaceholder"),
+          value: searchQuery,
           onSearch: handleSearch,
         }}
         columns={columns}

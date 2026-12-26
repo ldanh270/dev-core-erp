@@ -111,36 +111,43 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
     const { page = 1, limit = 10, search, status, sortBy = "createdAt", sortOrder = "desc" } = query
 
     const skip = (page - 1) * limit
-    const where: Prisma.ProjectWhereInput = {}
+    const andConditions: Prisma.ProjectWhereInput[] = []
 
     // Project list visibility authorization
     if (!isAdminOrGM) {
-      where.OR = [
-        { teamLeaderId: userId },
-        {
-          members: {
-            some: {
-              employeeId: userId,
-              removedAt: null,
+      andConditions.push({
+        OR: [
+          { teamLeaderId: userId },
+          {
+            members: {
+              some: {
+                employeeId: userId,
+                removedAt: null,
+              },
             },
           },
-        },
-      ]
+        ],
+      })
     }
 
     // Filter by status
     if (status) {
-      where.status = status as Prisma.EnumProjectStatusFilter | IProject["status"]
+      andConditions.push({
+        status: status as Prisma.EnumProjectStatusFilter | IProject["status"],
+      })
     }
 
     // Search by name or description
     if (search) {
-      where.OR = [
-        ...(where.OR || []),
-        { name: { contains: search, mode: "insensitive" } },
-        { description: { contains: search, mode: "insensitive" } },
-      ]
+      andConditions.push({
+        OR: [
+          { name: { contains: search, mode: "insensitive" } },
+          { description: { contains: search, mode: "insensitive" } },
+        ],
+      })
     }
+
+    const where: Prisma.ProjectWhereInput = andConditions.length > 0 ? { AND: andConditions } : {}
 
     // Retrieve paginated data
     const [total, projects] = await Promise.all([

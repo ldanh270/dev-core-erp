@@ -23,94 +23,36 @@ Base paths:
 
 ---
 
-## [Attendance] Fingerprint Check-in / Check-out
+## [Attendance] Single-Button Raw Punch Scan
 
-### POST /api/attendance/check-in (Check-in)
+### POST /api/attendance/scan (Record Fingerprint / QR Punch)
 
-Create a check-in record for the authenticated employee. Body: JSON.
+Records an immutable raw `AttendancePunch` event and idempotently reconciles affected `AttendanceRecord` rows using pure midpoint partitioning between consecutive shifts.
+The legacy `/api/attendance/check-in` and `/api/attendance/check-out` endpoints have been removed.
 
-Required fields (validated/used in logic):
+Rules:
+- No grace period: 1 minute late counts as 1 minute late.
+- Shifts are partitioned at the midpoint between consecutive shifts, capped at local day boundaries so day-off punches are rejected.
+- Inside a shift, punches `<= shiftMid` are IN candidates and punches `> shiftMid` are OUT candidates; earliest IN and latest OUT are selected.
+- Duplicate `DEVICE` taps within 60 seconds return `409 Conflict`.
+- Work minutes are strictly clamped to `[scheduledStart, scheduledEnd]` minus unpaid break overlap.
+- Unpaid break overlap is subtracted from `lateMinutes` and `earlyLeaveMinutes`.
+- Overtime comes exclusively from approved `OVERTIME` applications, capped by actual stay after `scheduledEnd`.
+- Missing IN or OUT yields `totalWorkMinutes = 0` and sets `punchIssue` to `MISSING_CHECK_IN` or `MISSING_CHECK_OUT`.
+- Holidays without an assigned shift reject scans.
 
+Required fields:
 - location.lat (number, -90 to 90)
 - location.lng (number, -180 to 180)
 
 Output body (success):
+- punch (raw AttendancePunch row)
+- resolvedAction ("IN" | "OUT" | null)
+- record (reconciled AttendanceRecord for the target shift region | null)
+- records (all reconciled records in the affected window)
 
-- id (string, cuid)
-- employeeId (string, cuid)
-- date (date-time)
-- checkInAt (date-time)
-- checkOutAt (null)
-- status (string: on_time | late)
-- lateMinutes (int)
-
-Output body (failed):
-
-- 401: error.message = "Unauthorized", error.code = "UNAUTHORIZED"
-- 400: error.message = "Validation error", error.code = "VALIDATION_ERROR", error.meta = zod issues array
-
-### POST /api/attendance/check-out (Check-out)
-
-Create a check-out record for the authenticated employee. Body: JSON.
-
-Required fields (validated/used in logic):
-
-- location.lat (number, -90 to 90)
-- location.lng (number, -180 to 180)
-
-Output body (success):
-
-- id (string, cuid)
-- employeeId (string, cuid)
-- date (date-time)
-- checkInAt (date-time)
-- checkOutAt (date-time)
-- status (string: on_time | early_leave | overtime)
-- earlyLeaveMinutes (int)
-- overtimeMinutes (int)
-- totalWorkMinutes (int)
-
-Output body (failed):
-
-- 401: error.message = "Unauthorized", error.code = "UNAUTHORIZED"
-- 400: error.message = "Validation error", error.code = "VALIDATION_ERROR", error.meta = zod issues array
-
-### POST /api/attendance/scan (Automated Check-in — QR / Virtual Scanner)
-
-Smart scan — auto-determines check-in or check-out based on today's existing record. Body: JSON.
-
-Logic:
-
-- No record today, or checkInAt is null → performs check-in
-- Has checkInAt but checkOutAt is null → performs check-out
-- Both checkInAt and checkOutAt exist → returns 409
-
-Required fields (validated/used in logic):
-
-- location.lat (number, -90 to 90)
-- location.lng (number, -180 to 180)
-
-Output body (success): same shape as check-in or check-out depending on which action was performed.
-
-Output body (failed):
-
-- 409: error.message = "Attendance already checked out", error.code = "CONFLICT"
-- 401: error.message = "Unauthorized", error.code = "UNAUTHORIZED"
-- 400: error.message = "Validation error", error.code = "VALIDATION_ERROR", error.meta = zod issues array
-
----
-
-## [Attendance] Auto-calculate Work Hours & Handle Late/Early/Absent
-
-Handled automatically by the system on check-out. No separate endpoint — logic runs inside POST /api/attendance/check-out.
-
-System logic (used in logic, not input fields):
-
-- totalWorkMinutes: calculated from checkInAt to checkOutAt
-- lateMinutes: calculated if checkInAt > shift.startTime by more than grace period
-- earlyLeaveMinutes: calculated if checkOutAt < shift.endTime
-- overtimeMinutes: calculated if checkOutAt > shift.endTime
-- status: determined as on_time | late | early_leave | absent | overtime based on above values
+Status enum values: `ON_TIME | LATE | EARLY_LEAVE | LATE_AND_EARLY_LEAVE | ABSENT | OVERTIME`
+Punch issue enum values: `NONE | MISSING_CHECK_IN | MISSING_CHECK_OUT`
 
 ---
 

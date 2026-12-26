@@ -1,6 +1,7 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePayslipTemplates } from "@/hooks/payroll/use-employee-salary-config"
+import { useTableUrlState } from "@/hooks/use-table-url-state"
 
 import { useCallback, useState } from "react"
 
@@ -13,20 +14,31 @@ export interface ISelectedSalaryEmployee {
   position?: string
 }
 
-/** Custom hook orchestrating employee salary query, search filters, modal states, and pagination. */
+/** Custom hook orchestrating URL-synced employee salary query, search filters, modal states, and pagination. */
 export function useEmployeeSalaryManagement() {
-  const [searchQuery, setSearchQuery] = useState("")
-  const [page, setPage] = useState(1)
-  const [limit, setLimit] = useState<number>(SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT)
+  const {
+    page,
+    setPage: handlePageChange,
+    pageSize: limit,
+    setPageSize: handleLimitChange,
+    search: searchQuery,
+    setSearch: handleSearch,
+  } = useTableUrlState({
+    defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
+  })
 
   const [configDialogOpen, setConfigDialogOpen] = useState(false)
   const [selectedEmployee, setSelectedEmployee] = useState<ISelectedSalaryEmployee | null>(null)
   const [historyDialogOpen, setHistoryDialogOpen] = useState(false)
 
-  const { data: employeeData, isLoading: isEmployeesLoading } = useEmployees({
+  const {
+    data: employeeData,
+    isLoading: isEmployeesLoading,
+    isFetching: isEmployeesFetching,
+  } = useEmployees({
     page,
     limit,
-    search: searchQuery,
+    search: searchQuery.trim() || undefined,
   })
 
   const { data: templates } = usePayslipTemplates()
@@ -41,20 +53,6 @@ export function useEmployeeSalaryManagement() {
     setHistoryDialogOpen(true)
   }, [])
 
-  const handleSearch = useCallback((val: string) => {
-    setSearchQuery(val)
-    setPage(1)
-  }, [])
-
-  const handlePageChange = useCallback((nextPage: number) => {
-    setPage(nextPage)
-  }, [])
-
-  const handleLimitChange = useCallback((nextLimit: number) => {
-    setLimit(nextLimit)
-    setPage(1)
-  }, [])
-
   return {
     page,
     limit,
@@ -63,6 +61,7 @@ export function useEmployeeSalaryManagement() {
     totalItems: employeeData?.meta.total || 0,
     totalPages: employeeData?.meta.totalPages || 1,
     isEmployeesLoading,
+    isEmployeesFetching,
     templates,
     configDialogOpen,
     setConfigDialogOpen,

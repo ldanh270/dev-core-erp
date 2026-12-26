@@ -1,4 +1,5 @@
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
+import { ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
 import { ATTENDANCE_KEY } from "@/hooks/attendance/use-attendance"
 import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi, schedulesApi } from "@/lib/api/attendance.api"
@@ -27,6 +28,19 @@ import { useEffect, useMemo, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
+function formatDateInTimeZone(date: Date, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(date)
+  } catch {
+    return formatDateParam(date)
+  }
+}
+
 export function useVirtualScanner(): {
   user: User | null
   currentTime: Date
@@ -51,8 +65,11 @@ export function useVirtualScanner(): {
   )
   const [locating, setLocating] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
-  const today = formatDateParam(currentTime)
-  const yesterday = formatDateParam(addDays(currentTime, -1))
+  const defaultToday = formatDateInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
+  const defaultYesterday = formatDateInTimeZone(
+    addDays(currentTime, -1),
+    ATTENDANCE_TIME_RULES.TIME_ZONE,
+  )
   const weekStartIso = formatDateParam(getWeekStart(currentTime))
   const { data: plannedWeek, isLoading: isPlannedWeekLoading } = useQuery({
     queryKey: ["my-planned-week", weekStartIso],
@@ -60,14 +77,8 @@ export function useVirtualScanner(): {
     enabled: Boolean(user),
   })
   const { data: schedule, isLoading: isScheduleLoading } = useQuery({
-    queryKey: ["my-schedule", today],
-    queryFn: () => schedulesApi.getMy(today),
-    enabled: Boolean(user),
-  })
-  const { data: records, isLoading: isRecordsLoading } = useQuery({
-    queryKey: [...ATTENDANCE_KEY, "scanner", yesterday, today],
-    queryFn: () =>
-      attendanceApi.getRecords({ startDate: yesterday, endDate: today, personalOnly: true }),
+    queryKey: ["my-schedule", defaultToday],
+    queryFn: () => schedulesApi.getMy(defaultToday),
     enabled: Boolean(user),
   })
   const todayShift = useMemo(() => {
@@ -83,6 +94,18 @@ export function useVirtualScanner(): {
     const scheduleDay = resolveScheduleDay(schedule, currentTime)
     return buildTodayShiftInfo(scheduleDay?.shift)
   }, [currentTime, locale, plannedWeek, schedule])
+  const activeTimeZone = todayShift?.timezone ?? ATTENDANCE_TIME_RULES.TIME_ZONE
+  const today = formatDateInTimeZone(currentTime, activeTimeZone)
+  const yesterday =
+    activeTimeZone === ATTENDANCE_TIME_RULES.TIME_ZONE
+      ? defaultYesterday
+      : formatDateInTimeZone(addDays(currentTime, -1), activeTimeZone)
+  const { data: records, isLoading: isRecordsLoading } = useQuery({
+    queryKey: [...ATTENDANCE_KEY, "scanner", yesterday, today],
+    queryFn: () =>
+      attendanceApi.getRecords({ startDate: yesterday, endDate: today, personalOnly: true }),
+    enabled: Boolean(user),
+  })
   const todayRecord = useMemo(
     () => records?.find((record) => record.date.slice(0, 10) === today) ?? null,
     [records, today],
@@ -141,12 +164,12 @@ export function useVirtualScanner(): {
       const finalLocation = await getCurrentScannerLocation()
       setLocation(finalLocation)
       persistScannerLocation(finalLocation)
-      await attendanceApi.scan({ location: finalLocation })
+      const result = await attendanceApi.scan({ location: finalLocation })
       await queryClient.invalidateQueries({ queryKey: ATTENDANCE_KEY })
       toast.success(
-        nextAction === "check_in"
-          ? ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS
-          : ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_SUCCESS,
+        result.resolvedAction === "OUT"
+          ? ATTENDANCE_MESSAGES.SCANNER.CHECK_OUT_SUCCESS
+          : ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS,
       )
     } catch (error) {
       console.error("Scan error:", error)

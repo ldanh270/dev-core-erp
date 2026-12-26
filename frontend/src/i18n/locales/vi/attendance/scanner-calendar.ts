@@ -79,6 +79,7 @@ export const viAttendanceScannerCalendar = {
     onTime: "Đúng giờ",
     late: "Đi muộn",
     earlyLeave: "Về sớm",
+    lateAndEarlyLeave: "Đi trễ & về sớm",
     absent: "Vắng mặt",
     overtime: "Tăng ca",
   },
@@ -157,7 +158,8 @@ export const viAttendanceScannerCalendar = {
   reminders: {
     title: "Nhắc nhở",
     officeAreaOnly: "Chỉ có thể Check In khi đang ở trong khu vực văn phòng.",
-    lateGracePeriod: "Check In trễ quá thời gian ân hạn sẽ bị ghi nhận là Đi Muộn.",
+    lateGracePeriod:
+      "Chấm công sau giờ bắt đầu ca sẽ được ghi nhận là Đi Muộn (không có thời gian ân hạn).",
     rememberCheckOut: "Nhớ Check Out khi về để tính tổng giờ làm.",
   },
 } as const

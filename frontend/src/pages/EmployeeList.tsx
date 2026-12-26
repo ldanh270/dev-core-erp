@@ -74,7 +74,8 @@ export default function EmployeeList() {
         setViewingEmployeeId(employee.id)
       }}
       activeRowKey={viewingEmployeeId}
-      isLoading={isLoading || isFetching}
+      isLoading={isLoading}
+      isFetching={isFetching}
       emptyState={{
         title: t("employees:directoryWizard.list.emptyTitle"),
         description: t("employees:directoryWizard.list.emptyDescription"),

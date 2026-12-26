@@ -74,6 +74,32 @@ export class PrismaShiftScheduleRepository
     })
   }
 
+  /**
+   * Batch-fetches all shift schedules overlapping `[startDate, endDate]` for a set of employees.
+   * Ordered by `validFrom DESC` so the first schedule matching a date is the active assignment.
+   *
+   * @param employeeIds - Employee CUIDs to fetch schedules for.
+   * @param startDate - Inclusive start of the calendar window.
+   * @param endDate - Inclusive end of the calendar window.
+   * @returns Matching schedules with day slots and shift relations.
+   */
+  async listSchedulesByEmployeesForRange(
+    employeeIds: string[],
+    startDate: Date,
+    endDate: Date,
+  ): Promise<IShiftScheduleWithDays[]> {
+    if (employeeIds.length === 0) return []
+    return this.prisma.shiftSchedule.findMany({
+      where: {
+        employeeId: { in: employeeIds },
+        validFrom: { lte: endDate },
+        OR: [{ validTo: null }, { validTo: { gte: startDate } }],
+      },
+      include: shiftScheduleWithDaysInclude,
+      orderBy: { validFrom: "desc" },
+    })
+  }
+
   async findEmployeeIdsWithActiveTemplateSchedule(date: Date): Promise<string[]> {
     const targetDate = normalizeScheduleDate(date)
     const rows = await this.prisma.shiftSchedule.findMany({

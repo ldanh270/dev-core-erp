@@ -25,6 +25,7 @@ export default function ContractsPage() {
   const {
     contracts,
     isLoading,
+    isFetching,
     totalItems,
     totalPages,
     currentPage,
@@ -39,6 +40,7 @@ export default function ContractsPage() {
     handleCloseModal,
     getTabCount,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handlePageChange,
     handleLimitChange,
@@ -65,8 +67,9 @@ export default function ContractsPage() {
       })),
       activeTab,
       onTabChange: handleTabChange,
+      onTabHover: handleTabHover,
     }),
-    [activeTab, getTabCount, handleTabChange, t],
+    [activeTab, getTabCount, handleTabChange, handleTabHover, t],
   )
 
   return (
@@ -94,6 +97,7 @@ export default function ContractsPage() {
         onRowClick={handleEdit}
         activeRowKey={modalMode ? (selectedContract?.id ?? null) : null}
         isLoading={isLoading}
+        isFetching={isFetching}
         emptyState={{
           title: t("employees:contractsInsurance.contractsPage.emptyTitle"),
           description: t("employees:contractsInsurance.contractsPage.emptyDescription"),

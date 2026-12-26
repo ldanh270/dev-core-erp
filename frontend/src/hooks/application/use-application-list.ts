@@ -4,7 +4,7 @@ import type { useManageApplications } from "@/hooks/application/use-manage-appli
 import type { useMyApplications } from "@/hooks/application/use-my-applications"
 import { useLocale } from "@/hooks/use-locale"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo } from "react"
 
 /** Union of application list data-fetching hook states supported by `ApplicationList`. */
 export type ApplicationListHookState =
@@ -12,11 +12,9 @@ export type ApplicationListHookState =
   | ReturnType<typeof useManageApplications>
   | ReturnType<typeof useAllApplications>
 
-const TRANSITION_DELAY_MS = 150
-
 /**
- * Manages transition loading feedback, status tab metadata, and filter/pagination handlers
- * for `ApplicationList`.
+ * Manages status tab metadata and filter/pagination handlers for `ApplicationList`.
+ * Delegates loading/caching directly to the underlying TanStack Query hook without artificial delays.
  *
  * @param hookState - Underlying query state returned by one of the application list hooks.
  * @returns Normalized list state, status tabs, and filter/pagination callbacks.
@@ -29,6 +27,7 @@ export function useApplicationList(hookState: ApplicationListHookState) {
     isRefreshing,
     statusFilter,
     setStatusFilter,
+    prefetchStatusTab,
     typeFilter,
     setTypeFilter,
     keyword,
@@ -43,20 +42,6 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   } = hookState as ReturnType<typeof useMyApplications> &
     ReturnType<typeof useManageApplications> &
     ReturnType<typeof useAllApplications>
-
-  const [isTransitionLoading, setIsTransitionLoading] = useState(true)
-  const showLoading = isLoading || isRefreshing || isTransitionLoading
-
-  const beginTransition = useCallback(() => {
-    setIsTransitionLoading(true)
-  }, [])
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsTransitionLoading(false)
-    }, TRANSITION_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [applications, statusFilter, typeFilter, keyword, page, pageSize])
 
   const statusTabs = useMemo(
     () => [
@@ -81,65 +66,63 @@ export function useApplicationList(hookState: ApplicationListHookState) {
   )
 
   const handleResetFilters = useCallback(() => {
-    beginTransition()
     setKeyword("")
     setTypeFilter("all")
+    setStatusFilter("all")
     setPage(1)
-  }, [beginTransition, setKeyword, setPage, setTypeFilter])
+  }, [setKeyword, setPage, setStatusFilter, setTypeFilter])
 
   const handleTypeFilterChange = useCallback(
     (value: string) => {
-      beginTransition()
       setTypeFilter(value)
       setPage(1)
     },
-    [beginTransition, setPage, setTypeFilter],
+    [setPage, setTypeFilter],
   )
 
   const handleTabChange = useCallback(
     (id: string) => {
-      beginTransition()
       setStatusFilter(id as StatusFilter)
-      setPage(1)
     },
-    [beginTransition, setPage, setStatusFilter],
+    [setStatusFilter],
+  )
+
+  const handleTabHover = useCallback(
+    (id: string) => {
+      prefetchStatusTab(id as StatusFilter)
+    },
+    [prefetchStatusTab],
   )
 
   const handleSearch = useCallback(
     (value: string) => {
-      beginTransition()
       setKeyword(value)
-      setPage(1)
     },
-    [beginTransition, setKeyword, setPage],
+    [setKeyword],
   )
 
   const handleClearSearch = useCallback(() => {
-    beginTransition()
     setKeyword("")
-    setPage(1)
-  }, [beginTransition, setKeyword, setPage])
+  }, [setKeyword])
 
   const handlePageChange = useCallback(
     (nextPage: number) => {
-      beginTransition()
       setPage(nextPage)
     },
-    [beginTransition, setPage],
+    [setPage],
   )
 
   const handleItemsPerPageChange = useCallback(
     (nextPageSize: number) => {
-      beginTransition()
       setPageSize(nextPageSize)
-      setPage(1)
     },
-    [beginTransition, setPage, setPageSize],
+    [setPageSize],
   )
 
   return {
     applications,
-    showLoading,
+    isLoading,
+    isFetching: isRefreshing,
     statusFilter,
     typeFilter,
     keyword,
@@ -151,6 +134,7 @@ export function useApplicationList(hookState: ApplicationListHookState) {
     handleResetFilters,
     handleTypeFilterChange,
     handleTabChange,
+    handleTabHover,
     handleSearch,
     handleClearSearch,
     handlePageChange,

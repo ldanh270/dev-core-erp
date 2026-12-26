@@ -60,8 +60,6 @@ export const DEVCORE_API_CONSTANTS = {
     },
     ATTENDANCE: {
       BASE: "/api/attendance",
-      CHECK_IN: "/api/attendance/check-in",
-      CHECK_OUT: "/api/attendance/check-out",
       SCAN: "/api/attendance/scan",
       EXPORT: "/api/attendance/export",
     },
