@@ -1,6 +1,5 @@
-import { DashboardLayout } from "@/components/common"
+import { DashboardLayout, ExportButton } from "@/components/common"
 import { AttendanceDashboardStats } from "@/components/features/attendance/AttendanceDashboardStats"
-import { AttendanceExportAction } from "@/components/features/attendance/AttendanceExportAction"
 import { AttendanceMatrix } from "@/components/features/attendance/AttendanceMatrix"
 import {
   AttendanceAttentionCards,
@@ -60,7 +59,7 @@ function AdminAttendanceDashboard() {
       <DashboardLayout
         title={t("attendance:recordsSummary.dashboardPage.title")}
         description={t("attendance:recordsSummary.dashboardPage.description")}
-        actions={<AttendanceExportAction onExport={handleExport} />}
+        actions={<ExportButton onExport={handleExport} />}
         statsSection={
           <AttendanceDashboardStats
             totalRecords={records?.length}

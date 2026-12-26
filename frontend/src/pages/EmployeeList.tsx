@@ -1,8 +1,6 @@
-import { DataTablePage } from "@/components/common"
-import { EmployeeCreateModal } from "@/components/features/employees/EmployeeCreateModal"
+import { DataTablePage, ExportButton } from "@/components/common"
 import { EmployeeDetailsDrawer } from "@/components/features/employees/EmployeeDetailsDrawer"
 import { EmployeeEditDrawer } from "@/components/features/employees/EmployeeEditDrawer"
-import { EmployeeExportButton } from "@/components/features/employees/EmployeeExportButton"
 import { useEmployeeListColumns } from "@/components/features/employees/employee-list-columns"
 import { ROUTES } from "@/config/routes.config"
 import { useEmployeeMaster } from "@/hooks/employees/use-employee-master"
@@ -21,8 +19,6 @@ export default function EmployeeList() {
     query,
     tabsConfig,
     paginationConfig,
-    isCreateModalOpen,
-    setIsCreateModalOpen,
     editEmployee,
     setEditEmployee,
     viewingEmployeeId,
@@ -32,6 +28,7 @@ export default function EmployeeList() {
     isFetching,
     handleSearchKeyword,
     handleResetFilters,
+    handleExport,
     handleDelete,
     handleReinstate,
     handleUnlock,
@@ -60,7 +57,7 @@ export default function EmployeeList() {
             }
           : undefined
       }
-      toolbarActions={<EmployeeExportButton />}
+      toolbarActions={<ExportButton onExport={handleExport} disabled={isLoading} />}
       tabs={tabsConfig}
       search={{
         placeholder: t("employees:directoryWizard.list.searchPlaceholder"),
@@ -84,10 +81,6 @@ export default function EmployeeList() {
       pagination={paginationConfig}
       extraContent={
         <>
-          <EmployeeCreateModal
-            isOpen={isCreateModalOpen}
-            onClose={() => setIsCreateModalOpen(false)}
-          />
           <EmployeeEditDrawer
             isOpen={Boolean(editEmployee)}
             onClose={() => setEditEmployee(null)}

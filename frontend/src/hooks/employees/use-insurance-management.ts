@@ -1,19 +1,25 @@
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { useLocale } from "@/hooks/use-locale"
+import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
+import { exportInsurance, fetchAllEmployeesForExport } from "@/utils/employee/employee-export.util"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
 
 import { useSearchParams } from "react-router-dom"
 
 const EMPTY_EMPLOYEES: IEmployee[] = []
 
 /**
- * Custom hook to encapsulate InsurancePage state, URL sync, and server-side pagination/search.
+ * Custom hook to encapsulate InsurancePage state, URL sync, export, and server-side pagination/search.
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useInsuranceManagement() {
+  const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
+  const [editingEmployee, setEditingEmployee] = useState<IEmployee | null>(null)
   const page = Number(searchParams.get("page")) || 1
   const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
   const searchTerm = searchParams.get("search") || ""
@@ -68,6 +74,25 @@ export function useInsuranceManagement() {
     [setSearchParams],
   )
 
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      try {
+        const employeesToExport = await fetchAllEmployeesForExport({
+          search: searchTerm.trim() || undefined,
+        })
+        if (employeesToExport.length === 0) {
+          toast.info(t("actions.exportEmpty"))
+          return
+        }
+        await exportInsurance(employeesToExport, format)
+        toast.success(t("actions.exportSuccess"))
+      } catch {
+        toast.error(t("actions.exportError"))
+      }
+    },
+    [searchTerm, t],
+  )
+
   return {
     employees,
     isLoading,
@@ -77,8 +102,11 @@ export function useInsuranceManagement() {
     currentPage: page,
     pageSize: limit,
     searchTerm,
+    editingEmployee,
+    setEditingEmployee,
     handleSearch,
     handlePageChange,
     handleLimitChange,
+    handleExport,
   }
 }

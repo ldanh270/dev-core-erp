@@ -1,7 +1,6 @@
-import { DataTablePage } from "@/components/common"
+import { DataTablePage, ExportButton } from "@/components/common"
 import { GeneratePayrollModal } from "@/components/features/payroll/GeneratePayrollModal"
 import { PayrollDetailSheet } from "@/components/features/payroll/PayrollDetailSheet"
-import { PayrollManagementToolbarActions } from "@/components/features/payroll/PayrollManagementToolbarActions"
 import { usePayrollManagementColumns } from "@/components/features/payroll/use-payroll-management-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { usePayrollManagement } from "@/hooks/payroll/use-payroll-management"
@@ -45,9 +44,9 @@ export default function PayrollManagement() {
         density="compact"
         primaryAction={<GeneratePayrollModal />}
         toolbarActions={
-          <PayrollManagementToolbarActions
+          <ExportButton
             onExport={handleExport}
-            canExport={Boolean(rawPayrolls && rawPayrolls.length > 0)}
+            disabled={!rawPayrolls || rawPayrolls.length === 0}
           />
         }
         search={{
