@@ -498,7 +498,7 @@ export class RBACSeeder implements ISeeder {
     ]
 
     // Create permissions
-    const createdPermissions: Record<string, string> = {}
+    const createdPermissions = new Map<string, string>()
     for (const p of permissionsData) {
       const existingPermission = await prisma.permission.findFirst({
         where: { code: p.code, deletedAt: null },
@@ -512,7 +512,7 @@ export class RBACSeeder implements ISeeder {
         : await prisma.permission.create({
             data: { ...p, isSystem: true },
           })
-      createdPermissions[p.code] = dbPermission.id
+      createdPermissions.set(p.code, dbPermission.id)
     }
     console.info(`    [✓] Upserted ${permissionsData.length} permissions.`)
 
@@ -551,7 +551,7 @@ export class RBACSeeder implements ISeeder {
     ]
 
     // Create AppRoles
-    const createdRoles: Record<string, string> = {}
+    const createdRoles = new Map<string, string>()
     for (const r of rolesData) {
       const existingRole = await prisma.appRole.findFirst({
         where: { name: r.name, deletedAt: null },
@@ -567,7 +567,7 @@ export class RBACSeeder implements ISeeder {
             },
           })
         : await prisma.appRole.create({ data: r })
-      createdRoles[r.name] = dbRole.id
+      createdRoles.set(r.name, dbRole.id)
     }
     console.info(`    [✓] Upserted ${rolesData.length} core AppRoles.`)
 
@@ -681,11 +681,11 @@ export class RBACSeeder implements ISeeder {
     // Create RolePermissions using createMany for maximum speed
     const rolePermissionsData: Prisma.RolePermissionCreateManyInput[] = []
     for (const [roleName, permissionCodes] of Object.entries(rolePermissionsLink)) {
-      const roleId = createdRoles[roleName]
+      const roleId = createdRoles.get(roleName)
       if (!roleId) continue
 
       for (const code of permissionCodes) {
-        const permissionId = createdPermissions[code]
+        const permissionId = createdPermissions.get(code)
         if (!permissionId) continue
 
         rolePermissionsData.push({ roleId, permissionId })
@@ -711,7 +711,7 @@ export class RBACSeeder implements ISeeder {
         else if (emp.position === "Team Leader" || emp.username === "team_leader")
           targetRoleName = "team_leader"
 
-        const roleId = createdRoles[targetRoleName]
+        const roleId = createdRoles.get(targetRoleName)
         if (!roleId) continue
 
         employeeRolesData.push({ employeeId: emp.id, roleId })

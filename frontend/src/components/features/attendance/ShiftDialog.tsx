@@ -19,10 +19,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Switch } from "@/components/ui/switch"
-import {
-  ATTENDANCE_GPS_RULES,
-  WORKING_SHIFT_FORM_RULES,
-} from "@/config/rules/attendance.config"
+import { ATTENDANCE_GPS_RULES, WORKING_SHIFT_FORM_RULES } from "@/config/rules/attendance.config"
 import { useShiftForm } from "@/hooks/attendance/use-shift-form"
 import { useLocale } from "@/hooks/use-locale"
 import type { ShiftFormValues } from "@/schemas/attendance.schema"

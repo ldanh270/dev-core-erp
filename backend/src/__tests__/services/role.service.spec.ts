@@ -1,5 +1,4 @@
 /// <reference types="jest" />
-/* eslint-disable @typescript-eslint/unbound-method */
 import { prisma } from "@/libs/database"
 
 import { auditService } from "../../services/audit.service"

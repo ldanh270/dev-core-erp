@@ -2,7 +2,6 @@ import { APPLICATION_STATUS, APPLICATION_TYPES } from "@/configs/entities/attend
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { type ILeaveSession, LEAVE_SESSION } from "@/configs/entities/leave.config.ts"
 import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
-import { PROJECT_STATUS } from "@/configs/entities/project.config.ts"
 import { APPLICATION_ERROR_MESSAGES } from "@/configs/messages/application.message.ts"
 import { LEAVE_MESSAGES } from "@/configs/messages/leave.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"

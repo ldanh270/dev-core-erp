@@ -16,7 +16,6 @@ import type {
   Application,
   ApplicationForgotCardDetail,
   ApplicationShiftSwapDetail,
-  HolidayCalendar,
   Prisma,
 } from "@prisma/client"
 

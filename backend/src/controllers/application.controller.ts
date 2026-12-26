@@ -1,4 +1,3 @@
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"

@@ -7,7 +7,6 @@ import { authorizationService } from "@/services/authorization.service.ts"
 import type {
   IProfileDto,
   IProfileEmployeeDocument,
-  IProfileEmployeeDocumentWithPassword,
   IProfileRepository,
   IProfileService,
   IUpdatePersonalEmployeeLinkDto,
@@ -119,7 +118,7 @@ export class ProfileService implements IProfileService {
    * @returns Updated employee profile DTO with new avatar URL
    * @throws {AppError} When Cloudinary is misconfigured or upload fails
    */
-  async uploadAvatar(empId: string, fileBuffer: Buffer, mimeType: string): Promise<IProfileDto> {
+  async uploadAvatar(empId: string, fileBuffer: Buffer, _mimeType: string): Promise<IProfileDto> {
     // Check if Cloudinary is configured
     try {
       assertCloudinaryConfigured()

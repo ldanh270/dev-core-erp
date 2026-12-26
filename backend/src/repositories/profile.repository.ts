@@ -155,7 +155,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
       })
 
       return this.mapToProfile(employee)
-    } catch (error) {
+    } catch (_error) {
       return null
     }
   }
@@ -178,7 +178,7 @@ export class PrismaProfileRepository extends BaseRepository implements IProfileR
       })
 
       return this.mapToProfile(employee)
-    } catch (error) {
+    } catch (_error) {
       return null
     }
   }
