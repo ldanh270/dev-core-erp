@@ -46,10 +46,10 @@ When you execute `bun run seed`, the system automatically:
 
 ## ⚙️ Environment Variables (.env)
 
-Create a `.env` file by duplicating `.env.example`. Ensure your `DATABASE_URL` is configured correctly:
+All services share a single `.env` file at the repository root. Duplicate the root `.env.example` into `.env` and ensure `DATABASE_URL` is configured:
 
 ```env
-PORT=5000
+BACKEND_PORT=5000
 DATABASE_URL="postgresql://postgres:password@localhost:5432/hrm_db?schema=public"
 ACCESS_TOKEN_SECRET=...
 REFRESH_TOKEN_SECRET=...

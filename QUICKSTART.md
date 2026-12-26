@@ -20,22 +20,16 @@ Open a terminal at the project root and execute:
 
 **Windows (PowerShell):**
 ```powershell
-Copy-Item backend/.env.example backend/.env
-Copy-Item frontend/.env.example frontend/.env
-Copy-Item mcp-server/.env.example mcp-server/.env
-Copy-Item agent-gateway/.env.example agent-gateway/.env
+Copy-Item .env.example .env
 ```
 
 **macOS / Linux / Git Bash:**
 ```bash
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-cp mcp-server/.env.example mcp-server/.env
-cp agent-gateway/.env.example agent-gateway/.env
+cp .env.example .env
 ```
 
 > [!IMPORTANT]
-> Open `backend/.env` and configure the following parameters:
+> Open `.env` at the repository root and configure the following parameters:
 > 1. `DATABASE_URL` & `DIRECT_URL`: PostgreSQL connection strings (e.g., Supabase instance).
 > 2. `SEED_PASSWORD=Admin123@` (used to generate default credentials during database seeding).
 
@@ -121,7 +115,7 @@ Backend REST API endpoint: **http://localhost:5000**
 
 * **Admin Account:**
   * **Username:** `admin` (or email: `admin@company.com`)
-  * **Password:** Configured via `SEED_PASSWORD` in `backend/.env` (Default: `Admin123@`).
+  * **Password:** Configured via `SEED_PASSWORD` in `.env` (Default: `Admin123@`).
 
 ---
 

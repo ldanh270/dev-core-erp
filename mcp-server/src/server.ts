@@ -1,6 +1,7 @@
+import "./config/env.js"
+
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import "dotenv/config"
 import express from "express"
 import rateLimit from "express-rate-limit"
 import path from "path"
@@ -93,7 +94,7 @@ const mountAuthRoutes = (app: any) => {
 
 const startSSEServer = () => {
   const app = express()
-  const PORT = process.env.PORT || 3001
+  const PORT = process.env.MCP_PORT || process.env.PORT || 3001
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "devcore-mcp" })
@@ -173,7 +174,7 @@ const startSSEServer = () => {
 
 const startStdioServer = async () => {
   const app = express()
-  const PORT = process.env.PORT || 3001
+  const PORT = process.env.MCP_PORT || process.env.PORT || 3001
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "devcore-mcp" })

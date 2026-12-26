@@ -1,5 +1,30 @@
-import "dotenv/config"
+import dotenv from "dotenv"
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { z } from "zod"
+
+const MAX_ENV_SEARCH_DEPTH = 4
+
+function resolveEnvFilePath(startDir: string): string | undefined {
+  let currentDir = startDir
+  for (let depth = 0; depth <= MAX_ENV_SEARCH_DEPTH; depth += 1) {
+    const candidate = path.join(currentDir, ".env")
+    if (fs.existsSync(candidate)) {
+      return candidate
+    }
+    const parentDir = path.dirname(currentDir)
+    if (parentDir === currentDir) break
+    currentDir = parentDir
+  }
+  return undefined
+}
+
+const currentDir = path.dirname(fileURLToPath(import.meta.url))
+const envPath = resolveEnvFilePath(currentDir) ?? resolveEnvFilePath(process.cwd())
+if (envPath) {
+  dotenv.config({ path: envPath })
+}
 
 // Schema
 const EnvSchema = z.object({
@@ -20,7 +45,8 @@ const EnvSchema = z.object({
 
   // App
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(3002),
+  GATEWAY_PORT: z.coerce.number().int().positive().optional(),
+  PORT: z.coerce.number().int().positive().optional(),
   AGENT_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
 })
 
@@ -33,6 +59,11 @@ if (!parsed.success) {
   process.exit(1)
 }
 
-export const env = parsed.data
+const { GATEWAY_PORT, PORT, ...restEnv } = parsed.data
 
-export type Env = typeof parsed.data
+export const env = {
+  ...restEnv,
+  PORT: GATEWAY_PORT ?? PORT ?? 3002,
+}
+
+export type Env = typeof env
