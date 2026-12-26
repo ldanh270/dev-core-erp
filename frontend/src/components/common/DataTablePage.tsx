@@ -106,6 +106,7 @@ export function DataTablePage<T>({
   density = "normal",
   tabs,
   search,
+  onResetFilters,
   filters,
   toolbarActions,
   columns,
@@ -291,6 +292,7 @@ export function DataTablePage<T>({
         emptyState={emptyState}
         hasActiveSearch={hasActiveSearch}
         searchValue={search?.value}
+        onResetFilters={onResetFilters}
       />
 
       {/* Pagination */}

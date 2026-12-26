@@ -292,12 +292,6 @@ export function SalaryComponentSelectModal({
               <Button variant="ghost" className="rounded-full hover:bg-muted" onClick={handleReset}>
                 {t("payroll:salaryTemplates.salaryComponents.selectModal.resetButton")}
               </Button>
-              <Button
-                variant="default"
-                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none"
-              >
-                {t("payroll:salaryTemplates.salaryComponents.selectModal.searchButton")}
-              </Button>
             </div>
           </div>
 

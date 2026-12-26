@@ -1,4 +1,5 @@
 import { EmptyState } from "@/components/common/EmptyState"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/use-locale"
 import { useMediaQuery } from "@/hooks/use-media-query"
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils"
 
 import { type ReactNode, useMemo } from "react"
 
-import { Inbox, type LucideIcon } from "lucide-react"
+import { Inbox, type LucideIcon, RotateCcw } from "lucide-react"
 
 import {
   type IStickyLayoutResult,
@@ -64,6 +65,7 @@ function DataTableLoadingRow<T>({
 interface IDataTableEmptyStateProps {
   hasActiveSearch?: boolean
   searchValue?: string
+  onResetFilters?: () => void
   emptyState?: {
     icon?: LucideIcon
     title: string
@@ -81,6 +83,7 @@ interface IDataTableEmptyStateProps {
 function DataTableEmptyState({
   hasActiveSearch,
   searchValue,
+  onResetFilters,
   emptyState,
 }: IDataTableEmptyStateProps) {
   const { t, locale } = useLocale()
@@ -91,6 +94,13 @@ function DataTableEmptyState({
     ? translateUiLabel(emptyState.description, locale)
     : t("table.emptyDescription")
 
+  const resetFiltersAction = onResetFilters ? (
+    <Button type="button" variant="outline" size="sm" onClick={onResetFilters} className="gap-1.5">
+      <RotateCcw className="size-3.5" aria-hidden="true" />
+      <span>{t("table.resetFilters")}</span>
+    </Button>
+  ) : undefined
+
   return (
     <div className="sticky left-0 flex min-h-70 w-full flex-1 items-center justify-center p-6">
       {hasActiveSearch ? (
@@ -98,13 +108,14 @@ function DataTableEmptyState({
           icon={emptyState?.icon || Inbox}
           title={t("table.noSearchResultsTitle")}
           description={t("table.noSearchResultsDescription", { keyword: searchValue ?? "" })}
+          action={resetFiltersAction}
         />
       ) : (
         <EmptyState
           icon={emptyState?.icon || Inbox}
           title={resolvedTitle}
           description={resolvedDescription}
-          action={emptyState?.action}
+          action={emptyState?.action ?? resetFiltersAction}
         />
       )}
     </div>
@@ -146,6 +157,7 @@ export interface IDataTableGridProps<T> {
   }
   hasActiveSearch?: boolean
   searchValue?: string
+  onResetFilters?: () => void
 }
 
 /**
@@ -170,6 +182,7 @@ export function DataTableGrid<T>({
   emptyState,
   hasActiveSearch = false,
   searchValue = "",
+  onResetFilters,
 }: IDataTableGridProps<T>) {
   const { locale } = useLocale()
   const isCompact = density === "compact"
@@ -383,6 +396,7 @@ export function DataTableGrid<T>({
           <DataTableEmptyState
             hasActiveSearch={hasActiveSearch}
             searchValue={searchValue}
+            onResetFilters={onResetFilters}
             emptyState={emptyState}
           />
         )}
