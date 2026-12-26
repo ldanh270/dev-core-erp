@@ -1,13 +1,20 @@
 import { AppDrawer, StatusPill } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
+import { APPLICATION_STATUS, APPLICATION_TYPES } from "@/config/entities/attendance.config"
+import { LEAVE_QUERY_KEYS } from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
+import { usePermission } from "@/hooks/use-permission"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
-import type { IApplication } from "@/lib/api/application.api"
+import { type IApplication, applicationApi } from "@/lib/api/application.api"
+import { toast } from "@/lib/toast"
 import { minutesToTime } from "@/lib/utils"
+import { useAuthStore } from "@/store/auth-store"
 
-import { Check, ExternalLink, FileCheck2, Paperclip, X } from "lucide-react"
+import { useState } from "react"
+
+import { useQueryClient } from "@tanstack/react-query"
+import { Check, ExternalLink, FileCheck2, Paperclip, RotateCcw, X } from "lucide-react"
 
 function getDetailStatusLabel(status: string, t: ReturnType<typeof useLocale>["t"]): string {
   switch (status) {
@@ -34,6 +41,7 @@ export function ApplicationDetailFooterActions({
   onReject,
   onSwapConfirm,
   onSwapReject,
+  onRevokeMutated,
 }: {
   application: IApplication | null
   mode: "mine" | "manage" | "all"
@@ -42,10 +50,96 @@ export function ApplicationDetailFooterActions({
   onReject?: (app: IApplication) => void
   onSwapConfirm?: (app: IApplication) => void
   onSwapReject?: (app: IApplication) => void
+  onRevokeMutated?: () => void
 }) {
   const { t } = useLocale()
+  const { hasAnyPermission } = usePermission()
+  const currentUserId = useAuthStore((state) => state.user?.id)
+  const queryClient = useQueryClient()
+  const [isRevokeBusy, setIsRevokeBusy] = useState(false)
+
   const isPending = application?.status === APPLICATION_STATUS.PENDING
   const isPartnerPending = application?.status === APPLICATION_STATUS.PARTNER_PENDING
+  const isApprovedLeave =
+    application?.type?.toUpperCase() === APPLICATION_TYPES.LEAVE.LABEL &&
+    application?.status === APPLICATION_STATUS.APPROVED
+  const isRevokePending = application?.revokeStatus === "PENDING"
+  const isOwner = Boolean(application && currentUserId === application.employeeId)
+  const canRequestRevoke =
+    isApprovedLeave &&
+    !isRevokePending &&
+    (isOwner ||
+      hasAnyPermission(["leave.balance.adjust", "leave.revoke.approve", "application.approve.all"]))
+  const canReviewRevoke =
+    isApprovedLeave &&
+    isRevokePending &&
+    !isOwner &&
+    hasAnyPermission([
+      "leave.revoke.approve",
+      "application.approve.all",
+      "application.approve.subordinates",
+      "application.approve",
+    ])
+
+  const handleRequestRevoke = async () => {
+    if (!application) return
+    const reason = window.prompt(t("leave:revoke.reasonPrompt"))
+    if (!reason || reason.trim().length < 5) return
+    setIsRevokeBusy(true)
+    try {
+      await applicationApi.requestRevoke(application.id, reason.trim())
+      toast.success(t("leave:revoke.requestSuccess"))
+      void queryClient.invalidateQueries({ queryKey: LEAVE_QUERY_KEYS.ALL })
+      onRevokeMutated?.()
+      onClose()
+    } catch (err) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message ?? "Failed to request revocation"
+      toast.error(msg)
+    } finally {
+      setIsRevokeBusy(false)
+    }
+  }
+
+  const handleApproveRevoke = async () => {
+    if (!application) return
+    setIsRevokeBusy(true)
+    try {
+      await applicationApi.approveRevoke(application.id)
+      toast.success(t("leave:revoke.approveSuccess"))
+      void queryClient.invalidateQueries({ queryKey: LEAVE_QUERY_KEYS.ALL })
+      onRevokeMutated?.()
+      onClose()
+    } catch (err) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message ?? "Failed to approve revocation"
+      toast.error(msg)
+    } finally {
+      setIsRevokeBusy(false)
+    }
+  }
+
+  const handleRejectRevoke = async () => {
+    if (!application) return
+    const rejectReason = window.prompt(t("leave:revoke.rejectPrompt"))
+    if (!rejectReason || rejectReason.trim().length < 5) return
+    setIsRevokeBusy(true)
+    try {
+      await applicationApi.rejectRevoke(application.id, rejectReason.trim())
+      toast.success(t("leave:revoke.rejectSuccess"))
+      onRevokeMutated?.()
+      onClose()
+    } catch (err) {
+      const msg =
+        (err as { response?: { data?: { error?: { message?: string } } } })?.response?.data?.error
+          ?.message ?? "Failed to reject revocation"
+      toast.error(msg)
+    } finally {
+      setIsRevokeBusy(false)
+    }
+  }
 
   return (
     <>
@@ -91,6 +185,47 @@ export function ApplicationDetailFooterActions({
           >
             <Check size={16} />
             {t("application:detail.actions.swapConfirm")}
+          </Button>
+        </>
+      )}
+      {canRequestRevoke && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isRevokeBusy}
+          onClick={() => {
+            void handleRequestRevoke()
+          }}
+          className="gap-2 font-semibold"
+        >
+          <RotateCcw size={15} />
+          {t("leave:revoke.requestBtn")}
+        </Button>
+      )}
+      {canReviewRevoke && (
+        <>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={isRevokeBusy}
+            onClick={() => {
+              void handleRejectRevoke()
+            }}
+            className="gap-2 font-semibold"
+          >
+            <X size={16} />
+            {t("leave:revoke.rejectBtn")}
+          </Button>
+          <Button
+            type="button"
+            disabled={isRevokeBusy}
+            onClick={() => {
+              void handleApproveRevoke()
+            }}
+            className="gap-2 font-semibold"
+          >
+            <Check size={16} />
+            {t("leave:revoke.approveBtn")}
           </Button>
         </>
       )}
@@ -172,7 +307,7 @@ function ApplicationGeneralInfoCard({ application }: { application: IApplication
           <span className="text-xs text-muted-foreground font-medium">
             {t("application:detail.fields.status")}
           </span>
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <StatusPill
               label={getDetailStatusLabel(application.status, t)}
               variant={
@@ -186,6 +321,11 @@ function ApplicationGeneralInfoCard({ application }: { application: IApplication
                       : "neutral"
               }
             />
+            {application.revokeStatus === "PENDING" ? (
+              <StatusPill label={t("leave:revoke.pendingBadge")} variant="warning" />
+            ) : application.revokeStatus === "REJECTED" ? (
+              <StatusPill label={t("leave:revoke.rejectedBadge")} variant="danger" />
+            ) : null}
           </div>
         </div>
         {application.status === APPLICATION_STATUS.REJECTED && application.rejectReason && (

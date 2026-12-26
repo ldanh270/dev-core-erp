@@ -14,6 +14,7 @@ import {
   notifyApplicationSubmitted,
 } from "@/services/application-notification.service.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
 import {
   IApplicationListResultDTO,
   IApplicationRepository,
@@ -30,6 +31,8 @@ import type {
 } from "@/types/leave.types.ts"
 import { IPositionService } from "@/types/position.types.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
+import { getVnDateParts } from "@/utils/vn-time.util.ts"
 
 /**
  * Service managing organizational application requests (leaves, overtime, late/early checkins, shift swaps).
@@ -79,6 +82,10 @@ export class ApplicationService implements IApplicationService {
           startDate,
           endDate,
           (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession,
+          {
+            startMinute: data.detail.startMinute,
+            endMinute: data.detail.endMinute,
+          },
         )
         break
 
@@ -165,6 +172,10 @@ export class ApplicationService implements IApplicationService {
         startDate,
         endDate,
         session,
+        {
+          startMinute: data.detail.startMinute,
+          endMinute: data.detail.endMinute,
+        },
       )
       if (calc.totalDays <= 0) {
         throw new AppError(
@@ -212,6 +223,80 @@ export class ApplicationService implements IApplicationService {
     for (const item of data) {
       await this._validateApplicationSubmission(item)
     }
+
+    const hasLeaveItems = data.some((item) => item.type === APPLICATION_TYPES.LEAVE.LABEL)
+    if (
+      hasLeaveItems &&
+      this.leaveBalanceService &&
+      this.applicationRepo.submitBulkWithLeaveAllocations
+    ) {
+      const preparedItems: Array<{
+        data: ISubmitApplicationDTO
+        allocations?: ILeaveYearAllocation[]
+        requireBalanceCheck?: boolean
+      }> = []
+      const baseQuotaByEmpYear = new Map<string, { baseQuotaDays: number; carryOverDays: number }>()
+
+      for (const item of data) {
+        if (item.type !== APPLICATION_TYPES.LEAVE.LABEL) {
+          preparedItems.push({ data: item })
+          continue
+        }
+
+        const startDate = new Date(item.startDate)
+        const endDate = new Date(item.endDate ?? item.startDate)
+        const session = (item.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession
+        const calc = await this.leaveBalanceService.calculateLeaveAllocations(
+          item.employeeId,
+          startDate,
+          endDate,
+          session,
+          {
+            startMinute: item.detail.startMinute,
+            endMinute: item.detail.endMinute,
+          },
+        )
+        if (calc.totalDays <= 0) {
+          throw new AppError(
+            LEAVE_MESSAGES.ERRORS.LEAVE_DAYS_ZERO,
+            HttpStatusCode.BAD_REQUEST,
+            ErrorLayer.SERVICE,
+            "VALIDATION_ERROR",
+          )
+        }
+
+        const requireBalanceCheck = item.detail.regimeType === "PAID"
+        if (requireBalanceCheck) {
+          for (const alloc of calc.allocations) {
+            const key = `${item.employeeId}:${alloc.year}`
+            if (!baseQuotaByEmpYear.has(key)) {
+              const bal = await this.leaveBalanceService.getEmployeeBalance(
+                item.employeeId,
+                alloc.year,
+              )
+              baseQuotaByEmpYear.set(key, {
+                baseQuotaDays: bal.baseQuotaDays,
+                carryOverDays: bal.carryOverDays,
+              })
+            }
+          }
+        }
+
+        preparedItems.push({
+          data: item,
+          allocations: calc.allocations as ILeaveYearAllocation[],
+          requireBalanceCheck,
+        })
+      }
+
+      const applications = await this.applicationRepo.submitBulkWithLeaveAllocations(
+        preparedItems,
+        baseQuotaByEmpYear,
+      )
+      applications.forEach(notifyApplicationSubmitted)
+      return applications
+    }
+
     const applications = await this.applicationRepo.submitBulk(data)
     applications.forEach(notifyApplicationSubmitted)
     return applications
@@ -298,18 +383,19 @@ export class ApplicationService implements IApplicationService {
 
     if (requester && app.employeeId !== requester.empId && !isPendingSwapPartner) {
       const authContext = await authorizationService.getAuthorizationContext(requester.empId)
-      const isGlobalApprover =
-        authContext.isDynamicAdmin || authContext.permissions.has(PERMISSION_CODE.APPLICATION_READ)
+      const readScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_READ)
+      const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
 
-      const canApprove = authContext.permissions.has(PERMISSION_CODE.APPLICATION_APPROVE)
-      /**
-       * Identifies the designated approver with permission to review applications.
-       * @type {boolean}
-       */
-      const isAssignedApprover = canApprove && app.assignedToId === requester.empId
+      const isGlobalViewer =
+        readScope === PERMISSION_SCOPE.ALL || approveScope === PERMISSION_SCOPE.ALL
+      const canApproveAny = approveScope !== PERMISSION_SCOPE.NONE
+      const isAssignedApprover = canApproveAny && app.assignedToId === requester.empId
 
-      if (!isGlobalApprover && !isAssignedApprover) {
-        if (!canApprove) {
+      if (!isGlobalViewer && !isAssignedApprover) {
+        const hasSubordinateAccess =
+          readScope === PERMISSION_SCOPE.SUBORDINATES ||
+          approveScope === PERMISSION_SCOPE.SUBORDINATES
+        if (!hasSubordinateAccess) {
           throw new AppError(
             APPLICATION_ERROR_MESSAGES.VIEW_FORBIDDEN,
             HttpStatusCode.FORBIDDEN,
@@ -318,20 +404,8 @@ export class ApplicationService implements IApplicationService {
           )
         }
 
-        const activeProject = await prisma.project.findFirst({
-          where: {
-            teamLeaderId: requester.empId,
-            status: PROJECT_STATUS.ACTIVE,
-            members: {
-              some: {
-                employeeId: app.employeeId,
-                removedAt: null,
-              },
-            },
-          },
-        })
-
-        if (!activeProject) {
+        const isManaged = await subordinateResolver.isSubordinate(requester.empId, app.employeeId)
+        if (!isManaged) {
           throw new AppError(
             APPLICATION_ERROR_MESSAGES.VIEW_PROJECT_FORBIDDEN,
             HttpStatusCode.FORBIDDEN,
@@ -384,27 +458,23 @@ export class ApplicationService implements IApplicationService {
       )
     }
 
-    // If requester is team_leader (and not a global approver), enforce access rules
+    // Enforce scoped visibility (ALL vs SUBORDINATES) when querying another employee's applications
     if (requester && employeeId !== requester.empId) {
       const authContext = await authorizationService.getAuthorizationContext(requester.empId)
-      const isGlobalApprover =
-        authContext.isDynamicAdmin || authContext.permissions.has("employee.update")
+      const readScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_READ)
+      const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
+      const isGlobalViewer =
+        readScope === PERMISSION_SCOPE.ALL || approveScope === PERMISSION_SCOPE.ALL
 
-      if (!isGlobalApprover && authContext.permissions.has("application.approve")) {
-        const activeProject = await prisma.project.findFirst({
-          where: {
-            teamLeaderId: requester.empId,
-            status: PROJECT_STATUS.ACTIVE,
-            members: {
-              some: {
-                employeeId: employeeId,
-                removedAt: null,
-              },
-            },
-          },
-        })
+      if (!isGlobalViewer) {
+        const hasSubordinateAccess =
+          readScope === PERMISSION_SCOPE.SUBORDINATES ||
+          approveScope === PERMISSION_SCOPE.SUBORDINATES
+        const isManaged =
+          hasSubordinateAccess &&
+          (await subordinateResolver.isSubordinate(requester.empId, employeeId))
 
-        if (!activeProject) {
+        if (!isManaged) {
           throw new AppError(
             APPLICATION_ERROR_MESSAGES.VIEW_PROJECT_FORBIDDEN,
             HttpStatusCode.FORBIDDEN,
@@ -546,7 +616,32 @@ export class ApplicationService implements IApplicationService {
     startDate: Date,
     endDate: Date,
     session: ILeaveSession,
+    customWindow?: { startMinute?: number | null; endMinute?: number | null },
   ): Promise<void> {
+    const startUtcKey = startDate.toISOString().slice(0, 10)
+    const endUtcKey = endDate.toISOString().slice(0, 10)
+    if (startUtcKey !== endUtcKey && session !== LEAVE_SESSION.FULL_DAY) {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.MULTI_DAY_PARTIAL_FORBIDDEN,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "MULTI_DAY_PARTIAL_FORBIDDEN",
+      )
+    }
+
+    if (session === LEAVE_SESSION.CUSTOM) {
+      const sMin = customWindow?.startMinute
+      const eMin = customWindow?.endMinute
+      if (sMin == null || eMin == null || eMin <= sMin || sMin < 0 || eMin > 1440) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.CUSTOM_WINDOW_INVALID,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "CUSTOM_WINDOW_INVALID",
+        )
+      }
+    }
+
     // §V4a: no overlap with pending/approved leave
     const hasOverlap = await this.applicationRepo.checkLeaveOverlap(employeeId, startDate, endDate)
     if (hasOverlap) {
@@ -571,10 +666,10 @@ export class ApplicationService implements IApplicationService {
       )
     }
 
-    // §V4c: policy-controlled backdate / cutoff rules
+    // §V4c: policy-controlled backdate / cutoff rules evaluated in Vietnam business timezone
     const policy = await this.leaveBalanceService.getEffectivePolicy()
-    const now = new Date()
-    const todayUtcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+    const vnNow = getVnDateParts()
+    const todayUtcMs = vnNow.utcMidnight.getTime()
     const startUtcMs = Date.UTC(
       startDate.getUTCFullYear(),
       startDate.getUTCMonth(),
@@ -599,6 +694,30 @@ export class ApplicationService implements IApplicationService {
           "BACKDATE_LIMIT_EXCEEDED",
         )
       }
+    } else if (daysPast === 0 && policy.cutoffMinutesBeforeShift > 0) {
+      const startDayUtc = new Date(startUtcMs)
+      const dayShifts = await this.leaveBalanceRepo.getEmployeeShiftsInRange(
+        employeeId,
+        startDayUtc,
+        startDayUtc,
+      )
+      const earliestShiftStart =
+        dayShifts.length > 0 ? Math.min(...dayShifts.map((s) => s.shift.startTime)) : 480
+      const effectiveTargetStart =
+        session === LEAVE_SESSION.AFTERNOON
+          ? (dayShifts[0]?.shift.breakEndTime ?? 780)
+          : session === LEAVE_SESSION.CUSTOM && customWindow?.startMinute != null
+            ? customWindow.startMinute
+            : earliestShiftStart
+
+      if (vnNow.minutesOfDay > effectiveTargetStart - policy.cutoffMinutesBeforeShift) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.CUTOFF_PASSED(policy.cutoffMinutesBeforeShift),
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+          "LEAVE_CUTOFF_EXCEEDED",
+        )
+      }
     }
 
     // §V4d: hard guard against FULL_DAY leave on days already worked
@@ -617,6 +736,239 @@ export class ApplicationService implements IApplicationService {
         )
       }
     }
+  }
+
+  /**
+   * Requests revocation of an approved leave application.
+   * Allowed for the leave owner or an authorized HR/manager with leave adjustment or approval rights.
+   */
+  async requestLeaveRevoke(id: string, requesterId: string, reason: string): Promise<unknown> {
+    const app = await this.applicationRepo.findById(id)
+    if (!app) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "NOT_FOUND",
+      )
+    }
+
+    if (app.type !== APPLICATION_TYPES.LEAVE.LABEL || app.status !== APPLICATION_STATUS.APPROVED) {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.REVOKE_ONLY_APPROVED_LEAVE,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "REVOKE_ONLY_APPROVED_LEAVE",
+      )
+    }
+
+    if ((app as { revokeStatus?: string | null }).revokeStatus === "PENDING") {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.REVOKE_ALREADY_REQUESTED,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+        "REVOKE_ALREADY_REQUESTED",
+      )
+    }
+
+    if (app.employeeId !== requesterId) {
+      const authContext = await authorizationService.getAuthorizationContext(requesterId)
+      const canManageOther =
+        authContext.permissions.has(PERMISSION_CODE.LEAVE_BALANCE_ADJUST) ||
+        authContext.permissions.has(PERMISSION_CODE.LEAVE_REVOKE_APPROVE) ||
+        authContext.permissions.has(PERMISSION_CODE.APPLICATION_APPROVE_ALL)
+      if (!canManageOther) {
+        throw new AppError(
+          APPLICATION_ERROR_MESSAGES.CANCEL_FORBIDDEN,
+          HttpStatusCode.FORBIDDEN,
+          ErrorLayer.SERVICE,
+          "FORBIDDEN",
+        )
+      }
+    }
+
+    if (this.leaveBalanceRepo) {
+      const lockedPayroll = await this.leaveBalanceRepo.hasLockedPayrollOverlap(
+        new Date(app.startDate),
+        new Date(app.endDate),
+      )
+      if (lockedPayroll) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.PAYROLL_PERIOD_LOCKED(lockedPayroll.month, lockedPayroll.year),
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.SERVICE,
+          "PAYROLL_PERIOD_LOCKED",
+        )
+      }
+    }
+
+    if (!this.applicationRepo.requestLeaveRevoke) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.CANCEL_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const updated = await this.applicationRepo.requestLeaveRevoke(id, requesterId, reason)
+    if (!updated) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.CANCEL_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+    return updated
+  }
+
+  /**
+   * Verifies that `reviewerId` is authorized (and not self-approving) to decide a pending leave revocation.
+   */
+  private async assertCanReviewLeaveRevoke(
+    applicantId: string,
+    assignedToId: string | null | undefined,
+    reviewerId: string,
+  ): Promise<void> {
+    if (applicantId === reviewerId) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.FORBIDDEN_APPROVE,
+        HttpStatusCode.FORBIDDEN,
+        ErrorLayer.SERVICE,
+        "SELF_APPROVAL_FORBIDDEN",
+      )
+    }
+
+    const authContext = await authorizationService.getAuthorizationContext(reviewerId)
+    const hasGlobalRevoke =
+      authContext.permissions.has(PERMISSION_CODE.LEAVE_REVOKE_APPROVE) ||
+      authContext.permissions.has(PERMISSION_CODE.APPLICATION_APPROVE_ALL)
+    if (hasGlobalRevoke) return
+
+    const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
+    if (approveScope === PERMISSION_SCOPE.SUBORDINATES) {
+      const isManaged = await subordinateResolver.isSubordinate(reviewerId, applicantId)
+      if (isManaged || assignedToId === reviewerId) return
+    } else if (approveScope === PERMISSION_SCOPE.OWN && assignedToId === reviewerId) {
+      return
+    }
+
+    throw new AppError(
+      APPLICATION_ERROR_MESSAGES.FORBIDDEN_APPROVE,
+      HttpStatusCode.FORBIDDEN,
+      ErrorLayer.SERVICE,
+      "FORBIDDEN",
+    )
+  }
+
+  /**
+   * Approves a pending leave revocation request, refunding `usedDays` and unlocking attendance.
+   */
+  async approveLeaveRevoke(id: string, reviewerId: string): Promise<unknown> {
+    const app = await this.applicationRepo.findById(id)
+    if (!app) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "NOT_FOUND",
+      )
+    }
+
+    if (
+      app.type !== APPLICATION_TYPES.LEAVE.LABEL ||
+      app.status !== APPLICATION_STATUS.APPROVED ||
+      (app as { revokeStatus?: string | null }).revokeStatus !== "PENDING"
+    ) {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.REVOKE_NOT_PENDING,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "REVOKE_NOT_PENDING",
+      )
+    }
+
+    await this.assertCanReviewLeaveRevoke(app.employeeId, app.assignedToId, reviewerId)
+
+    if (this.leaveBalanceRepo) {
+      const lockedPayroll = await this.leaveBalanceRepo.hasLockedPayrollOverlap(
+        new Date(app.startDate),
+        new Date(app.endDate),
+      )
+      if (lockedPayroll) {
+        throw new AppError(
+          LEAVE_MESSAGES.ERRORS.PAYROLL_PERIOD_LOCKED(lockedPayroll.month, lockedPayroll.year),
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.SERVICE,
+          "PAYROLL_PERIOD_LOCKED",
+        )
+      }
+    }
+
+    if (!this.applicationRepo.approveLeaveRevoke) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.APPROVE_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const updated = await this.applicationRepo.approveLeaveRevoke(id, reviewerId)
+    if (!updated) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.APPROVE_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+    return updated
+  }
+
+  /**
+   * Rejects a pending leave revocation request, keeping the leave approved.
+   */
+  async rejectLeaveRevoke(id: string, reviewerId: string, rejectReason: string): Promise<unknown> {
+    const app = await this.applicationRepo.findById(id)
+    if (!app) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "NOT_FOUND",
+      )
+    }
+
+    if (
+      app.type !== APPLICATION_TYPES.LEAVE.LABEL ||
+      app.status !== APPLICATION_STATUS.APPROVED ||
+      (app as { revokeStatus?: string | null }).revokeStatus !== "PENDING"
+    ) {
+      throw new AppError(
+        LEAVE_MESSAGES.ERRORS.REVOKE_NOT_PENDING,
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "REVOKE_NOT_PENDING",
+      )
+    }
+
+    await this.assertCanReviewLeaveRevoke(app.employeeId, app.assignedToId, reviewerId)
+
+    if (!this.applicationRepo.rejectLeaveRevoke) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REJECT_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const updated = await this.applicationRepo.rejectLeaveRevoke(id, reviewerId, rejectReason)
+    if (!updated) {
+      throw new AppError(
+        APPLICATION_ERROR_MESSAGES.REJECT_FAILED,
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
+    }
+    return updated
   }
 
   /** Rejects forgot-card corrections for shifts already locked by an approved leave record. */
@@ -779,8 +1131,8 @@ export class ApplicationService implements IApplicationService {
     }
 
     const authContext = await authorizationService.getAuthorizationContext(employeeId)
-    const isApprover =
-      authContext.isDynamicAdmin || authContext.permissions.has("application.approve")
+    const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
+    const isApprover = approveScope !== PERMISSION_SCOPE.NONE
 
     if (!isApprover) {
       throw new AppError(
@@ -797,21 +1149,15 @@ export class ApplicationService implements IApplicationService {
     query: IListApplicationsQueryDTO,
   ): Promise<IApplicationListResultDTO> {
     const authContext = await authorizationService.getAuthorizationContext(approverId)
-    const isGlobalAdmin = authContext.isDynamicAdmin
-    const hasRead = authContext.permissions.has(PERMISSION_CODE.APPLICATION_READ)
-    const hasApprove = authContext.permissions.has(PERMISSION_CODE.APPLICATION_APPROVE)
+    const readScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_READ)
+    const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
 
-    const isGlobalApprover = isGlobalAdmin || hasRead
+    const isGlobalApprover =
+      readScope === PERMISSION_SCOPE.ALL || approveScope === PERMISSION_SCOPE.ALL
 
     let managedEmployeeIds: string[] = []
     if (!isGlobalApprover) {
-      const managedProjects = await prisma.project.findMany({
-        where: { teamLeaderId: approverId, status: PROJECT_STATUS.ACTIVE },
-        select: { members: { select: { employeeId: true } } },
-      })
-      managedEmployeeIds = Array.from(
-        new Set(managedProjects.flatMap((p) => p.members.map((m) => m.employeeId))),
-      )
+      managedEmployeeIds = await subordinateResolver.getSubordinateIds(approverId)
     }
 
     return this.applicationRepo.findApprovals(

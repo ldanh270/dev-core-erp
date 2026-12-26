@@ -1,4 +1,4 @@
-import { LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
+import { type ILeaveSession, LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 
 /** Combines local date and time inputs into an ISO timestamp. */
 export const combineDateAndTime = (dateStr: string, timeStr: string) => {
@@ -10,14 +10,25 @@ export const combineDateAndTime = (dateStr: string, timeStr: string) => {
   }
 }
 
+/** Converts an `HH:mm` clock string into integer minutes from local midnight (`0..1440`). */
+export const clockStringToMinutes = (clockStr: string): number | undefined => {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(clockStr.trim())
+  if (!match) return undefined
+  const hours = Number(match[1])
+  const mins = Number(match[2])
+  if (hours < 0 || hours > 24 || mins < 0 || mins >= 60) return undefined
+  return hours * 60 + mins
+}
+
 export interface IApplicationFormState {
   startDate: string
   endDate: string
   reason: string
   note: string
   leaveRegimeType: typeof REGIME_TYPE.PAID | typeof REGIME_TYPE.UNPAID
-  leaveSession:
-    typeof LEAVE_SESSION.FULL_DAY | typeof LEAVE_SESSION.MORNING | typeof LEAVE_SESSION.AFTERNOON
+  leaveSession: ILeaveSession
+  leaveStartTime: string
+  leaveEndTime: string
   regimeCategoryId: string
   regimeLateMinutes: number
   regimeEarlyMinutes: number
@@ -47,6 +58,8 @@ export const getInitialFormState = (): IApplicationFormState => ({
   note: "",
   leaveRegimeType: REGIME_TYPE.PAID,
   leaveSession: LEAVE_SESSION.FULL_DAY,
+  leaveStartTime: "08:00",
+  leaveEndTime: "12:00",
   regimeCategoryId: "",
   regimeLateMinutes: 0,
   regimeEarlyMinutes: 0,

@@ -11,6 +11,7 @@ export type EmployeeRole = string
 
 export interface IEmployee {
   id: string
+  employeeCode?: string | null
   fullName: string
   username: string
   email: string
@@ -20,6 +21,8 @@ export interface IEmployee {
   position: string | null
   positionId?: string | null
   positionRel?: { id: string; name: string; code?: string } | null
+  managerId?: string | null
+  manager?: { id: string; fullName: string; email: string } | null
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // separates contract category from PT schedule model
   status: EmployeeStatus
@@ -71,6 +74,8 @@ export interface ICreateEmployeeDto {
   fullName: string
   email: string
   username: string
+  employeeCode?: string
+  managerId?: string | null
   password?: string
   role?: EmployeeRole
   phone?: string
@@ -89,6 +94,8 @@ export interface IUpdateEmployeeDto {
   fullName?: string
   email?: string
   username?: string
+  employeeCode?: string | null
+  managerId?: string | null
   password?: string
   phone?: string | null
   position?: string | null

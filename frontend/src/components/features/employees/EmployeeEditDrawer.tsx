@@ -128,6 +128,7 @@ export function EmployeeEditDrawer({ isOpen, onClose, employee }: IEmployeeEditD
               watch={watch}
               setValue={setValue}
               positions={positions}
+              currentEmployeeId={employee.id}
               isEdit
             />
 

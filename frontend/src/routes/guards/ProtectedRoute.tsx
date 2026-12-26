@@ -16,6 +16,7 @@ import { Navigate } from "react-router-dom"
 interface IProtectedRouteProps {
   children: ReactNode
   requiredPermissions?: string[]
+  anyPermissions?: string[]
   requiredRoles?: string[]
 }
 
@@ -26,6 +27,7 @@ interface IProtectedRouteProps {
 export const ProtectedRoute = ({
   children,
   requiredPermissions,
+  anyPermissions,
   requiredRoles,
 }: IProtectedRouteProps) => {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -59,7 +61,10 @@ export const ProtectedRoute = ({
   }, [authorizationStatus, beginAuthorization, clearAuth, failAuthorization, setAuth])
 
   const hasPermission =
-    !requiredPermissions || !user || requiredPermissions.every((p) => user.permissions?.includes(p))
+    (!requiredPermissions ||
+      !user ||
+      requiredPermissions.every((p) => user.permissions?.includes(p))) &&
+    (!anyPermissions || !user || anyPermissions.some((p) => user.permissions?.includes(p)))
   const hasRole =
     !requiredRoles || !user || requiredRoles.some((role) => user.roles?.includes(role))
 

@@ -86,6 +86,15 @@ export const employeeApi = {
     const response = await apiClient.get<IApiResponse<IApprover[]>>("/employees/approvers")
     return response.data.data
   },
+
+  /**
+   * Fetches the next sequential employee identifier (`Emp0001`, `Emp0002`, ...).
+   */
+  getNextCode: async (): Promise<string> => {
+    const response =
+      await apiClient.get<IApiResponse<{ employeeCode: string }>>("/employees/next-code")
+    return response.data.data.employeeCode
+  },
 }
 
 /**

@@ -1,4 +1,4 @@
-import { APP_ROLE } from "@/configs/entities/employee.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
@@ -12,15 +12,18 @@ import {
   checkInSchema,
 } from "@/schemas/attendance.schema.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
 import { IApiResponse } from "@/types"
 import {
   IAttendanceMatrixDTO,
   IAttendanceRecordDTO,
+  IAttendanceRecordQueryDTO,
   IAttendanceScanResultDTO,
   IAttendanceService,
 } from "@/types/attendance.types.ts"
 import { formatAttendanceClockTime } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
+import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
 
 import { Request, Response } from "express"
 
@@ -78,17 +81,26 @@ export class AttendanceController {
     }
 
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    // attendance.read belongs to regular employees for personal records; only the
-    // explicit admin role may remove the employee scope and query workforce history.
-    const canViewAll = authContext.isDynamicAdmin || authContext.roles.has(APP_ROLE.ADMIN)
+    const scope = resolvePermissionScope(authContext, PERMISSION_CODE.ATTENDANCE_READ)
+    const personalEmpId = await resolvePersonalEmployeeId(userId)
 
-    if (query.personalOnly) {
-      query.employeeId = await resolvePersonalEmployeeId(userId)
-    } else if (!canViewAll) {
-      query.employeeId = await resolvePersonalEmployeeId(userId)
+    const { personalOnly, ...restQuery } = query
+    const recordQuery: IAttendanceRecordQueryDTO = { ...restQuery }
+
+    if (personalOnly || scope === PERMISSION_SCOPE.OWN || scope === PERMISSION_SCOPE.NONE) {
+      recordQuery.employeeId = personalEmpId
+    } else if (scope === PERMISSION_SCOPE.SUBORDINATES) {
+      const subordinateIds = await subordinateResolver.getSubordinateIds(userId)
+      const allowedIds = new Set<string>([personalEmpId, ...subordinateIds])
+      if (recordQuery.employeeId) {
+        recordQuery.employeeId = allowedIds.has(recordQuery.employeeId)
+          ? recordQuery.employeeId
+          : "__FORBIDDEN__"
+      } else {
+        recordQuery.employeeIds = [...allowedIds]
+      }
     }
 
-    const { personalOnly: _personalOnly, ...recordQuery } = query
     const records = await this.service.getAttendanceRecords(recordQuery)
     res.status(HttpStatusCode.OK).json({ data: records, error: null })
   }

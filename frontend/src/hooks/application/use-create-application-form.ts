@@ -1,6 +1,8 @@
+import { LEAVE_SESSION } from "@/config/entities/attendance.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useSubmitApplication } from "@/hooks/application/use-submit-application"
 import { type IApprover, employeeApi } from "@/lib/api/employee.api"
+import { getMyProfile } from "@/lib/api/profile.api"
 import type { IEmployee } from "@/types/employee.types"
 
 import { useEffect, useState } from "react"
@@ -30,10 +32,15 @@ export function useCreateApplicationForm(type: string) {
   const [employees, setEmployees] = useState<IEmployee[]>([])
 
   useEffect(() => {
-    employeeApi
-      .getApprovers()
-      .then(setApprovers)
-      .catch(() => {})
+    Promise.all([
+      employeeApi.getApprovers().catch(() => [] as IApprover[]),
+      getMyProfile().catch(() => null),
+    ]).then(([loadedApprovers, myProfile]) => {
+      setApprovers(loadedApprovers)
+      if (myProfile?.managerId && loadedApprovers.some((a) => a.id === myProfile.managerId)) {
+        setAssignedToId((prev) => prev || myProfile.managerId || "")
+      }
+    })
     employeeApi
       .list({ limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT })
       .then((res) => {
@@ -55,7 +62,22 @@ export function useCreateApplicationForm(type: string) {
     k: K,
     v: IApplicationFormState[K],
   ) => {
-    setForms((prev) => prev.map((f, i) => (i === index ? { ...f, [k]: v } : f)))
+    setForms((prev) =>
+      prev.map((f, i) => {
+        if (i !== index) return f
+        const next = { ...f, [k]: v }
+        if (
+          (k === "startDate" || k === "endDate") &&
+          next.startDate &&
+          next.endDate &&
+          next.endDate !== next.startDate &&
+          next.leaveSession !== LEAVE_SESSION.FULL_DAY
+        ) {
+          next.leaveSession = LEAVE_SESSION.FULL_DAY
+        }
+        return next
+      }),
+    )
   }
 
   /** Validates every application item and submits a single or bulk payload. */

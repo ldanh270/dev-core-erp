@@ -19,7 +19,11 @@ export const renderPrivateRoute = (
       key={`${keyPrefix}-${index}`}
       path={route.path}
       element={
-        <ProtectedRoute requiredPermissions={route.permissions} requiredRoles={route.roles}>
+        <ProtectedRoute
+          requiredPermissions={route.permissions}
+          anyPermissions={route.anyPermissions}
+          requiredRoles={route.roles}
+        >
           <Layout>
             <Outlet />
           </Layout>
@@ -33,7 +37,11 @@ export const renderPrivateRoute = (
       key={`${keyPrefix}-${index}`}
       path={route.path}
       element={
-        <ProtectedRoute requiredPermissions={route.permissions} requiredRoles={route.roles}>
+        <ProtectedRoute
+          requiredPermissions={route.permissions}
+          anyPermissions={route.anyPermissions}
+          requiredRoles={route.roles}
+        >
           <Layout>
             <Page />
           </Layout>

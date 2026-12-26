@@ -84,26 +84,44 @@ applicationRoutes.get("/me", controller.listMine)
 applicationRoutes.get("/approvals", controller.listApprovals)
 
 // List all applications across all employees
-applicationRoutes.get("/", requirePermission(PERMISSION_CODE.APPLICATION_READ), controller.listAll)
+applicationRoutes.get(
+  "/",
+  requirePermission(PERMISSION_CODE.APPLICATION_READ_ALL),
+  controller.listAll,
+)
 
 // List applications for a specific employee
 applicationRoutes.get(
   "/employee/:employeeId",
-  requireAnyPermission([PERMISSION_CODE.APPLICATION_READ, PERMISSION_CODE.APPLICATION_APPROVE]),
+  requireAnyPermission([
+    PERMISSION_CODE.APPLICATION_READ_ALL,
+    PERMISSION_CODE.APPLICATION_READ_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE_ALL,
+    PERMISSION_CODE.APPLICATION_APPROVE_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE,
+  ]),
   controller.listByEmployee,
 )
 
 // Approve an application (sets status=approved)
 applicationRoutes.patch(
   "/:id/approve",
-  requirePermission(PERMISSION_CODE.APPLICATION_APPROVE),
+  requireAnyPermission([
+    PERMISSION_CODE.APPLICATION_APPROVE_ALL,
+    PERMISSION_CODE.APPLICATION_APPROVE_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE,
+  ]),
   controller.approve,
 )
 
 // Reject an application with a mandatory rejectReason
 applicationRoutes.patch(
   "/:id/reject",
-  requirePermission(PERMISSION_CODE.APPLICATION_APPROVE),
+  requireAnyPermission([
+    PERMISSION_CODE.APPLICATION_APPROVE_ALL,
+    PERMISSION_CODE.APPLICATION_APPROVE_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE,
+  ]),
   controller.reject,
 )
 
@@ -118,5 +136,32 @@ applicationRoutes.get("/:id", controller.getById)
 
 // Cancel own pending application
 applicationRoutes.patch("/:id/cancel", controller.cancel)
+
+// Request revocation of an approved leave application (owner or HR/manager)
+applicationRoutes.post("/:id/revoke-request", controller.requestRevoke)
+
+// Approve a pending leave revocation request
+applicationRoutes.patch(
+  "/:id/revoke-approve",
+  requireAnyPermission([
+    PERMISSION_CODE.LEAVE_REVOKE_APPROVE,
+    PERMISSION_CODE.APPLICATION_APPROVE_ALL,
+    PERMISSION_CODE.APPLICATION_APPROVE_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE,
+  ]),
+  controller.approveRevoke,
+)
+
+// Reject a pending leave revocation request
+applicationRoutes.patch(
+  "/:id/revoke-reject",
+  requireAnyPermission([
+    PERMISSION_CODE.LEAVE_REVOKE_APPROVE,
+    PERMISSION_CODE.APPLICATION_APPROVE_ALL,
+    PERMISSION_CODE.APPLICATION_APPROVE_SUBORDINATES,
+    PERMISSION_CODE.APPLICATION_APPROVE,
+  ]),
+  controller.rejectRevoke,
+)
 
 export default applicationRoutes

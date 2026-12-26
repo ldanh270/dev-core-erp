@@ -56,10 +56,7 @@ export class PrismaPayrollRepository extends BaseRepository implements IPayrollR
       where: {
         status: EMPLOYEE_STATUS.ACTIVE,
         deletedAt: null,
-        OR: [
-          { employeeRoles: { some: { role: { ...active, isAdministrative: true } } } },
-          { AND: permissionChecks },
-        ],
+        AND: permissionChecks,
       },
       select: { id: true },
     })

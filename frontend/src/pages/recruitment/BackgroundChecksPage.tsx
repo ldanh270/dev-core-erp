@@ -40,8 +40,8 @@ export default function BackgroundChecksPage() {
     completeBgc,
   } = useBackgroundChecksManagement()
 
-  const canStart = hasPermission("recruitment:bgc_start")
-  const canComplete = hasPermission("recruitment:bgc_complete")
+  const canStart = hasPermission("recruitment.bgc.start")
+  const canComplete = hasPermission("recruitment.bgc.complete")
 
   const columns = useMemo(
     () =>

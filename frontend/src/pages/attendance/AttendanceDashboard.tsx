@@ -6,7 +6,6 @@ import {
   AttendanceRecordsTable,
 } from "@/components/features/attendance/AttendanceRecordsTable"
 import { EmployeeAttendanceSummarySheet } from "@/components/features/attendance/EmployeeAttendanceSummarySheet"
-import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import { useAdminAttendanceDashboard } from "@/hooks/attendance/use-admin-attendance-dashboard"
 import { useLocale } from "@/hooks/use-locale"
@@ -20,8 +19,8 @@ import { Navigate } from "react-router-dom"
  * Route guard wrapper around AdminAttendanceDashboard.
  */
 export default function AttendanceDashboard() {
-  const { hasPermission, hasRole } = usePermission()
-  const isAuthorized = hasPermission("attendance.read") && hasRole(ROLE.ADMIN)
+  const { hasPermission } = usePermission()
+  const isAuthorized = hasPermission("attendance.read.all")
 
   return !isAuthorized ? <Navigate to={ROUTES.DASHBOARD} replace /> : <AdminAttendanceDashboard />
 }

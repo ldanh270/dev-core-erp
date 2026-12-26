@@ -1,3 +1,4 @@
+import { ADMIN_LOCKOUT_GUARD_PERMISSIONS } from "@/configs/entities/permission.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
 import { ROLE_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
@@ -47,7 +48,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       description: role.description,
       isSystem: role.isSystem,
       isActive: role.isActive,
-      isAdministrative: role.isAdministrative,
       isDefault: role.isDefault,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
@@ -219,7 +219,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
           name: data.name,
           description: data.description || null,
           createdBy: data.createdBy || null,
-          isAdministrative: data.isAdministrative || false,
           isDefault: data.isDefault || false,
         },
       })
@@ -250,19 +249,15 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       }
 
       if (data.isActive === false) {
-        // Locking is based on the case-normalized role name "admin" because the unique constraint on the name field is case-sensitive, allowing different cases like "Admin" and "admin" to coexist. Normalized lock LOWER(TRIM(name)) = 'admin' ensures deactivating/deleting any of these active roles named "Admin" (case-insensitively) will acquire a lock on ALL of them, preventing race conditions.
         await tx.$executeRaw`
-          SELECT id FROM roles 
-          WHERE LOWER(TRIM(name)) = 'admin' 
-            AND "deletedAt" IS NULL 
+          SELECT id FROM roles
+          WHERE "deletedAt" IS NULL
           FOR UPDATE
         `
 
-        if (record.name.trim().toLowerCase() === "admin") {
-          const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
-          if (remainingAdminUsers === 0) {
-            throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
-          }
+        const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
+        if (remainingAdminUsers === 0) {
+          throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
         }
       }
 
@@ -280,7 +275,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
           description: data.description,
           isActive: data.isActive,
           updatedBy: data.updatedBy,
-          isAdministrative: data.isAdministrative,
           isDefault: data.isDefault,
         },
       })
@@ -395,16 +389,26 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       where: {
         status: "ACTIVE",
         deletedAt: null,
-        employeeRoles: {
-          some: {
-            role: {
-              name: { equals: "Admin", mode: "insensitive" },
-              isActive: true,
-              deletedAt: null,
-              id: { not: roleId },
+        AND: ADMIN_LOCKOUT_GUARD_PERMISSIONS.map((code) => ({
+          employeeRoles: {
+            some: {
+              role: {
+                isActive: true,
+                deletedAt: null,
+                id: { not: roleId },
+                permissions: {
+                  some: {
+                    permission: {
+                      code,
+                      isActive: true,
+                      deletedAt: null,
+                    },
+                  },
+                },
+              },
             },
           },
-        },
+        })),
       },
     })
   }

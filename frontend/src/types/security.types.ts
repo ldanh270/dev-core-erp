@@ -63,7 +63,6 @@ export interface IRole {
   description: string | null
   isSystem: boolean
   isActive: boolean
-  isAdministrative: boolean
   isDefault: boolean
   createdAt: string
   updatedAt: string

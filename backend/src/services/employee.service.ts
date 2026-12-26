@@ -1,6 +1,8 @@
 import {
+  EMPLOYEE_CODE_CONFIG,
   EMPLOYEE_STATUS,
   EMPLOYEE_TYPE,
+  MAX_MANAGER_HIERARCHY_DEPTH,
   WORK_SCHEDULE_TYPE,
 } from "@/configs/entities/employee.config.ts"
 import { DB_ERROR_CODES } from "@/configs/system/db.config.ts"
@@ -84,6 +86,82 @@ export class EmployeeService implements IEmployeeService {
   }
 
   /**
+   * Computes the next sequential employee identifier (`Emp0001`, `Emp0002`, ...).
+   *
+   * @returns Formatted next employee code.
+   */
+  async getNextEmployeeCode(): Promise<string> {
+    if (this.repository.getNextEmployeeCode) {
+      return this.repository.getNextEmployeeCode()
+    }
+    const count = await prisma.employee.count()
+    return `${EMPLOYEE_CODE_CONFIG.PREFIX}${String(count + 1).padStart(EMPLOYEE_CODE_CONFIG.PAD_LENGTH, "0")}`
+  }
+
+  /**
+   * Validates that a direct manager exists, is active/non-deleted, is not self, and creates no reporting cycle.
+   *
+   * @param employeeId - Current employee ID (`null` during creation).
+   * @param managerId - Candidate direct manager ID.
+   * @throws {AppError} When self-referencing, missing manager, or circular reporting chain is detected.
+   */
+  private async validateManagerAssignment(
+    employeeId: string | null,
+    managerId: string | null | undefined,
+  ): Promise<void> {
+    if (!managerId) return
+
+    if (employeeId && managerId === employeeId) {
+      throw new AppError(
+        "Employee cannot be assigned as their own direct manager",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+        "INVALID_MANAGER_SELF",
+      )
+    }
+
+    const directManager = await prisma.employee.findFirst({
+      where: { id: managerId, deletedAt: null },
+      select: { id: true, managerId: true },
+    })
+
+    if (!directManager) {
+      throw new AppError(
+        "Direct manager not found",
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+        "MANAGER_NOT_FOUND",
+      )
+    }
+
+    if (!employeeId) return
+
+    let cursorId: string | null = directManager.managerId
+    const visited = new Set<string>([employeeId, directManager.id])
+    let depth = 0
+
+    while (cursorId && depth < MAX_MANAGER_HIERARCHY_DEPTH) {
+      if (cursorId === employeeId) {
+        throw new AppError(
+          "Circular direct-manager hierarchy is not allowed",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.SERVICE,
+          "MANAGER_CYCLE_DETECTED",
+        )
+      }
+      if (visited.has(cursorId)) break
+      visited.add(cursorId)
+
+      const ancestor = await prisma.employee.findFirst({
+        where: { id: cursorId, deletedAt: null },
+        select: { managerId: true },
+      })
+      cursorId = ancestor?.managerId ?? null
+      depth++
+    }
+  }
+
+  /**
    * Fetches a single employee by their ID.
    * @param id - The employee ID.
    * @returns The employee record or null if not found.
@@ -142,6 +220,8 @@ export class EmployeeService implements IEmployeeService {
     // Remove password from data before passing to repo
     const { password, role, ...repoData } = data
 
+    await this.validateManagerAssignment(null, repoData.managerId)
+
     // Keep denormalized position string in sync when client sends positionId (dynamic positions).
     let positionName = data.position
     if (repoData.positionId) {
@@ -187,7 +267,7 @@ export class EmployeeService implements IEmployeeService {
         )
       ) {
         throw new AppError(
-          "Username, email, phone, or national ID already exists",
+          "Username, employee code, email, phone, or national ID already exists",
           HttpStatusCode.CONFLICT,
           ErrorLayer.SERVICE,
         )
@@ -221,6 +301,10 @@ export class EmployeeService implements IEmployeeService {
 
     // Remove password from data
     const { password, ...updateData } = data
+
+    if (updateData.managerId !== undefined) {
+      await this.validateManagerAssignment(id, updateData.managerId)
+    }
 
     // Same normalization on update so old API clients sending employeeType=part_time still work.
     // Resolve position name from positionId when dynamic position FK is provided.
@@ -527,7 +611,13 @@ export class EmployeeService implements IEmployeeService {
               permissions: {
                 some: {
                   permission: {
-                    code: "application.approve",
+                    code: {
+                      in: [
+                        "application.approve",
+                        "application.approve.subordinates",
+                        "application.approve.all",
+                      ],
+                    },
                     isActive: true,
                     deletedAt: null,
                   },
@@ -549,7 +639,13 @@ export class EmployeeService implements IEmployeeService {
               permissions: {
                 some: {
                   permission: {
-                    code: "application.approve",
+                    code: {
+                      in: [
+                        "application.approve",
+                        "application.approve.subordinates",
+                        "application.approve.all",
+                      ],
+                    },
                     isActive: true,
                     deletedAt: null,
                   },

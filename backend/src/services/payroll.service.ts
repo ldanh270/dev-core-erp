@@ -66,9 +66,9 @@ function resolveShiftWorkDayValue(record: IAttendanceRecordDTO): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : WORKING_SHIFT_RULES.DEFAULT_WORK_DAY_VALUE
 }
 
-function orderComponentsAdditionsFirst<
-  T extends { component: { type: ComponentType } },
->(components: readonly T[]): T[] {
+function orderComponentsAdditionsFirst<T extends { component: { type: ComponentType } }>(
+  components: readonly T[],
+): T[] {
   return [...components].sort((a, b) => {
     const aOrder = a.component.type === SALARY_COMPONENT_TYPES[0] ? 0 : 1
     const bOrder = b.component.type === SALARY_COMPONENT_TYPES[0] ? 0 : 1
@@ -1212,24 +1212,46 @@ export class PayrollService implements IPayrollService {
     }
     records.forEach((record) => {
       const shiftWorkDayValue = resolveShiftWorkDayValue(record)
-      if (
+      const hasPaidLeave = Boolean(record.realShift?.isPaidLeave)
+      const hasUnpaidLeave = Boolean(record.realShift?.isUnpaidLeave)
+      const hasLeave = hasPaidLeave || hasUnpaidLeave
+      const leaveWeight = hasLeave
+        ? Math.min(
+            shiftWorkDayValue,
+            Math.max(0, Number(record.realShift?.leaveWorkDayValue ?? shiftWorkDayValue)),
+          )
+        : 0
+      const remainingShiftCredit = Math.max(0, roundWorkDays(shiftWorkDayValue - leaveWeight))
+      const isPresentStatus =
         record.status === ATTENDANCE_STATUS.ON_TIME ||
         record.status === ATTENDANCE_STATUS.LATE ||
         record.status === ATTENDANCE_STATUS.EARLY_LEAVE ||
         record.status === ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE ||
         record.status === ATTENDANCE_STATUS.OVERTIME
-      ) {
-        attendance.workingDays += shiftWorkDayValue
-      }
-      if (record.status === ATTENDANCE_STATUS.ABSENT) {
-        const leaveWeight = Number(record.realShift?.leaveWorkDayValue ?? shiftWorkDayValue)
-        if (record.realShift?.isPaidLeave) {
+
+      if (hasLeave) {
+        if (hasPaidLeave) {
           attendance.paidLeaveDays += leaveWeight
           attendance.workingDays += leaveWeight
-        } else if (record.realShift?.isUnpaidLeave) {
-          // Track approved unpaid leave separately so formulas do not double-deduct or count as unexcused.
+        } else if (hasUnpaidLeave) {
           attendance.unpaidLeaveDays += leaveWeight
-        } else {
+        }
+
+        if (isPresentStatus) {
+          // Employee worked the remaining non-leave portion of the shift; total credit capped at shiftWorkDayValue.
+          attendance.workingDays += remainingShiftCredit
+        } else if (
+          record.status === ATTENDANCE_STATUS.ABSENT &&
+          remainingShiftCredit > 0 &&
+          record.note?.startsWith("PARTIAL_")
+        ) {
+          // Employee had partial-shift leave on a full shift and missed the remaining required half.
+          attendance.absentDays += remainingShiftCredit
+        }
+      } else {
+        if (isPresentStatus) {
+          attendance.workingDays += shiftWorkDayValue
+        } else if (record.status === ATTENDANCE_STATUS.ABSENT) {
           attendance.absentDays += shiftWorkDayValue
         }
       }

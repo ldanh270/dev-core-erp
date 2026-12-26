@@ -81,7 +81,10 @@ export class TaskService implements ITaskService {
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has(PERMISSION_CODE.PROJECT_UPDATE)
+    return (
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_TASK_MANAGE_ALL) ||
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_UPDATE)
+    )
   }
 
   /**

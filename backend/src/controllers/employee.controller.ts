@@ -50,6 +50,17 @@ export class EmployeeController {
   }
 
   /**
+   * Returns the next sequential employee identifier (`Emp0001`, `Emp0002`, ...) for new-hire forms.
+   */
+  getNextCode = async (
+    _req: IAuthRequest,
+    res: Response<IApiResponse<{ employeeCode: string }>>,
+  ) => {
+    const employeeCode = await this.service.getNextEmployeeCode()
+    res.status(HttpStatusCode.OK).json({ data: { employeeCode }, error: null })
+  }
+
+  /**
    * HTTP GET /employees/:id
    * Retrieves a single employee by their unique ID.
    * @route GET /employees/:id

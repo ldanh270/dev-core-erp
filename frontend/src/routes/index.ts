@@ -1,4 +1,3 @@
-import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 
 import { type ComponentType, lazy } from "react"
@@ -10,6 +9,7 @@ export interface IRouteConfig {
   component?: ComponentType
   layout?: ComponentType | null
   permissions?: string[]
+  anyPermissions?: string[]
   roles?: string[]
   children?: IRouteConfig[]
 }
@@ -96,8 +96,7 @@ export const privateRoutes: IRouteConfig[] = [
     path: ROUTES.ATTENDANCE.DASHBOARD,
     component: lazy(() => import("@/pages/attendance/AttendanceTimesheet.tsx")),
     layout: MainLayout,
-    permissions: ["attendance.read"],
-    roles: [ROLE.ADMIN],
+    permissions: ["attendance.read.all"],
   },
   {
     path: ROUTES.ATTENDANCE.SUMMARY,
@@ -145,13 +144,13 @@ export const privateRoutes: IRouteConfig[] = [
     path: ROUTES.ATTENDANCE.LEAVE_POLICY,
     component: lazy(() => import("@/pages/attendance/LeavePolicySettings.tsx")),
     layout: MainLayout,
-    permissions: ["attendance.update"],
+    permissions: ["leave.policy.update"],
   },
   {
     path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
     component: lazy(() => import("@/pages/attendance/LeaveBalancesManagement.tsx")),
     layout: MainLayout,
-    permissions: ["attendance.read"],
+    anyPermissions: ["leave.balance.read.all", "leave.balance.read.subordinates"],
   },
   {
     path: ROUTES.ATTENDANCE.HOLIDAYS,
@@ -169,7 +168,7 @@ export const privateRoutes: IRouteConfig[] = [
     path: ROUTES.APPLICATION.ALL,
     component: lazy(() => import("@/pages/application/ApplicationDashboard.tsx")),
     layout: MainLayout,
-    permissions: ["application.read"],
+    permissions: ["application.read.all"],
   },
   {
     path: ROUTES.APPLICATION.MANAGE,

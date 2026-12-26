@@ -19,7 +19,7 @@ export class RBACSeeder implements ISeeder {
         name: "Read Employee",
         code: "employee.read",
         module: "employee",
-        description: "View employee profiles",
+        description: "View employee directory profiles",
       },
       {
         name: "Create Employee",
@@ -39,13 +39,43 @@ export class RBACSeeder implements ISeeder {
         module: "employee",
         description: "Soft delete employee profile",
       },
+      {
+        name: "Read Employee Contracts",
+        code: "employee.contract.read",
+        module: "employee",
+        description: "View employment contracts and expiring contract alerts",
+      },
+      {
+        name: "Read All Employee Profiles",
+        code: "employee.profile.read.all",
+        module: "employee",
+        description: "View full employee profile details across the company",
+      },
+      {
+        name: "Update All Employee Profiles",
+        code: "employee.profile.update.all",
+        module: "employee",
+        description: "Modify employee profile and personal account linkages",
+      },
 
       // Attendance
       {
-        name: "Read Attendance",
+        name: "Read Own Attendance",
         code: "attendance.read",
         module: "attendance",
-        description: "View attendance logs",
+        description: "View personal attendance logs",
+      },
+      {
+        name: "Read Subordinate Attendance",
+        code: "attendance.read.subordinates",
+        module: "attendance",
+        description: "View attendance logs of direct reports and led project members",
+      },
+      {
+        name: "Read All Attendance",
+        code: "attendance.read.all",
+        module: "attendance",
+        description: "View company-wide attendance logs and workforce attendance matrix",
       },
       {
         name: "Create Attendance",
@@ -57,7 +87,7 @@ export class RBACSeeder implements ISeeder {
         name: "Update Attendance",
         code: "attendance.update",
         module: "attendance",
-        description: "Modify attendance logs",
+        description: "Modify attendance logs and schedules",
       },
       {
         name: "Delete Attendance",
@@ -78,18 +108,80 @@ export class RBACSeeder implements ISeeder {
         description: "View workforce planning templates",
       },
 
-      // Applications
+      // Leave Balance & Policy
       {
-        name: "Read Application",
-        code: "application.read",
-        module: "application",
-        description: "Read leave/overtime applications",
+        name: "Read Own Leave Balance",
+        code: "leave.balance.read",
+        module: "leave",
+        description: "View personal annual leave balance and adjustment ledger",
       },
       {
-        name: "Approve Application",
+        name: "Read Subordinate Leave Balances",
+        code: "leave.balance.read.subordinates",
+        module: "leave",
+        description: "View annual leave balances of direct reports and led project members",
+      },
+      {
+        name: "Read All Leave Balances",
+        code: "leave.balance.read.all",
+        module: "leave",
+        description: "View company-wide annual leave balances and adjustment ledgers",
+      },
+      {
+        name: "Adjust Leave Balances",
+        code: "leave.balance.adjust",
+        module: "leave",
+        description: "Create manual leave balance adjustments and payroll encashments",
+      },
+      {
+        name: "Update Leave Policy",
+        code: "leave.policy.update",
+        module: "leave",
+        description: "Configure company-wide leave policy settings and quota formulas",
+      },
+      {
+        name: "Approve Leave Revocations",
+        code: "leave.revoke.approve",
+        module: "leave",
+        description: "Approve or reject revocation requests for approved leave applications",
+      },
+
+      // Applications
+      {
+        name: "Read Own Application",
+        code: "application.read",
+        module: "application",
+        description: "Read own submitted applications",
+      },
+      {
+        name: "Read Subordinate Applications",
+        code: "application.read.subordinates",
+        module: "application",
+        description: "Read applications submitted by direct reports and led project members",
+      },
+      {
+        name: "Read All Applications",
+        code: "application.read.all",
+        module: "application",
+        description: "Read all employee applications across the company",
+      },
+      {
+        name: "Approve Assigned Application",
         code: "application.approve",
         module: "application",
-        description: "Approve or reject applications",
+        description: "Approve or reject assigned applications",
+      },
+      {
+        name: "Approve Subordinate Applications",
+        code: "application.approve.subordinates",
+        module: "application",
+        description: "Approve or reject applications from direct reports and led project members",
+      },
+      {
+        name: "Approve All Applications",
+        code: "application.approve.all",
+        module: "application",
+        description: "Approve or reject applications across the entire company",
       },
 
       // Security
@@ -112,6 +204,18 @@ export class RBACSeeder implements ISeeder {
         code: "payroll.read",
         module: "payroll",
         description: "View salary/payroll details",
+      },
+      {
+        name: "Read All Payrolls",
+        code: "payroll.read.all",
+        module: "payroll",
+        description: "View company-wide payroll runs and employee payslips",
+      },
+      {
+        name: "Read Payroll Configuration",
+        code: "payroll.config.read",
+        module: "payroll",
+        description: "View salary components, variables, and payslip templates",
       },
       {
         name: "Create Payroll",
@@ -149,7 +253,13 @@ export class RBACSeeder implements ISeeder {
         name: "Read Project",
         code: "project.read",
         module: "project",
-        description: "View project details",
+        description: "View assigned project details",
+      },
+      {
+        name: "Read All Projects",
+        code: "project.read.all",
+        module: "project",
+        description: "View all projects regardless of membership",
       },
       {
         name: "Create Project",
@@ -168,6 +278,42 @@ export class RBACSeeder implements ISeeder {
         code: "project.delete",
         module: "project",
         description: "Delete project",
+      },
+      {
+        name: "Manage Project Members",
+        code: "project.member.manage",
+        module: "project",
+        description: "Add or remove project members overriding position restrictions",
+      },
+      {
+        name: "Manage Project Task Statuses",
+        code: "project.status.manage",
+        module: "project",
+        description: "Create, reorder, and delete custom project Kanban statuses",
+      },
+      {
+        name: "Forecast Project Capacity",
+        code: "project.capacity.forecast",
+        module: "project",
+        description: "Access workforce capacity forecasting and copilot tools",
+      },
+      {
+        name: "Approve All Spent Time",
+        code: "project.spent_time.approve.all",
+        module: "project",
+        description: "Approve or reject spent-time logs across all projects",
+      },
+      {
+        name: "Manage All Project Tasks",
+        code: "project.task.manage.all",
+        module: "project",
+        description: "Create, update, and assign tasks across all projects",
+      },
+      {
+        name: "Approve Project Tasks",
+        code: "project.task.approve",
+        module: "project",
+        description: "Review and approve project tasks across workspaces",
       },
 
       // Task
@@ -337,6 +483,18 @@ export class RBACSeeder implements ISeeder {
         module: "recruitment",
         description: "Import and synchronize candidate applications",
       },
+      {
+        name: "Start Background Checks",
+        code: "recruitment.bgc.start",
+        module: "recruitment",
+        description: "Initiate candidate background verification workflows",
+      },
+      {
+        name: "Complete Background Checks",
+        code: "recruitment.bgc.complete",
+        module: "recruitment",
+        description: "Record final outcomes for candidate background checks",
+      },
     ]
 
     // Create permissions
@@ -358,27 +516,24 @@ export class RBACSeeder implements ISeeder {
     }
     console.info(`    [✓] Upserted ${permissionsData.length} permissions.`)
 
-    // Define AppRoles mapping
+    // Define AppRoles mapping (no superuser flags; permissions are the single source of truth)
     const rolesData = [
       {
         name: "admin",
         description: "Full system administration access",
         isSystem: true,
-        isAdministrative: true,
         isDefault: false,
       },
       {
         name: "hr_manager",
         description: "Human Resource and Payroll management access",
         isSystem: true,
-        isAdministrative: true,
         isDefault: false,
       },
       {
         name: "general_manager",
         description: "Executive reporting and approval access",
         isSystem: true,
-        isAdministrative: true,
         isDefault: false,
       },
       {
@@ -408,7 +563,6 @@ export class RBACSeeder implements ISeeder {
             data: {
               description: r.description,
               isSystem: r.isSystem,
-              isAdministrative: r.isAdministrative,
               isDefault: r.isDefault,
             },
           })
@@ -419,23 +573,40 @@ export class RBACSeeder implements ISeeder {
 
     // Define role-permission linkages
     const rolePermissionsLink: Record<string, string[]> = {
-      admin: permissionsData.map((p) => p.code), // Admin gets everything
+      admin: permissionsData.map((p) => p.code), // Admin gets everything explicitly
       hr_manager: [
         "employee.read",
         "employee.create",
         "employee.update",
         "employee.delete",
+        "employee.contract.read",
+        "employee.profile.read.all",
+        "employee.profile.update.all",
         "employee.role.read",
         "employee.role.update",
         "attendance.read",
+        "attendance.read.subordinates",
+        "attendance.read.all",
         "attendance.create",
         "attendance.update",
         "attendance.delete",
         "attendance.export",
         "attendance.weekly_schedule.read",
+        "leave.balance.read",
+        "leave.balance.read.subordinates",
+        "leave.balance.read.all",
+        "leave.balance.adjust",
+        "leave.policy.update",
+        "leave.revoke.approve",
         "application.read",
+        "application.read.subordinates",
+        "application.read.all",
         "application.approve",
+        "application.approve.subordinates",
+        "application.approve.all",
         "payroll.read",
+        "payroll.read.all",
+        "payroll.config.read",
         "payroll.create",
         "payroll.update",
         "payroll.delete",
@@ -454,28 +625,57 @@ export class RBACSeeder implements ISeeder {
         "recruitment.jd.update",
         "recruitment.posting.manage",
         "recruitment.intake.manage",
+        "recruitment.bgc.start",
+        "recruitment.bgc.complete",
       ],
       general_manager: [
         "employee.read",
+        "employee.contract.read",
+        "employee.profile.read.all",
         "attendance.read",
+        "attendance.read.all",
+        "leave.balance.read",
+        "leave.balance.read.all",
+        "leave.revoke.approve",
         "application.read",
+        "application.read.all",
         "application.approve",
+        "application.approve.all",
         "payroll.read",
+        "payroll.read.all",
         "payroll.approve",
         "project.read",
+        "project.read.all",
+        "project.capacity.forecast",
         "task.read",
         "role.read",
       ],
       team_leader: [
         "employee.read",
         "attendance.read",
+        "attendance.read.subordinates",
+        "leave.balance.read",
+        "leave.balance.read.subordinates",
+        "application.read",
+        "application.read.subordinates",
+        "application.approve",
+        "application.approve.subordinates",
         "project.read",
         "project.update",
+        "project.status.manage",
         "task.read",
         "task.create",
         "task.update",
       ],
-      employee: ["employee.read", "attendance.read", "project.read", "task.read", "task.update"],
+      employee: [
+        "employee.read",
+        "attendance.read",
+        "leave.balance.read",
+        "application.read",
+        "project.read",
+        "task.read",
+        "task.update",
+      ],
     }
 
     // Create RolePermissions using createMany for maximum speed

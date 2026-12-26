@@ -13,7 +13,6 @@ export interface IAppRole {
   description: string | null
   isSystem: boolean
   isActive: boolean
-  isAdministrative: boolean
   isDefault: boolean
   createdAt: Date
   updatedAt: Date
@@ -31,7 +30,6 @@ export interface ICreateRoleDto {
   name: string
   description?: string | null
   createdBy?: string
-  isAdministrative?: boolean
   isDefault?: boolean
 }
 
@@ -43,7 +41,6 @@ export interface IUpdateRoleDto {
   description?: string | null
   isActive?: boolean
   updatedBy?: string
-  isAdministrative?: boolean
   isDefault?: boolean
 }
 

@@ -1,6 +1,6 @@
 import { PASSWORD_RESET_STATUS } from "@/configs/auth/auth.config.ts"
 import { APPLICATION_STATUS } from "@/configs/entities/attendance.config.ts"
-import { PROJECT_STATUS } from "@/configs/entities/project.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { APPLICATION_ERROR_MESSAGES } from "@/configs/messages/application.message.ts"
 import { APPROVAL_CATEGORY } from "@/configs/rules/approval.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
@@ -10,9 +10,11 @@ import { PrismaApplicationRepository } from "@/repositories/application.reposito
 import { notifyApplicationDecision } from "@/services/application-notification.service.ts"
 import { ApprovalStrategyFactory } from "@/services/approval/approval.strategy.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
 import { IApprovalItem, IApprovalService, IProcessApprovalDTO } from "@/types/approval.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
+import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
 
 /**
  * Service for managing approval workflows across different categories (applications, password resets, etc.).
@@ -31,31 +33,25 @@ export class ApprovalService implements IApprovalService {
     const strategy = await ApprovalStrategyFactory.getStrategyForEmployee(processorId)
     const authContext = await authorizationService.getAuthorizationContext(processorId)
 
-    const isGlobalApprover =
-      authContext.isDynamicAdmin || authContext.permissions.has("employee.update")
-    const isTeamLeader = !isGlobalApprover && authContext.permissions.has("application.approve")
-    const canHandleApplications = authContext.permissions.has("application.approve")
-    const canHandlePasswordReset =
-      authContext.isDynamicAdmin || authContext.permissions.has("security.update")
+    const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
+    const isGlobalApprover = approveScope === PERMISSION_SCOPE.ALL
+    const isSubordinateApprover = approveScope === PERMISSION_SCOPE.SUBORDINATES
+    const canHandleApplications = approveScope !== PERMISSION_SCOPE.NONE
+    const canHandlePasswordReset = authContext.permissions.has(PERMISSION_CODE.SECURITY_UPDATE)
 
     // Fetch Applications (Leaves, OT, etc.)
     if (canHandleApplications) {
       let employeeIdFilter: string[] | undefined = undefined
 
-      if (isTeamLeader && !isGlobalApprover) {
-        // Find members of active projects led by this TL
-        const ledProjects = await prisma.project.findMany({
-          where: { teamLeaderId: processorId, status: PROJECT_STATUS.ACTIVE },
-          include: { members: { where: { removedAt: null } } },
-        })
-        employeeIdFilter = ledProjects.flatMap((p) => p.members.map((m) => m.employeeId))
+      if (isSubordinateApprover && !isGlobalApprover) {
+        employeeIdFilter = await subordinateResolver.getSubordinateIds(processorId)
       }
 
       const apps = await prisma.application.findMany({
         where: {
           status: APPLICATION_STATUS.PENDING,
           ...(employeeIdFilter ? { employeeId: { in: employeeIdFilter } } : {}),
-          ...(isTeamLeader && !isGlobalApprover
+          ...(!isGlobalApprover
             ? {
                 OR: [{ assignedToId: processorId }, { assignedToId: null }],
               }

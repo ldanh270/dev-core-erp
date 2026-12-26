@@ -1,6 +1,6 @@
 import type { ILeaveAdjustmentType, ILeaveSession } from "@/configs/entities/leave.config.ts"
 
-import type { EmployeeType, Prisma } from "@prisma/client"
+import type { EmployeeType, Prisma, WorkScheduleType } from "@prisma/client"
 
 export interface ILeavePolicySettingsDTO {
   id: string
@@ -89,6 +89,7 @@ export interface ILeaveBalanceSummaryDTO {
 
 export interface IEmployeeLeaveBalanceRowDTO {
   employeeId: string
+  employeeCode: string | null
   fullName: string
   email: string
   employeeType: EmployeeType
@@ -104,11 +105,31 @@ export interface IEmployeeLeaveBalanceRowDTO {
   isEligible: boolean
 }
 
+export interface IListLeaveBalancesQueryDTO {
+  year: number
+  page?: number
+  pageSize?: number
+  search?: string
+  allowedEmployeeIds?: string[]
+}
+
+export interface IPaginatedLeaveBalancesResultDTO {
+  data: IEmployeeLeaveBalanceRowDTO[]
+  meta: {
+    page: number
+    pageSize: number
+    total: number
+    totalPages: number
+  }
+}
+
 export interface ILeaveEmployeeSnapshot {
   id: string
+  employeeCode?: string | null
   fullName: string
   email: string
   employeeType: EmployeeType
+  workScheduleType?: WorkScheduleType
   positionId: string | null
   startDate: Date | null
 }
@@ -128,6 +149,8 @@ export interface ILeaveScheduledShiftItem {
   workDayValue: number
   deductedDays: number
   isHalfDay: boolean
+  leaveStartMinute?: number
+  leaveEndMinute?: number
 }
 
 export interface ILeaveDayCalculationResult {
@@ -153,7 +176,10 @@ export interface ILeaveBalanceRepository {
   getPolicy(): Promise<ILeavePolicySettingsDTO | null>
   upsertPolicy(data: IUpdateLeavePolicyDTO, updatedById: string): Promise<ILeavePolicySettingsDTO>
   findEmployeeForLeave(employeeId: string): Promise<ILeaveEmployeeSnapshot | null>
-  listActiveEmployeesForLeave(): Promise<ILeaveEmployeeSnapshot[]>
+  listActiveEmployeesForLeave(options?: {
+    employeeIds?: string[]
+    search?: string
+  }): Promise<ILeaveEmployeeSnapshot[]>
   findBalance(
     employeeId: string,
     year: number,
@@ -185,6 +211,15 @@ export interface ILeaveBalanceRepository {
   ): Promise<ILeaveBalanceRow>
   getPendingAllocatedDays(employeeId: string, year: number, tx?: LeaveDbClient): Promise<number>
   getPendingAllocatedDaysByYear(year: number): Promise<Map<string, number>>
+  getUsedAllocatedDaysBeforeMonth?(
+    employeeId: string,
+    year: number,
+    cutoffMonth: number,
+  ): Promise<number>
+  getUsedAllocatedDaysBeforeMonthByYear?(
+    year: number,
+    cutoffMonth: number,
+  ): Promise<Map<string, number>>
   listAdjustments(employeeId: string, year: number): Promise<ILeaveBalanceAdjustmentDTO[]>
   createAdjustment(
     data: {
@@ -213,7 +248,13 @@ export interface ILeaveBalanceRepository {
       id: string
       shiftId: string
       assignedDate: Date
-      shift: { startTime: number; endTime: number; workDayValue: Prisma.Decimal }
+      shift: {
+        startTime: number
+        endTime: number
+        breakStartTime?: number | null
+        breakEndTime?: number | null
+        workDayValue: Prisma.Decimal
+      }
     }>
   >
   getApplicableHolidayDateKeys(
@@ -235,7 +276,13 @@ export interface ILeaveBalanceService {
   updatePolicy(data: IUpdateLeavePolicyDTO, updatedById: string): Promise<ILeavePolicySettingsDTO>
   previewFormula(input: IPreviewLeaveFormulaDTO): Promise<IPreviewLeaveFormulaResultDTO>
   getEmployeeBalance(employeeId: string, year: number): Promise<ILeaveBalanceSummaryDTO>
-  listCompanyBalances(year: number): Promise<IEmployeeLeaveBalanceRowDTO[]>
+  listCompanyBalances(
+    year: number,
+    options?: Omit<IListLeaveBalancesQueryDTO, "year">,
+  ): Promise<IEmployeeLeaveBalanceRowDTO[]>
+  listCompanyBalancesPaginated?(
+    query: IListLeaveBalancesQueryDTO,
+  ): Promise<IPaginatedLeaveBalancesResultDTO>
   createAdjustment(
     employeeId: string,
     input: ICreateLeaveAdjustmentDTO,
@@ -246,5 +293,6 @@ export interface ILeaveBalanceService {
     startDate: Date,
     endDate: Date,
     session: ILeaveSession,
+    customWindow?: { startMinute?: number | null; endMinute?: number | null },
   ): Promise<ILeaveDayCalculationResult>
 }

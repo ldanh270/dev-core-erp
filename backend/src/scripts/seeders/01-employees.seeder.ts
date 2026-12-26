@@ -37,6 +37,10 @@ export class EmployeesSeeder implements ISeeder {
 
     const passwordHash = await HashUtil.hash(getSeedPassword("SEED_PASSWORD"))
 
+    let codeCounter = 1
+    const nextSeedCode = () => `Emp${String(codeCounter++).padStart(4, "0")}`
+    let teamLeaderId: string | null = null
+
     for (const role of rolesToSeed) {
       const username = role === "admin" ? "admin" : role
       const fullName = role
@@ -62,9 +66,10 @@ export class EmployeesSeeder implements ISeeder {
 
         existing = await prisma.employee.create({
           data: {
+            employeeCode: nextSeedCode(),
             username,
             passwordHash,
-
+            managerId: role === "employee" ? teamLeaderId : null,
             fullName: `${fullName} User`,
             email: `${username}@example.com`,
             phone: `012345678${phoneSuffix}`,
@@ -80,6 +85,9 @@ export class EmployeesSeeder implements ISeeder {
       if (role === "admin") {
         adminId = existing.id
       }
+      if (role === "team_leader") {
+        teamLeaderId = existing.id
+      }
     }
 
     // Fixed part-time account for PT-by-project flows and E2E tests.
@@ -88,8 +96,10 @@ export class EmployeesSeeder implements ISeeder {
     if (!partTimeAccount) {
       partTimeAccount = await prisma.employee.create({
         data: {
+          employeeCode: nextSeedCode(),
           username: partTimeUsername,
           passwordHash,
+          managerId: teamLeaderId,
           employeeType: EMPLOYEE_TYPE.FULL_TIME,
           workScheduleType: WORK_SCHEDULE_TYPE.PART_TIME, // PT schedule, not contract type
           fullName: "Part Time User",
@@ -121,9 +131,11 @@ export class EmployeesSeeder implements ISeeder {
       const type = faker.helpers.arrayElement(EMPLOYEE_TYPES)
 
       return {
+        employeeCode: nextSeedCode(),
         fullName: `${firstName} ${lastName}`,
         username,
         passwordHash,
+        managerId: isTeamLeader ? null : teamLeaderId,
 
         email: faker.internet.email({ firstName, lastName, provider: "example.com" }),
         phone: faker.phone.number({ style: "national" }),

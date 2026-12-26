@@ -2,7 +2,6 @@ import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import {
   type IEmployeeType,
   type IWorkScheduleType,
-  ROLE,
   WORK_SCHEDULE_TYPE,
 } from "@/config/entities/employee.config"
 import { PERSONAL_TAB, PERSONAL_TAB_LABELS } from "@/config/entities/personal.config"
@@ -52,6 +51,7 @@ export interface INavItem {
   employeeTypes?: IEmployeeType[]
   workScheduleTypes?: IWorkScheduleType[]
   permissions?: string[]
+  anyPermissions?: string[]
   subItems?: { name: string; path: string; icon?: LucideIcon }[]
 }
 
@@ -188,7 +188,7 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         },
         path: ROUTES.APPLICATION.ALL,
         icon: FilePlus2,
-        permissions: ["application.read"],
+        permissions: ["application.read.all"],
         subItems: Object.values(APPLICATION_TYPES).map((appType) => ({
           get name(): string {
             return appType.DESCRIPTION
@@ -223,8 +223,7 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         },
         path: ROUTES.ATTENDANCE.DASHBOARD,
         icon: ChartNoAxesColumn,
-        permissions: ["attendance.read"],
-        roles: [ROLE.ADMIN],
+        permissions: ["attendance.read.all"],
       },
       {
         // Self-service summary is available to every employee with personal attendance access.
@@ -282,7 +281,7 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         },
         path: ROUTES.ATTENDANCE.LEAVE_BALANCES,
         icon: CalendarDays,
-        permissions: ["attendance.read"],
+        anyPermissions: ["leave.balance.read.all", "leave.balance.read.subordinates"],
       },
       {
         get name(): string {
@@ -290,7 +289,7 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         },
         path: ROUTES.ATTENDANCE.LEAVE_POLICY,
         icon: Settings2,
-        permissions: ["attendance.update"],
+        permissions: ["leave.policy.update"],
       },
       {
         get name(): string {

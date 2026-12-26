@@ -1,4 +1,4 @@
-import { DataTablePage, type IDataTableColumn } from "@/components/common"
+import { AppDrawer, DataTablePage, type IDataTableColumn } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -19,19 +19,30 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { ROUTES } from "@/config/routes.config"
-import { useCompanyLeaveBalances, useCreateLeaveAdjustment } from "@/hooks/leave/use-leave"
+import {
+  useCompanyLeaveBalancesPaginated,
+  useCreateLeaveAdjustment,
+  useEmployeeLeaveBalanceDetail,
+} from "@/hooks/leave/use-leave"
 import { useLocale } from "@/hooks/use-locale"
+import { usePermission } from "@/hooks/use-permission"
 import { useTableUrlState } from "@/hooks/use-table-url-state"
-import type { IEmployeeLeaveBalanceRow, LeaveAdjustmentType } from "@/lib/api/leave.api"
+import type {
+  IEmployeeLeaveBalanceRow,
+  ILeaveBalanceAdjustment,
+  LeaveAdjustmentType,
+} from "@/lib/api/leave.api"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
+import { useAuthStore } from "@/store/auth-store"
+import { formatDate } from "@/utils/formatters"
 
 import { useMemo, useState } from "react"
 
-import { Loader2, Settings2, SlidersHorizontal } from "lucide-react"
+import { History, Loader2, Settings2, SlidersHorizontal } from "lucide-react"
 import { Link } from "react-router-dom"
 
-const ADJUSTMENT_TYPES: LeaveAdjustmentType[] = [
+const ALL_ADJUSTMENT_TYPES: LeaveAdjustmentType[] = [
   "OPENING_BALANCE",
   "BONUS",
   "COMP_OFF",
@@ -58,20 +69,45 @@ function getAdjustmentLabel(
 }
 
 /**
- * HR/Admin management table for company-wide annual leave balances
- * with an audited adjustment / encashment dialog.
+ * HR/Manager workforce leave balances page with RBAC-gated policy link, adjustment dialog,
+ * server-side pagination, and per-employee immutable adjustment history drawer.
  */
 export default function LeaveBalancesManagement() {
   const { t } = useLocale()
+  const { hasPermission } = usePermission()
+  const currentUserId = useAuthStore((state) => state.user?.id)
+
+  const canAdjustBalance = hasPermission("leave.balance.adjust")
+  const canUpdatePolicy = hasPermission("leave.policy.update")
+  const canEncashPayroll = hasPermission("payroll.update")
+
+  const availableAdjustmentTypes = useMemo(
+    () =>
+      canEncashPayroll
+        ? ALL_ADJUSTMENT_TYPES
+        : ALL_ADJUSTMENT_TYPES.filter((item) => item !== "ENCASHMENT"),
+    [canEncashPayroll],
+  )
+
   const currentYear = new Date().getFullYear()
-  const { search: searchTerm, setSearch: setSearchTerm, getParam, setParam } = useTableUrlState()
+  const {
+    page,
+    setPage,
+    search: searchTerm,
+    setSearch: setSearchTerm,
+    getParam,
+    setParam,
+  } = useTableUrlState()
   const parsedUrlYear = Number(getParam("year", String(currentYear)))
   const year =
     Number.isInteger(parsedUrlYear) && parsedUrlYear >= 2000 && parsedUrlYear <= 2100
       ? parsedUrlYear
       : currentYear
+  const pageSize = 25
+
   const [yearInput, setYearInput] = useState(String(year))
   const [targetRow, setTargetRow] = useState<IEmployeeLeaveBalanceRow | null>(null)
+  const [historyRow, setHistoryRow] = useState<IEmployeeLeaveBalanceRow | null>(null)
 
   const [adjType, setAdjType] = useState<LeaveAdjustmentType>("CORRECTION")
   const [adjDays, setAdjDays] = useState("")
@@ -79,16 +115,24 @@ export default function LeaveBalancesManagement() {
   const [payrollYear, setPayrollYear] = useState(String(currentYear))
   const [payrollMonth, setPayrollMonth] = useState(String(new Date().getMonth() + 1))
 
-  const { data: rows = [], isLoading, isFetching } = useCompanyLeaveBalances(year)
-  const adjustMutation = useCreateLeaveAdjustment()
+  const {
+    data: paginatedResult,
+    isLoading,
+    isFetching,
+  } = useCompanyLeaveBalancesPaginated({
+    year,
+    page,
+    pageSize,
+    search: searchTerm.trim() || undefined,
+  })
+  const rows = paginatedResult?.data ?? []
+  const meta = paginatedResult?.meta
 
-  const filteredRows = useMemo(() => {
-    const kw = searchTerm.trim().toLowerCase()
-    if (!kw) return rows
-    return rows.filter(
-      (row) => row.fullName.toLowerCase().includes(kw) || row.email.toLowerCase().includes(kw),
-    )
-  }, [rows, searchTerm])
+  const { data: detailSummary, isLoading: isDetailLoading } = useEmployeeLeaveBalanceDetail(
+    historyRow?.employeeId ?? null,
+    year,
+  )
+  const adjustMutation = useCreateLeaveAdjustment()
 
   const columns = useMemo<IDataTableColumn<IEmployeeLeaveBalanceRow>[]>(
     () => [
@@ -97,7 +141,14 @@ export default function LeaveBalancesManagement() {
         header: t("leave:adminBalancesPage.colEmployee"),
         cell: (row) => (
           <div>
-            <p className="font-medium text-foreground">{row.fullName}</p>
+            <p className="font-medium text-foreground">
+              {row.fullName}
+              {row.employeeCode ? (
+                <span className="ml-1.5 font-mono text-xs text-muted-foreground">
+                  ({row.employeeCode})
+                </span>
+              ) : null}
+            </p>
             <p className="text-xs text-muted-foreground">{row.email}</p>
           </div>
         ),
@@ -140,6 +191,12 @@ export default function LeaveBalancesManagement() {
         ),
       },
       {
+        id: "total",
+        header: t("leave:adminBalancesPage.colTotal"),
+        align: "center",
+        cell: (row) => <span className="font-semibold tabular-nums">{row.totalDays}</span>,
+      },
+      {
         id: "used",
         header: t("leave:adminBalancesPage.colUsed"),
         align: "center",
@@ -163,23 +220,97 @@ export default function LeaveBalancesManagement() {
         id: "actions",
         header: t("leave:adminBalancesPage.colActions"),
         align: "right",
-        cell: (row) => (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 gap-1.5 text-xs"
-            onClick={() => {
-              setTargetRow(row)
-              setAdjType("CORRECTION")
-              setAdjDays("")
-              setAdjReason("")
-            }}
-          >
-            <SlidersHorizontal className="size-3.5" />
-            <span>{t("leave:adminBalancesPage.adjustAction")}</span>
-          </Button>
+        cell: (row) => {
+          const isSelf = Boolean(currentUserId && row.employeeId === currentUserId)
+          return (
+            <div className="flex items-center justify-end gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-8 gap-1 text-xs"
+                onClick={() => {
+                  setHistoryRow(row)
+                }}
+              >
+                <History className="size-3.5" />
+                <span>{t("leave:adminBalancesPage.historyAction")}</span>
+              </Button>
+              {canAdjustBalance && !isSelf ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => {
+                    setTargetRow(row)
+                    setAdjType("CORRECTION")
+                    setAdjDays("")
+                    setAdjReason("")
+                  }}
+                >
+                  <SlidersHorizontal className="size-3.5" />
+                  <span>{t("leave:adminBalancesPage.adjustAction")}</span>
+                </Button>
+              ) : null}
+            </div>
+          )
+        },
+      },
+    ],
+    [t, canAdjustBalance, currentUserId],
+  )
+
+  const historyColumns = useMemo<IDataTableColumn<ILeaveBalanceAdjustment>[]>(
+    () => [
+      {
+        id: "createdAt",
+        header: t("leave:balance.colDate"),
+        className: "text-xs tabular-nums text-muted-foreground whitespace-nowrap",
+        cell: (adj) => formatDate(adj.createdAt),
+      },
+      {
+        id: "type",
+        header: t("leave:balance.colType"),
+        cell: (adj) => (
+          <Badge variant="secondary" className="text-[11px]">
+            {getAdjustmentLabel(adj.type, t)}
+          </Badge>
         ),
+      },
+      {
+        id: "days",
+        header: t("leave:balance.colDays"),
+        align: "right",
+        cell: (adj) => (
+          <span
+            className={cn(
+              "text-xs font-bold tabular-nums",
+              adj.days > 0 ? "text-success" : "text-destructive",
+            )}
+          >
+            {adj.days > 0 ? `+${adj.days}` : adj.days}
+          </span>
+        ),
+      },
+      {
+        id: "reason",
+        header: t("leave:balance.colReason"),
+        className: "text-xs text-foreground",
+        cell: (adj) => adj.reason,
+      },
+      {
+        id: "period",
+        header: t("leave:balance.colPeriod"),
+        className: "text-xs text-muted-foreground tabular-nums whitespace-nowrap",
+        cell: (adj) =>
+          adj.payrollMonth && adj.payrollYear ? `${adj.payrollMonth}/${adj.payrollYear}` : "—",
+      },
+      {
+        id: "createdByName",
+        header: t("leave:balance.colActor"),
+        className: "text-xs text-muted-foreground whitespace-nowrap",
+        cell: (adj) => adj.createdByName,
       },
     ],
     [t],
@@ -189,6 +320,15 @@ export default function LeaveBalancesManagement() {
     if (!targetRow) return
     const parsedDays = Number(adjDays)
     if (!Number.isFinite(parsedDays) || parsedDays === 0 || !adjReason.trim()) return
+
+    if (adjType === "ENCASHMENT") {
+      const pMonth = Number(payrollMonth)
+      const pYear = Number(payrollYear)
+      if (!Number.isInteger(pMonth) || pMonth < 1 || pMonth > 12 || pYear < 2000 || pYear > 2100) {
+        toast.error(t("leave:adminBalancesPage.adjustError"))
+        return
+      }
+    }
 
     adjustMutation.mutate(
       {
@@ -248,20 +388,88 @@ export default function LeaveBalancesManagement() {
                 }
               }}
             />
-            <Button asChild size="sm" variant="outline" className="gap-1.5">
-              <Link to={ROUTES.ATTENDANCE.LEAVE_POLICY}>
-                <Settings2 className="size-4" />
-                <span>{t("leave:adminBalancesPage.policyLink")}</span>
-              </Link>
-            </Button>
+            {canUpdatePolicy ? (
+              <Button asChild size="sm" variant="outline" className="gap-1.5">
+                <Link to={ROUTES.ATTENDANCE.LEAVE_POLICY}>
+                  <Settings2 className="size-4" />
+                  <span>{t("leave:adminBalancesPage.policyLink")}</span>
+                </Link>
+              </Button>
+            ) : null}
           </div>
         }
         columns={columns}
-        data={filteredRows}
+        data={rows}
         isLoading={isLoading}
         isFetching={isFetching}
         keyExtractor={(row) => row.employeeId}
+        pagination={
+          meta && meta.totalPages > 1
+            ? {
+                currentPage: meta.page,
+                totalPages: meta.totalPages,
+                totalItems: meta.total,
+                itemsPerPage: meta.pageSize,
+                onPageChange: setPage,
+              }
+            : undefined
+        }
       />
+
+      <AppDrawer
+        isOpen={Boolean(historyRow)}
+        onClose={() => {
+          setHistoryRow(null)
+        }}
+        title={t("leave:adminBalancesPage.historyDrawerTitle", {
+          name: historyRow?.fullName ?? "",
+          year,
+        })}
+        description={historyRow?.email ?? ""}
+        widthClassName="w-full sm:max-w-2xl"
+      >
+        <div className="space-y-4 p-6">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
+              <p className="text-[11px] text-muted-foreground">{t("leave:balance.total")}</p>
+              <p className="text-lg font-bold tabular-nums text-foreground">
+                {detailSummary?.totalDays ?? historyRow?.totalDays ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
+              <p className="text-[11px] text-muted-foreground">{t("leave:balance.used")}</p>
+              <p className="text-lg font-bold tabular-nums text-foreground">
+                {detailSummary?.usedDays ?? historyRow?.usedDays ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
+              <p className="text-[11px] text-muted-foreground">{t("leave:balance.pending")}</p>
+              <p className="text-lg font-bold tabular-nums text-warning">
+                {detailSummary?.pendingDays ?? historyRow?.pendingDays ?? 0}
+              </p>
+            </div>
+            <div className="rounded-lg border border-border bg-muted/20 p-3 text-center">
+              <p className="text-[11px] text-muted-foreground">{t("leave:balance.remaining")}</p>
+              <p className="text-lg font-bold tabular-nums text-primary">
+                {detailSummary?.remainingDays ?? historyRow?.remainingDays ?? 0}
+              </p>
+            </div>
+          </div>
+
+          <DataTablePage<ILeaveBalanceAdjustment>
+            variant="card"
+            density="compact"
+            title={t("leave:balance.historyTitle")}
+            columns={historyColumns}
+            data={detailSummary?.adjustments ?? []}
+            isLoading={isDetailLoading}
+            keyExtractor={(adj) => adj.id}
+            emptyState={{
+              title: t("leave:balance.historyEmpty", { year }),
+            }}
+          />
+        </div>
+      </AppDrawer>
 
       <Dialog
         open={Boolean(targetRow)}
@@ -292,7 +500,7 @@ export default function LeaveBalancesManagement() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {ADJUSTMENT_TYPES.map((type) => (
+                  {availableAdjustmentTypes.map((type) => (
                     <SelectItem key={type} value={type}>
                       {getAdjustmentLabel(type, t)}
                     </SelectItem>

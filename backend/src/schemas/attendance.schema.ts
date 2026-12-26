@@ -93,7 +93,7 @@ const baseApplicationFields = {
 
 // TYPE-SPECIFIC APPLICATION SCHEMAS
 
-/** leave: nghỉ phép — unified PAID/UNPAID pool with optional session scope */
+/** leave: nghỉ phép — unified PAID/UNPAID pool with session or custom minute-window scope */
 const leaveApplicationSchema = z
   .object({
     type: z.literal("LEAVE"),
@@ -102,10 +102,36 @@ const leaveApplicationSchema = z
     detail: z.object({
       regimeType: z.enum(REGIME_TYPES),
       session: z.enum(LEAVE_SESSION_VALUES).optional().default("FULL_DAY"),
+      startMinute: z.number().int().min(0).max(1440).nullable().optional(),
+      endMinute: z.number().int().min(0).max(1440).nullable().optional(),
       documentUrl: z.string().url("Invalid URL format").optional(),
     }),
   })
   .strict()
+  .superRefine((val, ctx) => {
+    const startKey = new Date(val.startDate).toISOString().slice(0, 10)
+    const endKey = new Date(val.endDate).toISOString().slice(0, 10)
+    if (startKey !== endKey && val.detail.session !== "FULL_DAY") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["detail", "session"],
+        message: "Nghỉ theo buổi hoặc theo khung giờ chỉ áp dụng cho đơn nghỉ trong 1 ngày",
+      })
+    }
+    if (val.detail.session === "CUSTOM") {
+      if (
+        val.detail.startMinute == null ||
+        val.detail.endMinute == null ||
+        val.detail.endMinute <= val.detail.startMinute
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["detail", "endMinute"],
+          message: "Khung giờ nghỉ tùy chỉnh phải có giờ kết thúc lớn hơn giờ bắt đầu",
+        })
+      }
+    }
+  })
 
 /** overtime: làm thêm giờ — requires employeeShiftId */
 const overtimeApplicationSchema = z
@@ -323,6 +349,22 @@ export const cancelApplicationSchema = z
   .strict()
 
 export type CancelApplicationSchemaType = z.infer<typeof cancelApplicationSchema>
+
+export const requestLeaveRevokeSchema = z
+  .object({
+    reason: z.string().trim().min(5, "Lý do thu hồi phải có ít nhất 5 ký tự").max(500),
+  })
+  .strict()
+
+export const rejectLeaveRevokeSchema = z
+  .object({
+    rejectReason: z
+      .string()
+      .trim()
+      .min(5, "Lý do từ chối thu hồi phải có ít nhất 5 ký tự")
+      .max(500),
+  })
+  .strict()
 
 // LIST / QUERY
 

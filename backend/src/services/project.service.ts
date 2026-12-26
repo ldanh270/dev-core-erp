@@ -39,7 +39,10 @@ export class ProjectService implements IProjectService {
    */
   private async checkIsAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.read.all") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**

@@ -165,7 +165,8 @@ function SubmitApplicationTypeSpecificFields({
   ) => void
 }) {
   const { t } = useLocale()
-  const { data: leaveBalance } = useMyLeaveBalance()
+  const targetYear = form.startDate ? Number(form.startDate.slice(0, 4)) || undefined : undefined
+  const { data: leaveBalance } = useMyLeaveBalance(targetYear)
   const isSingleDay = !form.endDate || form.endDate === form.startDate
 
   return (
@@ -204,7 +205,7 @@ function SubmitApplicationTypeSpecificFields({
             <label className="text-xs font-semibold text-muted-foreground">
               {t("leave:session.label")}
             </label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {LEAVE_SESSION_OPTIONS.map((option) => (
                 <Button
                   key={option.value}
@@ -224,6 +225,26 @@ function SubmitApplicationTypeSpecificFields({
                 </Button>
               ))}
             </div>
+            {isSingleDay && form.leaveSession === LEAVE_SESSION.CUSTOM ? (
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <Input
+                  type="time"
+                  value={form.leaveStartTime}
+                  onChange={(e) => {
+                    setFormField("leaveStartTime", e.target.value)
+                  }}
+                  aria-label={t("leave:session.customStart")}
+                />
+                <Input
+                  type="time"
+                  value={form.leaveEndTime}
+                  onChange={(e) => {
+                    setFormField("leaveEndTime", e.target.value)
+                  }}
+                  aria-label={t("leave:session.customEnd")}
+                />
+              </div>
+            ) : null}
           </div>
         </>
       )}

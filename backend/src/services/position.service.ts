@@ -1,6 +1,8 @@
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { PROJECT_ROLE } from "@/configs/entities/project.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { authorizationService } from "@/services/authorization.service.ts"
 import { IApplicationType } from "@/types/attendance.types.ts"
 import { IEmployeeRepository } from "@/types/employee.types.ts"
 import {
@@ -187,9 +189,11 @@ export class PositionService implements IPositionService {
       throw new AppError("Dự án không tồn tại", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    // Admin or GM bypass rules
-    const roles = await this.employeeRepo.findRolesByEmployeeId(employeeId)
-    const isAdminOrGM = roles.some((role) => role.isAdministrative)
+    // Permission-based workspace management bypass (single source of truth)
+    const authContext = await authorizationService.getAuthorizationContext(employeeId)
+    const hasGlobalTaskBypass =
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_MEMBER_MANAGE) ||
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_TASK_MANAGE_ALL)
 
     // Query project member relation
     const member = await this.prisma.projectMember.findUnique({
@@ -205,7 +209,7 @@ export class PositionService implements IPositionService {
       project.teamLeaderId === employeeId ||
       (member?.role && member.role.code === PROJECT_ROLE.LEADER)
 
-    if (isAdminOrGM || isLeader) {
+    if (hasGlobalTaskBypass || isLeader) {
       return
     }
 

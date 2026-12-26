@@ -31,7 +31,10 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.status.manage") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**

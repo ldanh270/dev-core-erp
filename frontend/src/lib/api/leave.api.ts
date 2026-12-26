@@ -1,7 +1,7 @@
 import apiClient from "@/lib/api-client"
 
 /** Session scope for a leave request. */
-export type LeaveSession = "FULL_DAY" | "MORNING" | "AFTERNOON"
+export type LeaveSession = "FULL_DAY" | "MORNING" | "AFTERNOON" | "CUSTOM"
 
 /** Audit ledger classification for leave balance adjustments. */
 export type LeaveAdjustmentType =
@@ -96,6 +96,7 @@ export interface ILeaveBalanceSummary {
 
 export interface IEmployeeLeaveBalanceRow {
   employeeId: string
+  employeeCode?: string | null
   fullName: string
   email: string
   employeeType: LeaveEmployeeType
@@ -111,8 +112,31 @@ export interface IEmployeeLeaveBalanceRow {
   isEligible: boolean
 }
 
+export interface IListCompanyLeaveBalancesParams {
+  year?: number
+  page?: number
+  pageSize?: number
+  search?: string
+}
+
+export interface IPaginatedCompanyLeaveBalances {
+  data: IEmployeeLeaveBalanceRow[]
+  meta: {
+    page: number
+    pageSize: number
+    total: number
+    totalPages: number
+  }
+}
+
 interface IApiResponse<T> {
   data: T
+  meta?: {
+    page: number
+    pageSize: number
+    total: number
+    totalPages: number
+  }
 }
 
 /** HTTP client for unified leave policy, balances, and adjustment ledger APIs. */
@@ -146,8 +170,36 @@ export const leaveApi = {
 
   listCompanyBalances: async (year?: number): Promise<IEmployeeLeaveBalanceRow[]> => {
     const res = await apiClient.get<IApiResponse<IEmployeeLeaveBalanceRow[]>>("/leaves/balances", {
-      params: year ? { year } : undefined,
+      params: year ? { year, pageSize: 200 } : { pageSize: 200 },
     })
+    return res.data.data
+  },
+
+  listCompanyBalancesPaginated: async (
+    params: IListCompanyLeaveBalancesParams,
+  ): Promise<IPaginatedCompanyLeaveBalances> => {
+    const res = await apiClient.get<IApiResponse<IEmployeeLeaveBalanceRow[]>>("/leaves/balances", {
+      params,
+    })
+    const rows = res.data.data
+    return {
+      data: rows,
+      meta: res.data.meta ?? {
+        page: params.page ?? 1,
+        pageSize: params.pageSize ?? 50,
+        total: rows.length,
+        totalPages: rows.length > 0 ? 1 : 0,
+      },
+    }
+  },
+
+  getEmployeeBalance: async (employeeId: string, year?: number): Promise<ILeaveBalanceSummary> => {
+    const res = await apiClient.get<IApiResponse<ILeaveBalanceSummary>>(
+      `/leaves/balances/${employeeId}`,
+      {
+        params: year ? { year } : undefined,
+      },
+    )
     return res.data.data
   },
 

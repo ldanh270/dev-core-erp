@@ -79,26 +79,23 @@ export class AuthorizationService implements IAuthorizationService {
 
     if (!employeeVersionRecord) {
       return {
-        isDynamicAdmin: false,
         roles: new Set<string>(),
         permissions: new Set<string>(),
       }
     }
 
     const snapshotVersion = employeeVersionRecord.authorizationVersion
-    const cacheKey = `permissions:v2:${snapshotVersion}:${employeeId}`
+    const cacheKey = `permissions:v3:${snapshotVersion}:${employeeId}`
 
     if (!skipCache) {
       try {
         const cached = await this.cache.get<{
-          isDynamicAdmin: boolean
           roles: string[]
           permissions: string[]
         }>(cacheKey)
         if (cached) {
           this.metrics.authorization_cache_hits_total++
           return {
-            isDynamicAdmin: cached.isDynamicAdmin,
             roles: new Set(cached.roles),
             permissions: new Set(cached.permissions),
           }
@@ -148,7 +145,6 @@ export class AuthorizationService implements IAuthorizationService {
             role: {
               select: {
                 name: true,
-                isAdministrative: true,
                 permissions: {
                   where: {
                     permission: {
@@ -176,51 +172,28 @@ export class AuthorizationService implements IAuthorizationService {
 
     if (!employee) {
       return {
-        isDynamicAdmin: false,
         roles: new Set<string>(),
         permissions: new Set<string>(),
       }
     }
 
-    let isDynamicAdmin = false
     const permissionsSet = new Set<string>()
     const rolesSet = new Set<string>()
 
     for (const empRole of employee.employeeRoles) {
       rolesSet.add(empRole.role.name)
-      if (empRole.role.isAdministrative) {
-        isDynamicAdmin = true
-      }
       for (const rolePerm of empRole.role.permissions) {
         permissionsSet.add(rolePerm.permission.code)
       }
     }
 
-    if (isDynamicAdmin) {
-      const activePermissions = await prisma.permission.findMany({
-        where: {
-          isActive: true,
-          deletedAt: null,
-        },
-        select: {
-          code: true,
-        },
-      })
-
-      for (const permission of activePermissions) {
-        permissionsSet.add(permission.code)
-      }
-    }
-
     const context: IAuthorizationContext = {
-      isDynamicAdmin,
       roles: rolesSet,
       permissions: permissionsSet,
     }
 
     // Convert Set to Array for Redis serialization
     const cachePayload = {
-      isDynamicAdmin,
       roles: Array.from(rolesSet),
       permissions: Array.from(permissionsSet),
     }

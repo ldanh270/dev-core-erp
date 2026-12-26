@@ -259,7 +259,7 @@ describe("EmployeeService", () => {
           fullName: "Dup User",
           password: "pwd",
         }),
-      ).rejects.toThrow("Username, email, phone, or national ID already exists")
+      ).rejects.toThrow("Username, employee code, email, phone, or national ID already exists")
     })
   })
 

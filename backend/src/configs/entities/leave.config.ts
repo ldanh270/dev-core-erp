@@ -8,15 +8,24 @@ export const LEAVE_SESSION = {
   FULL_DAY: "FULL_DAY",
   MORNING: "MORNING",
   AFTERNOON: "AFTERNOON",
+  CUSTOM: "CUSTOM",
 } as const
 
 export const LEAVE_SESSION_VALUES = [
   LEAVE_SESSION.FULL_DAY,
   LEAVE_SESSION.MORNING,
   LEAVE_SESSION.AFTERNOON,
+  LEAVE_SESSION.CUSTOM,
 ] as const
 
 export type ILeaveSession = (typeof LEAVE_SESSION_VALUES)[number]
+
+/** Pagination bounds for HR/Manager company leave balance queries. */
+export const LEAVE_BALANCE_PAGINATION = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_PAGE_SIZE: 50,
+  MAX_PAGE_SIZE: 200,
+} as const
 
 /** Audit ledger classification for manual HR/Admin leave balance adjustments. */
 export const LEAVE_ADJUSTMENT_TYPE = {

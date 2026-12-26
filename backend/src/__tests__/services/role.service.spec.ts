@@ -512,14 +512,13 @@ describe("RoleService", () => {
         isActive: true,
       })
       mockGetAuthorizationContext.mockResolvedValue({
-        isDynamicAdmin: false,
         roles: new Set(),
         permissions: new Set(),
       })
 
       // Act & Assert
       await expect(roleService.assignPermission(roleId, permissionId, actorId)).rejects.toThrow(
-        "Only administrators can assign protected permissions.",
+        "You cannot grant a protected permission that you do not currently hold.",
       )
     })
   })
@@ -554,14 +553,13 @@ describe("RoleService", () => {
       const actorId = "non-admin-actor"
       mockFindFirst.mockResolvedValue({ id: permissionId, code: "PROTECTED_PERM", deletedAt: null })
       mockGetAuthorizationContext.mockResolvedValue({
-        isDynamicAdmin: false,
         roles: new Set(),
         permissions: new Set(),
       })
 
       // Act & Assert
       await expect(roleService.revokePermission(roleId, permissionId, actorId)).rejects.toThrow(
-        "Only administrators can revoke protected permissions.",
+        "You cannot revoke a protected permission that you do not currently hold.",
       )
     })
 
@@ -646,14 +644,13 @@ describe("RoleService", () => {
       mockRepository.findPermissionsByRoleId.mockResolvedValue([])
       mockFindMany.mockResolvedValue([{ id: "protected-perm-id", code: "PROTECTED_PERM" }])
       mockGetAuthorizationContext.mockResolvedValue({
-        isDynamicAdmin: false,
         roles: new Set(),
         permissions: new Set(),
       })
 
       // Act & Assert
       await expect(roleService.updatePermissions(roleId, permissionIds, actorId)).rejects.toThrow(
-        "Only administrators can assign protected permissions.",
+        "You cannot modify protected permissions that you do not currently hold.",
       )
     })
   })

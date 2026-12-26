@@ -1,7 +1,8 @@
-import { PROJECT_STATUS } from "@/configs/entities/project.config.ts"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { APPROVAL_CATEGORY, RequestCategory } from "@/configs/rules/approval.config.ts"
-import { prisma } from "@/libs/database.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
+import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
 
 export interface IApprovalStrategy {
   canApprove(category: RequestCategory, applicantId: string, processorId: string): Promise<boolean>
@@ -42,36 +43,18 @@ export class HRApprovalStrategy implements IApprovalStrategy {
 }
 
 /**
- * Team Leader: Approve Application only, for members active in their projects.
+ * Subordinate Approver: Approve Application only, for direct/indirect reports and led project members.
  */
 export class TeamLeaderApprovalStrategy implements IApprovalStrategy {
-  /**
-   * Performs operations for canApprove.
-   */
   async canApprove(
     category: RequestCategory,
     applicantId: string,
     processorId: string,
   ): Promise<boolean> {
     if (applicantId === processorId) return false
-
     if (category !== APPROVAL_CATEGORY.APPLICATION) return false
 
-    // Verify if applicant is an active member in any active project led by the TL
-    const activeProject = await prisma.project.findFirst({
-      where: {
-        teamLeaderId: processorId,
-        status: PROJECT_STATUS.ACTIVE,
-        members: {
-          some: {
-            employeeId: applicantId,
-            removedAt: null,
-          },
-        },
-      },
-    })
-
-    return !!activeProject
+    return subordinateResolver.isSubordinate(processorId, applicantId)
   }
 }
 
@@ -100,14 +83,23 @@ export class ApprovalStrategyFactory {
    */
   static async getStrategyForEmployee(processorId: string): Promise<IApprovalStrategy> {
     const authContext = await authorizationService.getAuthorizationContext(processorId)
+    const approveScope = resolvePermissionScope(authContext, PERMISSION_CODE.APPLICATION_APPROVE)
+    const canResetPassword = authContext.permissions.has(PERMISSION_CODE.SECURITY_UPDATE)
 
-    if (authContext.isDynamicAdmin || authContext.permissions.has("security.update")) {
+    if (approveScope === PERMISSION_SCOPE.ALL && canResetPassword) {
       return new AdminGMApprovalStrategy()
     }
-    if (authContext.permissions.has("employee.update")) {
+    if (canResetPassword && approveScope === PERMISSION_SCOPE.NONE) {
+      return {
+        async canApprove(category, applicantId, actorId) {
+          return applicantId !== actorId && category === APPROVAL_CATEGORY.PASSWORD_RESET
+        },
+      }
+    }
+    if (approveScope === PERMISSION_SCOPE.ALL) {
       return new HRApprovalStrategy()
     }
-    if (authContext.permissions.has("application.approve")) {
+    if (approveScope === PERMISSION_SCOPE.SUBORDINATES || approveScope === PERMISSION_SCOPE.OWN) {
       return new TeamLeaderApprovalStrategy()
     }
     return new DefaultApprovalStrategy()

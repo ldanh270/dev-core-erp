@@ -1,5 +1,11 @@
-import { APPLICATION_TYPES, LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
+import {
+  APPLICATION_TYPES,
+  type ILeaveSession,
+  LEAVE_SESSION,
+  REGIME_TYPE,
+} from "@/config/entities/attendance.config"
 import { APPLICATION_MESSAGES } from "@/config/messages/application.message"
+import { clockStringToMinutes } from "@/hooks/application/application-form.types"
 import { useSubmitApplication } from "@/hooks/application/use-submit-application"
 import { toast } from "@/lib/toast"
 
@@ -13,7 +19,9 @@ export interface ISubmitApplicationFormState {
   reason: string
   note: string
   leaveRegimeType: "PAID" | "UNPAID"
-  leaveSession: "FULL_DAY" | "MORNING" | "AFTERNOON"
+  leaveSession: ILeaveSession
+  leaveStartTime: string
+  leaveEndTime: string
   employeeShiftId: string
   durationMinutes: number
   isLate: boolean
@@ -42,6 +50,8 @@ export function useSubmitApplicationForm({
     note: "",
     leaveRegimeType: REGIME_TYPE.PAID,
     leaveSession: LEAVE_SESSION.FULL_DAY,
+    leaveStartTime: "08:00",
+    leaveEndTime: "12:00",
     employeeShiftId: "",
     durationMinutes: 30,
     isLate: true,
@@ -51,7 +61,19 @@ export function useSubmitApplicationForm({
   })
 
   const setFormField = <K extends keyof typeof form>(k: K, v: (typeof form)[K]) => {
-    setForm((prev) => ({ ...prev, [k]: v }))
+    setForm((prev) => {
+      const next = { ...prev, [k]: v }
+      if (
+        (k === "startDate" || k === "endDate") &&
+        next.startDate &&
+        next.endDate &&
+        next.endDate !== next.startDate &&
+        next.leaveSession !== LEAVE_SESSION.FULL_DAY
+      ) {
+        next.leaveSession = LEAVE_SESSION.FULL_DAY
+      }
+      return next
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -64,12 +86,21 @@ export function useSubmitApplicationForm({
     let detail: Record<string, unknown> = {}
 
     switch (selectedType) {
-      case APPLICATION_TYPES.LEAVE.LABEL:
+      case APPLICATION_TYPES.LEAVE.LABEL: {
+        const isSingleDay = !form.endDate || form.endDate === form.startDate
+        const effectiveSession = isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY
         detail = {
           regimeType: form.leaveRegimeType,
-          session: form.leaveSession,
+          session: effectiveSession,
+          ...(effectiveSession === LEAVE_SESSION.CUSTOM
+            ? {
+                startMinute: clockStringToMinutes(form.leaveStartTime),
+                endMinute: clockStringToMinutes(form.leaveEndTime),
+              }
+            : {}),
         }
         break
+      }
 
       case APPLICATION_TYPES.OVERTIME.LABEL:
         if (!form.employeeShiftId.trim()) {
