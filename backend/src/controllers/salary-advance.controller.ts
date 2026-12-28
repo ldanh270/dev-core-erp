@@ -14,6 +14,12 @@ import { IListSalaryAdvancesFilter, ISalaryAdvanceService } from "@/types/payrol
 
 import { Request, Response } from "express"
 
+/**
+ * HTTP controller for employee self-service and HR/Finance `SalaryAdvance` endpoints.
+ * Validates inputs at the boundary and delegates lifecycle rules to `ISalaryAdvanceService`.
+ *
+ * @layer Controller
+ */
 export class SalaryAdvanceController {
   constructor(private readonly service: ISalaryAdvanceService) {
     this.listMyAdvances = this.listMyAdvances.bind(this)

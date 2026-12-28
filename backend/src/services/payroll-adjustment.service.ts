@@ -59,6 +59,13 @@ function generateAdjustmentCode(name: string, month: number, year: number): stri
  * with Excel formula evaluation, taxability flag, locked-period protection,
  * and transactional auto-sync into DRAFT/REJECTED payrolls.
  */
+/**
+ * Manages independent period-scoped bonuses/penalties (`PayrollAdjustment`), validates Excel
+ * formulas via `IFormulaEngineService`, auto-syncs into editable `DRAFT`/`REJECTED` payrolls,
+ * and blocks mutations affecting locked periods (`409 Conflict`).
+ *
+ * @layer Service
+ */
 export class PayrollAdjustmentService implements IPayrollAdjustmentService {
   constructor(
     private readonly prisma: PrismaClient,
@@ -425,7 +432,7 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
     })
   }
 
-  // ── Internal Auto-Sync Helpers ──────────────────────────────────────────────
+  // Internal Auto-Sync Helpers
 
   private validateAdjustmentFormula(
     code: string,

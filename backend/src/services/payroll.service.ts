@@ -1484,7 +1484,7 @@ export class PayrollService implements IPayrollService {
     })
   }
 
-  // ── Internal Calculation & Formula Helpers ──────────────────────────────────
+  // Internal Calculation & Formula Helpers
 
   private assertValidPeriod(month: number, year: number): void {
     if (

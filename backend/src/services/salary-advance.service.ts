@@ -80,6 +80,8 @@ const ADVANCE_DETAIL_INCLUDE = {
 /**
  * Manages personal salary advance requests, company-wide advance batches (Excel formula supported),
  * approval/disbursement lifecycle, auto-sync into DRAFT payrolls, and terminated-employee debt alerts.
+ *
+ * @layer Service
  */
 export class SalaryAdvanceService implements ISalaryAdvanceService {
   constructor(
@@ -534,7 +536,7 @@ export class SalaryAdvanceService implements ISalaryAdvanceService {
     }) as unknown as Promise<SalaryAdvanceWithDetails[]>
   }
 
-  // ── Internal Helpers ────────────────────────────────────────────────────────
+  // Internal Helpers
 
   private assertValidBatchFormula(formula: string, activeComponents: readonly SalaryComponent[]) {
     const nodes: IFormulaNode[] = [

@@ -37,7 +37,7 @@ export const payrollScopeFieldsSchema = z.object({
   targets: payrollScopeTargetsSchema.optional(),
 })
 
-// ── EmployeeSalaryConfig ─────────────────────────────────────────────────────
+// EmployeeSalaryConfig
 
 export const assignSalaryConfigSchema = z.object({
   templateId: z.string().min(1, "Template ID is required"),
@@ -54,7 +54,7 @@ export const bulkAssignSalaryTemplateSchema = z.object({
   note: z.string().optional(),
 })
 
-// ── SalaryComponent ──────────────────────────────────────────────────────────
+// SalaryComponent
 
 export const createSalaryComponentSchema = z.object({
   code: z
@@ -85,7 +85,7 @@ export const validateFormulaSchema = z.object({
   code: z.string().trim().optional(),
 })
 
-// ── PayslipTemplate ──────────────────────────────────────────────────────────
+// PayslipTemplate
 
 export const createPayslipTemplateSchema = z.object({
   name: z.string().trim().min(1, "Template name is required"),
@@ -114,7 +114,7 @@ export const updatePayslipTemplateSchema = createPayslipTemplateSchema.partial()
   isActive: z.boolean().optional(),
 })
 
-// ── Payroll Core ─────────────────────────────────────────────────────────────
+// Payroll Core
 
 export const previewEligibleEmployeesSchema = payrollScopeFieldsSchema.extend({
   month: z.coerce.number().int().min(1, "Month must be 1..12").max(12, "Month must be 1..12"),
@@ -155,7 +155,7 @@ export const rejectPayrollSchema = z.object({
   reason: z.string().trim().min(3, "Vui lòng nhập lý do từ chối"),
 })
 
-// ── Payroll Adjustments (Apply) ──────────────────────────────────────────────
+// Payroll Adjustments (Apply)
 
 export const createPayrollAdjustmentSchema = payrollScopeFieldsSchema.extend({
   code: z
@@ -181,7 +181,7 @@ export const updatePayrollAdjustmentSchema = createPayrollAdjustmentSchema
     isActive: z.boolean().optional(),
   })
 
-// ── Salary Advances ──────────────────────────────────────────────────────────
+// Salary Advances
 
 export const createPersonalAdvanceSchema = z.object({
   amount: z.coerce.number().positive("Số tiền tạm ứng phải lớn hơn 0"),

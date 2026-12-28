@@ -10,6 +10,12 @@ import { IPayrollAdjustmentService } from "@/types/payroll.types.ts"
 import type { ComponentType } from "@prisma/client"
 import { Request, Response } from "express"
 
+/**
+ * HTTP controller for period-scoped `PayrollAdjustment` (Apply) endpoints.
+ * Parses query/body schemas and delegates all business rules to `IPayrollAdjustmentService`.
+ *
+ * @layer Controller
+ */
 export class PayrollAdjustmentController {
   constructor(private readonly service: IPayrollAdjustmentService) {
     this.listAdjustments = this.listAdjustments.bind(this)
