@@ -105,7 +105,44 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
   const [rejectOpen, setRejectOpen] = useState(false)
   const [rejectReason, setRejectReason] = useState("")
 
-  const { data: auditLogs } = usePayrollAuditLogs(payrollId || "", auditOpen)
+  const isEditable =
+    payroll?.status === PAYROLL_STATUS.DRAFT || payroll?.status === PAYROLL_STATUS.REJECTED
+
+  const items = useMemo(() => payroll?.items ?? [], [payroll?.items])
+  const payslips = useMemo(() => payroll?.payslips ?? [], [payroll?.payslips])
+
+  const hasAnyOverride = useMemo(
+    () =>
+      items.some((item) => Boolean(item.overrideFormula)) ||
+      payslips.some((ps) => (ps.details ?? []).some((d) => Boolean(d.overrideFormula))),
+    [items, payslips],
+  )
+
+  const { data: auditLogs } = usePayrollAuditLogs(payrollId || "", auditOpen || hasAnyOverride)
+
+  const latestColumnOverrideAudit = useMemo(() => {
+    const map = new Map<string, { reason: string; actor: string }>()
+    for (const log of auditLogs ?? []) {
+      if (log.action === "COLUMN_FORMULA_UPDATED" && log.targetCode && !map.has(log.targetCode)) {
+        map.set(log.targetCode, { reason: log.reason, actor: log.actedBy?.fullName ?? "HR" })
+      }
+    }
+    return map
+  }, [auditLogs])
+
+  const latestCellOverrideAudit = useMemo(() => {
+    const map = new Map<string, { reason: string; actor: string }>()
+    for (const log of auditLogs ?? []) {
+      if (log.action === "CELL_FORMULA_UPDATED" && log.payslipId && log.targetCode) {
+        const key = `${log.payslipId}:${log.targetCode}`
+        if (!map.has(key)) {
+          map.set(key, { reason: log.reason, actor: log.actedBy?.fullName ?? "HR" })
+        }
+      }
+    }
+    return map
+  }, [auditLogs])
+
   const updateColumnMutation = useUpdatePayrollColumnFormula(payrollId || "")
   const updateCellMutation = useUpdatePayrollCellFormula(payrollId || "")
   const recalcMutation = useRecalculatePayroll(payrollId || "")
@@ -115,12 +152,6 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
   const reopenMutation = useReopenPayroll()
   const payMutation = useMarkPayrollPaid()
   const deleteMutation = useDeletePayroll()
-
-  const isEditable =
-    payroll?.status === PAYROLL_STATUS.DRAFT || payroll?.status === PAYROLL_STATUS.REJECTED
-
-  const items = useMemo(() => payroll?.items ?? [], [payroll?.items])
-  const payslips = useMemo(() => payroll?.payslips ?? [], [payroll?.payslips])
 
   // Compute footer column totals directly from payslips
   const columnTotals = useMemo(() => {
@@ -445,11 +476,17 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                       {items.map((item) => {
                         const isColSelected =
                           selectedTarget?.kind === "column" && selectedTarget.item.id === item.id
+                        const colAudit = item.overrideFormula
+                          ? latestColumnOverrideAudit.get(item.code)
+                          : undefined
+                        const colOverrideNote = colAudit
+                          ? `Ghi đè cột bởi ${colAudit.actor}: "${colAudit.reason}"`
+                          : "Cột đã được ghi đè công thức"
                         return (
                           <th
                             key={item.id}
                             onClick={() => setSelectedTarget({ kind: "column", item })}
-                            title={`Mã: ${item.code} | Công thức: ${item.overrideFormula ?? item.formulaSnapshot}`}
+                            title={`Mã: ${item.code} | Công thức: ${item.overrideFormula ?? item.formulaSnapshot}${item.overrideFormula ? ` | ${colOverrideNote}` : ""}`}
                             className={cn(
                               "px-3 py-2.5 text-right font-semibold border-r border-border whitespace-nowrap cursor-pointer transition-colors min-w-32 relative",
                               item.type === COMPONENT_TYPE.ADDITION
@@ -467,7 +504,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                             {item.overrideFormula && (
                               <span
                                 className="absolute top-0 right-0 size-2 bg-amber-500 rounded-bl"
-                                title="Cột đã được ghi đè công thức"
+                                title={colOverrideNote}
                               />
                             )}
                           </th>
@@ -536,6 +573,12 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                             const isCellSelected =
                               selectedTarget?.kind === "cell" &&
                               selectedTarget.detail.id === detail.id
+                            const cellAudit = detail.overrideFormula
+                              ? latestCellOverrideAudit.get(`${ps.id}:${item.code}`)
+                              : undefined
+                            const cellOverrideNote = cellAudit
+                              ? `Ghi đè ô bởi ${cellAudit.actor}: "${cellAudit.reason}"`
+                              : "Ô đã ghi đè công thức riêng"
                             return (
                               <td
                                 key={item.id}
@@ -545,7 +588,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                                 onDoubleClick={() =>
                                   openFormulaEditor({ kind: "cell", payslip: ps, item, detail })
                                 }
-                                title={`Công thức: ${detail.overrideFormula ?? detail.formulaUsed ?? item.formulaSnapshot}`}
+                                title={`Công thức: ${detail.overrideFormula ?? detail.formulaUsed ?? item.formulaSnapshot}${detail.overrideFormula ? ` | ${cellOverrideNote}` : ""}`}
                                 className={cn(
                                   "px-3 py-2.5 text-right border-r border-border tabular-nums cursor-pointer relative",
                                   isCellSelected && "ring-2 ring-inset ring-primary bg-primary/10",
@@ -555,7 +598,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                                 {detail.overrideFormula && (
                                   <span
                                     className="absolute top-0 right-0 size-2 bg-amber-500 rounded-bl"
-                                    title="Ô đã ghi đè công thức riêng"
+                                    title={cellOverrideNote}
                                   />
                                 )}
                               </td>

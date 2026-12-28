@@ -228,6 +228,12 @@ export const privateRoutes: IRouteConfig[] = [
     permissions: ["payroll.read"],
   },
   {
+    path: ROUTES.PAYROLL.DETAIL,
+    component: lazy(() => import("@/pages/payroll/PayrollManagement.tsx")),
+    layout: MainLayout,
+    permissions: ["payroll.read"],
+  },
+  {
     path: ROUTES.PAYROLL.CYCLE,
     component: lazy(() => import("@/pages/payroll/PayrollCycle.tsx")),
     layout: MainLayout,

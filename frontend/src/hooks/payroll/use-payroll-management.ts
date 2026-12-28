@@ -3,6 +3,7 @@ import {
   PAYROLL_DETAIL_SEARCH_PARAM,
   getPayrollStatusLabel,
 } from "@/config/entities/payroll.config"
+import { ROUTES } from "@/config/routes.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useApprovePayroll, usePayrolls, useRejectPayroll } from "@/hooks/payroll/use-payrolls"
 import { useLocale } from "@/hooks/use-locale"
@@ -12,6 +13,7 @@ import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 import { exportPayrolls } from "@/utils/payroll/payroll-export.util"
 
 import { useCallback, useMemo, useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 
 /**
  * Custom hook to encapsulate PayrollManagement state, filtering, pagination, and approval logic.
@@ -20,6 +22,8 @@ import { useCallback, useMemo, useState } from "react"
 export function usePayrollManagement() {
   const { t } = useLocale()
   const prompt = usePrompt()
+  const navigate = useNavigate()
+  const { id: routePayrollId } = useParams<{ id?: string }>()
   const [filters] = useState<{ status?: string; year?: number }>({})
   const { data: payrolls, isLoading } = usePayrolls(filters)
   const { mutate: approvePayroll } = useApprovePayroll()
@@ -38,18 +42,32 @@ export function usePayrollManagement() {
   })
 
   const linkedPayrollId = searchParams.get(PAYROLL_DETAIL_SEARCH_PARAM)
-  const [selectedPayrollId, setSelectedPayrollId] = useState<string | null>(null)
+  const [selectedPayrollId, setSelectedPayrollIdState] = useState<string | null>(null)
 
-  const activePayrollId = linkedPayrollId ?? selectedPayrollId
+  const activePayrollId = routePayrollId ?? linkedPayrollId ?? selectedPayrollId
+
+  const setSelectedPayrollId = useCallback(
+    (id: string | null) => {
+      setSelectedPayrollIdState(id)
+      if (id) {
+        void navigate(`${ROUTES.PAYROLL.LIST}/${id}`)
+      }
+    },
+    [navigate],
+  )
 
   const handleCloseDetail = useCallback(() => {
-    setSelectedPayrollId(null)
+    setSelectedPayrollIdState(null)
+    if (routePayrollId) {
+      void navigate(ROUTES.PAYROLL.LIST, { replace: true })
+      return
+    }
     if (linkedPayrollId) {
       const nextParams = new URLSearchParams(searchParams)
       nextParams.delete(PAYROLL_DETAIL_SEARCH_PARAM)
       setSearchParams(nextParams, { replace: true })
     }
-  }, [linkedPayrollId, searchParams, setSearchParams])
+  }, [linkedPayrollId, navigate, routePayrollId, searchParams, setSearchParams])
 
   const handleExport = useCallback(
     async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
