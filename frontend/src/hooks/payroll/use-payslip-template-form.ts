@@ -52,7 +52,7 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
           componentId: c.componentId,
           overrideFormula: c.overrideFormula || c.component.formula || undefined,
           _name: c.component.name,
-          _displayName: c.component.name,
+          _displayName: c.displayName || c.component.name,
           _isDisplayed: true,
         })) || [],
     },
@@ -82,9 +82,11 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
       const payload = {
         name: data.name,
         description: data.description,
-        components: data.components.map((c) => ({
+        components: data.components.map((c, idx) => ({
           componentId: c.componentId,
-          overrideFormula: c.overrideFormula?.trim() || undefined,
+          displayName: c._displayName?.trim() || null,
+          overrideFormula: c.overrideFormula?.trim() || null,
+          sortOrder: (idx + 1) * 10,
         })),
       }
       if (initialData?.id) {

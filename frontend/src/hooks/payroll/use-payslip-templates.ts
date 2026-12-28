@@ -18,14 +18,8 @@ export function usePayslipTemplates() {
   })
 }
 
-export interface ICreatePayslipTemplatePayload {
-  name: string
-  description?: string
-  components: Array<{
-    componentId: string
-    overrideFormula?: string
-  }>
-}
+import type { ICreatePayslipTemplatePayload } from "@/lib/api/payroll.api"
+export type { ICreatePayslipTemplatePayload }
 
 /** Mutation hook to create a new payslip template definition. */
 export function useCreatePayslipTemplate() {

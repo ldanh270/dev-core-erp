@@ -199,10 +199,15 @@ export const privateRoutes: IRouteConfig[] = [
     permissions: ["payroll.read"],
   },
   {
-    path: ROUTES.PAYROLL.SALARY_VARIABLES,
-    component: lazy(() => import("@/pages/payroll/SalaryVariables.tsx")),
+    path: ROUTES.PAYROLL.ADJUSTMENTS,
+    component: lazy(() => import("@/pages/payroll/PayrollAdjustments.tsx")),
     layout: MainLayout,
     permissions: ["payroll.read"],
+  },
+  {
+    path: ROUTES.PAYROLL.ADVANCES,
+    component: lazy(() => import("@/pages/payroll/SalaryAdvances.tsx")),
+    layout: MainLayout,
   },
   {
     path: ROUTES.PAYROLL.PAYSLIP_TEMPLATES,

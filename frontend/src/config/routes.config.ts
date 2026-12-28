@@ -47,8 +47,9 @@ export const ROUTES = {
   PAYROLL: {
     BASE: "/payroll",
     LIST: "/payroll/list",
+    ADJUSTMENTS: "/payroll/adjustments",
+    ADVANCES: "/payroll/advances",
     SALARY_COMPONENTS: "/payroll/salary-components",
-    SALARY_VARIABLES: "/payroll/salary-variables",
     PAYSLIP_TEMPLATES: "/payroll/payslip-templates",
     CYCLE: "/payroll/cycle",
     EMPLOYEE_SALARY: "/payroll/employee-salary",

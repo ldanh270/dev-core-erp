@@ -63,12 +63,14 @@ export function usePayrollManagementColumns({
         cell: (item) => (
           <div className="flex flex-col">
             <span className={TYPOGRAPHY.CELL_PRIMARY}>
-              {t("payroll:managementPayslips.common.periodMonthYear", {
-                month: item.periodMonth,
-                year: item.periodYear,
-              })}
+              {item.name ||
+                t("payroll:managementPayslips.common.periodMonthYear", {
+                  month: item.periodMonth,
+                  year: item.periodYear,
+                })}
             </span>
             <span className={TYPOGRAPHY.CELL_SECONDARY}>
+              T{item.periodMonth}/{item.periodYear} · {item.employeeCount ?? 0} NV ·{" "}
               {t("payroll:managementPayslips.management.columns.createdAt", {
                 date: new Date(item.createdAt).toLocaleDateString(intlLocale),
               })}

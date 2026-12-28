@@ -1,4 +1,8 @@
-import { FORM_VIEW_MODE, type FormViewMode } from "@/config/entities/payroll.config"
+import {
+  COMPONENT_SOURCE,
+  FORM_VIEW_MODE,
+  type FormViewMode,
+} from "@/config/entities/payroll.config"
 import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import {
@@ -11,9 +15,6 @@ import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
 
-/**
- * Custom hook to encapsulate URL-synced SalaryComponents management view state and pagination.
- */
 export function useSalaryComponentsManagement() {
   const { data: components, isLoading } = useSalaryComponents()
   const { mutateAsync: deleteComponent, isPending: isDeleting } = useDeleteSalaryComponent()
@@ -25,6 +26,8 @@ export function useSalaryComponentsManagement() {
     setPageSize: handlePageSizeChange,
     search: searchTerm,
     setSearch: handleSearch,
+    activeTab,
+    setActiveTab,
   } = useTableUrlState({
     defaultPageSize: SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT,
   })
@@ -40,7 +43,7 @@ export function useSalaryComponentsManagement() {
 
   const handleEdit = useCallback((comp: ISalaryComponent) => {
     setSelectedComponent(comp)
-    setView(FORM_VIEW_MODE.EDIT)
+    setView(comp.isSystem ? FORM_VIEW_MODE.VIEW : FORM_VIEW_MODE.EDIT)
   }, [])
 
   const handleCloseForm = useCallback(() => {
@@ -66,14 +69,31 @@ export function useSalaryComponentsManagement() {
     }
   }, [componentToDelete, deleteComponent])
 
+  const counts = useMemo(() => {
+    const list = components ?? []
+    return {
+      all: list.length,
+      system: list.filter((c) => c.source === COMPONENT_SOURCE.SYSTEM).length,
+      constant: list.filter((c) => c.source === COMPONENT_SOURCE.CONSTANT).length,
+      formula: list.filter((c) => c.source === COMPONENT_SOURCE.FORMULA).length,
+    }
+  }, [components])
+
   const filteredComponents = useMemo(() => {
     if (!components) return []
     const s = searchTerm.toLowerCase().trim()
-    if (!s) return components
-    return components.filter(
-      (c) => c.name.toLowerCase().includes(s) || c.formula.toLowerCase().includes(s),
-    )
-  }, [components, searchTerm])
+    return components.filter((c) => {
+      if (activeTab === "system" && c.source !== COMPONENT_SOURCE.SYSTEM) return false
+      if (activeTab === "constant" && c.source !== COMPONENT_SOURCE.CONSTANT) return false
+      if (activeTab === "formula" && c.source !== COMPONENT_SOURCE.FORMULA) return false
+      if (!s) return true
+      return (
+        c.name.toLowerCase().includes(s) ||
+        c.code.toLowerCase().includes(s) ||
+        c.formula.toLowerCase().includes(s)
+      )
+    })
+  }, [components, searchTerm, activeTab])
 
   const totalPages = Math.ceil(filteredComponents.length / limit) || 1
   const safePage = Math.min(Math.max(page, 1), totalPages)
@@ -86,6 +106,9 @@ export function useSalaryComponentsManagement() {
     components: paginatedComponents,
     isLoading,
     searchTerm,
+    activeTab,
+    setActiveTab,
+    counts,
     totalItems: filteredComponents.length,
     totalPages,
     currentPage: safePage,

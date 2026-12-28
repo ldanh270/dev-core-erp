@@ -1,8 +1,7 @@
 import {
+  COMPONENT_SOURCE,
   COMPONENT_TYPE,
   COMPONENT_VALUE_TYPE,
-  FORMULA_VALIDATION_STATUS,
-  type FormulaValidationStatus,
   SALARY_COMPONENT_TYPES,
   SALARY_COMPONENT_VALUE_TYPES,
 } from "@/config/entities/payroll.config"
@@ -12,26 +11,27 @@ import {
   useUpdateSalaryComponent,
 } from "@/hooks/payroll/use-salary-components"
 import { toast } from "@/lib/toast"
-import type { ISalaryComponent } from "@/types/payroll.types"
+import type { IFormulaValidationResult, ISalaryComponent } from "@/types/payroll.types"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm, useWatch } from "react-hook-form"
 import { z } from "zod"
 
+const NON_SYSTEM_SOURCES = [COMPONENT_SOURCE.CONSTANT, COMPONENT_SOURCE.FORMULA] as const
+
 const formSchema = z.object({
   code: z.string().optional(),
   name: z.string().min(2, PAYROLL_MESSAGES.VALIDATION.COMPONENT_NAME_MIN),
   type: z.enum(SALARY_COMPONENT_TYPES),
+  source: z.enum(NON_SYSTEM_SOURCES),
   valueType: z.enum(SALARY_COMPONENT_VALUE_TYPES),
+  isTaxable: z.boolean(),
   formula: z.string().min(1, PAYROLL_MESSAGES.VALIDATION.COMPONENT_FORMULA_REQUIRED),
   description: z.string().optional(),
 })
 
-/**
- * Custom hook managing salary component creation and formula configuration state.
- */
 export type SalaryComponentFormValues = z.infer<typeof formSchema>
 
 interface IUseSalaryComponentFormProps {
@@ -39,7 +39,6 @@ interface IUseSalaryComponentFormProps {
   onSuccess?: () => void
 }
 
-/** Custom hook managing salary component form state, validation, and submission. */
 export function useSalaryComponentForm({
   initialData,
   onSuccess,
@@ -50,68 +49,32 @@ export function useSalaryComponentForm({
       code: "",
       name: "",
       type: COMPONENT_TYPE.ADDITION,
+      source: COMPONENT_SOURCE.FORMULA,
       valueType: COMPONENT_VALUE_TYPE.CURRENCY,
+      isTaxable: true,
       formula: "",
       description: "",
     },
   })
 
   const { reset, control, setValue, getValues } = form
-  const formulaValue = useWatch({ control, name: "formula" })
   const nameValue = useWatch({ control, name: "name" })
+  const typeValue = useWatch({ control, name: "type" })
+  const codeValue = useWatch({ control, name: "code" })
+  const [formulaValidation, setFormulaValidation] = useState<IFormulaValidationResult | null>(null)
 
-  const [debouncedFormula, setDebouncedFormula] = useState("")
-
-  useEffect(() => {
-    const timer = setTimeout(
-      () => {
-        setDebouncedFormula(formulaValue || "")
-      },
-      formulaValue ? 500 : 0,
-    )
-
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [formulaValue])
-
-  // Derive formula validation status
-  const formulaStatus = useMemo((): FormulaValidationStatus => {
-    if (!formulaValue) return FORMULA_VALIDATION_STATUS.IDLE
-    if (formulaValue !== debouncedFormula) return FORMULA_VALIDATION_STATUS.VALIDATING
-    try {
-      const f = debouncedFormula.trim()
-      if (!f) return FORMULA_VALIDATION_STATUS.INVALID
-
-      let open = 0
-      for (const char of f) {
-        if (char === "(") open++
-        if (char === ")") open--
-        if (open < 0) return FORMULA_VALIDATION_STATUS.INVALID
-      }
-      if (open !== 0) return FORMULA_VALIDATION_STATUS.INVALID
-
-      if (/[+\-*/]{2,}/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-      if (/\(\)/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-      if (/^[/*]/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-      if (/[+\-*/]$/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-      if (/[+\-*/]\)/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-      if (/\([/*]/.test(f)) return FORMULA_VALIDATION_STATUS.INVALID
-
-      return FORMULA_VALIDATION_STATUS.VALID
-    } catch {
-      return FORMULA_VALIDATION_STATUS.INVALID
-    }
-  }, [formulaValue, debouncedFormula])
-
-  // Reset form when initialData changes
   useEffect(() => {
     if (initialData) {
       reset({
         code: initialData.code || "",
         name: initialData.name,
         type: initialData.type,
+        source:
+          initialData.source === COMPONENT_SOURCE.CONSTANT
+            ? COMPONENT_SOURCE.CONSTANT
+            : COMPONENT_SOURCE.FORMULA,
         valueType: initialData.valueType || COMPONENT_VALUE_TYPE.CURRENCY,
+        isTaxable: Boolean(initialData.isTaxable),
         formula: initialData.formula,
         description: initialData.description || "",
       })
@@ -120,7 +83,9 @@ export function useSalaryComponentForm({
         code: "",
         name: "",
         type: COMPONENT_TYPE.ADDITION,
+        source: COMPONENT_SOURCE.FORMULA,
         valueType: COMPONENT_VALUE_TYPE.CURRENCY,
+        isTaxable: true,
         formula: "",
         description: "",
       })
@@ -129,16 +94,23 @@ export function useSalaryComponentForm({
 
   const createMutation = useCreateSalaryComponent()
   const updateMutation = useUpdateSalaryComponent()
-
   const isPending = createMutation.isPending || updateMutation.isPending
 
   const onSubmit = async (values: SalaryComponentFormValues) => {
+    if (formulaValidation && !formulaValidation.valid) {
+      toast.error(formulaValidation.error || "Công thức Excel chưa hợp lệ")
+      return
+    }
     try {
+      const payload = {
+        ...values,
+        isTaxable: values.type === COMPONENT_TYPE.ADDITION ? values.isTaxable : false,
+      }
       if (initialData?.id) {
-        await updateMutation.mutateAsync({ id: initialData.id, ...values })
+        await updateMutation.mutateAsync({ id: initialData.id, ...payload })
         toast.success(PAYROLL_MESSAGES.SUCCESS.UPDATE_SALARY_COMPONENT)
       } else {
-        await createMutation.mutateAsync({ ...values, isActive: true })
+        await createMutation.mutateAsync({ ...payload, isActive: true })
         toast.success(PAYROLL_MESSAGES.SUCCESS.CREATE_SALARY_COMPONENT)
       }
       onSuccess?.()
@@ -154,38 +126,32 @@ export function useSalaryComponentForm({
     }
   }
 
-  // Helper to generate code from name if empty
   const handleAutoGenerateCode = () => {
     if (nameValue && !getValues("code")) {
       const generatedCode = nameValue
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "D")
         .toLowerCase()
         .replace(/[^a-z0-9\s]/g, "")
+        .trim()
         .split(/\s+/)
         .map((word, i) => (i === 0 ? word : word.charAt(0).toUpperCase() + word.slice(1)))
         .join("")
-      setValue("code", generatedCode, { shouldValidate: true })
+      if (generatedCode) {
+        setValue("code", generatedCode, { shouldValidate: true })
+      }
     }
-  }
-
-  // Insert a variable into the formula at current cursor or end
-  const appendToFormula = (variableCode: string) => {
-    const current = getValues("formula") || ""
-    // Simple append for now, can be upgraded to insert at cursor position via ref if needed
-    const separator = current && !current.endsWith(" ") ? " " : ""
-    setValue("formula", `${current}${separator}${variableCode}`, {
-      shouldValidate: true,
-      shouldDirty: true,
-    })
   }
 
   return {
     form,
     isPending,
-    formulaStatus,
+    typeValue,
+    codeValue,
+    setFormulaValidation,
     onSubmit: form.handleSubmit(onSubmit),
     handleAutoGenerateCode,
-    appendToFormula,
   }
 }

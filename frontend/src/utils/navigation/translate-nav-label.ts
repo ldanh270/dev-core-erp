@@ -39,7 +39,6 @@ const NAV_PATH_KEY_MAP = new Map<string, string>([
   [ROUTES.ATTENDANCE.HOLIDAYS, "navigation:items.attHolidays"],
   [ROUTES.PAYROLL.LIST, "navigation:items.payrollList"],
   [ROUTES.PAYROLL.SALARY_COMPONENTS, "navigation:items.payrollComponents"],
-  [ROUTES.PAYROLL.SALARY_VARIABLES, "navigation:items.payrollVariables"],
   [ROUTES.PAYROLL.PAYSLIP_TEMPLATES, "navigation:items.payrollTemplates"],
   [ROUTES.PAYROLL.CYCLE, "navigation:items.payrollCycle"],
   [ROUTES.PAYROLL.EMPLOYEE_SALARY, "navigation:items.payrollEmployeeSalary"],

@@ -322,18 +322,21 @@ export const SUBSYSTEMS: ISubsystemConfig[] = [
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },
       {
+        name: "Phát sinh thưởng/phạt",
+        path: ROUTES.PAYROLL.ADJUSTMENTS,
+        icon: FilePlus2,
+        permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
+      },
+      {
+        name: "Tạm ứng lương",
+        path: ROUTES.PAYROLL.ADVANCES,
+        icon: CircleDollarSign,
+      },
+      {
         get name(): string {
           return i18n.t("navigation:items.payrollComponents")
         },
         path: ROUTES.PAYROLL.SALARY_COMPONENTS,
-        icon: Settings,
-        permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
-      },
-      {
-        get name(): string {
-          return i18n.t("navigation:items.payrollVariables")
-        },
-        path: ROUTES.PAYROLL.SALARY_VARIABLES,
         icon: Settings,
         permissions: [PAYROLL_SUBSYSTEM_PERMISSION],
       },

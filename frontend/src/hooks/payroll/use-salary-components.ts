@@ -1,24 +1,33 @@
 import { API_ENDPOINTS } from "@/config/api.config"
 import { PAYROLL_QUERY_KEYS } from "@/config/entities/payroll.config"
 import apiClient from "@/lib/api-client"
+import { getFormulaCatalog } from "@/lib/api/payroll.api"
 import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-/**
- * Query and mutation hooks for salary components CRUD operations.
- */
-export function useSalaryComponents() {
+export function useSalaryComponents(params?: {
+  type?: string
+  source?: string
+  isActive?: boolean
+}) {
   return useQuery({
-    queryKey: PAYROLL_QUERY_KEYS.SALARY_COMPONENTS,
+    queryKey: [...PAYROLL_QUERY_KEYS.SALARY_COMPONENTS, params],
     queryFn: async () => {
-      const response = await apiClient.get(API_ENDPOINTS.PAYROLL.SALARY_COMPONENTS)
+      const response = await apiClient.get(API_ENDPOINTS.PAYROLL.SALARY_COMPONENTS, { params })
       return response.data.data as ISalaryComponent[]
     },
   })
 }
 
-/** Mutation hook to register a new salary component. */
+export function useFormulaCatalog() {
+  return useQuery({
+    queryKey: PAYROLL_QUERY_KEYS.FORMULA_CATALOG,
+    queryFn: getFormulaCatalog,
+    staleTime: 60_000,
+  })
+}
+
 export function useCreateSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -27,12 +36,12 @@ export function useCreateSalaryComponent() {
       return response.data.data
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.FORMULA_CATALOG })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_COMPONENTS })
     },
   })
 }
 
-/** Mutation hook to update salary component definitions. */
 export function useUpdateSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -41,12 +50,12 @@ export function useUpdateSalaryComponent() {
       return response.data.data
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.FORMULA_CATALOG })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_COMPONENTS })
     },
   })
 }
 
-/** Mutation hook to remove a salary component. */
 export function useDeleteSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -55,6 +64,7 @@ export function useDeleteSalaryComponent() {
       return response.data.data
     },
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.FORMULA_CATALOG })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_COMPONENTS })
     },
   })
