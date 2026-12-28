@@ -1,4 +1,4 @@
-import { ICreatePayslipDTO, IPayslipRepository, PayslipWithDetails } from "@/types/payroll.types.ts"
+import { IPayslipRepository, PayslipWithDetails } from "@/types/payroll.types.ts"
 
 import { Payslip, PrismaClient } from "@prisma/client"
 
@@ -13,26 +13,73 @@ export class PrismaPayslipRepository extends BaseRepository implements IPayslipR
     return this.prisma.payslip.findMany({
       where: { payrollId },
       include: {
-        details: true,
+        details: {
+          orderBy: { payrollItem: { sortOrder: "asc" } },
+        },
+        advanceDeductions: {
+          include: {
+            advance: {
+              select: {
+                id: true,
+                reason: true,
+                source: true,
+                amount: true,
+                remainingAmount: true,
+                status: true,
+              },
+            },
+          },
+        },
+        salaryConfig: {
+          select: {
+            id: true,
+            baseSalary: true,
+            template: { select: { id: true, name: true } },
+          },
+        },
         employee: {
           select: {
             id: true,
             fullName: true,
+            employeeCode: true,
             email: true,
+            position: true,
+            employeeType: true,
+            workScheduleType: true,
           },
         },
       },
+      orderBy: { employee: { fullName: "asc" } },
     }) as unknown as Promise<PayslipWithDetails[]>
   }
 
   async findByEmployee(employeeId: string): Promise<Payslip[]> {
     return this.prisma.payslip.findMany({
-      where: { employeeId },
+      where: {
+        employeeId,
+        payroll: { deletedAt: null },
+      },
       include: {
-        details: true,
+        details: {
+          orderBy: { payrollItem: { sortOrder: "asc" } },
+        },
+        advanceDeductions: {
+          include: {
+            advance: {
+              select: {
+                id: true,
+                reason: true,
+                source: true,
+                amount: true,
+                remainingAmount: true,
+                status: true,
+              },
+            },
+          },
+        },
         payroll: true,
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ payroll: { periodYear: "desc" } }, { payroll: { periodMonth: "desc" } }],
     }) as unknown as Promise<Payslip[]>
   }
 
@@ -45,32 +92,42 @@ export class PrismaPayslipRepository extends BaseRepository implements IPayslipR
         },
       },
       include: {
-        details: true,
-      },
-    })
-  }
-
-  async createWithDetails(data: ICreatePayslipDTO): Promise<Payslip> {
-    return this.prisma.payslip.create({
-      data: {
-        payrollId: data.payrollId,
-        employeeId: data.employeeId,
-        salaryConfigId: data.salaryConfigId,
-        totalAdditions: data.totalAdditions,
-        totalDeductions: data.totalDeductions,
-        netSalary: data.netSalary,
-        workingDays: data.workingDays,
-        absentDays: data.absentDays,
-        overtimeMinutes: data.overtimeMinutes,
         details: {
-          create: data.details.map((d) => ({
-            componentId: d.componentId,
-            name: d.name,
-            type: d.type,
-            value: d.value,
-          })),
+          orderBy: { payrollItem: { sortOrder: "asc" } },
+        },
+        advanceDeductions: {
+          include: {
+            advance: {
+              select: {
+                id: true,
+                reason: true,
+                source: true,
+                amount: true,
+                remainingAmount: true,
+                status: true,
+              },
+            },
+          },
+        },
+        salaryConfig: {
+          select: {
+            id: true,
+            baseSalary: true,
+            template: { select: { id: true, name: true } },
+          },
+        },
+        employee: {
+          select: {
+            id: true,
+            fullName: true,
+            employeeCode: true,
+            email: true,
+            position: true,
+            employeeType: true,
+            workScheduleType: true,
+          },
         },
       },
-    })
+    }) as unknown as Promise<PayslipWithDetails | null>
   }
 }

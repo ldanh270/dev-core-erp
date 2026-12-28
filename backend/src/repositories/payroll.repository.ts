@@ -1,5 +1,5 @@
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
-import { PAYROLL_APPROVAL_PERMISSIONS, PAYROLL_STATUS } from "@/configs/entities/payroll.config.ts"
+import { PAYROLL_APPROVAL_PERMISSIONS } from "@/configs/entities/payroll.config.ts"
 import { IPayrollRepository, IUpdatePayrollStatusDTO } from "@/types/payroll.types.ts"
 
 import { Payroll, PayrollStatus, Prisma, PrismaClient } from "@prisma/client"
@@ -12,34 +12,27 @@ export class PrismaPayrollRepository extends BaseRepository implements IPayrollR
   }
 
   async findByPeriod(month: number, year: number, name: string): Promise<Payroll | null> {
-    return this.prisma.payroll.findUnique({
+    return this.prisma.payroll.findFirst({
       where: {
-        periodYear_periodMonth_name: {
-          periodMonth: month,
-          periodYear: year,
-          name,
-        },
+        periodMonth: month,
+        periodYear: year,
+        name,
+        deletedAt: null,
       },
     })
   }
 
   async findById(id: string): Promise<Payroll | null> {
-    return this.prisma.payroll.findUnique({
-      where: { id },
+    return this.prisma.payroll.findFirst({
+      where: { id, deletedAt: null },
     })
   }
 
   /**
    * Finds active employees authorized to read and approve payroll, including administrators.
-   *
-   * @returns {Promise<string[]>} Identifiers of employees eligible to receive payroll approval alerts.
    */
   async findApproverIds(): Promise<string[]> {
     const active = { isActive: true, deletedAt: null } as const
-    /**
-     * Requires each payroll route permission, even when granted by different roles.
-     * @type {Prisma.EmployeeWhereInput[]}
-     */
     const permissionChecks = Object.values(PAYROLL_APPROVAL_PERMISSIONS).map(
       (code): Prisma.EmployeeWhereInput => ({
         employeeRoles: {
@@ -63,26 +56,19 @@ export class PrismaPayrollRepository extends BaseRepository implements IPayrollR
     return approvers.map(({ id }) => id)
   }
 
-  async findAll(filter: { status?: PayrollStatus; year?: number }): Promise<Payroll[]> {
-    const where: Prisma.PayrollWhereInput = {}
+  async findAll(filter: {
+    status?: PayrollStatus
+    year?: number
+    month?: number
+  }): Promise<Payroll[]> {
+    const where: Prisma.PayrollWhereInput = { deletedAt: null }
     if (filter.status) where.status = filter.status
     if (filter.year) where.periodYear = filter.year
+    if (filter.month) where.periodMonth = filter.month
 
     return this.prisma.payroll.findMany({
       where,
-      orderBy: [{ periodYear: "desc" }, { periodMonth: "desc" }],
-    })
-  }
-
-  async create(data: { periodMonth: number; periodYear: number; name: string }): Promise<Payroll> {
-    return this.prisma.payroll.create({
-      data: {
-        periodMonth: data.periodMonth,
-        periodYear: data.periodYear,
-        name: data.name,
-        status: PAYROLL_STATUS.DRAFT,
-        totalAmount: 0,
-      },
+      orderBy: [{ periodYear: "desc" }, { periodMonth: "desc" }, { createdAt: "desc" }],
     })
   }
 
@@ -91,17 +77,12 @@ export class PrismaPayrollRepository extends BaseRepository implements IPayrollR
       where: { id },
       data: {
         status: data.status,
-        approvedById: data.approvedById,
-        approvedAt: data.approvedAt,
-        rejectReason: data.rejectReason,
+        ...(data.approvedById !== undefined ? { approvedById: data.approvedById } : {}),
+        ...(data.approvedAt !== undefined ? { approvedAt: data.approvedAt } : {}),
+        ...(data.paidAt !== undefined ? { paidAt: data.paidAt } : {}),
+        ...(data.rejectReason !== undefined ? { rejectReason: data.rejectReason } : {}),
+        version: { increment: 1 },
       },
-    })
-  }
-
-  async updateTotalAmount(id: string, totalAmount: Prisma.Decimal): Promise<void> {
-    await this.prisma.payroll.update({
-      where: { id },
-      data: { totalAmount },
     })
   }
 }
