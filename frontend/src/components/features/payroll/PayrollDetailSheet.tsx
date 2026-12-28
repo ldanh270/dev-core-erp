@@ -42,6 +42,7 @@ import { useMemo, useState } from "react"
 import {
   CheckCircle2,
   CreditCard,
+  Eye,
   FunctionSquare,
   History,
   Pencil,
@@ -89,6 +90,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
   const [selectedPayslip, setSelectedPayslip] = useState<IPayslipWithEmployee | null>(null)
   const [selectedTarget, setSelectedTarget] = useState<SelectedMatrixTarget>(null)
   const [auditOpen, setAuditOpen] = useState(false)
+  const [inputsInspectorOpen, setInputsInspectorOpen] = useState(false)
 
   // Formula edit modal state
   const [formulaModalOpen, setFormulaModalOpen] = useState(false)
@@ -405,6 +407,17 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                 <div className="flex-1 min-w-52 font-mono text-xs bg-background border border-border rounded-lg px-3 py-1.5 truncate">
                   {selectedTarget ? activeFormulaBarText : "fx —"}
                 </div>
+
+                {selectedTarget?.kind === "cell" && selectedTarget.payslip.systemContextSnapshot && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="rounded-full gap-1.5 shrink-0 h-8"
+                    onClick={() => setInputsInspectorOpen(true)}
+                  >
+                    <Eye className="size-3.5" /> Xem đầu vào
+                  </Button>
+                )}
 
                 {selectedTarget && isEditable && (
                   <Button
@@ -795,6 +808,58 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
               onClick={() => void handleReject()}
             >
               Từ chối
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Cell System Inputs Inspector Modal */}
+      <Dialog open={inputsInspectorOpen} onOpenChange={setInputsInspectorOpen}>
+        <DialogContent className="sm:max-w-lg max-h-[80vh] overflow-y-auto rounded-xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Eye className="size-4 text-primary" />
+              Dữ liệu đầu vào của{" "}
+              {selectedTarget?.kind === "cell" ? selectedTarget.payslip.employee?.fullName : ""}
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Snapshot toàn bộ biến hệ thống đã bơm vào HyperFormula khi tính phiếu lương này.
+            </DialogDescription>
+          </DialogHeader>
+          {selectedTarget?.kind === "cell" && (
+            <div className="space-y-3 text-xs">
+              <div className="rounded-lg bg-muted/50 p-2.5 font-mono">
+                <div className="text-muted-foreground mb-1">
+                  Ô đang chọn: <strong className="text-foreground">{selectedTarget.item.name}</strong> (
+                  {selectedTarget.item.code})
+                </div>
+                <div className="text-primary">fx = {activeFormulaBarText}</div>
+                <div className="mt-1 text-foreground">
+                  Kết quả: <strong>{formatCurrency(selectedTarget.detail.value)}</strong>
+                </div>
+              </div>
+
+              <div className="border border-border rounded-lg divide-y divide-border/60">
+                {Object.entries(selectedTarget.payslip.systemContextSnapshot ?? {}).map(
+                  ([key, val]) => (
+                    <div key={key} className="flex items-center justify-between px-3 py-1.5">
+                      <span className="font-mono text-muted-foreground">{key}</span>
+                      <span className="font-mono font-semibold tabular-nums text-foreground">
+                        {typeof val === "number" ? val.toLocaleString("vi-VN") : String(val)}
+                      </span>
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button
+              variant="outline"
+              className="rounded-full"
+              onClick={() => setInputsInspectorOpen(false)}
+            >
+              Đóng
             </Button>
           </DialogFooter>
         </DialogContent>

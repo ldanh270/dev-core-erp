@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge"
 import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
 import { useLocale } from "@/hooks/use-locale"
 import { formatCurrency } from "@/lib/utils"
@@ -9,7 +10,7 @@ interface IPayslipComponentsTabProps {
 }
 
 /**
- * Presenter tab listing line-item salary components, base pay, and custom allowances.
+ * Presenter tab listing line-item salary components with formula transparency and taxability badges.
  */
 export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabProps) {
   const { t } = useLocale()
@@ -20,12 +21,34 @@ export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabPro
     <div className="p-6 space-y-3">
       {filtered.map((detail, idx) => (
         <div
-          key={idx}
-          className="flex justify-between items-center gap-4 py-3 border-b border-border/50 last:border-0"
+          key={detail.id ?? `${detail.code ?? detail.name}-${idx}`}
+          className="flex justify-between items-start gap-4 py-3 border-b border-border/50 last:border-0"
         >
-          <span className="text-muted-foreground font-medium">{detail.name}</span>
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-foreground font-medium">{detail.name}</span>
+              {detail.code && (
+                <span className="font-mono text-[11px] text-muted-foreground">({detail.code})</span>
+              )}
+              {isAddition && detail.isTaxable !== undefined && (
+                <Badge variant="outline" className="text-[10px] py-0">
+                  {detail.isTaxable ? "Chịu thuế" : "Miễn thuế"}
+                </Badge>
+              )}
+              {detail.overrideFormula && (
+                <Badge variant="secondary" className="text-[10px] py-0 text-amber-700 dark:text-amber-400">
+                  Đã ghi đè công thức
+                </Badge>
+              )}
+            </div>
+            {(detail.overrideFormula || detail.formulaUsed) && (
+              <div className="font-mono text-[11px] text-muted-foreground truncate">
+                fx = {detail.overrideFormula ?? detail.formulaUsed}
+              </div>
+            )}
+          </div>
           <span
-            className={`font-semibold whitespace-nowrap ${
+            className={`font-semibold whitespace-nowrap tabular-nums ${
               isAddition ? "text-success" : "text-destructive"
             }`}
           >
