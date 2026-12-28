@@ -38,9 +38,7 @@ function generateCodeFromName(name: string): string {
   if (cleaned.length === 0) return `comp_${Date.now()}`
   const camel = cleaned
     .map((word, idx) =>
-      idx === 0
-        ? word.toLowerCase()
-        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+      idx === 0 ? word.toLowerCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
     )
     .join("")
   return /^[a-zA-Z_]/.test(camel) ? camel : `c_${camel}`
@@ -89,14 +87,14 @@ export class SalaryComponentService implements ISalaryComponentService {
 
     const isConstant =
       data.source === COMPONENT_SOURCE.CONSTANT ||
-      (data.source === undefined && this.formulaEngine.normalizeFormula(data.formula).isLiteralNumber)
+      (data.source === undefined &&
+        this.formulaEngine.normalizeFormula(data.formula).isLiteralNumber)
 
     return this.componentRepo.create({
       ...data,
       code: resolvedCode,
       source: data.source ?? (isConstant ? COMPONENT_SOURCE.CONSTANT : COMPONENT_SOURCE.FORMULA),
-      isTaxable:
-        data.type === COMPONENT_TYPE.ADDITION ? (data.isTaxable ?? true) : false,
+      isTaxable: data.type === COMPONENT_TYPE.ADDITION ? (data.isTaxable ?? true) : false,
       createdById,
     })
   }
@@ -136,9 +134,7 @@ export class SalaryComponentService implements ISalaryComponentService {
 
     const nextType = data.type ?? existing.type
     const nextIsTaxable =
-      nextType === COMPONENT_TYPE.ADDITION
-        ? (data.isTaxable ?? existing.isTaxable)
-        : false
+      nextType === COMPONENT_TYPE.ADDITION ? (data.isTaxable ?? existing.isTaxable) : false
 
     return this.componentRepo.update(id, {
       ...data,

@@ -15,11 +15,11 @@ import {
 } from "@/config/entities/employee.config"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { usePayslipTemplates } from "@/hooks/payroll/use-payslip-templates"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { usePositions } from "@/hooks/use-position-query"
-import { usePayslipTemplates } from "@/hooks/payroll/use-payslip-templates"
 import { getDefaultPayslipTemplate } from "@/lib/api/payroll.api"
 import { getJobFieldError } from "@/lib/employee-form-validation"
 import { cn } from "@/lib/utils"
@@ -120,7 +120,13 @@ function JobPayrollOnboardingSection({
     return () => {
       cancelled = true
     }
-  }, [canConfigurePayroll, formData.employeeType, formData.workScheduleType, hasManualTemplateChoice, updateField])
+  }, [
+    canConfigurePayroll,
+    formData.employeeType,
+    formData.workScheduleType,
+    hasManualTemplateChoice,
+    updateField,
+  ])
 
   if (!canConfigurePayroll) return null
 

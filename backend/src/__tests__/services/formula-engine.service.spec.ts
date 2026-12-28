@@ -34,12 +34,12 @@ describe("FormulaEngineService (HyperFormula)", () => {
 
   describe("evaluateSingle & legacy LeavePolicy compatibility", () => {
     it("evaluates Excel formulas with or without leading '='", () => {
-      expect(engine.evaluateSingle("IF(actualWorkingDays >= 20, 500000, 0)", { actualWorkingDays: 22 })).toBe(
-        500_000,
-      )
-      expect(engine.evaluateSingle("=ROUND(baseSalary * 0.08, 0)", { baseSalary: 15_123_456 })).toBe(
-        1_209_876,
-      )
+      expect(
+        engine.evaluateSingle("IF(actualWorkingDays >= 20, 500000, 0)", { actualWorkingDays: 22 }),
+      ).toBe(500_000)
+      expect(
+        engine.evaluateSingle("=ROUND(baseSalary * 0.08, 0)", { baseSalary: 15_123_456 }),
+      ).toBe(1_209_876)
     })
 
     it("supports legacy 1-arg FLOOR and CEIL alongside Excel INT and 2-arg FLOOR", () => {
@@ -91,25 +91,110 @@ describe("FormulaEngineService (HyperFormula)", () => {
 
   describe("evaluateTwoPassPayroll (hidden INFO/CONSTANT + taxable vs non-taxable + progressive PIT)", () => {
     const components: IPayrollComponentNodeInput[] = [
-      { code: "standardWorkingDays", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "22", isTaxable: false },
-      { code: "minimumWage", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "2340000", isTaxable: false },
-      { code: "personalTaxDeduction", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "11000000", isTaxable: false },
-      { code: "socialInsuranceRate", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "0.08", isTaxable: false },
-      { code: "healthInsuranceRate", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "0.015", isTaxable: false },
-      { code: "unemploymentInsuranceRate", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.CONSTANT, formula: "0.01", isTaxable: false },
-      { code: "insuranceSalaryCap", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.FORMULA, formula: "minimumWage * 20", isTaxable: false },
-      { code: "insuranceBase", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.FORMULA, formula: "MIN(baseSalary, insuranceSalaryCap)", isTaxable: false },
-      { code: "actualBaseSalary", type: COMPONENT_TYPE.ADDITION, source: COMPONENT_SOURCE.FORMULA, formula: "ROUND(baseSalary * (actualWorkingDays / standardWorkingDays), 0)", isTaxable: true },
-      { code: "mealAllowance", type: COMPONENT_TYPE.ADDITION, source: COMPONENT_SOURCE.FORMULA, formula: "700000", isTaxable: false },
-      { code: "bhxh", type: COMPONENT_TYPE.DEDUCTION, source: COMPONENT_SOURCE.FORMULA, formula: "ROUND(insuranceBase * socialInsuranceRate, 0)", isTaxable: false },
-      { code: "bhyt", type: COMPONENT_TYPE.DEDUCTION, source: COMPONENT_SOURCE.FORMULA, formula: "ROUND(insuranceBase * healthInsuranceRate, 0)", isTaxable: false },
-      { code: "bhtn", type: COMPONENT_TYPE.DEDUCTION, source: COMPONENT_SOURCE.FORMULA, formula: "ROUND(baseSalary * unemploymentInsuranceRate, 0)", isTaxable: false },
-      { code: "taxableAssessableIncome", type: COMPONENT_TYPE.INFO, source: COMPONENT_SOURCE.FORMULA, formula: "MAX(0, totalTaxableIncome - bhxh - bhyt - bhtn - personalTaxDeduction)", isTaxable: false },
+      {
+        code: "standardWorkingDays",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "22",
+        isTaxable: false,
+      },
+      {
+        code: "minimumWage",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "2340000",
+        isTaxable: false,
+      },
+      {
+        code: "personalTaxDeduction",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "11000000",
+        isTaxable: false,
+      },
+      {
+        code: "socialInsuranceRate",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "0.08",
+        isTaxable: false,
+      },
+      {
+        code: "healthInsuranceRate",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "0.015",
+        isTaxable: false,
+      },
+      {
+        code: "unemploymentInsuranceRate",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "0.01",
+        isTaxable: false,
+      },
+      {
+        code: "insuranceSalaryCap",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "minimumWage * 20",
+        isTaxable: false,
+      },
+      {
+        code: "insuranceBase",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "MIN(baseSalary, insuranceSalaryCap)",
+        isTaxable: false,
+      },
+      {
+        code: "actualBaseSalary",
+        type: COMPONENT_TYPE.ADDITION,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "ROUND(baseSalary * (actualWorkingDays / standardWorkingDays), 0)",
+        isTaxable: true,
+      },
+      {
+        code: "mealAllowance",
+        type: COMPONENT_TYPE.ADDITION,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "700000",
+        isTaxable: false,
+      },
+      {
+        code: "bhxh",
+        type: COMPONENT_TYPE.DEDUCTION,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "ROUND(insuranceBase * socialInsuranceRate, 0)",
+        isTaxable: false,
+      },
+      {
+        code: "bhyt",
+        type: COMPONENT_TYPE.DEDUCTION,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "ROUND(insuranceBase * healthInsuranceRate, 0)",
+        isTaxable: false,
+      },
+      {
+        code: "bhtn",
+        type: COMPONENT_TYPE.DEDUCTION,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "ROUND(baseSalary * unemploymentInsuranceRate, 0)",
+        isTaxable: false,
+      },
+      {
+        code: "taxableAssessableIncome",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.FORMULA,
+        formula: "MAX(0, totalTaxableIncome - bhxh - bhyt - bhtn - personalTaxDeduction)",
+        isTaxable: false,
+      },
       {
         code: "pit",
         type: COMPONENT_TYPE.DEDUCTION,
         source: COMPONENT_SOURCE.FORMULA,
-        formula: "ROUND(IFS(taxableAssessableIncome <= 0, 0, taxableAssessableIncome <= 5000000, taxableAssessableIncome * 0.05, taxableAssessableIncome <= 10000000, taxableAssessableIncome * 0.1 - 250000, TRUE, taxableAssessableIncome * 0.15 - 750000), 0)",
+        formula:
+          "ROUND(IFS(taxableAssessableIncome <= 0, 0, taxableAssessableIncome <= 5000000, taxableAssessableIncome * 0.05, taxableAssessableIncome <= 10000000, taxableAssessableIncome * 0.1 - 250000, TRUE, taxableAssessableIncome * 0.15 - 750000), 0)",
         isTaxable: false,
       },
     ]
@@ -125,8 +210,18 @@ describe("FormulaEngineService (HyperFormula)", () => {
         components,
         visibleComponentCodes: visible,
         adjustments: [
-          { code: "bonus_kpi", type: COMPONENT_TYPE.ADDITION, formula: "baseSalary * 0.1", isTaxable: true },
-          { code: "welfare_gift", type: COMPONENT_TYPE.ADDITION, formula: "500000", isTaxable: false },
+          {
+            code: "bonus_kpi",
+            type: COMPONENT_TYPE.ADDITION,
+            formula: "baseSalary * 0.1",
+            isTaxable: true,
+          },
+          {
+            code: "welfare_gift",
+            type: COMPONENT_TYPE.ADDITION,
+            formula: "500000",
+            isTaxable: false,
+          },
         ],
       })
 

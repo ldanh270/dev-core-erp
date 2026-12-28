@@ -37,7 +37,8 @@ export function PayslipOverviewCard({ payslip, onOpenFeedback }: IPayslipOvervie
           {Number(payslip.totalAdvanceDeducted ?? 0) > 0 && (
             <div className="text-xs text-muted-foreground flex flex-wrap gap-3">
               <span>
-                Lương Net: <strong className="text-foreground">{formatCurrency(payslip.netSalary)}</strong>
+                Lương Net:{" "}
+                <strong className="text-foreground">{formatCurrency(payslip.netSalary)}</strong>
               </span>
               <span>
                 Tạm ứng đã trừ:{" "}

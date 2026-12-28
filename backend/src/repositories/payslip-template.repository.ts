@@ -5,7 +5,13 @@ import {
   PayslipTemplateWithComponents,
 } from "@/types/payroll.types.ts"
 
-import { EmployeeType, PayslipTemplate, Prisma, PrismaClient, WorkScheduleType } from "@prisma/client"
+import {
+  EmployeeType,
+  PayslipTemplate,
+  Prisma,
+  PrismaClient,
+  WorkScheduleType,
+} from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 

@@ -41,7 +41,10 @@ export interface IExcelFormulaInputProps {
   onValidationChange?: (result: IFormulaValidationResult | null) => void
 }
 
-function getTokenAtCursor(text: string, cursorPos: number): { token: string; start: number; end: number } {
+function getTokenAtCursor(
+  text: string,
+  cursorPos: number,
+): { token: string; start: number; end: number } {
   const before = text.slice(0, cursorPos)
   const match = before.match(/[a-zA-Z_][a-zA-Z0-9_]*$/)
   if (!match) return { token: "", start: cursorPos, end: cursorPos }
@@ -153,7 +156,8 @@ export function ExcelFormulaInput({
       .filter((c) => !componentCode || c.code.toLowerCase() !== componentCode.toLowerCase())
       .map((c) => {
         let badge = "Công thức"
-        let badgeClass = "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
+        let badgeClass =
+          "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20"
         if (c.source === COMPONENT_SOURCE.SYSTEM) {
           badge = "Hệ thống"
           badgeClass = "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20"
@@ -190,8 +194,7 @@ export function ExcelFormulaInput({
     return allSuggestions
       .filter(
         (item) =>
-          item.label.toLowerCase().includes(query) ||
-          item.sublabel.toLowerCase().includes(query),
+          item.label.toLowerCase().includes(query) || item.sublabel.toLowerCase().includes(query),
       )
       .sort((a, b) => {
         const aStarts = a.label.toLowerCase().startsWith(query) ? 0 : 1
@@ -211,9 +214,7 @@ export function ExcelFormulaInput({
 
     // Place caret inside parentheses for functions, or after identifier for components
     const nextCaret =
-      item.kind === "FUNCTION"
-        ? start + item.insertText.length - 1
-        : start + item.insertText.length
+      item.kind === "FUNCTION" ? start + item.insertText.length - 1 : start + item.insertText.length
 
     requestAnimationFrame(() => {
       if (inputRef.current) {

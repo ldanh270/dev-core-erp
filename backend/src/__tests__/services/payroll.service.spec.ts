@@ -201,8 +201,18 @@ describe("PayrollService (Header/Items/Payslips Rollup, Eligible Filter & Paid A
       } as never)
 
       tx.salaryAdvanceDeduction.findMany.mockResolvedValue([
-        { id: "ded_1", advanceId: "adv_full", amount: 5_000_000, status: ADVANCE_DEDUCTION_STATUS.RESERVED },
-        { id: "ded_2", advanceId: "adv_part", amount: 6_000_000, status: ADVANCE_DEDUCTION_STATUS.RESERVED },
+        {
+          id: "ded_1",
+          advanceId: "adv_full",
+          amount: 5_000_000,
+          status: ADVANCE_DEDUCTION_STATUS.RESERVED,
+        },
+        {
+          id: "ded_2",
+          advanceId: "adv_part",
+          amount: 6_000_000,
+          status: ADVANCE_DEDUCTION_STATUS.RESERVED,
+        },
       ] as never)
 
       tx.salaryAdvance.findUniqueOrThrow

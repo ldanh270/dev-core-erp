@@ -23,16 +23,44 @@ const EMPLOYEE_TYPES: LeaveEmployeeType[] = ["FULL_TIME", "PART_TIME", "CONTRACT
 
 const LEAVE_QUOTA_CUSTOM_VARS: readonly ICustomFormulaVariable[] = [
   { code: "annualBase", name: "Quỹ phép năm cơ sở", description: "Số ngày phép năm chuẩn (vd 12)" },
-  { code: "hireMonth", name: "Tháng vào làm", description: "Tháng bắt đầu làm việc trong năm (1-12)" },
-  { code: "hireDay", name: "Ngày vào làm", description: "Ngày bắt đầu làm việc trong tháng (1-31)" },
-  { code: "workedMonthsInYear", name: "Số tháng làm trong năm", description: "Số tháng tính phép trong năm" },
-  { code: "seniorityYears", name: "Số năm thâm niên", description: "Số năm công tác tròn (cộng thêm phép thâm niên)" },
-  { code: "isEligibleType", name: "Thuộc nhóm hưởng phép", description: "1 nếu hợp lệ, 0 nếu không" },
+  {
+    code: "hireMonth",
+    name: "Tháng vào làm",
+    description: "Tháng bắt đầu làm việc trong năm (1-12)",
+  },
+  {
+    code: "hireDay",
+    name: "Ngày vào làm",
+    description: "Ngày bắt đầu làm việc trong tháng (1-31)",
+  },
+  {
+    code: "workedMonthsInYear",
+    name: "Số tháng làm trong năm",
+    description: "Số tháng tính phép trong năm",
+  },
+  {
+    code: "seniorityYears",
+    name: "Số năm thâm niên",
+    description: "Số năm công tác tròn (cộng thêm phép thâm niên)",
+  },
+  {
+    code: "isEligibleType",
+    name: "Thuộc nhóm hưởng phép",
+    description: "1 nếu hợp lệ, 0 nếu không",
+  },
 ]
 
 const LEAVE_CARRY_OVER_CUSTOM_VARS: readonly ICustomFormulaVariable[] = [
-  { code: "prevRemaining", name: "Phép tồn năm trước", description: "Số ngày phép chưa dùng hết năm trước" },
-  { code: "maxCarryOver", name: "Trần chuyển phép", description: "Số ngày tối đa được phép chuyển sang năm mới" },
+  {
+    code: "prevRemaining",
+    name: "Phép tồn năm trước",
+    description: "Số ngày phép chưa dùng hết năm trước",
+  },
+  {
+    code: "maxCarryOver",
+    name: "Trần chuyển phép",
+    description: "Số ngày tối đa được phép chuyển sang năm mới",
+  },
   { code: "annualBase", name: "Quỹ phép năm cơ sở", description: "Số ngày phép năm chuẩn" },
   { code: "seniorityYears", name: "Số năm thâm niên", description: "Số năm công tác tròn" },
 ]

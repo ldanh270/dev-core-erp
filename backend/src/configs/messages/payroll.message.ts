@@ -20,7 +20,8 @@ export const PAYROLL_MESSAGES = {
     SALARY_COMPONENT_REFERENCED_BY: (codes: string[]) =>
       `Thành phần này đang được tham chiếu trong công thức của: ${codes.join(", ")}`,
     PAYROLL_ALREADY_EXISTS: "Bảng lương cho kỳ này với tên này đã tồn tại",
-    PAYROLL_LOCKED: "Bảng lương đã khóa (chờ duyệt / đã duyệt / đã thanh toán), không thể chỉnh sửa",
+    PAYROLL_LOCKED:
+      "Bảng lương đã khóa (chờ duyệt / đã duyệt / đã thanh toán), không thể chỉnh sửa",
     PAYROLL_NO_ELIGIBLE_EMPLOYEES:
       "Không có nhân viên hợp lệ nào chưa được tính lương trong kỳ này",
     PAYROLL_DUPLICATE_EMPLOYEES: (names: string[]) =>

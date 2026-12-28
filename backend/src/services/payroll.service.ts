@@ -57,10 +57,7 @@ import {
   recomputePayrollHeaderTotals,
   refreshPayslipAdvanceDeductions,
 } from "@/utils/payroll/payroll-rollup.util.ts"
-import {
-  flattenScopeTargets,
-  matchesPayrollScope,
-} from "@/utils/payroll/payroll-scope.util.ts"
+import { flattenScopeTargets, matchesPayrollScope } from "@/utils/payroll/payroll-scope.util.ts"
 import { resolveExcusedAttendanceMinutes } from "@/utils/payroll/resolve-excused-attendance-minutes.util.ts"
 
 import {
@@ -353,8 +350,19 @@ export class PayrollService implements IPayrollService {
       )
     }
 
-    const { attendanceByEmployeeId, appsByEmployeeId, spentTimeByEmployeeId, encashedByEmployeeId, projectNameById } =
-      await this.loadPeriodCalculationSources(employeesWithConfig, periodStart, periodEnd, input.year, input.month)
+    const {
+      attendanceByEmployeeId,
+      appsByEmployeeId,
+      spentTimeByEmployeeId,
+      encashedByEmployeeId,
+      projectNameById,
+    } = await this.loadPeriodCalculationSources(
+      employeesWithConfig,
+      periodStart,
+      periodEnd,
+      input.year,
+      input.month,
+    )
 
     const defaultHourlyRate = this.resolveConstantNumericValue(
       activeComponents,
@@ -980,7 +988,8 @@ export class PayrollService implements IPayrollService {
               if (item.overrideFormula) effectiveOverrides.set(item.code, item.overrideFormula)
             }
             for (const detail of ps.details) {
-              if (detail.overrideFormula) effectiveOverrides.set(detail.code, detail.overrideFormula)
+              if (detail.overrideFormula)
+                effectiveOverrides.set(detail.code, detail.overrideFormula)
             }
           }
 
@@ -1671,7 +1680,11 @@ export class PayrollService implements IPayrollService {
     attendanceRecords: IAttendanceRecordDTO[]
     approvedApps: Array<
       Application & {
-        lateEarlyDetail: { employeeShiftId: string; isLate: boolean; durationMinutes: number } | null
+        lateEarlyDetail: {
+          employeeShiftId: string
+          isLate: boolean
+          durationMinutes: number
+        } | null
         regimeDetail: { lateMinutes: number; earlyMinutes: number } | null
       }
     >
@@ -1752,7 +1765,8 @@ export class PayrollService implements IPayrollService {
 
     const adjustmentNodes: IPayrollAdjustmentNodeInput[] = params.matchedAdjustments.map((adj) => ({
       code: adj.code,
-      type: adj.type === COMPONENT_TYPE.DEDUCTION ? COMPONENT_TYPE.DEDUCTION : COMPONENT_TYPE.ADDITION,
+      type:
+        adj.type === COMPONENT_TYPE.DEDUCTION ? COMPONENT_TYPE.DEDUCTION : COMPONENT_TYPE.ADDITION,
       formula: adj.formula,
       isTaxable: adj.isTaxable,
     }))
@@ -1885,7 +1899,18 @@ export class PayrollService implements IPayrollService {
     tx: Prisma.TransactionClient,
     params: {
       payroll: Pick<Payroll, "id" | "periodMonth" | "periodYear">
-      payslip: Payslip & { details: Array<{ id: string; payrollItemId: string; code: string; type: ComponentType; isTaxable: boolean; formulaUsed: string; overrideFormula: string | null; adjustmentId: string | null }> }
+      payslip: Payslip & {
+        details: Array<{
+          id: string
+          payrollItemId: string
+          code: string
+          type: ComponentType
+          isTaxable: boolean
+          formulaUsed: string
+          overrideFormula: string | null
+          adjustmentId: string | null
+        }>
+      }
       payrollItems: readonly PayrollItem[]
       activeComponents: readonly SalaryComponent[]
     },
@@ -1901,7 +1926,10 @@ export class PayrollService implements IPayrollService {
     for (const detail of params.payslip.details) {
       const item = itemById.get(detail.payrollItemId)
       const effectiveFormula =
-        detail.overrideFormula ?? item?.overrideFormula ?? item?.formulaSnapshot ?? detail.formulaUsed
+        detail.overrideFormula ??
+        item?.overrideFormula ??
+        item?.formulaSnapshot ??
+        detail.formulaUsed
 
       if (detail.adjustmentId || item?.source === PAYROLL_ITEM_SOURCE.ADJUSTMENT) {
         adjustmentNodes.push({
@@ -1930,7 +1958,10 @@ export class PayrollService implements IPayrollService {
     for (const detail of params.payslip.details) {
       const item = itemById.get(detail.payrollItemId)
       const effectiveFormula =
-        detail.overrideFormula ?? item?.overrideFormula ?? item?.formulaSnapshot ?? detail.formulaUsed
+        detail.overrideFormula ??
+        item?.overrideFormula ??
+        item?.formulaSnapshot ??
+        detail.formulaUsed
       const nextVal = Math.max(0, round2(evaluated.values.get(detail.code) ?? 0))
 
       await tx.payslipDetail.update({

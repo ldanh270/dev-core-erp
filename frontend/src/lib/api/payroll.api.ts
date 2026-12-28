@@ -199,29 +199,40 @@ export const getPayrollAuditLogs = async (payrollId: string) => {
 }
 
 export const submitPayroll = async (id: string) => {
-  const response = await apiClient.patch<{ data: IPayroll }>(`${API_ENDPOINTS.PAYROLL.BASE}/${id}/submit`)
+  const response = await apiClient.patch<{ data: IPayroll }>(
+    `${API_ENDPOINTS.PAYROLL.BASE}/${id}/submit`,
+  )
   return response.data.data
 }
 
 export const approvePayroll = async (id: string) => {
-  const response = await apiClient.post<{ data: IPayroll }>(`${API_ENDPOINTS.PAYROLL.BASE}/${id}/approve`)
+  const response = await apiClient.post<{ data: IPayroll }>(
+    `${API_ENDPOINTS.PAYROLL.BASE}/${id}/approve`,
+  )
   return response.data.data
 }
 
 export const rejectPayroll = async (id: string, reason: string) => {
-  const response = await apiClient.post<{ data: IPayroll }>(`${API_ENDPOINTS.PAYROLL.BASE}/${id}/reject`, {
-    reason,
-  })
+  const response = await apiClient.post<{ data: IPayroll }>(
+    `${API_ENDPOINTS.PAYROLL.BASE}/${id}/reject`,
+    {
+      reason,
+    },
+  )
   return response.data.data
 }
 
 export const reopenPayroll = async (id: string) => {
-  const response = await apiClient.patch<{ data: IPayroll }>(`${API_ENDPOINTS.PAYROLL.BASE}/${id}/reopen`)
+  const response = await apiClient.patch<{ data: IPayroll }>(
+    `${API_ENDPOINTS.PAYROLL.BASE}/${id}/reopen`,
+  )
   return response.data.data
 }
 
 export const markPayrollPaid = async (id: string) => {
-  const response = await apiClient.patch<{ data: IPayroll }>(`${API_ENDPOINTS.PAYROLL.BASE}/${id}/pay`)
+  const response = await apiClient.patch<{ data: IPayroll }>(
+    `${API_ENDPOINTS.PAYROLL.BASE}/${id}/pay`,
+  )
   return response.data.data
 }
 

@@ -259,9 +259,13 @@ export function SalaryComponentFormPage({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value={COMPONENT_VALUE_TYPE.CURRENCY}>Tiền tệ (VND)</SelectItem>
+                          <SelectItem value={COMPONENT_VALUE_TYPE.CURRENCY}>
+                            Tiền tệ (VND)
+                          </SelectItem>
                           <SelectItem value={COMPONENT_VALUE_TYPE.NUMBER}>Số lượng</SelectItem>
-                          <SelectItem value={COMPONENT_VALUE_TYPE.PERCENTAGE}>Phần trăm (%)</SelectItem>
+                          <SelectItem value={COMPONENT_VALUE_TYPE.PERCENTAGE}>
+                            Phần trăm (%)
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -302,9 +306,7 @@ export function SalaryComponentFormPage({
           {/* Excel Formula Section */}
           <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
             <div className="px-6 py-4 border-b border-border bg-muted/50">
-              <h2 className="font-semibold text-foreground">
-                Công thức Excel (HyperFormula)
-              </h2>
+              <h2 className="font-semibold text-foreground">Công thức Excel (HyperFormula)</h2>
             </div>
             <div className="p-6">
               <FormField

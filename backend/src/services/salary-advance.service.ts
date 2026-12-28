@@ -31,10 +31,7 @@ import {
   recomputePayrollHeaderTotals,
   refreshPayslipAdvanceDeductions,
 } from "@/utils/payroll/payroll-rollup.util.ts"
-import {
-  flattenScopeTargets,
-  matchesPayrollScope,
-} from "@/utils/payroll/payroll-scope.util.ts"
+import { flattenScopeTargets, matchesPayrollScope } from "@/utils/payroll/payroll-scope.util.ts"
 
 import { Prisma, PrismaClient, SalaryComponent } from "@prisma/client"
 
@@ -545,7 +542,11 @@ export class SalaryAdvanceService implements ISalaryAdvanceService {
         .filter((c) => c.source !== COMPONENT_SOURCE.SYSTEM)
         .map((c) => ({ code: c.code, formula: c.formula })),
     ]
-    const validation = this.formulaEngine.validateComponentFormula("__advance_batch__", formula, nodes)
+    const validation = this.formulaEngine.validateComponentFormula(
+      "__advance_batch__",
+      formula,
+      nodes,
+    )
     if (!validation.valid) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(validation.error || "Unknown error"),

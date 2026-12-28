@@ -2,10 +2,7 @@ import {
   ADVANCE_DEDUCTION_STATUS,
   SALARY_ADVANCE_STATUS,
 } from "@/configs/entities/payroll.config.ts"
-import {
-  allocateAdvanceOffsets,
-  isPeriodLte,
-} from "@/utils/payroll/payroll-advance-offset.util.ts"
+import { allocateAdvanceOffsets, isPeriodLte } from "@/utils/payroll/payroll-advance-offset.util.ts"
 
 import { Prisma } from "@prisma/client"
 

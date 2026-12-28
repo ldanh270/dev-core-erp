@@ -196,8 +196,12 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
                       <TableCell className="text-right tabular-nums">
                         {formatCurrency(item.hourlyRate)}
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{item.regularHours}h</TableCell>
-                      <TableCell className="text-right tabular-nums">{item.overtimeHours}h</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {item.regularHours}h
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {item.overtimeHours}h
+                      </TableCell>
                       <TableCell className="text-right font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                         {formatCurrency(item.totalAmount)}
                       </TableCell>

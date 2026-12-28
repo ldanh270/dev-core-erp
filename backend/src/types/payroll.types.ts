@@ -90,7 +90,9 @@ export interface ISalaryComponentRepository {
   findById(id: string): Promise<SalaryComponent | null>
   findByCode(code: string): Promise<SalaryComponent | null>
   findActiveAll(): Promise<SalaryComponent[]>
-  create(data: ICreateSalaryComponentDTO & { code: string; createdById: string }): Promise<SalaryComponent>
+  create(
+    data: ICreateSalaryComponentDTO & { code: string; createdById: string },
+  ): Promise<SalaryComponent>
   update(id: string, data: IUpdateSalaryComponentDTO): Promise<SalaryComponent>
   softDelete(id: string): Promise<void>
   countUsages(componentId: string): Promise<{
@@ -239,7 +241,10 @@ export type PayslipWithDetails = Payslip & {
   details: PayslipDetail[]
   advanceDeductions?: Array<
     SalaryAdvanceDeduction & {
-      advance?: Pick<SalaryAdvance, "id" | "reason" | "source" | "amount" | "remainingAmount" | "status">
+      advance?: Pick<
+        SalaryAdvance,
+        "id" | "reason" | "source" | "amount" | "remainingAmount" | "status"
+      >
     }
   >
   salaryConfig?: {
@@ -398,7 +403,11 @@ export interface IPayrollService {
   ): Promise<Payroll>
   getPayroll(month: number, year: number, name?: string): Promise<Payroll>
   getPayrollById(id: string): Promise<PayrollMatrixResponse>
-  listPayrolls(filter: { status?: PayrollStatus; year?: number; month?: number }): Promise<Payroll[]>
+  listPayrolls(filter: {
+    status?: PayrollStatus
+    year?: number
+    month?: number
+  }): Promise<Payroll[]>
   updateColumnFormula(
     payrollId: string,
     itemId: string,
@@ -497,7 +506,13 @@ export type SalaryAdvanceWithDetails = SalaryAdvance & {
     SalaryAdvanceDeduction & {
       payslip?: {
         id: string
-        payroll?: { id: string; name: string; periodMonth: number; periodYear: number; status: PayrollStatus }
+        payroll?: {
+          id: string
+          name: string
+          periodMonth: number
+          periodYear: number
+          status: PayrollStatus
+        }
       }
     }
   >

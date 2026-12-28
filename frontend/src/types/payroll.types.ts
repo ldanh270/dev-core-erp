@@ -381,7 +381,13 @@ export interface ISalaryAdvance {
     status: string
     payslip?: {
       id: string
-      payroll?: { id: string; name: string; periodMonth: number; periodYear: number; status: PayrollStatus }
+      payroll?: {
+        id: string
+        name: string
+        periodMonth: number
+        periodYear: number
+        status: PayrollStatus
+      }
     }
   }>
   createdAt: string

@@ -254,16 +254,17 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                   {selectedTarget ? sheet.activeFormulaBarText : "fx —"}
                 </div>
 
-                {selectedTarget?.kind === "cell" && selectedTarget.payslip.systemContextSnapshot && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="rounded-full gap-1.5 shrink-0 h-8"
-                    onClick={() => sheet.setInputsInspectorOpen(true)}
-                  >
-                    <Eye className="size-3.5" /> Xem đầu vào
-                  </Button>
-                )}
+                {selectedTarget?.kind === "cell" &&
+                  selectedTarget.payslip.systemContextSnapshot && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="rounded-full gap-1.5 shrink-0 h-8"
+                      onClick={() => sheet.setInputsInspectorOpen(true)}
+                    >
+                      <Eye className="size-3.5" /> Xem đầu vào
+                    </Button>
+                  )}
 
                 {selectedTarget && isEditable && (
                   <Button

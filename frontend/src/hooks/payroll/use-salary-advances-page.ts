@@ -225,8 +225,7 @@ export function useSalaryAdvancesPage() {
     openBatchModal: () => setBatchOpen(true),
     onCancelAdvance: (id: string) => cancelMutation.mutate(id),
     onApproveAdvance: (id: string) => approveMutation.mutate(id),
-    onRejectAdvance: (id: string) =>
-      rejectMutation.mutate({ id, reason: "Không đủ điều kiện" }),
+    onRejectAdvance: (id: string) => rejectMutation.mutate({ id, reason: "Không đủ điều kiện" }),
     onDisburseAdvance: (id: string) => disburseMutation.mutate(id),
     onDisburseBatch: (batchId: string) => disburseBatchMutation.mutate(batchId),
     onSettleOutside: (id: string) =>

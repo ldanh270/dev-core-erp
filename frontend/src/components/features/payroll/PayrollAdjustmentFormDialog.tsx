@@ -258,11 +258,7 @@ export function PayrollAdjustmentFormDialog(props: IPayrollAdjustmentFormDialogP
               className="rounded-full"
               disabled={isFormIncomplete || isSaving || isBlockedByLock}
             >
-              {isSaving
-                ? "Đang lưu..."
-                : isEditing
-                  ? "Cập nhật & Đồng bộ"
-                  : "Lưu & Áp dụng"}
+              {isSaving ? "Đang lưu..." : isEditing ? "Cập nhật & Đồng bộ" : "Lưu & Áp dụng"}
             </Button>
           </DialogFooter>
         </form>

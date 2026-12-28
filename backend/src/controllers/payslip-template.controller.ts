@@ -38,10 +38,7 @@ export class PayslipTemplateController {
     if (typeof employeeType === "string" && VALID_EMPLOYEE_TYPES.has(employeeType)) {
       filter.employeeType = employeeType as EmployeeType
     }
-    if (
-      typeof workScheduleType === "string" &&
-      VALID_WORK_SCHEDULE_TYPES.has(workScheduleType)
-    ) {
+    if (typeof workScheduleType === "string" && VALID_WORK_SCHEDULE_TYPES.has(workScheduleType)) {
       filter.workScheduleType = workScheduleType as WorkScheduleType
     }
 

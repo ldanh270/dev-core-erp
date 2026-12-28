@@ -170,9 +170,7 @@ export function CompanyAdvanceBatchDialog(props: ICompanyAdvanceBatchDialogProps
           {canApprove && (
             <div className="flex items-center justify-between rounded-xl border border-border px-4 py-3 bg-muted/20">
               <div>
-                <div className="text-xs font-semibold">
-                  Tự động duyệt & xác nhận giải ngân ngay
-                </div>
+                <div className="text-xs font-semibold">Tự động duyệt & xác nhận giải ngân ngay</div>
                 <div className="text-[11px] text-muted-foreground">
                   Nếu kỳ lương đang có bảng nháp (DRAFT), hệ thống tự động cập nhật cấn trừ ngay.
                 </div>

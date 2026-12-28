@@ -29,12 +29,15 @@ import {
   recomputePayrollHeaderTotals,
   refreshPayslipAdvanceDeductions,
 } from "@/utils/payroll/payroll-rollup.util.ts"
-import {
-  flattenScopeTargets,
-  matchesPayrollScope,
-} from "@/utils/payroll/payroll-scope.util.ts"
+import { flattenScopeTargets, matchesPayrollScope } from "@/utils/payroll/payroll-scope.util.ts"
 
-import { ComponentType, PayrollAdjustment, Prisma, PrismaClient, SalaryComponent } from "@prisma/client"
+import {
+  ComponentType,
+  PayrollAdjustment,
+  Prisma,
+  PrismaClient,
+  SalaryComponent,
+} from "@prisma/client"
 
 function round2(value: number): number {
   return Math.round(value * 100) / 100
@@ -177,7 +180,8 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
     dto: ICreatePayrollAdjustmentDTO,
     actorId: string,
   ): Promise<{ adjustment: PayrollAdjustmentWithTargets; syncedPayrollIds: string[] }> {
-    const code = dto.code?.trim() || generateAdjustmentCode(dto.name, dto.periodMonth, dto.periodYear)
+    const code =
+      dto.code?.trim() || generateAdjustmentCode(dto.name, dto.periodMonth, dto.periodYear)
     if (!this.formulaEngine.isValidIdentifier(code)) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.INVALID_COMPONENT_CODE,
@@ -314,13 +318,7 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
         existing.scopeType,
         existing.targets,
       )
-      await this.assertNoLockedPayrollsAffected(
-        tx,
-        nextYear,
-        nextMonth,
-        nextScopeType,
-        nextTargets,
-      )
+      await this.assertNoLockedPayrollsAffected(tx, nextYear, nextMonth, nextScopeType, nextTargets)
 
       if (dto.scopeType !== undefined || dto.targets !== undefined) {
         await tx.payrollAdjustmentTarget.deleteMany({ where: { adjustmentId: id } })
@@ -369,21 +367,20 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
         removedIds.forEach((pid) => syncedIds.add(pid))
       }
 
-      const appliedIds =
-        updated.isActive
-          ? await this.syncAdjustmentIntoDraftPayrolls(tx, {
-              adjustment: updated,
-              activeComponents,
-              actorId,
-              action: PAYROLL_AUDIT_ACTION.ADJUSTMENT_SYNCED,
-              auditReason: `Cập nhật và đồng bộ khoản phát sinh "${updated.name}": ${updated.reason}`,
-            })
-          : await this.removeAdjustmentFromDraftPayrolls(tx, {
-              adjustment: updated,
-              activeComponents,
-              actorId,
-              auditReason: `Vô hiệu hóa khoản phát sinh "${updated.name}"`,
-            })
+      const appliedIds = updated.isActive
+        ? await this.syncAdjustmentIntoDraftPayrolls(tx, {
+            adjustment: updated,
+            activeComponents,
+            actorId,
+            action: PAYROLL_AUDIT_ACTION.ADJUSTMENT_SYNCED,
+            auditReason: `Cập nhật và đồng bộ khoản phát sinh "${updated.name}": ${updated.reason}`,
+          })
+        : await this.removeAdjustmentFromDraftPayrolls(tx, {
+            adjustment: updated,
+            activeComponents,
+            actorId,
+            auditReason: `Vô hiệu hóa khoản phát sinh "${updated.name}"`,
+          })
       appliedIds.forEach((pid) => syncedIds.add(pid))
 
       return { adjustment: updated, syncedPayrollIds: [...syncedIds] }
@@ -479,9 +476,7 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
     })
 
     const blockingNames = lockedPayrolls
-      .filter((p) =>
-        p.payslips.some((ps) => matchesPayrollScope(ps.employee, scopeType, targets)),
-      )
+      .filter((p) => p.payslips.some((ps) => matchesPayrollScope(ps.employee, scopeType, targets)))
       .map((p) => p.name)
 
     if (blockingNames.length > 0) {
@@ -734,7 +729,10 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
     for (const detail of ps.details) {
       const item = itemById.get(detail.payrollItemId)
       const effectiveFormula =
-        detail.overrideFormula ?? item?.overrideFormula ?? item?.formulaSnapshot ?? detail.formulaUsed
+        detail.overrideFormula ??
+        item?.overrideFormula ??
+        item?.formulaSnapshot ??
+        detail.formulaUsed
 
       if (detail.adjustmentId || item?.source === PAYROLL_ITEM_SOURCE.ADJUSTMENT) {
         adjustmentNodes.push({
@@ -763,7 +761,10 @@ export class PayrollAdjustmentService implements IPayrollAdjustmentService {
     for (const detail of ps.details) {
       const item = itemById.get(detail.payrollItemId)
       const effectiveFormula =
-        detail.overrideFormula ?? item?.overrideFormula ?? item?.formulaSnapshot ?? detail.formulaUsed
+        detail.overrideFormula ??
+        item?.overrideFormula ??
+        item?.formulaSnapshot ??
+        detail.formulaUsed
       const nextVal = Math.max(0, round2(evaluated.values.get(detail.code) ?? 0))
 
       await tx.payslipDetail.update({

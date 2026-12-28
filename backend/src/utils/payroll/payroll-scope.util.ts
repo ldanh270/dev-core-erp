@@ -58,8 +58,7 @@ const PAYROLL_SCOPE_STRATEGIES: ReadonlyMap<PayrollScopeType, IPayrollScopeStrat
   [
     PAYROLL_SCOPE_TYPE.EMPLOYEE_TYPE,
     {
-      matches: (employee, targets) =>
-        targets.some((t) => t.employeeType === employee.employeeType),
+      matches: (employee, targets) => targets.some((t) => t.employeeType === employee.employeeType),
       flatten: (targets) =>
         Array.from(new Set(targets.employeeTypes ?? [])).map((employeeType) => ({ employeeType })),
     },

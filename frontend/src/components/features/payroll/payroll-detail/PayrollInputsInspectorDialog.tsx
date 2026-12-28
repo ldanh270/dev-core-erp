@@ -49,9 +49,8 @@ export function PayrollInputsInspectorDialog({
           <div className="space-y-3 text-xs">
             <div className="rounded-lg bg-muted/50 p-2.5 font-mono">
               <div className="text-muted-foreground mb-1">
-                Ô đang chọn:{" "}
-                <strong className="text-foreground">{selectedTarget.item.name}</strong> (
-                {selectedTarget.item.code})
+                Ô đang chọn: <strong className="text-foreground">{selectedTarget.item.name}</strong>{" "}
+                ({selectedTarget.item.code})
               </div>
               <div className="text-primary">fx = {activeFormulaBarText}</div>
               <div className="mt-1 text-foreground">
@@ -74,11 +73,7 @@ export function PayrollInputsInspectorDialog({
           </div>
         )}
         <DialogFooter>
-          <Button
-            variant="outline"
-            className="rounded-full"
-            onClick={() => onOpenChange(false)}
-          >
+          <Button variant="outline" className="rounded-full" onClick={() => onOpenChange(false)}>
             Đóng
           </Button>
         </DialogFooter>

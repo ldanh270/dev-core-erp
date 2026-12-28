@@ -101,8 +101,12 @@ export function useUpdatePayrollColumnFormula(payrollId: string) {
     }) => updatePayrollColumnFormula(payrollId, itemId, { formula, reason }),
     onSuccess: () => {
       toast.success("Đã cập nhật công thức cột và tính lại bảng lương")
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId] })
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId] })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId],
+      })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
     onError: (err: unknown) => {
@@ -127,8 +131,12 @@ export function useUpdatePayrollCellFormula(payrollId: string) {
     }) => updatePayrollCellFormula(payrollId, payslipId, detailId, { formula, reason }),
     onSuccess: () => {
       toast.success("Đã cập nhật công thức ô và tính lại phiếu lương")
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId] })
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId] })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId],
+      })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
     onError: (err: unknown) => {
@@ -144,8 +152,12 @@ export function useRecalculatePayroll(payrollId: string) {
       recalculatePayroll(payrollId, payload),
     onSuccess: () => {
       toast.success("Đã tính lại bảng lương từ dữ liệu nguồn mới nhất")
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId] })
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId] })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, payrollId],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId],
+      })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
     onError: (err: unknown) => {
@@ -163,7 +175,8 @@ export function useSubmitPayroll() {
       void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, id] })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
-    onError: (err: unknown) => toast.error(extractErrorMessage(err, "Không thể gửi duyệt bảng lương")),
+    onError: (err: unknown) =>
+      toast.error(extractErrorMessage(err, "Không thể gửi duyệt bảng lương")),
   })
 }
 
@@ -188,7 +201,9 @@ export function useRejectPayroll() {
     mutationFn: ({ id, reason }: { id: string; reason: string }) => rejectPayroll(id, reason),
     onSuccess: (_data, vars) => {
       toast.success(PAYROLL_MESSAGES.SUCCESS.REJECT_PAYROLL)
-      void queryClient.invalidateQueries({ queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, vars.id] })
+      void queryClient.invalidateQueries({
+        queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, vars.id],
+      })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
     onError: (err: unknown) => {
@@ -220,7 +235,8 @@ export function useMarkPayrollPaid() {
       void queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.SALARY_ADVANCES })
       return queryClient.invalidateQueries({ queryKey: PAYROLL_QUERY_KEYS.PAYROLLS })
     },
-    onError: (err: unknown) => toast.error(extractErrorMessage(err, "Không thể xác nhận thanh toán")),
+    onError: (err: unknown) =>
+      toast.error(extractErrorMessage(err, "Không thể xác nhận thanh toán")),
   })
 }
 

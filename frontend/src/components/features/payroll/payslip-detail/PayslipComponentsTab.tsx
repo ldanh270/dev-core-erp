@@ -36,7 +36,10 @@ export function PayslipComponentsTab({ details, type }: IPayslipComponentsTabPro
                 </Badge>
               )}
               {detail.overrideFormula && (
-                <Badge variant="secondary" className="text-[10px] py-0 text-amber-700 dark:text-amber-400">
+                <Badge
+                  variant="secondary"
+                  className="text-[10px] py-0 text-amber-700 dark:text-amber-400"
+                >
                   Đã ghi đè công thức
                 </Badge>
               )}

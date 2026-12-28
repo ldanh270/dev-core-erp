@@ -88,7 +88,11 @@ export interface ITwoPassPayrollResult {
 export interface IFormulaEngineService {
   isValidIdentifier(code: string): boolean
   extractIdentifiers(formula: string): string[]
-  normalizeFormula(raw: string): { isLiteralNumber: boolean; numericValue?: number; normalized: string }
+  normalizeFormula(raw: string): {
+    isLiteralNumber: boolean
+    numericValue?: number
+    normalized: string
+  }
   evaluateSingle(formula: string, context: Record<string, number>): number
   evaluateGraph(nodes: readonly IFormulaNode[]): Map<string, IEvaluatedFormulaNode>
   evaluateTwoPassPayroll(input: ITwoPassPayrollInput): ITwoPassPayrollResult
@@ -182,7 +186,8 @@ export const EXCEL_FUNCTION_CATALOG: readonly IExcelFunctionMetadata[] = [
     category: "LOGICAL",
     syntax: "SWITCH(expression, val1, res1, ..., default)",
     descriptionVi: "So khớp một biểu thức với danh sách giá trị và trả kết quả tương ứng",
-    descriptionEn: "Evaluates an expression against a list of values and returns the matching result",
+    descriptionEn:
+      "Evaluates an expression against a list of values and returns the matching result",
     example: "SWITCH(absentDays, 0, 500000, 1, 200000, 0)",
   },
   {

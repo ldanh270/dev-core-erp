@@ -29,9 +29,7 @@ export interface IOverrideAuditSummary {
 }
 
 /** Maps a `PayrollStatus` string to its `StatusPill` variant. */
-export function getPayrollStatusVariant(
-  status: string,
-): "info" | "success" | "danger" | "neutral" {
+export function getPayrollStatusVariant(status: string): "info" | "success" | "danger" | "neutral" {
   switch (status) {
     case PAYROLL_STATUS.APPROVED:
     case PAYROLL_STATUS.PAID:

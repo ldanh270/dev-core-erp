@@ -130,51 +130,49 @@ describe("PayrollAdjustmentService (Apply — Excel formula, isTaxable, Auto-Syn
 
     // 1st call: assertNoLockedPayrollsAffected -> none locked
     // 2nd call: syncAdjustmentIntoDraftPayrolls -> 1 DRAFT payroll
-    tx.payroll.findMany
-      .mockResolvedValueOnce([] as never)
-      .mockResolvedValueOnce([
-        {
-          id: "pay_draft",
-          name: "Bảng lương T12/2026",
-          periodYear: 2026,
-          periodMonth: 12,
-          status: PAYROLL_STATUS.DRAFT,
-          items: [
-            {
-              id: "item_base",
-              source: "COMPONENT",
-              code: "actualBaseSalary",
-              formulaSnapshot: "baseSalary",
-              overrideFormula: null,
-              sortOrder: 10,
+    tx.payroll.findMany.mockResolvedValueOnce([] as never).mockResolvedValueOnce([
+      {
+        id: "pay_draft",
+        name: "Bảng lương T12/2026",
+        periodYear: 2026,
+        periodMonth: 12,
+        status: PAYROLL_STATUS.DRAFT,
+        items: [
+          {
+            id: "item_base",
+            source: "COMPONENT",
+            code: "actualBaseSalary",
+            formulaSnapshot: "baseSalary",
+            overrideFormula: null,
+            sortOrder: 10,
+          },
+          {
+            id: "item_pit",
+            source: "COMPONENT",
+            code: "pit",
+            formulaSnapshot: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)",
+            overrideFormula: null,
+            sortOrder: 20,
+          },
+        ],
+        payslips: [
+          {
+            id: "ps_1",
+            employeeId: "emp_1",
+            employee: {
+              id: "emp_1",
+              positionId: "pos_1",
+              employeeType: EmployeeType.FULL_TIME,
+              workScheduleType: WorkScheduleType.FULL_TIME,
             },
-            {
-              id: "item_pit",
-              source: "COMPONENT",
-              code: "pit",
-              formulaSnapshot: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)",
-              overrideFormula: null,
-              sortOrder: 20,
-            },
-          ],
-          payslips: [
-            {
-              id: "ps_1",
-              employeeId: "emp_1",
-              employee: {
-                id: "emp_1",
-                positionId: "pos_1",
-                employeeType: EmployeeType.FULL_TIME,
-                workScheduleType: WorkScheduleType.FULL_TIME,
-              },
-              details: [
-                { id: "d_base", payrollItemId: "item_base", code: "actualBaseSalary" },
-                { id: "d_pit", payrollItemId: "item_pit", code: "pit" },
-              ],
-            },
-          ],
-        },
-      ] as never)
+            details: [
+              { id: "d_base", payrollItemId: "item_base", code: "actualBaseSalary" },
+              { id: "d_pit", payrollItemId: "item_pit", code: "pit" },
+            ],
+          },
+        ],
+      },
+    ] as never)
 
     tx.payrollAdjustment.create.mockResolvedValue({
       id: "adj_1",
@@ -201,8 +199,20 @@ describe("PayrollAdjustmentService (Apply — Excel formula, isTaxable, Auto-Syn
     }
     tx.payrollItem.create.mockResolvedValue(newItem as never)
     tx.payrollItem.findMany.mockResolvedValue([
-      { id: "item_base", source: "COMPONENT", code: "actualBaseSalary", formulaSnapshot: "baseSalary", overrideFormula: null },
-      { id: "item_pit", source: "COMPONENT", code: "pit", formulaSnapshot: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)", overrideFormula: null },
+      {
+        id: "item_base",
+        source: "COMPONENT",
+        code: "actualBaseSalary",
+        formulaSnapshot: "baseSalary",
+        overrideFormula: null,
+      },
+      {
+        id: "item_pit",
+        source: "COMPONENT",
+        code: "pit",
+        formulaSnapshot: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)",
+        overrideFormula: null,
+      },
       newItem,
     ] as never)
 
@@ -211,9 +221,36 @@ describe("PayrollAdjustmentService (Apply — Excel formula, isTaxable, Auto-Syn
       employeeId: "emp_1",
       systemContextSnapshot: { baseSalary: 20_000_000 },
       details: [
-        { id: "d_base", payrollItemId: "item_base", adjustmentId: null, code: "actualBaseSalary", type: COMPONENT_TYPE.ADDITION, isTaxable: true, formulaUsed: "baseSalary", overrideFormula: null },
-        { id: "d_pit", payrollItemId: "item_pit", adjustmentId: null, code: "pit", type: COMPONENT_TYPE.DEDUCTION, isTaxable: false, formulaUsed: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)", overrideFormula: null },
-        { id: "d_adj", payrollItemId: "item_adj_1", adjustmentId: "adj_1", code: "bonus_kpi_2026", type: COMPONENT_TYPE.ADDITION, isTaxable: true, formulaUsed: "baseSalary * 0.1", overrideFormula: null },
+        {
+          id: "d_base",
+          payrollItemId: "item_base",
+          adjustmentId: null,
+          code: "actualBaseSalary",
+          type: COMPONENT_TYPE.ADDITION,
+          isTaxable: true,
+          formulaUsed: "baseSalary",
+          overrideFormula: null,
+        },
+        {
+          id: "d_pit",
+          payrollItemId: "item_pit",
+          adjustmentId: null,
+          code: "pit",
+          type: COMPONENT_TYPE.DEDUCTION,
+          isTaxable: false,
+          formulaUsed: "MAX(0, (totalTaxableIncome - 11000000) * 0.1)",
+          overrideFormula: null,
+        },
+        {
+          id: "d_adj",
+          payrollItemId: "item_adj_1",
+          adjustmentId: "adj_1",
+          code: "bonus_kpi_2026",
+          type: COMPONENT_TYPE.ADDITION,
+          isTaxable: true,
+          formulaUsed: "baseSalary * 0.1",
+          overrideFormula: null,
+        },
       ],
     } as never)
 

@@ -215,8 +215,7 @@ export const PAYROLL_AUDIT_ACTION = {
   ADJUSTMENT_REMOVED: "ADJUSTMENT_REMOVED",
   STATUS_CHANGED: "STATUS_CHANGED",
 } as const
-export type PayrollAuditAction =
-  (typeof PAYROLL_AUDIT_ACTION)[keyof typeof PAYROLL_AUDIT_ACTION]
+export type PayrollAuditAction = (typeof PAYROLL_AUDIT_ACTION)[keyof typeof PAYROLL_AUDIT_ACTION]
 
 /** Deduction reservation lifecycle for post-Net salary advance offsets. */
 export const ADVANCE_DEDUCTION_STATUS = {
@@ -236,8 +235,7 @@ export const SALARY_ADVANCE_STATUS = {
   REJECTED: "REJECTED",
   CANCELLED: "CANCELLED",
 } as const
-export type SalaryAdvanceStatus =
-  (typeof SALARY_ADVANCE_STATUS)[keyof typeof SALARY_ADVANCE_STATUS]
+export type SalaryAdvanceStatus = (typeof SALARY_ADVANCE_STATUS)[keyof typeof SALARY_ADVANCE_STATUS]
 
 export const SALARY_ADVANCE_STATUS_LABELS: Record<SalaryAdvanceStatus, string> = {
   PENDING: "Chờ duyệt",
@@ -253,8 +251,7 @@ export const SALARY_ADVANCE_SOURCE = {
   PERSONAL_REQUEST: "PERSONAL_REQUEST",
   COMPANY_BATCH: "COMPANY_BATCH",
 } as const
-export type SalaryAdvanceSource =
-  (typeof SALARY_ADVANCE_SOURCE)[keyof typeof SALARY_ADVANCE_SOURCE]
+export type SalaryAdvanceSource = (typeof SALARY_ADVANCE_SOURCE)[keyof typeof SALARY_ADVANCE_SOURCE]
 
 export const FORMULA_VALIDATION_STATUS = {
   IDLE: "IDLE",

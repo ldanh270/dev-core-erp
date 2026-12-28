@@ -1,5 +1,9 @@
 import { ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
-import { COMPONENT_SOURCE, COMPONENT_TYPE, COMPONENT_VALUE_TYPE } from "@/configs/entities/payroll.config.ts"
+import {
+  COMPONENT_SOURCE,
+  COMPONENT_TYPE,
+  COMPONENT_VALUE_TYPE,
+} from "@/configs/entities/payroll.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PayslipsSeeder } from "@/scripts/seeders/payroll-demo-payslips.seeder.ts"
 import { createEmptyContext } from "@/scripts/seeders/seed-context.ts"

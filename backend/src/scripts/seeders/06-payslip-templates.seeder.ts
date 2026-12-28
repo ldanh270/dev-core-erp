@@ -76,8 +76,13 @@ export class PayslipTemplatesSeeder implements ISeeder {
 
     const linkComponents = async (templateId: string, codes: readonly string[]) => {
       const validLinks = codes
-        .map((code, idx) => ({ componentId: componentIdByCode.get(code), sortOrder: (idx + 1) * 10 }))
-        .filter((item): item is { componentId: string; sortOrder: number } => Boolean(item.componentId))
+        .map((code, idx) => ({
+          componentId: componentIdByCode.get(code),
+          sortOrder: (idx + 1) * 10,
+        }))
+        .filter((item): item is { componentId: string; sortOrder: number } =>
+          Boolean(item.componentId),
+        )
 
       await prisma.$transaction([
         prisma.payslipTemplateComponent.deleteMany({ where: { templateId } }),
