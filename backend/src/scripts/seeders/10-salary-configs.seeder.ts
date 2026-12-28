@@ -5,6 +5,7 @@ import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { faker } from "@faker-js/faker"
+import { WorkScheduleType } from "@prisma/client"
 
 export class SalaryConfigsSeeder implements ISeeder {
   readonly name = "SalaryConfigs"
@@ -21,20 +22,33 @@ export class SalaryConfigsSeeder implements ISeeder {
       throw new Error("Missing required context (admin, employees, or payslip templates).")
     }
 
-    const templateId = payslipTemplateIds[0] // Use standard template
+    const templates = await prisma.payslipTemplate.findMany({
+      where: { isActive: true, deletedAt: null },
+    })
+    const ftTemplate =
+      templates.find((t) => t.defaultForSchedule === WorkScheduleType.FULL_TIME) ?? templates[0]
+    const ptTemplate =
+      templates.find((t) => t.defaultForSchedule === WorkScheduleType.PART_TIME) ?? ftTemplate
+
+    const fullEmployees = await prisma.employee.findMany({
+      where: { id: { in: employees.map((e) => e.id) } },
+      select: { id: true, position: true, username: true, workScheduleType: true },
+    })
+
     const salaryConfigMap: Record<string, string> = {}
 
-    const configs = []
-    for (const emp of employees) {
-      // Base salary based on role
-      let baseSalary = 10000000 // default 10M
-      if (emp.username === "admin" || emp.username === "general_manager") baseSalary = 40000000
-      else if (emp.username === "hr_manager") baseSalary = 30000000
-      else if (emp.position === "Team Leader" || emp.username === "team_leader")
-        baseSalary = 25000000
+    for (const emp of fullEmployees) {
+      const isPartTime = emp.workScheduleType === WorkScheduleType.PART_TIME
+      const templateId = isPartTime ? ptTemplate.id : ftTemplate.id
 
-      // Add some randomness
-      baseSalary += faker.number.int({ min: 0, max: 10 }) * 1000000
+      let baseSalary = isPartTime ? 0 : 10_000_000
+      if (!isPartTime) {
+        if (emp.username === "admin" || emp.username === "general_manager") baseSalary = 40_000_000
+        else if (emp.username === "hr_manager") baseSalary = 30_000_000
+        else if (emp.position === "Team Leader" || emp.username === "team_leader")
+          baseSalary = 25_000_000
+        baseSalary += faker.number.int({ min: 0, max: 10 }) * 1_000_000
+      }
 
       const config = await prisma.employeeSalaryConfig.create({
         data: {
@@ -48,10 +62,9 @@ export class SalaryConfigsSeeder implements ISeeder {
       })
 
       salaryConfigMap[emp.id] = config.id
-      configs.push(config)
     }
 
-    console.log(`  Seeded ${configs.length} salary configs.`)
+    console.log(`  Seeded ${Object.keys(salaryConfigMap).length} salary configs.`)
 
     return { salaryConfigMap }
   }

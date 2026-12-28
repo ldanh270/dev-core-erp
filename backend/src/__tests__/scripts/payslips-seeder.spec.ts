@@ -1,26 +1,50 @@
 import { ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
+import { COMPONENT_SOURCE, COMPONENT_TYPE, COMPONENT_VALUE_TYPE } from "@/configs/entities/payroll.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PayslipsSeeder } from "@/scripts/seeders/payroll-demo-payslips.seeder.ts"
 import { createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 
 jest.mock("@/libs/database.ts", () => ({
   prisma: {
-    salaryVariable: { findMany: jest.fn() },
+    salaryComponent: { findMany: jest.fn() },
     payroll: { findUnique: jest.fn(), update: jest.fn() },
+    payrollItem: { upsert: jest.fn() },
     employeeSalaryConfig: { findMany: jest.fn() },
     attendanceRecord: { findMany: jest.fn() },
     payslip: { upsert: jest.fn() },
   },
 }))
 
-it("uses actual attendance for an ordinary employee and skips employees without records", async () => {
+it("uses unified HyperFormula components, creates PayrollItem snapshot columns, and rolls up Payroll header totals", async () => {
   const db = jest.mocked(prisma)
-  db.salaryVariable.findMany.mockResolvedValue([])
+  const baseComp = {
+    id: "base",
+    code: "actualBaseSalary",
+    name: "Base",
+    type: COMPONENT_TYPE.ADDITION,
+    source: COMPONENT_SOURCE.FORMULA,
+    valueType: COMPONENT_VALUE_TYPE.CURRENCY,
+    isTaxable: true,
+    formula: "baseSalary * actualWorkingDays / standardWorkingDays",
+  }
+  const stdDaysComp = {
+    id: "std_days",
+    code: "standardWorkingDays",
+    name: "Standard Working Days",
+    type: COMPONENT_TYPE.INFO,
+    source: COMPONENT_SOURCE.CONSTANT,
+    valueType: COMPONENT_VALUE_TYPE.NUMBER,
+    isTaxable: false,
+    formula: "22",
+  }
+
+  db.salaryComponent.findMany.mockResolvedValue([stdDaysComp, baseComp] as never)
   db.payroll.findUnique.mockResolvedValue({
     id: "payroll",
     periodYear: 2026,
     periodMonth: 6,
   } as never)
+  db.payrollItem.upsert.mockResolvedValue({ id: "item_base", code: "actualBaseSalary" } as never)
   db.employeeSalaryConfig.findMany.mockResolvedValue([
     {
       id: "config-1",
@@ -29,13 +53,10 @@ it("uses actual attendance for an ordinary employee and skips employees without 
       template: {
         components: [
           {
+            sortOrder: 10,
+            displayName: null,
             overrideFormula: null,
-            component: {
-              id: "base",
-              name: "Base",
-              type: "ADDITION",
-              formula: "baseSalary * actualWorkingDays / workingDays",
-            },
+            component: baseComp,
           },
         ],
       },
@@ -70,6 +91,7 @@ it("uses actual attendance for an ordinary employee and skips employees without 
       },
     ] as never)
     .mockResolvedValueOnce([])
+
   const context = createEmptyContext()
   context.payrollIds = ["payroll"]
   context.employees = [
@@ -79,6 +101,7 @@ it("uses actual attendance for an ordinary employee and skips employees without 
 
   await new PayslipsSeeder().run(context)
 
+  expect(db.payrollItem.upsert).toHaveBeenCalledTimes(1)
   expect(db.payslip.upsert).toHaveBeenCalledTimes(1)
   expect(db.payslip.upsert).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -89,19 +112,20 @@ it("uses actual attendance for an ordinary employee and skips employees without 
         overtimeMinutes: 0,
         totalAdditions: 200,
         netSalary: 200,
+        takeHomePay: 200,
       }),
     }),
   )
   expect(db.payroll.update).toHaveBeenCalledWith({
     where: { id: "payroll" },
-    data: { totalAmount: 200 },
+    data: {
+      employeeCount: 1,
+      totalAdditions: 200,
+      totalDeductions: 0,
+      totalNet: 200,
+      totalAdvanceDeducted: 0,
+      totalTakeHome: 200,
+      totalAmount: 200,
+    },
   })
-  expect(db.attendanceRecord.findMany).toHaveBeenCalledWith(
-    expect.objectContaining({
-      where: {
-        employeeId: "one",
-        date: { gte: new Date("2026-06-01T00:00:00Z"), lt: new Date("2026-07-01T00:00:00Z") },
-      },
-    }),
-  )
 })

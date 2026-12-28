@@ -1,3 +1,4 @@
+import { PAYROLL_ITEM_SOURCE } from "@/configs/entities/payroll.config.ts"
 import { prisma } from "@/libs/database.ts"
 import {
   createPayrollDemoPayslipValues,
@@ -12,16 +13,14 @@ export class PayslipsSeeder implements ISeeder {
   readonly order = 16
 
   async run(context: SeedContext): Promise<Partial<SeedContext>> {
-    console.log("  Seeding payslips...")
+    console.log("  Seeding payslips (with PayrollItem snapshot columns & Header rollup)...")
     if (context.employees.length === 0 || context.payrollIds.length === 0)
       throw new Error("Missing required context (employees or payrolls).")
 
-    const variables = Object.fromEntries(
-      (await prisma.salaryVariable.findMany({ where: { isActive: true } })).map((variable) => [
-        variable.code,
-        Number(variable.value),
-      ]),
-    )
+    const activeComponents = await prisma.salaryComponent.findMany({
+      where: { isActive: true, deletedAt: null },
+    })
+
     let totalPayslipsSeeded = 0
 
     for (const payrollId of context.payrollIds) {
@@ -45,7 +44,73 @@ export class PayslipsSeeder implements ISeeder {
           configsByEmployee.set(config.employeeId, config)
       })
 
-      let payrollTotal = 0
+      // Collect union PayrollItems across all eligible templates
+      const unionColumns = new Map<
+        string,
+        {
+          componentId: string
+          code: string
+          name: string
+          type: (typeof activeComponents)[number]["type"]
+          valueType: (typeof activeComponents)[number]["valueType"]
+          isTaxable: boolean
+          formulaSnapshot: string
+          sortOrder: number
+        }
+      >()
+      for (const config of configsByEmployee.values()) {
+        for (const tc of config.template.components) {
+          if (!unionColumns.has(tc.component.code)) {
+            unionColumns.set(tc.component.code, {
+              componentId: tc.component.id,
+              code: tc.component.code,
+              name: tc.displayName ?? tc.component.name,
+              type: tc.component.type,
+              valueType: tc.component.valueType,
+              isTaxable: tc.component.isTaxable,
+              formulaSnapshot: tc.overrideFormula ?? tc.component.formula,
+              sortOrder: tc.sortOrder,
+            })
+          }
+        }
+      }
+
+      // Upsert PayrollItem snapshot columns for this payroll
+      const payrollItemIdByCode = new Map<string, string>()
+      for (const col of unionColumns.values()) {
+        const item = await prisma.payrollItem.upsert({
+          where: { payrollId_code: { payrollId: payroll.id, code: col.code } },
+          update: {
+            name: col.name,
+            type: col.type,
+            valueType: col.valueType,
+            isTaxable: col.isTaxable,
+            formulaSnapshot: col.formulaSnapshot,
+            sortOrder: col.sortOrder,
+          },
+          create: {
+            payrollId: payroll.id,
+            source: PAYROLL_ITEM_SOURCE.COMPONENT,
+            componentId: col.componentId,
+            code: col.code,
+            name: col.name,
+            type: col.type,
+            valueType: col.valueType,
+            isTaxable: col.isTaxable,
+            formulaSnapshot: col.formulaSnapshot,
+            sortOrder: col.sortOrder,
+          },
+        })
+        payrollItemIdByCode.set(col.code, item.id)
+      }
+
+      let sumAdditions = 0
+      let sumDeductions = 0
+      let sumNet = 0
+      let sumAdvance = 0
+      let sumTakeHome = 0
+      let employeeCount = 0
+
       for (const employee of context.employees) {
         const config = configsByEmployee.get(employee.id)
         if (!config) continue
@@ -57,39 +122,79 @@ export class PayslipsSeeder implements ISeeder {
           }),
         )
         if (!attendance) continue
-        const values = createPayrollDemoPayslipValues(config, attendance, variables)
-        payrollTotal += values.netSalary
+
+        const values = createPayrollDemoPayslipValues(config, attendance, activeComponents)
+        const detailsPayload = values.details
+          .map((d) => {
+            const payrollItemId = payrollItemIdByCode.get(d.code)
+            if (!payrollItemId) return null
+            return {
+              payrollItemId,
+              componentId: d.componentId,
+              code: d.code,
+              name: d.name,
+              type: d.type,
+              isTaxable: d.isTaxable,
+              formulaUsed: d.formulaUsed,
+              value: d.value,
+            }
+          })
+          .filter((d): d is NonNullable<typeof d> => d !== null)
 
         await prisma.payslip.upsert({
           where: { payrollId_employeeId: { payrollId: payroll.id, employeeId: employee.id } },
           update: {
             salaryConfigId: config.id,
             totalAdditions: values.totalAdditions,
+            totalTaxableIncome: values.totalTaxableIncome,
             totalDeductions: values.totalDeductions,
             netSalary: values.netSalary,
+            totalAdvanceDeducted: values.totalAdvanceDeducted,
+            takeHomePay: values.takeHomePay,
             workingDays: values.workingDays,
             absentDays: values.absentDays,
             overtimeMinutes: values.overtimeMinutes,
-            details: { deleteMany: {}, create: values.details },
+            systemContextSnapshot: values.systemContextSnapshot,
+            details: { deleteMany: {}, create: detailsPayload },
           },
           create: {
             payrollId: payroll.id,
             employeeId: employee.id,
             salaryConfigId: config.id,
             totalAdditions: values.totalAdditions,
+            totalTaxableIncome: values.totalTaxableIncome,
             totalDeductions: values.totalDeductions,
             netSalary: values.netSalary,
+            totalAdvanceDeducted: values.totalAdvanceDeducted,
+            takeHomePay: values.takeHomePay,
             workingDays: values.workingDays,
             absentDays: values.absentDays,
             overtimeMinutes: values.overtimeMinutes,
-            details: { create: values.details },
+            systemContextSnapshot: values.systemContextSnapshot,
+            details: { create: detailsPayload },
           },
         })
+
+        sumAdditions += values.totalAdditions
+        sumDeductions += values.totalDeductions
+        sumNet += values.netSalary
+        sumAdvance += values.totalAdvanceDeducted
+        sumTakeHome += values.takeHomePay
+        employeeCount += 1
         totalPayslipsSeeded += 1
       }
+
       await prisma.payroll.update({
         where: { id: payroll.id },
-        data: { totalAmount: payrollTotal },
+        data: {
+          employeeCount,
+          totalAdditions: sumAdditions,
+          totalDeductions: sumDeductions,
+          totalNet: sumNet,
+          totalAdvanceDeducted: sumAdvance,
+          totalTakeHome: sumTakeHome,
+          totalAmount: sumTakeHome,
+        },
       })
     }
 

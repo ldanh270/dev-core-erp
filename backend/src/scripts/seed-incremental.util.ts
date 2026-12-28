@@ -82,10 +82,6 @@ async function shouldSkipSeederInternal(name: string): Promise<boolean> {
       count = await prisma.salaryComponent.count()
       return count > 0
 
-    case "SalaryVariables":
-      count = await prisma.salaryVariable.count()
-      return count > 0
-
     case "PayslipTemplates":
       count = await prisma.payslipTemplate.count()
       return count > 0

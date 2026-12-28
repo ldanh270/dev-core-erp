@@ -50,7 +50,7 @@ export type ILeaveAdjustmentType = (typeof LEAVE_ADJUSTMENT_TYPE_VALUES)[number]
 export const LEAVE_POLICY_DEFAULTS = {
   ANNUAL_QUOTA_DAYS: 12,
   QUOTA_FORMULA:
-    "IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + FLOOR(seniorityYears / 5)",
+    "IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + INT(seniorityYears / 5)",
   CARRY_OVER_ENABLED: true,
   MAX_CARRY_OVER_DAYS: 5,
   CARRY_OVER_FORMULA: "MIN(prevRemaining, maxCarryOver)",
