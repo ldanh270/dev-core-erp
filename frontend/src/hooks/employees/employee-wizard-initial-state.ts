@@ -102,6 +102,8 @@ export function getInitialWizardFormData(defaultEmployeeCode: string): IEmployee
     employeeType: "FULL_TIME",
     workScheduleType: "FULL_TIME",
     managerId: "",
+    salaryTemplateId: "",
+    baseSalary: 0,
 
     username: defaultEmployeeCode.toLowerCase(),
     password: "Password@123",

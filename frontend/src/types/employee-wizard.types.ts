@@ -68,6 +68,8 @@ export interface IEmployeeWizardFormData {
   employeeType: string
   workScheduleType: string
   managerId: string
+  salaryTemplateId?: string
+  baseSalary?: number
 
   // Account credentials
   username: string

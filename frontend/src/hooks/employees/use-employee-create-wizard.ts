@@ -1,9 +1,11 @@
 import { ROUTES } from "@/config/routes.config"
+import { API_ENDPOINTS } from "@/config/api.config"
 import {
   useCreateEmployee,
   useNextEmployeeCode,
 } from "@/hooks/employees/queries/use-employee-query"
 import { useLocale } from "@/hooks/use-locale"
+import apiClient from "@/lib/api-client"
 import {
   getBioFieldError,
   getJobFieldError,
@@ -20,7 +22,7 @@ import type {
 } from "@/types/employee-wizard.types"
 import type { EmployeeType, WorkScheduleType } from "@/types/employee.types"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import {
   createEducationItem,
@@ -60,25 +62,25 @@ export function useEmployeeCreateWizard() {
 
   const createEmployeeMutation = useCreateEmployee()
 
-  const updateField = <K extends keyof IEmployeeWizardFormData>(
-    field: K,
-    value: IEmployeeWizardFormData[K],
-  ) => {
-    if (field === "employeeCode") {
-      setHasEditedCode(true)
-    }
-    setFormData((prev) => {
-      const next = { ...prev, [field]: value }
-      const effectiveCode = prev.employeeCode || fetchedNextCode || DEFAULT_FALLBACK_CODE
-      if (field === "autoGenUsername" && value === true) {
-        next.username = effectiveCode.toLowerCase()
+  const updateField = useCallback(
+    <K extends keyof IEmployeeWizardFormData>(field: K, value: IEmployeeWizardFormData[K]) => {
+      if (field === "employeeCode") {
+        setHasEditedCode(true)
       }
-      if (field === "employeeCode" && prev.autoGenUsername) {
-        next.username = String(value).trim().toLowerCase()
-      }
-      return next
-    })
-  }
+      setFormData((prev) => {
+        const next = { ...prev, [field]: value }
+        const effectiveCode = prev.employeeCode || fetchedNextCode || DEFAULT_FALLBACK_CODE
+        if (field === "autoGenUsername" && value === true) {
+          next.username = effectiveCode.toLowerCase()
+        }
+        if (field === "employeeCode" && prev.autoGenUsername) {
+          next.username = String(value).trim().toLowerCase()
+        }
+        return next
+      })
+    },
+    [fetchedNextCode],
+  )
 
   // Education helpers
   const addEducation = () =>
@@ -201,7 +203,7 @@ export function useEmployeeCreateWizard() {
 
     try {
       const normalizedUsername = formData.username.trim().toLowerCase()
-      await createEmployeeMutation.mutateAsync({
+      const createdResponse = (await createEmployeeMutation.mutateAsync({
         fullName: formData.fullName,
         email: formData.email || `${normalizedUsername}@company.com`,
         username: normalizedUsername,
@@ -217,7 +219,28 @@ export function useEmployeeCreateWizard() {
         address: formData.permanentAddress || formData.currentAddress || undefined,
         startDate: formData.startDate,
         dateOfBirth: formData.dateOfBirth || undefined,
-      })
+      })) as { id?: string; data?: { id?: string } } | undefined
+
+      const createdEmployeeId = createdResponse?.id ?? createdResponse?.data?.id
+      if (createdEmployeeId && formData.salaryTemplateId) {
+        try {
+          await apiClient.post(
+            `${API_ENDPOINTS.PAYROLL.EMPLOYEE_SALARY_CONFIG}/${createdEmployeeId}/salary-config`,
+            {
+              templateId: formData.salaryTemplateId,
+              baseSalary: Number(formData.baseSalary ?? 0),
+              effectiveFrom: formData.startDate
+                ? new Date(formData.startDate).toISOString()
+                : new Date().toISOString(),
+              note: "Khởi tạo tự động khi tạo hồ sơ nhân viên",
+            },
+          )
+        } catch {
+          toast.warning(
+            "Đã tạo nhân viên nhưng chưa thể gắn cấu hình lương ban đầu; vui lòng thiết lập ở mục Cấu hình lương NV.",
+          )
+        }
+      }
 
       toast.success(t("employees:directoryWizard.wizard.toasts.createSuccess"))
       setIsConfirmModalOpen(false)

@@ -17,14 +17,17 @@ import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useRoles } from "@/hooks/security/queries/use-security-query"
 import { useLocale } from "@/hooks/use-locale"
+import { usePermission } from "@/hooks/use-permission"
 import { usePositions } from "@/hooks/use-position-query"
+import { usePayslipTemplates } from "@/hooks/payroll/use-payslip-templates"
+import { getDefaultPayslipTemplate } from "@/lib/api/payroll.api"
 import { getJobFieldError } from "@/lib/employee-form-validation"
 import { cn } from "@/lib/utils"
 import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
 import type { IEmployee } from "@/types/employee.types"
 import type { IRole } from "@/types/security.types"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import { ChevronDown, ChevronUp } from "lucide-react"
 
@@ -77,6 +80,107 @@ export function JobTab({ formData, updateField, hasAttemptedSubmit }: IJobTabPro
       />
 
       <JobAccountSection formData={formData} updateField={updateField} roles={roles} />
+
+      <JobPayrollOnboardingSection formData={formData} updateField={updateField} />
+    </div>
+  )
+}
+
+function JobPayrollOnboardingSection({
+  formData,
+  updateField,
+}: {
+  formData: IEmployeeWizardFormData
+  updateField: <K extends keyof IEmployeeWizardFormData>(
+    field: K,
+    value: IEmployeeWizardFormData[K],
+  ) => void
+}) {
+  const { hasPermission } = usePermission()
+  const canConfigurePayroll = hasPermission("payroll.create")
+  const [openPayroll, setOpenPayroll] = useState(true)
+  const [hasManualTemplateChoice, setHasManualTemplateChoice] = useState(false)
+  const { data: templates = [] } = usePayslipTemplates()
+
+  useEffect(() => {
+    if (!canConfigurePayroll || hasManualTemplateChoice) return
+    let cancelled = false
+    void getDefaultPayslipTemplate({
+      employeeType: formData.employeeType || undefined,
+      workScheduleType: formData.workScheduleType || undefined,
+    })
+      .then((tpl) => {
+        if (!cancelled && tpl?.id) {
+          updateField("salaryTemplateId", tpl.id)
+        }
+      })
+      .catch(() => {
+        // Ignore if user lacks payroll.read or no default template configured
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [canConfigurePayroll, formData.employeeType, formData.workScheduleType, hasManualTemplateChoice, updateField])
+
+  if (!canConfigurePayroll) return null
+
+  return (
+    <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
+      <button
+        type="button"
+        onClick={() => setOpenPayroll(!openPayroll)}
+        className="w-full px-6 py-4 flex items-center justify-between bg-muted/50 border-b border-border text-left font-semibold text-sm text-foreground"
+      >
+        <div className="flex items-center gap-2">
+          <span className="text-muted-foreground">
+            {openPayroll ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </span>
+          <h2 className="font-semibold text-foreground">
+            Cấu hình lương ban đầu (Tự động chọn theo mẫu mặc định)
+          </h2>
+        </div>
+      </button>
+
+      {openPayroll && (
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Mẫu phiếu lương áp dụng</Label>
+            <Select
+              value={formData.salaryTemplateId || "NONE"}
+              onValueChange={(v) => {
+                setHasManualTemplateChoice(true)
+                updateField("salaryTemplateId", v === "NONE" ? "" : v)
+              }}
+            >
+              <SelectTrigger className="rounded-full h-10 bg-muted/40">
+                <SelectValue placeholder="Chọn mẫu phiếu lương" />
+              </SelectTrigger>
+              <SelectContent className="rounded-xl">
+                <SelectItem value="NONE">Thiết lập sau</SelectItem>
+                {templates.map((tpl) => (
+                  <SelectItem key={tpl.id} value={tpl.id}>
+                    {tpl.name}
+                    {tpl.isDefault ? " (Mặc định)" : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="text-xs font-medium">Lương cơ bản ban đầu (VND)</Label>
+            <Input
+              type="number"
+              min={0}
+              step={500000}
+              value={formData.baseSalary ?? 0}
+              onChange={(e) => updateField("baseSalary", Math.max(0, Number(e.target.value) || 0))}
+              placeholder="VD: 15000000"
+              className="rounded-full bg-muted/40"
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }
