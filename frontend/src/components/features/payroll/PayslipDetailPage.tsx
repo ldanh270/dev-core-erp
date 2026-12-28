@@ -10,7 +10,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
+import { ADVANCE_DEDUCTION_STATUS, COMPONENT_TYPE } from "@/config/entities/payroll.config"
 import { useLocale } from "@/hooks/use-locale"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayslip } from "@/types/payroll.types"
@@ -154,7 +154,9 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
                           {ded.advance?.reason || "Tạm ứng lương"}
                         </span>
                         <Badge variant="outline" className="text-[10px]">
-                          {ded.status === "CONFIRMED" ? "Đã chốt trừ" : "Tạm giữ (Chờ thanh toán)"}
+                          {ded.status === ADVANCE_DEDUCTION_STATUS.CONFIRMED
+                            ? "Đã chốt trừ"
+                            : "Tạm giữ (Chờ thanh toán)"}
                         </Badge>
                       </div>
                       {ded.advance && (
