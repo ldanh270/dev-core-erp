@@ -8,47 +8,33 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import {
-  PAYROLL_SCOPE_LABELS,
+  PAYROLL_SCOPE_OPTIONS,
   PAYROLL_SCOPE_TYPE,
   type PayrollScopeType,
 } from "@/config/entities/payroll.config"
-import { usePositions } from "@/hooks/use-position-query"
-import apiClient from "@/lib/api-client"
+import {
+  PAYROLL_SCOPE_EMPLOYEE_TYPE_OPTIONS,
+  PAYROLL_SCOPE_WORK_SCHEDULE_OPTIONS,
+  usePayrollScopeSelector,
+} from "@/hooks/payroll/use-payroll-scope-selector"
 import type { IPayrollScopeTargets } from "@/types/payroll.types"
 
-import { useQuery } from "@tanstack/react-query"
-
-const EMPLOYEE_TYPE_OPTIONS = [
-  { value: "FULL_TIME", label: "Toàn thời gian (Full-time)" },
-  { value: "PART_TIME", label: "Bán thời gian (Part-time)" },
-  { value: "CONTRACTOR", label: "Cộng tác viên (Contractor)" },
-  { value: "INTERN", label: "Thực tập sinh (Intern)" },
-] as const
-
-const WORK_SCHEDULE_OPTIONS = [
-  { value: "FULL_TIME", label: "Lịch Full-time" },
-  { value: "PART_TIME", label: "Lịch Part-time" },
-] as const
-
-interface IActiveEmployeeOption {
-  id: string
-  fullName: string
-  employeeCode?: string | null
-  position?: string | null
-}
-
+/** Props contract for `PayrollScopeSelector`. */
 export interface IPayrollScopeSelectorProps {
   scopeType: PayrollScopeType
   targets: IPayrollScopeTargets
   onScopeTypeChange: (next: PayrollScopeType) => void
   onTargetsChange: (next: IPayrollScopeTargets) => void
-  /** Optional map of employeeId -> existing payroll name to hide/disable in EMPLOYEES mode. */
+  /** Optional map of employeeId -> existing payroll name to hide in EMPLOYEES mode. */
   excludedEmployeeReasons?: ReadonlyMap<string, string>
   disabled?: boolean
 }
 
 /**
  * Reusable scope selector shared by GeneratePayrollModal, PayrollAdjustments, and SalaryAdvanceBatches.
+ * UI only; reference data fetching and target mutation helpers live in `usePayrollScopeSelector`.
+ *
+ * @param props - Current scope selection and change handlers (`IPayrollScopeSelectorProps`).
  */
 export function PayrollScopeSelector({
   scopeType,
@@ -58,28 +44,14 @@ export function PayrollScopeSelector({
   excludedEmployeeReasons,
   disabled = false,
 }: IPayrollScopeSelectorProps) {
-  const { data: positions } = usePositions()
-  const { data: employees } = useQuery({
-    queryKey: ["payroll-scope-active-employees"],
-    queryFn: async () => {
-      const res = await apiClient.get<{ data: IActiveEmployeeOption[] | { data: IActiveEmployeeOption[] } }>(
-        "/employees",
-        { params: { status: "ACTIVE", limit: 200 } },
-      )
-      const payload = res.data.data
-      return Array.isArray(payload) ? payload : (payload?.data ?? [])
-    },
-    enabled: scopeType === PAYROLL_SCOPE_TYPE.EMPLOYEES,
-    staleTime: 60_000,
-  })
-
-  const toggleArrayValue = (key: keyof IPayrollScopeTargets, value: string) => {
-    const current = targets[key] ?? []
-    const next = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value]
-    onTargetsChange({ ...targets, [key]: next })
-  }
+  const {
+    positions,
+    employees,
+    togglePositionId,
+    toggleEmployeeType,
+    toggleWorkScheduleType,
+    toggleEmployeeId,
+  } = usePayrollScopeSelector({ scopeType, targets, onTargetsChange })
 
   return (
     <div className="space-y-3">
@@ -97,9 +69,9 @@ export function PayrollScopeSelector({
             <SelectValue placeholder="Chọn phạm vi áp dụng" />
           </SelectTrigger>
           <SelectContent className="rounded-xl">
-            {(Object.keys(PAYROLL_SCOPE_LABELS) as PayrollScopeType[]).map((key) => (
-              <SelectItem key={key} value={key}>
-                {PAYROLL_SCOPE_LABELS[key]}
+            {PAYROLL_SCOPE_OPTIONS.map((opt) => (
+              <SelectItem key={opt.value} value={opt.value}>
+                {opt.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -118,7 +90,7 @@ export function PayrollScopeSelector({
                 className="size-4 accent-primary rounded border-border cursor-pointer"
                 checked={(targets.positionIds ?? []).includes(pos.id)}
                 disabled={disabled}
-                onChange={() => toggleArrayValue("positionIds", pos.id)}
+                onChange={() => togglePositionId(pos.id)}
               />
               <span>{pos.name}</span>
             </label>
@@ -128,7 +100,7 @@ export function PayrollScopeSelector({
 
       {scopeType === PAYROLL_SCOPE_TYPE.EMPLOYEE_TYPE && (
         <div className="rounded-xl border border-border p-3 space-y-2 bg-muted/20">
-          {EMPLOYEE_TYPE_OPTIONS.map((opt) => (
+          {PAYROLL_SCOPE_EMPLOYEE_TYPE_OPTIONS.map((opt) => (
             <label
               key={opt.value}
               className="flex items-center gap-2.5 text-sm cursor-pointer select-none"
@@ -138,7 +110,7 @@ export function PayrollScopeSelector({
                 className="size-4 accent-primary rounded border-border cursor-pointer"
                 checked={(targets.employeeTypes ?? []).includes(opt.value)}
                 disabled={disabled}
-                onChange={() => toggleArrayValue("employeeTypes", opt.value)}
+                onChange={() => toggleEmployeeType(opt.value)}
               />
               <span>{opt.label}</span>
             </label>
@@ -148,7 +120,7 @@ export function PayrollScopeSelector({
 
       {scopeType === PAYROLL_SCOPE_TYPE.WORK_SCHEDULE_TYPE && (
         <div className="rounded-xl border border-border p-3 space-y-2 bg-muted/20">
-          {WORK_SCHEDULE_OPTIONS.map((opt) => (
+          {PAYROLL_SCOPE_WORK_SCHEDULE_OPTIONS.map((opt) => (
             <label
               key={opt.value}
               className="flex items-center gap-2.5 text-sm cursor-pointer select-none"
@@ -158,7 +130,7 @@ export function PayrollScopeSelector({
                 className="size-4 accent-primary rounded border-border cursor-pointer"
                 checked={(targets.workScheduleTypes ?? []).includes(opt.value)}
                 disabled={disabled}
-                onChange={() => toggleArrayValue("workScheduleTypes", opt.value)}
+                onChange={() => toggleWorkScheduleType(opt.value)}
               />
               <span>{opt.label}</span>
             </label>
@@ -181,7 +153,7 @@ export function PayrollScopeSelector({
                     className="size-4 accent-primary rounded border-border cursor-pointer"
                     checked={(targets.employeeIds ?? []).includes(emp.id)}
                     disabled={disabled}
-                    onChange={() => toggleArrayValue("employeeIds", emp.id)}
+                    onChange={() => toggleEmployeeId(emp.id)}
                   />
                   <span className="font-medium">{emp.fullName}</span>
                   {emp.employeeCode && (

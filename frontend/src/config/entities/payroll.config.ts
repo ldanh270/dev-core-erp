@@ -178,6 +178,55 @@ export const PAYROLL_SCOPE_LABELS: Record<PayrollScopeType, string> = {
   EMPLOYEES: "Nhân viên chỉ định",
 }
 
+/** Ordered scope dimension options for Select dropdowns without dynamic object indexing. */
+export const PAYROLL_SCOPE_OPTIONS: ReadonlyArray<{ value: PayrollScopeType; label: string }> = [
+  { value: PAYROLL_SCOPE_TYPE.ALL, label: PAYROLL_SCOPE_LABELS.ALL },
+  { value: PAYROLL_SCOPE_TYPE.POSITION, label: PAYROLL_SCOPE_LABELS.POSITION },
+  { value: PAYROLL_SCOPE_TYPE.EMPLOYEE_TYPE, label: PAYROLL_SCOPE_LABELS.EMPLOYEE_TYPE },
+  { value: PAYROLL_SCOPE_TYPE.WORK_SCHEDULE_TYPE, label: PAYROLL_SCOPE_LABELS.WORK_SCHEDULE_TYPE },
+  { value: PAYROLL_SCOPE_TYPE.EMPLOYEES, label: PAYROLL_SCOPE_LABELS.EMPLOYEES },
+]
+
+/** Safely resolves localized label for a `PayrollScopeType` without dynamic object indexing. */
+export function getPayrollScopeLabel(scopeType: string): string {
+  switch (scopeType) {
+    case PAYROLL_SCOPE_TYPE.ALL:
+      return PAYROLL_SCOPE_LABELS.ALL
+    case PAYROLL_SCOPE_TYPE.POSITION:
+      return PAYROLL_SCOPE_LABELS.POSITION
+    case PAYROLL_SCOPE_TYPE.EMPLOYEE_TYPE:
+      return PAYROLL_SCOPE_LABELS.EMPLOYEE_TYPE
+    case PAYROLL_SCOPE_TYPE.WORK_SCHEDULE_TYPE:
+      return PAYROLL_SCOPE_LABELS.WORK_SCHEDULE_TYPE
+    case PAYROLL_SCOPE_TYPE.EMPLOYEES:
+      return PAYROLL_SCOPE_LABELS.EMPLOYEES
+    default:
+      return scopeType
+  }
+}
+
+/** Audited lifecycle and formula mutation actions recorded in `PayrollAuditLog`. */
+export const PAYROLL_AUDIT_ACTION = {
+  GENERATED: "GENERATED",
+  RECALCULATED: "RECALCULATED",
+  COLUMN_FORMULA_UPDATED: "COLUMN_FORMULA_UPDATED",
+  CELL_FORMULA_UPDATED: "CELL_FORMULA_UPDATED",
+  ADJUSTMENT_SYNCED: "ADJUSTMENT_SYNCED",
+  ADJUSTMENT_REMOVED: "ADJUSTMENT_REMOVED",
+  STATUS_CHANGED: "STATUS_CHANGED",
+} as const
+export type PayrollAuditAction =
+  (typeof PAYROLL_AUDIT_ACTION)[keyof typeof PAYROLL_AUDIT_ACTION]
+
+/** Deduction reservation lifecycle for post-Net salary advance offsets. */
+export const ADVANCE_DEDUCTION_STATUS = {
+  RESERVED: "RESERVED",
+  CONFIRMED: "CONFIRMED",
+  RELEASED: "RELEASED",
+} as const
+export type AdvanceDeductionStatus =
+  (typeof ADVANCE_DEDUCTION_STATUS)[keyof typeof ADVANCE_DEDUCTION_STATUS]
+
 export const SALARY_ADVANCE_STATUS = {
   PENDING: "PENDING",
   APPROVED: "APPROVED",
@@ -250,4 +299,5 @@ export const PAYROLL_QUERY_KEYS = {
   MY_SALARY_ADVANCES: ["my-salary-advances"] as const,
   SALARY_ADVANCE_BATCHES: ["salary-advance-batches"] as const,
   TERMINATED_ADVANCE_DEBT: ["terminated-advance-debt"] as const,
+  SCOPE_ACTIVE_EMPLOYEES: ["payroll-scope-active-employees"] as const,
 } as const
