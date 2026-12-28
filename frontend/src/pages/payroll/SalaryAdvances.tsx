@@ -57,7 +57,7 @@ import { usePermission } from "@/hooks/use-permission"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayrollScopeTargets, IPreviewAdvanceBatchResult } from "@/types/payroll.types"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 
 import {
   AlertTriangle,
@@ -104,6 +104,39 @@ export default function SalaryAdvances() {
   const { data: allAdvances } = useSalaryAdvances()
   const { data: batches } = useSalaryAdvanceBatches()
   const { data: terminatedDebts } = useTerminatedAdvanceDebt()
+
+  const outstandingDebtByEmployee = useMemo(() => {
+    const map = new Map<string, number>()
+    for (const adv of allAdvances ?? []) {
+      if (
+        adv.status === SALARY_ADVANCE_STATUS.DISBURSED ||
+        adv.status === SALARY_ADVANCE_STATUS.PARTIALLY_DEDUCTED
+      ) {
+        map.set(adv.employeeId, (map.get(adv.employeeId) ?? 0) + Number(adv.remainingAmount ?? 0))
+      }
+    }
+    return map
+  }, [allAdvances])
+
+  const myOutstandingDebt = useMemo(
+    () =>
+      (myAdvances ?? []).reduce((sum, adv) => {
+        if (
+          adv.status === SALARY_ADVANCE_STATUS.DISBURSED ||
+          adv.status === SALARY_ADVANCE_STATUS.PARTIALLY_DEDUCTED
+        ) {
+          return sum + Number(adv.remainingAmount ?? 0)
+        }
+        return sum
+      }, 0),
+    [myAdvances],
+  )
+
+  const myBaseSalary = useMemo(() => {
+    const raw = myAdvances?.find((a) => a.employee?.salaryConfigs?.[0]?.baseSalary)?.employee
+      ?.salaryConfigs?.[0]?.baseSalary
+    return raw ? Number(raw) : 0
+  }, [myAdvances])
 
   const requestMutation = useRequestPersonalAdvance()
   const cancelMutation = useCancelPersonalAdvance()
@@ -316,74 +349,108 @@ export default function SalaryAdvances() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {allAdvances?.map((adv) => (
-                    <TableRow key={adv.id}>
-                      <TableCell className="font-medium">
-                        <div>{adv.employee?.fullName}</div>
-                        <div className="text-xs text-muted-foreground">
-                          {adv.employee?.employeeCode}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-[10px]">
-                          {adv.source === "COMPANY_BATCH" ? "Đợt công ty" : "Cá nhân"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        T{adv.deductStartMonth}/{adv.deductStartYear}
-                      </TableCell>
-                      <TableCell className="max-w-56 truncate" title={adv.reason}>
-                        {adv.reason}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold tabular-nums">
-                        {formatCurrency(adv.amount)}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold text-amber-600 tabular-nums">
-                        {formatCurrency(adv.remainingAmount)}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <StatusPill
-                          label={SALARY_ADVANCE_STATUS_LABELS[adv.status]}
-                          variant={getAdvanceStatusVariant(adv.status)}
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {canApprove && adv.status === SALARY_ADVANCE_STATUS.PENDING && (
-                            <>
+                  {allAdvances?.map((adv) => {
+                    const baseSalary = Number(adv.employee?.salaryConfigs?.[0]?.baseSalary ?? 0)
+                    const currentDebt = outstandingDebtByEmployee.get(adv.employeeId) ?? 0
+                    const projectedTotal =
+                      adv.status === SALARY_ADVANCE_STATUS.PENDING
+                        ? currentDebt + Number(adv.amount ?? 0)
+                        : currentDebt
+                    const exceedsBase = baseSalary > 0 && projectedTotal > baseSalary
+                    const exceedsHalfBase =
+                      !exceedsBase &&
+                      adv.status === SALARY_ADVANCE_STATUS.PENDING &&
+                      baseSalary > 0 &&
+                      projectedTotal > baseSalary * 0.5
+
+                    return (
+                      <TableRow key={adv.id}>
+                        <TableCell className="font-medium">
+                          <div>{adv.employee?.fullName}</div>
+                          <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            {adv.employee?.employeeCode && <span>{adv.employee.employeeCode}</span>}
+                            {baseSalary > 0 && (
+                              <span>LCB: {formatCurrency(baseSalary)}</span>
+                            )}
+                            {currentDebt > 0 && (
+                              <span className="text-amber-600 dark:text-amber-400">
+                                Đang nợ: {formatCurrency(currentDebt)}
+                              </span>
+                            )}
+                          </div>
+                          {(exceedsBase || exceedsHalfBase) && (
+                            <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
+                              <AlertTriangle className="size-3 shrink-0" />
+                              {exceedsBase
+                                ? "Tổng nợ dự kiến vượt lương cơ bản"
+                                : "Tổng nợ dự kiến vượt 50% lương cơ bản"}
+                            </div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-[10px]">
+                            {adv.source === "COMPANY_BATCH" ? "Đợt công ty" : "Cá nhân"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="font-mono text-xs">
+                          T{adv.deductStartMonth}/{adv.deductStartYear}
+                        </TableCell>
+                        <TableCell className="max-w-56 truncate" title={adv.reason}>
+                          {adv.reason}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {formatCurrency(adv.amount)}
+                        </TableCell>
+                        <TableCell className="text-right font-semibold text-amber-600 tabular-nums">
+                          {formatCurrency(adv.remainingAmount)}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          <StatusPill
+                            label={SALARY_ADVANCE_STATUS_LABELS[adv.status]}
+                            variant={getAdvanceStatusVariant(adv.status)}
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            {canApprove && adv.status === SALARY_ADVANCE_STATUS.PENDING && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 px-2 text-emerald-600"
+                                  onClick={() => approveMutation.mutate(adv.id)}
+                                >
+                                  <CheckCircle2 className="size-3.5 mr-1" /> Duyệt
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="h-7 px-2 text-destructive"
+                                  onClick={() =>
+                                    rejectMutation.mutate({
+                                      id: adv.id,
+                                      reason: "Không đủ điều kiện",
+                                    })
+                                  }
+                                >
+                                  <XCircle className="size-3.5 mr-1" /> Từ chối
+                                </Button>
+                              </>
+                            )}
+                            {canApprove && adv.status === SALARY_ADVANCE_STATUS.APPROVED && (
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-emerald-600"
-                                onClick={() => approveMutation.mutate(adv.id)}
+                                className="h-7 px-2.5 rounded-full text-xs"
+                                onClick={() => disburseMutation.mutate(adv.id)}
                               >
-                                <CheckCircle2 className="size-3.5 mr-1" /> Duyệt
+                                <Banknote className="size-3.5 mr-1" /> Giải ngân
                               </Button>
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 px-2 text-destructive"
-                                onClick={() =>
-                                  rejectMutation.mutate({ id: adv.id, reason: "Không đủ điều kiện" })
-                                }
-                              >
-                                <XCircle className="size-3.5 mr-1" /> Từ chối
-                              </Button>
-                            </>
-                          )}
-                          {canApprove && adv.status === SALARY_ADVANCE_STATUS.APPROVED && (
-                            <Button
-                              size="sm"
-                              className="h-7 px-2.5 rounded-full text-xs"
-                              onClick={() => disburseMutation.mutate(adv.id)}
-                            >
-                              <Banknote className="size-3.5 mr-1" /> Giải ngân
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })}
                   {(!allAdvances || allAdvances.length === 0) && (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
@@ -532,6 +599,31 @@ export default function SalaryAdvances() {
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRequestSubmit} className="space-y-4">
+            <div className="rounded-xl border border-border bg-muted/30 p-3 text-xs space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-muted-foreground">Dư nợ tạm ứng hiện tại</span>
+                <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                  {formatCurrency(myOutstandingDebt)}
+                </span>
+              </div>
+              {myBaseSalary > 0 && (
+                <div className="flex items-center justify-between">
+                  <span className="text-muted-foreground">Lương cơ bản hiện tại</span>
+                  <span className="font-semibold tabular-nums">{formatCurrency(myBaseSalary)}</span>
+                </div>
+              )}
+              {myBaseSalary > 0 &&
+                myOutstandingDebt + (Number(reqAmount) || 0) > myBaseSalary && (
+                  <div className="pt-1 flex items-start gap-1.5 text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
+                    <span>
+                      Tổng mức ứng và dư nợ vượt lương cơ bản — phần chưa trừ hết sẽ tự động chuyển
+                      sang kỳ lương kế tiếp.
+                    </span>
+                  </div>
+                )}
+            </div>
+
             <div className="space-y-1.5">
               <Label>Số tiền muốn tạm ứng (VND) *</Label>
               <Input

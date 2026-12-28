@@ -370,6 +370,7 @@ export interface ISalaryAdvance {
     email: string
     status: string
     position?: string | null
+    salaryConfigs?: Array<{ baseSalary: number | string }>
   }
   batch?: { id: string; name: string } | null
   approvedBy?: { id: string; fullName: string } | null

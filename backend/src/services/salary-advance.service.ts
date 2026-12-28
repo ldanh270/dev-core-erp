@@ -51,6 +51,12 @@ const ADVANCE_DETAIL_INCLUDE = {
       email: true,
       status: true,
       position: true,
+      salaryConfigs: {
+        where: { effectiveTo: null },
+        orderBy: { effectiveFrom: "desc" as const },
+        take: 1,
+        select: { baseSalary: true },
+      },
     },
   },
   batch: { select: { id: true, name: true } },

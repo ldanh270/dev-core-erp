@@ -488,6 +488,7 @@ export type SalaryAdvanceWithDetails = SalaryAdvance & {
     email: string
     status: string
     position: string | null
+    salaryConfigs?: Array<{ baseSalary: Prisma.Decimal | number }>
   }
   batch?: { id: string; name: string } | null
   approvedBy?: { id: string; fullName: string } | null
