@@ -32,6 +32,7 @@ import {
   useDeletePayrollAdjustment,
   usePayrollAdjustments,
   usePreviewPayrollAdjustment,
+  useUpdatePayrollAdjustment,
 } from "@/hooks/payroll/use-payroll-adjustments"
 import { formatCurrency } from "@/lib/utils"
 import type {
@@ -40,9 +41,28 @@ import type {
   IPreviewPayrollAdjustmentResult,
 } from "@/types/payroll.types"
 
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 
-import { AlertTriangle, CheckCircle2, Inbox, Plus, Sparkles, Trash2 } from "lucide-react"
+import { AlertTriangle, CheckCircle2, Inbox, Pencil, Plus, Sparkles, Trash2 } from "lucide-react"
+
+/** Reconstructs structured scope targets from persisted PayrollAdjustmentTarget rows. */
+function mapAdjustmentTargetsToScope(
+  rows: IPayrollAdjustment["targets"] | undefined,
+): IPayrollScopeTargets {
+  if (!rows || rows.length === 0) return {}
+  const positionIds = rows.map((r) => r.positionId).filter((v): v is string => Boolean(v))
+  const employeeTypes = rows.map((r) => r.employeeType).filter((v): v is string => Boolean(v))
+  const workScheduleTypes = rows
+    .map((r) => r.workScheduleType)
+    .filter((v): v is string => Boolean(v))
+  const employeeIds = rows.map((r) => r.employeeId).filter((v): v is string => Boolean(v))
+  return {
+    ...(positionIds.length > 0 ? { positionIds } : {}),
+    ...(employeeTypes.length > 0 ? { employeeTypes } : {}),
+    ...(workScheduleTypes.length > 0 ? { workScheduleTypes } : {}),
+    ...(employeeIds.length > 0 ? { employeeIds } : {}),
+  }
+}
 
 /**
  * PayrollAdjustments — Manages independent period-scoped bonus/penalty items (`Apply`)
@@ -54,6 +74,7 @@ export default function PayrollAdjustments() {
 
   const [search, setSearch] = useState("")
   const [modalOpen, setModalOpen] = useState(false)
+  const [editingAdjustment, setEditingAdjustment] = useState<IPayrollAdjustment | null>(null)
 
   // Form state
   const [name, setName] = useState("")
@@ -70,7 +91,42 @@ export default function PayrollAdjustments() {
   const { data: adjustments, isLoading } = usePayrollAdjustments({ search: search || undefined })
   const previewMutation = usePreviewPayrollAdjustment()
   const createMutation = useCreatePayrollAdjustment()
+  const updateMutation = useUpdatePayrollAdjustment()
   const deleteMutation = useDeletePayrollAdjustment()
+
+  const resetForm = useCallback(() => {
+    setEditingAdjustment(null)
+    setName("")
+    setPeriodMonth(currentMonth)
+    setPeriodYear(currentYear)
+    setType("ADDITION")
+    setIsTaxable(true)
+    setFormula("")
+    setReason("")
+    setScopeType(PAYROLL_SCOPE_TYPE.ALL)
+    setTargets({})
+    setPreview(null)
+  }, [currentMonth, currentYear])
+
+  const openCreateModal = useCallback(() => {
+    resetForm()
+    setModalOpen(true)
+  }, [resetForm])
+
+  const openEditModal = useCallback((item: IPayrollAdjustment) => {
+    setEditingAdjustment(item)
+    setName(item.name)
+    setPeriodMonth(item.periodMonth)
+    setPeriodYear(item.periodYear)
+    setType(item.type)
+    setIsTaxable(item.isTaxable)
+    setFormula(item.formula)
+    setReason(item.reason)
+    setScopeType(item.scopeType)
+    setTargets(mapAdjustmentTargetsToScope(item.targets))
+    setPreview(null)
+    setModalOpen(true)
+  }, [])
 
   const handlePreview = async () => {
     if (!name.trim() || !formula.trim() || !reason.trim()) return
@@ -88,9 +144,9 @@ export default function PayrollAdjustments() {
     setPreview(res)
   }
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    await createMutation.mutateAsync({
+    const payload = {
       name: name.trim(),
       periodMonth,
       periodYear,
@@ -100,13 +156,17 @@ export default function PayrollAdjustments() {
       reason: reason.trim(),
       scopeType,
       targets,
-    })
+    }
+    if (editingAdjustment) {
+      await updateMutation.mutateAsync({ id: editingAdjustment.id, ...payload })
+    } else {
+      await createMutation.mutateAsync(payload)
+    }
     setModalOpen(false)
-    setName("")
-    setFormula("")
-    setReason("")
-    setPreview(null)
+    resetForm()
   }
+
+  const isSaving = createMutation.isPending || updateMutation.isPending
 
   const columns = useMemo<IDataTableColumn<IPayrollAdjustment>[]>(
     () => [
@@ -180,22 +240,34 @@ export default function PayrollAdjustments() {
       {
         id: "actions",
         header: "",
-        width: "70px",
+        width: "100px",
         align: "right",
         cell: (item) => (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-8 rounded-full text-destructive hover:bg-destructive/10"
-            onClick={() => deleteMutation.mutate(item.id)}
-            disabled={deleteMutation.isPending}
-          >
-            <Trash2 className="size-4" />
-          </Button>
+          <div className="inline-flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-full text-muted-foreground hover:text-foreground"
+              aria-label="Chỉnh sửa khoản phát sinh"
+              onClick={() => openEditModal(item)}
+            >
+              <Pencil className="size-4" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-8 rounded-full text-destructive hover:bg-destructive/10"
+              aria-label="Xóa khoản phát sinh"
+              onClick={() => deleteMutation.mutate(item.id)}
+              disabled={deleteMutation.isPending}
+            >
+              <Trash2 className="size-4" />
+            </Button>
+          </div>
         ),
       },
     ],
-    [deleteMutation],
+    [deleteMutation, openEditModal],
   )
 
   return (
@@ -207,7 +279,7 @@ export default function PayrollAdjustments() {
         primaryAction={{
           label: "Tạo khoản phát sinh",
           icon: Plus,
-          onClick: () => setModalOpen(true),
+          onClick: openCreateModal,
         }}
         search={{
           placeholder: "Tìm theo tên khoản, mã hoặc lý do...",
@@ -217,6 +289,7 @@ export default function PayrollAdjustments() {
         columns={columns}
         data={adjustments ?? []}
         keyExtractor={(item) => item.id}
+        onRowClick={openEditModal}
         isLoading={isLoading}
         emptyState={{
           icon: Inbox,
@@ -225,16 +298,27 @@ export default function PayrollAdjustments() {
         }}
       />
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
+      <Dialog
+        open={modalOpen}
+        onOpenChange={(open) => {
+          setModalOpen(open)
+          if (!open) resetForm()
+        }}
+      >
         <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-xl">
           <DialogHeader>
-            <DialogTitle>Tạo khoản phát sinh kỳ lương</DialogTitle>
+            <DialogTitle>
+              {editingAdjustment ? "Chỉnh sửa khoản phát sinh kỳ lương" : "Tạo khoản phát sinh kỳ lương"}
+            </DialogTitle>
             <DialogDescription>
               Hỗ trợ nhập số cố định hoặc công thức Excel (vd: <code>baseSalary * 0.1</code>).
+              {editingAdjustment
+                ? " Nếu kỳ đã có bảng lương nháp (DRAFT), thay đổi sẽ tự động đồng bộ và tính lại."
+                : ""}
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreate} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-1 space-y-1.5">
                 <Label>Tên khoản *</Label>
@@ -375,11 +459,15 @@ export default function PayrollAdjustments() {
                   !name.trim() ||
                   !formula.trim() ||
                   !reason.trim() ||
-                  createMutation.isPending ||
+                  isSaving ||
                   Boolean(preview && preview.lockedPayrollsBlocking.length > 0)
                 }
               >
-                {createMutation.isPending ? "Đang lưu..." : "Lưu & Áp dụng"}
+                {isSaving
+                  ? "Đang lưu..."
+                  : editingAdjustment
+                    ? "Cập nhật & Đồng bộ"
+                    : "Lưu & Áp dụng"}
               </Button>
             </DialogFooter>
           </form>
