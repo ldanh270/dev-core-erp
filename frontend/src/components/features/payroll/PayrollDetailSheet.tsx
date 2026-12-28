@@ -436,10 +436,10 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-muted/60 border-b border-border">
-                      <th className="sticky left-0 z-20 bg-muted/95 px-3 py-2.5 text-center font-semibold text-muted-foreground border-r border-border w-10">
+                      <th className="sticky left-0 z-20 bg-muted px-3 py-2.5 text-center font-semibold text-muted-foreground border-r border-border w-10">
                         #
                       </th>
-                      <th className="sticky left-10 z-20 bg-muted/95 px-3 py-2.5 text-left font-semibold text-foreground border-r border-border min-w-48">
+                      <th className="sticky left-10 z-20 bg-muted px-3 py-2.5 text-left font-semibold text-foreground border-r border-border min-w-48">
                         Nhân viên
                       </th>
                       {items.map((item) => {
@@ -485,7 +485,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                       <th className="px-3 py-2.5 text-right font-semibold text-amber-700 dark:text-amber-400 border-r border-border whitespace-nowrap min-w-28">
                         Tạm ứng
                       </th>
-                      <th className="sticky right-0 z-20 bg-primary/10 px-3 py-2.5 text-right font-bold text-primary whitespace-nowrap min-w-36 border-l border-primary/20">
+                      <th className="sticky right-0 z-20 bg-muted px-3 py-2.5 text-right font-bold text-primary whitespace-nowrap min-w-36 border-l border-primary/20 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.12)]">
                         Thực nhận
                       </th>
                     </tr>
@@ -576,7 +576,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                               ? `-${formatCurrency(ps.totalAdvanceDeducted ?? 0)}`
                               : "—"}
                           </td>
-                          <td className="sticky right-0 z-10 bg-primary/5 px-3 py-2.5 text-right font-bold text-primary tabular-nums border-l border-primary/20">
+                          <td className="sticky right-0 z-10 bg-card px-3 py-2.5 text-right font-bold text-primary tabular-nums border-l border-primary/20 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.12)]">
                             {formatCurrency(ps.takeHomePay ?? ps.netSalary)}
                           </td>
                         </tr>
@@ -600,7 +600,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                       <tr className="bg-muted/70 border-t-2 border-border font-bold">
                         <td
                           colSpan={2}
-                          className="sticky left-0 z-10 bg-muted/95 px-3 py-2.5 text-right uppercase text-[11px] border-r border-border"
+                          className="sticky left-0 z-10 bg-muted px-3 py-2.5 text-right uppercase text-[11px] border-r border-border"
                         >
                           Tổng cộng ({payslips.length} NV)
                         </td>
@@ -624,7 +624,7 @@ export function PayrollDetailSheet({ payrollId, onClose }: IPayrollDetailSheetPr
                         <td className="px-3 py-2.5 text-right text-amber-700 dark:text-amber-400 border-r border-border tabular-nums">
                           {formatCurrency(payroll.totalAdvanceDeducted ?? 0)}
                         </td>
-                        <td className="sticky right-0 z-10 bg-primary/15 px-3 py-2.5 text-right text-primary tabular-nums border-l border-primary/20">
+                        <td className="sticky right-0 z-10 bg-muted px-3 py-2.5 text-right text-primary tabular-nums border-l border-primary/20 shadow-[-6px_0_12px_-6px_rgba(0,0,0,0.12)]">
                           {formatCurrency(payroll.totalTakeHome ?? payroll.totalAmount)}
                         </td>
                       </tr>

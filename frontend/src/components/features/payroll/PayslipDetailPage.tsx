@@ -69,38 +69,38 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
           defaultValue="daily-work"
           className="bg-background border border-border rounded-card overflow-hidden shadow-none gap-0"
         >
-          <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <TabsList className="w-full sm:w-auto justify-start flex-wrap h-auto">
-              <TabsTrigger value="daily-work" className="gap-2">
-                <Clock className="size-4" />
+          <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <TabsList className="w-full sm:w-auto max-w-full justify-start overflow-x-auto flex-nowrap h-auto">
+              <TabsTrigger value="daily-work" className="gap-1.5 whitespace-nowrap">
+                <Clock className="size-4 shrink-0" />
                 {t("payroll:managementPayslips.payslipDetail.tabs.dailyWork")}
               </TabsTrigger>
-              <TabsTrigger value="additions" className="gap-2">
-                <DollarSign className="size-4" />
+              <TabsTrigger value="additions" className="gap-1.5 whitespace-nowrap">
+                <DollarSign className="size-4 shrink-0" />
                 {t("payroll:managementPayslips.payslipDetail.tabs.additions")}
-                <span className="hidden md:inline text-success">
+                <span className="hidden xl:inline text-success">
                   +{formatCurrency(payslip.totalAdditions)}
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="deductions" className="gap-2">
-                <Activity className="size-4" />
+              <TabsTrigger value="deductions" className="gap-1.5 whitespace-nowrap">
+                <Activity className="size-4 shrink-0" />
                 {t("payroll:managementPayslips.payslipDetail.tabs.deductions")}
-                <span className="hidden md:inline text-destructive">
+                <span className="hidden xl:inline text-destructive">
                   -{formatCurrency(payslip.totalDeductions)}
                 </span>
               </TabsTrigger>
-              <TabsTrigger value="advances" className="gap-2">
-                <Wallet className="size-4" />
+              <TabsTrigger value="advances" className="gap-1.5 whitespace-nowrap">
+                <Wallet className="size-4 shrink-0" />
                 Tạm ứng
                 {Number(payslip.totalAdvanceDeducted ?? 0) > 0 && (
-                  <span className="hidden md:inline text-amber-600 dark:text-amber-400">
+                  <span className="hidden xl:inline text-amber-600 dark:text-amber-400">
                     -{formatCurrency(payslip.totalAdvanceDeducted ?? 0)}
                   </span>
                 )}
               </TabsTrigger>
               {partTimeBreakdown.length > 0 && (
-                <TabsTrigger value="part-time" className="gap-2">
-                  <Briefcase className="size-4" />
+                <TabsTrigger value="part-time" className="gap-1.5 whitespace-nowrap">
+                  <Briefcase className="size-4 shrink-0" />
                   Dự án (PT)
                 </TabsTrigger>
               )}
@@ -239,7 +239,7 @@ export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipD
             })
           : undefined
       }
-      widthClassName="w-full sm:max-w-3xl"
+      widthClassName="w-full sm:max-w-4xl"
       contentClassName="p-modal-body"
       footerActions={
         <Button type="button" variant="outline" onClick={onClose}>

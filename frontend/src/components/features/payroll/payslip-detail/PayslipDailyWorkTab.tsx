@@ -57,27 +57,27 @@ export function PayslipDailyWorkTab({
   return (
     <div className="max-h-95 overflow-auto">
       <Table>
-        <TableHeader className="sticky top-0 z-10 bg-muted/40">
+        <TableHeader className="sticky top-0 z-10 bg-muted">
           <TableRow>
-            <TableHead>
+            <TableHead className="whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.date")}
             </TableHead>
-            <TableHead>
+            <TableHead className="whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.shift")}
             </TableHead>
-            <TableHead>
+            <TableHead className="whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.status")}
             </TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-right whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.workHours")}
             </TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-right whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.overtime")}
             </TableHead>
-            <TableHead className="text-right">
+            <TableHead className="text-right whitespace-nowrap">
               {t("payroll:managementPayslips.payslipDetail.dailyWork.columns.lateEarly")}
             </TableHead>
-            <TableHead className="w-12" />
+            <TableHead className="w-10" />
           </TableRow>
         </TableHeader>
         <TableBody>
