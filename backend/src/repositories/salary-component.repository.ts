@@ -1,10 +1,11 @@
 import {
   ICreateSalaryComponentDTO,
+  ISalaryComponentFilter,
   ISalaryComponentRepository,
   IUpdateSalaryComponentDTO,
 } from "@/types/payroll.types.ts"
 
-import { ComponentType, PrismaClient, SalaryComponent } from "@prisma/client"
+import { Prisma, PrismaClient, SalaryComponent } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
@@ -16,29 +17,50 @@ export class PrismaSalaryComponentRepository
     super(prisma)
   }
 
-  async findAll(filter: { type?: ComponentType; isActive?: boolean }): Promise<SalaryComponent[]> {
+  async findAll(filter: ISalaryComponentFilter): Promise<SalaryComponent[]> {
+    const where: Prisma.SalaryComponentWhereInput = { deletedAt: null }
+    if (filter.type) where.type = filter.type
+    if (filter.source) where.source = filter.source
+    if (filter.isActive !== undefined) where.isActive = filter.isActive
+
     return this.prisma.salaryComponent.findMany({
-      where: filter,
-      orderBy: { createdAt: "desc" },
+      where,
+      orderBy: [{ source: "asc" }, { type: "asc" }, { createdAt: "desc" }],
     })
   }
 
   async findById(id: string): Promise<SalaryComponent | null> {
-    return this.prisma.salaryComponent.findUnique({
-      where: { id },
+    return this.prisma.salaryComponent.findFirst({
+      where: { id, deletedAt: null },
+    })
+  }
+
+  async findByCode(code: string): Promise<SalaryComponent | null> {
+    return this.prisma.salaryComponent.findFirst({
+      where: { code, deletedAt: null },
+    })
+  }
+
+  async findActiveAll(): Promise<SalaryComponent[]> {
+    return this.prisma.salaryComponent.findMany({
+      where: { isActive: true, deletedAt: null },
+      orderBy: [{ source: "asc" }, { code: "asc" }],
     })
   }
 
   async create(
-    data: ICreateSalaryComponentDTO & { createdById: string },
+    data: ICreateSalaryComponentDTO & { code: string; createdById: string },
   ): Promise<SalaryComponent> {
     return this.prisma.salaryComponent.create({
       data: {
-        ...(data.code ? { code: data.code } : {}),
+        code: data.code,
         name: data.name,
         type: data.type,
-        ...(data.valueType ? { valueType: data.valueType } : {}),
+        source: data.source ?? "FORMULA",
+        valueType: data.valueType ?? "CURRENCY",
         formula: data.formula,
+        isTaxable: data.isTaxable ?? data.type === "ADDITION",
+        isSystem: false,
         description: data.description,
         createdById: data.createdById,
       },
@@ -51,8 +73,10 @@ export class PrismaSalaryComponentRepository
       data: {
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(data.type !== undefined ? { type: data.type } : {}),
+        ...(data.source !== undefined ? { source: data.source } : {}),
         ...(data.valueType !== undefined ? { valueType: data.valueType } : {}),
         ...(data.formula !== undefined ? { formula: data.formula } : {}),
+        ...(data.isTaxable !== undefined ? { isTaxable: data.isTaxable } : {}),
         ...(data.description !== undefined ? { description: data.description } : {}),
         ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
       },
@@ -60,27 +84,22 @@ export class PrismaSalaryComponentRepository
   }
 
   async softDelete(id: string): Promise<void> {
-    await this.prisma.salaryComponent.delete({
+    await this.prisma.salaryComponent.update({
       where: { id },
+      data: { isActive: false, deletedAt: new Date() },
     })
   }
 
-  /** Counts template and payslip references preventing deletion of a salary component. */
-  async countUsages(
-    componentId: string,
-  ): Promise<{ templateUsages: number; payslipUsages: number }> {
-    const [templateUsages, payslipUsages] = await Promise.all([
+  async countUsages(componentId: string): Promise<{
+    templateUsages: number
+    payrollItemUsages: number
+    payslipUsages: number
+  }> {
+    const [templateUsages, payrollItemUsages, payslipUsages] = await Promise.all([
       this.prisma.payslipTemplateComponent.count({ where: { componentId } }),
+      this.prisma.payrollItem.count({ where: { componentId } }),
       this.prisma.payslipDetail.count({ where: { componentId } }),
     ])
-    return { templateUsages, payslipUsages }
-  }
-
-  /** Returns active global salary variables used during formula validation. */
-  async findActiveVariables(): Promise<Array<{ code: string; value: unknown }>> {
-    return this.prisma.salaryVariable.findMany({
-      where: { isActive: true },
-      select: { code: true, value: true },
-    })
+    return { templateUsages, payrollItemUsages, payslipUsages }
   }
 }

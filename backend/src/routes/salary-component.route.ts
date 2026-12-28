@@ -17,8 +17,10 @@ salaryComponentRoutes.use(authenticate)
 salaryComponentRoutes.use(requirePermission("payroll.read"))
 
 salaryComponentRoutes.get("/", controller.listComponents)
+salaryComponentRoutes.get("/formula-catalog", controller.getFormulaCatalog)
 salaryComponentRoutes.post("/", requirePermission("payroll.create"), controller.createComponent)
 salaryComponentRoutes.put("/:id", requirePermission("payroll.update"), controller.updateComponent)
+salaryComponentRoutes.patch("/:id", requirePermission("payroll.update"), controller.updateComponent)
 salaryComponentRoutes.delete(
   "/:id",
   requirePermission("payroll.delete"),
@@ -26,7 +28,12 @@ salaryComponentRoutes.delete(
 )
 salaryComponentRoutes.post(
   "/validate",
-  requirePermission("payroll.create"),
+  requirePermission("payroll.read"),
+  controller.validateFormula,
+)
+salaryComponentRoutes.post(
+  "/validate-formula",
+  requirePermission("payroll.read"),
   controller.validateFormula,
 )
 

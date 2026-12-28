@@ -19,6 +19,7 @@ const SALARY_CONFIG_ACTIVE_INCLUDE = {
         include: {
           component: true,
         },
+        orderBy: { sortOrder: "asc" },
       },
     },
   },

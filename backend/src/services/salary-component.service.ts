@@ -1,85 +1,151 @@
-import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
+import {
+  COMPONENT_SOURCE,
+  COMPONENT_TYPE,
+  SAMPLE_SYSTEM_COMPONENT_CONTEXT,
+} from "@/configs/entities/payroll.config.ts"
+import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
+  type IFormulaEngineService,
+  type IFormulaNode,
+  type IFormulaValidationResult,
+  formulaEngineService,
+} from "@/services/formula-engine.service.ts"
+import {
   ICreateSalaryComponentDTO,
-  IFormulaContext,
+  IFormulaCatalogResponse,
+  ISalaryComponentFilter,
   ISalaryComponentRepository,
   ISalaryComponentService,
   IUpdateSalaryComponentDTO,
 } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
-import { validateFormula as validateFormulaExpr } from "@/utils/formula-engine.util.ts"
 
-import { ComponentType, SalaryComponent } from "@prisma/client"
+import { SalaryComponent } from "@prisma/client"
+
+function generateCodeFromName(name: string): string {
+  const cleaned = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .replace(/[^a-zA-Z0-9\s_]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+
+  if (cleaned.length === 0) return `comp_${Date.now()}`
+  const camel = cleaned
+    .map((word, idx) =>
+      idx === 0
+        ? word.toLowerCase()
+        : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(),
+    )
+    .join("")
+  return /^[a-zA-Z_]/.test(camel) ? camel : `c_${camel}`
+}
 
 export class SalaryComponentService implements ISalaryComponentService {
-  constructor(private componentRepo: ISalaryComponentRepository) {}
+  constructor(
+    private readonly componentRepo: ISalaryComponentRepository,
+    private readonly formulaEngine: IFormulaEngineService = formulaEngineService,
+  ) {}
 
-  /**
-   * Process business logic for listComponents.
-   *
-   * @param filter - The filter parameter
-   * @returns Returns the result of type Promise<{ name: string; id: string; code: string; type: $Enums.ComponentType; valueType: $Enums.ComponentValueType; formula: string; description: string | null; isActive: boolean; createdById: string; createdAt: Date; updatedAt: Date; }[]>
-   */
-  async listComponents(filter: {
-    type?: ComponentType
-    isActive?: boolean
-  }): Promise<SalaryComponent[]> {
+  async listComponents(filter: ISalaryComponentFilter): Promise<SalaryComponent[]> {
     return this.componentRepo.findAll(filter)
   }
 
-  /**
-   * Process business logic for createComponent.
-   *
-   * @param data - The data parameter
-   * @param createdById - The createdById parameter
-   * @returns Returns the result of type Promise<{ name: string; id: string; code: string; type: $Enums.ComponentType; valueType: $Enums.ComponentValueType; formula: string; description: string | null; isActive: boolean; createdById: string; createdAt: Date; updatedAt: Date; }>
-   * @throws AppError if a business logic error occurs or data is not found
-   */
   async createComponent(
     data: ICreateSalaryComponentDTO,
     createdById: string,
   ): Promise<SalaryComponent> {
-    const { valid, error } = await this.validateFormula(data.formula)
-    if (!valid) {
+    const resolvedCode = data.code?.trim() || generateCodeFromName(data.name)
+    if (!this.formulaEngine.isValidIdentifier(resolvedCode)) {
       throw new AppError(
-        PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(error || "Unknown error"),
+        PAYROLL_MESSAGES.ERRORS.INVALID_COMPONENT_CODE,
         HttpStatusCode.BAD_REQUEST,
         ErrorLayer.SERVICE,
       )
     }
-    return this.componentRepo.create({ ...data, createdById })
+
+    const existingCode = await this.componentRepo.findByCode(resolvedCode)
+    if (existingCode) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_CODE_EXISTS,
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const validation = await this.validateFormula(data.formula, resolvedCode)
+    if (!validation.valid) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(validation.error || "Unknown error"),
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    const isConstant =
+      data.source === COMPONENT_SOURCE.CONSTANT ||
+      (data.source === undefined && this.formulaEngine.normalizeFormula(data.formula).isLiteralNumber)
+
+    return this.componentRepo.create({
+      ...data,
+      code: resolvedCode,
+      source: data.source ?? (isConstant ? COMPONENT_SOURCE.CONSTANT : COMPONENT_SOURCE.FORMULA),
+      isTaxable:
+        data.type === COMPONENT_TYPE.ADDITION ? (data.isTaxable ?? true) : false,
+      createdById,
+    })
   }
 
-  /**
-   * Process business logic for updateComponent.
-   *
-   * @param id - The id parameter
-   * @param data - The data parameter
-   * @returns Returns the result of type Promise<{ name: string; id: string; code: string; type: $Enums.ComponentType; valueType: $Enums.ComponentValueType; formula: string; description: string | null; isActive: boolean; createdById: string; createdAt: Date; updatedAt: Date; }>
-   * @throws AppError if a business logic error occurs or data is not found
-   */
   async updateComponent(id: string, data: IUpdateSalaryComponentDTO): Promise<SalaryComponent> {
-    if (data.formula) {
-      const { valid, error } = await this.validateFormula(data.formula)
-      if (!valid) {
+    const existing = await this.componentRepo.findById(id)
+    if (!existing) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_NOT_FOUND,
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    if (existing.isSystem || existing.source === COMPONENT_SOURCE.SYSTEM) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_SYSTEM_LOCKED,
+        HttpStatusCode.FORBIDDEN,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    if (data.isActive === false) {
+      await this.assertNotReferencedByOtherComponents(existing.code)
+    }
+
+    if (data.formula !== undefined) {
+      const validation = await this.validateFormula(data.formula, existing.code)
+      if (!validation.valid) {
         throw new AppError(
-          PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(error || "Unknown error"),
+          PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(validation.error || "Unknown error"),
           HttpStatusCode.BAD_REQUEST,
           ErrorLayer.SERVICE,
         )
       }
     }
-    return this.componentRepo.update(id, data)
+
+    const nextType = data.type ?? existing.type
+    const nextIsTaxable =
+      nextType === COMPONENT_TYPE.ADDITION
+        ? (data.isTaxable ?? existing.isTaxable)
+        : false
+
+    return this.componentRepo.update(id, {
+      ...data,
+      isTaxable: nextIsTaxable,
+    })
   }
 
-  /**
-   * Delete a salary component from the system configuration.
-   *
-   * @param id - The id parameter
-   * @returns Returns nothing (void)
-   */
   async deleteComponent(id: string): Promise<void> {
     const existing = await this.componentRepo.findById(id)
     if (!existing) {
@@ -90,8 +156,19 @@ export class SalaryComponentService implements ISalaryComponentService {
       )
     }
 
-    const { templateUsages, payslipUsages } = await this.componentRepo.countUsages(id)
-    if (templateUsages > 0 || payslipUsages > 0) {
+    if (existing.isSystem || existing.source === COMPONENT_SOURCE.SYSTEM) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_SYSTEM_LOCKED,
+        HttpStatusCode.FORBIDDEN,
+        ErrorLayer.SERVICE,
+      )
+    }
+
+    await this.assertNotReferencedByOtherComponents(existing.code)
+
+    const { templateUsages, payrollItemUsages, payslipUsages } =
+      await this.componentRepo.countUsages(id)
+    if (templateUsages > 0 || payrollItemUsages > 0 || payslipUsages > 0) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_IN_USE,
         HttpStatusCode.CONFLICT,
@@ -99,50 +176,64 @@ export class SalaryComponentService implements ISalaryComponentService {
       )
     }
 
-    return this.componentRepo.softDelete(id)
+    await this.componentRepo.softDelete(id)
   }
 
-  /**
-   * Analyze and validate the mathematical salary calculation formula.
-   *
-   * @param formula - The formula parameter
-   * @returns Returns the result of type Promise<{ valid: boolean; error?: string | undefined; }>
-   * @throws AppError if a business logic error occurs or data is not found
-   */
-  async validateFormula(formula: string): Promise<{ valid: boolean; error?: string }> {
-    const globalVariables = await this.componentRepo.findActiveVariables()
-    const variablesContext: Record<string, number> = {}
-    globalVariables.forEach((v) => {
-      variablesContext[v.code] = Number(v.value)
-    })
+  async validateFormula(formula: string, code?: string): Promise<IFormulaValidationResult> {
+    const activeComponents = await this.componentRepo.findActiveAll()
+    const nodes = this.buildSampleValidationNodes(activeComponents)
+    return this.formulaEngine.validateComponentFormula(code ?? "", formula, nodes)
+  }
 
-    const testContext: Record<string, number> = {
-      baseSalary: 10_000_000,
-      workingDays: 22,
-      actualWorkingDays: 22,
-      absentDays: 0,
-      paidLeaveDays: 0,
-      unpaidLeaveDays: 0,
-      encashedLeaveDays: 0,
-      overtimeMinutes: 0,
-      lateMinutes: 0,
-      earlyLeaveMinutes: 0,
-      holidayDays: 0,
-      totalWorkMinutes: 10_560,
-      totalWorkHours: 176,
-      totalAdditions: 10_000_000,
-      totalDeductions: 0,
-      ...variablesContext,
+  async getFormulaCatalog(): Promise<IFormulaCatalogResponse> {
+    const activeComponents = await this.componentRepo.findActiveAll()
+    return {
+      functions: this.formulaEngine.listSupportedFunctions(),
+      components: activeComponents.map((c) => ({
+        id: c.id,
+        code: c.code,
+        name: c.name,
+        type: c.type,
+        source: c.source,
+        valueType: c.valueType,
+        formula: c.formula,
+        isTaxable: c.isTaxable,
+        description: c.description,
+      })),
+    }
+  }
+
+  private buildSampleValidationNodes(activeComponents: readonly SalaryComponent[]): IFormulaNode[] {
+    const nodes: IFormulaNode[] = Object.entries(SAMPLE_SYSTEM_COMPONENT_CONTEXT).map(
+      ([code, value]) => ({ code, value }),
+    )
+
+    for (const comp of activeComponents) {
+      if (comp.source === COMPONENT_SOURCE.SYSTEM) continue
+      nodes.push({ code: comp.code, formula: comp.formula })
     }
 
-    const result = validateFormulaExpr(formula, testContext)
-    if (!result.valid) {
-      const error =
-        result.error === "Formula must evaluate to a finite number"
-          ? PAYROLL_MESSAGES.ERRORS.FORMULA_MUST_BE_NUMBER
-          : result.error
-      return { valid: false, error }
+    return nodes
+  }
+
+  private async assertNotReferencedByOtherComponents(targetCode: string): Promise<void> {
+    const activeComponents = await this.componentRepo.findActiveAll()
+    const targetLower = targetCode.toLowerCase()
+    const dependents = activeComponents
+      .filter((c) => c.source !== COMPONENT_SOURCE.SYSTEM && c.code.toLowerCase() !== targetLower)
+      .filter((c) =>
+        this.formulaEngine
+          .extractIdentifiers(c.formula)
+          .some((id) => id.toLowerCase() === targetLower),
+      )
+      .map((c) => c.code)
+
+    if (dependents.length > 0) {
+      throw new AppError(
+        PAYROLL_MESSAGES.ERRORS.SALARY_COMPONENT_REFERENCED_BY(dependents),
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
     }
-    return { valid: true }
   }
 }

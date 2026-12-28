@@ -1,81 +1,116 @@
-import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
+import {
+  COMPONENT_SOURCE,
+  SAMPLE_SYSTEM_COMPONENT_CONTEXT,
+} from "@/configs/entities/payroll.config.ts"
+import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import {
+  type IFormulaEngineService,
+  type IFormulaNode,
+  formulaEngineService,
+} from "@/services/formula-engine.service.ts"
 import {
   ICreatePayslipTemplateDTO,
   IPayslipTemplateRepository,
   IPayslipTemplateService,
+  ISalaryComponentRepository,
   IUpdatePayslipTemplateDTO,
   PayslipTemplateWithComponents,
 } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
-export class PayslipTemplateService implements IPayslipTemplateService {
-  constructor(private templateRepo: IPayslipTemplateRepository) {}
+import type { EmployeeType, WorkScheduleType } from "@prisma/client"
 
-  /**
-   * Process business logic for listTemplates.
-   *
-   * @param filter - The filter parameter
-   * @returns Returns the result of type Promise<PayslipTemplateWithComponents[]>
-   */
+export class PayslipTemplateService implements IPayslipTemplateService {
+  constructor(
+    private readonly templateRepo: IPayslipTemplateRepository,
+    private readonly componentRepo?: Pick<ISalaryComponentRepository, "findActiveAll">,
+    private readonly formulaEngine: IFormulaEngineService = formulaEngineService,
+  ) {}
+
   async listTemplates(filter: { isActive?: boolean }): Promise<PayslipTemplateWithComponents[]> {
     return this.templateRepo.findAll(filter)
   }
 
-  /**
-   * Process business logic for createTemplate.
-   *
-   * @param data - The data parameter
-   * @param createdById - The createdById parameter
-   * @returns Returns the result of type Promise<PayslipTemplateWithComponents>
-   * @throws AppError if a business logic error occurs or data is not found
-   */
+  async getDefaultTemplate(filter: {
+    employeeType?: EmployeeType
+    workScheduleType?: WorkScheduleType
+  }): Promise<PayslipTemplateWithComponents | null> {
+    return this.templateRepo.findDefaultForEmployee(filter)
+  }
+
   async createTemplate(
     data: ICreatePayslipTemplateDTO,
     createdById: string,
   ): Promise<PayslipTemplateWithComponents> {
+    await this.validateOverrideFormulas(data.components)
+
     const template = await this.templateRepo.create(data, createdById)
     const fullTemplate = await this.templateRepo.findById(template.id)
-    if (!fullTemplate)
+    if (!fullTemplate) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.TEMPLATE_NOT_FOUND_CREATE,
         HttpStatusCode.NOT_FOUND,
         ErrorLayer.SERVICE,
       )
+    }
     return fullTemplate
   }
 
-  /**
-   * Process business logic for updateTemplate.
-   *
-   * @param id - The id parameter
-   * @param data - The data parameter
-   * @returns Returns the result of type Promise<PayslipTemplateWithComponents>
-   * @throws AppError if a business logic error occurs or data is not found
-   */
   async updateTemplate(
     id: string,
     data: IUpdatePayslipTemplateDTO,
   ): Promise<PayslipTemplateWithComponents> {
+    if (data.components) {
+      await this.validateOverrideFormulas(data.components)
+    }
+
     await this.templateRepo.update(id, data)
     const fullTemplate = await this.templateRepo.findById(id)
-    if (!fullTemplate)
+    if (!fullTemplate) {
       throw new AppError(
         PAYROLL_MESSAGES.ERRORS.TEMPLATE_NOT_FOUND_UPDATE,
         HttpStatusCode.NOT_FOUND,
         ErrorLayer.SERVICE,
       )
+    }
     return fullTemplate
   }
 
-  /**
-   * Delete a payslip template from the system.
-   *
-   * @param id - The id parameter
-   * @returns Returns nothing (void)
-   */
   async deleteTemplate(id: string): Promise<void> {
     return this.templateRepo.softDelete(id)
+  }
+
+  private async validateOverrideFormulas(
+    components: Array<{ componentId: string; overrideFormula?: string | null }>,
+  ): Promise<void> {
+    const withOverrides = components.filter((c) => Boolean(c.overrideFormula?.trim()))
+    if (withOverrides.length === 0 || !this.componentRepo) return
+
+    const activeComponents = await this.componentRepo.findActiveAll()
+    const codeById = new Map(activeComponents.map((c) => [c.id, c.code] as const))
+    const baseNodes: IFormulaNode[] = [
+      ...Object.entries(SAMPLE_SYSTEM_COMPONENT_CONTEXT).map(([code, value]) => ({ code, value })),
+      ...activeComponents
+        .filter((c) => c.source !== COMPONENT_SOURCE.SYSTEM)
+        .map((c) => ({ code: c.code, formula: c.formula })),
+    ]
+
+    for (const item of withOverrides) {
+      const code = codeById.get(item.componentId) ?? ""
+      const validation = this.formulaEngine.validateComponentFormula(
+        code,
+        item.overrideFormula as string,
+        baseNodes,
+      )
+      if (!validation.valid) {
+        throw new AppError(
+          PAYROLL_MESSAGES.ERRORS.INVALID_FORMULA(validation.error || "Unknown error"),
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.SERVICE,
+        )
+      }
+    }
   }
 }

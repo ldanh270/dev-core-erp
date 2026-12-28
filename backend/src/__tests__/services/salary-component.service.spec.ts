@@ -1,295 +1,170 @@
 /// <reference types="jest" />
-import { AppError } from "@/utils/error.util.ts"
+import {
+  COMPONENT_SOURCE,
+  COMPONENT_TYPE,
+  COMPONENT_VALUE_TYPE,
+} from "@/configs/entities/payroll.config.ts"
+import { SalaryComponentService } from "@/services/salary-component.service.ts"
+import type { ISalaryComponentRepository } from "@/types/payroll.types.ts"
 
-import { ComponentType } from "@prisma/client"
-import * as math from "mathjs"
+import { jest } from "@jest/globals"
+import type { SalaryComponent } from "@prisma/client"
 
-import { SalaryComponentService } from "../../services/salary-component.service"
-
-jest.mock("mathjs", () => ({
-  evaluate: jest.fn(),
-}))
-
-jest.mock("@/utils/error.util.ts", () => {
+function makeComponent(overrides: Partial<SalaryComponent>): SalaryComponent {
   return {
-    AppError: class AppError extends Error {
-      constructor(
-        public message: string,
-        public statusCode: number,
-        public layer: string,
-      ) {
-        super(message)
-      }
-    },
+    id: "comp_1",
+    code: "mealAllowance",
+    name: "Meal Allowance",
+    type: COMPONENT_TYPE.ADDITION,
+    source: COMPONENT_SOURCE.FORMULA,
+    valueType: COMPONENT_VALUE_TYPE.CURRENCY,
+    formula: "700000",
+    isTaxable: false,
+    isSystem: false,
+    description: null,
+    isActive: true,
+    createdById: "admin_1",
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    deletedAt: null,
+    ...overrides,
   }
-})
+}
 
-jest.mock("@/configs/messages/payroll.message", () => ({
-  PAYROLL_MESSAGES: {
-    ERRORS: {
-      INVALID_FORMULA: (err: string) => `Invalid formula: ${err}`,
-      FORMULA_MUST_BE_NUMBER: "Formula must evaluate to a number",
-      SALARY_COMPONENT_NOT_FOUND: "SALARY_COMPONENT_NOT_FOUND",
-      SALARY_COMPONENT_IN_USE: "SALARY_COMPONENT_IN_USE",
-    },
-  },
-}))
-
-jest.mock("@/configs/system/error-code.config.ts", () => ({
-  ErrorLayer: { SERVICE: "SERVICE" },
-}))
-
-jest.mock("@/configs/system/http.config.ts", () => ({
-  HttpStatusCode: { BAD_REQUEST: 400, NOT_FOUND: 404, CONFLICT: 409 },
-}))
-
-describe("SalaryComponentService", () => {
+describe("SalaryComponentService (Unified HyperFormula Components)", () => {
+  let repo: jest.Mocked<ISalaryComponentRepository>
   let service: SalaryComponentService
-  let mockRepo: any
 
   beforeEach(() => {
-    jest.clearAllMocks()
-    mockRepo = {
+    repo = {
       findAll: jest.fn(),
       findById: jest.fn(),
+      findByCode: jest.fn(),
+      findActiveAll: jest.fn(),
       create: jest.fn(),
       update: jest.fn(),
       softDelete: jest.fn(),
-      countUsages: jest.fn().mockResolvedValue({ templateUsages: 0, payslipUsages: 0 }),
-      findActiveVariables: jest.fn().mockResolvedValue([]),
+      countUsages: jest.fn(),
     }
-    service = new SalaryComponentService(mockRepo)
+    service = new SalaryComponentService(repo)
   })
 
-  describe("listComponents", () => {
-    it("UTCID01 - returns array of salary components", async () => {
-      // Arrange
-      const expected = [{ id: "1", name: "Base", code: "BASE", type: ComponentType.ADDITION }]
-      mockRepo.findAll.mockResolvedValue(expected)
-
-      // Act
-      const result = await service.listComponents({ type: ComponentType.ADDITION, isActive: true })
-
-      // Assert
-      expect(result).toEqual(expected)
-      expect(mockRepo.findAll).toHaveBeenCalledWith({
-        type: ComponentType.ADDITION,
-        isActive: true,
-      })
+  it("creates a formula component referencing another component code", async () => {
+    repo.findByCode.mockResolvedValue(null)
+    repo.findActiveAll.mockResolvedValue([
+      makeComponent({
+        id: "c_const",
+        code: "socialInsuranceRate",
+        type: COMPONENT_TYPE.INFO,
+        source: COMPONENT_SOURCE.CONSTANT,
+        formula: "0.08",
+      }),
+    ])
+    const created = makeComponent({
+      id: "c_bhxh",
+      code: "bhxh",
+      name: "BHXH",
+      type: COMPONENT_TYPE.DEDUCTION,
+      formula: "ROUND(baseSalary * socialInsuranceRate, 0)",
+      isTaxable: false,
     })
+    repo.create.mockResolvedValue(created)
 
-    it("UTCID02 - throws error if repository findAll fails", async () => {
-      // Arrange
-      const error = new Error("Database connection failed")
-      mockRepo.findAll.mockRejectedValue(error)
+    const result = await service.createComponent(
+      {
+        code: "bhxh",
+        name: "BHXH",
+        type: COMPONENT_TYPE.DEDUCTION,
+        formula: "ROUND(baseSalary * socialInsuranceRate, 0)",
+      },
+      "admin_1",
+    )
 
-      // Act & Assert
-      await expect(service.listComponents({})).rejects.toThrow("Database connection failed")
-    })
-
-    it("UTCID03 - returns empty array when no components match filter", async () => {
-      // Arrange
-      mockRepo.findAll.mockResolvedValue([])
-
-      // Act
-      const result = await service.listComponents({ isActive: false })
-
-      // Assert
-      expect(result).toEqual([])
-    })
+    expect(result.code).toBe("bhxh")
+    expect(repo.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "bhxh",
+        source: COMPONENT_SOURCE.FORMULA,
+        isTaxable: false,
+      }),
+    )
   })
 
-  describe("createComponent", () => {
-    it("UTCID01 - successfully creates component with valid formula", async () => {
-      // Arrange
-      const data = {
-        name: "Bonus",
-        code: "BONUS",
-        type: ComponentType.ADDITION,
-        valueType: "FORMULA" as any,
-        formula: "baseSalary * 0.1",
-        description: undefined,
-        isActive: true,
-      }
-      const createdComponent = { ...data, id: "1", createdById: "user-1" }
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockReturnValue(1000)
-      mockRepo.create.mockResolvedValue(createdComponent)
-
-      // Act
-      const result = await service.createComponent(data, "user-1")
-
-      // Assert
-      expect(result).toEqual(createdComponent)
-      expect(mockRepo.create).toHaveBeenCalledWith({ ...data, createdById: "user-1" })
-    })
-
-    it("UTCID02 - throws AppError if formula validation fails", async () => {
-      // Arrange
-      const data = {
-        name: "Bonus",
-        code: "BONUS",
-        type: ComponentType.ADDITION,
-        valueType: "FORMULA" as any,
-        formula: "invalid_syntax",
-        description: undefined,
-        isActive: true,
-      }
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockImplementation(() => {
-        throw new Error("Parse error")
-      })
-
-      // Act & Assert
-      await expect(service.createComponent(data, "user-1")).rejects.toThrow(AppError)
-    })
-
-    it("UTCID03 - throws error if repository create fails", async () => {
-      // Arrange
-      const data = {
-        name: "Bonus",
-        code: "BONUS",
-        type: ComponentType.ADDITION,
-        valueType: "FORMULA" as any,
-        formula: "100",
-        description: undefined,
-        isActive: true,
-      }
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockReturnValue(100)
-      mockRepo.create.mockRejectedValue(new Error("Write lock failure"))
-
-      // Act & Assert
-      await expect(service.createComponent(data, "user-1")).rejects.toThrow("Write lock failure")
-    })
+  it("rejects Excel cell-like or reserved function names as component code", async () => {
+    await expect(
+      service.createComponent(
+        {
+          code: "SUM",
+          name: "Bad Code",
+          type: COMPONENT_TYPE.ADDITION,
+          formula: "100",
+        },
+        "admin_1",
+      ),
+    ).rejects.toThrow("Mã thành phần")
   })
 
-  describe("updateComponent", () => {
-    it("UTCID01 - successfully updates component with valid formula", async () => {
-      // Arrange
-      const data = { formula: "baseSalary * 0.2" }
-      const updatedComponent = { id: "1", formula: "baseSalary * 0.2" }
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockReturnValue(2000)
-      mockRepo.update.mockResolvedValue(updatedComponent)
+  it("rejects circular formula references", async () => {
+    repo.findByCode.mockResolvedValue(null)
+    repo.findActiveAll.mockResolvedValue([
+      makeComponent({ id: "c_b", code: "compB", formula: "compA * 2" }),
+    ])
 
-      // Act
-      const result = await service.updateComponent("1", data)
-
-      // Assert
-      expect(result).toEqual(updatedComponent)
-      expect(mockRepo.update).toHaveBeenCalledWith("1", data)
-    })
-
-    it("UTCID02 - throws AppError if updated formula is invalid", async () => {
-      // Arrange
-      const data = { formula: "NaN_Value" }
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockReturnValue(NaN)
-
-      // Act & Assert
-      await expect(service.updateComponent("1", data)).rejects.toThrow(AppError)
-    })
-
-    it("UTCID03 - throws error if repository update fails", async () => {
-      // Arrange
-      const data = { name: "New Name" }
-      mockRepo.update.mockRejectedValue(new Error("Record not found"))
-
-      // Act & Assert
-      await expect(service.updateComponent("999", data)).rejects.toThrow("Record not found")
-    })
+    await expect(
+      service.createComponent(
+        {
+          code: "compA",
+          name: "Comp A",
+          type: COMPONENT_TYPE.ADDITION,
+          formula: "compB + 100",
+        },
+        "admin_1",
+      ),
+    ).rejects.toThrow("#CYCLE!")
   })
 
-  describe("deleteComponent", () => {
-    it("UTCID01 - successfully soft deletes component", async () => {
-      // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "1" })
-      mockRepo.countUsages.mockResolvedValue({ templateUsages: 0, payslipUsages: 0 })
-      mockRepo.softDelete.mockResolvedValue(undefined)
+  it("blocks modifying or deleting SYSTEM components", async () => {
+    repo.findById.mockResolvedValue(
+      makeComponent({
+        id: "sys_1",
+        code: "baseSalary",
+        source: COMPONENT_SOURCE.SYSTEM,
+        isSystem: true,
+      }),
+    )
 
-      // Act
-      await service.deleteComponent("1")
-
-      // Assert
-      expect(mockRepo.softDelete).toHaveBeenCalledWith("1")
-    })
-
-    it("UTCID02 - throws error if repository softDelete fails", async () => {
-      // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "1" })
-      mockRepo.countUsages.mockResolvedValue({ templateUsages: 0, payslipUsages: 0 })
-      mockRepo.softDelete.mockRejectedValue(new Error("Delete prohibited"))
-
-      // Act & Assert
-      await expect(service.deleteComponent("1")).rejects.toThrow("Delete prohibited")
-    })
-
-    it("UTCID03 - throws 404 when component does not exist", async () => {
-      // Arrange
-      mockRepo.findById.mockResolvedValue(null)
-
-      // Act & Assert
-      await expect(service.deleteComponent("")).rejects.toThrow("SALARY_COMPONENT_NOT_FOUND")
-      expect(mockRepo.softDelete).not.toHaveBeenCalled()
-    })
-
-    it("UTCID04 - throws 409 when component is used in an active payslip template", async () => {
-      // Arrange
-      mockRepo.findById.mockResolvedValue({ id: "1" })
-      mockRepo.countUsages.mockResolvedValue({ templateUsages: 2, payslipUsages: 0 })
-
-      // Act & Assert
-      await expect(service.deleteComponent("1")).rejects.toThrow("SALARY_COMPONENT_IN_USE")
-      expect(mockRepo.softDelete).not.toHaveBeenCalled()
-    })
+    await expect(service.updateComponent("sys_1", { formula: "100" })).rejects.toThrow(
+      "thành phần hệ thống",
+    )
+    await expect(service.deleteComponent("sys_1")).rejects.toThrow("thành phần hệ thống")
   })
 
-  describe("validateFormula", () => {
-    it("UTCID01 - returns valid true for valid math expression", async () => {
-      // Arrange
-      const variables = [{ code: "CUSTOM_VAR", value: "100", isActive: true }]
-      mockRepo.findActiveVariables.mockResolvedValue(variables)
-      ;(math.evaluate as jest.Mock).mockReturnValue(1500)
-
-      // Act
-      const result = await service.validateFormula("baseSalary + CUSTOM_VAR")
-
-      // Assert
-      expect(result).toEqual({ valid: true })
-      expect(math.evaluate).toHaveBeenCalledWith(
-        "baseSalary + CUSTOM_VAR",
-        expect.objectContaining({
-          baseSalary: 10000000,
-          CUSTOM_VAR: 100,
-        }),
-      )
+  it("blocks deleting a component referenced in another component's formula", async () => {
+    const rateComp = makeComponent({
+      id: "c_rate",
+      code: "socialInsuranceRate",
+      type: COMPONENT_TYPE.INFO,
+      source: COMPONENT_SOURCE.CONSTANT,
+      formula: "0.08",
     })
-
-    it("UTCID02 - returns valid false and error message when math.evaluate throws", async () => {
-      // Arrange
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockImplementation(() => {
-        throw new Error("Evaluation error")
-      })
-
-      // Act
-      const result = await service.validateFormula("invalid + expression")
-
-      // Assert
-      expect(result).toEqual({ valid: false, error: "Evaluation error" })
+    const bhxhComp = makeComponent({
+      id: "c_bhxh",
+      code: "bhxh",
+      type: COMPONENT_TYPE.DEDUCTION,
+      formula: "baseSalary * socialInsuranceRate",
     })
+    repo.findById.mockResolvedValue(rateComp)
+    repo.findActiveAll.mockResolvedValue([rateComp, bhxhComp])
 
-    it("UTCID03 - returns valid false when math.evaluate returns NaN", async () => {
-      // Arrange
-      mockRepo.findActiveVariables.mockResolvedValue([])
-      ;(math.evaluate as jest.Mock).mockReturnValue(NaN)
+    await expect(service.deleteComponent("c_rate")).rejects.toThrow("bhxh")
+  })
 
-      // Act
-      const result = await service.validateFormula("0 / 0")
+  it("returns Excel functions and active components from getFormulaCatalog", async () => {
+    repo.findActiveAll.mockResolvedValue([makeComponent({ code: "mealAllowance" })])
 
-      // Assert
-      expect(result).toEqual({ valid: false, error: "Formula must evaluate to a number" })
-    })
+    const catalog = await service.getFormulaCatalog()
+    expect(catalog.functions.some((f) => f.name === "IFS")).toBe(true)
+    expect(catalog.components).toHaveLength(1)
+    expect(catalog.components[0].code).toBe("mealAllowance")
   })
 })
