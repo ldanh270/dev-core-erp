@@ -20,6 +20,12 @@ interface ISuggestionItem {
   badgeClass: string
 }
 
+export interface ICustomFormulaVariable {
+  code: string
+  name: string
+  description?: string
+}
+
 export interface IExcelFormulaInputProps {
   value: string
   onChange: (nextValue: string) => void
@@ -27,6 +33,10 @@ export interface IExcelFormulaInputProps {
   placeholder?: string
   disabled?: boolean
   showQuickChips?: boolean
+  /** When provided, uses these domain variables instead of Payroll SalaryComponents (e.g. LeavePolicy). */
+  customVariables?: readonly ICustomFormulaVariable[]
+  /** Skips payroll-specific server validation endpoint (useful when caller has its own preview API). */
+  disableServerValidation?: boolean
   className?: string
   onValidationChange?: (result: IFormulaValidationResult | null) => void
 }
@@ -53,6 +63,8 @@ export function ExcelFormulaInput({
   placeholder = "VD: IF(actualWorkingDays >= 20, ROUND(baseSalary * 0.1, 0), 0)",
   disabled = false,
   showQuickChips = true,
+  customVariables,
+  disableServerValidation = false,
   className,
   onValidationChange,
 }: IExcelFormulaInputProps) {
@@ -68,6 +80,11 @@ export function ExcelFormulaInput({
 
   // Debounced server-side HyperFormula validation & dry-run preview
   useEffect(() => {
+    if (disableServerValidation) {
+      setValidation(null)
+      setIsValidating(false)
+      return
+    }
     const trimmed = value.trim()
     if (!trimmed) {
       setValidation(null)
@@ -93,7 +110,7 @@ export function ExcelFormulaInput({
       cancelled = true
       clearTimeout(timer)
     }
-  }, [value, componentCode, onValidationChange])
+  }, [value, componentCode, disableServerValidation, onValidationChange])
 
   // Close autocomplete popup when clicking outside
   useEffect(() => {
@@ -107,8 +124,7 @@ export function ExcelFormulaInput({
   }, [])
 
   const allSuggestions = useMemo<ISuggestionItem[]>(() => {
-    if (!catalog) return []
-    const fnItems: ISuggestionItem[] = catalog.functions.map((fn) => ({
+    const fnItems: ISuggestionItem[] = (catalog?.functions ?? []).map((fn) => ({
       kind: "FUNCTION",
       insertText: `${fn.name}()`,
       label: fn.name,
@@ -117,6 +133,21 @@ export function ExcelFormulaInput({
       badge: "fx",
       badgeClass: "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20",
     }))
+
+    if (customVariables) {
+      const customItems: ISuggestionItem[] = customVariables.map((v) => ({
+        kind: "COMPONENT",
+        insertText: v.code,
+        label: v.code,
+        sublabel: v.name,
+        description: v.description || v.name,
+        badge: "Biến",
+        badgeClass: "bg-sky-500/10 text-sky-700 dark:text-sky-400 border-sky-500/20",
+      }))
+      return [...fnItems, ...customItems]
+    }
+
+    if (!catalog) return []
 
     const compItems: ISuggestionItem[] = catalog.components
       .filter((c) => !componentCode || c.code.toLowerCase() !== componentCode.toLowerCase())
@@ -149,7 +180,7 @@ export function ExcelFormulaInput({
       })
 
     return [...fnItems, ...compItems]
-  }, [catalog, componentCode])
+  }, [catalog, componentCode, customVariables])
 
   const activeToken = useMemo(() => getTokenAtCursor(value, cursorPos), [value, cursorPos])
 
@@ -359,7 +390,23 @@ export function ExcelFormulaInput({
       )}
 
       {/* Quick-insert component chips */}
-      {showQuickChips && !disabled && catalog && (
+      {showQuickChips && !disabled && customVariables && customVariables.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 pt-1">
+          {customVariables.map((v) => (
+            <button
+              key={v.code}
+              type="button"
+              onClick={() => appendChip(v.code)}
+              title={v.description || v.name}
+              className="px-2 py-0.5 rounded-full border border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-mono cursor-pointer transition-colors"
+            >
+              {v.code}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showQuickChips && !disabled && !customVariables && catalog && (
         <div className="space-y-2.5 pt-1">
           {groupedChips.system.length > 0 && (
             <div>

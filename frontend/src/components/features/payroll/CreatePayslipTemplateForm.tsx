@@ -1,3 +1,4 @@
+import { ExcelFormulaInput } from "@/components/features/payroll/ExcelFormulaInput"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { Switch } from "@/components/ui/switch"
 import {
   Table,
   TableBody,
@@ -31,7 +33,7 @@ import {
 import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
-import { ChevronLeft, Minus, Plus } from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronLeft, Minus, Plus } from "lucide-react"
 import type { FieldArrayWithId, UseFormReturn } from "react-hook-form"
 
 import { SalaryComponentSelectModal } from "./SalaryComponentSelectModal"
@@ -109,6 +111,86 @@ function TemplateBasicInfoCard({
             </FormItem>
           )}
         />
+
+        {/* Default onboarding pre-fill rules */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-border">
+          <FormField
+            control={form.control}
+            name="defaultForSchedule"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xs font-medium text-muted-foreground">
+                  Mặc định cho lịch làm việc
+                </FormLabel>
+                <Select
+                  value={field.value ?? "NONE"}
+                  onValueChange={(v) => field.onChange(v === "NONE" ? null : v)}
+                  disabled={isReadOnly}
+                >
+                  <FormControl>
+                    <SelectTrigger className="rounded-xl h-10">
+                      <SelectValue placeholder="Không áp dụng" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="NONE">Không chọn</SelectItem>
+                    <SelectItem value="FULL_TIME">Full-Time</SelectItem>
+                    <SelectItem value="PART_TIME">Part-Time</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="defaultForType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel className="text-xs font-medium text-muted-foreground">
+                  Mặc định cho loại nhân viên
+                </FormLabel>
+                <Select
+                  value={field.value ?? "NONE"}
+                  onValueChange={(v) => field.onChange(v === "NONE" ? null : v)}
+                  disabled={isReadOnly}
+                >
+                  <FormControl>
+                    <SelectTrigger className="rounded-xl h-10">
+                      <SelectValue placeholder="Không áp dụng" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="NONE">Không chọn</SelectItem>
+                    <SelectItem value="FULL_TIME">Full-Time</SelectItem>
+                    <SelectItem value="PART_TIME">Part-Time</SelectItem>
+                    <SelectItem value="CONTRACTOR">Contractor</SelectItem>
+                    <SelectItem value="INTERN">Intern</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="isDefault"
+            render={({ field }) => (
+              <FormItem className="flex flex-row items-center justify-between rounded-xl border border-border px-3.5 py-2.5 mt-5">
+                <FormLabel className="text-xs font-medium text-foreground">
+                  Mẫu mặc định chung
+                </FormLabel>
+                <FormControl>
+                  <Switch
+                    checked={Boolean(field.value)}
+                    onCheckedChange={field.onChange}
+                    disabled={isReadOnly}
+                  />
+                </FormControl>
+              </FormItem>
+            )}
+          />
+        </div>
       </div>
     </div>
   )
@@ -119,12 +201,16 @@ function TemplateSalaryComponentsTable({
   form,
   fields,
   remove,
+  moveComponentUp,
+  moveComponentDown,
   isReadOnly,
   onOpenSelectModal,
 }: {
   form: UseFormReturn<IExtendedFormData>
   fields: FieldArrayWithId<IExtendedFormData, "components", "id">[]
   remove: (index: number) => void
+  moveComponentUp: (index: number) => void
+  moveComponentDown: (index: number) => void
   isReadOnly?: boolean
   onOpenSelectModal: () => void
 }) {
@@ -215,32 +301,58 @@ function TemplateSalaryComponentsTable({
                         )}
                       />
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="min-w-72">
                       <FormField
                         control={form.control}
                         name={`components.${index}.overrideFormula`}
                         render={({ field: inputField }) => (
-                          <Input
-                            {...inputField}
-                            className="rounded-full border-border shadow-none h-8 font-mono text-sm text-foreground"
+                          <ExcelFormulaInput
+                            value={inputField.value || ""}
+                            onChange={inputField.onChange}
+                            componentCode={field._code}
                             disabled={isReadOnly}
+                            showQuickChips={false}
                           />
                         )}
                       />
                     </TableCell>
                     <TableCell className="text-center">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-8  rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          remove(index)
-                        }}
-                        disabled={isReadOnly}
-                      >
-                        <Minus className="size-4 " />
-                      </Button>
+                      <div className="inline-flex items-center gap-0.5">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 rounded-full"
+                          onClick={() => moveComponentUp(index)}
+                          disabled={isReadOnly || index === 0}
+                          title="Đưa lên"
+                        >
+                          <ArrowUp className="size-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 rounded-full"
+                          onClick={() => moveComponentDown(index)}
+                          disabled={isReadOnly || index === fields.length - 1}
+                          title="Đưa xuống"
+                        >
+                          <ArrowDown className="size-3.5" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                          onClick={() => {
+                            remove(index)
+                          }}
+                          disabled={isReadOnly}
+                        >
+                          <Minus className="size-3.5" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -352,6 +464,8 @@ export function CreatePayslipTemplateForm({
     form,
     fields,
     remove,
+    moveComponentUp,
+    moveComponentDown,
     existingComponentIds,
     handleSelectComponents,
     isModalOpen,
@@ -393,6 +507,8 @@ export function CreatePayslipTemplateForm({
               form={form}
               fields={fields}
               remove={remove}
+              moveComponentUp={moveComponentUp}
+              moveComponentDown={moveComponentDown}
               isReadOnly={isReadOnly}
               onOpenSelectModal={() => setIsModalOpen(true)}
             />

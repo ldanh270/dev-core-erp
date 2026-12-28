@@ -1,8 +1,11 @@
 import { PageCard, PageContainer, PageHeader } from "@/components/common"
+import {
+  ExcelFormulaInput,
+  type ICustomFormulaVariable,
+} from "@/components/features/payroll/ExcelFormulaInput"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
-import { Textarea } from "@/components/ui/textarea"
 import {
   useLeavePolicy,
   usePreviewLeaveFormula,
@@ -17,6 +20,22 @@ import { useEffect, useState } from "react"
 import { Loader2, Play, Save } from "lucide-react"
 
 const EMPLOYEE_TYPES: LeaveEmployeeType[] = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"]
+
+const LEAVE_QUOTA_CUSTOM_VARS: readonly ICustomFormulaVariable[] = [
+  { code: "annualBase", name: "Quỹ phép năm cơ sở", description: "Số ngày phép năm chuẩn (vd 12)" },
+  { code: "hireMonth", name: "Tháng vào làm", description: "Tháng bắt đầu làm việc trong năm (1-12)" },
+  { code: "hireDay", name: "Ngày vào làm", description: "Ngày bắt đầu làm việc trong tháng (1-31)" },
+  { code: "workedMonthsInYear", name: "Số tháng làm trong năm", description: "Số tháng tính phép trong năm" },
+  { code: "seniorityYears", name: "Số năm thâm niên", description: "Số năm công tác tròn (cộng thêm phép thâm niên)" },
+  { code: "isEligibleType", name: "Thuộc nhóm hưởng phép", description: "1 nếu hợp lệ, 0 nếu không" },
+]
+
+const LEAVE_CARRY_OVER_CUSTOM_VARS: readonly ICustomFormulaVariable[] = [
+  { code: "prevRemaining", name: "Phép tồn năm trước", description: "Số ngày phép chưa dùng hết năm trước" },
+  { code: "maxCarryOver", name: "Trần chuyển phép", description: "Số ngày tối đa được phép chuyển sang năm mới" },
+  { code: "annualBase", name: "Quỹ phép năm cơ sở", description: "Số ngày phép năm chuẩn" },
+  { code: "seniorityYears", name: "Số năm thâm niên", description: "Số năm công tác tròn" },
+]
 
 function getEmployeeTypeLabel(
   empType: LeaveEmployeeType,
@@ -217,13 +236,12 @@ export default function LeavePolicySettings() {
               <label className="text-xs font-semibold text-muted-foreground">
                 {t("leave:policyPage.quotaFormulaLabel")}
               </label>
-              <Textarea
-                rows={2}
-                className="font-mono text-xs"
+              <ExcelFormulaInput
                 value={quotaFormula}
-                onChange={(e) => {
-                  setQuotaFormula(e.target.value)
-                }}
+                onChange={setQuotaFormula}
+                customVariables={LEAVE_QUOTA_CUSTOM_VARS}
+                disableServerValidation
+                placeholder="VD: IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + INT(seniorityYears / 5)"
               />
               <p className="text-[11px] text-muted-foreground">
                 {t("leave:policyPage.quotaVarsHint")}
@@ -279,13 +297,12 @@ export default function LeavePolicySettings() {
               <label className="text-xs font-semibold text-muted-foreground">
                 {t("leave:policyPage.carryOverFormulaLabel")}
               </label>
-              <Textarea
-                rows={2}
-                className="font-mono text-xs"
+              <ExcelFormulaInput
                 value={carryOverFormula}
-                onChange={(e) => {
-                  setCarryOverFormula(e.target.value)
-                }}
+                onChange={setCarryOverFormula}
+                customVariables={LEAVE_CARRY_OVER_CUSTOM_VARS}
+                disableServerValidation
+                placeholder="VD: MIN(prevRemaining, maxCarryOver)"
               />
               <p className="text-[11px] text-muted-foreground">
                 {t("leave:policyPage.carryOverVarsHint")}

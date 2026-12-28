@@ -15,9 +15,6 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
 
-/**
- * Custom hook managing payslip template creation and formula component selection.
- */
 export interface IExtendedFormData extends CreatePayslipTemplateFormData {
   components: Array<{
     componentId: string
@@ -34,7 +31,6 @@ interface IUsePayslipTemplateFormProps {
   onSuccess?: () => void
 }
 
-/** Custom hook managing payslip template creation, component ordering, and formula logic. */
 export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTemplateFormProps) {
   const { mutateAsync: createTemplate, isPending: isCreating } = useCreatePayslipTemplate()
   const { mutateAsync: updateTemplate, isPending: isUpdating } = useUpdatePayslipTemplate()
@@ -47,18 +43,22 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
     defaultValues: {
       name: initialData?.name || "",
       description: initialData?.description || "",
+      defaultForType: initialData?.defaultForType ?? null,
+      defaultForSchedule: initialData?.defaultForSchedule ?? null,
+      isDefault: Boolean(initialData?.isDefault),
       components:
         initialData?.components?.map((c) => ({
           componentId: c.componentId,
           overrideFormula: c.overrideFormula || c.component.formula || undefined,
           _name: c.component.name,
+          _code: c.component.code,
           _displayName: c.displayName || c.component.name,
           _isDisplayed: true,
         })) || [],
     },
   })
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, swap } = useFieldArray({
     control: form.control,
     name: "components",
   })
@@ -71,10 +71,19 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
         componentId: comp.id,
         overrideFormula: comp.formula,
         _name: comp.name,
+        _code: comp.code,
         _displayName: comp.name,
         _isDisplayed: true,
       })
     })
+  }
+
+  const moveComponentUp = (index: number) => {
+    if (index > 0) swap(index, index - 1)
+  }
+
+  const moveComponentDown = (index: number) => {
+    if (index < fields.length - 1) swap(index, index + 1)
   }
 
   const onSubmit = async (data: IExtendedFormData) => {
@@ -82,6 +91,9 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
       const payload = {
         name: data.name,
         description: data.description,
+        defaultForType: data.defaultForType || null,
+        defaultForSchedule: data.defaultForSchedule || null,
+        isDefault: Boolean(data.isDefault),
         components: data.components.map((c, idx) => ({
           componentId: c.componentId,
           displayName: c._displayName?.trim() || null,
@@ -108,6 +120,8 @@ export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTe
     fields,
     append,
     remove,
+    moveComponentUp,
+    moveComponentDown,
     existingComponentIds,
     handleSelectComponents,
     isModalOpen,
