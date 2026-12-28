@@ -4,13 +4,16 @@ import { SALARY_COMPONENT_TYPES } from "../constants/entities/payroll.config.js"
 
 // Salary Components
 const ComponentTypeEnum = z.enum(SALARY_COMPONENT_TYPES)
-const ComponentValueType = z.enum(["currency", "number", "percentage"])
+const ComponentValueType = z.enum(["CURRENCY", "NUMBER", "PERCENTAGE"])
 
 export const CreateSalaryComponentSchema = z
   .object({
+    code: z.string().min(1).optional(),
     name: z.string().min(1),
     type: ComponentTypeEnum,
-    valueType: ComponentValueType,
+    source: z.enum(["CONSTANT", "FORMULA"]).optional(),
+    valueType: ComponentValueType.optional(),
+    isTaxable: z.boolean().optional(),
     formula: z.string().min(1),
     description: z.string().optional(),
   })
@@ -21,20 +24,9 @@ export const UpdateSalaryComponentSchema = CreateSalaryComponentSchema.partial()
 export const ValidateFormulaSchema = z
   .object({
     formula: z.string().min(1),
+    code: z.string().optional(),
   })
   .strict()
-
-// Salary Variables
-export const CreateSalaryVariableSchema = z
-  .object({
-    code: z.string().min(1),
-    name: z.string().min(1),
-    value: z.number(),
-    description: z.string().optional(),
-  })
-  .strict()
-
-export const UpdateSalaryVariableSchema = CreateSalaryVariableSchema.partial().strict()
 
 // Payslip Templates
 export const CreatePayslipTemplateSchema = z
@@ -97,9 +89,6 @@ export const RejectPayrollSchema = z
 export type CreateSalaryComponentInput = z.infer<typeof CreateSalaryComponentSchema>
 export type UpdateSalaryComponentInput = z.infer<typeof UpdateSalaryComponentSchema>
 export type ValidateFormulaInput = z.infer<typeof ValidateFormulaSchema>
-
-export type CreateSalaryVariableInput = z.infer<typeof CreateSalaryVariableSchema>
-export type UpdateSalaryVariableInput = z.infer<typeof UpdateSalaryVariableSchema>
 
 export type CreatePayslipTemplateInput = z.infer<typeof CreatePayslipTemplateSchema>
 export type UpdatePayslipTemplateInput = z.infer<typeof UpdatePayslipTemplateSchema>

@@ -32,9 +32,9 @@ export const registerPayrollTools = () => {
     {
       sessionId: z.string().describe("Active session ID"),
       name: z.string().min(1).describe('Name of the component (e.g. "Lunch Allowance")'),
-      type: z.enum(SALARY_COMPONENT_TYPES).describe("Component type"),
-      valueType: z.enum(["currency", "number", "percentage"]).describe("Value type format"),
-      formula: z.string().min(1).describe("Calculation formula"),
+      type: z.enum(SALARY_COMPONENT_TYPES).describe("Component type (ADDITION, DEDUCTION, or INFO)"),
+      valueType: z.enum(["CURRENCY", "NUMBER", "PERCENTAGE"]).optional().describe("Value type format"),
+      formula: z.string().min(1).describe("Excel formula or constant value"),
       description: z.string().optional().describe("Description of the component"),
     },
     async ({ sessionId, ...payload }) => {
@@ -57,7 +57,7 @@ export const registerPayrollTools = () => {
       name: z.string().min(1).optional().describe("Name of the component"),
       type: z.enum(SALARY_COMPONENT_TYPES).optional().describe("Component type"),
       valueType: z
-        .enum(["currency", "number", "percentage"])
+        .enum(["CURRENCY", "NUMBER", "PERCENTAGE"])
         .optional()
         .describe("Value type format"),
       formula: z.string().min(1).optional().describe("Calculation formula"),
@@ -114,86 +114,55 @@ export const registerPayrollTools = () => {
     },
   )
 
-  // GROUP B — SALARY VARIABLES (4 tools)
+  // GROUP B — FORMULA CATALOG, ADJUSTMENTS & ADVANCES
 
   mcpServer.tool(
-    "salary_variable_list",
-    "Get a list of all salary variables. Restricted to Admin and HR Manager.",
+    "salary_formula_catalog",
+    "Get supported Excel functions (HyperFormula) and active salary components usable as variables.",
     {
       sessionId: z.string().describe("Active session ID"),
     },
     async ({ sessionId }) => {
       try {
         const session = requireSession(sessionId)
-        const data = await payrollService.listSalaryVariables(session)
+        const data = await payrollService.getFormulaCatalog(session)
         return buildSuccess(data)
       } catch (error: unknown) {
-        return buildError("Failed to fetch salary variables", extractErrorMessage(error))
+        return buildError("Failed to fetch formula catalog", extractErrorMessage(error))
       }
     },
   )
 
   mcpServer.tool(
-    "salary_variable_get",
-    "Get the details of a single salary variable. Restricted to Admin and HR Manager.",
+    "payroll_adjustment_list",
+    "List period-scoped bonus/penalty payroll adjustments (Apply).",
     {
       sessionId: z.string().describe("Active session ID"),
-      variableId: z.string().describe("ID of the salary variable"),
     },
-    async ({ sessionId, variableId }) => {
+    async ({ sessionId }) => {
       try {
         const session = requireSession(sessionId)
-        const data = await payrollService.getSalaryVariable(session, variableId)
+        const data = await payrollService.listPayrollAdjustments(session)
         return buildSuccess(data)
       } catch (error: unknown) {
-        return buildError("Failed to fetch salary variable", extractErrorMessage(error))
+        return buildError("Failed to fetch payroll adjustments", extractErrorMessage(error))
       }
     },
   )
 
   mcpServer.tool(
-    "salary_variable_create",
-    "Create a new salary variable. Restricted to Admin and HR Manager.",
+    "salary_advance_list",
+    "List salary advances (personal requests and company batches) with remaining balances.",
     {
       sessionId: z.string().describe("Active session ID"),
-      code: z.string().min(1).describe('Variable code (e.g. "TAX_RATE")'),
-      name: z.string().min(1).describe("Name of the variable"),
-      value: z.number().describe("Numeric value of the variable"),
-      description: z.string().optional().describe("Description"),
     },
-    async ({ sessionId, ...payload }) => {
+    async ({ sessionId }) => {
       try {
         const session = requireSession(sessionId)
-        const data = await payrollService.createSalaryVariable(session, payload)
+        const data = await payrollService.listSalaryAdvances(session)
         return buildSuccess(data)
       } catch (error: unknown) {
-        return buildError("Failed to create salary variable", extractErrorMessage(error))
-      }
-    },
-  )
-
-  mcpServer.tool(
-    "salary_variable_update",
-    "Update an existing salary variable. Restricted to Admin and HR Manager.",
-    {
-      sessionId: z.string().describe("Active session ID"),
-      variableId: z.string().describe("ID of the salary variable to update"),
-      code: z.string().min(1).optional().describe("Variable code"),
-      name: z.string().min(1).optional().describe("Name of the variable"),
-      value: z.number().optional().describe("Numeric value of the variable"),
-      description: z.string().optional().describe("Description"),
-    },
-    async ({ sessionId, variableId, ...payload }) => {
-      try {
-        const session = requireSession(sessionId)
-        const data = await payrollService.updateSalaryVariable(
-          session,
-          variableId,
-          Object.keys(payload).length > 0 ? payload : {},
-        )
-        return buildSuccess(data)
-      } catch (error: unknown) {
-        return buildError("Failed to update salary variable", extractErrorMessage(error))
+        return buildError("Failed to fetch salary advances", extractErrorMessage(error))
       }
     },
   )

@@ -2,14 +2,12 @@ import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import type {
   CreatePayslipTemplateInput,
   CreateSalaryComponentInput,
-  CreateSalaryVariableInput,
   GeneratePayrollInput,
   RejectPayrollInput,
   SetSalaryConfigInput,
   UpdatePayrollSettingsInput,
   UpdatePayslipTemplateInput,
   UpdateSalaryComponentInput,
-  UpdateSalaryVariableInput,
   ValidateFormulaInput,
 } from "../schemas/payroll.schema.js"
 import { SessionData } from "../types/session.types.js"
@@ -77,62 +75,34 @@ export class PayrollService extends BaseApiService {
     }
   }
 
-  // Salary Variables
-
-  async listSalaryVariables(session: SessionData) {
+  async getFormulaCatalog(session: SessionData) {
     try {
       const res = await this.client(session).get(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLES,
+        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_COMPONENT_CATALOG,
       )
       return res.data
     } catch (e: unknown) {
-      this.handleError(e, "Failed to fetch salary variables")
+      this.handleError(e, "Failed to fetch Excel formula catalog")
     }
   }
 
-  async getSalaryVariable(session: SessionData, id: string) {
+  async listPayrollAdjustments(session: SessionData) {
     try {
       const res = await this.client(session).get(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLE_BY_ID(id),
+        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.ADJUSTMENTS,
       )
       return res.data
     } catch (e: unknown) {
-      this.handleError(e, "Failed to fetch salary variable")
+      this.handleError(e, "Failed to fetch payroll adjustments")
     }
   }
 
-  async createSalaryVariable(session: SessionData, data: CreateSalaryVariableInput) {
+  async listSalaryAdvances(session: SessionData) {
     try {
-      const res = await this.client(session).post(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLES,
-        data,
-      )
+      const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.ADVANCES)
       return res.data
     } catch (e: unknown) {
-      this.handleError(e, "Failed to create salary variable")
-    }
-  }
-
-  async updateSalaryVariable(session: SessionData, id: string, data: UpdateSalaryVariableInput) {
-    try {
-      const res = await this.client(session).put(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLE_BY_ID(id),
-        data,
-      )
-      return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to update salary variable")
-    }
-  }
-
-  async deleteSalaryVariable(session: SessionData, id: string) {
-    try {
-      const res = await this.client(session).delete(
-        DEVCORE_API_CONSTANTS.ENDPOINTS.PAYROLL.SALARY_VARIABLE_BY_ID(id),
-      )
-      return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to delete salary variable")
+      this.handleError(e, "Failed to fetch salary advances")
     }
   }
 

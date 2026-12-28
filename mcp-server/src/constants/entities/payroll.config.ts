@@ -1,7 +1,11 @@
-export const SALARY_COMPONENT_TYPES = ["ADDITION", "DEDUCTION"] as const
+export const SALARY_COMPONENT_TYPES = ["ADDITION", "DEDUCTION", "INFO"] as const
 export type SalaryComponentType = (typeof SALARY_COMPONENT_TYPES)[number]
 
-export const COMPONENT_TYPE = { ADDITION: "ADDITION", DEDUCTION: "DEDUCTION" } as const
+export const COMPONENT_TYPE = {
+  ADDITION: "ADDITION",
+  DEDUCTION: "DEDUCTION",
+  INFO: "INFO",
+} as const
 
 export const PAYROLL_STATUS = {
   DRAFT: "DRAFT",
