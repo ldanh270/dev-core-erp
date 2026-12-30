@@ -1,6 +1,7 @@
 import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import {
+  TASK_STATUS,
   getTaskPriorityVariant,
   getTaskStatusVariant,
   getTaskTrackerVariant,
@@ -83,15 +84,15 @@ export function useTaskTableColumns({ onOpenActionMenu }: IUseTaskTableColumnsOp
         cell: (task) => (
           <StatusPill
             label={
-              task.status === "TODO"
+              task.status === TASK_STATUS.TODO
                 ? t("project:tasksKanban.status.todo")
-                : task.status === "REOPENED"
+                : task.status === TASK_STATUS.REOPENED
                   ? t("project:tasksKanban.status.reopened")
-                  : task.status === "IN_PROGRESS"
+                  : task.status === TASK_STATUS.IN_PROGRESS
                     ? t("project:tasksKanban.status.inProgress")
-                    : task.status === "IN_REVIEW"
+                    : task.status === TASK_STATUS.IN_REVIEW
                       ? t("project:tasksKanban.status.inReview")
-                      : task.status === "DONE"
+                      : task.status === TASK_STATUS.DONE
                         ? t("project:tasksKanban.status.done")
                         : t("project:tasksKanban.status.cancelled")
             }

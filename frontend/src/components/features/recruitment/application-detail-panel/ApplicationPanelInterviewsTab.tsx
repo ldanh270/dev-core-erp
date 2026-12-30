@@ -2,8 +2,11 @@ import { StatusPill } from "@/components/common/StatusPill"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
+  INTERVIEW_FORMAT,
   INTERVIEW_FORMAT_LABELS,
+  INTERVIEW_RESULT,
   INTERVIEW_RESULT_LABELS,
+  INTERVIEW_ROUND_STATUS,
 } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
@@ -104,7 +107,7 @@ export function ApplicationPanelInterviewsTab({
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        {interview.format === "VIDEO_CALL" ? (
+                        {interview.format === INTERVIEW_FORMAT.VIDEO_CALL ? (
                           <Video className="size-3.5" />
                         ) : (
                           <MapPin className="size-3.5" />
@@ -115,16 +118,16 @@ export function ApplicationPanelInterviewsTab({
                   </div>
                   <StatusPill
                     label={
-                      interview.status === "COMPLETED"
+                      interview.status === INTERVIEW_ROUND_STATUS.COMPLETED
                         ? (resultLabel ??
                           t(
                             "recruitment:candidatesKanban.applicationPanel.interviews.status.completedFallback",
                           ))
-                        : interview.status === "SCHEDULED"
+                        : interview.status === INTERVIEW_ROUND_STATUS.SCHEDULED
                           ? t(
                               "recruitment:candidatesKanban.applicationPanel.interviews.status.scheduled",
                             )
-                          : interview.status === "CANCELLED"
+                          : interview.status === INTERVIEW_ROUND_STATUS.CANCELLED
                             ? t(
                                 "recruitment:candidatesKanban.applicationPanel.interviews.status.cancelled",
                               )
@@ -133,11 +136,11 @@ export function ApplicationPanelInterviewsTab({
                               )
                     }
                     variant={
-                      interview.result === "PASS"
+                      interview.result === INTERVIEW_RESULT.PASS
                         ? "success"
-                        : interview.result === "FAIL" ||
-                            interview.status === "CANCELLED" ||
-                            interview.status === "NO_SHOW"
+                        : interview.result === INTERVIEW_RESULT.FAIL ||
+                            interview.status === INTERVIEW_ROUND_STATUS.CANCELLED ||
+                            interview.status === INTERVIEW_ROUND_STATUS.NO_SHOW
                           ? "danger"
                           : "neutral"
                     }

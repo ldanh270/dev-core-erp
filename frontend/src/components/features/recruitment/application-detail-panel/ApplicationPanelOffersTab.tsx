@@ -1,6 +1,6 @@
 import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
-import { getOfferStatusLabel } from "@/config/entities/recruitment.config"
+import { RECRUITMENT_OFFER_STATUS, getOfferStatusLabel } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
 import { formatNumber } from "@/utils/formatters"
@@ -61,7 +61,9 @@ export function ApplicationPanelOffersTab({
                 </span>
                 <StatusPill
                   label={getOfferStatusLabel(offer.status)}
-                  variant={offer.status === "ACCEPTED" ? "success" : "neutral"}
+                  variant={
+                    offer.status === RECRUITMENT_OFFER_STATUS.ACCEPTED ? "success" : "neutral"
+                  }
                 />
               </div>
               <p className="text-xs font-semibold text-primary">

@@ -4,23 +4,21 @@ import { ATTENDANCE_TIME_RULES } from "@/config/rules/attendance.config"
 import { i18n } from "@/i18n"
 import type { IAttendanceMatrixShift } from "@/types/attendance.types"
 
-import dayjs from "dayjs"
+import { eachDayOfInterval, format, isAfter, parseISO } from "date-fns"
 
 /** Builds every ISO date key in an inclusive matrix range. */
 export function getMatrixDates(start: string, end: string): string[] {
-  const dates: string[] = []
-  let cursor = dayjs(start)
-  const last = dayjs(end)
-  while (!cursor.isAfter(last, "day")) {
-    dates.push(cursor.format("YYYY-MM-DD"))
-    cursor = cursor.add(1, "day")
-  }
-  return dates
+  const startDate = parseISO(start)
+  const endDate = parseISO(end)
+  if (isAfter(startDate, endDate)) return []
+  return eachDayOfInterval({ start: startDate, end: endDate }).map((date) =>
+    format(date, "yyyy-MM-dd"),
+  )
 }
 
 /** Formats an API timestamp in the browser's attendance clock. */
 export function formatClock(value?: string): string {
-  return value ? dayjs(value).format("HH:mm") : "--:--"
+  return value ? format(new Date(value), "HH:mm") : "--:--"
 }
 
 /** Formats scheduled-vs-actual check-in variance for a status pill. */

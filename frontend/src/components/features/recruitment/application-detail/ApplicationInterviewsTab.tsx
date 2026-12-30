@@ -3,7 +3,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   INTERVIEW_FORMAT_LABELS,
+  INTERVIEW_RESULT,
   INTERVIEW_RESULT_LABELS,
+  INTERVIEW_ROUND_STATUS,
 } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
@@ -118,19 +120,21 @@ function InterviewRoundCard({
     (Reflect.get(INTERVIEW_FORMAT_LABELS, round.format) as string | undefined) ?? round.format
 
   const statusLabel =
-    round.status === "COMPLETED"
+    round.status === INTERVIEW_ROUND_STATUS.COMPLETED
       ? (resultLabel ??
         t("recruitment:candidatesKanban.applicationDetail.interviews.status.completedFallback"))
-      : round.status === "SCHEDULED"
+      : round.status === INTERVIEW_ROUND_STATUS.SCHEDULED
         ? t("recruitment:candidatesKanban.applicationDetail.interviews.status.upcoming")
-        : round.status === "CANCELLED"
+        : round.status === INTERVIEW_ROUND_STATUS.CANCELLED
           ? t("recruitment:candidatesKanban.applicationDetail.interviews.status.cancelled")
           : t("recruitment:candidatesKanban.applicationDetail.interviews.status.notInterviewed")
 
   const statusVariant =
-    round.result === "PASS"
+    round.result === INTERVIEW_RESULT.PASS
       ? "success"
-      : round.result === "FAIL" || round.status === "CANCELLED" || round.status === "NO_SHOW"
+      : round.result === INTERVIEW_RESULT.FAIL ||
+          round.status === INTERVIEW_ROUND_STATUS.CANCELLED ||
+          round.status === INTERVIEW_ROUND_STATUS.NO_SHOW
         ? "danger"
         : "info"
 

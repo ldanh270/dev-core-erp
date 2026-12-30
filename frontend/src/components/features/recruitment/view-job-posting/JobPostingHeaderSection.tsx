@@ -2,6 +2,11 @@ import { StatusPill } from "@/components/common/StatusPill"
 import { Badge } from "@/components/ui/badge"
 import { DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import {
+  POSTING_CHANNEL,
+  POSTING_CONNECTOR_STATUS,
+  POSTING_STATUS,
+} from "@/config/entities/recruitment.config"
+import {
   getPostingChannelLabel,
   getPostingStatusLabel,
 } from "@/hooks/recruitment/use-job-postings-management"
@@ -23,7 +28,7 @@ export interface IJobPostingHeaderSectionProps {
  */
 export function JobPostingHeaderSection({ posting }: IJobPostingHeaderSectionProps) {
   const { t, locale } = useLocale()
-  const isGoogleForm = posting.channel === "GOOGLE_FORM"
+  const isGoogleForm = posting.channel === POSTING_CHANNEL.GOOGLE_FORM
 
   return (
     <DialogHeader className="space-y-3 pb-2 border-b border-border">
@@ -39,9 +44,9 @@ export function JobPostingHeaderSection({ posting }: IJobPostingHeaderSectionPro
           <StatusPill
             label={getPostingStatusLabel(posting.status, locale)}
             variant={
-              posting.status === "OPEN"
+              posting.status === POSTING_STATUS.OPEN
                 ? "success"
-                : posting.status === "CLOSED"
+                : posting.status === POSTING_STATUS.CLOSED
                   ? "danger"
                   : "neutral"
             }
@@ -50,12 +55,12 @@ export function JobPostingHeaderSection({ posting }: IJobPostingHeaderSectionPro
         {isGoogleForm && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span>{t("recruitment:postingsIntake.viewPostingDialog.connectorLabel")}</span>
-            {posting.connectorStatus === "READY" ? (
+            {posting.connectorStatus === POSTING_CONNECTOR_STATUS.READY ? (
               <StatusPill
                 label={t("recruitment:postingsIntake.connectorStatuses.READY")}
                 variant="success"
               />
-            ) : posting.connectorStatus === "ERROR" ? (
+            ) : posting.connectorStatus === POSTING_CONNECTOR_STATUS.ERROR ? (
               <StatusPill
                 label={t("recruitment:postingsIntake.connectorStatuses.ERROR")}
                 variant="danger"

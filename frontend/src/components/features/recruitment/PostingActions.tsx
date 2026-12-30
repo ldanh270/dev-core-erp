@@ -1,6 +1,11 @@
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import {
+  POSTING_CHANNEL,
+  POSTING_CONNECTOR_STATUS,
+  POSTING_STATUS,
+} from "@/config/entities/recruitment.config"
+import {
   usePublishJobPosting,
   useSyncJobPosting,
 } from "@/hooks/recruitment/use-recruitment-queries"
@@ -22,18 +27,18 @@ export function PostingActions({ posting, onOpenWorkspace }: IPostingActionsProp
   const publish = usePublishJobPosting()
   const sync = useSyncJobPosting()
   const { hasPermission } = usePermission()
-  const isGoogleForm = posting.channel === "GOOGLE_FORM"
+  const isGoogleForm = posting.channel === POSTING_CHANNEL.GOOGLE_FORM
 
   const canPublish =
     hasPermission("recruitment.posting.manage") &&
     isGoogleForm &&
-    posting.status === "DRAFT" &&
+    posting.status === POSTING_STATUS.DRAFT &&
     !posting.postingUrl
   const canSync =
     hasPermission("recruitment.intake.manage") &&
     isGoogleForm &&
-    posting.connectorStatus === "READY" &&
-    posting.status === "OPEN"
+    posting.connectorStatus === POSTING_CONNECTOR_STATUS.READY &&
+    posting.status === POSTING_STATUS.OPEN
 
   return (
     <div

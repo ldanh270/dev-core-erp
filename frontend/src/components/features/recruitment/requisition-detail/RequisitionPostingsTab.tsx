@@ -1,7 +1,13 @@
 import { PageCard } from "@/components/common"
 import { StatusPill } from "@/components/common/StatusPill"
 import { Button } from "@/components/ui/button"
-import { getPostingStatusLabel } from "@/config/entities/recruitment.config"
+import {
+  POSTING_CHANNEL,
+  POSTING_CONNECTOR_STATUS,
+  POSTING_STATUS,
+  RECRUITMENT_SOURCE,
+  getPostingStatusLabel,
+} from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IJobPosting } from "@/types/recruitment.types"
 
@@ -54,7 +60,7 @@ export function RequisitionPostingsTab({
       <div className="space-y-3">
         {postings.map((posting) => {
           const statusLabel = getPostingStatusLabel(posting.status)
-          const statusVariant = posting.status === "OPEN" ? "success" : "neutral"
+          const statusVariant = posting.status === POSTING_STATUS.OPEN ? "success" : "neutral"
 
           return (
             <div
@@ -63,7 +69,9 @@ export function RequisitionPostingsTab({
             >
               <div>
                 <p className="font-semibold text-foreground">
-                  {posting.source === "GOOGLE_FORM" ? "Google Form" : posting.source}
+                  {posting.source === RECRUITMENT_SOURCE.GOOGLE_FORM
+                    ? "Google Form"
+                    : posting.source}
                 </p>
                 <p className="mt-1 font-mono text-xs text-muted-foreground">{posting.sourceCode}</p>
                 <StatusPill label={statusLabel} variant={statusVariant} />
@@ -79,21 +87,23 @@ export function RequisitionPostingsTab({
                   <ExternalLink className="mr-2 size-4" />
                   {t("recruitment:coreDashboard.requisitionDetail.postings.details")}
                 </Button>
-                {posting.status === "DRAFT" && posting.channel === "GOOGLE_FORM" && canPublish && (
-                  <Button
-                    variant="outline"
-                    className="rounded-full"
-                    onClick={() => {
-                      onPublish(posting.id)
-                    }}
-                    disabled={publishing}
-                  >
-                    <FileSpreadsheet className="mr-2 size-4" />
-                    {publishing
-                      ? t("recruitment:coreDashboard.requisitionDetail.postings.publishing")
-                      : t("recruitment:coreDashboard.requisitionDetail.postings.publishForm")}
-                  </Button>
-                )}
+                {posting.status === POSTING_STATUS.DRAFT &&
+                  posting.channel === POSTING_CHANNEL.GOOGLE_FORM &&
+                  canPublish && (
+                    <Button
+                      variant="outline"
+                      className="rounded-full"
+                      onClick={() => {
+                        onPublish(posting.id)
+                      }}
+                      disabled={publishing}
+                    >
+                      <FileSpreadsheet className="mr-2 size-4" />
+                      {publishing
+                        ? t("recruitment:coreDashboard.requisitionDetail.postings.publishing")
+                        : t("recruitment:coreDashboard.requisitionDetail.postings.publishForm")}
+                    </Button>
+                  )}
                 {posting.postingUrl && (
                   <Button variant="outline" className="rounded-full" asChild>
                     <a href={posting.postingUrl} target="_blank" rel="noreferrer">
@@ -101,18 +111,20 @@ export function RequisitionPostingsTab({
                     </a>
                   </Button>
                 )}
-                {posting.status === "OPEN" && posting.connectorStatus === "READY" && canSync && (
-                  <Button
-                    className="rounded-full"
-                    onClick={() => {
-                      onSync(posting.id)
-                    }}
-                    disabled={syncing}
-                  >
-                    <RefreshCw className={`mr-2 size-4 ${syncing ? "animate-spin" : ""}`} />
-                    {t("recruitment:coreDashboard.requisitionDetail.postings.sync")}
-                  </Button>
-                )}
+                {posting.status === POSTING_STATUS.OPEN &&
+                  posting.connectorStatus === POSTING_CONNECTOR_STATUS.READY &&
+                  canSync && (
+                    <Button
+                      className="rounded-full"
+                      onClick={() => {
+                        onSync(posting.id)
+                      }}
+                      disabled={syncing}
+                    >
+                      <RefreshCw className={`mr-2 size-4 ${syncing ? "animate-spin" : ""}`} />
+                      {t("recruitment:coreDashboard.requisitionDetail.postings.sync")}
+                    </Button>
+                  )}
               </div>
             </div>
           )

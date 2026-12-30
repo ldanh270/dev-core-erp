@@ -1,4 +1,4 @@
-import { type IAttendanceStatus } from "@/config/entities/attendance.config"
+import { ATTENDANCE_STATUS, type IAttendanceStatus } from "@/config/entities/attendance.config"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
 import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi } from "@/lib/api/attendance.api"
@@ -14,7 +14,7 @@ import {
 
 import { useCallback, useMemo, useState } from "react"
 
-import dayjs from "dayjs"
+import { isSameDay } from "date-fns"
 
 export interface ISelectedEmployeeSummary {
   id: string
@@ -53,12 +53,12 @@ export function useAdminAttendanceDashboard() {
 
   const { data: records, isLoading, isError } = useAttendanceRecords(query)
 
-  const today = dayjs()
-  const todayRecords = records?.filter((r) => dayjs(r.date).isSame(today, "day")) ?? []
+  const today = new Date()
+  const todayRecords = records?.filter((r) => isSameDay(new Date(r.date), today)) ?? []
 
   const presentToday = todayRecords.filter((r) => r.checkInAt).length
-  const lateToday = todayRecords.filter((r) => r.status === "LATE").length
-  const absentToday = todayRecords.filter((r) => r.status === "ABSENT").length
+  const lateToday = todayRecords.filter((r) => r.status === ATTENDANCE_STATUS.LATE).length
+  const absentToday = todayRecords.filter((r) => r.status === ATTENDANCE_STATUS.ABSENT).length
   const openCheckoutToday = todayRecords.filter((r) => r.checkInAt && !r.checkOutAt)
 
   const attentionRecords = useMemo(() => {
@@ -66,9 +66,9 @@ export function useAdminAttendanceDashboard() {
       records?.filter(
         (record) =>
           (record.checkInAt && !record.checkOutAt) ||
-          record.status === "LATE" ||
-          record.status === "EARLY_LEAVE" ||
-          record.status === "OVERTIME" ||
+          record.status === ATTENDANCE_STATUS.LATE ||
+          record.status === ATTENDANCE_STATUS.EARLY_LEAVE ||
+          record.status === ATTENDANCE_STATUS.OVERTIME ||
           record.earlyLeaveMinutes > 0 ||
           record.overtimeMinutes > 0,
       ) ?? []

@@ -1,3 +1,4 @@
+import { INTERVIEW_ROUND_STATUS } from "@/config/entities/recruitment.config"
 import { useUpcomingInterviews } from "@/hooks/recruitment/use-recruitment-queries"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
@@ -36,8 +37,9 @@ export function useMyInterviews() {
 
       if (!matchesSearch) return false
 
-      if (activeTab === "upcoming") return interview.status === "SCHEDULED"
-      if (activeTab.toUpperCase() === "COMPLETED") return interview.status === "COMPLETED"
+      if (activeTab === "upcoming") return interview.status === INTERVIEW_ROUND_STATUS.SCHEDULED
+      if (activeTab.toUpperCase() === INTERVIEW_ROUND_STATUS.COMPLETED)
+        return interview.status === INTERVIEW_ROUND_STATUS.COMPLETED
       return true
     })
   }, [interviews, searchQuery, activeTab])
@@ -49,12 +51,12 @@ export function useMyInterviews() {
   }, [interviews])
 
   const pendingCount = useMemo(
-    () => interviews.filter((i) => i.status === "SCHEDULED").length,
+    () => interviews.filter((i) => i.status === INTERVIEW_ROUND_STATUS.SCHEDULED).length,
     [interviews],
   )
 
   const completedCount = useMemo(
-    () => interviews.filter((i) => i.status === "COMPLETED").length,
+    () => interviews.filter((i) => i.status === INTERVIEW_ROUND_STATUS.COMPLETED).length,
     [interviews],
   )
 

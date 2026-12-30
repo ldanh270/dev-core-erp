@@ -2,6 +2,7 @@ import type { IDataTableColumn } from "@/components/common"
 import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import {
+  REQUISITION_STATUS,
   getRequisitionPriorityBadgeVariant,
   getRequisitionPriorityLabel,
   getRequisitionStatusLabel,
@@ -180,7 +181,8 @@ export function getRequisitionsColumns({
           }
           canEdit={
             hasPermission("recruitment.update") &&
-            (requisition.status === "DRAFT" || requisition.status === "PENDING_APPROVAL")
+            (requisition.status === REQUISITION_STATUS.DRAFT ||
+              requisition.status === REQUISITION_STATUS.PENDING_APPROVAL)
           }
           onViewDetails={onViewDetails}
           onEdit={onEdit}

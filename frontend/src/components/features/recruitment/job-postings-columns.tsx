@@ -6,6 +6,7 @@ import {
 } from "@/components/common"
 import { ConnectorStatus } from "@/components/features/recruitment/ConnectorStatus"
 import { PostingActions } from "@/components/features/recruitment/PostingActions"
+import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import {
   getPostingChannelLabel,
   getPostingStatusLabel,
@@ -75,9 +76,9 @@ export function getJobPostingsColumns(
         <StatusPill
           label={getPostingStatusLabel(posting.status, locale)}
           variant={
-            posting.status === "OPEN"
+            posting.status === POSTING_STATUS.OPEN
               ? "success"
-              : posting.status === "CLOSED"
+              : posting.status === POSTING_STATUS.CLOSED
                 ? "neutral"
                 : "warning"
           }

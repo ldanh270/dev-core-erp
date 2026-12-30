@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  BGC_STATUS,
   getBgcGroupLabel,
   getBgcStatusLabel,
   getBgcStatusVariant,
@@ -165,7 +166,7 @@ export function getBackgroundChecksColumns({
                   )}
                 </DropdownMenuItem>
 
-                {bgc.status === "PENDING" && canStart && (
+                {bgc.status === BGC_STATUS.PENDING && canStart && (
                   <DropdownMenuItem
                     onClick={() => {
                       onStart(bgc.id)
@@ -180,7 +181,7 @@ export function getBackgroundChecksColumns({
                   </DropdownMenuItem>
                 )}
 
-                {bgc.status === "IN_PROGRESS" && canComplete && (
+                {bgc.status === BGC_STATUS.IN_PROGRESS && canComplete && (
                   <>
                     <DropdownMenuItem
                       onClick={() => {

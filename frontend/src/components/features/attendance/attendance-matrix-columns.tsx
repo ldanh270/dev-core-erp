@@ -7,7 +7,7 @@ import {
 import type { useLocale } from "@/hooks/use-locale"
 import type { IAttendanceMatrixEmployee } from "@/types/attendance.types"
 
-import dayjs from "dayjs"
+import { format, parseISO } from "date-fns"
 
 function getShortWeekdayKey(dayIndex: number) {
   switch (dayIndex) {
@@ -90,28 +90,31 @@ export function getAttendanceMatrixColumns({
     },
   ]
 
-  const dateCols: IDataTableColumn<IAttendanceMatrixEmployee>[] = dates.map((date) => ({
-    id: date,
-    header: (
-      <div className="text-center">
-        <span className="block text-xs font-semibold uppercase text-muted-foreground">
-          {t(getShortWeekdayKey(dayjs(date).day()))}
-        </span>
-        <span className="font-semibold text-foreground">
-          {dayjs(date).format(view === ATTENDANCE_MATRIX_VIEW.MONTH ? "DD" : "DD/MM")}
-        </span>
-      </div>
-    ),
-    width: view === ATTENDANCE_MATRIX_VIEW.WEEK ? "144px" : "160px",
-    align: "center",
-    className: "align-top p-2",
-    cell: (emp) => (
-      <AttendanceMatrixCell
-        collapseMultiple={view === ATTENDANCE_MATRIX_VIEW.MONTH}
-        shifts={emp.days.find((day) => day.date === date)?.shifts ?? []}
-      />
-    ),
-  }))
+  const dateCols: IDataTableColumn<IAttendanceMatrixEmployee>[] = dates.map((date) => {
+    const parsedDate = parseISO(date)
+    return {
+      id: date,
+      header: (
+        <div className="text-center">
+          <span className="block text-xs font-semibold uppercase text-muted-foreground">
+            {t(getShortWeekdayKey(parsedDate.getDay()))}
+          </span>
+          <span className="font-semibold text-foreground">
+            {format(parsedDate, view === ATTENDANCE_MATRIX_VIEW.MONTH ? "dd" : "dd/MM")}
+          </span>
+        </div>
+      ),
+      width: view === ATTENDANCE_MATRIX_VIEW.WEEK ? "144px" : "160px",
+      align: "center",
+      className: "align-top p-2",
+      cell: (emp) => (
+        <AttendanceMatrixCell
+          collapseMultiple={view === ATTENDANCE_MATRIX_VIEW.MONTH}
+          shifts={emp.days.find((day) => day.date === date)?.shifts ?? []}
+        />
+      ),
+    }
+  })
 
   return [...fixedCols, ...dateCols]
 }

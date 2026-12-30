@@ -55,45 +55,63 @@ export const POSTING_STATUSES = [
   POSTING_STATUS.ARCHIVED,
 ] as const
 
+/** Supported job posting distribution channels across recruitment workflows. */
+export const POSTING_CHANNEL = {
+  LINKEDIN: "LINKEDIN",
+  FACEBOOK: "FACEBOOK",
+  GOOGLE_FORM: "GOOGLE_FORM",
+  COMPANY_WEBSITE: "COMPANY_WEBSITE",
+  AGENCY: "AGENCY",
+  REFERRAL: "REFERRAL",
+  OTHER: "OTHER",
+} as const
+
+/** External recruitment connector readiness states for a published posting. */
+export const POSTING_CONNECTOR_STATUS = {
+  READY: "READY",
+  ERROR: "ERROR",
+  NOT_CONFIGURED: "NOT_CONFIGURED",
+} as const
+
 export const POSTING_CHANNELS = [
   {
-    value: "LINKEDIN",
+    value: POSTING_CHANNEL.LINKEDIN,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.linkedin")
     },
   },
   {
-    value: "FACEBOOK",
+    value: POSTING_CHANNEL.FACEBOOK,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.facebook")
     },
   },
   {
-    value: "GOOGLE_FORM",
+    value: POSTING_CHANNEL.GOOGLE_FORM,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.googleForm")
     },
   },
   {
-    value: "COMPANY_WEBSITE",
+    value: POSTING_CHANNEL.COMPANY_WEBSITE,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.companyWebsite")
     },
   },
   {
-    value: "AGENCY",
+    value: POSTING_CHANNEL.AGENCY,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.agency")
     },
   },
   {
-    value: "REFERRAL",
+    value: POSTING_CHANNEL.REFERRAL,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.referral")
     },
   },
   {
-    value: "OTHER",
+    value: POSTING_CHANNEL.OTHER,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.other")
     },

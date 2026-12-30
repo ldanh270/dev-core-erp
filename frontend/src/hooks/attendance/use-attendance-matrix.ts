@@ -10,7 +10,7 @@ import { getMatrixDates } from "@/utils/attendance/attendance-matrix.util"
 
 import { useCallback, useMemo } from "react"
 
-import dayjs from "dayjs"
+import { addMonths, addWeeks, format, parseISO } from "date-fns"
 
 /**
  * Encapsulates URL-synced view/anchor navigation, employee keyword search, matrix data
@@ -26,7 +26,7 @@ export function useAttendanceMatrixView() {
     rawView === ATTENDANCE_MATRIX_VIEW.MONTH
       ? ATTENDANCE_MATRIX_VIEW.MONTH
       : ATTENDANCE_MATRIX_VIEW.WEEK
-  const defaultAnchor = useMemo(() => dayjs().format("YYYY-MM-DD"), [])
+  const defaultAnchor = useMemo(() => format(new Date(), "yyyy-MM-dd"), [])
   const anchor = getParam("anchor", defaultAnchor)
 
   const setView = useCallback(
@@ -57,18 +57,19 @@ export function useAttendanceMatrixView() {
   const periodLabel = data
     ? view === ATTENDANCE_MATRIX_VIEW.MONTH
       ? t("attendance:recordsSummary.matrix.monthPeriod", {
-          period: dayjs(data.rangeStart).format("MM/YYYY"),
+          period: format(parseISO(data.rangeStart), "MM/yyyy"),
         })
-      : `${dayjs(data.rangeStart).format("DD/MM/YYYY")} – ${dayjs(data.rangeEnd).format("DD/MM/YYYY")}`
+      : `${format(parseISO(data.rangeStart), "dd/MM/yyyy")} – ${format(parseISO(data.rangeEnd), "dd/MM/yyyy")}`
     : t("attendance:recordsSummary.matrix.loading")
 
   const movePeriod = useCallback(
     (direction: number) => {
-      const unit =
+      const base = parseISO(anchor)
+      const next =
         view === ATTENDANCE_MATRIX_VIEW.MONTH
-          ? ATTENDANCE_MATRIX_VIEW.MONTH
-          : ATTENDANCE_MATRIX_VIEW.WEEK
-      setAnchor(dayjs(anchor).add(direction, unit).format("YYYY-MM-DD"))
+          ? addMonths(base, direction)
+          : addWeeks(base, direction)
+      setAnchor(format(next, "yyyy-MM-dd"))
     },
     [anchor, setAnchor, view],
   )
