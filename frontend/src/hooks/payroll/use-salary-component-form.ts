@@ -32,6 +32,7 @@ const formSchema = z.object({
   description: z.string().optional(),
 })
 
+/** Validated form value shape for creating or updating a salary component. */
 export type SalaryComponentFormValues = z.infer<typeof formSchema>
 
 interface IUseSalaryComponentFormProps {

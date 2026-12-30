@@ -21,6 +21,7 @@ const scheduleSchema = z.object({
   }),
 })
 
+/** Validated form value shape for assigning an employee's weekly shift schedule. */
 export type EmployeeWeeklyScheduleFormValues = z.infer<typeof scheduleSchema>
 
 export function useEmployeeWeeklyScheduleSection(employeeId: string | undefined, isOpen: boolean) {

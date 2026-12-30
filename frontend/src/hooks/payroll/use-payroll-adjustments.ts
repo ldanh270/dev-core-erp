@@ -16,6 +16,9 @@ function extractError(err: unknown, fallback: string): string {
   return error.response?.data?.error?.message || error.response?.data?.message || fallback
 }
 
+/**
+ * Fetches period-scoped payroll adjustments with TanStack Query caching and period/type filters.
+ */
 export function usePayrollAdjustments(params?: {
   month?: number
   year?: number

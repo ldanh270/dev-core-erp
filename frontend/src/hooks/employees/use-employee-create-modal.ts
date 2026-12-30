@@ -47,7 +47,7 @@ const createSchema = z.object({
     .string()
     .min(1, { error: () => i18n.t("employees:directoryWizard.validation.roleRequired") }),
   employeeType: z.enum(EMPLOYMENT_CATEGORY_TYPES),
-  workScheduleType: z.enum(WORK_SCHEDULE_TYPES), // full_time | part_time schedule model
+  workScheduleType: z.enum(WORK_SCHEDULE_TYPES),
   status: z.enum(EMPLOYEE_STATUSES).optional(),
 
   phone: z
@@ -90,18 +90,14 @@ const createSchema = z.object({
     .optional(),
 })
 
+/** Inferred Zod form values for quick employee creation. */
 export type CreateEmployeeFormValues = z.infer<typeof createSchema>
-type CreateFormValues = CreateEmployeeFormValues
 
 /**
- * Custom hook to manage employeecreatemodal.
- */
-/**
- * Manages form state and validation for the quick employee creation dialog.
- * Handles automatic username/password generation, role selection, and submission mutation.
+ * Manages form validation, default role seeding, and submission for the quick employee creation modal.
  *
- * @param onClose - Callback invoked when closing or completing modal workflow
- * @returns Form controls, submission handler, and loading state
+ * @param onClose - Callback invoked after successful creation or explicit modal dismissal.
+ * @returns Form registration/watch helpers, validation errors, role options, and submit/close handlers.
  */
 export function useEmployeeCreateModal(onClose: () => void) {
   const { t } = useLocale()
@@ -115,18 +111,17 @@ export function useEmployeeCreateModal(onClose: () => void) {
     watch,
     formState: { errors },
     reset,
-  } = useForm<CreateFormValues>({
+  } = useForm<CreateEmployeeFormValues>({
     resolver: zodResolver(createSchema),
-    mode: "onBlur", // Validate field inputs immediately on blur
+    mode: "onBlur",
     defaultValues: {
       role: "",
       employeeType: EMPLOYMENT_CATEGORY_TYPES[0],
-      workScheduleType: WORK_SCHEDULE_TYPE.FULL_TIME, // default new hires to company shift model
+      workScheduleType: WORK_SCHEDULE_TYPE.FULL_TIME,
       status: EMPLOYEE_STATUSES[0],
     },
   })
 
-  // Dynamically set default role when roles finish loading
   useEffect(() => {
     if (rolesData?.data) {
       const defaultRole = rolesData.data.find((r) => r.isDefault)?.name || "employee"
@@ -139,7 +134,7 @@ export function useEmployeeCreateModal(onClose: () => void) {
     }
   }, [rolesData, reset])
 
-  const onSubmit = async (data: CreateFormValues) => {
+  const onSubmit = async (data: CreateEmployeeFormValues) => {
     try {
       const formattedData: ICreateEmployeeDto = {
         ...data,
@@ -155,7 +150,6 @@ export function useEmployeeCreateModal(onClose: () => void) {
       reset()
       onClose()
     } catch (error) {
-      console.error(error)
       const err = error as { response?: { data?: { error?: { message?: string } } } }
       const errorMsg =
         err.response?.data?.error?.message ||

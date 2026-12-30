@@ -15,6 +15,9 @@ import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useCallback, useMemo, useState } from "react"
 
+/**
+ * Encapsulates salary component list querying, tab/search filtering, and create/edit/delete dialog state.
+ */
 export function useSalaryComponentsManagement() {
   const { data: components, isLoading } = useSalaryComponents()
   const { mutateAsync: deleteComponent, isPending: isDeleting } = useDeleteSalaryComponent()

@@ -15,6 +15,7 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useFieldArray, useForm } from "react-hook-form"
 
+/** Extended payslip template form state including component ordering and formula overrides. */
 export interface IExtendedFormData extends CreatePayslipTemplateFormData {
   components: Array<{
     componentId: string

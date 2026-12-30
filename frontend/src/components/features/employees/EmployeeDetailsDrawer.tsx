@@ -45,6 +45,9 @@ function formatDate(dateStr: string | null | undefined, dateLocale: string, empt
   })
 }
 
+/**
+ * Renders the slide-over employee detail drawer displaying profile, contract, and role overview.
+ */
 export function EmployeeDetailsDrawer({ employeeId, onClose }: IEmployeeDetailsDrawerProps) {
   const { t } = useLocale()
   const { data: employee, isLoading, error } = useEmployee(employeeId || "")

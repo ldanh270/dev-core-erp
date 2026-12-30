@@ -25,6 +25,9 @@ function extractError(err: unknown, fallback: string): string {
   return error.response?.data?.error?.message || error.response?.data?.message || fallback
 }
 
+/**
+ * Fetches the currently signed-in employee's personal salary advance history.
+ */
 export function useMySalaryAdvances() {
   return useQuery({
     queryKey: PAYROLL_QUERY_KEYS.MY_SALARY_ADVANCES,

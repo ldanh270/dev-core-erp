@@ -8,33 +8,30 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useCustomAllowanceModal } from "@/hooks/employee-contract/use-custom-allowance-modal"
 import { useLocale } from "@/hooks/use-locale"
-import { toast } from "@/lib/toast"
 
-import { useState } from "react"
-
-interface ICustomAllowanceModalProps {
+/** Props contract for `CustomAllowanceModal`. */
+export interface ICustomAllowanceModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onAddAllowanceOption: (name: string) => void
 }
 
+/**
+ * Renders the dialog for adding a custom allowance type label to the contract allowance dropdown.
+ * UI only; input state and creation flow live in `useCustomAllowanceModal`.
+ *
+ * @param props - Dialog open state and option-registration callback (`ICustomAllowanceModalProps`).
+ */
 export function CustomAllowanceModal({
   open,
   onOpenChange,
   onAddAllowanceOption,
 }: ICustomAllowanceModalProps) {
   const { t } = useLocale()
-  const [newAllowanceName, setNewAllowanceName] = useState("")
-
-  const handleCreateCustomAllowance = () => {
-    if (!newAllowanceName.trim()) return
-    const name = newAllowanceName.trim()
-    onAddAllowanceOption(name)
-    setNewAllowanceName("")
-    onOpenChange(false)
-    toast.success(t("employees:contractsInsurance.customAllowanceModal.addedToast", { name }))
-  }
+  const { newAllowanceName, setNewAllowanceName, handleClose, handleCreateCustomAllowance } =
+    useCustomAllowanceModal({ onOpenChange, onAddAllowanceOption })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -51,21 +48,12 @@ export function CustomAllowanceModal({
           <Input
             placeholder={t("employees:contractsInsurance.customAllowanceModal.namePlaceholder")}
             value={newAllowanceName}
-            onChange={(e) => {
-              setNewAllowanceName(e.target.value)
-            }}
+            onChange={(e) => setNewAllowanceName(e.target.value)}
             className="rounded-full"
           />
         </div>
         <DialogFooter className="gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => {
-              onOpenChange(false)
-            }}
-            className="rounded-full"
-          >
+          <Button type="button" variant="outline" onClick={handleClose} className="rounded-full">
             {t("employees:contractsInsurance.customAllowanceModal.cancel")}
           </Button>
           <Button

@@ -32,6 +32,9 @@ interface IUseSalaryComponentsColumnsProps {
   onDelete: (item: ISalaryComponent) => void
 }
 
+/**
+ * Builds memoized TanStack Table columns for the salary components catalog view.
+ */
 export function useSalaryComponentsColumns({
   currentPage,
   pageSize,

@@ -1,16 +1,18 @@
 import { PAYROLL_MESSAGES } from "@/config/messages/payroll.message"
+import { ROUTES } from "@/config/routes.config"
 import { useUpdatePayrollSettings } from "@/hooks/payroll/use-payroll-settings"
 import { i18n } from "@/i18n"
+import { routerNavigate } from "@/lib/router-navigator"
 import { toast } from "@/lib/toast"
 import type { IPayrollSettings } from "@/types/payroll.types"
+
+import { useCallback } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-/**
- * Custom hook managing payroll cycle form values, validation, and update mutations.
- */
+/** Zod validation schema enforcing valid monthly trigger/approval days and ordering. */
 export const settingsSchema = z
   .object({
     triggerDay: z
@@ -32,16 +34,22 @@ export const settingsSchema = z
     path: ["approvalDay"],
   })
 
+/** Inferred form value contract for monthly payroll cycle configuration. */
 export type SettingsFormValues = z.infer<typeof settingsSchema>
 
-/** Custom hook managing payroll cycle form values, validation, and update mutations. */
-export function usePayrollCycleForm({
-  initialData,
-  onSuccess,
-}: {
+/** Configuration parameters accepted by `usePayrollCycleForm`. */
+export interface IUsePayrollCycleFormParams {
   initialData: IPayrollSettings
   onSuccess?: () => void
-}) {
+}
+
+/**
+ * Manages payroll cycle form state, Zod validation, update mutation, and reset-on-cancel navigation.
+ *
+ * @param params - Persisted payroll settings snapshot and optional post-save callback.
+ * @returns React Hook Form instance, submission state, and memoized submit/cancel handlers.
+ */
+export function usePayrollCycleForm({ initialData, onSuccess }: IUsePayrollCycleFormParams) {
   const { mutateAsync: updateSettings, isPending } = useUpdatePayrollSettings()
 
   const form = useForm<SettingsFormValues>({
@@ -69,5 +77,17 @@ export function usePayrollCycleForm({
     }
   }
 
-  return { form, isPending, onSubmit: form.handleSubmit(onSubmit) }
+  const handleCancel = useCallback(() => {
+    form.reset({
+      triggerDay: initialData.triggerDay,
+      triggerHour: initialData.triggerHour,
+      triggerMinute: initialData.triggerMinute,
+      approvalDay: initialData.approvalDay,
+      approvalHour: initialData.approvalHour,
+      approvalMinute: initialData.approvalMinute,
+    })
+    routerNavigate(ROUTES.PAYROLL.LIST)
+  }, [form, initialData])
+
+  return { form, isPending, onSubmit: form.handleSubmit(onSubmit), handleCancel }
 }

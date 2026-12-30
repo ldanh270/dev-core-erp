@@ -28,6 +28,9 @@ function extractErrorMessage(err: unknown, fallback: string): string {
   return error.response?.data?.error?.message || error.response?.data?.message || fallback
 }
 
+/**
+ * Fetches a single employee's payslip breakdown for a specific payroll run when both IDs are provided.
+ */
 export function usePayslip(payrollId: string | null, employeeId: string | null) {
   return useQuery({
     queryKey: [...PAYROLL_QUERY_KEYS.PAYSLIP, payrollId, employeeId],

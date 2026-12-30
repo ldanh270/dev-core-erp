@@ -42,6 +42,9 @@ const CONTRACT_MESSAGES = {
   },
 }
 
+/**
+ * Fetches paginated employment contracts with TanStack Query caching and filter reactivity.
+ */
 export function useContracts(params?: {
   employeeId?: string
   status?: string

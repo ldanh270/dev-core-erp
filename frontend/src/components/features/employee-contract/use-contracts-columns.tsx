@@ -40,6 +40,9 @@ interface IUseContractsColumnsProps {
   onSignContract: (contract: IContract, confirmFn: ReturnType<typeof useConfirm>) => Promise<void>
 }
 
+/**
+ * Builds memoized TanStack Table column definitions and row actions for the employment contracts table.
+ */
 export function useContractsColumns({
   confirm,
   onEdit,

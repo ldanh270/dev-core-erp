@@ -6,6 +6,9 @@ import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/**
+ * Fetches salary components from the payroll catalog with optional type, source, and active filters.
+ */
 export function useSalaryComponents(params?: {
   type?: string
   source?: string

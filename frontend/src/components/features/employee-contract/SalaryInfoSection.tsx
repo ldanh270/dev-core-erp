@@ -32,6 +32,9 @@ interface ISalaryInfoSectionProps {
   canManagePayroll?: boolean
 }
 
+/**
+ * Presentational form section capturing base salary, currency, and default payslip template selection.
+ */
 export function SalaryInfoSection({
   isOpen,
   onToggle,

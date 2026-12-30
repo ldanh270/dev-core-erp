@@ -17,6 +17,10 @@ import type { ISalaryComponent } from "@/types/payroll.types"
 
 import { Inbox, Plus } from "lucide-react"
 
+/**
+ * Route entry page for viewing, creating, editing, and validating reusable salary components.
+ * UI only; query and dialog state live in `useSalaryComponentsManagement`.
+ */
 export default function SalaryComponents() {
   const { t } = useLocale()
   const {

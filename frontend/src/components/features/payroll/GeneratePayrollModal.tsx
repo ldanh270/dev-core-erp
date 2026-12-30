@@ -1,3 +1,4 @@
+import { PayrollEligiblePreviewPanel } from "@/components/features/payroll/PayrollEligiblePreviewPanel"
 import { PayrollScopeSelector } from "@/components/features/payroll/PayrollScopeSelector"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,97 +18,51 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { PAYROLL_SCOPE_TYPE, type PayrollScopeType } from "@/config/entities/payroll.config"
-import { useGeneratePayroll, usePreviewEligibleEmployees } from "@/hooks/payroll/use-payrolls"
-import type { IPayrollScopeTargets, IPreviewEligibleEmployeesResult } from "@/types/payroll.types"
+import { useGeneratePayrollModal } from "@/hooks/payroll/use-generate-payroll-modal"
 
-import { useEffect, useMemo, useState } from "react"
+import type { ReactNode } from "react"
 
-import { AlertTriangle, CalendarDays, CheckCircle2, Loader2, Users } from "lucide-react"
+import { CalendarDays } from "lucide-react"
 
+/** Props contract for `GeneratePayrollModal`. */
 export interface IGeneratePayrollModalProps {
   triggerLabel?: string
-  trigger?: React.ReactNode
+  trigger?: ReactNode
 }
 
 /**
- * Payroll generation modal with ApplyScope filtering and automatic duplicate-employee exclusion
- * (hides/ignores employees already included in another active payroll for the same period).
+ * Renders the payroll generation modal with scope selection and live eligibility previews.
+ * UI only; preview queries, duplicate exclusion mapping, and submission live in `useGeneratePayrollModal`.
+ *
+ * @param props - Optional custom trigger button or label override (`IGeneratePayrollModalProps`).
  */
 export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayrollModalProps = {}) {
-  const [open, setOpen] = useState(false)
-  const currentYear = new Date().getFullYear()
-  const currentMonth = new Date().getMonth() + 1
-
-  const [month, setMonth] = useState<number>(currentMonth)
-  const [year, setYear] = useState<number>(currentYear)
-  const [name, setName] = useState("")
-  const [scopeType, setScopeType] = useState<PayrollScopeType>(PAYROLL_SCOPE_TYPE.ALL)
-  const [targets, setTargets] = useState<IPayrollScopeTargets>({})
-  const [preview, setPreview] = useState<IPreviewEligibleEmployeesResult | null>(null)
-
-  const { mutateAsync: fetchPreview, isPending: isPreviewing } = usePreviewEligibleEmployees()
-  const { mutateAsync: generatePayroll, isPending } = useGeneratePayroll()
-
-  // Fetch ALL excluded employees for the selected month/year so EMPLOYEES picker hides duplicates
-  const [periodExcludedMap, setPeriodExcludedMap] = useState<Map<string, string>>(new Map())
-
-  useEffect(() => {
-    if (!open) return
-    let cancelled = false
-    void fetchPreview({ month, year, scopeType: PAYROLL_SCOPE_TYPE.ALL })
-      .then((res) => {
-        if (cancelled) return
-        setPeriodExcludedMap(
-          new Map(res.excludedAlreadyPayrolled.map((e) => [e.id, e.existingPayrollName] as const)),
-        )
-      })
-      .catch(() => {
-        // Ignore transient preview errors
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [open, month, year, fetchPreview])
-
-  useEffect(() => {
-    if (!open) return
-    let cancelled = false
-    const timer = setTimeout(() => {
-      void fetchPreview({ month, year, scopeType, targets })
-        .then((res) => {
-          if (!cancelled) setPreview(res)
-        })
-        .catch(() => {
-          if (!cancelled) setPreview(null)
-        })
-    }, 200)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [open, month, year, scopeType, targets, fetchPreview])
-
-  const eligibleCount = preview?.eligibleEmployees.length ?? 0
-  const excludedDupCount = preview?.excludedAlreadyPayrolled.length ?? 0
-  const excludedNoCfgCount = preview?.excludedMissingSalaryConfig.length ?? 0
-
-  const defaultPlaceholder = useMemo(() => `Bảng lương tháng ${month}/${year}`, [month, year])
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    await generatePayroll({
-      month,
-      year,
-      name: name.trim() || undefined,
-      scopeType,
-      targets,
-    })
-    setOpen(false)
-    setName("")
-    setScopeType(PAYROLL_SCOPE_TYPE.ALL)
-    setTargets({})
-  }
+  const {
+    open,
+    setOpen,
+    month,
+    setMonth,
+    year,
+    setYear,
+    name,
+    setName,
+    scopeType,
+    setScopeType,
+    targets,
+    setTargets,
+    preview,
+    isPreviewing,
+    isPending,
+    periodExcludedMap,
+    eligibleCount,
+    excludedDupCount,
+    excludedNoCfgCount,
+    defaultPlaceholder,
+    monthOptions,
+    yearOptions,
+    handleClose,
+    handleSubmit,
+  } = useGeneratePayrollModal()
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -139,7 +94,7 @@ export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayroll
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                  {monthOptions.map((m) => (
                     <SelectItem key={m} value={String(m)}>
                       Tháng {m}
                     </SelectItem>
@@ -155,7 +110,7 @@ export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayroll
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
+                  {yearOptions.map((y) => (
                     <SelectItem key={y} value={String(y)}>
                       {y}
                     </SelectItem>
@@ -183,53 +138,22 @@ export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayroll
             excludedEmployeeReasons={periodExcludedMap}
           />
 
-          {/* Live Eligible Preview Panel */}
-          <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground flex items-center gap-1.5">
-                <Users className="size-3.5 text-primary" /> Dự kiến nhân viên được tính lương
-              </span>
-              {isPreviewing && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
-            </div>
-
-            {preview && (
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-medium">
-                  <CheckCircle2 className="size-3.5 shrink-0" />
-                  <span>
-                    Hợp lệ: <strong>{eligibleCount}</strong> nhân viên sẽ được tạo phiếu lương.
-                  </span>
-                </div>
-
-                {excludedDupCount > 0 && (
-                  <div className="flex items-start gap-1.5 text-amber-700 dark:text-amber-400">
-                    <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
-                    <span>
-                      Tự động bỏ qua <strong>{excludedDupCount}</strong> nhân viên đã nằm trong bảng
-                      lương khác kỳ {month}/{year}.
-                    </span>
-                  </div>
-                )}
-
-                {excludedNoCfgCount > 0 && (
-                  <div className="flex items-start gap-1.5 text-muted-foreground">
-                    <AlertTriangle className="size-3.5 shrink-0 mt-0.5" />
-                    <span>
-                      Bỏ qua <strong>{excludedNoCfgCount}</strong> nhân viên chưa có cấu hình lương
-                      (EmployeeSalaryConfig).
-                    </span>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          <PayrollEligiblePreviewPanel
+            month={month}
+            year={year}
+            isPreviewing={isPreviewing}
+            hasPreview={Boolean(preview)}
+            eligibleCount={eligibleCount}
+            excludedDupCount={excludedDupCount}
+            excludedNoCfgCount={excludedNoCfgCount}
+          />
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border">
             <Button
               type="button"
               variant="outline"
               className="rounded-full"
-              onClick={() => setOpen(false)}
+              onClick={handleClose}
               disabled={isPending}
             >
               Hủy

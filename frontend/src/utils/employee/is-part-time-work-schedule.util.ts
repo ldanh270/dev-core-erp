@@ -10,6 +10,9 @@ type EmployeeScheduleFields = {
   employeeType?: IEmployeeType | null
 }
 
+/**
+ * Determines whether an employee follows a part-time work schedule (explicit `workScheduleType` or fallback `employeeType`).
+ */
 export function isPartTimeWorkSchedule(employee: EmployeeScheduleFields): boolean {
   // Prefer workScheduleType; fall back to legacy employeeType for older records.
   return (

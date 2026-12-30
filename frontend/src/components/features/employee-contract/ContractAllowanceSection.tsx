@@ -1,12 +1,6 @@
+import { AllowanceTableRow } from "@/components/features/employee-contract/AllowanceTableRow"
+import { CustomAllowanceModal } from "@/components/features/employee-contract/CustomAllowanceModal"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import {
   Table,
   TableBody,
@@ -15,22 +9,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import {
+  type IAllowanceRow,
+  useContractAllowanceSection,
+} from "@/hooks/employee-contract/use-contract-allowance-section"
 import { useLocale } from "@/hooks/use-locale"
 
-import { useMemo, useState } from "react"
+import { ChevronDown, ChevronUp, PlusCircle } from "lucide-react"
 
-import { ChevronDown, ChevronUp, PlusCircle, Trash2 } from "lucide-react"
+export type { IAllowanceRow }
 
-import { CustomAllowanceModal } from "./CustomAllowanceModal"
-
-export interface IAllowanceRow {
-  id: string
-  type: string
-  value: number
-}
-
-const ADD_NEW_ALLOWANCE_SENTINEL = "__ADD_NEW__"
-
+/** Props contract for `ContractAllowanceSection`. */
 export interface IContractAllowanceSectionProps {
   allowanceRows: IAllowanceRow[]
   onAddRow: () => void
@@ -38,6 +27,12 @@ export interface IContractAllowanceSectionProps {
   onRemoveRow: (id: string) => void
 }
 
+/**
+ * Renders the collapsible contract allowances table with custom allowance option creation.
+ * UI only; accordion state and option management live in `useContractAllowanceSection`.
+ *
+ * @param props - Allowance rows and CRUD callbacks from the parent contract form (`IContractAllowanceSectionProps`).
+ */
 export function ContractAllowanceSection({
   allowanceRows,
   onAddRow,
@@ -45,37 +40,23 @@ export function ContractAllowanceSection({
   onRemoveRow,
 }: IContractAllowanceSectionProps) {
   const { t } = useLocale()
-  const [isOpen, setIsOpen] = useState(true)
-  const [customAllowanceOptions, setCustomAllowanceOptions] = useState<string[]>([])
-  const [isCustomModalOpen, setIsCustomModalOpen] = useState(false)
-
-  const allowanceOptions = useMemo(() => {
-    const defaultOptions = [
-      t("employees:contractsInsurance.allowanceSection.defaults.fuel"),
-      t("employees:contractsInsurance.allowanceSection.defaults.entertainment"),
-      t("employees:contractsInsurance.allowanceSection.defaults.parking"),
-      t("employees:contractsInsurance.allowanceSection.defaults.lunch"),
-      t("employees:contractsInsurance.allowanceSection.defaults.phone"),
-      t("employees:contractsInsurance.allowanceSection.defaults.uniform"),
-    ]
-    return Array.from(new Set([...defaultOptions, ...customAllowanceOptions]))
-  }, [customAllowanceOptions, t])
-
-  const handleAddAllowanceOption = (name: string) => {
-    if (!allowanceOptions.includes(name)) {
-      setCustomAllowanceOptions((prev) => [...prev, name])
-    }
-  }
+  const {
+    isOpen,
+    toggleOpen,
+    isCustomModalOpen,
+    setIsCustomModalOpen,
+    openCustomModal,
+    allowanceOptions,
+    handleAddAllowanceOption,
+  } = useContractAllowanceSection()
 
   return (
     <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
       <div className="px-6 py-4 flex items-center justify-between bg-muted/50 border-b border-border">
         <button
           type="button"
-          onClick={() => {
-            setIsOpen(!isOpen)
-          }}
-          className="flex items-center gap-2 font-semibold text-sm text-foreground"
+          onClick={toggleOpen}
+          className="flex items-center gap-2 font-semibold text-sm text-foreground cursor-pointer"
         >
           <span className="text-muted-foreground">
             {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -128,9 +109,7 @@ export function ContractAllowanceSection({
                     row={row}
                     index={idx}
                     allowanceOptions={allowanceOptions}
-                    onOpenCustomModal={() => {
-                      setIsCustomModalOpen(true)
-                    }}
+                    onOpenCustomModal={openCustomModal}
                     onUpdateRow={onUpdateRow}
                     onRemoveRow={onRemoveRow}
                   />
@@ -147,98 +126,5 @@ export function ContractAllowanceSection({
         onAddAllowanceOption={handleAddAllowanceOption}
       />
     </div>
-  )
-}
-
-function AllowanceTableRow({
-  row,
-  index,
-  allowanceOptions,
-  onOpenCustomModal,
-  onUpdateRow,
-  onRemoveRow,
-}: {
-  row: IAllowanceRow
-  index: number
-  allowanceOptions: string[]
-  onOpenCustomModal: () => void
-  onUpdateRow: (id: string, field: "type" | "value", val: string | number) => void
-  onRemoveRow: (id: string) => void
-}) {
-  const { t } = useLocale()
-  const rowOptions =
-    row.type && !allowanceOptions.includes(row.type)
-      ? [row.type, ...allowanceOptions]
-      : allowanceOptions
-
-  return (
-    <TableRow>
-      <TableCell className="text-center text-xs font-mono font-medium text-muted-foreground">
-        {index + 1}
-      </TableCell>
-      <TableCell className="p-2">
-        <Select
-          value={row.type}
-          onValueChange={(val) => {
-            if (val === ADD_NEW_ALLOWANCE_SENTINEL) {
-              onOpenCustomModal()
-            } else {
-              onUpdateRow(row.id, "type", val)
-            }
-          }}
-        >
-          <SelectTrigger className="rounded-full">
-            <SelectValue
-              placeholder={t("employees:contractsInsurance.allowanceSection.typePlaceholder")}
-            />
-          </SelectTrigger>
-          <SelectContent className="max-h-60 rounded-xl">
-            {rowOptions.map((opt) => (
-              <SelectItem key={opt} value={opt}>
-                {opt}
-              </SelectItem>
-            ))}
-            <div className="p-1 border-t border-border mt-1">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  onOpenCustomModal()
-                }}
-                className="w-full text-left px-2 py-1.5 text-xs text-primary font-medium hover:bg-muted rounded-lg flex items-center gap-1.5"
-              >
-                <PlusCircle size={13} />{" "}
-                {t("employees:contractsInsurance.allowanceSection.addCustomOption")}
-              </button>
-            </div>
-          </SelectContent>
-        </Select>
-      </TableCell>
-      <TableCell className="p-2">
-        <Input
-          type="number"
-          placeholder="0"
-          value={row.value || ""}
-          onChange={(e) => {
-            onUpdateRow(row.id, "value", Number(e.target.value))
-          }}
-          className="rounded-full text-right font-mono"
-        />
-      </TableCell>
-      <TableCell className="text-center p-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            onRemoveRow(row.id)
-          }}
-          className="text-destructive hover:bg-destructive/10 size-8  p-0 rounded-full"
-        >
-          <Trash2 size={15} />
-        </Button>
-      </TableCell>
-    </TableRow>
   )
 }
