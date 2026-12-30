@@ -20,6 +20,9 @@ interface IPartTimeAssignmentSlotItemProps {
   onSwitchToOff: () => void
 }
 
+/**
+ * Presentational row for selecting or removing one assigned working shift slot on a given weekday.
+ */
 export function PartTimeAssignmentSlotItem({
   slot,
   index,

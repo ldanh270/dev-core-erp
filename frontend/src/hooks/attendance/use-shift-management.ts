@@ -1,4 +1,5 @@
 import { useConfirm } from "@/components/common"
+import { getShiftColumns } from "@/components/features/attendance/shift-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useDeleteShift, useShifts } from "@/hooks/attendance/use-shifts"
 import { useLocale } from "@/hooks/use-locale"
@@ -8,10 +9,13 @@ import type { IWorkingShift } from "@/types/attendance.types"
 import { useCallback, useMemo, useState } from "react"
 
 /**
- * Encapsulates URL-synced ShiftManagement state, search filtering, pagination, and modal toggles.
+ * Encapsulates URL-synced shift listing, search filtering, pagination, table column
+ * construction, delete confirmation, and dialog visibility for `ShiftManagement`.
+ *
+ * @returns Paginated shift rows, memoized table columns, search/pagination state, and modal handlers.
  */
 export function useShiftManagement() {
-  const { t } = useLocale()
+  const { t, locale } = useLocale()
   const confirm = useConfirm()
   const { data: shifts = [], isLoading } = useShifts()
   const deleteMutation = useDeleteShift()
@@ -80,8 +84,21 @@ export function useShiftManagement() {
     [pageSize, safeCurrentPage, setCurrentPage, setPageSize, totalItems, totalPages],
   )
 
+  const columns = useMemo(
+    () =>
+      getShiftColumns({
+        currentPage: safeCurrentPage,
+        pageSize,
+        onEdit: handleEdit,
+        onDelete: handleDelete,
+        locale,
+      }),
+    [safeCurrentPage, pageSize, handleEdit, handleDelete, locale],
+  )
+
   return {
     shifts: paginatedData,
+    columns,
     isLoading,
     searchQuery,
     totalItems,

@@ -21,6 +21,9 @@ interface IRejectApprovalDialogProps {
   approvalId: string
 }
 
+/**
+ * Presentational modal dialog capturing a mandatory rejection reason for an approval queue item.
+ */
 export default function RejectApprovalDialog({
   open,
   onOpenChange,

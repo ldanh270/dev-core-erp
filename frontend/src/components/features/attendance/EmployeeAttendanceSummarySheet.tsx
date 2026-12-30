@@ -2,6 +2,7 @@ import { AttendanceSummaryContent } from "@/components/features/attendance/Atten
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useLocale } from "@/hooks/use-locale"
 
+/** Selected employee monthly attendance summary projection rendered inside the detail sheet. */
 export interface ISelectedEmployeeSummary {
   id: string
   fullName: string

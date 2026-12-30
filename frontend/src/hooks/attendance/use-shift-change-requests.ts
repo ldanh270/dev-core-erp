@@ -6,6 +6,7 @@ import type {
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/** TanStack Query cache key root for shift-change request queries and mutations. */
 export const SHIFT_CHANGE_REQUESTS_KEY = ["shift-change-requests"] as const
 export const APPROVALS_KEY = ["approvals"] as const
 

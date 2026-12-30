@@ -7,6 +7,7 @@ import { minutesToDayTime } from "@/utils/attendance/minutes-to-day-time"
 
 const LOCATION_CACHE_TTL_MS = 30 * 60 * 1000
 const LOCATION_MATCH_PRECISION = 0.0001
+/** Maximum wait duration in milliseconds when acquiring browser geolocation for virtual punch-in. */
 export const GEOLOCATION_TIMEOUT_MS = 10_000
 
 export type ScanAction = "check_in" | "check_out"

@@ -30,6 +30,9 @@ interface ICalendarDayColumnProps {
   activeShifts: IWorkingShift[]
 }
 
+/**
+ * Presentational day column inside the weekly timetable stacking shifts, actual work blocks, and holidays.
+ */
 export function CalendarDayColumn({
   day,
   todayDayOfWeek,

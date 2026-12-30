@@ -7,6 +7,7 @@ import type {
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/** TanStack Query cache key root for weekly schedule template queries. */
 export const WEEKLY_SCHEDULE_TEMPLATES_KEY = ["weekly-schedule-templates"] as const
 
 export function useWeeklyScheduleTemplates(options?: { enabled?: boolean }) {

@@ -18,6 +18,9 @@ interface ITemplateWeekGridProps {
   onDayChange: (dayOfWeek: number, shiftId: string | null) => void
 }
 
+/**
+ * Presentational 7-day shift selector grid for one week inside a weekly schedule template.
+ */
 export function TemplateWeekGrid({ week, shifts, onDayChange }: ITemplateWeekGridProps) {
   const { t } = useLocale()
   const offLabel = t("attendance:holidaysShifts.weeklySchedules.weekGrid.off")

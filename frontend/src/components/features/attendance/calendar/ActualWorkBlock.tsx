@@ -13,6 +13,9 @@ interface IActualWorkBlockProps {
   labelPlacement?: "default" | "top" | "bottom"
 }
 
+/**
+ * Presentational timetable block rendering an employee's recorded actual check-in/out interval.
+ */
 export function ActualWorkBlock({
   record,
   scheduleDay,

@@ -1,158 +1,37 @@
-import { DataTablePage, DatePicker, type IDataTableColumn } from "@/components/common"
-import { AttendanceMatrixCell } from "@/components/features/attendance/AttendanceMatrixCell"
+import { DataTablePage, DatePicker } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import {
   ATTENDANCE_MATRIX_VIEW,
   ATTENDANCE_MATRIX_VIEW_VALUES,
-  type IAttendanceMatrixView,
 } from "@/config/entities/attendance.config"
-import { useAttendanceMatrix } from "@/hooks/attendance/use-attendance"
+import { useAttendanceMatrixView } from "@/hooks/attendance/use-attendance-matrix"
 import { useLocale } from "@/hooks/use-locale"
-import { useTableUrlState } from "@/hooks/use-table-url-state"
 import type { IAttendanceMatrixEmployee } from "@/types/attendance.types"
-import { getMatrixDates } from "@/utils/attendance/attendance-matrix.util"
 
-import { useMemo } from "react"
-
-import dayjs from "dayjs"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-function getShortWeekdayKey(dayIndex: number) {
-  switch (dayIndex) {
-    case 0:
-      return "calendar.weekdaysShort.sun" as const
-    case 1:
-      return "calendar.weekdaysShort.mon" as const
-    case 2:
-      return "calendar.weekdaysShort.tue" as const
-    case 3:
-      return "calendar.weekdaysShort.wed" as const
-    case 4:
-      return "calendar.weekdaysShort.thu" as const
-    case 5:
-      return "calendar.weekdaysShort.fri" as const
-    case 6:
-      return "calendar.weekdaysShort.sat" as const
-    default:
-      return "calendar.unknownWeekday" as const
-  }
-}
-
-/** Admin workforce attendance matrix powered by enterprise master primitive DataTablePage. */
+/**
+ * Renders the admin workforce attendance matrix table with URL-synced week/month
+ * toggle, anchor date picker, and employee search.
+ * Presentation only; URL state, query, and columns live in `useAttendanceMatrixView`.
+ */
 export function AttendanceMatrix() {
   const { t } = useLocale()
-  const { search, setSearch, getParam, setParam } = useTableUrlState()
-  const rawView = getParam("view", ATTENDANCE_MATRIX_VIEW.WEEK)
-  const view: IAttendanceMatrixView =
-    rawView === ATTENDANCE_MATRIX_VIEW.MONTH
-      ? ATTENDANCE_MATRIX_VIEW.MONTH
-      : ATTENDANCE_MATRIX_VIEW.WEEK
-  const defaultAnchor = useMemo(() => dayjs().format("YYYY-MM-DD"), [])
-  const anchor = getParam("anchor", defaultAnchor)
-
-  const setView = (nextView: IAttendanceMatrixView) => {
-    setParam("view", nextView, ATTENDANCE_MATRIX_VIEW.WEEK)
-  }
-
-  const setAnchor = (nextAnchor: string) => {
-    setParam("anchor", nextAnchor, defaultAnchor)
-  }
-
-  const query = useMemo(
-    () => ({ view, anchor, search: search.trim() || undefined }),
-    [view, anchor, search],
-  )
-  const { data, isLoading, isFetching } = useAttendanceMatrix(query)
-  const dates = useMemo(() => (data ? getMatrixDates(data.rangeStart, data.rangeEnd) : []), [data])
-
-  const periodLabel = data
-    ? view === ATTENDANCE_MATRIX_VIEW.MONTH
-      ? t("attendance:recordsSummary.matrix.monthPeriod", {
-          period: dayjs(data.rangeStart).format("MM/YYYY"),
-        })
-      : `${dayjs(data.rangeStart).format("DD/MM/YYYY")} – ${dayjs(data.rangeEnd).format("DD/MM/YYYY")}`
-    : t("attendance:recordsSummary.matrix.loading")
-
-  const movePeriod = (direction: number) => {
-    const unit =
-      view === ATTENDANCE_MATRIX_VIEW.MONTH
-        ? ATTENDANCE_MATRIX_VIEW.MONTH
-        : ATTENDANCE_MATRIX_VIEW.WEEK
-    setAnchor(dayjs(anchor).add(direction, unit).format("YYYY-MM-DD"))
-  }
-
-  const handlePeriodChange = (value: string) => {
-    if (!value) return
-    setAnchor(value)
-  }
-
-  const columns = useMemo<IDataTableColumn<IAttendanceMatrixEmployee>[]>(() => {
-    const fixedCols: IDataTableColumn<IAttendanceMatrixEmployee>[] = [
-      {
-        id: "employeeCode",
-        header: t("attendance:recordsSummary.matrix.columns.employeeCode"),
-        width: "112px",
-        sticky: true,
-        cell: (emp) => (
-          <span className="font-mono text-xs text-primary truncate block" title={emp.employeeCode}>
-            {emp.employeeCode}
-          </span>
-        ),
-      },
-      {
-        id: "fullName",
-        header: t("attendance:recordsSummary.matrix.columns.fullName"),
-        width: "192px",
-        sticky: true,
-        cell: (emp) => (
-          <div>
-            <p className="truncate font-medium text-foreground" title={emp.fullName}>
-              {emp.fullName}
-            </p>
-            <p className="truncate text-xs font-normal text-muted-foreground" title={emp.email}>
-              {emp.email}
-            </p>
-          </div>
-        ),
-      },
-      {
-        id: "position",
-        header: t("attendance:recordsSummary.matrix.columns.position"),
-        width: "160px",
-        sticky: true,
-        cell: (emp) => (
-          <span className="truncate block text-muted-foreground" title={emp.position}>
-            {emp.position ?? "—"}
-          </span>
-        ),
-      },
-    ]
-
-    const dateCols: IDataTableColumn<IAttendanceMatrixEmployee>[] = dates.map((date) => ({
-      id: date,
-      header: (
-        <div className="text-center">
-          <span className="block text-xs font-semibold uppercase text-muted-foreground">
-            {t(getShortWeekdayKey(dayjs(date).day()))}
-          </span>
-          <span className="font-semibold text-foreground">
-            {dayjs(date).format(view === ATTENDANCE_MATRIX_VIEW.MONTH ? "DD" : "DD/MM")}
-          </span>
-        </div>
-      ),
-      width: view === ATTENDANCE_MATRIX_VIEW.WEEK ? "144px" : "160px",
-      align: "center",
-      className: "align-top p-2",
-      cell: (emp) => (
-        <AttendanceMatrixCell
-          collapseMultiple={view === ATTENDANCE_MATRIX_VIEW.MONTH}
-          shifts={emp.days.find((day) => day.date === date)?.shifts ?? []}
-        />
-      ),
-    }))
-
-    return [...fixedCols, ...dateCols]
-  }, [dates, view, t])
+  const {
+    search,
+    setSearch,
+    handleClearSearch,
+    view,
+    setView,
+    anchor,
+    periodLabel,
+    movePeriod,
+    handlePeriodChange,
+    columns,
+    employees,
+    isLoading,
+    isFetching,
+  } = useAttendanceMatrixView()
 
   return (
     <DataTablePage<IAttendanceMatrixEmployee>
@@ -163,9 +42,7 @@ export function AttendanceMatrix() {
         placeholder: t("attendance:recordsSummary.matrix.searchPlaceholder"),
         value: search,
         onSearch: setSearch,
-        onClear: () => {
-          setSearch("")
-        },
+        onClear: handleClearSearch,
       }}
       filters={
         <div className="flex h-10 items-center rounded-full border border-border/80 p-1 bg-secondary/40">
@@ -204,9 +81,7 @@ export function AttendanceMatrix() {
               value={anchor}
               size="default"
               clearable={false}
-              onChange={(val) => {
-                if (val) handlePeriodChange(val)
-              }}
+              onChange={handlePeriodChange}
             />
           </div>
           <div className="flex h-10 items-center justify-center min-w-44 px-4 rounded-full border border-border bg-muted/30 text-sm font-semibold text-foreground shadow-xs">
@@ -226,7 +101,7 @@ export function AttendanceMatrix() {
         </div>
       }
       columns={columns}
-      data={data?.employees ?? []}
+      data={employees}
       keyExtractor={(emp) => emp.employeeId}
       isLoading={isLoading}
       isFetching={isFetching}

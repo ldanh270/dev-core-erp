@@ -43,6 +43,9 @@ function getMonthKey(month: number) {
   }
 }
 
+/**
+ * Presentational month/year navigator used in attendance matrix and summary toolbars.
+ */
 export function AttendanceMonthPicker({
   year,
   month,

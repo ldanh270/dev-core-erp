@@ -7,6 +7,9 @@ interface IMonthlyAttendanceSummaryCardProps {
   absentCount: number
 }
 
+/**
+ * Presentational summary card highlighting monthly worked days, overtime, and late/early counts.
+ */
 export function MonthlyAttendanceSummaryCard({
   totalWorkMinutes,
   lateCount,

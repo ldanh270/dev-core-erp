@@ -28,6 +28,10 @@ import { useEffect, useMemo, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
+/**
+ * Formats a `Date` into `YYYY-MM-DD` within an IANA timezone, falling back to
+ * local formatting if the browser rejects the timezone identifier.
+ */
 function formatDateInTimeZone(date: Date, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat("en-CA", {
@@ -41,6 +45,12 @@ function formatDateInTimeZone(date: Date, timeZone: string): string {
   }
 }
 
+/**
+ * Drives the employee virtual check-in/check-out scanner by resolving today's active shift,
+ * caching browser geolocation coordinates, and dispatching attendance scan mutations.
+ *
+ * @returns Live clock, geolocation status, resolved shift/record metadata, and `handleScan`.
+ */
 export function useVirtualScanner(): {
   user: User | null
   currentTime: Date
@@ -142,7 +152,6 @@ export function useVirtualScanner(): {
         persistScannerLocation(coords)
       },
       (err) => {
-        console.warn("GPS mount error:", err.message)
         if (err.code === 1) {
           toast.warning(ATTENDANCE_MESSAGES.SCANNER.GEO_PERMISSION_DENIED)
         }
@@ -172,7 +181,6 @@ export function useVirtualScanner(): {
           : ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS,
       )
     } catch (error) {
-      console.error("Scan error:", error)
       toast.error(getScannerApiErrorMessage(error, ATTENDANCE_MESSAGES.ERRORS.SCAN_FAILED))
     } finally {
       setLocating(false)
