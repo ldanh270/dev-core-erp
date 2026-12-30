@@ -1,5 +1,6 @@
 import { PAYROLL_STATUSES, PayrollStatusType } from "@/configs/entities/payroll.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   generatePayrollSchema,
   previewEligibleEmployeesSchema,
@@ -8,10 +9,10 @@ import {
   updateCellFormulaSchema,
   updateColumnFormulaSchema,
 } from "@/schemas/payroll.schema.ts"
-import { IAuthenticatedRequest } from "@/types/auth.types.ts"
-import { IPayrollService } from "@/types/payroll.types.ts"
+import type { IPayrollService } from "@/types/payroll.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
-import { Request, Response } from "express"
+import type { Request, Response } from "express"
 
 /**
  * HTTP controller for payroll cycle generation, matrix formula overrides, approval workflow,
@@ -20,26 +21,7 @@ import { Request, Response } from "express"
  * @layer Controller
  */
 export class PayrollController {
-  constructor(private readonly service: IPayrollService) {
-    this.previewEligibleEmployees = this.previewEligibleEmployees.bind(this)
-    this.generatePayroll = this.generatePayroll.bind(this)
-    this.getPayroll = this.getPayroll.bind(this)
-    this.listPayrolls = this.listPayrolls.bind(this)
-    this.updateColumnFormula = this.updateColumnFormula.bind(this)
-    this.updateCellFormula = this.updateCellFormula.bind(this)
-    this.recalculatePayroll = this.recalculatePayroll.bind(this)
-    this.getAuditLogs = this.getAuditLogs.bind(this)
-    this.submitPayroll = this.submitPayroll.bind(this)
-    this.approvePayroll = this.approvePayroll.bind(this)
-    this.rejectPayroll = this.rejectPayroll.bind(this)
-    this.reopenPayroll = this.reopenPayroll.bind(this)
-    this.markPayrollPaid = this.markPayrollPaid.bind(this)
-    this.deletePayroll = this.deletePayroll.bind(this)
-    this.getPayslip = this.getPayslip.bind(this)
-    this.getMyPayslips = this.getMyPayslips.bind(this)
-    this.submitMyPayslipFeedback = this.submitMyPayslipFeedback.bind(this)
-    this.getEmployeePayslips = this.getEmployeePayslips.bind(this)
-  }
+  constructor(private readonly service: IPayrollService) {}
 
   /**
    * Previews employees matched by the requested payroll period and scope before generating a payroll run.
@@ -47,7 +29,7 @@ export class PayrollController {
    * @param req - Express request carrying `previewEligibleEmployeesSchema` body.
    * @param res - Express response returning matched employees and eligibility warnings.
    */
-  async previewEligibleEmployees(req: Request, res: Response) {
+  previewEligibleEmployees = async (req: Request, res: Response) => {
     const dto = previewEligibleEmployeesSchema.parse(req.body)
     const result = await this.service.previewEligibleEmployees(dto)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
@@ -59,9 +41,9 @@ export class PayrollController {
    * @param req - Authenticated request carrying `generatePayrollSchema` body.
    * @param res - Express response returning `201 Created` with the generated payroll matrix.
    */
-  async generatePayroll(req: Request, res: Response) {
+  generatePayroll = async (req: IAuthRequest, res: Response) => {
     const dto = generatePayrollSchema.parse(req.body)
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const payroll = await this.service.generatePayroll(dto, undefined, undefined, actorId)
     res.status(HttpStatusCode.CREATED).json({ data: payroll, error: null })
   }
@@ -72,7 +54,7 @@ export class PayrollController {
    * @param req - Express request with `:id` path parameter.
    * @param res - Express response returning the payroll detail matrix.
    */
-  async getPayroll(req: Request, res: Response) {
+  getPayroll = async (req: Request, res: Response) => {
     const id = req.params.id as string
     const payroll = await this.service.getPayrollById(id)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
@@ -84,7 +66,7 @@ export class PayrollController {
    * @param req - Express request carrying optional list filter query parameters.
    * @param res - Express response returning matching payroll summaries.
    */
-  async listPayrolls(req: Request, res: Response) {
+  listPayrolls = async (req: Request, res: Response) => {
     const { status, year, month } = req.query
     const normalizedStatus =
       typeof status === "string" && (PAYROLL_STATUSES as readonly string[]).includes(status)
@@ -104,10 +86,10 @@ export class PayrollController {
    * @param req - Authenticated request with `:id`, `:itemId` params and `updateColumnFormulaSchema` body.
    * @param res - Express response returning the recalculated payroll matrix.
    */
-  async updateColumnFormula(req: Request, res: Response) {
+  updateColumnFormula = async (req: IAuthRequest, res: Response) => {
     const payrollId = req.params.id as string
     const itemId = req.params.itemId as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = updateColumnFormulaSchema.parse(req.body)
     const matrix = await this.service.updateColumnFormula(payrollId, itemId, dto, actorId)
     res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
@@ -119,11 +101,11 @@ export class PayrollController {
    * @param req - Authenticated request with `:id`, `:payslipId`, `:detailId` params and `updateCellFormulaSchema` body.
    * @param res - Express response returning the recalculated payroll matrix.
    */
-  async updateCellFormula(req: Request, res: Response) {
+  updateCellFormula = async (req: IAuthRequest, res: Response) => {
     const payrollId = req.params.id as string
     const payslipId = req.params.payslipId as string
     const detailId = req.params.detailId as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = updateCellFormulaSchema.parse(req.body)
     const matrix = await this.service.updateCellFormula(
       payrollId,
@@ -141,9 +123,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` param and `recalculatePayrollSchema` body.
    * @param res - Express response returning the refreshed payroll matrix.
    */
-  async recalculatePayroll(req: Request, res: Response) {
+  recalculatePayroll = async (req: IAuthRequest, res: Response) => {
     const payrollId = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = recalculatePayrollSchema.parse(req.body)
     const matrix = await this.service.recalculatePayroll(payrollId, dto, actorId)
     res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
@@ -155,7 +137,7 @@ export class PayrollController {
    * @param req - Express request with `:id` path parameter.
    * @param res - Express response returning audit log records.
    */
-  async getAuditLogs(req: Request, res: Response) {
+  getAuditLogs = async (req: Request, res: Response) => {
     const payrollId = req.params.id as string
     const logs = await this.service.getAuditLogs(payrollId)
     res.status(HttpStatusCode.OK).json({ data: logs, error: null })
@@ -167,9 +149,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the updated payroll header.
    */
-  async submitPayroll(req: Request, res: Response) {
+  submitPayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const payroll = await this.service.submitPayroll(id, actorId)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
@@ -180,9 +162,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the approved payroll header.
    */
-  async approvePayroll(req: Request, res: Response) {
+  approvePayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const approverId = (req as IAuthenticatedRequest).user.empId
+    const approverId = requireAuthenticatedEmployeeId(req)
     const payroll = await this.service.approvePayroll(id, approverId)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
@@ -193,9 +175,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` param and `rejectPayrollSchema` body.
    * @param res - Express response returning the rejected payroll header.
    */
-  async rejectPayroll(req: Request, res: Response) {
+  rejectPayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const approverId = (req as IAuthenticatedRequest).user.empId
+    const approverId = requireAuthenticatedEmployeeId(req)
     const { reason } = rejectPayrollSchema.parse(req.body)
     const payroll = await this.service.rejectPayroll(id, approverId, reason)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
@@ -207,9 +189,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the reopened payroll header.
    */
-  async reopenPayroll(req: Request, res: Response) {
+  reopenPayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const payroll = await this.service.reopenPayroll(id, actorId)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
@@ -220,9 +202,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the paid payroll header.
    */
-  async markPayrollPaid(req: Request, res: Response) {
+  markPayrollPaid = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const payroll = await this.service.markPayrollPaid(id, actorId)
     res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
@@ -233,9 +215,9 @@ export class PayrollController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning `204 No Content`.
    */
-  async deletePayroll(req: Request, res: Response) {
+  deletePayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     await this.service.deletePayroll(id, actorId)
     res.status(HttpStatusCode.NO_CONTENT).send()
   }
@@ -246,7 +228,7 @@ export class PayrollController {
    * @param req - Express request with `:id` (payroll ID) and `:empId` path parameters.
    * @param res - Express response returning the payslip detail view.
    */
-  async getPayslip(req: Request, res: Response) {
+  getPayslip = async (req: Request, res: Response) => {
     const payrollId = req.params.id as string
     const empId = req.params.empId as string
     const payslip = await this.service.getPayslip(payrollId, empId)
@@ -259,8 +241,8 @@ export class PayrollController {
    * @param req - Authenticated request populated with session employee ID.
    * @param res - Express response returning the employee's payslip history.
    */
-  async getMyPayslips(req: Request, res: Response) {
-    const employeeId = (req as IAuthenticatedRequest).user.empId
+  getMyPayslips = async (req: IAuthRequest, res: Response) => {
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const payslips = await this.service.getMyPayslips(employeeId)
     res.status(HttpStatusCode.OK).json({ data: payslips, error: null })
   }
@@ -271,8 +253,8 @@ export class PayrollController {
    * @param req - Authenticated request with `:payslipId` param and feedback payload.
    * @param res - Express response returning `201 Created` with the created feedback/application record.
    */
-  async submitMyPayslipFeedback(req: Request, res: Response) {
-    const employeeId = (req as IAuthenticatedRequest).user.empId
+  submitMyPayslipFeedback = async (req: IAuthRequest, res: Response) => {
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const payslipId = req.params.payslipId as string
     const feedback = await this.service.submitMyPayslipFeedback(employeeId, {
       payslipId,
@@ -290,7 +272,7 @@ export class PayrollController {
    * @param req - Express request with `:empId` path parameter.
    * @param res - Express response returning the target employee's payslips.
    */
-  async getEmployeePayslips(req: Request, res: Response) {
+  getEmployeePayslips = async (req: Request, res: Response) => {
     const employeeId = req.params.empId as string
     const payslips = await this.service.getMyPayslips(employeeId)
     res.status(HttpStatusCode.OK).json({ data: payslips, error: null })

@@ -46,11 +46,11 @@ export interface IGeneratedTaskSuggestion {
  */
 export class TaskEstimateAiService {
   constructor(
-    private taskRepository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private applicationRepository: IApplicationRepository,
-    private spentTimeRepository: ISpentTimeRepository,
+    private readonly taskRepository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly applicationRepository: IApplicationRepository,
+    private readonly spentTimeRepository: ISpentTimeRepository,
   ) {}
 
   /**

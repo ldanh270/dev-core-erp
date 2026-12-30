@@ -1,9 +1,9 @@
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateCandidateInput,
   IListCandidatesQuery,
   IUpdateCandidateInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 

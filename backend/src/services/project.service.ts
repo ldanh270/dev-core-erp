@@ -13,6 +13,7 @@ import {
   IPaginatedProjectsDto,
   IProject,
   IProjectListQuery,
+  IProjectMemberDto,
   IProjectRepository,
   IProjectService,
   IProjectTaskStatusService,
@@ -29,10 +30,10 @@ import { PrismaClient } from "@prisma/client"
  */
 export class ProjectService implements IProjectService {
   constructor(
-    private repository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private prisma: PrismaClient,
-    private statusService?: IProjectTaskStatusService,
+    private readonly repository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly prisma: PrismaClient,
+    private readonly statusService?: IProjectTaskStatusService,
   ) {}
 
   /**
@@ -408,7 +409,7 @@ export class ProjectService implements IProjectService {
   /**
    * Returns the active member list for one project when the caller can access that project.
    */
-  async getMembers(projectId: string, userId: string): Promise<any[]> {
+  async getMembers(projectId: string, userId: string): Promise<IProjectMemberDto[]> {
     const project = await this.getProject(projectId, userId)
     if (!project) {
       throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)

@@ -72,8 +72,8 @@ export class EmployeeService implements IEmployeeService {
    * @param authRepository - The authentication repository for audit logging.
    */
   constructor(
-    private repository: IEmployeeRepository,
-    private authRepository?: IAuthRepository,
+    private readonly repository: IEmployeeRepository,
+    private readonly authRepository?: IAuthRepository,
   ) {}
 
   /**

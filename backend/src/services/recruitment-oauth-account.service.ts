@@ -1,14 +1,14 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   buildGoogleAuthUrl,
   exchangeGoogleCode,
   getGoogleOAuthConfig,
   getGoogleOAuthRedirectUri,
-} from "@/configs/system/oauth-google.config"
-import { recruitmentOAuthAccountRepository } from "@/repositories/recruitment-oauth-account.repository"
-import { AppError } from "@/utils/error.util"
-import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util"
+} from "@/configs/system/oauth-google.config.ts"
+import { recruitmentOAuthAccountRepository } from "@/repositories/recruitment-oauth-account.repository.ts"
+import { AppError } from "@/utils/error.util.ts"
+import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util.ts"
 
 import { RecruitmentOAuthAccount } from "@prisma/client"
 

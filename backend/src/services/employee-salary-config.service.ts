@@ -1,4 +1,4 @@
-import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
+import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
@@ -19,8 +19,8 @@ import { PrismaClient } from "@prisma/client"
  */
 export class EmployeeSalaryConfigService implements IEmployeeSalaryConfigService {
   constructor(
-    private configRepo: IEmployeeSalaryConfigRepository,
-    private prisma: PrismaClient,
+    private readonly configRepo: IEmployeeSalaryConfigRepository,
+    private readonly prisma: PrismaClient,
   ) {}
 
   /**

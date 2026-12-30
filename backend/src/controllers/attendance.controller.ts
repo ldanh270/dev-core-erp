@@ -36,7 +36,7 @@ export class AttendanceController {
    * Creates a new AttendanceController instance.
    * @param service - The attendance service implementation.
    */
-  constructor(private service: IAttendanceService) {}
+  constructor(private readonly service: IAttendanceService) {}
 
   /**
    * Handles single-button fingerprint/scanner punch requests.

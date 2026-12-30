@@ -30,7 +30,7 @@ export interface IRegimeCategoryRepository {
  * Maintains two immutable default categories (paid / unpaid).
  */
 export class PrismaRegimeCategoryRepository implements IRegimeCategoryRepository {
-  constructor(private db: typeof prisma) {}
+  constructor(private readonly db: typeof prisma) {}
 
   /**
    * Ensures the two default regime categories exist.

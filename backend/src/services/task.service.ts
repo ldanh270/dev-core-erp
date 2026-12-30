@@ -42,11 +42,11 @@ export class TaskService implements ITaskService {
    * @param [bus] - Event bus for notification delivery.
    */
   constructor(
-    private repository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private statusRepository?: IProjectTaskStatusRepository,
-    private positionService?: IPositionService,
+    private readonly repository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly statusRepository?: IProjectTaskStatusRepository,
+    private readonly positionService?: IPositionService,
     private readonly bus = eventBus,
   ) {}
 

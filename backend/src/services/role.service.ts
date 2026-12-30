@@ -24,7 +24,7 @@ export class RoleService implements IRoleService {
    * Initializes the service with the AppRole repository.
    * @param repository Concrete implementation of IRoleRepository.
    */
-  constructor(private repository: IRoleRepository) {}
+  constructor(private readonly repository: IRoleRepository) {}
 
   /**
    * Lists roles with pagination and filtering.

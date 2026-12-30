@@ -1,12 +1,15 @@
-import { BGC_STATUS, RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
+import {
+  BGC_STATUS,
+  RECRUITMENT_APPLICATION_STATUS,
+} from "@/configs/entities/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateBackgroundCheckInput,
   IListBackgroundChecksQuery,
   IUpdateBackgroundCheckInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"

@@ -26,10 +26,10 @@ const NEUTRAL_RELIABILITY: IPartTimeReliabilityScore = {
 /** Suggests PT shift assignments from free slots + attendance reliability — does not persist. */
 export class PtShiftSuggestionService implements IPtShiftSuggestionService {
   constructor(
-    private availabilityService: IPartTimeAvailabilityService,
-    private attendanceRepo: IAttendanceRepository,
-    private workingShiftRepo: IWorkingShiftRepository,
-    private employeeShiftRepo: IEmployeeShiftRepository,
+    private readonly availabilityService: IPartTimeAvailabilityService,
+    private readonly attendanceRepo: IAttendanceRepository,
+    private readonly workingShiftRepo: IWorkingShiftRepository,
+    private readonly employeeShiftRepo: IEmployeeShiftRepository,
   ) {}
 
   /**

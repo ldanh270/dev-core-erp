@@ -1,9 +1,9 @@
-import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config"
-import type { IGoogleFormFieldDefinition } from "@/configs/rules/google-form.config"
+import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config.ts"
+import type { IGoogleFormFieldDefinition } from "@/configs/rules/google-form.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
-import type { UpdateJobPostingInput } from "@/schemas/recruitment.schema"
+import { prisma } from "@/libs/database.ts"
+import type { UpdateJobPostingInput } from "@/schemas/recruitment.schema.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import {

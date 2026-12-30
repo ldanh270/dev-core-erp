@@ -32,6 +32,7 @@ const ON_TIME_SCENARIO: IPayrollDemoAttendanceScenario = {
   overtimeMinutes: 0,
 }
 
+/** Executes the get payroll demo business dates seeding step. */
 export function getPayrollDemoBusinessDates(): Date[] {
   const dates: Date[] = []
   for (
@@ -46,6 +47,7 @@ export function getPayrollDemoBusinessDates(): Date[] {
   return dates
 }
 
+/** Executes the get payroll demo scenario seeding step. */
 export function getPayrollDemoScenario(
   username: string,
   assignedDate: Date,
@@ -84,6 +86,7 @@ export function getPayrollDemoScenario(
   return ON_TIME_SCENARIO
 }
 
+/** Executes the get payroll demo shift duration seeding step. */
 export function getPayrollDemoShiftDuration(startTime: number, endTime: number): number {
   return endTime >= startTime
     ? endTime - startTime

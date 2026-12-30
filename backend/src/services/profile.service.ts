@@ -1,6 +1,7 @@
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { assertCloudinaryConfigured, cloudinary } from "@/configs/system/cloudinary.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
@@ -17,7 +18,7 @@ import { AppError } from "@/utils/error.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
-const LAYER_NAME = "ProfileService"
+const LAYER_NAME = ErrorLayer.SERVICE
 
 /**
  * Maps a profile employee document into a clean ProfileDto response.
@@ -72,7 +73,7 @@ export class ProfileService implements IProfileService {
    *
    * @param repo - Profile data access repository
    */
-  constructor(private repo: IProfileRepository) {}
+  constructor(private readonly repo: IProfileRepository) {}
 
   /**
    * Retrieves the authenticated user's own profile.
@@ -174,7 +175,7 @@ export class ProfileService implements IProfileService {
     const employee = await this.repo.findAuthById(empId)
 
     if (!employee) {
-      throw new AppError("Profile not found", HttpStatusCode.NOT_FOUND, "ProfileService")
+      throw new AppError("Profile not found", HttpStatusCode.NOT_FOUND, LAYER_NAME)
     }
 
     // Verify current password

@@ -1,6 +1,6 @@
-import { interviewRoundRepository } from "@/repositories/interview-round.repository"
-import { scorecardRepository } from "@/repositories/scorecard.repository"
-import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
+import { interviewRoundRepository } from "@/repositories/interview-round.repository.ts"
+import { scorecardRepository } from "@/repositories/scorecard.repository.ts"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types.ts"
 import { ConflictError, ForbiddenError, NotFoundError } from "@/utils/error.util.ts"
 
 /** Draft scorecard payload omitting the server-derived `evaluatorId`. */

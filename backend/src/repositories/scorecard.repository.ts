@@ -1,5 +1,5 @@
-import { prisma } from "@/libs/database"
-import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
+import { prisma } from "@/libs/database.ts"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 

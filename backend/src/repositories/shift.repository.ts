@@ -1,5 +1,6 @@
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
 import { ATTENDANCE_TIME_RULES } from "@/configs/rules/attendance.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   ICreateWorkingShiftDTO,
@@ -59,7 +60,7 @@ export class PrismaWorkingShiftRepository
       throw new AppError(
         ATTENDANCE_ERROR_MESSAGES.SHIFT_GPS_REQUIRED,
         HttpStatusCode.BAD_REQUEST,
-        "WorkingShiftRepository",
+        ErrorLayer.REPOSITORY,
       )
     }
 
@@ -96,7 +97,10 @@ export class PrismaWorkingShiftRepository
    * @param data - The updated shift data.
    * @returns The updated working shift or null if not found.
    */
-  async update(id: string, data: IUpdateWorkingShiftDTO): Promise<any | null> {
+  async update(
+    id: string,
+    data: IUpdateWorkingShiftDTO,
+  ): ReturnType<IWorkingShiftRepository["update"]> {
     const updateData: Record<string, unknown> = {}
 
     if (data.name !== undefined) updateData.name = data.name
@@ -150,7 +154,7 @@ export class PrismaWorkingShiftRepository
    * @param id - The shift ID.
    * @returns The working shift or null if not found.
    */
-  async findById(id: string): Promise<any | null> {
+  async findById(id: string): ReturnType<IWorkingShiftRepository["findById"]> {
     return this.prisma.workingShift.findUnique({ where: { id } })
   }
 
@@ -158,7 +162,7 @@ export class PrismaWorkingShiftRepository
    * Lists all working shifts.
    * @returns An array of all working shifts.
    */
-  async listAll(): Promise<any[]> {
+  async listAll(): ReturnType<IWorkingShiftRepository["listAll"]> {
     return this.prisma.workingShift.findMany({ orderBy: { createdAt: "desc" } })
   }
 

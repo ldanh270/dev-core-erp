@@ -8,6 +8,7 @@ import {
 import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 
+/** Database seeder responsible for populating payslips reference and demo records. */
 export class PayslipsSeeder implements ISeeder {
   readonly name = "Payslips"
   readonly order = 16

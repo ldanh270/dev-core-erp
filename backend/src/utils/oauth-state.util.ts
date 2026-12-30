@@ -1,7 +1,7 @@
-import { OAUTH_STATE_SECRET } from "@/configs/auth/auth.config"
+import { OAUTH_STATE_SECRET } from "@/configs/auth/auth.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"

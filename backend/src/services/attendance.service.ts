@@ -51,14 +51,14 @@ function addUtcDays(date: Date, delta: number): Date {
  */
 export class AttendanceService implements IAttendanceService {
   constructor(
-    private attendanceRepo: IAttendanceRepository,
-    private punchRepo: IAttendancePunchRepository,
-    private employeeShiftRepo: IEmployeeShiftRepository,
-    private scheduleRepo: IShiftScheduleRepository,
-    private holidayRepo: IHolidayRepository,
-    private workingShiftRepo: IWorkingShiftRepository,
-    private employeeRepo: IEmployeeRepository,
-    private recomputeService: AttendanceRecomputeService,
+    private readonly attendanceRepo: IAttendanceRepository,
+    private readonly punchRepo: IAttendancePunchRepository,
+    private readonly employeeShiftRepo: IEmployeeShiftRepository,
+    private readonly scheduleRepo: IShiftScheduleRepository,
+    private readonly holidayRepo: IHolidayRepository,
+    private readonly workingShiftRepo: IWorkingShiftRepository,
+    private readonly employeeRepo: IEmployeeRepository,
+    private readonly recomputeService: AttendanceRecomputeService,
   ) {}
 
   private resolveShiftIdFromSchedule(

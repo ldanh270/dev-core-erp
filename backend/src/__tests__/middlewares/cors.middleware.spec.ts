@@ -1,4 +1,4 @@
-import { cors } from "@/middlewares/cors.middleware"
+import { cors } from "@/middlewares/cors.middleware.ts"
 
 describe("cors middleware", () => {
   const originalOrigins = process.env.CORS_ALLOWED_ORIGINS

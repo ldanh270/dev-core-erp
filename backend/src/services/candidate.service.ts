@@ -1,9 +1,11 @@
-import { candidateRepository } from "@/repositories/candidate.repository"
+import { RECRUITMENT_POSTING_ACTIVITY_TYPE } from "@/configs/entities/recruitment.config.ts"
+import { candidateRepository } from "@/repositories/candidate.repository.ts"
+import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service.ts"
 import type {
   ICreateCandidateInput,
   IListCandidatesQuery,
   IUpdateCandidateInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 /**
@@ -61,17 +63,45 @@ export class CandidateService {
   }
 
   /**
-   * Updates an existing candidate's information.
+   * Updates an existing candidate's profile and records posting activity entries
+   * for any linked job postings when `actorEmployeeId` is supplied.
    *
-   * @param id - Candidate identifier to update
-   * @param input - Updated fields
-   * @returns Updated candidate record
-   * @throws {Error} If candidate does not exist
+   * @param id - Candidate identifier to update.
+   * @param input - Validated partial candidate profile fields.
+   * @param actorEmployeeId - Optional actor employee ID for posting activity auditing.
+   * @returns Updated candidate record with linked applications.
+   * @throws {NotFoundError} When the candidate does not exist.
    */
-  async update(id: string, input: IUpdateCandidateInput) {
-    const existing = await this.findById(id)
+  async update(id: string, input: IUpdateCandidateInput, actorEmployeeId?: string) {
+    await this.findById(id)
 
-    return candidateRepository.update(id, { ...input, id })
+    const updated = await candidateRepository.update(id, { ...input, id })
+
+    if (actorEmployeeId) {
+      const changedFields = Object.keys(input).filter((field) => field !== "id")
+      const linkedApplications = updated.applications.filter(
+        (
+          application,
+        ): application is (typeof updated.applications)[number] & { postingId: string } =>
+          Boolean(application.postingId),
+      )
+      await Promise.all(
+        linkedApplications.map((application) =>
+          recruitmentPostingActivityService.record(
+            application.postingId,
+            RECRUITMENT_POSTING_ACTIVITY_TYPE.CANDIDATE_PROFILE_UPDATED,
+            actorEmployeeId,
+            {
+              candidateId: updated.id,
+              fields: changedFields,
+            },
+            application.id,
+          ),
+        ),
+      )
+    }
+
+    return updated
   }
 
   /**

@@ -1,14 +1,15 @@
 import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createPayrollAdjustmentSchema,
   updatePayrollAdjustmentSchema,
 } from "@/schemas/payroll.schema.ts"
-import { IAuthenticatedRequest } from "@/types/auth.types.ts"
-import { IPayrollAdjustmentService } from "@/types/payroll.types.ts"
+import type { IPayrollAdjustmentService } from "@/types/payroll.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
 import type { ComponentType } from "@prisma/client"
-import { Request, Response } from "express"
+import type { Request, Response } from "express"
 
 /**
  * HTTP controller for period-scoped `PayrollAdjustment` (Apply) endpoints.
@@ -17,13 +18,7 @@ import { Request, Response } from "express"
  * @layer Controller
  */
 export class PayrollAdjustmentController {
-  constructor(private readonly service: IPayrollAdjustmentService) {
-    this.listAdjustments = this.listAdjustments.bind(this)
-    this.previewAdjustment = this.previewAdjustment.bind(this)
-    this.createAdjustment = this.createAdjustment.bind(this)
-    this.updateAdjustment = this.updateAdjustment.bind(this)
-    this.deleteAdjustment = this.deleteAdjustment.bind(this)
-  }
+  constructor(private readonly service: IPayrollAdjustmentService) {}
 
   /**
    * Lists payroll adjustments filtered by payroll period (`month`/`year`), component `type`, and `search`.
@@ -31,7 +26,7 @@ export class PayrollAdjustmentController {
    * @param req - Express request carrying optional query filters.
    * @param res - Express response returning `{ data: IPayrollAdjustment[] }`.
    */
-  async listAdjustments(req: Request, res: Response) {
+  listAdjustments = async (req: Request, res: Response) => {
     const { month, year, type, search } = req.query
     const filter: { month?: number; year?: number; type?: ComponentType; search?: string } = {}
     if (month) filter.month = Number(month)
@@ -51,7 +46,7 @@ export class PayrollAdjustmentController {
    * @param req - Express request carrying `createPayrollAdjustmentSchema` body.
    * @param res - Express response returning matched employee count and preview rows.
    */
-  async previewAdjustment(req: Request, res: Response) {
+  previewAdjustment = async (req: Request, res: Response) => {
     const dto = createPayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.previewAdjustment(dto)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
@@ -63,8 +58,8 @@ export class PayrollAdjustmentController {
    * @param req - Authenticated request carrying `createPayrollAdjustmentSchema` body.
    * @param res - Express response returning `201 Created` with the saved adjustment.
    */
-  async createAdjustment(req: Request, res: Response) {
-    const actorId = (req as IAuthenticatedRequest).user.empId
+  createAdjustment = async (req: IAuthRequest, res: Response) => {
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = createPayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.createAdjustment(dto, actorId)
     res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
@@ -76,9 +71,9 @@ export class PayrollAdjustmentController {
    * @param req - Authenticated request with `:id` param and `updatePayrollAdjustmentSchema` body.
    * @param res - Express response returning the updated adjustment.
    */
-  async updateAdjustment(req: Request, res: Response) {
+  updateAdjustment = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = updatePayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.updateAdjustment(id, dto, actorId)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
@@ -90,9 +85,9 @@ export class PayrollAdjustmentController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning deletion metadata.
    */
-  async deleteAdjustment(req: Request, res: Response) {
+  deleteAdjustment = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const result = await this.service.deleteAdjustment(id, actorId)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }

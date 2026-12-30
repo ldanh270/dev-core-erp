@@ -21,7 +21,7 @@ export class AuditService implements IAuditService {
   /**
    * Initializes the audit service with its repository dependency.
    */
-  constructor(private auditRepository: IAuditRepository) {}
+  constructor(private readonly auditRepository: IAuditRepository) {}
 
   /**
    * Log an audit event. Non-blocking, best effort, never breaks business transactions.

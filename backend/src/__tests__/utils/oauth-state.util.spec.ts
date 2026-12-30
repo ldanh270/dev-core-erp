@@ -1,9 +1,9 @@
-import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util"
+import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util.ts"
 
 const mockCreate = jest.fn()
 const mockUpdateMany = jest.fn()
 
-jest.mock("@/libs/database", () => ({
+jest.mock("@/libs/database.ts", () => ({
   prisma: {
     recruitmentOAuthStateNonce: {
       create: (...args: unknown[]) => mockCreate(...args),

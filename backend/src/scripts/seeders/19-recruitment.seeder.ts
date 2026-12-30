@@ -27,6 +27,7 @@ function requireSeedRecord<T>(record: T | undefined | null, label: string): NonN
   return record as NonNullable<T>
 }
 
+/** Database seeder responsible for populating recruitment reference and demo records. */
 export class RecruitmentSeeder implements ISeeder {
   readonly name = "Recruitment"
   readonly order = 19

@@ -1,15 +1,15 @@
-import { PERMISSION_CODE } from "@/configs/entities/permission.config"
-import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config"
-import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
+import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config.ts"
+import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateJobRequisitionInput,
   IListRequisitionsQuery,
   IUpdateJobRequisitionInput,
-} from "@/types/recruitment.types"
-import { generateRequisitionCode } from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
+import { generateRequisitionCode } from "@/types/recruitment.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"

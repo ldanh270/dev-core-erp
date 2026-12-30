@@ -1,9 +1,9 @@
-import { interviewRoundRepository } from "@/repositories/interview-round.repository"
-import { scorecardRepository } from "@/repositories/scorecard.repository"
-import { InterviewRoundService } from "@/services/interview-round.service"
-import { recruitmentApplicationService } from "@/services/recruitment-application.service"
+import { interviewRoundRepository } from "@/repositories/interview-round.repository.ts"
+import { scorecardRepository } from "@/repositories/scorecard.repository.ts"
+import { InterviewRoundService } from "@/services/interview-round.service.ts"
+import { recruitmentApplicationService } from "@/services/recruitment-application.service.ts"
 
-jest.mock("@/repositories/interview-round.repository", () => ({
+jest.mock("@/repositories/interview-round.repository.ts", () => ({
   interviewRoundRepository: {
     createAndStart: jest.fn(),
     findById: jest.fn(),
@@ -11,13 +11,13 @@ jest.mock("@/repositories/interview-round.repository", () => ({
   },
 }))
 
-jest.mock("@/repositories/scorecard.repository", () => ({
+jest.mock("@/repositories/scorecard.repository.ts", () => ({
   scorecardRepository: {
     getAverageRating: jest.fn(),
   },
 }))
 
-jest.mock("@/services/recruitment-application.service", () => ({
+jest.mock("@/services/recruitment-application.service.ts", () => ({
   recruitmentApplicationService: {
     findById: jest.fn(),
   },

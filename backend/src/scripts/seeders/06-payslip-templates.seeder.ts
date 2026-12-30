@@ -20,6 +20,7 @@ const FULL_TIME_TEMPLATE_CODES = [
 
 const PART_TIME_TEMPLATE_CODES = [PART_TIME_PROJECT_PAY_COMPONENT.CODE] as const
 
+/** Database seeder responsible for populating payslip templates reference and demo records. */
 export class PayslipTemplatesSeeder implements ISeeder {
   readonly name = "PayslipTemplates"
   readonly order = 6

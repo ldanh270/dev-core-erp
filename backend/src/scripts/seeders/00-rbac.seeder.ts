@@ -5,6 +5,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { Prisma } from "@prisma/client"
 
+/** Database seeder responsible for populating rbac reference and demo records. */
 export class RBACSeeder implements ISeeder {
   readonly name = "RBAC"
   readonly order = 2 // Runs right after EmployeesSeeder (order = 1) to map employees to dynamic roles

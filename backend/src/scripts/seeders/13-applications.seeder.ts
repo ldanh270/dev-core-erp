@@ -10,6 +10,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { faker } from "@faker-js/faker"
 
+/** Database seeder responsible for populating applications reference and demo records. */
 export class ApplicationsSeeder implements ISeeder {
   readonly name = "Applications"
   readonly order = 13

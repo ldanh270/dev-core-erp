@@ -11,9 +11,9 @@ import {
   RECRUITMENT_SOURCES,
   REQUISITION_PRIORITIES,
   REQUISITION_STATUSES,
-} from "@/configs/entities/recruitment.config"
-import { GOOGLE_FORM_FIELD_TYPES } from "@/configs/rules/google-form.config"
-import { EXTERNAL_URL_PROTOCOLS } from "@/configs/system/url.config"
+} from "@/configs/entities/recruitment.config.ts"
+import { GOOGLE_FORM_FIELD_TYPES } from "@/configs/rules/google-form.config.ts"
+import { EXTERNAL_URL_PROTOCOLS } from "@/configs/system/url.config.ts"
 
 import { z } from "zod"
 

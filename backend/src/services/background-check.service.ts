@@ -1,12 +1,12 @@
-import { BGC_STATUS, RECRUITMENT_OFFER_STATUS } from "@/configs/entities/recruitment.config"
-import { BGC_CHECKS } from "@/configs/rules/recruitment.config"
-import { backgroundCheckRepository } from "@/repositories/background-check.repository"
-import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
+import { BGC_STATUS, RECRUITMENT_OFFER_STATUS } from "@/configs/entities/recruitment.config.ts"
+import { BGC_CHECKS } from "@/configs/rules/recruitment.config.ts"
+import { backgroundCheckRepository } from "@/repositories/background-check.repository.ts"
+import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository.ts"
 import type {
   ICreateBackgroundCheckInput,
   IListBackgroundChecksQuery,
   IUpdateBackgroundCheckInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 /**

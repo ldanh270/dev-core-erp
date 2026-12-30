@@ -23,10 +23,10 @@ const LAYER_NAME = "SpentTimeService"
  */
 export class SpentTimeService implements ISpentTimeService {
   constructor(
-    private repository: ISpentTimeRepository,
-    private taskRepository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private attendanceRepository: IAttendanceRepository,
+    private readonly repository: ISpentTimeRepository,
+    private readonly taskRepository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly attendanceRepository: IAttendanceRepository,
   ) {}
 
   /**

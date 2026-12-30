@@ -5,6 +5,7 @@ import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
+/** Database seeder responsible for populating shift schedules reference and demo records. */
 export class ShiftSchedulesSeeder implements ISeeder {
   readonly name = "ShiftSchedules"
   readonly order = 4

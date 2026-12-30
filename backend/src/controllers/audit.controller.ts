@@ -14,7 +14,7 @@ import { Response } from "express"
  * Controller class for audit logging resources.
  */
 export class AuditController {
-  constructor(private service: IAuditService) {}
+  constructor(private readonly service: IAuditService) {}
 
   /**
    * GET /api/audit

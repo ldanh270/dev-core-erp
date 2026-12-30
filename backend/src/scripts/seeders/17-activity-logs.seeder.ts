@@ -6,6 +6,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { faker } from "@faker-js/faker"
 
+/** Database seeder responsible for populating activity logs reference and demo records. */
 export class ActivityLogsSeeder implements ISeeder {
   readonly name = "ActivityLogs"
   readonly order = 17

@@ -12,6 +12,7 @@ export interface ISeedContext {
   projectIds: string[]
 }
 
+/** Executes the create empty context seeding step. */
 export function createEmptyContext(): ISeedContext {
   return {
     adminId: "",

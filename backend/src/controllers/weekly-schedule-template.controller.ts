@@ -19,7 +19,7 @@ import { Request, Response } from "express"
  * Controller for weekly schedule template CRUD and apply operations.
  */
 export class WeeklyScheduleTemplateController {
-  constructor(private service: IWeeklyScheduleTemplateService) {}
+  constructor(private readonly service: IWeeklyScheduleTemplateService) {}
 
   list = async (_req: Request, res: Response<IApiResponse<IWeeklyScheduleTemplateWithWeeks[]>>) => {
     const templates = await this.service.listTemplates()

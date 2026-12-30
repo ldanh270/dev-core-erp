@@ -24,6 +24,7 @@ interface ISeedSalaryComponent {
   description: string
 }
 
+/** Database seeder responsible for populating salary components reference and demo records. */
 export class SalaryComponentsSeeder implements ISeeder {
   readonly name = "SalaryComponents"
   readonly order = 5

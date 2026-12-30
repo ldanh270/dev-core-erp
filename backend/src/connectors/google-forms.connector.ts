@@ -2,19 +2,19 @@ import {
   GOOGLE_FORM_DEFAULT_FIELDS,
   type IGoogleFormFieldDefinition,
   googleFormQuestionId,
-} from "@/configs/rules/google-form.config"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { googleFormFieldSchema, intakeRowSchema } from "@/schemas/recruitment.schema"
-import type { IRecruitmentConnector } from "@/services/job-posting.service"
-import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-account.service"
+} from "@/configs/rules/google-form.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { googleFormFieldSchema, intakeRowSchema } from "@/schemas/recruitment.schema.ts"
+import type { IRecruitmentConnector } from "@/services/job-posting.service.ts"
+import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-account.service.ts"
 import type {
   ConnectorIntakeRow,
   IConnectorRowError,
   IConnectorSyncResult,
-} from "@/types/recruitment-connector.types"
-import { decryptCredential } from "@/utils/credential-encryption.util"
-import { AppError } from "@/utils/error.util"
+} from "@/types/recruitment-connector.types.ts"
+import { decryptCredential } from "@/utils/credential-encryption.util.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 interface IGoogleOAuthCredentials {
   clientId: string

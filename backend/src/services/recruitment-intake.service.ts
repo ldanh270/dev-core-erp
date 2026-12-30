@@ -1,12 +1,12 @@
-import { POSTING_STATUS, REQUISITION_STATUS } from "@/configs/entities/recruitment.config"
+import { POSTING_STATUS, REQUISITION_STATUS } from "@/configs/entities/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
-import { recruitmentIntakeRepository } from "@/repositories/recruitment-intake.repository"
-import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { IConnectorImportInput } from "@/types/recruitment-connector.types"
-import { AppError } from "@/utils/error.util"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { jobRequisitionRepository } from "@/repositories/job-requisition.repository.ts"
+import { recruitmentIntakeRepository } from "@/repositories/recruitment-intake.repository.ts"
+import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema.ts"
+import type { IConnectorImportInput } from "@/types/recruitment-connector.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 /**
  * Business service validating and importing candidate batches from manual intake sheets

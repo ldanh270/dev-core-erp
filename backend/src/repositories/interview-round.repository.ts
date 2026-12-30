@@ -1,10 +1,10 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateInterviewRoundInput,
   IUpdateInterviewRoundInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"

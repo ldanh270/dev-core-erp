@@ -18,7 +18,7 @@ export class CustomQueryService implements ICustomQueryService {
    *
    * @param customQueryRepo - Custom query repository implementation
    */
-  constructor(private customQueryRepo: ICustomQueryRepository) {}
+  constructor(private readonly customQueryRepo: ICustomQueryRepository) {}
 
   /**
    * Retrieves saved custom queries for an employee, optionally filtered by project and query type.

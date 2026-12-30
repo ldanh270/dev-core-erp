@@ -440,6 +440,7 @@ async function seedTasks(
   })
 }
 
+/** Database seeder responsible for populating data warehouse project demo reference and demo records. */
 export class DataWarehouseProjectDemoSeeder implements ISeeder {
   readonly name = "DataWarehouseProjectDemo"
   readonly order = 18.3

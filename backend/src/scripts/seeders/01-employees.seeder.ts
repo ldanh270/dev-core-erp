@@ -14,6 +14,7 @@ import { HashUtil } from "@/utils/hash.util.ts"
 
 import { faker } from "@faker-js/faker"
 
+/** Database seeder responsible for populating employees reference and demo records. */
 export class EmployeesSeeder implements ISeeder {
   readonly name = "Employees"
   readonly order = 1

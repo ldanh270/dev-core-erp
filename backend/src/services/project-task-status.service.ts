@@ -21,9 +21,9 @@ const LAYER_NAME = "ProjectTaskStatusService"
  */
 export class ProjectTaskStatusService implements IProjectTaskStatusService {
   constructor(
-    private repository: IProjectTaskStatusRepository,
-    private projectRepository: IProjectRepository,
-    private taskRepository: ITaskRepository,
+    private readonly repository: IProjectTaskStatusRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly taskRepository: ITaskRepository,
   ) {}
 
   /**

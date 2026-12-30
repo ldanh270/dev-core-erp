@@ -17,6 +17,7 @@ function assertClearAllowed(force = false) {
   }
 }
 
+/** Truncates all application tables in dependency-safe order for clean re-seeding. */
 export async function clearDatabase(options: { force?: boolean } = {}) {
   assertClearAllowed(options.force)
   console.log("Clearing database...")

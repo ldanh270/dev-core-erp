@@ -20,15 +20,7 @@ import type { Request, Response } from "express"
  * @layer Controller
  */
 export class LeaveBalanceController {
-  constructor(private readonly service: ILeaveBalanceService) {
-    this.getMyBalance = this.getMyBalance.bind(this)
-    this.getPolicy = this.getPolicy.bind(this)
-    this.updatePolicy = this.updatePolicy.bind(this)
-    this.previewFormula = this.previewFormula.bind(this)
-    this.listBalances = this.listBalances.bind(this)
-    this.getEmployeeBalance = this.getEmployeeBalance.bind(this)
-    this.createAdjustment = this.createAdjustment.bind(this)
-  }
+  constructor(private readonly service: ILeaveBalanceService) {}
 
   /**
    * Returns the authenticated employee's leave balance summary and adjustment ledger for the requested year.
@@ -37,7 +29,7 @@ export class LeaveBalanceController {
    * @param res - Express response returning `{ data: ILeaveBalanceSummaryDTO }`.
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async getMyBalance(req: IAuthRequest, res: Response): Promise<void> {
+  getMyBalance = async (req: IAuthRequest, res: Response): Promise<void> => {
     const userId = requireAuthenticatedEmployeeId(req)
     const { year } = leaveYearQuerySchema.parse(req.query)
     const data = await this.service.getEmployeeBalance(userId, year ?? getVnCurrentYear())
@@ -50,7 +42,7 @@ export class LeaveBalanceController {
    * @param _req - Express request (unused).
    * @param res - Express response returning `{ data: ILeavePolicySettingsDTO }`.
    */
-  async getPolicy(_req: Request, res: Response): Promise<void> {
+  getPolicy = async (_req: Request, res: Response): Promise<void> => {
     const data = await this.service.getEffectivePolicy()
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -62,7 +54,7 @@ export class LeaveBalanceController {
    * @param res - Express response returning `{ data: ILeavePolicySettingsDTO }`.
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async updatePolicy(req: IAuthRequest, res: Response): Promise<void> {
+  updatePolicy = async (req: IAuthRequest, res: Response): Promise<void> => {
     const userId = requireAuthenticatedEmployeeId(req)
     const body = updateLeavePolicySchema.parse(req.body)
     const data = await this.service.updatePolicy(body, userId)
@@ -75,7 +67,7 @@ export class LeaveBalanceController {
    * @param req - Express request carrying `previewLeaveFormulaSchema` payload.
    * @param res - Express response returning `{ data: IPreviewLeaveFormulaResultDTO }`.
    */
-  async previewFormula(req: Request, res: Response): Promise<void> {
+  previewFormula = async (req: Request, res: Response): Promise<void> => {
     const body = previewLeaveFormulaSchema.parse(req.body)
     const data = await this.service.previewFormula(body)
     res.status(HttpStatusCode.OK).json({ data, error: null })
@@ -88,7 +80,7 @@ export class LeaveBalanceController {
    * @param res - Express response returning paginated `{ data, meta }` envelope.
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async listBalances(req: IAuthRequest, res: Response): Promise<void> {
+  listBalances = async (req: IAuthRequest, res: Response): Promise<void> => {
     const callerId = requireAuthenticatedEmployeeId(req)
     const parsed = listLeaveBalancesQuerySchema.parse(req.query)
     const targetYear = parsed.year ?? getVnCurrentYear()
@@ -119,7 +111,7 @@ export class LeaveBalanceController {
    * @param res - Express response returning `{ data: ILeaveBalanceSummaryDTO }`.
    * @throws {AppError} With `401 Unauthorized` or `403 Forbidden` when caller lacks scope.
    */
-  async getEmployeeBalance(req: IAuthRequest, res: Response): Promise<void> {
+  getEmployeeBalance = async (req: IAuthRequest, res: Response): Promise<void> => {
     const callerId = requireAuthenticatedEmployeeId(req)
     const employeeId = req.params.employeeId as string
     const { year } = leaveYearQuerySchema.parse(req.query)
@@ -139,7 +131,7 @@ export class LeaveBalanceController {
    * @param res - Express response returning `201 Created` with `{ data: ILeaveBalanceAdjustmentDTO }`.
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async createAdjustment(req: IAuthRequest, res: Response): Promise<void> {
+  createAdjustment = async (req: IAuthRequest, res: Response): Promise<void> => {
     const userId = requireAuthenticatedEmployeeId(req)
     const employeeId = req.params.employeeId as string
     const body = createLeaveAdjustmentSchema.parse(req.body)

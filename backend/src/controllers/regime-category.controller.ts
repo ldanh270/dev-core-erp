@@ -49,7 +49,7 @@ function getRequesterId(req: IAuthRequest): string {
  * Controller for CRUD operations on user-defined regime categories.
  */
 export class RegimeCategoryController {
-  constructor(private service: IRegimeCategoryService) {}
+  constructor(private readonly service: IRegimeCategoryService) {}
 
   /** GET /regime-categories — list all (with lazy defaults seeding) */
   list = async (req: IAuthRequest, res: Response<IApiResponse<IRegimeCategoryDto[]>>) => {

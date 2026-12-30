@@ -1,6 +1,6 @@
 /// <reference types="jest" />
 import { prisma } from "@/libs/database.ts"
-import { IEmployeeRepository } from "@/types"
+import { EmployeeStatus, IEmployeeRepository } from "@/types"
 import { EmailUtil } from "@/utils/email.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
 
@@ -8,7 +8,20 @@ import { auditService } from "../../services/audit.service"
 import { authorizationService } from "../../services/authorization.service"
 import { EmployeeService } from "../../services/employee.service"
 
-const prismaMock = prisma as any
+interface IMockedPrismaEmployee {
+  appRole: { findFirst: jest.Mock; findMany: jest.Mock }
+  employee: { findMany: jest.Mock; update: jest.Mock; findFirst: jest.Mock }
+  employeeRole: { findMany: jest.Mock; delete: jest.Mock }
+  $transaction: jest.Mock
+  $executeRaw: jest.Mock
+  _mockTx: {
+    $executeRaw: jest.Mock
+    employee: { update: jest.Mock; findFirst: jest.Mock }
+    employeeRole: { findMany: jest.Mock; delete: jest.Mock }
+  }
+}
+
+const prismaMock = prisma as unknown as IMockedPrismaEmployee
 
 jest.mock("@/configs/entities/employee.config.ts", () => ({
   EMPLOYEE_STATUS: { ACTIVE: "ACTIVE", INACTIVE: "INACTIVE", TERMINATED: "TERMINATED" },
@@ -125,7 +138,16 @@ jest.mock("@/utils/email.util.ts", () => ({
 
 describe("EmployeeService", () => {
   let service: EmployeeService
-  let mockRepo: any
+  let mockRepo: {
+    listEmployeesPaginated: jest.Mock
+    findById: jest.Mock
+    createEmployee: jest.Mock
+    updateEmployee: jest.Mock
+    countActiveAdmins: jest.Mock
+    findRolesByEmployeeId: jest.Mock
+    assignRole: jest.Mock
+    updateRoles: jest.Mock
+  }
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -162,9 +184,9 @@ describe("EmployeeService", () => {
     it("UTCID03 - handles query with invalid filtering types", async () => {
       mockRepo.listEmployeesPaginated.mockRejectedValue(new Error("Invalid Query"))
 
-      await expect(service.listEmployees({ status: "INVALID" as any })).rejects.toThrow(
-        "Invalid Query",
-      )
+      await expect(
+        service.listEmployees({ status: "INVALID" as unknown as EmployeeStatus }),
+      ).rejects.toThrow("Invalid Query")
     })
   })
 
@@ -241,15 +263,14 @@ describe("EmployeeService", () => {
           username: "e_user",
           fullName: "E User",
           password: "pwd",
-          role: "INVALID" as any,
+          role: "INVALID",
         }),
       ).rejects.toThrow("Role not found or inactive")
     })
 
     it("UTCID04 - throws CONFLICT on DB unique key violation", async () => {
       prismaMock.appRole.findFirst.mockResolvedValue({ id: "role-1" })
-      const error = new Error("Unique constraint failed") as any
-      error.code = "P2002"
+      const error = Object.assign(new Error("Unique constraint failed"), { code: "P2002" })
       mockRepo.createEmployee.mockRejectedValue(error)
 
       await expect(

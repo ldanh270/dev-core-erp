@@ -30,7 +30,7 @@ export class CapacityCopilotService {
   // It is advisory only; board requests can recompute and overwrite it without changing project data.
   private forecastCache = new Map<string, ICapacityBoardProjectSnapshot>()
 
-  constructor(private repository: ICapacityCopilotRepository) {}
+  constructor(private readonly repository: ICapacityCopilotRepository) {}
 
   /**
    * Forecasts one project's delivery percentage for a normalized week.

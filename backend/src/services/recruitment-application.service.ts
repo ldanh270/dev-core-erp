@@ -1,18 +1,18 @@
 import {
   REQUISITION_STATUS,
   TERMINAL_APPLICATION_STATUSES,
-} from "@/configs/entities/recruitment.config"
-import { canTransitionApplicationStatus } from "@/configs/rules/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
+import { canTransitionApplicationStatus } from "@/configs/rules/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { jobRequisitionRepository } from "@/repositories/job-requisition.repository.ts"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
 import type {
   ICreateApplicationInput,
   IListApplicationsQuery,
   IUpdateApplicationStatusInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { AppError, ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 /**

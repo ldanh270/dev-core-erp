@@ -1,12 +1,16 @@
 /// <reference types="jest" />
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { ICreatePayslipTemplateDTO, IUpdatePayslipTemplateDTO } from "@/types/payroll.types.ts"
+import {
+  ICreatePayslipTemplateDTO,
+  IPayslipTemplateRepository,
+  IUpdatePayslipTemplateDTO,
+} from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { PayslipTemplateService } from "../../services/payslip-template.service"
 
-jest.mock("@/configs/messages/payroll.message", () => ({
+jest.mock("@/configs/messages/payroll.message.ts", () => ({
   PAYROLL_MESSAGES: {
     ERRORS: {
       TEMPLATE_NOT_FOUND_CREATE: "TEMPLATE_NOT_FOUND_CREATE",
@@ -40,7 +44,13 @@ jest.mock("@/utils/error.util.ts", () => {
 
 describe("PayslipTemplateService", () => {
   let service: PayslipTemplateService
-  let mockRepo: any
+  let mockRepo: {
+    findAll: jest.Mock
+    create: jest.Mock
+    findById: jest.Mock
+    update: jest.Mock
+    softDelete: jest.Mock
+  }
 
   beforeEach(() => {
     mockRepo = {
@@ -50,7 +60,7 @@ describe("PayslipTemplateService", () => {
       update: jest.fn(),
       softDelete: jest.fn(),
     }
-    service = new PayslipTemplateService(mockRepo)
+    service = new PayslipTemplateService(mockRepo as unknown as IPayslipTemplateRepository)
   })
 
   describe("listTemplates", () => {
@@ -170,7 +180,7 @@ describe("PayslipTemplateService", () => {
     })
 
     it("UTCID03 - deleteTemplate throws error on invalid parameters", async () => {
-      const id = null as any
+      const id = null as unknown as string
       mockRepo.softDelete.mockRejectedValue(new Error("Invalid ID"))
 
       await expect(service.deleteTemplate(id)).rejects.toThrow("Invalid ID")

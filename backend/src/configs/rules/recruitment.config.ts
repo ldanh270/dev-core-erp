@@ -4,7 +4,7 @@ import {
   BGC_STATUS,
   RECRUITMENT_APPLICATION_STATUS,
   TERMINAL_APPLICATION_STATUSES,
-} from "@/configs/entities/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
 
 // Type Aliases
 

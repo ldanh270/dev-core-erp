@@ -1,4 +1,4 @@
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 
 import type { Prisma, PrismaClient } from "@prisma/client"
 

@@ -22,7 +22,7 @@ export class AuthorizationService implements IAuthorizationService {
   /**
    * Initializes the authorization service with its cache dependency.
    */
-  constructor(private cache: ICacheService) {}
+  constructor(private readonly cache: ICacheService) {}
 
   /**
    * Increments a tracked authorization metric when the metric key is known.

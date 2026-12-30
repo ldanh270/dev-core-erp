@@ -5,6 +5,7 @@ import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
+/** Database seeder responsible for populating payrolls reference and demo records. */
 export class PayrollsSeeder implements ISeeder {
   readonly name = "Payrolls"
   readonly order = 14

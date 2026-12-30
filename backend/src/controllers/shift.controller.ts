@@ -15,7 +15,7 @@ export class ShiftController {
    * Creates a new ShiftController instance.
    * @param service - The shift service implementation.
    */
-  constructor(private service: IShiftService) {}
+  constructor(private readonly service: IShiftService) {}
 
   /**
    * Creates a new working shift.

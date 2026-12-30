@@ -6,6 +6,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { HolidayType } from "@prisma/client"
 
+/** Database seeder responsible for populating holiday calendars reference and demo records. */
 export class HolidayCalendarsSeeder implements ISeeder {
   readonly name = "HolidayCalendars"
   readonly order = 3

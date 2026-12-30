@@ -1,12 +1,12 @@
-import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
+import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateApplicationInput,
   IListApplicationsQuery,
   IUpdateApplicationStatusInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import { Prisma, type PrismaClient, type RecruitmentApplicationStatus } from "@prisma/client"

@@ -1,4 +1,4 @@
-import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util"
+import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util.ts"
 
 describe("OAuth credential encryption", () => {
   const originalKey = process.env.OAUTH_CREDENTIAL_ENCRYPTION_KEY

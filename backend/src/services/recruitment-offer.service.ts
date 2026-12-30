@@ -1,15 +1,15 @@
 import {
   RECRUITMENT_APPLICATION_STATUS,
   RECRUITMENT_OFFER_STATUS,
-} from "@/configs/entities/recruitment.config"
-import { getBgcGroupForLevel } from "@/configs/rules/recruitment.config"
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
-import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
+} from "@/configs/entities/recruitment.config.ts"
+import { getBgcGroupForLevel } from "@/configs/rules/recruitment.config.ts"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
+import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository.ts"
 import type {
   ICreateOfferInput,
   ICreateOfferVersionInput,
   IListOffersQuery,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { ConflictError, NotFoundError, ValidationError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"

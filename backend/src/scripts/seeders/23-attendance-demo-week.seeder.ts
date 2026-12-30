@@ -22,6 +22,7 @@ import { ISeedContext, createEmptyContext } from "./seed-context.ts"
 import { ISeeder } from "./seeder.interface.ts"
 import { registry } from "./seeder.registry.ts"
 
+/** Database seeder responsible for populating attendance demo week reference and demo records. */
 export class AttendanceDemoWeekSeeder implements ISeeder {
   readonly name = "AttendanceDemoWeek"
   readonly order = 12.5

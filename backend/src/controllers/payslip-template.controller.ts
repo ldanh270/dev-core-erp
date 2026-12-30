@@ -1,15 +1,14 @@
-import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createPayslipTemplateSchema,
   updatePayslipTemplateSchema,
 } from "@/schemas/payroll.schema.ts"
-import { IAuthenticatedRequest } from "@/types/auth.types.ts"
-import { IPayslipTemplateService } from "@/types/payroll.types.ts"
-import { AppError } from "@/utils/error.util.ts"
+import type { IPayslipTemplateService } from "@/types/payroll.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
 import { EmployeeType, WorkScheduleType } from "@prisma/client"
-import { Request, Response } from "express"
+import type { Request, Response } from "express"
 
 const VALID_EMPLOYEE_TYPES = new Set<string>(Object.values(EmployeeType))
 const VALID_WORK_SCHEDULE_TYPES = new Set<string>(Object.values(WorkScheduleType))
@@ -21,13 +20,7 @@ const VALID_WORK_SCHEDULE_TYPES = new Set<string>(Object.values(WorkScheduleType
  * @layer Controller
  */
 export class PayslipTemplateController {
-  constructor(private readonly service: IPayslipTemplateService) {
-    this.listTemplates = this.listTemplates.bind(this)
-    this.getDefaultTemplate = this.getDefaultTemplate.bind(this)
-    this.createTemplate = this.createTemplate.bind(this)
-    this.updateTemplate = this.updateTemplate.bind(this)
-    this.deleteTemplate = this.deleteTemplate.bind(this)
-  }
+  constructor(private readonly service: IPayslipTemplateService) {}
 
   /**
    * Lists payslip templates with optional `isActive` filter.
@@ -35,7 +28,7 @@ export class PayslipTemplateController {
    * @param req - Express request with optional `isActive` boolean query string.
    * @param res - Express response returning `{ data: IPayslipTemplate[] }`.
    */
-  async listTemplates(req: Request, res: Response) {
+  listTemplates = async (req: Request, res: Response) => {
     const { isActive } = req.query
     const filter: { isActive?: boolean } = {}
     if (isActive !== undefined) filter.isActive = isActive === "true"
@@ -50,7 +43,7 @@ export class PayslipTemplateController {
    * @param req - Express request with optional `employeeType` and `workScheduleType` query params.
    * @param res - Express response returning the matched default template or `null`.
    */
-  async getDefaultTemplate(req: Request, res: Response) {
+  getDefaultTemplate = async (req: Request, res: Response) => {
     const { employeeType, workScheduleType } = req.query
     const filter: { employeeType?: EmployeeType; workScheduleType?: WorkScheduleType } = {}
     if (typeof employeeType === "string" && VALID_EMPLOYEE_TYPES.has(employeeType)) {
@@ -71,11 +64,8 @@ export class PayslipTemplateController {
    * @param res - Express response returning `201 Created` with the created template.
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async createTemplate(req: Request, res: Response) {
-    const createdById = (req as IAuthenticatedRequest).user.empId
-    if (!createdById) {
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
-    }
+  createTemplate = async (req: IAuthRequest, res: Response) => {
+    const createdById = requireAuthenticatedEmployeeId(req)
 
     const validatedData = createPayslipTemplateSchema.parse(req.body)
     const template = await this.service.createTemplate(validatedData, createdById)
@@ -88,7 +78,7 @@ export class PayslipTemplateController {
    * @param req - Express request with `:id` param and `updatePayslipTemplateSchema` body.
    * @param res - Express response returning the updated template.
    */
-  async updateTemplate(req: Request, res: Response) {
+  updateTemplate = async (req: Request, res: Response) => {
     const id = req.params.id as string
     const validatedData = updatePayslipTemplateSchema.parse(req.body)
     const template = await this.service.updateTemplate(id, validatedData)
@@ -101,7 +91,7 @@ export class PayslipTemplateController {
    * @param req - Express request with `:id` path parameter.
    * @param res - Express response returning `204 No Content`.
    */
-  async deleteTemplate(req: Request, res: Response) {
+  deleteTemplate = async (req: Request, res: Response) => {
     const id = req.params.id as string
     await this.service.deleteTemplate(id)
     res.status(HttpStatusCode.NO_CONTENT).send()

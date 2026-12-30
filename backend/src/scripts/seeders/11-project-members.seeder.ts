@@ -7,6 +7,7 @@ import { isPartTimeWorkSchedule } from "@/utils/employee/is-part-time-work-sched
 
 import { faker } from "@faker-js/faker"
 
+/** Database seeder responsible for populating project members reference and demo records. */
 export class ProjectMembersSeeder implements ISeeder {
   readonly name = "ProjectMembers"
   readonly order = 11

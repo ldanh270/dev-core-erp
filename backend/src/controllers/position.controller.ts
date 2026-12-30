@@ -14,7 +14,7 @@ import { Response } from "express"
  * Controller handling HTTP requests for Positions and Project Position Rules.
  */
 export class PositionController {
-  constructor(private service: IPositionService) {}
+  constructor(private readonly service: IPositionService) {}
 
   /**
    * Retrieves all positions from the database.

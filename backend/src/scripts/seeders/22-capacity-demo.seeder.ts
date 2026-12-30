@@ -88,6 +88,7 @@ function addDays(date: Date, days: number): Date {
   return result
 }
 
+/** Database seeder responsible for populating capacity demo reference and demo records. */
 export class CapacityDemoSeeder implements ISeeder {
   readonly name = "CapacityDemo"
   readonly order = 18.1

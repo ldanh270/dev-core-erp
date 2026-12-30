@@ -15,7 +15,7 @@ import { AppError } from "@/utils/error.util.ts"
  * Service for holiday calendar operations used by attendance scheduling.
  */
 export class HolidayService implements IHolidayService {
-  constructor(private holidayRepo: IHolidayRepository) {}
+  constructor(private readonly holidayRepo: IHolidayRepository) {}
 
   /** Lists holidays using the repository's year, date-range, and scope filters. */
   async listHolidays(query?: IListHolidaysQueryDTO): Promise<IHolidayCalendarDTO[]> {

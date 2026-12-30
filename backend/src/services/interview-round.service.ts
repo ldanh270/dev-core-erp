@@ -2,15 +2,15 @@ import {
   INTERVIEW_ROUND_STATUS,
   RECRUITMENT_APPLICATION_STATUS,
   TERMINAL_APPLICATION_STATUSES,
-} from "@/configs/entities/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { interviewRoundRepository } from "@/repositories/interview-round.repository"
-import { scorecardRepository } from "@/repositories/scorecard.repository"
+import { interviewRoundRepository } from "@/repositories/interview-round.repository.ts"
+import { scorecardRepository } from "@/repositories/scorecard.repository.ts"
 import type {
   ICreateInterviewRoundInput,
   IUpdateInterviewRoundInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 import { AppError, ConflictError, NotFoundError } from "@/utils/error.util.ts"
 
 import { recruitmentApplicationService } from "./recruitment-application.service"

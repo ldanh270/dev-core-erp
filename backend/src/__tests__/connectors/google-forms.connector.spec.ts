@@ -1,4 +1,4 @@
-import { GoogleFormsConnector } from "@/connectors/google-forms.connector"
+import { GoogleFormsConnector } from "@/connectors/google-forms.connector.ts"
 
 describe("GoogleFormsConnector", () => {
   it("uses persisted question IDs instead of rejecting a response after labels change", async () => {

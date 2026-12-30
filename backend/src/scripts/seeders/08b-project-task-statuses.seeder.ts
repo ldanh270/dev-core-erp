@@ -5,6 +5,7 @@ import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
+/** Database seeder responsible for populating project task statuses reference and demo records. */
 export class ProjectTaskStatusesSeeder implements ISeeder {
   readonly name = SEEDER_CONFIGS.PROJECT_TASK_STATUSES.NAME
   readonly order = SEEDER_CONFIGS.PROJECT_TASK_STATUSES.ORDER

@@ -11,6 +11,7 @@ function getShiftDurationMinutes(startTime: number, endTime: number): number {
   return endTime >= startTime ? endTime - startTime : endTime + 24 * 60 - startTime
 }
 
+/** Database seeder responsible for populating attendance records reference and demo records. */
 export class AttendanceRecordsSeeder implements ISeeder {
   readonly name = "AttendanceRecords"
   readonly order = 12

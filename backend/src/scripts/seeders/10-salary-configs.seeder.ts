@@ -7,6 +7,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 import { faker } from "@faker-js/faker"
 import { WorkScheduleType } from "@prisma/client"
 
+/** Database seeder responsible for populating salary configs reference and demo records. */
 export class SalaryConfigsSeeder implements ISeeder {
   readonly name = "SalaryConfigs"
   readonly order = 10

@@ -1,8 +1,8 @@
 import {
   RECRUITMENT_POSTING_ACTIVITY_TYPE,
   RECRUITMENT_POSTING_ACTIVITY_TYPES,
-} from "@/configs/entities/recruitment.config"
-import { recruitmentPostingActivityRepository } from "@/repositories/recruitment-posting-activity.repository"
+} from "@/configs/entities/recruitment.config.ts"
+import { recruitmentPostingActivityRepository } from "@/repositories/recruitment-posting-activity.repository.ts"
 
 import type { Prisma } from "@prisma/client"
 

@@ -16,8 +16,8 @@ import { AppError } from "@/utils/error.util.ts"
  */
 export class ProjectRoleService implements IProjectRoleService {
   constructor(
-    private repository: IProjectRoleRepository,
-    private projectRepository: IProjectRepository,
+    private readonly repository: IProjectRoleRepository,
+    private readonly projectRepository: IProjectRepository,
   ) {}
 
   /**
@@ -153,11 +153,11 @@ export class ProjectRoleService implements IProjectRoleService {
 
     let code: string | undefined = undefined
     if (data.name) {
+      const normalizedName = data.name.toLowerCase()
       code = this.generateSlug(data.name)
       const existing = await this.repository.list(projectId)
       const duplicate = existing.find(
-        (r) =>
-          r.id !== id && (r.code === code || r.name.toLowerCase() === data.name!.toLowerCase()),
+        (r) => r.id !== id && (r.code === code || r.name.toLowerCase() === normalizedName),
       )
       if (duplicate) {
         throw new AppError(

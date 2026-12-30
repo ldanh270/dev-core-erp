@@ -62,6 +62,7 @@ export interface IPayrollDemoPayslipValues extends IPayrollDemoAttendanceSummary
   details: IPayrollDemoPayslipDetailDraft[]
 }
 
+/** Executes the summarize payroll demo attendance seeding step. */
 export function summarizePayrollDemoAttendance(
   records: PayrollDemoAttendanceRecord[],
 ): IPayrollDemoAttendanceSummary | null {
@@ -127,6 +128,7 @@ export function summarizePayrollDemoAttendance(
   }
 }
 
+/** Executes the create payroll demo payslip values seeding step. */
 export function createPayrollDemoPayslipValues(
   config: PayrollDemoSalaryConfig,
   attendance: IPayrollDemoAttendanceSummary,

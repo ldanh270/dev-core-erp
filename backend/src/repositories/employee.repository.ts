@@ -1,6 +1,7 @@
 import { EMPLOYEE_CODE_CONFIG, EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { ADMIN_LOCKOUT_GUARD_PERMISSIONS } from "@/configs/entities/permission.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   EmployeeStatus,
@@ -622,7 +623,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         throw new AppError(
           "CONCURRENT_MODIFICATION",
           HttpStatusCode.CONFLICT,
-          "EmployeeRepository",
+          ErrorLayer.REPOSITORY,
           "CONCURRENT_MODIFICATION",
         )
       }
@@ -657,7 +658,7 @@ export class PrismaEmployeeRepository extends BaseRepository implements IEmploye
         throw new AppError(
           "CANNOT_REMOVE_LAST_ADMIN",
           HttpStatusCode.CONFLICT,
-          "EmployeeRepository",
+          ErrorLayer.REPOSITORY,
         )
       }
     })

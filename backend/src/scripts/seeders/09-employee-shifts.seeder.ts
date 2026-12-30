@@ -10,6 +10,7 @@ const DEMO_SUNDAY_SHIFT_DATE = new Date("2026-08-02T00:00:00.000Z")
 const DEMO_SUNDAY = 0
 const DEMO_REFERENCE_WORKDAY = 1
 
+/** Database seeder responsible for populating employee shifts reference and demo records. */
 export class EmployeeShiftsSeeder implements ISeeder {
   readonly name = "EmployeeShifts"
   readonly order = 9

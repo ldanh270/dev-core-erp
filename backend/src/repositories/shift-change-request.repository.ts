@@ -64,7 +64,9 @@ export class PrismaShiftChangeRequestRepository
    * @param employeeId - The employee ID.
    * @returns An array of shift change requests.
    */
-  async findByEmployee(employeeId: string): Promise<any[]> {
+  async findByEmployee(
+    employeeId: string,
+  ): ReturnType<IShiftChangeRequestRepository["findByEmployee"]> {
     return this.prisma.application.findMany({
       where: { employeeId, type: ApplicationType.SHIFT_SWAP },
       include: {
@@ -85,7 +87,7 @@ export class PrismaShiftChangeRequestRepository
    * @param id - The request ID.
    * @returns The shift change request or null if not found.
    */
-  async findById(id: string): Promise<any | null> {
+  async findById(id: string): ReturnType<IShiftChangeRequestRepository["findById"]> {
     return this.prisma.application.findUnique({
       where: { id },
       include: {
@@ -104,7 +106,7 @@ export class PrismaShiftChangeRequestRepository
    * Lists all pending shift change requests.
    * @returns An array of pending shift change requests.
    */
-  async listPending(): Promise<any[]> {
+  async listPending(): ReturnType<IShiftChangeRequestRepository["listPending"]> {
     return this.prisma.application.findMany({
       where: { type: ApplicationType.SHIFT_SWAP, status: ApplicationStatus.PENDING },
       include: {

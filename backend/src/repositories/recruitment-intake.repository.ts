@@ -1,8 +1,11 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database"
-import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitment-connector.types"
+import { prisma } from "@/libs/database.ts"
+import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema.ts"
+import type {
+  ConnectorIntakeRow,
+  IConnectorImportInput,
+} from "@/types/recruitment-connector.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
 import type { Prisma } from "@prisma/client"

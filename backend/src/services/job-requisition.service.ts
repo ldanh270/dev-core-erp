@@ -1,20 +1,20 @@
 import {
   RECRUITMENT_POSTING_ACTIVITY_TYPE,
   REQUISITION_STATUS,
-} from "@/configs/entities/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
-import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { jobRequisitionRepository } from "@/repositories/job-requisition.repository.ts"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
+import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service.ts"
 import type {
   IApproveRequisitionInput,
   ICreateJobRequisitionInput,
   IListRequisitionsQuery,
   IUpdateJobRequisitionInput,
-} from "@/types/recruitment.types"
-import { AppError } from "@/utils/error.util"
+} from "@/types/recruitment.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 /**
  * Business service managing job requisition lifecycle (`DRAFT -> PENDING_APPROVAL -> APPROVED -> CLOSED/FILLED`),

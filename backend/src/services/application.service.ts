@@ -48,10 +48,10 @@ export class ApplicationService implements IApplicationService {
   >
 
   constructor(
-    private applicationRepo: IApplicationRepository,
-    private positionService?: IPositionService,
-    private leaveBalanceService?: ILeaveBalanceService,
-    private leaveBalanceRepo?: ILeaveBalanceRepository,
+    private readonly applicationRepo: IApplicationRepository,
+    private readonly positionService?: IPositionService,
+    private readonly leaveBalanceService?: ILeaveBalanceService,
+    private readonly leaveBalanceRepo?: ILeaveBalanceRepository,
   ) {
     this.typeValidators = new Map([
       [

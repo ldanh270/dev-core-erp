@@ -1,5 +1,5 @@
-import { prisma } from "@/libs/database"
-import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util"
+import { prisma } from "@/libs/database.ts"
+import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util.ts"
 
 import { RecruitmentChannel } from "@prisma/client"
 

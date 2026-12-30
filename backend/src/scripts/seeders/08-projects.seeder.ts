@@ -6,6 +6,7 @@ import { registry } from "@/scripts/seeders/seeder.registry.ts"
 import { faker } from "@faker-js/faker"
 import { ProjectStatus } from "@prisma/client"
 
+/** Database seeder responsible for populating projects reference and demo records. */
 export class ProjectsSeeder implements ISeeder {
   readonly name = "Projects"
   readonly order = 8

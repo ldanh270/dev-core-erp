@@ -10,7 +10,7 @@ import type {
   RECRUITMENT_SOURCE,
   REQUISITION_PRIORITY,
   REQUISITION_STATUS,
-} from "@/configs/entities/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
 
 import type {
   BackgroundCheck,

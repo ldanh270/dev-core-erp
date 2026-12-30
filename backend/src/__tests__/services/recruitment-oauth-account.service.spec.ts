@@ -1,4 +1,4 @@
-import { toPublicOAuthAccount } from "@/services/recruitment-oauth-account.service"
+import { toPublicOAuthAccount } from "@/services/recruitment-oauth-account.service.ts"
 
 import { RecruitmentChannel } from "@prisma/client"
 

@@ -64,6 +64,28 @@ export interface ISubmitShiftChangeRequestDTO {
   workingShiftId?: string // Target WorkingShift template (optional)
 }
 
+const SHIFT_SWAP_DETAIL_INCLUDE = {
+  shiftSwapDetail: {
+    include: {
+      employeeShift: { include: { shift: true } },
+      swapWithEmployee: { select: { id: true, fullName: true } },
+      swapWithShift: { include: { shift: true } },
+    },
+  },
+} satisfies Prisma.ApplicationInclude
+
+/** Shift swap application with its swap detail (shifts and counterpart employee) loaded. */
+export type IShiftChangeRequestRecord = Prisma.ApplicationGetPayload<{
+  include: typeof SHIFT_SWAP_DETAIL_INCLUDE
+}>
+
+/** Shift change request enriched with the requesting employee, used by approval queues. */
+export type IPendingShiftChangeRequestRecord = Prisma.ApplicationGetPayload<{
+  include: typeof SHIFT_SWAP_DETAIL_INCLUDE & {
+    employee: { select: { id: true; fullName: true } }
+  }
+}>
+
 /**
  * Repository for managing shift change requests.
  */
@@ -71,11 +93,11 @@ export interface IShiftChangeRequestRepository {
   /** Submits a new shift change request. */
   submit(data: ISubmitShiftChangeRequestDTO): Promise<unknown>
   /** Finds requests by employee ID. */
-  findByEmployee(employeeId: string): Promise<unknown[]>
+  findByEmployee(employeeId: string): Promise<IShiftChangeRequestRecord[]>
   /** Finds a request by ID. */
-  findById(id: string): Promise<unknown | null>
+  findById(id: string): Promise<IShiftChangeRequestRecord | null>
   /** Lists all pending requests. */
-  listPending(): Promise<unknown[]>
+  listPending(): Promise<IPendingShiftChangeRequestRecord[]>
 }
 
 /**
@@ -85,7 +107,7 @@ export interface IShiftChangeRequestService {
   /** Submits a request. */
   submitRequest(data: ISubmitShiftChangeRequestDTO): Promise<unknown>
   /** Gets requests for the current employee. */
-  getMyRequests(employeeId: string): Promise<unknown[]>
+  getMyRequests(employeeId: string): Promise<IShiftChangeRequestRecord[]>
 }
 
 // EMPLOYEE SHIFT (Daily Record Override)

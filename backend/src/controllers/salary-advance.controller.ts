@@ -3,16 +3,17 @@ import {
   SALARY_ADVANCE_STATUSES,
 } from "@/configs/entities/payroll.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createAdvanceBatchSchema,
   createPersonalAdvanceSchema,
   rejectAdvanceSchema,
   settleOutsideAdvanceSchema,
 } from "@/schemas/payroll.schema.ts"
-import { IAuthenticatedRequest } from "@/types/auth.types.ts"
-import { IListSalaryAdvancesFilter, ISalaryAdvanceService } from "@/types/payroll.types.ts"
+import type { IListSalaryAdvancesFilter, ISalaryAdvanceService } from "@/types/payroll.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
-import { Request, Response } from "express"
+import type { Request, Response } from "express"
 
 /**
  * HTTP controller for employee self-service and HR/Finance `SalaryAdvance` endpoints.
@@ -21,21 +22,7 @@ import { Request, Response } from "express"
  * @layer Controller
  */
 export class SalaryAdvanceController {
-  constructor(private readonly service: ISalaryAdvanceService) {
-    this.listMyAdvances = this.listMyAdvances.bind(this)
-    this.requestPersonalAdvance = this.requestPersonalAdvance.bind(this)
-    this.cancelPersonalAdvance = this.cancelPersonalAdvance.bind(this)
-    this.listAdvances = this.listAdvances.bind(this)
-    this.listAdvanceBatches = this.listAdvanceBatches.bind(this)
-    this.previewAdvanceBatch = this.previewAdvanceBatch.bind(this)
-    this.createAdvanceBatch = this.createAdvanceBatch.bind(this)
-    this.approveAdvance = this.approveAdvance.bind(this)
-    this.rejectAdvance = this.rejectAdvance.bind(this)
-    this.disburseAdvance = this.disburseAdvance.bind(this)
-    this.disburseBatch = this.disburseBatch.bind(this)
-    this.settleOutsidePayroll = this.settleOutsidePayroll.bind(this)
-    this.listTerminatedWithDebt = this.listTerminatedWithDebt.bind(this)
-  }
+  constructor(private readonly service: ISalaryAdvanceService) {}
 
   /**
    * Lists all salary advance requests belonging to the authenticated employee.
@@ -43,8 +30,8 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request populated with session employee ID.
    * @param res - Express response returning `{ data: ISalaryAdvance[] }`.
    */
-  async listMyAdvances(req: Request, res: Response) {
-    const employeeId = (req as IAuthenticatedRequest).user.empId
+  listMyAdvances = async (req: IAuthRequest, res: Response) => {
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const data = await this.service.listMyAdvances(employeeId)
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -55,8 +42,8 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request carrying `createPersonalAdvanceSchema` body.
    * @param res - Express response returning `201 Created` with the created advance.
    */
-  async requestPersonalAdvance(req: Request, res: Response) {
-    const employeeId = (req as IAuthenticatedRequest).user.empId
+  requestPersonalAdvance = async (req: IAuthRequest, res: Response) => {
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const dto = createPersonalAdvanceSchema.parse(req.body)
     const data = await this.service.requestPersonalAdvance(employeeId, dto)
     res.status(HttpStatusCode.CREATED).json({ data, error: null })
@@ -68,8 +55,8 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the cancelled advance record.
    */
-  async cancelPersonalAdvance(req: Request, res: Response) {
-    const employeeId = (req as IAuthenticatedRequest).user.empId
+  cancelPersonalAdvance = async (req: IAuthRequest, res: Response) => {
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const id = req.params.id as string
     const data = await this.service.cancelPersonalAdvance(id, employeeId)
     res.status(HttpStatusCode.OK).json({ data, error: null })
@@ -81,7 +68,7 @@ export class SalaryAdvanceController {
    * @param req - Express request carrying optional advance query filters.
    * @param res - Express response returning filtered advance records.
    */
-  async listAdvances(req: Request, res: Response) {
+  listAdvances = async (req: Request, res: Response) => {
     const { status, source, employeeId, month, year, hasRemainingDebt } = req.query
     const filter: IListSalaryAdvancesFilter = {}
     if (
@@ -111,7 +98,7 @@ export class SalaryAdvanceController {
    * @param _req - Express request (unused).
    * @param res - Express response returning batch summary rows.
    */
-  async listAdvanceBatches(_req: Request, res: Response) {
+  listAdvanceBatches = async (_req: Request, res: Response) => {
     const data = await this.service.listAdvanceBatches()
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -122,7 +109,7 @@ export class SalaryAdvanceController {
    * @param req - Express request carrying `createAdvanceBatchSchema` body.
    * @param res - Express response returning matched employees and total disbursement preview.
    */
-  async previewAdvanceBatch(req: Request, res: Response) {
+  previewAdvanceBatch = async (req: Request, res: Response) => {
     const dto = createAdvanceBatchSchema.parse(req.body)
     const data = await this.service.previewAdvanceBatch(dto)
     res.status(HttpStatusCode.OK).json({ data, error: null })
@@ -134,8 +121,8 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request carrying `createAdvanceBatchSchema` body.
    * @param res - Express response returning `201 Created` with the created batch.
    */
-  async createAdvanceBatch(req: Request, res: Response) {
-    const actorId = (req as IAuthenticatedRequest).user.empId
+  createAdvanceBatch = async (req: IAuthRequest, res: Response) => {
+    const actorId = requireAuthenticatedEmployeeId(req)
     const dto = createAdvanceBatchSchema.parse(req.body)
     const data = await this.service.createAdvanceBatch(dto, actorId)
     res.status(HttpStatusCode.CREATED).json({ data, error: null })
@@ -147,9 +134,9 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the approved advance.
    */
-  async approveAdvance(req: Request, res: Response) {
+  approveAdvance = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = await this.service.approveAdvance(id, actorId)
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -160,9 +147,9 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:id` param and `rejectAdvanceSchema` body.
    * @param res - Express response returning the rejected advance.
    */
-  async rejectAdvance(req: Request, res: Response) {
+  rejectAdvance = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const { reason } = rejectAdvanceSchema.parse(req.body)
     const data = await this.service.rejectAdvance(id, actorId, reason)
     res.status(HttpStatusCode.OK).json({ data, error: null })
@@ -174,9 +161,9 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:id` path parameter.
    * @param res - Express response returning the disbursed advance.
    */
-  async disburseAdvance(req: Request, res: Response) {
+  disburseAdvance = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = await this.service.disburseAdvance(id, actorId)
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -187,9 +174,9 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:batchId` path parameter.
    * @param res - Express response returning batch disbursement summary.
    */
-  async disburseBatch(req: Request, res: Response) {
+  disburseBatch = async (req: IAuthRequest, res: Response) => {
     const batchId = req.params.batchId as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = await this.service.disburseBatch(batchId, actorId)
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }
@@ -200,9 +187,9 @@ export class SalaryAdvanceController {
    * @param req - Authenticated request with `:id` param and `settleOutsideAdvanceSchema` body.
    * @param res - Express response returning the settled advance record.
    */
-  async settleOutsidePayroll(req: Request, res: Response) {
+  settleOutsidePayroll = async (req: IAuthRequest, res: Response) => {
     const id = req.params.id as string
-    const actorId = (req as IAuthenticatedRequest).user.empId
+    const actorId = requireAuthenticatedEmployeeId(req)
     const { reason } = settleOutsideAdvanceSchema.parse(req.body)
     const data = await this.service.settleOutsidePayroll(id, actorId, reason)
     res.status(HttpStatusCode.OK).json({ data, error: null })
@@ -214,7 +201,7 @@ export class SalaryAdvanceController {
    * @param _req - Express request (unused).
    * @param res - Express response returning outstanding debt records for offboarding follow-up.
    */
-  async listTerminatedWithDebt(_req: Request, res: Response) {
+  listTerminatedWithDebt = async (_req: Request, res: Response) => {
     const data = await this.service.listTerminatedWithDebt()
     res.status(HttpStatusCode.OK).json({ data, error: null })
   }

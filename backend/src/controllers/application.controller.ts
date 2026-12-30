@@ -35,7 +35,7 @@ interface IApplicationListMeta {
  * @layer Controller
  */
 export class ApplicationController {
-  constructor(private service: IApplicationService) {}
+  constructor(private readonly service: IApplicationService) {}
 
   uploadAttachment = async (req: IAuthRequest, res: Response) => {
     if (!req.file)

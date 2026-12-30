@@ -232,7 +232,7 @@ describe("WeeklyScheduleTemplateService", () => {
         cycleWeeks: 2,
         weeks: [],
       } as unknown as ICreateWeeklyScheduleTemplateDTO
-      const error = new AppError("invalid create", HttpStatusCode.BAD_REQUEST, "service")
+      const error = new AppError("invalid create", HttpStatusCode.BAD_REQUEST, ErrorLayer.SERVICE)
       templateRepo.create.mockRejectedValue(error)
 
       // Act
@@ -242,7 +242,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "invalid create",
         statusCode: HttpStatusCode.BAD_REQUEST,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(templateRepo.create).toHaveBeenCalledWith(payload)
     })
@@ -284,7 +284,7 @@ describe("WeeklyScheduleTemplateService", () => {
       // Arrange
       const id = "template-1"
       const payload = { name: "Updated Template" } as unknown as IUpdateWeeklyScheduleTemplateDTO
-      const error = new AppError("template not found", HttpStatusCode.NOT_FOUND, "service")
+      const error = new AppError("template not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
       templateRepo.update.mockRejectedValue(error)
 
       // Act
@@ -294,7 +294,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "template not found",
         statusCode: HttpStatusCode.NOT_FOUND,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(templateRepo.update).toHaveBeenCalledWith(id, payload)
     })
@@ -330,7 +330,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "Không tìm thấy template lịch hàng tuần",
         statusCode: HttpStatusCode.NOT_FOUND,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(templateRepo.delete).not.toHaveBeenCalled()
     })
@@ -381,7 +381,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "Không tìm thấy template lịch hàng tuần",
         statusCode: HttpStatusCode.NOT_FOUND,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
     })
 
@@ -595,7 +595,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "Không tìm thấy template lịch hàng tuần",
         statusCode: HttpStatusCode.NOT_FOUND,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(scheduleRepo.assignSchedule).not.toHaveBeenCalled()
       expect(employeeShiftRepo.ensureShiftForEmployeeDate).not.toHaveBeenCalled()
@@ -620,7 +620,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "Template đang tắt, không thể áp dụng",
         statusCode: HttpStatusCode.BAD_REQUEST,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(scheduleRepo.assignSchedule).not.toHaveBeenCalled()
     })
@@ -647,7 +647,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "validTo phải sau validFrom",
         statusCode: HttpStatusCode.BAD_REQUEST,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(scheduleRepo.assignSchedule).not.toHaveBeenCalled()
     })
@@ -686,7 +686,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: "Template không có ca làm việc nào để áp dụng",
         statusCode: HttpStatusCode.BAD_REQUEST,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(employeeRepo.findById).not.toHaveBeenCalled()
       expect(scheduleRepo.assignSchedule).not.toHaveBeenCalled()
@@ -719,7 +719,7 @@ describe("WeeklyScheduleTemplateService", () => {
       await expect(act).rejects.toMatchObject({
         message: WEEKLY_SCHEDULE_MESSAGES.PART_TIME_NOT_APPLICABLE,
         statusCode: HttpStatusCode.UNPROCESSABLE_ENTITY,
-        source: "service",
+        source: ErrorLayer.SERVICE,
       })
       expect(scheduleRepo.assignSchedule).not.toHaveBeenCalled()
       expect(employeeShiftRepo.ensureShiftForEmployeeDate).not.toHaveBeenCalled()
