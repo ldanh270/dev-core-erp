@@ -20,6 +20,7 @@ import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { CheckCircle2, ChevronRight, Eye, MoreHorizontal, Play, XCircle } from "lucide-react"
 
+/** Callbacks and permission flags passed to `useBackgroundChecksColumns`. */
 export interface IUseBackgroundChecksColumnsOptions {
   onViewDetails: (bgc: IBackgroundCheck) => void
   onStart: (id: string) => void

@@ -52,6 +52,7 @@ const getCandidateEmail = (offer: IRecruitmentOffer) => {
   return offer.candidateEmail ?? offer.candidate?.email ?? ""
 }
 
+/** Callbacks and permission flags passed when building recruitment offer table columns. */
 export interface IGetOffersColumnsOptions {
   onViewDetails: (offer: IRecruitmentOffer) => void
   onSendOffer: (id: string) => void

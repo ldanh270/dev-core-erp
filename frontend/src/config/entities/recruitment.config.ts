@@ -4,6 +4,7 @@ import { i18n } from "@/i18n"
 
 // Requisition
 
+/** Recruitment domain status enums and pipeline metadata mirrored from backend constants. */
 export const REQUISITION_STATUS = {
   DRAFT: "DRAFT",
   PENDING_APPROVAL: "PENDING_APPROVAL",

@@ -1,88 +1,32 @@
-import { DataTablePage, type IDataTableColumn, StatusPill } from "@/components/common"
+import { DataTablePage } from "@/components/common"
 import { CreateOfferDialog } from "@/components/features/recruitment/CreateOfferDialog"
+import type { IRequisitionOfferRow } from "@/components/features/recruitment/requisition-workspace/requisition-offers-columns"
 import { Button } from "@/components/ui/button"
-import { getOfferStatusLabel, getOfferStatusVariant } from "@/config/entities/recruitment.config"
-import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { useRequisitionOffersTab } from "@/hooks/recruitment/use-requisition-offers-tab"
 import type { IKanbanApplication } from "@/types/recruitment.types"
-import { formatCurrency } from "@/utils/formatters"
-
-import { useMemo, useState } from "react"
 
 import { Plus } from "lucide-react"
 
-interface IRequisitionOfferRow {
-  application: IKanbanApplication
-  offer: NonNullable<IKanbanApplication["offers"]>[number]
-}
-
-interface IRequisitionOffersTabProps {
+/** Props contract for `RequisitionOffersTab`. */
+export interface IRequisitionOffersTabProps {
   applications: IKanbanApplication[]
   canCreate: boolean
   onCreated: () => void
 }
 
-const formatMoney = (value: number | string, currency: string, locale: SupportedLocale): string =>
-  currency === "VND"
-    ? formatCurrency(Number(value))
-    : `${Number(value).toLocaleString(locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN")} ${currency}`
-
 /**
- * Tab presenting candidate offers, compensation details,
- * and offer lifecycle status for the requisition, powered by DataTablePage.
+ * Renders the requisition-scoped candidate offers table and create-offer dialog trigger.
+ * UI only; row flattening, column builders, and dialog state live in `useRequisitionOffersTab`.
+ *
+ * @param props - Requisition applications, RBAC create flag, and refresh callback (`IRequisitionOffersTabProps`).
  */
 export function RequisitionOffersTab({
   applications,
   canCreate,
   onCreated,
 }: IRequisitionOffersTabProps) {
-  const { t, locale } = useLocale()
-  const [isCreateOpen, setIsCreateOpen] = useState(false)
-
-  const offers = useMemo<IRequisitionOfferRow[]>(
-    () =>
-      applications.flatMap((application) =>
-        (application.offers ?? []).map((offer) => ({ application, offer })),
-      ),
-    [applications],
-  )
-
-  const columns = useMemo<IDataTableColumn<IRequisitionOfferRow>[]>(
-    () => [
-      {
-        id: "candidate",
-        header: t("recruitment:coreDashboard.requisitionDetail.offers.candidateCol"),
-        cell: ({ application }) => (
-          <div>
-            <p className="font-medium">{application.candidate.fullName}</p>
-            <p className="text-xs text-muted-foreground">{application.candidate.email}</p>
-          </div>
-        ),
-      },
-      {
-        id: "position",
-        header: t("recruitment:coreDashboard.requisitionDetail.offers.positionCol"),
-        cell: ({ application, offer }) => offer.jobTitle ?? application.requisition.title,
-      },
-      {
-        id: "salary",
-        header: t("recruitment:coreDashboard.requisitionDetail.offers.salaryCol"),
-        className: "font-medium",
-        cell: ({ offer }) => formatMoney(offer.offeredSalary, offer.currency, locale),
-      },
-      {
-        id: "status",
-        header: t("recruitment:coreDashboard.requisitionDetail.offers.statusCol"),
-        cell: ({ offer }) => (
-          <StatusPill
-            label={getOfferStatusLabel(offer.status)}
-            variant={getOfferStatusVariant(offer.status)}
-          />
-        ),
-      },
-    ],
-    [locale, t],
-  )
+  const { t, offers, columns, isCreateOpen, setIsCreateOpen } =
+    useRequisitionOffersTab(applications)
 
   return (
     <>

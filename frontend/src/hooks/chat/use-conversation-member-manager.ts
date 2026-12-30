@@ -54,8 +54,7 @@ export function useConversationMemberManager(conversation: IConversationSummaryD
         .then((employees) => {
           if (active) setEmployeeResults(employees)
         })
-        .catch((error: unknown) => {
-          console.error("Failed to search employees for group chat:", error)
+        .catch(() => {
           if (active) {
             setEmployeeResults([])
             setEmployeeSearchError(true)

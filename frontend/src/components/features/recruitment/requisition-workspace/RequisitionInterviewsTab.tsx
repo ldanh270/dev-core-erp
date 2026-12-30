@@ -1,90 +1,32 @@
-import { DataTablePage, type IDataTableColumn, StatusPill } from "@/components/common"
+import { DataTablePage } from "@/components/common"
+import { ScheduleInterviewDialog } from "@/components/features/recruitment/ScheduleInterviewDialog"
+import type { IRequisitionInterviewRow } from "@/components/features/recruitment/requisition-workspace/requisition-interviews-columns"
 import { Button } from "@/components/ui/button"
-import { getInterviewRoundStatusLabel } from "@/config/entities/recruitment.config"
-import { useLocale } from "@/hooks/use-locale"
+import { useRequisitionInterviewsTab } from "@/hooks/recruitment/use-requisition-interviews-tab"
 import type { IKanbanApplication } from "@/types/recruitment.types"
-import { formatDateTime } from "@/utils/formatters"
-
-import { useMemo, useState } from "react"
 
 import { Plus } from "lucide-react"
 
-import { ScheduleInterviewDialog } from "../ScheduleInterviewDialog"
-
-interface IRequisitionInterviewRow {
-  application: IKanbanApplication
-  interview: NonNullable<IKanbanApplication["interviewRounds"]>[number]
-}
-
-interface IRequisitionInterviewsTabProps {
+/** Props contract for `RequisitionInterviewsTab`. */
+export interface IRequisitionInterviewsTabProps {
   applications: IKanbanApplication[]
   canSchedule: boolean
   onCreated: () => void
 }
 
 /**
- * Tab presenting aggregated interview schedules for all candidates
- * under the current job requisition, powered by DataTablePage.
+ * Renders the requisition-scoped interview schedules table and schedule dialog trigger.
+ * UI only; row flattening, columns, and dialog state live in `useRequisitionInterviewsTab`.
+ *
+ * @param props - Requisition applications, RBAC schedule flag, and refresh callback (`IRequisitionInterviewsTabProps`).
  */
 export function RequisitionInterviewsTab({
   applications,
   canSchedule,
   onCreated,
 }: IRequisitionInterviewsTabProps) {
-  const { t } = useLocale()
-  const [isScheduleOpen, setIsScheduleOpen] = useState(false)
-
-  const interviews = useMemo<IRequisitionInterviewRow[]>(
-    () =>
-      applications.flatMap((application) =>
-        (application.interviewRounds ?? []).map((interview) => ({ application, interview })),
-      ),
-    [applications],
-  )
-
-  const columns = useMemo<IDataTableColumn<IRequisitionInterviewRow>[]>(
-    () => [
-      {
-        id: "candidate",
-        header: t("recruitment:coreDashboard.requisitionDetail.interviews.candidateCol"),
-        cell: ({ application }) => (
-          <div>
-            <p className="font-medium">{application.candidate.fullName}</p>
-            <p className="text-xs text-muted-foreground">{application.candidate.email}</p>
-          </div>
-        ),
-      },
-      {
-        id: "round",
-        header: t("recruitment:coreDashboard.requisitionDetail.interviews.roundCol"),
-        cell: ({ interview }) => (
-          <div>
-            <p className="font-medium">{interview.title}</p>
-            <p className="text-xs text-muted-foreground">
-              {t("recruitment:coreDashboard.requisitionDetail.interviews.roundMeta", {
-                round: interview.roundNumber,
-                minutes: interview.durationMinutes,
-              })}
-            </p>
-          </div>
-        ),
-      },
-      {
-        id: "time",
-        header: t("recruitment:coreDashboard.requisitionDetail.interviews.timeCol"),
-        className: "text-muted-foreground",
-        cell: ({ interview }) => formatDateTime(interview.scheduledAt),
-      },
-      {
-        id: "status",
-        header: t("recruitment:coreDashboard.requisitionDetail.interviews.statusCol"),
-        cell: ({ interview }) => (
-          <StatusPill label={getInterviewRoundStatusLabel(interview.status)} variant="info" />
-        ),
-      },
-    ],
-    [t],
-  )
+  const { t, interviews, columns, isScheduleOpen, setIsScheduleOpen } =
+    useRequisitionInterviewsTab(applications)
 
   return (
     <>

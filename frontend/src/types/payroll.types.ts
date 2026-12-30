@@ -8,6 +8,7 @@ import type {
   SalaryAdvanceStatus,
 } from "@/config/entities/payroll.config"
 
+/** Scope target ID selections constraining payroll generation, adjustments, or advance batches. */
 export interface IPayrollScopeTargets {
   positionIds?: string[]
   employeeTypes?: string[]

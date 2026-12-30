@@ -1,3 +1,4 @@
+/** Approval workflow category keys matching backend `APPROVAL_CATEGORY`. */
 export const APPROVAL_CATEGORY = {
   APPLICATION: "APPLICATION",
   PASSWORD_RESET: "PASSWORD_RESET",

@@ -7,6 +7,7 @@ import type { MouseEvent } from "react"
 
 import { ArrowLeft } from "lucide-react"
 
+/** Props accepted by `BackButton`. */
 export interface IBackButtonProps {
   /** Target path to navigate when clicked. Strongly preferred over history back. */
   backHref?: string
@@ -20,7 +21,7 @@ export interface IBackButtonProps {
   variant?: "icon" | "pill"
   /** Additional custom classes. */
   className?: string
-  /** Native tooltip text. Defaults to label or "Quay lại". */
+  /** Native tooltip text. Defaults to `label` or the localized back action label. */
   title?: string
 }
 

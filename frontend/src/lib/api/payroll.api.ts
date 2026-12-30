@@ -19,6 +19,9 @@ import type {
 
 // ── Salary Components & Formula Catalog ──────────────────────────────────────
 
+/**
+ * Fetches salary components from the payroll API with optional type, source, and active filters.
+ */
 export const getSalaryComponents = async (params?: {
   type?: string
   source?: string

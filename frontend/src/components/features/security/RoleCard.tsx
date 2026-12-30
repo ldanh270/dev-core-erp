@@ -8,6 +8,7 @@ import { Edit2, Shield, ShieldAlert, ShieldCheck, Trash2, User, Users } from "lu
 
 import type { RoleDetailTab } from "./RoleDetailDrawer"
 
+/** Props for a single RBAC role summary card. */
 export interface IRoleCardProps {
   role: IRole
   onOpenDetail: (role: IRole, tab?: RoleDetailTab) => void

@@ -1,5 +1,6 @@
 import { i18n } from "@/i18n"
 
+/** Employment contract types synchronized with the backend Prisma `ContractType` enum. */
 export const CONTRACT_TYPES = ["TRIAL", "DEFINITE", "INDEFINITE", "SERVICE"] as const
 export type ContractType = (typeof CONTRACT_TYPES)[number]
 

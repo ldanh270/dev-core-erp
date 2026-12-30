@@ -1,16 +1,23 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type ControlSize, getControlSizeClass } from "@/config/ui-density.config"
+import {
+  TIME_PICKER_HOURS,
+  TIME_PICKER_MINUTES,
+  useTimePicker,
+} from "@/hooks/common/use-time-picker"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
-import * as React from "react"
-import { useEffect, useRef, useState } from "react"
+import type { RefObject } from "react"
 
 import { Clock, X } from "lucide-react"
 
+/** Props accepted by `TimePicker`. */
 export interface ITimePickerProps {
   id?: string
-  value?: string | null // "HH:mm" e.g. "08:30"
+  /** Controlled 24-hour time string (`HH:mm`), or `null` when empty. */
+  value?: string | null
+  /** Callback invoked with the next `HH:mm` value or `""` when cleared. */
   onChange?: (time: string) => void
   placeholder?: string
   disabled?: boolean
@@ -19,12 +26,69 @@ export interface ITimePickerProps {
   clearable?: boolean
 }
 
-const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"))
-const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, "0"))
+/** Props for a single scrollable hour or minute list column inside `TimePicker`. */
+interface ITimePickerColumnProps {
+  label: string
+  options: readonly string[]
+  selectedValue: string
+  containerRef: RefObject<HTMLDivElement | null>
+  selectedItemRef: RefObject<HTMLButtonElement | null>
+  onSelect: (value: string) => void
+}
 
 /**
- * Standard ERP TimePicker component.
- * Replaces native browser input[type="time"] with a themed, rounded-xl Popover picker.
+ * Renders one scrollable time unit column (hours or minutes) inside the `TimePicker` popover.
+ *
+ * @param props - Column header, option list, active value, refs, and selection handler.
+ */
+function TimePickerColumn({
+  label,
+  options,
+  selectedValue,
+  containerRef,
+  selectedItemRef,
+  onSelect,
+}: ITimePickerColumnProps) {
+  return (
+    <div className="space-y-1">
+      <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-center pb-1 border-b border-border/40">
+        {label}
+      </span>
+      <div
+        ref={containerRef}
+        className="h-44 overflow-y-auto pr-1 space-y-0.5 scrollbar-thin scrollbar-thumb-muted-foreground/20"
+      >
+        {options.map((option) => {
+          const isSelected = selectedValue === option
+          return (
+            <button
+              key={option}
+              ref={isSelected ? selectedItemRef : undefined}
+              type="button"
+              onClick={() => {
+                onSelect(option)
+              }}
+              className={cn(
+                "w-full h-7 rounded-lg text-xs font-mono font-medium flex items-center justify-center transition-colors cursor-pointer",
+                isSelected
+                  ? "bg-primary text-primary-foreground font-bold shadow-xs"
+                  : "hover:bg-muted text-foreground",
+              )}
+            >
+              {option}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Renders the themed 24-hour popover time picker replacing native `input[type="time"]`.
+ * UI only; popover state, scroll centering, and segment updates live in `useTimePicker`.
+ *
+ * @param props - Controlled `HH:mm` value, sizing, clearability, and change callback (`ITimePickerProps`).
  */
 export function TimePicker({
   id,
@@ -37,52 +101,20 @@ export function TimePicker({
   clearable = true,
 }: ITimePickerProps) {
   const { t } = useLocale()
-  const [open, setOpen] = useState(false)
-
-  // Parse current value
-  const parsedHour = value && value.includes(":") ? value.split(":")[0] : ""
-  const parsedMinute = value && value.includes(":") ? value.split(":")[1] : ""
-
-  const hoursContainerRef = useRef<HTMLDivElement>(null)
-  const minutesContainerRef = useRef<HTMLDivElement>(null)
-  const selectedHourRef = useRef<HTMLButtonElement>(null)
-  const selectedMinuteRef = useRef<HTMLButtonElement>(null)
-
-  // Auto-scroll active items into view when opened
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => {
-        if (hoursContainerRef.current && selectedHourRef.current) {
-          hoursContainerRef.current.scrollTop = selectedHourRef.current.offsetTop - 60
-        }
-        if (minutesContainerRef.current && selectedMinuteRef.current) {
-          minutesContainerRef.current.scrollTop = selectedMinuteRef.current.offsetTop - 60
-        }
-      }, 50)
-    }
-  }, [open, parsedHour, parsedMinute])
-
-  const handleSelectHour = (h: string) => {
-    const nextMinute = parsedMinute || "00"
-    onChange?.(`${h}:${nextMinute}`)
-  }
-
-  const handleSelectMinute = (m: string) => {
-    const nextHour = parsedHour || "08"
-    onChange?.(`${nextHour}:${m}`)
-  }
-
-  const handleSetNow = () => {
-    const now = new Date()
-    const h = String(now.getHours()).padStart(2, "0")
-    const m = String(now.getMinutes()).padStart(2, "0")
-    onChange?.(`${h}:${m}`)
-  }
-
-  const handleClear = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    onChange?.("")
-  }
+  const {
+    open,
+    setOpen,
+    parsedHour,
+    parsedMinute,
+    hoursContainerRef,
+    minutesContainerRef,
+    selectedHourRef,
+    selectedMinuteRef,
+    handleSelectHour,
+    handleSelectMinute,
+    handleSetNow,
+    handleClear,
+  } = useTimePicker({ value, onChange })
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -138,71 +170,22 @@ export function TimePicker({
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-2">
-          {/* Hours column */}
-          <div className="space-y-1">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-center pb-1 border-b border-border/40">
-              {t("timePicker.hour")}
-            </span>
-            <div
-              ref={hoursContainerRef}
-              className="h-44 overflow-y-auto pr-1 space-y-0.5 scrollbar-thin scrollbar-thumb-muted-foreground/20"
-            >
-              {HOURS.map((h) => {
-                const isSelected = parsedHour === h
-                return (
-                  <button
-                    key={h}
-                    ref={isSelected ? selectedHourRef : undefined}
-                    type="button"
-                    onClick={() => {
-                      handleSelectHour(h)
-                    }}
-                    className={cn(
-                      "w-full h-7 rounded-lg text-xs font-mono font-medium flex items-center justify-center transition-colors cursor-pointer",
-                      isSelected
-                        ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                        : "hover:bg-muted text-foreground",
-                    )}
-                  >
-                    {h}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Minutes column */}
-          <div className="space-y-1">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground text-center pb-1 border-b border-border/40">
-              {t("timePicker.minute")}
-            </span>
-            <div
-              ref={minutesContainerRef}
-              className="h-44 overflow-y-auto pr-1 space-y-0.5 scrollbar-thin scrollbar-thumb-muted-foreground/20"
-            >
-              {MINUTES.map((m) => {
-                const isSelected = parsedMinute === m
-                return (
-                  <button
-                    key={m}
-                    ref={isSelected ? selectedMinuteRef : undefined}
-                    type="button"
-                    onClick={() => {
-                      handleSelectMinute(m)
-                    }}
-                    className={cn(
-                      "w-full h-7 rounded-lg text-xs font-mono font-medium flex items-center justify-center transition-colors cursor-pointer",
-                      isSelected
-                        ? "bg-primary text-primary-foreground font-bold shadow-xs"
-                        : "hover:bg-muted text-foreground",
-                    )}
-                  >
-                    {m}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <TimePickerColumn
+            label={t("timePicker.hour")}
+            options={TIME_PICKER_HOURS}
+            selectedValue={parsedHour}
+            containerRef={hoursContainerRef}
+            selectedItemRef={selectedHourRef}
+            onSelect={handleSelectHour}
+          />
+          <TimePickerColumn
+            label={t("timePicker.minute")}
+            options={TIME_PICKER_MINUTES}
+            selectedValue={parsedMinute}
+            containerRef={minutesContainerRef}
+            selectedItemRef={selectedMinuteRef}
+            onSelect={handleSelectMinute}
+          />
         </div>
       </PopoverContent>
     </Popover>

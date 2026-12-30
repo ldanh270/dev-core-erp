@@ -5,10 +5,17 @@ import type { ButtonHTMLAttributes } from "react"
 
 import { Plus } from "lucide-react"
 
+/** Props accepted by `BoardAddColumnCard`. */
 export interface IBoardAddColumnCardProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Custom button label; falls back to the localized add-status-column copy. */
   label?: string
 }
 
+/**
+ * Renders the dashed trailing card button used to append a new status column to a Kanban board.
+ *
+ * @param props - Optional button label and native HTML button attributes (`IBoardAddColumnCardProps`).
+ */
 export function BoardAddColumnCard({ label, className, ...props }: IBoardAddColumnCardProps) {
   const { t } = useLocale()
   const resolvedLabel = label ?? t("board.addStatusColumn")

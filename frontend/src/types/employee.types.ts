@@ -4,6 +4,7 @@ import type {
   IWorkScheduleType,
 } from "@/config/entities/employee.config"
 
+/** Canonical employee lifecycle status union matching backend `EmployeeStatus`. */
 export type EmployeeStatus = IEmployeeStatus
 export type EmployeeType = IEmployeeType
 export type WorkScheduleType = IWorkScheduleType // full_time | part_time — drives scheduling & payroll

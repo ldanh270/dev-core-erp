@@ -13,6 +13,9 @@ import { useMemo } from "react"
 
 import { ShieldAlert } from "lucide-react"
 
+/**
+ * Route entry page displaying pre-onboarding candidate background checks and verification controls.
+ */
 export default function BackgroundChecksPage() {
   const { t, locale } = useLocale()
   const {

@@ -1,3 +1,4 @@
+/** Configurable issue/task tracker category inside a project (e.g. Feature, Bug, Support). */
 export interface IProjectTracker {
   id: string
   projectId: string

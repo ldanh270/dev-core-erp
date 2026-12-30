@@ -20,6 +20,9 @@ interface IViewCandidateDialogProps {
   candidate: ICandidate | null
 }
 
+/**
+ * Presentational modal dialog showing a recruitment candidate's profile, resume link, and applications.
+ */
 export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCandidateDialogProps) {
   const { t, locale } = useLocale()
   const intlLocale = locale === "en" ? "en-US" : "vi-VN"

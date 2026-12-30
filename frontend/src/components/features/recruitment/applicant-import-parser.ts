@@ -62,6 +62,9 @@ function parseDelimitedRows(value: string): string[][] {
   return rows
 }
 
+/**
+ * Parses CSV or TSV candidate rows into normalized import objects for bulk recruitment intake.
+ */
 export function parseApplicantCsv(value: string): IApplicantImportRow[] {
   const rows = parseDelimitedRows(value.replace(/^\uFEFF/, ""))
   if (rows.length < 2) return []

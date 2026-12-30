@@ -8,6 +8,9 @@ import type {
   IUpdateContractPayload,
 } from "@/types/employee-contract.types.ts"
 
+/**
+ * Fetches paginated employment contracts matching optional employee, status, type, and search filters.
+ */
 export const getContracts = async (params?: {
   employeeId?: string
   status?: string

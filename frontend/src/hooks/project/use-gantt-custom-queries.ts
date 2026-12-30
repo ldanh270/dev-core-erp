@@ -27,7 +27,11 @@ interface IUseGanttCustomQueriesProps {
 }
 
 /**
- * Hook to manage saved Gantt custom queries, loading query state from URL, and persisting updates.
+ * Manages saved Gantt custom queries, auto-application from URL `queryId` params,
+ * and save/delete mutations with user-facing toast feedback.
+ *
+ * @param props - Project ID and Gantt filter/display option state setters.
+ * @returns Saved queries list, mutations, query applier, save wrapper, and URL query clearer.
  */
 export function useGanttCustomQueries({
   projectId,
@@ -72,8 +76,8 @@ export function useGanttCustomQueries({
             setAppliedUrlQueryId(urlQueryId)
             toast.success(i18n.t("project:hooks.gantt.autoAppliedQuery", { name: matched.name }))
           }
-        } catch (e) {
-          console.error("Error parsing URL query data", e)
+        } catch {
+          toast.error(i18n.t("project:hooks.gantt.readQueryFailed"))
         }
       }
     }

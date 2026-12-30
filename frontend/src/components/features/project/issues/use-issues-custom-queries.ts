@@ -30,7 +30,13 @@ interface IUseIssuesCustomQueriesProps {
   onSaveSuccess: () => void
 }
 
-/** Custom hook coordinating custom query lifecycle, execution, and mutations for issues. */
+/**
+ * Coordinates saved issue custom queries, URL `queryId` synchronization,
+ * and save/delete mutations for the project issues board.
+ *
+ * @param props - Project ID, active user, filter state setters, and post-save callback.
+ * @returns Saved queries list, create/delete mutations, and a query applier handler.
+ */
 export function useIssuesCustomQueries({
   projectId,
   user,
@@ -100,8 +106,8 @@ export function useIssuesCustomQueries({
           toast.success(
             i18n.t("project:ganttIssues.issues.toasts.autoAppliedQuery", { name: matched.name }),
           )
-        } catch (e) {
-          console.error("Error parsing URL query data", e)
+        } catch {
+          toast.error(i18n.t("project:ganttIssues.issues.toasts.parseQueryFailed"))
         }
       }
     }

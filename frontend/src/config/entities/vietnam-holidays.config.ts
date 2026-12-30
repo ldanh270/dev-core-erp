@@ -59,6 +59,7 @@ function getVietnamHolidayName(key: VietnamHolidayKey): string {
   }
 }
 
+/** Public holiday metadata entry for Vietnamese calendar date highlighting. */
 export interface IVietnamHoliday {
   date: string
   name: string

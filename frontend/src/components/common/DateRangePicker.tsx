@@ -1,20 +1,22 @@
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { type ControlSize, getControlSizeClass } from "@/config/ui-density.config"
+import { useDateRangePicker } from "@/hooks/common/use-date-range-picker"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
-
-import * as React from "react"
 
 import { Calendar as CalendarIcon, X } from "lucide-react"
 
 import { DatePicker } from "./DatePicker"
-import { formatDisplayDate } from "./date-picker.utils"
 
+/** Props accepted by `DateRangePicker`. */
 export interface IDateRangePickerProps {
   id?: string
+  /** Committed start date in ISO `YYYY-MM-DD` format. */
   startDate?: string | null
+  /** Committed end date in ISO `YYYY-MM-DD` format. */
   endDate?: string | null
+  /** Callback invoked when the user applies or clears the interval. */
   onChange?: (range: { startDate: string | null; endDate: string | null }) => void
   placeholder?: string
   disabled?: boolean
@@ -25,7 +27,10 @@ export interface IDateRangePickerProps {
 }
 
 /**
- * Reusable DateRangePicker for filter toolbars and reporting intervals.
+ * Renders a two-boundary date range popover selector for filter toolbars and reporting intervals.
+ * UI only; draft range synchronization and formatting live in `useDateRangePicker`.
+ *
+ * @param props - Committed interval boundaries, sizing, and apply/clear callback (`IDateRangePickerProps`).
  */
 export function DateRangePicker({
   id,
@@ -40,40 +45,18 @@ export function DateRangePicker({
   clearable = true,
 }: IDateRangePickerProps) {
   const { t } = useLocale()
-  const resolvedPlaceholder = placeholder ?? t("datePicker.selectRange")
-  const [open, setOpen] = React.useState(false)
-  const [tempStart, setTempStart] = React.useState<string | null>(startDate || null)
-  const [tempEnd, setTempEnd] = React.useState<string | null>(endDate || null)
-
-  React.useEffect(() => {
-    setTempStart(startDate || null)
-    setTempEnd(endDate || null)
-  }, [startDate, endDate])
-
-  const displayText = React.useMemo(() => {
-    if (startDate && endDate) {
-      return `${formatDisplayDate(startDate)} - ${formatDisplayDate(endDate)}`
-    }
-    if (startDate) {
-      return t("datePicker.fromDate", { date: formatDisplayDate(startDate) })
-    }
-    if (endDate) {
-      return t("datePicker.toDate", { date: formatDisplayDate(endDate) })
-    }
-    return resolvedPlaceholder
-  }, [startDate, endDate, resolvedPlaceholder, t])
-
-  const handleApply = () => {
-    onChange?.({ startDate: tempStart, endDate: tempEnd })
-    setOpen(false)
-  }
-
-  const handleClear = (e?: React.MouseEvent) => {
-    e?.stopPropagation()
-    setTempStart(null)
-    setTempEnd(null)
-    onChange?.({ startDate: null, endDate: null })
-  }
+  const {
+    open,
+    setOpen,
+    tempStart,
+    setTempStart,
+    tempEnd,
+    setTempEnd,
+    displayText,
+    handleApply,
+    handleClear,
+    handleCancel,
+  } = useDateRangePicker({ startDate, endDate, onChange, placeholder })
 
   return (
     <div className={cn("relative inline-block w-full", className)}>
@@ -91,7 +74,7 @@ export function DateRangePicker({
               triggerClassName,
             )}
           >
-            <CalendarIcon className="mr-2 size-4  shrink-0 text-muted-foreground" />
+            <CalendarIcon className="mr-2 size-4 shrink-0 text-muted-foreground" />
             <span className="flex-1 truncate">{displayText}</span>
             {clearable && (startDate || endDate) && !disabled && (
               <span
@@ -101,7 +84,7 @@ export function DateRangePicker({
                 className="ml-1 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
                 title={t("datePicker.clearRange")}
               >
-                <X className="size-3.5 " />
+                <X className="size-3.5" />
               </span>
             )}
           </Button>
@@ -123,9 +106,7 @@ export function DateRangePicker({
               </label>
               <DatePicker
                 value={tempStart}
-                onChange={(d) => {
-                  setTempStart(d)
-                }}
+                onChange={setTempStart}
                 size="sm"
                 placeholder={t("datePicker.startDatePlaceholder")}
                 maxDate={tempEnd || undefined}
@@ -138,9 +119,7 @@ export function DateRangePicker({
               </label>
               <DatePicker
                 value={tempEnd}
-                onChange={(d) => {
-                  setTempEnd(d)
-                }}
+                onChange={setTempEnd}
                 size="sm"
                 placeholder={t("datePicker.endDatePlaceholder")}
                 minDate={tempStart || undefined}
@@ -163,9 +142,7 @@ export function DateRangePicker({
                 type="button"
                 variant="ghost"
                 size="xs"
-                onClick={() => {
-                  setOpen(false)
-                }}
+                onClick={handleCancel}
                 className="rounded-full"
               >
                 {t("actions.cancel")}

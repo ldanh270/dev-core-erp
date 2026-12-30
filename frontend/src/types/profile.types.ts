@@ -4,6 +4,7 @@ import type {
   IWorkScheduleType,
 } from "@/config/entities/employee.config"
 
+/** Employee status union re-exported for profile view models. */
 export type EmployeeStatus = IEmployeeStatus
 export type EmployeeType = IEmployeeType
 export type WorkScheduleType = IWorkScheduleType // mirrored from employee.workScheduleType

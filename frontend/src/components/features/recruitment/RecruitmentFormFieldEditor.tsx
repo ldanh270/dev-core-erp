@@ -22,6 +22,9 @@ interface IRecruitmentFormFieldEditorProps {
   onChange: (fields: IRecruitmentFormField[]) => void
 }
 
+/**
+ * Presentational editor for configuring custom candidate intake questionnaire fields.
+ */
 export function RecruitmentFormFieldEditor({ fields, onChange }: IRecruitmentFormFieldEditorProps) {
   const { t } = useLocale()
 

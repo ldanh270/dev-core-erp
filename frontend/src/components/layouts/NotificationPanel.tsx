@@ -11,6 +11,7 @@ import { useState } from "react"
 
 import { Bell, Check, Trash2 } from "lucide-react"
 
+/** Localized relative timestamp formatting callbacks used by `formatNotificationTime`. */
 interface INotificationTimeFormatter {
   justNow: string
   formatMinutes: (count: number) => string
@@ -18,6 +19,15 @@ interface INotificationTimeFormatter {
   formatDays: (count: number) => string
 }
 
+/**
+ * Formats an ISO notification timestamp into a compact relative label (< 7 days)
+ * or a locale-appropriate calendar date string for older items.
+ *
+ * @param dateStr - ISO creation timestamp from the notification payload.
+ * @param formatter - Localized relative-time formatter functions.
+ * @param locale - Active UI locale used when falling back to calendar date formatting.
+ * @returns Human-readable relative or localized date string.
+ */
 function formatNotificationTime(
   dateStr: string,
   formatter: INotificationTimeFormatter,

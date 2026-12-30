@@ -12,6 +12,11 @@ interface IMainLayoutProps {
   children?: ReactNode
 }
 
+/**
+ * Authenticated application shell rendering the collapsible sidebar, top header bar, and scrollable content outlet.
+ *
+ * @param props - Child route elements to render inside the workspace frame.
+ */
 export default function MainLayout({ children }: IMainLayoutProps) {
   const location = useLocation()
   const { setActiveSubsystem } = useSubsystemStore()

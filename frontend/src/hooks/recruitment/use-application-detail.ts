@@ -15,6 +15,9 @@ import { useParams, useSearchParams } from "react-router-dom"
 
 const { ERRORS: RECRUIT_ERRORS, SUCCESS: RECRUIT_SUCCESS } = RECRUITMENT_MESSAGES
 
+/**
+ * Loads a single recruitment application detail route along with transition and note mutation handlers.
+ */
 export function useApplicationDetail() {
   const { id } = useParams<{ id: string }>()
   const applicationId = id ?? ""

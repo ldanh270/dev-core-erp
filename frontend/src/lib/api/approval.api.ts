@@ -1,6 +1,7 @@
 import type { IApplicationStatus } from "@/config/entities/attendance.config.ts"
 import apiClient from "@/lib/api-client"
 
+/** Category-specific detail payload returned with pending approval items. */
 export interface IApprovalDetails {
   type?: string
   startDate?: string

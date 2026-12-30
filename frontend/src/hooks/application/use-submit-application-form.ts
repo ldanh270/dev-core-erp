@@ -13,6 +13,7 @@ import { useState } from "react"
 
 const { VALIDATION } = APPLICATION_MESSAGES
 
+/** Form state shape managed by `useSubmitApplicationForm` across all application types. */
 export interface ISubmitApplicationFormState {
   startDate: string
   endDate: string

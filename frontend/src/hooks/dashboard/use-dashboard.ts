@@ -3,6 +3,7 @@ import { useAuthStore } from "@/store/auth-store"
 
 import { useMemo } from "react"
 
+/** Assigned shift summary displayed on the personal overview dashboard. */
 export interface IShiftInfo {
   checkInTime: string
   checkOutTime: string

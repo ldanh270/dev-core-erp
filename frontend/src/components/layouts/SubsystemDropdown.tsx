@@ -19,10 +19,18 @@ import { getLocalizedSubsystemName } from "@/utils/navigation/translate-nav-labe
 import { ChevronsUpDown } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 
+/** Props accepted by `SubsystemDropdown`. */
 interface ISubsystemDropdownProps {
+  /** Overrides sidebar collapse state when rendered in a compact header rail. */
   collapsed?: boolean
 }
 
+/**
+ * Renders the brand header dropdown allowing users to switch between authorized ERP subsystems.
+ * Filters visible subsystems by both module-level permissions and accessible child routes.
+ *
+ * @param props - Optional collapse override (`ISubsystemDropdownProps`).
+ */
 export default function SubsystemDropdown({ collapsed }: ISubsystemDropdownProps = {}) {
   useLocale()
   const navigate = useNavigate()

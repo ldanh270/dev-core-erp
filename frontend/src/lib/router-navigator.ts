@@ -51,7 +51,6 @@ export const routerNavigate = (to: string, options?: NavigateOptions): void => {
       if (parsedUrl.origin === window.location.origin) {
         window.location.assign(parsedUrl.pathname + parsedUrl.search + parsedUrl.hash)
       } else {
-        console.error("routerNavigate blocked an unsafe redirection attempt:", to)
         window.location.assign("/")
       }
     } catch {

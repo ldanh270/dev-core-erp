@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+/** URL-synced tab keys for the personal profile page. */
 export const PROFILE_TAB = {
   PROFILE: "profile",
   PASSWORD: "password",

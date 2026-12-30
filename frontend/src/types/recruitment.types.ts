@@ -14,6 +14,7 @@ import type {
 
 // Requisition
 
+/** Lifecycle status union of a recruitment job requisition. */
 export type RequisitionStatus = (typeof REQUISITION_STATUSES)[number]
 export type RequisitionPriority = (typeof REQUISITION_PRIORITIES)[number]
 

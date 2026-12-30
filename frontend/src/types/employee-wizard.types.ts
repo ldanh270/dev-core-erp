@@ -1,3 +1,4 @@
+/** Education history entry captured in the employee onboarding wizard. */
 export interface IEducationItem {
   id: string
   fromMonthYear: string

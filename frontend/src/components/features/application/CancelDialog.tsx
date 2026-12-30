@@ -6,6 +6,7 @@ import type { IApplication } from "@/lib/api/application.api"
 
 import { AlertTriangle } from "lucide-react"
 
+/** Props for the application cancellation confirmation dialog. */
 export interface ICancelDialogProps {
   app: IApplication
   onCancel: () => void

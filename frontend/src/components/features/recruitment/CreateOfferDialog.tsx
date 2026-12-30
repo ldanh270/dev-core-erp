@@ -16,13 +16,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useCreateOffer } from "@/hooks/recruitment/use-recruitment-queries"
-import { useLocale } from "@/hooks/use-locale"
+import {
+  OFFER_EMPLOYMENT_TYPES,
+  useCreateOfferDialog,
+} from "@/hooks/recruitment/use-create-offer-dialog"
 import type { IKanbanApplication } from "@/types/recruitment.types"
 
-import { useEffect, useState } from "react"
-
-interface ICreateOfferDialogProps {
+/** Props contract for `CreateOfferDialog`. */
+export interface ICreateOfferDialogProps {
   applications: IKanbanApplication[]
   defaultApplicationId?: string
   open: boolean
@@ -30,77 +31,34 @@ interface ICreateOfferDialogProps {
   onCreated: () => void
 }
 
-const EMPLOYMENT_TYPES = [
-  ["full_time", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.fullTime"],
-  ["part_time", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.partTime"],
-  ["contractor", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.contractor"],
-  ["intern", "recruitment:interviewsOffers.createOfferDialog.employmentTypes.intern"],
-] as const
-
-export function CreateOfferDialog({
-  applications,
-  defaultApplicationId,
-  open,
-  onOpenChange,
-  onCreated,
-}: ICreateOfferDialogProps) {
-  const { t } = useLocale()
-  const [applicationId, setApplicationId] = useState("")
-  const [salary, setSalary] = useState("")
-  const [startDate, setStartDate] = useState("")
-  const [employmentType, setEmploymentType] = useState("full_time")
-  const createOffer = useCreateOffer()
-  const application = applications.find((item) => item.id === applicationId)
-
-  useEffect(() => {
-    if (open) {
-      const selectedId =
-        defaultApplicationId || (applications.length === 1 ? applications[0].id : "")
-      if (selectedId) {
-        setApplicationId(selectedId)
-      }
-    }
-  }, [open, defaultApplicationId, applications])
-
-  useEffect(() => {
-    if (application) {
-      setSalary(String(application.requisition.salaryMin ?? ""))
-    }
-  }, [application])
-
-  const close = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setApplicationId("")
-      setSalary("")
-      setStartDate("")
-      setEmploymentType("full_time")
-    }
-    onOpenChange(nextOpen)
-  }
-
-  const submit = () => {
-    if (!application || !salary || !startDate) return
-    createOffer.mutate(
-      {
-        applicationId: application.id,
-        offeredSalary: Number(salary),
-        currency: "VND",
-        startDate: new Date(startDate).toISOString(),
-        jobTitle: application.requisition.title,
-        department: application.requisition.department,
-        employmentType,
-      },
-      {
-        onSuccess: () => {
-          onCreated()
-          close(false)
-        },
-      },
-    )
-  }
+/**
+ * Renders the candidate offer creation modal dialog with salary, start date,
+ * and employment type controls. UI only; state and mutation live in `useCreateOfferDialog`.
+ *
+ * @param props - Eligible applications, optional pre-selected ID, open state, and completion callbacks (`ICreateOfferDialogProps`).
+ */
+export function CreateOfferDialog(props: ICreateOfferDialogProps) {
+  const { applications, open } = props
+  const {
+    t,
+    application,
+    applicationId,
+    setApplicationId,
+    salary,
+    setSalary,
+    startDate,
+    setStartDate,
+    employmentType,
+    setEmploymentType,
+    isCandidateLocked,
+    isPending,
+    canSubmit,
+    handleOpenChange,
+    handleSubmit,
+  } = useCreateOfferDialog(props)
 
   return (
-    <Dialog open={open} onOpenChange={close}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-lg rounded-xl border-border bg-popover">
         <DialogHeader>
           <DialogTitle>{t("recruitment:interviewsOffers.createOfferDialog.title")}</DialogTitle>
@@ -108,7 +66,7 @@ export function CreateOfferDialog({
         <div className="grid gap-4">
           <div className="grid gap-2">
             <Label>{t("recruitment:interviewsOffers.createOfferDialog.candidateLabel")}</Label>
-            {applications.length === 1 || defaultApplicationId ? (
+            {isCandidateLocked ? (
               <Input
                 readOnly
                 value={
@@ -170,7 +128,7 @@ export function CreateOfferDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {EMPLOYMENT_TYPES.map(([value, labelKey]) => (
+                {OFFER_EMPLOYMENT_TYPES.map(([value, labelKey]) => (
                   <SelectItem key={value} value={value}>
                     {t(labelKey)}
                   </SelectItem>
@@ -185,7 +143,7 @@ export function CreateOfferDialog({
             variant="outline"
             className="rounded-full"
             onClick={() => {
-              close(false)
+              handleOpenChange(false)
             }}
           >
             {t("recruitment:interviewsOffers.common.cancel")}
@@ -193,10 +151,10 @@ export function CreateOfferDialog({
           <Button
             type="button"
             className="rounded-full"
-            onClick={submit}
-            disabled={!application || !salary || !startDate || createOffer.isPending}
+            onClick={handleSubmit}
+            disabled={!canSubmit}
           >
-            {createOffer.isPending
+            {isPending
               ? t("recruitment:interviewsOffers.common.creating")
               : t("recruitment:interviewsOffers.createOfferDialog.submitAction")}
           </Button>

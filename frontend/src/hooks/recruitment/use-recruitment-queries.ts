@@ -36,6 +36,9 @@ function getRecruitmentErrorMessage(error: IRecruitmentApiError, fallback: strin
 
 // Requisition Hooks
 
+/**
+ * Fetches job postings via TanStack Query, optionally filtered to a single job requisition.
+ */
 export function useJobPostings(requisitionId?: string) {
   return useQuery({
     queryKey: ["recruitment", "job-postings", requisitionId],

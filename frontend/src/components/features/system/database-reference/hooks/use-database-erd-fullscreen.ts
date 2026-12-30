@@ -25,9 +25,8 @@ export function useDatabaseErdFullscreen(
       } else if (document.fullscreenElement === null) {
         await fullscreenTarget.requestFullscreen()
       }
-    } catch (error) {
+    } catch {
       toast.error(t("security:databaseReference.toasts.fullscreenError"))
-      console.error("ERD fullscreen request failed", error)
     }
   }, [fullscreenTarget, t])
 

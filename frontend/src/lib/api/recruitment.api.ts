@@ -28,6 +28,7 @@ interface IPaginatedPayload<T> {
   pageSize: number
 }
 
+/** Generic paginated response wrapper returned by recruitment list endpoints. */
 export interface IPaginatedResult<T> {
   data: T[]
   meta: {

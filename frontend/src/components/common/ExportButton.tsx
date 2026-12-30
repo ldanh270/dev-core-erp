@@ -5,15 +5,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { DEFAULT_EXPORT_FORMATS, useExportButton } from "@/hooks/common/use-export-button"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 
-import { useCallback, useState } from "react"
-
 import { ChevronDown, FileDown, FileSpreadsheet, Loader2 } from "lucide-react"
-
-const DEFAULT_EXPORT_FORMATS: readonly ExportFormat[] = [EXPORT_FORMAT.XLSX, EXPORT_FORMAT.CSV]
 
 /** Props accepted by the shared `ExportButton` split-button primitive. */
 export interface IExportButtonProps {
@@ -34,11 +31,10 @@ export interface IExportButtonProps {
 }
 
 /**
- * Single Source of Truth interactive export button across the entire app.
- * Renders a unified pill split-button (`Export Excel | ▾`) where the main click immediately
- * exports `.xlsx` and the chevron dropdown offers `.xlsx` and `.csv`, enforcing a required
- * `onExport(format)` contract, canonical `h-control` height, `rounded-control` radius,
- * and automatic async loading / double-click protection.
+ * Renders the standardized pill split-button (`Export Excel | ▾`) for `.xlsx` and `.csv` exports.
+ * UI only; async pending protection and format label resolution live in `useExportButton`.
+ *
+ * @param props - Export callback, format options, and visual button overrides (`IExportButtonProps`).
  */
 export function ExportButton({
   onExport,
@@ -52,27 +48,21 @@ export function ExportButton({
   className,
 }: IExportButtonProps) {
   const { t } = useLocale()
-  const [isPending, setIsPending] = useState(false)
-
-  const runExport = useCallback(
-    async (format: ExportFormat) => {
-      if (isPending || isLoading || disabled) return
-      try {
-        setIsPending(true)
-        await onExport(format)
-      } finally {
-        setIsPending(false)
-      }
-    },
-    [disabled, isLoading, isPending, onExport],
-  )
-
-  const isBusy = isLoading || isPending
-  const isDisabled = disabled || isBusy
-  const primaryLabel =
-    label ??
-    (defaultFormat === EXPORT_FORMAT.XLSX ? t("actions.exportExcel") : t("actions.exportCsv"))
-  const showSplitMenu = formats.length > 1
+  const {
+    isBusy,
+    isDisabled,
+    primaryLabel,
+    showSplitMenu,
+    handlePrimaryExport,
+    handleSelectFormat,
+  } = useExportButton({
+    onExport,
+    defaultFormat,
+    formats,
+    label,
+    disabled,
+    isLoading,
+  })
 
   if (!showSplitMenu) {
     return (
@@ -80,9 +70,7 @@ export function ExportButton({
         type="button"
         variant={variant}
         size={size}
-        onClick={() => {
-          void runExport(defaultFormat)
-        }}
+        onClick={handlePrimaryExport}
         disabled={disabled}
         isLoading={isBusy}
         className={cn("shadow-xs", className)}
@@ -106,9 +94,7 @@ export function ExportButton({
         type="button"
         disabled={isDisabled}
         aria-busy={isBusy || undefined}
-        onClick={() => {
-          void runExport(defaultFormat)
-        }}
+        onClick={handlePrimaryExport}
         className="inline-flex h-full items-center gap-2 pl-4 pr-3 leading-none whitespace-nowrap transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-inset disabled:cursor-not-allowed disabled:hover:bg-transparent dark:hover:bg-input/30"
       >
         {isBusy ? (
@@ -139,7 +125,7 @@ export function ExportButton({
               <DropdownMenuItem
                 key={formatOption}
                 onClick={() => {
-                  void runExport(formatOption)
+                  handleSelectFormat(formatOption)
                 }}
                 className="cursor-pointer gap-2 text-sm font-medium"
               >
