@@ -1,5 +1,5 @@
 import { DataTablePage } from "@/components/common"
-import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailContent"
 import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
 import { useLoginHistoryPage } from "@/hooks/security/use-login-history-page"
 import type { IActivityLogItem } from "@/types/security.types"

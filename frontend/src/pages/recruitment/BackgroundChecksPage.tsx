@@ -1,8 +1,6 @@
 import { DataTablePage } from "@/components/common"
-import {
-  BackgroundCheckDetailContent,
-  BackgroundCheckDetailTitle,
-} from "@/components/features/recruitment/ViewBackgroundCheckDialog"
+import { BackgroundCheckDetailContent } from "@/components/features/recruitment/BackgroundCheckDetailContent"
+import { BackgroundCheckDetailTitle } from "@/components/features/recruitment/BackgroundCheckDetailTitle"
 import { useBackgroundChecksManagement } from "@/hooks/recruitment/use-background-checks-management"
 import type { IBackgroundCheck } from "@/types/recruitment.types"
 

@@ -1,5 +1,5 @@
 import { DataTablePage, ExportButton } from "@/components/common"
-import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailContent"
 import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
 import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
 import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"

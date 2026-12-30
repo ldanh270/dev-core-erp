@@ -1,5 +1,5 @@
 import { DataTablePage } from "@/components/common"
-import { PayslipDetailContent } from "@/components/features/payroll/PayslipDetailPage"
+import { PayslipDetailContent } from "@/components/features/payroll/PayslipDetailContent"
 import { useMyPayslipsColumns } from "@/components/features/payroll/use-my-payslips-columns"
 import { SYSTEM_CONFIG } from "@/config/system.config"
 import { useMyPayslipsManagement } from "@/hooks/payroll/use-my-payslips-management"

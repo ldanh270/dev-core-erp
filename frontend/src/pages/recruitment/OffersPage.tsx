@@ -1,8 +1,6 @@
 import { DataTablePage } from "@/components/common"
-import {
-  OfferDetailContent,
-  OfferDetailTitle,
-} from "@/components/features/recruitment/ViewOfferDialog"
+import { OfferDetailContent } from "@/components/features/recruitment/OfferDetailContent"
+import { OfferDetailTitle } from "@/components/features/recruitment/OfferDetailTitle"
 import { getOffersColumns } from "@/components/features/recruitment/offers-columns"
 import { ROUTES } from "@/config/routes.config"
 import { useOffersManagement } from "@/hooks/recruitment/use-offers-management"
