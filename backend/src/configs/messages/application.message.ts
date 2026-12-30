@@ -1,3 +1,4 @@
+/** Localized Vietnamese validation and workflow error messages for employee applications. */
 export const APPLICATION_ERROR_MESSAGES = {
   NOT_FOUND: "Không tìm thấy đơn từ",
   CANCEL_FORBIDDEN: "Bạn chỉ có thể hủy đơn của chính mình",

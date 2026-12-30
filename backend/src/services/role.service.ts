@@ -1,6 +1,5 @@
 import { PROTECTED_PERMISSIONS } from "@/configs/auth/auth.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   IAppRole,
   ICreateRoleDto,
@@ -312,9 +311,7 @@ export class RoleService implements IRoleService {
     if (!role) {
       throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
     }
-    const permission = await prisma.permission.findFirst({
-      where: { id: permissionId, deletedAt: null, isActive: true },
-    })
+    const permission = await this.repository.findActivePermissionById(permissionId)
     if (!permission) {
       throw new AppError(
         "Permission not found or inactive",
@@ -352,9 +349,7 @@ export class RoleService implements IRoleService {
    * Revokes a permission from a role while enforcing protected permission rules.
    */
   async revokePermission(roleId: string, permissionId: string, actorId?: string): Promise<boolean> {
-    const perm = await prisma.permission.findFirst({
-      where: { id: permissionId, deletedAt: null },
-    })
+    const perm = await this.repository.findPermissionById(permissionId)
 
     if (perm && PROTECTED_PERMISSIONS.includes(perm.code) && actorId) {
       const actorContext = await authorizationService.getAuthorizationContext(actorId)
@@ -400,14 +395,7 @@ export class RoleService implements IRoleService {
     // Check if all new permissionIds exist and are active
     let perms: { id: string; code: string }[] = []
     if (permissionIds.length > 0) {
-      perms = await prisma.permission.findMany({
-        where: {
-          id: { in: permissionIds },
-          deletedAt: null,
-          isActive: true,
-        },
-        select: { id: true, code: true },
-      })
+      perms = await this.repository.findActivePermissionsByIds(permissionIds)
       if (perms.length !== permissionIds.length) {
         throw new AppError(
           "One or more permissions not found or inactive",

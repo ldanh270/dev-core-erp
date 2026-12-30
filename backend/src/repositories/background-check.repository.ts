@@ -8,6 +8,12 @@ import type {
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 
+/**
+ * Prisma-backed repository encapsulating candidate background check persistence and status statistics.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class BackgroundCheckRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

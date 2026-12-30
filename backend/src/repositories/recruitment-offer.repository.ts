@@ -13,6 +13,13 @@ import {
   type RecruitmentOfferStatus,
 } from "@prisma/client"
 
+/**
+ * Prisma-backed repository managing recruitment job offers, revision versions,
+ * atomic send/accept workflow transitions, and offer metrics.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class RecruitmentOfferRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

@@ -5,6 +5,7 @@ import { requirePermission } from "@/middlewares/permission.middleware"
 
 import { Router } from "express"
 
+/** Express router mounting recruitment requisitions, postings, candidates, interviews, offers, BGC, and OAuth endpoints. */
 const router = Router()
 
 // Instantiate controller

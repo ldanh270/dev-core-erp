@@ -30,18 +30,22 @@ roleRoutes.use(authenticate)
 // GET /roles - List paginated roles
 roleRoutes.get(
   "/",
-  requirePermission("role.read"),
+  requirePermission(PERMISSION_CODE.ROLE_READ),
   validate(listRolesQuerySchema, "query"),
   controller.list as express.RequestHandler,
 )
 
 // GET /roles/:id - Retrieve single role details
-roleRoutes.get("/:id", requirePermission("role.read"), controller.getOne as express.RequestHandler)
+roleRoutes.get(
+  "/:id",
+  requirePermission(PERMISSION_CODE.ROLE_READ),
+  controller.getOne as express.RequestHandler,
+)
 
 // POST /roles - Create new role
 roleRoutes.post(
   "/",
-  requirePermission("role.create"),
+  requirePermission(PERMISSION_CODE.ROLE_CREATE),
   validate(createRoleSchema, "body"),
   controller.create as express.RequestHandler,
 )
@@ -49,7 +53,7 @@ roleRoutes.post(
 // PUT /roles/:id - Update role details
 roleRoutes.put(
   "/:id",
-  requirePermission("role.update"),
+  requirePermission(PERMISSION_CODE.ROLE_UPDATE),
   validate(updateRoleSchema, "body"),
   controller.update as express.RequestHandler,
 )
@@ -57,7 +61,7 @@ roleRoutes.put(
 // DELETE /roles/:id - Soft delete role
 roleRoutes.delete(
   "/:id",
-  requirePermission("role.delete"),
+  requirePermission(PERMISSION_CODE.ROLE_DELETE),
   controller.delete as express.RequestHandler,
 )
 

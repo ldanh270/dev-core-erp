@@ -6,6 +6,7 @@ import { ShiftChangeRequestService } from "@/services/shift-change-request.servi
 
 import express from "express"
 
+/** Express router mounting employee shift-change request submission and review endpoints. */
 const shiftChangeRequestRoutes = express.Router()
 
 const repository = new PrismaShiftChangeRequestRepository(prisma)

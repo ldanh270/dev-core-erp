@@ -7,6 +7,12 @@ import type {
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 
+/**
+ * Prisma-backed repository managing recruitment candidate profiles, deduplication lookups, and search.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class CandidateRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

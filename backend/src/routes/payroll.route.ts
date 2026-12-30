@@ -18,6 +18,7 @@ import { SystemSettingsService } from "@/services/system-settings.service.ts"
 
 import express from "express"
 
+/** Express router wiring payroll cycle generation, matrix overrides, approval workflow, and payslip endpoints. */
 const payrollRoutes = express.Router()
 
 const payrollRepo = new PrismaPayrollRepository(prisma)

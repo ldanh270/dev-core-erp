@@ -9,6 +9,7 @@ import { LeaveBalanceService } from "@/services/leave-balance.service.ts"
 
 import express from "express"
 
+/** Express router wiring leave policy settings, self/workforce leave balances, and adjustment endpoints. */
 const leaveBalanceRoutes = express.Router()
 
 const repository = new PrismaLeaveBalanceRepository(prisma)

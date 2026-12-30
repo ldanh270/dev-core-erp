@@ -7,6 +7,7 @@ import { SalaryAdvanceService } from "@/services/salary-advance.service.ts"
 
 import express from "express"
 
+/** Express router wiring personal salary advances, company advance batches, disbursements, and offboarding debt endpoints. */
 const salaryAdvanceRoutes = express.Router()
 
 const service = new SalaryAdvanceService(prisma)

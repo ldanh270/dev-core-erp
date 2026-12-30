@@ -1,3 +1,4 @@
+/** Error messages, codes, and audit action labels for RBAC permission management. */
 export const PERMISSION_ERROR_MESSAGES = {
   UNAUTHORIZED: "Unauthorized",
   FORBIDDEN: "Forbidden: Insufficient permissions",

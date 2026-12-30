@@ -1,3 +1,4 @@
+/** User-facing messages and stable error codes for authentication and session endpoints. */
 export const AUTH_ERROR_MESSAGES = {
   UNAUTHORIZED: "Unauthorized",
   INVALID_CREDENTIALS: "Wrong username or password",

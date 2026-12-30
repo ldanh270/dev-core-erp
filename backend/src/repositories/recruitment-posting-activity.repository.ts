@@ -2,6 +2,12 @@ import { prisma } from "@/libs/database"
 
 import type { Prisma, PrismaClient } from "@prisma/client"
 
+/**
+ * Prisma-backed repository storing and paginating immutable job-posting activity timeline entries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class RecruitmentPostingActivityRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

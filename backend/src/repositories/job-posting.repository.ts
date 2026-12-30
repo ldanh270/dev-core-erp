@@ -10,6 +10,7 @@ import {
   type RecruitmentChannel,
 } from "@prisma/client"
 
+/** Query filter parameters for listing recruitment job postings. */
 export interface IListJobPostingsQuery {
   requisitionId?: string
   channel?: RecruitmentChannel
@@ -18,6 +19,13 @@ export interface IListJobPostingsQuery {
   pageSize: number
 }
 
+/**
+ * Prisma-backed repository managing job postings, field snapshots, connector publish/sync state,
+ * and posting-level candidate application creation.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class JobPostingRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

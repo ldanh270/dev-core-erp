@@ -1,3 +1,4 @@
+/** Localized Vietnamese error and workflow messages for payroll, salary components, and advances. */
 export const PAYROLL_MESSAGES = {
   ERRORS: {
     SALARY_CONFIG_NOT_FOUND: (employeeId: string) =>

@@ -1,20 +1,8 @@
 /// <reference types="jest" />
-import { prisma } from "@/libs/database"
-
 import { auditService } from "../../services/audit.service"
 import { authorizationService } from "../../services/authorization.service"
 import { RoleService } from "../../services/role.service"
 import { IRoleListQuery, IRoleRepository } from "../../types"
-
-// Mock all external modules
-jest.mock("@/libs/database.ts", () => ({
-  prisma: {
-    permission: {
-      findFirst: jest.fn(),
-      findMany: jest.fn(),
-    },
-  },
-}))
 
 jest.mock("@/utils/error.util.ts", () => {
   return {
@@ -73,10 +61,11 @@ describe("RoleService", () => {
     assignPermission: jest.fn() as jest.Mock,
     revokePermission: jest.fn() as jest.Mock,
     updatePermissions: jest.fn() as jest.Mock,
+    findActivePermissionById: jest.fn() as jest.Mock,
+    findPermissionById: jest.fn() as jest.Mock,
+    findActivePermissionsByIds: jest.fn() as jest.Mock,
   }
 
-  const mockFindFirst = prisma.permission.findFirst as jest.Mock
-  const mockFindMany = prisma.permission.findMany as jest.Mock
   const mockInvalidateRoleCache = jest.mocked(authorizationService.invalidateRoleCache)
   const mockGetAuthorizationContext = jest.mocked(authorizationService.getAuthorizationContext)
   const mockAuditLog = jest.mocked(auditService.log)
@@ -451,11 +440,9 @@ describe("RoleService", () => {
       const permissionId = "perm-1"
       const actorId = "actor-1"
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
-      mockFindFirst.mockResolvedValue({
+      mockRepository.findActivePermissionById.mockResolvedValue({
         id: permissionId,
         code: "REGULAR_PERM",
-        deletedAt: null,
-        isActive: true,
       })
       mockRepository.assignPermission.mockResolvedValue({ success: true, created: true })
 
@@ -490,7 +477,7 @@ describe("RoleService", () => {
       const roleId = "role-1"
       const permissionId = "non-existent-perm"
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
-      mockFindFirst.mockResolvedValue(null)
+      mockRepository.findActivePermissionById.mockResolvedValue(null)
 
       // Act & Assert
       await expect(roleService.assignPermission(roleId, permissionId, "actor-1")).rejects.toThrow(
@@ -504,11 +491,9 @@ describe("RoleService", () => {
       const permissionId = "protected-perm-id"
       const actorId = "non-admin-actor"
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
-      mockFindFirst.mockResolvedValue({
+      mockRepository.findActivePermissionById.mockResolvedValue({
         id: permissionId,
         code: "PROTECTED_PERM",
-        deletedAt: null,
-        isActive: true,
       })
       mockGetAuthorizationContext.mockResolvedValue({
         roles: new Set(),
@@ -528,7 +513,10 @@ describe("RoleService", () => {
       const roleId = "role-1"
       const permissionId = "perm-1"
       const actorId = "actor-1"
-      mockFindFirst.mockResolvedValue({ id: permissionId, code: "REGULAR_PERM", deletedAt: null })
+      mockRepository.findPermissionById.mockResolvedValue({
+        id: permissionId,
+        code: "REGULAR_PERM",
+      })
       mockRepository.revokePermission.mockResolvedValue(true)
 
       // Act
@@ -550,7 +538,10 @@ describe("RoleService", () => {
       const roleId = "role-1"
       const permissionId = "protected-perm-id"
       const actorId = "non-admin-actor"
-      mockFindFirst.mockResolvedValue({ id: permissionId, code: "PROTECTED_PERM", deletedAt: null })
+      mockRepository.findPermissionById.mockResolvedValue({
+        id: permissionId,
+        code: "PROTECTED_PERM",
+      })
       mockGetAuthorizationContext.mockResolvedValue({
         roles: new Set(),
         permissions: new Set(),
@@ -566,7 +557,10 @@ describe("RoleService", () => {
       // Arrange
       const roleId = "role-1"
       const permissionId = "perm-1"
-      mockFindFirst.mockResolvedValue({ id: permissionId, code: "REGULAR_PERM", deletedAt: null })
+      mockRepository.findPermissionById.mockResolvedValue({
+        id: permissionId,
+        code: "REGULAR_PERM",
+      })
       mockRepository.revokePermission.mockResolvedValue(false)
 
       // Act
@@ -587,7 +581,7 @@ describe("RoleService", () => {
 
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
       mockRepository.findPermissionsByRoleId.mockResolvedValue([{ id: "perm-3", code: "REG_3" }])
-      mockFindMany.mockResolvedValue([
+      mockRepository.findActivePermissionsByIds.mockResolvedValue([
         { id: "perm-1", code: "REG_1" },
         { id: "perm-2", code: "REG_2" },
       ])
@@ -625,7 +619,7 @@ describe("RoleService", () => {
       const permissionIds = ["perm-1", "perm-missing"]
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
       mockRepository.findPermissionsByRoleId.mockResolvedValue([])
-      mockFindMany.mockResolvedValue([{ id: "perm-1", code: "REG_1" }])
+      mockRepository.findActivePermissionsByIds.mockResolvedValue([{ id: "perm-1", code: "REG_1" }])
 
       // Act & Assert
       await expect(roleService.updatePermissions(roleId, permissionIds, "actor-1")).rejects.toThrow(
@@ -641,7 +635,9 @@ describe("RoleService", () => {
 
       mockRepository.findById.mockResolvedValue({ id: roleId, name: "User" })
       mockRepository.findPermissionsByRoleId.mockResolvedValue([])
-      mockFindMany.mockResolvedValue([{ id: "protected-perm-id", code: "PROTECTED_PERM" }])
+      mockRepository.findActivePermissionsByIds.mockResolvedValue([
+        { id: "protected-perm-id", code: "PROTECTED_PERM" },
+      ])
       mockGetAuthorizationContext.mockResolvedValue({
         roles: new Set(),
         permissions: new Set(),

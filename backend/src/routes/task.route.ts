@@ -11,6 +11,7 @@ import { TaskService } from "@/services/task.service.ts"
 
 import express from "express"
 
+/** Express router mounting project task CRUD, board transitions, dependencies, and status endpoints. */
 const taskRoutes = express.Router()
 
 const employeeRepository = new PrismaEmployeeRepository(prisma)

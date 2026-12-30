@@ -1,3 +1,4 @@
+/** Stable error codes, layer tags, and report headers for attendance endpoints. */
 export const ATTENDANCE_ERROR_CODES = {
   UNAUTHORIZED: "UNAUTHORIZED",
   VALIDATION_ERROR: "VALIDATION_ERROR",

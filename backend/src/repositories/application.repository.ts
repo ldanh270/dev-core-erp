@@ -1357,14 +1357,18 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   }
 
   /**
-   * Constructs the nested detail creation payload for Prisma based on the application type.
+   * Open/Closed strategy registry mapping each application type to its Prisma nested-create builder.
    *
-   * @param data - The application submission DTO.
-   * @returns The Prisma nested write object for details.
+   * @pattern Strategy
    */
-  private _buildDetailCreate(data: ISubmitApplicationDTO): Record<string, unknown> {
-    switch (data.type) {
-      case APPLICATION_TYPES.LEAVE.LABEL:
+  private static readonly DETAIL_CREATE_BUILDERS: ReadonlyMap<
+    string,
+    (data: ISubmitApplicationDTO) => Record<string, unknown>
+  > = new Map<string, (data: ISubmitApplicationDTO) => Record<string, unknown>>([
+    [
+      APPLICATION_TYPES.LEAVE.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.LEAVE.LABEL) return {}
         return {
           leaveDetail: {
             create: {
@@ -1376,22 +1380,34 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.OVERTIME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.OVERTIME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.OVERTIME.LABEL) return {}
         return {
           overtimeDetail: {
             create: { employeeShiftId: data.detail.employeeShiftId },
           },
         }
-
-      case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.WORK_FROM_HOME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.WORK_FROM_HOME.LABEL) return {}
         return {
           workFromHomeDetail: {
             create: { employeeShiftId: data.detail.employeeShiftId },
           },
         }
-
-      case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.SHIFT_SWAP.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL) return {}
         return {
           shiftSwapDetail: {
             create: {
@@ -1402,8 +1418,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.LATE_EARLY.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.LATE_EARLY.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.LATE_EARLY.LABEL) return {}
         return {
           lateEarlyDetail: {
             create: {
@@ -1413,11 +1433,13 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.RESIGNATION.LABEL:
-        return {}
-
-      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      },
+    ],
+    [APPLICATION_TYPES.RESIGNATION.LABEL, () => ({})],
+    [
+      APPLICATION_TYPES.FORGOT_CARD.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.FORGOT_CARD.LABEL) return {}
         return {
           forgotCardDetail: {
             create: {
@@ -1428,8 +1450,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.REGIME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.REGIME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.REGIME.LABEL) return {}
         return {
           regimeDetail: {
             create: {
@@ -1440,8 +1466,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.RECRUITMENT.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.RECRUITMENT.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.RECRUITMENT.LABEL) return {}
         return {
           recruitmentDetail: {
             create: {
@@ -1452,10 +1482,19 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
+      },
+    ],
+  ])
 
-      default:
-        return {}
-    }
+  /**
+   * Constructs the nested detail creation payload for Prisma via the registered type builder strategy.
+   *
+   * @param data - Application submission DTO.
+   * @returns Prisma nested write payload for the matching detail table, or `{}` when none applies.
+   */
+  private _buildDetailCreate(data: ISubmitApplicationDTO): Record<string, unknown> {
+    const builder = PrismaApplicationRepository.DETAIL_CREATE_BUILDERS.get(data.type)
+    return builder ? builder(data) : {}
   }
 
   /**

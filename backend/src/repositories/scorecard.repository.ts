@@ -3,6 +3,12 @@ import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recru
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 
+/**
+ * Prisma-backed repository managing interview evaluation scorecards and rating aggregations.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class ScorecardRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

@@ -35,21 +35,115 @@ import { getVnDateParts } from "@/utils/vn-time.util.ts"
 
 /**
  * Service managing organizational application requests (leaves, overtime, late/early checkins, shift swaps).
- * Incorporates validation with position constraints and role-based workflow rules.
+ * Incorporates validation with position constraints, role-based workflow rules, and a Strategy Registry
+ * for type-specific submission validation (Open/Closed).
+ *
+ * @pattern Strategy
+ * @layer Service
  */
 export class ApplicationService implements IApplicationService {
+  private readonly typeValidators: ReadonlyMap<
+    string,
+    (data: ISubmitApplicationDTO, startDate: Date, endDate: Date) => Promise<void>
+  >
+
   constructor(
     private applicationRepo: IApplicationRepository,
     private positionService?: IPositionService,
     private leaveBalanceService?: ILeaveBalanceService,
     private leaveBalanceRepo?: ILeaveBalanceRepository,
-  ) {}
+  ) {
+    this.typeValidators = new Map([
+      [
+        APPLICATION_TYPES.LEAVE.LABEL,
+        async (data, startDate, endDate) => {
+          if (data.type !== APPLICATION_TYPES.LEAVE.LABEL) return
+          await this._validateLeaveApplication(
+            data.employeeId,
+            startDate,
+            endDate,
+            (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession,
+            {
+              startMinute: data.detail.startMinute,
+              endMinute: data.detail.endMinute,
+            },
+          )
+        },
+      ],
+      [
+        APPLICATION_TYPES.OVERTIME.LABEL,
+        async (data, startDate, endDate) => {
+          if (data.type !== APPLICATION_TYPES.OVERTIME.LABEL) return
+          await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+          await this._validateOvertimeDates(data.detail.employeeShiftId, startDate, endDate)
+        },
+      ],
+      [
+        APPLICATION_TYPES.LATE_EARLY.LABEL,
+        async (data) => {
+          if (data.type !== APPLICATION_TYPES.LATE_EARLY.LABEL) return
+          await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+        },
+      ],
+      [
+        APPLICATION_TYPES.SHIFT_SWAP.LABEL,
+        async (data) => {
+          if (data.type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL) return
+          await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+          if (data.detail.swapWithEmployeeId) {
+            if (data.detail.swapWithEmployeeId === data.employeeId) {
+              throw new AppError(
+                APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_SELF_FORBIDDEN,
+                HttpStatusCode.BAD_REQUEST,
+                ErrorLayer.SERVICE,
+                "SHIFT_SWAP_SELF_FORBIDDEN",
+              )
+            }
+            await this._validateEmployeeExists(data.detail.swapWithEmployeeId)
+          }
+          if (data.detail.swapWithShiftId && data.detail.swapWithEmployeeId) {
+            await this._validateShiftOwnership(
+              data.detail.swapWithShiftId,
+              data.detail.swapWithEmployeeId,
+              APPLICATION_ERROR_MESSAGES.SWAP_TARGET_SHIFT_NOT_FOUND,
+            )
+          }
+        },
+      ],
+      [
+        APPLICATION_TYPES.WORK_FROM_HOME.LABEL,
+        async (data) => {
+          if (data.type !== APPLICATION_TYPES.WORK_FROM_HOME.LABEL) return
+          await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+        },
+      ],
+      [
+        APPLICATION_TYPES.FORGOT_CARD.LABEL,
+        async (data) => {
+          if (data.type !== APPLICATION_TYPES.FORGOT_CARD.LABEL) return
+          await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
+          await this._validateForgotCardNotOnApprovedLeave(data.detail.employeeShiftId)
+        },
+      ],
+      [
+        APPLICATION_TYPES.REGIME.LABEL,
+        async (data) => {
+          if (data.type !== APPLICATION_TYPES.REGIME.LABEL) return
+          await this._validateRegimeApplication(
+            data.detail.regimeCategoryId,
+            data.detail.lateMinutes ?? 0,
+            data.detail.earlyMinutes ?? 0,
+          )
+        },
+      ],
+    ])
+  }
 
   /**
-   * Validates a single application submission against business rules.
+   * Validates a single application submission against shared and type-specific business rules.
    *
-   * @param data - The application submission data transfer object.
-   * @throws {AppError} If validation fails.
+   * @param data - Application submission payload.
+   * @throws {AppError} When date bounds, position restrictions, or type-specific invariants fail.
    */
   private async _validateApplicationSubmission(data: ISubmitApplicationDTO): Promise<void> {
     const startDate = new Date(data.startDate)
@@ -73,73 +167,10 @@ export class ApplicationService implements IApplicationService {
       )
     }
 
-    // Type-specific business rule validation
-    switch (data.type) {
-      case APPLICATION_TYPES.LEAVE.LABEL:
-        await this._validateLeaveApplication(
-          data.employeeId,
-          startDate,
-          endDate,
-          (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as ILeaveSession,
-          {
-            startMinute: data.detail.startMinute,
-            endMinute: data.detail.endMinute,
-          },
-        )
-        break
-
-      case APPLICATION_TYPES.OVERTIME.LABEL:
-        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
-        await this._validateOvertimeDates(data.detail.employeeShiftId, startDate, endDate)
-        break
-
-      case APPLICATION_TYPES.LATE_EARLY.LABEL:
-        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
-        break
-
-      case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
-        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
-        if (data.detail.swapWithEmployeeId) {
-          if (data.detail.swapWithEmployeeId === data.employeeId) {
-            throw new AppError(
-              APPLICATION_ERROR_MESSAGES.SHIFT_SWAP_SELF_FORBIDDEN,
-              HttpStatusCode.BAD_REQUEST,
-              ErrorLayer.SERVICE,
-              "SHIFT_SWAP_SELF_FORBIDDEN",
-            )
-          }
-          await this._validateEmployeeExists(data.detail.swapWithEmployeeId)
-        }
-        if (data.detail.swapWithShiftId && data.detail.swapWithEmployeeId) {
-          await this._validateShiftOwnership(
-            data.detail.swapWithShiftId,
-            data.detail.swapWithEmployeeId,
-            APPLICATION_ERROR_MESSAGES.SWAP_TARGET_SHIFT_NOT_FOUND,
-          )
-        }
-        break
-
-      case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
-        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
-        break
-
-      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
-        await this._validateShiftOwnership(data.detail.employeeShiftId, data.employeeId)
-        await this._validateForgotCardNotOnApprovedLeave(data.detail.employeeShiftId)
-        break
-
-      case APPLICATION_TYPES.REGIME.LABEL:
-        await this._validateRegimeApplication(
-          data.detail.regimeCategoryId,
-          data.detail.lateMinutes ?? 0,
-          data.detail.earlyMinutes ?? 0,
-        )
-        break
-
-      // resignation, recruitment — no extra shift ownership checks
-      case APPLICATION_TYPES.RESIGNATION.LABEL:
-      default:
-        break
+    // Dispatch type-specific validation strategy (resignation/recruitment have no extra shift checks)
+    const typeValidator = this.typeValidators.get(data.type)
+    if (typeValidator) {
+      await typeValidator(data, startDate, endDate)
     }
 
     // §V7: If assignedToId is provided, validate that the person exists and has an approver role

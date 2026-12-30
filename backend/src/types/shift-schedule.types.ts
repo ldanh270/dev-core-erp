@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client"
 
+/** Reusable Prisma include object loading shift schedule days with shift details. */
 export const shiftScheduleWithDaysInclude = {
   days: {
     include: { shift: true },

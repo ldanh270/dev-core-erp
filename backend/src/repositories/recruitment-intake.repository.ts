@@ -5,6 +5,7 @@ import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitm
 import type { Prisma } from "@prisma/client"
 import { createHash } from "node:crypto"
 
+/** Per-row validation or deduplication error collected during candidate batch import. */
 export interface IIntakeRowError {
   row: number
   email: string
@@ -27,6 +28,12 @@ function sourceRef(input: IntakeInput, row: IntakeInput["rows"][number]): string
   return `${input.postingId}:${input.source}:${stableValue}`
 }
 
+/**
+ * Prisma-backed repository importing candidate batches transactionally with idempotent deduplication.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class RecruitmentIntakeRepository {
   async importCandidateBatch(input: IntakeInput, postingSourceRef?: string | null) {
     return prisma.$transaction(async (tx) => {

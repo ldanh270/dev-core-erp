@@ -1,4 +1,5 @@
 import {
+  POSTING_STATUS,
   RECRUITMENT_CHANNEL,
   RECRUITMENT_POSTING_ACTIVITY_TYPE,
   RECRUITMENT_SOURCE,
@@ -23,11 +24,23 @@ import type { Prisma, RecruitmentChannel } from "@prisma/client"
 import { randomUUID } from "node:crypto"
 
 const LAYER = "JobPostingService"
+/**
+ * Adapter contract for external recruitment channel connectors (e.g. Google Forms).
+ *
+ * @pattern Adapter
+ */
 export interface IRecruitmentConnector {
   publish(postingId: string): Promise<{ externalId: string; postingUrl: string }>
   sync(postingId: string): Promise<IConnectorSyncResult>
 }
 
+/**
+ * Business service orchestrating job postings, pipeline stages, external connector publishing,
+ * candidate response synchronization, and posting activity logging.
+ *
+ * @pattern Adapter
+ * @layer Service
+ */
 export class JobPostingService {
   private readonly syncingPostingIds = new Set<string>()
   constructor(
@@ -319,7 +332,7 @@ export class JobPostingService {
 
   async archive(id: string, actorId: string) {
     const posting = await this.findById(id)
-    if (posting.status === "ARCHIVED") return posting
+    if (posting.status === POSTING_STATUS.ARCHIVED) return posting
     const archived = await jobPostingRepository.archive(id, actorId)
     await recruitmentPostingActivityService.record(
       id,
@@ -465,5 +478,5 @@ export class JobPostingService {
 }
 
 export const jobPostingService = new JobPostingService(
-  new Map([["google_form", googleFormsConnector]]),
+  new Map([[RECRUITMENT_CHANNEL.GOOGLE_FORM, googleFormsConnector]]),
 )

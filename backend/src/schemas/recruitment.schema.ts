@@ -33,6 +33,7 @@ const secureExternalUrlSchema = z
 
 // Requisition Schemas
 
+/** Zod schema validating one custom candidate intake field definition for Google Forms and requisitions. */
 export const googleFormFieldSchema = z.object({
   key: z.string().regex(/^[a-z][a-z0-9_]{1,49}$/),
   label: z.string().trim().min(1).max(200),

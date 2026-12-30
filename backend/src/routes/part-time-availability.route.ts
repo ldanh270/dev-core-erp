@@ -2,6 +2,7 @@
  * Composition root for the part-time availability feature.
  * It wires repositories/services once and protects employee/admin endpoints with route permissions.
  */
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { PartTimeAvailabilityController } from "@/controllers/part-time-availability.controller.ts"
 import { capacityCopilotService } from "@/libs/capacity-copilot-runtime.ts"
 import { prisma } from "@/libs/database.ts"
@@ -47,21 +48,25 @@ partTimeAvailabilityRoutes.get("/mine", controller.getMine)
 partTimeAvailabilityRoutes.put("/mine", controller.upsertMine)
 
 // Admin-only: roster for a week, per-employee drill-down, suggest + assign shifts.
-partTimeAvailabilityRoutes.get("/", requirePermission("attendance.update"), controller.listForWeek)
+partTimeAvailabilityRoutes.get(
+  "/",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
+  controller.listForWeek,
+)
 partTimeAvailabilityRoutes.get(
   "/employee/:employeeId",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.getByEmployee,
 )
 // Static path before /:id/assign-shifts so "suggest" is not captured as an id.
 partTimeAvailabilityRoutes.post(
   "/suggest",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.suggest,
 )
 partTimeAvailabilityRoutes.post(
   "/:id/assign-shifts",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.assignShifts,
 )
 

@@ -8,6 +8,13 @@ import type {
 
 import { Prisma, type PrismaClient, type RecruitmentApplicationStatus } from "@prisma/client"
 
+/**
+ * Prisma-backed repository for recruitment applications, optimistic-lock status transitions,
+ * Kanban stage movement, notes, and pipeline analytics.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class RecruitmentApplicationRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

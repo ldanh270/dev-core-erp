@@ -24,6 +24,13 @@ import { AppError } from "@/utils/error.util.ts"
 
 import { SalaryComponent } from "@prisma/client"
 
+/**
+ * Generates a camelCase formula-safe identifier from a Vietnamese or English component display name.
+ * Strips diacritics, normalizes `đ`/`Đ`, and ensures a valid leading identifier character.
+ *
+ * @param name - Human-readable salary component name.
+ * @returns Formula-safe identifier usable inside HyperFormula expressions.
+ */
 function generateCodeFromName(name: string): string {
   const cleaned = name
     .normalize("NFD")
@@ -44,16 +51,37 @@ function generateCodeFromName(name: string): string {
   return /^[a-zA-Z_]/.test(camel) ? camel : `c_${camel}`
 }
 
+/**
+ * Business service governing salary component catalog CRUD, formula validation, dependency guards,
+ * and autocomplete catalog metadata.
+ *
+ * @layer Service
+ */
 export class SalaryComponentService implements ISalaryComponentService {
   constructor(
     private readonly componentRepo: ISalaryComponentRepository,
     private readonly formulaEngine: IFormulaEngineService = formulaEngineService,
   ) {}
 
+  /**
+   * Lists salary components matching optional type, source, and active filters.
+   *
+   * @param filter - Optional component query criteria.
+   * @returns Matching salary component records.
+   */
   async listComponents(filter: ISalaryComponentFilter): Promise<SalaryComponent[]> {
     return this.componentRepo.findAll(filter)
   }
 
+  /**
+   * Creates a salary component after validating identifier syntax, code uniqueness, and formula graph integrity.
+   * Automatically infers `CONSTANT` vs `FORMULA` source when omitted.
+   *
+   * @param data - Component creation payload.
+   * @param createdById - CUID of the actor creating the component.
+   * @returns Newly persisted salary component.
+   * @throws {AppError} On invalid identifier (`400`), duplicate code (`409`), or invalid formula (`400`).
+   */
   async createComponent(
     data: ICreateSalaryComponentDTO,
     createdById: string,
@@ -99,6 +127,14 @@ export class SalaryComponentService implements ISalaryComponentService {
     })
   }
 
+  /**
+   * Updates a non-system salary component after verifying system lock, dependent references, and formula validity.
+   *
+   * @param id - CUID of the component to update.
+   * @param data - Partial update payload.
+   * @returns Updated salary component record.
+   * @throws {AppError} When missing (`404`), system-locked (`403`), still referenced (`409`), or invalid formula (`400`).
+   */
   async updateComponent(id: string, data: IUpdateSalaryComponentDTO): Promise<SalaryComponent> {
     const existing = await this.componentRepo.findById(id)
     if (!existing) {
@@ -142,6 +178,12 @@ export class SalaryComponentService implements ISalaryComponentService {
     })
   }
 
+  /**
+   * Soft-deletes a non-system salary component after confirming no formula dependents or template/payroll usages exist.
+   *
+   * @param id - CUID of the component to delete.
+   * @throws {AppError} When missing (`404`), system-locked (`403`), or still referenced (`409`).
+   */
   async deleteComponent(id: string): Promise<void> {
     const existing = await this.componentRepo.findById(id)
     if (!existing) {
@@ -175,12 +217,24 @@ export class SalaryComponentService implements ISalaryComponentService {
     await this.componentRepo.softDelete(id)
   }
 
+  /**
+   * Validates a formula expression against sample system variables and all active components.
+   *
+   * @param formula - Raw Excel/HyperFormula expression string.
+   * @param code - Optional component code used for self/cycle detection.
+   * @returns Validation outcome with normalized formula, preview result, or structured error code.
+   */
   async validateFormula(formula: string, code?: string): Promise<IFormulaValidationResult> {
     const activeComponents = await this.componentRepo.findActiveAll()
     const nodes = this.buildSampleValidationNodes(activeComponents)
     return this.formulaEngine.validateComponentFormula(code ?? "", formula, nodes)
   }
 
+  /**
+   * Builds the formula autocomplete catalog combining supported functions and active salary components.
+   *
+   * @returns Supported function descriptors and active component metadata.
+   */
   async getFormulaCatalog(): Promise<IFormulaCatalogResponse> {
     const activeComponents = await this.componentRepo.findActiveAll()
     return {
@@ -199,6 +253,7 @@ export class SalaryComponentService implements ISalaryComponentService {
     }
   }
 
+  /** Builds HyperFormula evaluation nodes combining sample system variables and active user components. */
   private buildSampleValidationNodes(activeComponents: readonly SalaryComponent[]): IFormulaNode[] {
     const nodes: IFormulaNode[] = Object.entries(SAMPLE_SYSTEM_COMPONENT_CONTEXT).map(
       ([code, value]) => ({ code, value }),
@@ -212,6 +267,11 @@ export class SalaryComponentService implements ISalaryComponentService {
     return nodes
   }
 
+  /**
+   * Ensures no other active component formula references `targetCode` before disabling or deleting it.
+   *
+   * @throws {AppError} With `409 Conflict` listing all dependent component codes.
+   */
   private async assertNotReferencedByOtherComponents(targetCode: string): Promise<void> {
     const activeComponents = await this.componentRepo.findActiveAll()
     const targetLower = targetCode.toLowerCase()

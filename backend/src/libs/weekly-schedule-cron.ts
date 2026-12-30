@@ -22,6 +22,10 @@ function addUtcDays(date: Date, days: number): Date {
   return result
 }
 
+/**
+ * Registers the per-minute cron job that checks weekly schedule auto-generation settings
+ * and materializes upcoming employee shift schedules at the configured local day/time.
+ */
 export const initWeeklyScheduleCron = () => {
   cron.schedule(
     "* * * * *",

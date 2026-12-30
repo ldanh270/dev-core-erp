@@ -1,3 +1,4 @@
+/** Supported employment contract types synchronized with the Prisma `ContractType` enum. */
 export const CONTRACT_TYPES = ["TRIAL", "DEFINITE", "INDEFINITE", "SERVICE"] as const
 export type IContractType = (typeof CONTRACT_TYPES)[number]
 

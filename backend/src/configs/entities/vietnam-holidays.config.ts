@@ -1,5 +1,6 @@
 import type { IHolidayType } from "@/configs/entities/attendance.config.ts"
 
+/** Fixed solar public holidays in Vietnam recurring on the same month-day every year. */
 const VIETNAM_FIXED_HOLIDAYS = [
   { monthDay: "01-01", name: "Tết Dương lịch" },
   { monthDay: "04-30", name: "Ngày Giải phóng miền Nam" },

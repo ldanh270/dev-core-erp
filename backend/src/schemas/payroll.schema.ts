@@ -22,6 +22,7 @@ const WORK_SCHEDULE_TYPE_VALUES = [WorkScheduleType.FULL_TIME, WorkScheduleType.
 const NON_SYSTEM_SOURCES = [COMPONENT_SOURCE.CONSTANT, COMPONENT_SOURCE.FORMULA] as const
 const ADJUSTMENT_COMPONENT_TYPES = [COMPONENT_TYPE.ADDITION, COMPONENT_TYPE.DEDUCTION] as const
 
+/** Zod schema validating scope target ID arrays shared by payroll runs, adjustments, and advance batches. */
 export const payrollScopeTargetsSchema = z.object({
   positionIds: z.array(z.string().min(1)).optional(),
   employeeTypes: z.array(z.enum(EMPLOYEE_TYPE_VALUES)).optional(),

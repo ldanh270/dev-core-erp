@@ -3,6 +3,7 @@ import { PAGINATION_CONFIG, SORT_ORDER_VALUES } from "@/configs/system/db.config
 
 import { z } from "zod"
 
+/** Zod schema validating required and optional fields when creating a project task. */
 export const createTaskSchema = z
   .object({
     projectId: z.string().min(1, "Project ID is required"),

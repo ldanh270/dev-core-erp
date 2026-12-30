@@ -17,6 +17,7 @@ type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
 type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
 
+/** Allowed state-machine transitions for each recruitment application lifecycle status. */
 export const APPLICATION_STATUS_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
   [RECRUITMENT_APPLICATION_STATUS.NEW]: [
     RECRUITMENT_APPLICATION_STATUS.REVIEWING,

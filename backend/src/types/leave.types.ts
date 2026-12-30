@@ -2,6 +2,7 @@ import type { ILeaveAdjustmentType, ILeaveSession } from "@/configs/entities/lea
 
 import type { EmployeeType, Prisma, WorkScheduleType } from "@prisma/client"
 
+/** Serialized organizational leave policy settings including quota and carry-over formulas. */
 export interface ILeavePolicySettingsDTO {
   id: string
   annualQuotaDays: number
@@ -276,12 +277,21 @@ export interface ILeaveBalanceService {
   updatePolicy(data: IUpdateLeavePolicyDTO, updatedById: string): Promise<ILeavePolicySettingsDTO>
   previewFormula(input: IPreviewLeaveFormulaDTO): Promise<IPreviewLeaveFormulaResultDTO>
   getEmployeeBalance(employeeId: string, year: number): Promise<ILeaveBalanceSummaryDTO>
+  getEmployeeBalanceForCaller?(
+    callerId: string,
+    employeeId: string,
+    year: number,
+  ): Promise<ILeaveBalanceSummaryDTO>
   listCompanyBalances(
     year: number,
     options?: Omit<IListLeaveBalancesQueryDTO, "year">,
   ): Promise<IEmployeeLeaveBalanceRowDTO[]>
   listCompanyBalancesPaginated?(
     query: IListLeaveBalancesQueryDTO,
+  ): Promise<IPaginatedLeaveBalancesResultDTO>
+  listCompanyBalancesForCaller?(
+    callerId: string,
+    query: Omit<IListLeaveBalancesQueryDTO, "allowedEmployeeIds">,
   ): Promise<IPaginatedLeaveBalancesResultDTO>
   createAdjustment(
     employeeId: string,

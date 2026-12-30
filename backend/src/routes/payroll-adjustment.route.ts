@@ -7,6 +7,7 @@ import { PayrollAdjustmentService } from "@/services/payroll-adjustment.service.
 
 import express from "express"
 
+/** Express router mounting period-scoped payroll adjustment preview and CRUD endpoints. */
 const payrollAdjustmentRoutes = express.Router()
 
 const service = new PayrollAdjustmentService(prisma)

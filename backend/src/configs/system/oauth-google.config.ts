@@ -5,6 +5,7 @@ const GOOGLE_OAUTH_SCOPES = [
   "https://www.googleapis.com/auth/forms.responses.readonly",
 ]
 
+/** Resolved Google OAuth client configuration for recruitment connector authorization. */
 export interface IGoogleOAuthConfig {
   clientId: string
   clientSecret: string
@@ -20,13 +21,20 @@ const schema = z.object({
 
 const env = schema.parse(process.env)
 
+/** Base frontend origin used when redirecting after OAuth callbacks. */
 export const FRONTEND_URL = env.FRONTEND_URL
 
+/** Computes the absolute Google OAuth callback URI from `SERVER_URL`. */
 export function getGoogleOAuthRedirectUri(): string {
   const baseUrl = env.SERVER_URL.replace(/\/+$/, "")
   return `${baseUrl}/api/recruitment/oauth/google/callback`
 }
 
+/**
+ * Returns environment-level Google OAuth client credentials when configured.
+ *
+ * @returns OAuth client configuration, or `null` when client ID/secret env vars are omitted.
+ */
 export function getGoogleOAuthConfig(): IGoogleOAuthConfig | null {
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
     return null

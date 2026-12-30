@@ -13,6 +13,7 @@ const EMPLOYEE_TYPE_VALUES = [
   EmployeeType.INTERN,
 ] as const
 
+/** Zod query schema validating optional calendar year selection for leave balance endpoints. */
 export const leaveYearQuerySchema = z.object({
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 })

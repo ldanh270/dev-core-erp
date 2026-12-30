@@ -14,6 +14,12 @@ import { Request, Response } from "express"
 const VALID_EMPLOYEE_TYPES = new Set<string>(Object.values(EmployeeType))
 const VALID_WORK_SCHEDULE_TYPES = new Set<string>(Object.values(WorkScheduleType))
 
+/**
+ * HTTP controller for payslip template CRUD and default-template resolution endpoints.
+ * Validates query/body contracts and delegates template rules to `IPayslipTemplateService`.
+ *
+ * @layer Controller
+ */
 export class PayslipTemplateController {
   constructor(private readonly service: IPayslipTemplateService) {
     this.listTemplates = this.listTemplates.bind(this)
@@ -23,6 +29,12 @@ export class PayslipTemplateController {
     this.deleteTemplate = this.deleteTemplate.bind(this)
   }
 
+  /**
+   * Lists payslip templates with optional `isActive` filter.
+   *
+   * @param req - Express request with optional `isActive` boolean query string.
+   * @param res - Express response returning `{ data: IPayslipTemplate[] }`.
+   */
   async listTemplates(req: Request, res: Response) {
     const { isActive } = req.query
     const filter: { isActive?: boolean } = {}
@@ -32,6 +44,12 @@ export class PayslipTemplateController {
     res.status(HttpStatusCode.OK).json({ data: templates })
   }
 
+  /**
+   * Resolves the best-matching default payslip template for an employee type and work schedule.
+   *
+   * @param req - Express request with optional `employeeType` and `workScheduleType` query params.
+   * @param res - Express response returning the matched default template or `null`.
+   */
   async getDefaultTemplate(req: Request, res: Response) {
     const { employeeType, workScheduleType } = req.query
     const filter: { employeeType?: EmployeeType; workScheduleType?: WorkScheduleType } = {}
@@ -46,6 +64,13 @@ export class PayslipTemplateController {
     res.status(HttpStatusCode.OK).json({ data: template })
   }
 
+  /**
+   * Creates a new payslip template with ordered salary component items.
+   *
+   * @param req - Authenticated request carrying `createPayslipTemplateSchema` body.
+   * @param res - Express response returning `201 Created` with the created template.
+   * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
+   */
   async createTemplate(req: Request, res: Response) {
     const createdById = (req as IAuthenticatedRequest).user.empId
     if (!createdById) {
@@ -57,6 +82,12 @@ export class PayslipTemplateController {
     res.status(HttpStatusCode.CREATED).json({ data: template })
   }
 
+  /**
+   * Updates an existing payslip template's metadata, default flag, or component items.
+   *
+   * @param req - Express request with `:id` param and `updatePayslipTemplateSchema` body.
+   * @param res - Express response returning the updated template.
+   */
   async updateTemplate(req: Request, res: Response) {
     const id = req.params.id as string
     const validatedData = updatePayslipTemplateSchema.parse(req.body)
@@ -64,6 +95,12 @@ export class PayslipTemplateController {
     res.status(HttpStatusCode.OK).json({ data: template })
   }
 
+  /**
+   * Soft-deletes a payslip template by ID when no active employee configs depend on it.
+   *
+   * @param req - Express request with `:id` path parameter.
+   * @param res - Express response returning `204 No Content`.
+   */
   async deleteTemplate(req: Request, res: Response) {
     const id = req.params.id as string
     await this.service.deleteTemplate(id)

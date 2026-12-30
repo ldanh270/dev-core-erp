@@ -6,6 +6,7 @@ import { CustomQueryService } from "@/services/custom-query.service.ts"
 
 import express from "express"
 
+/** Express router mounting saved custom filter query endpoints for Gantt and Issues views. */
 const customQueryRoutes = express.Router()
 
 const repository = new PrismaCustomQueryRepository(prisma)

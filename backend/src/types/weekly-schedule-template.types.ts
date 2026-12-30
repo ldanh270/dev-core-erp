@@ -2,6 +2,7 @@ import type { IShiftScheduleWithTemplate } from "@/types/shift-schedule.types.ts
 
 import type { Prisma } from "@prisma/client"
 
+/** Single weekday-to-shift mapping entry within a weekly schedule template cycle. */
 export interface IWeeklyScheduleTemplateDayDTO {
   dayOfWeek: number
   shiftId?: string | null

@@ -23,6 +23,13 @@ const TEMPLATE_INCLUDE = {
   },
 } satisfies Prisma.PayslipTemplateInclude
 
+/**
+ * Prisma-backed repository managing payslip templates, ordered component bindings,
+ * and default template lookup by employee/schedule type.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaPayslipTemplateRepository
   extends BaseRepository
   implements IPayslipTemplateRepository

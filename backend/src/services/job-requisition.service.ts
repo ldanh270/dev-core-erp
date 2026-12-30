@@ -1,4 +1,8 @@
-import { REQUISITION_STATUS } from "@/configs/entities/recruitment.config"
+import {
+  RECRUITMENT_POSTING_ACTIVITY_TYPE,
+  REQUISITION_STATUS,
+} from "@/configs/entities/recruitment.config"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config"
 import { jobPostingRepository } from "@/repositories/job-posting.repository"
 import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
@@ -12,6 +16,12 @@ import type {
 } from "@/types/recruitment.types"
 import { AppError } from "@/utils/error.util"
 
+/**
+ * Business service managing job requisition lifecycle (`DRAFT -> PENDING_APPROVAL -> APPROVED -> CLOSED/FILLED`),
+ * approver eligibility checks, candidate schemas, and requisition-level Kanban pipelines.
+ *
+ * @layer Service
+ */
 export class JobRequisitionService {
   async create(input: ICreateJobRequisitionInput, requestedById: string) {
     // Validate salary range
@@ -87,10 +97,15 @@ export class JobRequisitionService {
   ) {
     await this.findById(id)
     const stage = await jobRequisitionRepository.createPipelineStage(id, data)
-    await this.recordWorkspaceActivity(id, "stage_created", actorId, {
-      stageId: stage.id,
-      name: stage.name,
-    })
+    await this.recordWorkspaceActivity(
+      id,
+      RECRUITMENT_POSTING_ACTIVITY_TYPE.STAGE_CREATED,
+      actorId,
+      {
+        stageId: stage.id,
+        name: stage.name,
+      },
+    )
     return stage
   }
 
@@ -115,10 +130,15 @@ export class JobRequisitionService {
         "JobRequisitionService",
       )
     const updated = await jobRequisitionRepository.updatePipelineStage(id, stageId, data)
-    await this.recordWorkspaceActivity(id, "stage_updated", actorId, {
-      stageId,
-      fields: Object.keys(data),
-    })
+    await this.recordWorkspaceActivity(
+      id,
+      RECRUITMENT_POSTING_ACTIVITY_TYPE.STAGE_UPDATED,
+      actorId,
+      {
+        stageId,
+        fields: Object.keys(data),
+      },
+    )
     return updated
   }
 
@@ -145,17 +165,27 @@ export class JobRequisitionService {
         "JobRequisitionService",
       )
     await jobRequisitionRepository.deletePipelineStage(id, stageId, fallbackStageId)
-    await this.recordWorkspaceActivity(id, "stage_deleted", actorId, {
-      stageId,
-      fallbackStageId,
-      name: stage.name,
-    })
+    await this.recordWorkspaceActivity(
+      id,
+      RECRUITMENT_POSTING_ACTIVITY_TYPE.STAGE_DELETED,
+      actorId,
+      {
+        stageId,
+        fallbackStageId,
+        name: stage.name,
+      },
+    )
   }
 
   async reorderPipelineStages(id: string, stageIds: string[], actorId: string) {
     await this.listPipelineStages(id)
     const stages = await jobRequisitionRepository.reorderPipelineStages(id, stageIds)
-    await this.recordWorkspaceActivity(id, "stages_reordered", actorId, { stageIds })
+    await this.recordWorkspaceActivity(
+      id,
+      RECRUITMENT_POSTING_ACTIVITY_TYPE.STAGES_REORDERED,
+      actorId,
+      { stageIds },
+    )
     return stages
   }
 
@@ -173,7 +203,7 @@ export class JobRequisitionService {
     )
     await this.recordWorkspaceActivity(
       id,
-      "application_stage_changed",
+      RECRUITMENT_POSTING_ACTIVITY_TYPE.APPLICATION_STAGE_CHANGED,
       actorId,
       { pipelineStageId },
       applicationId,
@@ -299,7 +329,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Bạn không phải người được chỉ định duyệt yêu cầu này",
         HttpStatusCode.FORBIDDEN,
-        "SERVICE",
+        ErrorLayer.SERVICE,
       )
     }
 

@@ -22,6 +22,12 @@ import { AppError } from "@/utils/error.util.ts"
 
 import type { EmployeeType, WorkScheduleType } from "@prisma/client"
 
+/**
+ * Business service governing payslip templates, component ordering, default-template selection,
+ * and HyperFormula validation for per-template override formulas.
+ *
+ * @layer Service
+ */
 export class PayslipTemplateService implements IPayslipTemplateService {
   constructor(
     private readonly templateRepo: IPayslipTemplateRepository,
@@ -29,10 +35,22 @@ export class PayslipTemplateService implements IPayslipTemplateService {
     private readonly formulaEngine: IFormulaEngineService = formulaEngineService,
   ) {}
 
+  /**
+   * Lists payslip templates with their ordered component definitions.
+   *
+   * @param filter - Optional active-state filter.
+   * @returns Matching payslip templates with hydrated components.
+   */
   async listTemplates(filter: { isActive?: boolean }): Promise<PayslipTemplateWithComponents[]> {
     return this.templateRepo.findAll(filter)
   }
 
+  /**
+   * Resolves the highest-specificity default template matching an employee's employment and schedule types.
+   *
+   * @param filter - Optional `employeeType` and `workScheduleType` selectors.
+   * @returns Matched default template, or `null` when none is configured.
+   */
   async getDefaultTemplate(filter: {
     employeeType?: EmployeeType
     workScheduleType?: WorkScheduleType
@@ -40,6 +58,14 @@ export class PayslipTemplateService implements IPayslipTemplateService {
     return this.templateRepo.findDefaultForEmployee(filter)
   }
 
+  /**
+   * Validates any component override formulas and persists a new payslip template.
+   *
+   * @param data - Template metadata and ordered salary component bindings.
+   * @param createdById - CUID of the actor creating the template.
+   * @returns Hydrated payslip template after persistence.
+   * @throws {AppError} When an override formula is invalid or the created template cannot be re-read.
+   */
   async createTemplate(
     data: ICreatePayslipTemplateDTO,
     createdById: string,
@@ -58,6 +84,14 @@ export class PayslipTemplateService implements IPayslipTemplateService {
     return fullTemplate
   }
 
+  /**
+   * Validates updated component override formulas (if supplied) and updates an existing template.
+   *
+   * @param id - CUID of the payslip template to update.
+   * @param data - Partial update payload.
+   * @returns Updated template with hydrated components.
+   * @throws {AppError} When override formula validation fails or the template does not exist.
+   */
   async updateTemplate(
     id: string,
     data: IUpdatePayslipTemplateDTO,
@@ -78,10 +112,20 @@ export class PayslipTemplateService implements IPayslipTemplateService {
     return fullTemplate
   }
 
+  /**
+   * Soft-deletes a payslip template by ID.
+   *
+   * @param id - CUID of the payslip template to archive.
+   */
   async deleteTemplate(id: string): Promise<void> {
     return this.templateRepo.softDelete(id)
   }
 
+  /**
+   * Validates every non-empty component override formula against the active component graph.
+   *
+   * @throws {AppError} With `400 Bad Request` when any override formula fails syntax or cycle checks.
+   */
   private async validateOverrideFormulas(
     components: Array<{ componentId: string; overrideFormula?: string | null }>,
   ): Promise<void> {

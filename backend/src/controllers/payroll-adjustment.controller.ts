@@ -25,6 +25,12 @@ export class PayrollAdjustmentController {
     this.deleteAdjustment = this.deleteAdjustment.bind(this)
   }
 
+  /**
+   * Lists payroll adjustments filtered by payroll period (`month`/`year`), component `type`, and `search`.
+   *
+   * @param req - Express request carrying optional query filters.
+   * @param res - Express response returning `{ data: IPayrollAdjustment[] }`.
+   */
   async listAdjustments(req: Request, res: Response) {
     const { month, year, type, search } = req.query
     const filter: { month?: number; year?: number; type?: ComponentType; search?: string } = {}
@@ -39,12 +45,24 @@ export class PayrollAdjustmentController {
     res.status(HttpStatusCode.OK).json({ data: items })
   }
 
+  /**
+   * Evaluates target scope matching for a draft payroll adjustment without persisting changes.
+   *
+   * @param req - Express request carrying `createPayrollAdjustmentSchema` body.
+   * @param res - Express response returning matched employee count and preview rows.
+   */
   async previewAdjustment(req: Request, res: Response) {
     const dto = createPayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.previewAdjustment(dto)
     res.status(HttpStatusCode.OK).json({ data: result })
   }
 
+  /**
+   * Persists a new period-scoped payroll adjustment and propagates it into draft payroll matrices.
+   *
+   * @param req - Authenticated request carrying `createPayrollAdjustmentSchema` body.
+   * @param res - Express response returning `201 Created` with the saved adjustment.
+   */
   async createAdjustment(req: Request, res: Response) {
     const actorId = (req as IAuthenticatedRequest).user.empId
     const dto = createPayrollAdjustmentSchema.parse(req.body)
@@ -52,6 +70,12 @@ export class PayrollAdjustmentController {
     res.status(HttpStatusCode.CREATED).json({ data: result })
   }
 
+  /**
+   * Updates an existing payroll adjustment and recalculates affected draft payroll items.
+   *
+   * @param req - Authenticated request with `:id` param and `updatePayrollAdjustmentSchema` body.
+   * @param res - Express response returning the updated adjustment.
+   */
   async updateAdjustment(req: Request, res: Response) {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId
@@ -60,6 +84,12 @@ export class PayrollAdjustmentController {
     res.status(HttpStatusCode.OK).json({ data: result })
   }
 
+  /**
+   * Deletes a payroll adjustment and removes its rolled-up effect from unlocked draft payrolls.
+   *
+   * @param req - Authenticated request with `:id` path parameter.
+   * @param res - Express response returning deletion metadata.
+   */
   async deleteAdjustment(req: Request, res: Response) {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId

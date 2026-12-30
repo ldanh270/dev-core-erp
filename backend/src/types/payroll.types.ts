@@ -35,6 +35,7 @@ import type {
 
 // ── Shared Apply Scope ───────────────────────────────────────────────────────
 
+/** Structured target ID arrays constraining a payroll run, adjustment, or advance batch scope. */
 export interface IPayrollScopeTargetsDTO {
   positionIds?: string[]
   employeeTypes?: EmployeeType[]

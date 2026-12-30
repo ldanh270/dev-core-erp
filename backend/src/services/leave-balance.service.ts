@@ -12,6 +12,7 @@ import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { LEAVE_MESSAGES } from "@/configs/messages/leave.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
 import type { IAuthorizationService } from "@/types/employee.types.ts"
 import type {
   ICreateLeaveAdjustmentDTO,
@@ -35,6 +36,7 @@ import type {
 import { AppError } from "@/utils/error.util.ts"
 import { evaluateFormula, validateFormula } from "@/utils/formula-engine.util.ts"
 import { DEFAULT_VIRTUAL_SHIFT, computeShiftLeaveWindow } from "@/utils/leave-shift-window.util.ts"
+import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
 import { getVnDateParts } from "@/utils/vn-time.util.ts"
 
 function roundDays(value: number): number {
@@ -433,6 +435,68 @@ export class LeaveBalanceService implements ILeaveBalanceService {
       isEligible,
       adjustments,
     }
+  }
+
+  /**
+   * Lists workforce leave balances constrained to the caller's RBAC scope (`ALL` vs `SUBORDINATES`).
+   *
+   * @param callerId - CUID of the authenticated user requesting the balance table.
+   * @param query - Year, pagination, and search filters.
+   * @returns Paginated employee leave balance rows within the caller's permitted scope.
+   */
+  async listCompanyBalancesForCaller(
+    callerId: string,
+    query: Omit<IListLeaveBalancesQueryDTO, "allowedEmployeeIds">,
+  ): Promise<IPaginatedLeaveBalancesResultDTO> {
+    let allowedEmployeeIds: string[] | undefined
+    if (this.authService) {
+      const authContext = await this.authService.getAuthorizationContext(callerId)
+      const scope = resolvePermissionScope(authContext, PERMISSION_CODE.LEAVE_BALANCE_READ)
+      if (scope === PERMISSION_SCOPE.SUBORDINATES) {
+        allowedEmployeeIds = await subordinateResolver.getSubordinateIds(callerId)
+      }
+    }
+
+    return this.listCompanyBalancesPaginated({
+      ...query,
+      allowedEmployeeIds,
+    })
+  }
+
+  /**
+   * Retrieves a target employee's leave balance after asserting caller visibility scope.
+   *
+   * @param callerId - CUID of the authenticated caller.
+   * @param employeeId - CUID of the employee whose balance is requested.
+   * @param year - Calendar year for the balance summary.
+   * @returns Employee leave balance summary with adjustments.
+   * @throws {AppError} With `403 Forbidden` when caller lacks `ALL` scope and target is not a subordinate or self.
+   */
+  async getEmployeeBalanceForCaller(
+    callerId: string,
+    employeeId: string,
+    year: number,
+  ): Promise<ILeaveBalanceSummaryDTO> {
+    if (this.authService && employeeId !== callerId) {
+      const authContext = await this.authService.getAuthorizationContext(callerId)
+      const scope = resolvePermissionScope(authContext, PERMISSION_CODE.LEAVE_BALANCE_READ)
+
+      if (scope !== PERMISSION_SCOPE.ALL) {
+        const isManaged =
+          scope === PERMISSION_SCOPE.SUBORDINATES &&
+          (await subordinateResolver.isSubordinate(callerId, employeeId))
+        if (!isManaged) {
+          throw new AppError(
+            LEAVE_MESSAGES.ERRORS.SUBORDINATE_FORBIDDEN,
+            HttpStatusCode.FORBIDDEN,
+            ErrorLayer.SERVICE,
+            "FORBIDDEN",
+          )
+        }
+      }
+    }
+
+    return this.getEmployeeBalance(employeeId, year)
   }
 
   async listCompanyBalances(

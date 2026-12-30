@@ -532,4 +532,51 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       }
     })
   }
+
+  /**
+   * Looks up a single active, non-deleted permission by ID.
+   *
+   * @param permissionId - CUID of the permission to verify.
+   * @returns Minimal permission projection, or `null` if missing or inactive.
+   */
+  async findActivePermissionById(
+    permissionId: string,
+  ): Promise<{ id: string; code: string } | null> {
+    return this.prisma.permission.findFirst({
+      where: { id: permissionId, deletedAt: null, isActive: true },
+      select: { id: true, code: true },
+    })
+  }
+
+  /**
+   * Looks up a non-deleted permission by ID regardless of active flag.
+   *
+   * @param permissionId - CUID of the permission being revoked.
+   * @returns Minimal permission projection, or `null` if soft-deleted or absent.
+   */
+  async findPermissionById(permissionId: string): Promise<{ id: string; code: string } | null> {
+    return this.prisma.permission.findFirst({
+      where: { id: permissionId, deletedAt: null },
+      select: { id: true, code: true },
+    })
+  }
+
+  /**
+   * Batch-fetches active, non-deleted permissions matching the requested ID list.
+   *
+   * @param permissionIds - Array of permission CUIDs to validate.
+   * @returns Matching active permission projections.
+   */
+  async findActivePermissionsByIds(
+    permissionIds: string[],
+  ): Promise<Array<{ id: string; code: string }>> {
+    return this.prisma.permission.findMany({
+      where: {
+        id: { in: permissionIds },
+        deletedAt: null,
+        isActive: true,
+      },
+      select: { id: true, code: true },
+    })
+  }
 }

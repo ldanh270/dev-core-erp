@@ -95,6 +95,12 @@ export interface IRoleRepository {
   revokePermission(roleId: string, permissionId: string): Promise<boolean>
   /** Bulk replace role permissions inside a transaction */
   updatePermissions(roleId: string, permissionIds: string[], actorId?: string): Promise<void>
+  /** Looks up an active, non-deleted permission by ID for role assignment validation. */
+  findActivePermissionById(permissionId: string): Promise<{ id: string; code: string } | null>
+  /** Looks up any non-deleted permission by ID for protected-permission revocation checks. */
+  findPermissionById(permissionId: string): Promise<{ id: string; code: string } | null>
+  /** Batch-validates active, non-deleted permission IDs for bulk role permission replacement. */
+  findActivePermissionsByIds(permissionIds: string[]): Promise<Array<{ id: string; code: string }>>
 }
 
 /**

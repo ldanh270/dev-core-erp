@@ -13,6 +13,7 @@ import { SystemSettingsService } from "@/services/system-settings.service.ts"
 
 import express from "express"
 
+/** Express router mounting employee shift schedule assignment, overrides, generation, and cron settings endpoints. */
 const scheduleRoutes = express.Router()
 
 const scheduleRepo = new PrismaShiftScheduleRepository(prisma)

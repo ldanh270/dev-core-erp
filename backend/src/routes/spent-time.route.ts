@@ -11,6 +11,7 @@ import { SpentTimeService } from "@/services/spent-time.service.ts"
 import express from "express"
 import rateLimit from "express-rate-limit"
 
+/** Express router mounting project/task spent-time logging, approval, and summary endpoints. */
 const spentTimeRoutes = express.Router({ mergeParams: true })
 
 const spentTimeLimiter = rateLimit({

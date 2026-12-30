@@ -4,6 +4,13 @@ import { Payslip, PrismaClient } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
+/**
+ * Prisma-backed repository providing read/write access to generated employee payslips,
+ * item details, and advance deduction snapshots.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaPayslipRepository extends BaseRepository implements IPayslipRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)

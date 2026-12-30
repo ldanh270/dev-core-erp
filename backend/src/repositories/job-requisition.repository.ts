@@ -11,6 +11,13 @@ import { generateRequisitionCode } from "@/types/recruitment.types"
 
 import { type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
 
+/**
+ * Prisma-backed repository managing job requisitions, unique code generation, approver lookup,
+ * and requisition-scoped Kanban pipeline stages.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class JobRequisitionRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 

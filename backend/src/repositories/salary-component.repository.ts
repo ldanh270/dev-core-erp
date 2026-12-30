@@ -9,6 +9,12 @@ import { Prisma, PrismaClient, SalaryComponent } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
+/**
+ * Prisma-backed repository for salary component catalog queries, usage counting, and soft deletion.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaSalaryComponentRepository
   extends BaseRepository
   implements ISalaryComponentRepository

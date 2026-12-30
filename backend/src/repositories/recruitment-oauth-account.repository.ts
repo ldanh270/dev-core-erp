@@ -3,6 +3,13 @@ import { decryptCredential, encryptCredential } from "@/utils/credential-encrypt
 
 import { RecruitmentChannel } from "@prisma/client"
 
+/**
+ * Prisma-backed repository persisting encrypted OAuth credentials for external recruitment channels.
+ * Encrypts secrets on write and exposes explicit decryption helpers for connector callers.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class RecruitmentOAuthAccountRepository {
   create(
     userId: string,

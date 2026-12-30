@@ -3,6 +3,7 @@
 
 // Requisition
 
+/** Canonical lifecycle states of a job requisition matching the Prisma enum. */
 export const REQUISITION_STATUS = {
   DRAFT: "DRAFT",
   PENDING_APPROVAL: "PENDING_APPROVAL",
