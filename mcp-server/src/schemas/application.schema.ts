@@ -56,14 +56,24 @@ export const LateEarlyDetailSchema = z
   .strict()
 
 /** Validation schema for forgot-card punch recovery requiring at least one timestamp. */
-export const ForgotCardDetailSchema = z.object({
-  employeeShiftId: z.string().cuid("Invalid shift ID"),
-  checkInAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid check-in time").nullable().optional(),
-  checkOutAt: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid check-out time").nullable().optional(),
-  documentUrl: z.string().url().nullable().optional(),
-}).refine(({ checkInAt, checkOutAt }) => Boolean(checkInAt || checkOutAt), {
-  message: "At least one of checkInAt or checkOutAt is required",
-})
+export const ForgotCardDetailSchema = z
+  .object({
+    employeeShiftId: z.string().cuid("Invalid shift ID"),
+    checkInAt: z
+      .string()
+      .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid check-in time")
+      .nullable()
+      .optional(),
+    checkOutAt: z
+      .string()
+      .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid check-out time")
+      .nullable()
+      .optional(),
+    documentUrl: z.string().url().nullable().optional(),
+  })
+  .refine(({ checkInAt, checkOutAt }) => Boolean(checkInAt || checkOutAt), {
+    message: "At least one of checkInAt or checkOutAt is required",
+  })
 
 /** Validation schema for regime benefit applications with late/early allowances. */
 export const RegimeDetailSchema = z.object({
@@ -95,20 +105,88 @@ export const ApplicationBaseOptionalSchema = z
 
 const applicationDates = {
   startDate: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date format"),
-  endDate: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date format").optional(),
+  endDate: z
+    .string()
+    .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date format")
+    .optional(),
 }
 
 /** Discriminated union schema validating all 9 backend HR application submission forms. */
 export const ApplicationFormSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("LEAVE"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: LeaveDetailSchema }).strict(),
-  z.object({ type: z.literal("OVERTIME"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: OvertimeDetailSchema }).strict(),
-  z.object({ type: z.literal("WORK_FROM_HOME"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: WFHDetailSchema }).strict(),
-  z.object({ type: z.literal("SHIFT_SWAP"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ShiftSwapDetailSchema }).strict(),
-  z.object({ type: z.literal("LATE_EARLY"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: LateEarlyDetailSchema }).strict(),
-  z.object({ type: z.literal("FORGOT_CARD"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ForgotCardDetailSchema }).strict(),
-  z.object({ type: z.literal("REGIME"), ...applicationDates, endDate: applicationDates.endDate.unwrap(), ...ApplicationBaseOptionalSchema.shape, detail: RegimeDetailSchema }).strict(),
-  z.object({ type: z.literal("RESIGNATION"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: ResignationDetailSchema }).strict(),
-  z.object({ type: z.literal("RECRUITMENT"), ...applicationDates, ...ApplicationBaseOptionalSchema.shape, detail: RecruitmentDetailSchema }).strict(),
+  z
+    .object({
+      type: z.literal("LEAVE"),
+      ...applicationDates,
+      endDate: applicationDates.endDate.unwrap(),
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: LeaveDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("OVERTIME"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: OvertimeDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("WORK_FROM_HOME"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: WFHDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("SHIFT_SWAP"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: ShiftSwapDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("LATE_EARLY"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: LateEarlyDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("FORGOT_CARD"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: ForgotCardDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("REGIME"),
+      ...applicationDates,
+      endDate: applicationDates.endDate.unwrap(),
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: RegimeDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("RESIGNATION"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: ResignationDetailSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("RECRUITMENT"),
+      ...applicationDates,
+      ...ApplicationBaseOptionalSchema.shape,
+      detail: RecruitmentDetailSchema,
+    })
+    .strict(),
 ])
 
 /** Query filter schema for paginated HR application listings. */

@@ -1,6 +1,6 @@
 import type { Context, MiddlewareFn } from "telegraf"
 
-import { redisService, type IRedisService } from "../services/redis.service.js"
+import { type IRedisService, redisService } from "../services/redis.service.js"
 
 /**
  * Factory creating a per-user Redis rate-limiting middleware (1 message/second).

@@ -1,7 +1,7 @@
 import axios, { AxiosInstance } from "axios"
 
 import type { ISessionData } from "../types/session.types.js"
-import { createAuthedClient, type AuthedClientFactory } from "../utils/devcore-client.js"
+import { type AuthedClientFactory, createAuthedClient } from "../utils/devcore-client.js"
 
 /** Expected error response body shape returned by the DevCore ERP backend. */
 interface IErrorResponseBody {

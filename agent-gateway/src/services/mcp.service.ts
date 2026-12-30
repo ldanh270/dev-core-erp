@@ -43,11 +43,7 @@ export interface IMcpService {
   getTools(): Promise<IMcpToolDefinition[]>
 
   /** Executes an MCP tool and automatically injects `sessionId` unless the tool is session-exempt. */
-  callTool(
-    name: string,
-    args: Record<string, unknown>,
-    sessionId: string,
-  ): Promise<ToolCallResult>
+  callTool(name: string, args: Record<string, unknown>, sessionId: string): Promise<ToolCallResult>
 
   /** Initiates a browser-based login session and returns the polling ID and redirect URL. */
   startLogin(): Promise<ToolCallResult<ILoginStartResult>>
@@ -70,9 +66,7 @@ const TOOLS_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
  * @param operation - Callback receiving the connected MCP SDK client.
  * @returns Resolved output of `operation`.
  */
-const withMcpClient = async <T>(
-  operation: (client: Client) => Promise<T>,
-): Promise<T> => {
+const withMcpClient = async <T>(operation: (client: Client) => Promise<T>): Promise<T> => {
   const transport = new SSEClientTransport(new URL(env.MCP_SSE_URL))
   const client = new Client(
     { name: "devcore-agent-gateway", version: "1.0.0" },
@@ -132,8 +126,7 @@ export class McpService implements IMcpService {
     sessionId: string,
   ): Promise<ToolCallResult> {
     // Auto-inject sessionId for tools that require it
-    const finalArgs =
-      SESSION_EXEMPT_TOOLS.has(name) ? args : { ...args, sessionId }
+    const finalArgs = SESSION_EXEMPT_TOOLS.has(name) ? args : { ...args, sessionId }
 
     try {
       const result = await withMcpClient(async (client) => {

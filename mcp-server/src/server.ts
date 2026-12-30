@@ -1,5 +1,3 @@
-import "./config/env.js"
-
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import express from "express"
@@ -8,6 +6,7 @@ import path from "path"
 import { fileURLToPath } from "url"
 
 import { loginStore } from "./auth/login-store.js"
+import "./config/env.js"
 import { mcpServer, registerTools } from "./mcp.js"
 import { authService } from "./services/auth.service.js"
 import { sessionManager } from "./session/session.manager.js"

@@ -32,7 +32,10 @@ export const successResponse = <T>(data: T, meta: unknown = null): ApiResponse<T
  * @param meta - Optional HTTP status or diagnostic metadata; defaults to `null`.
  * @returns Normalized failure envelope.
  */
-export const errorResponse = <T = never>(error: ApiError, meta: unknown = null): ApiResponse<T> => ({
+export const errorResponse = <T = never>(
+  error: ApiError,
+  meta: unknown = null,
+): ApiResponse<T> => ({
   data: null,
   error,
   meta,
@@ -46,22 +49,29 @@ export const errorResponse = <T = never>(error: ApiError, meta: unknown = null):
  * @param fallbackCode - Default error code (e.g. `HTTP_500`) used when no code is present.
  * @returns Normalized `ApiError` preserving nested `details` when provided.
  */
-export const normalizeApiError = (body: unknown, fallbackMessage: string, fallbackCode: string): ApiError => {
-  if (typeof body === 'string') {
+export const normalizeApiError = (
+  body: unknown,
+  fallbackMessage: string,
+  fallbackCode: string,
+): ApiError => {
+  if (typeof body === "string") {
     return { code: fallbackCode, message: body }
   }
 
-  if (!body || typeof body !== 'object') {
+  if (!body || typeof body !== "object") {
     return { code: fallbackCode, message: fallbackMessage }
   }
 
   const record = body as Record<string, unknown>
-  const nestedError = record.error && typeof record.error === 'object' ? record.error as Record<string, unknown> : null
+  const nestedError =
+    record.error && typeof record.error === "object"
+      ? (record.error as Record<string, unknown>)
+      : null
   const message = nestedError?.message ?? record.message ?? record.error
 
   return {
     code: String(nestedError?.code ?? record.code ?? fallbackCode),
-    message: typeof message === 'string' ? message : fallbackMessage,
+    message: typeof message === "string" ? message : fallbackMessage,
     ...(nestedError?.details !== undefined && { details: nestedError.details }),
   }
 }

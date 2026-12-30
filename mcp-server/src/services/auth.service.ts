@@ -4,9 +4,9 @@ import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import type { LoginInput } from "../schemas/auth.schema.js"
 import type { IGenericResponse, ILoginResponse } from "../types/devcore-api.types.js"
 import {
+  type AuthedClientFactory,
   createAuthedClient,
   devcoreClient,
-  type AuthedClientFactory,
 } from "../utils/devcore-client.js"
 import { BaseApiService } from "./base-api.service.js"
 

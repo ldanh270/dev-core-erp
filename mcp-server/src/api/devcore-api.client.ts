@@ -1,13 +1,13 @@
-import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
+import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios"
 
 import {
+  type ApiResponse,
   errorResponse,
   normalizeApiError,
   successResponse,
-  type ApiResponse,
-} from '../contracts/api.contract.js'
-import { DevcoreApiError } from '../errors/devcore-api.error.js'
-import { createAuthedClient, devcoreClient } from '../utils/devcore-client.js'
+} from "../contracts/api.contract.js"
+import { DevcoreApiError } from "../errors/devcore-api.error.js"
+import { createAuthedClient, devcoreClient } from "../utils/devcore-client.js"
 
 /** Minimal session credentials required to construct an authenticated DevCore API client. */
 export type DevcoreApiSession = {
@@ -44,7 +44,7 @@ export class DevcoreApiClient {
       const response = await this.client.request<T>(config)
       const body = response.data
 
-      if (body && typeof body === 'object' && 'data' in body && 'error' in body) {
+      if (body && typeof body === "object" && "data" in body && "error" in body) {
         return body as unknown as ApiResponse<T>
       }
 
@@ -56,8 +56,8 @@ export class DevcoreApiClient {
 
       const apiError = normalizeApiError(
         error.response?.data,
-        error.message || 'DevCore ERP API request failed',
-        `HTTP_${error.response?.status ?? 'ERROR'}`,
+        error.message || "DevCore ERP API request failed",
+        `HTTP_${error.response?.status ?? "ERROR"}`,
       )
       return errorResponse(apiError, { status: error.response?.status ?? null })
     }
@@ -85,9 +85,9 @@ export class DevcoreApiClient {
    * @returns Numeric HTTP status code, or `undefined` if unavailable.
    */
   private statusFromMeta(meta: unknown): number | undefined {
-    if (!meta || typeof meta !== 'object') return undefined
+    if (!meta || typeof meta !== "object") return undefined
     const status = (meta as Record<string, unknown>).status
-    return typeof status === 'number' ? status : undefined
+    return typeof status === "number" ? status : undefined
   }
 }
 

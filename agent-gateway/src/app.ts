@@ -3,7 +3,7 @@ import express from "express"
 import { createBot } from "./bot/index.js"
 import { env } from "./config/env.js"
 import { LlmService } from "./services/llm.service.js"
-import { McpService, type IMcpService } from "./services/mcp.service.js"
+import { type IMcpService, McpService } from "./services/mcp.service.js"
 import { RedisService } from "./services/redis.service.js"
 import { logger } from "./utils/logger.js"
 

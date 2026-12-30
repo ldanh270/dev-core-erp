@@ -9,11 +9,11 @@ import { registerHolidayTools } from "./tools/holiday.tools.js"
 import { registerPayrollTools } from "./tools/payroll.tools.js"
 import { registerProfileTools } from "./tools/profile.tools.js"
 import { registerProjectTools } from "./tools/project.tools.js"
+import { registerRegimeCategoryTools } from "./tools/regime-category.tools.js"
 import { registerScheduleTools } from "./tools/schedule.tools.js"
 import { registerShiftChangeRequestTools } from "./tools/shift-change-request.tools.js"
 import { registerShiftTools } from "./tools/shift.tools.js"
 import { registerWeeklyTemplateTools } from "./tools/weekly-template.tools.js"
-import { registerRegimeCategoryTools } from "./tools/regime-category.tools.js"
 import { registerWorkforceTools } from "./tools/workforce.tools.js"
 
 /** Singleton Model Context Protocol server instance hosting all DevCore ERP tools. */

@@ -2,7 +2,7 @@ import { type ModelMessage } from "ai"
 import { Redis } from "ioredis"
 
 import { env } from "../config/env.js"
-import { logger, type ILogger } from "../utils/logger.js"
+import { type ILogger, logger } from "../utils/logger.js"
 
 /** Stored MCP session reference and expiry timestamp for a Telegram user. */
 export interface ISessionData {
@@ -23,10 +23,10 @@ const KEYS = {
 
 // TTLs (seconds)
 const TTL = {
-  SESSION: 8 * 60 * 60,     // 8 hours — matches MCP SessionManager DEFAULT_TTL
-  HISTORY: 24 * 60 * 60,    // 24 hours — auto-clear stale context
-  PENDING_LOGIN: 5 * 60,    // 5 minutes — login must complete within this window
-  RATE_LIMIT: 1,            // 1 second — 1 msg/s per user
+  SESSION: 8 * 60 * 60, // 8 hours — matches MCP SessionManager DEFAULT_TTL
+  HISTORY: 24 * 60 * 60, // 24 hours — auto-clear stale context
+  PENDING_LOGIN: 5 * 60, // 5 minutes — login must complete within this window
+  RATE_LIMIT: 1, // 1 second — 1 msg/s per user
 } as const
 
 // Max messages to keep in history (older ones are trimmed)

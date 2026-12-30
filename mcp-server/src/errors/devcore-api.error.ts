@@ -1,4 +1,4 @@
-import type { ApiError } from '../contracts/api.contract.js'
+import type { ApiError } from "../contracts/api.contract.js"
 
 /**
  * Normalized API exception carrying a stable backend error code, optional HTTP status, and details.
@@ -18,7 +18,7 @@ export class DevcoreApiError extends Error {
    */
   constructor(error: ApiError, status?: number) {
     super(error.message)
-    this.name = 'DevcoreApiError'
+    this.name = "DevcoreApiError"
     this.code = error.code
     this.status = status
     this.details = error.details

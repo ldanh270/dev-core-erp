@@ -37,8 +37,13 @@ export const registerPayrollTools = (): void => {
     {
       sessionId: z.string().describe("Active session ID"),
       name: z.string().min(1).describe('Name of the component (e.g. "Lunch Allowance")'),
-      type: z.enum(SALARY_COMPONENT_TYPES).describe("Component type (ADDITION, DEDUCTION, or INFO)"),
-      valueType: z.enum(["CURRENCY", "NUMBER", "PERCENTAGE"]).optional().describe("Value type format"),
+      type: z
+        .enum(SALARY_COMPONENT_TYPES)
+        .describe("Component type (ADDITION, DEDUCTION, or INFO)"),
+      valueType: z
+        .enum(["CURRENCY", "NUMBER", "PERCENTAGE"])
+        .optional()
+        .describe("Value type format"),
       formula: z.string().min(1).describe("Excel formula or constant value"),
       description: z.string().optional().describe("Description of the component"),
     },
@@ -303,7 +308,10 @@ export const registerPayrollTools = (): void => {
         const data = await payrollService.getEmployeeSalaryConfigHistory(session, employeeId)
         return buildSuccess(data)
       } catch (error: unknown) {
-        return buildError("Failed to fetch employee salary config history", extractErrorMessage(error))
+        return buildError(
+          "Failed to fetch employee salary config history",
+          extractErrorMessage(error),
+        )
       }
     },
   )
@@ -375,8 +383,15 @@ export const registerPayrollTools = (): void => {
         .int()
         .min(1)
         .max(28)
-        .describe("Day of the month to automatically approve payroll; must be on or after triggerDay"),
-      approvalHour: z.number().int().min(0).max(23).describe("Hour to automatically approve payroll"),
+        .describe(
+          "Day of the month to automatically approve payroll; must be on or after triggerDay",
+        ),
+      approvalHour: z
+        .number()
+        .int()
+        .min(0)
+        .max(23)
+        .describe("Hour to automatically approve payroll"),
       approvalMinute: z
         .number()
         .int()
