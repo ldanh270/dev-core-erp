@@ -1,4 +1,9 @@
 import {
+  COMPONENT_SOURCE,
+  COMPONENT_TYPE,
+  COMPONENT_VALUE_TYPE,
+} from "@/configs/entities/payroll.config.ts"
+import {
   ICreateSalaryComponentDTO,
   ISalaryComponentFilter,
   ISalaryComponentRepository,
@@ -62,10 +67,10 @@ export class PrismaSalaryComponentRepository
         code: data.code,
         name: data.name,
         type: data.type,
-        source: data.source ?? "FORMULA",
-        valueType: data.valueType ?? "CURRENCY",
+        source: data.source ?? COMPONENT_SOURCE.FORMULA,
+        valueType: data.valueType ?? COMPONENT_VALUE_TYPE.CURRENCY,
         formula: data.formula,
-        isTaxable: data.isTaxable ?? data.type === "ADDITION",
+        isTaxable: data.isTaxable ?? data.type === COMPONENT_TYPE.ADDITION,
         isSystem: false,
         description: data.description,
         createdById: data.createdById,

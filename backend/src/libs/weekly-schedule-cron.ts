@@ -79,6 +79,11 @@ export const initWeeklyScheduleCron = () => {
   logger.info("[CRON] Weekly schedule auto-generate job scheduled.")
 }
 
+/**
+ * Returns default singleton configuration for the weekly shift auto-generation cron schedule.
+ *
+ * @returns Default weekly schedule generation settings record.
+ */
 export function getDefaultWeeklyScheduleSettings() {
   return {
     id: WEEKLY_SCHEDULE_SETTINGS_ID,

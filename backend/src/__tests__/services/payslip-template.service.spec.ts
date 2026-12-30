@@ -1,4 +1,6 @@
 /// <reference types="jest" />
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ICreatePayslipTemplateDTO, IUpdatePayslipTemplateDTO } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 
@@ -102,7 +104,7 @@ describe("PayslipTemplateService", () => {
       mockRepo.findById.mockResolvedValue(null)
 
       await expect(service.createTemplate(data, createdById)).rejects.toThrow(
-        new AppError("TEMPLATE_NOT_FOUND_CREATE", 404, "SERVICE"),
+        new AppError("TEMPLATE_NOT_FOUND_CREATE", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE),
       )
     })
 
@@ -137,7 +139,7 @@ describe("PayslipTemplateService", () => {
       mockRepo.findById.mockResolvedValue(null)
 
       await expect(service.updateTemplate(id, data)).rejects.toThrow(
-        new AppError("TEMPLATE_NOT_FOUND_UPDATE", 404, "SERVICE"),
+        new AppError("TEMPLATE_NOT_FOUND_UPDATE", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE),
       )
     })
 

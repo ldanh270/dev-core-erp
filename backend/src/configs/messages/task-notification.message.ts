@@ -8,8 +8,8 @@ export const TASK_NOTIFICATION_TITLE = {
 /**
  * Builds a link to the task associated with an assignment or review alert.
  *
- * @param {string} taskId - Identifier of the task to open.
- * @returns {string} The web path to the task detail page.
+ * @param taskId - Identifier of the task to open.
+ * @returns The web path to the task detail page.
  */
 export function buildTaskNotificationLink(taskId: string): string {
   return `/project/task/${encodeURIComponent(taskId)}`

@@ -148,7 +148,11 @@ describe("ShiftService", () => {
         isActive: true,
       } as ICreateWorkingShiftDTO
       const dbError = new Error("duplicate key")
-      const processedError = new AppError("Shift name already exists", 409, "ShiftService")
+      const processedError = new AppError(
+        "Shift name already exists",
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
 
       shiftRepo.create.mockRejectedValue(dbError)
       mockedHandleDbUniqueError.mockImplementation(
@@ -272,7 +276,11 @@ describe("ShiftService", () => {
         name: "Existing Shift Name",
       } as IUpdateWorkingShiftDTO
       const dbError = new Error("duplicate key")
-      const processedError = new AppError("Shift name already exists", 409, "ShiftService")
+      const processedError = new AppError(
+        "Shift name already exists",
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
 
       shiftRepo.update.mockRejectedValue(dbError)
       mockedHandleDbUniqueError.mockImplementation(() => {
@@ -445,7 +453,11 @@ describe("ShiftService", () => {
 
     it("UTCID03 - propagates repository listAll AppError failure", async () => {
       // Arrange
-      const repoError = new AppError("service unavailable", 500, "ShiftService")
+      const repoError = new AppError(
+        "service unavailable",
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
       shiftRepo.listAll.mockRejectedValue(repoError)
 
       // Act

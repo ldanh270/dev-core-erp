@@ -36,7 +36,7 @@ export class EmployeeSalaryConfigController {
   async getActiveConfig(req: Request, res: Response, next: NextFunction) {
     const id = req.params.id as string
     const config = await this.service.getActiveConfig(id)
-    res.status(HttpStatusCode.OK).json({ data: config })
+    res.status(HttpStatusCode.OK).json({ data: config, error: null })
   }
 
   /**
@@ -50,7 +50,7 @@ export class EmployeeSalaryConfigController {
   async getConfigHistory(req: Request, res: Response, next: NextFunction) {
     const id = req.params.id as string
     const history = await this.service.getConfigHistory(id)
-    res.status(HttpStatusCode.OK).json({ data: history })
+    res.status(HttpStatusCode.OK).json({ data: history, error: null })
   }
 
   /**
@@ -71,7 +71,7 @@ export class EmployeeSalaryConfigController {
     const validatedData = assignSalaryConfigSchema.parse(req.body)
 
     const config = await this.service.assignConfig(id, validatedData, createdById)
-    res.status(HttpStatusCode.CREATED).json({ data: config })
+    res.status(HttpStatusCode.CREATED).json({ data: config, error: null })
   }
 
   async bulkAssignTemplate(req: Request, res: Response, next: NextFunction) {
@@ -81,6 +81,6 @@ export class EmployeeSalaryConfigController {
 
     const validatedData = bulkAssignSalaryTemplateSchema.parse(req.body)
     const result = await this.service.bulkAssignTemplate(validatedData, createdById)
-    res.status(HttpStatusCode.CREATED).json({ data: result })
+    res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
   }
 }

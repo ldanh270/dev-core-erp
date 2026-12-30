@@ -52,7 +52,7 @@ export class SalaryComponentController {
     if (isActive !== undefined) filter.isActive = isActive === "true"
 
     const components = await this.service.listComponents(filter)
-    res.status(HttpStatusCode.OK).json({ data: components })
+    res.status(HttpStatusCode.OK).json({ data: components, error: null })
   }
 
   /**
@@ -70,7 +70,7 @@ export class SalaryComponentController {
 
     const validatedData = createSalaryComponentSchema.parse(req.body)
     const component = await this.service.createComponent(validatedData, createdById)
-    res.status(HttpStatusCode.CREATED).json({ data: component })
+    res.status(HttpStatusCode.CREATED).json({ data: component, error: null })
   }
 
   /**
@@ -83,7 +83,7 @@ export class SalaryComponentController {
     const id = req.params.id as string
     const validatedData = updateSalaryComponentSchema.parse(req.body)
     const component = await this.service.updateComponent(id, validatedData)
-    res.status(HttpStatusCode.OK).json({ data: component })
+    res.status(HttpStatusCode.OK).json({ data: component, error: null })
   }
 
   /**
@@ -117,7 +117,7 @@ export class SalaryComponentController {
         { errorCode: result.errorCode },
       )
     }
-    res.status(HttpStatusCode.OK).json({ data: result })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
   /**
@@ -128,6 +128,6 @@ export class SalaryComponentController {
    */
   async getFormulaCatalog(_req: Request, res: Response) {
     const catalog = await this.service.getFormulaCatalog()
-    res.status(HttpStatusCode.OK).json({ data: catalog })
+    res.status(HttpStatusCode.OK).json({ data: catalog, error: null })
   }
 }

@@ -1,5 +1,7 @@
 import { EMPLOYEE_SHIFT_STATUS, HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   ICreateHolidayDTO,
   IHolidayCalendarDTO,
@@ -8,6 +10,7 @@ import {
   IUpdateHolidayDTO,
 } from "@/types/attendance.types.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
+import { AppError } from "@/utils/error.util.ts"
 import { expandDateRange } from "@/utils/holiday/expand-date-range.util.ts"
 
 import { HolidayScope, HolidayType, Prisma, PrismaClient, ShiftStatus } from "@prisma/client"
@@ -64,7 +67,13 @@ export class PrismaHolidayRepository extends BaseRepository implements IHolidayR
     createdById: string,
   ): Promise<IHolidayCalendarDTO[]> {
     const startInput = data.startDate ?? data.date
-    if (!startInput) throw new Error("Holiday start date is required")
+    if (!startInput) {
+      throw new AppError(
+        "Holiday start date is required",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.REPOSITORY,
+      )
+    }
     const start = this.normalizeDate(startInput)
     const end = this.normalizeDate(data.endDate ?? startInput)
     const dates = expandDateRange(start, end)

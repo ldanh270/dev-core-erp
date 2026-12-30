@@ -338,6 +338,13 @@ export interface IRecruitmentStats {
 
 // Requisition Code Generator
 
+/**
+ * Formats a human-readable job requisition code (`REQ-YYYY-NNNN`) from year and sequence counter.
+ *
+ * @param year - Four-digit requisition creation year.
+ * @param sequence - 1-based monotonic counter within the year.
+ * @returns Zero-padded requisition code string.
+ */
 export function generateRequisitionCode(year: number, sequence: number): string {
   return `REQ-${year}-${String(sequence).padStart(4, "0")}`
 }

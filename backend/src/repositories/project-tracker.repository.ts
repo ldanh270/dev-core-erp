@@ -12,7 +12,10 @@ import { BaseRepository } from "./base.repository.ts"
 /**
  * Repository handling Prisma operations for Project-scoped Task Trackers.
  */
-export class ProjectTrackerRepository extends BaseRepository implements IProjectTrackerRepository {
+export class PrismaProjectTrackerRepository
+  extends BaseRepository
+  implements IProjectTrackerRepository
+{
   constructor(prisma: PrismaClient) {
     super(prisma)
   }

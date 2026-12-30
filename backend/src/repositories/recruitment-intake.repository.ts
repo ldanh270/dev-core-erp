@@ -1,6 +1,9 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database"
 import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
 import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitment-connector.types"
+import { AppError } from "@/utils/error.util.ts"
 
 import type { Prisma } from "@prisma/client"
 import { createHash } from "node:crypto"
@@ -34,7 +37,7 @@ function sourceRef(input: IntakeInput, row: IntakeInput["rows"][number]): string
  * @pattern Repository
  * @layer Repository
  */
-export class RecruitmentIntakeRepository {
+export class PrismaRecruitmentIntakeRepository {
   async importCandidateBatch(input: IntakeInput, postingSourceRef?: string | null) {
     return prisma.$transaction(async (tx) => {
       let created = 0
@@ -48,7 +51,13 @@ export class RecruitmentIntakeRepository {
         orderBy: { position: "asc" },
         select: { id: true },
       })
-      if (!defaultStage) throw new Error("Bài đăng chưa có giai đoạn mặc định")
+      if (!defaultStage) {
+        throw new AppError(
+          "Bài đăng chưa có giai đoạn mặc định",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       if (isConnectorImport) {
         for (const connectorError of input.connectorErrors) {
@@ -224,4 +233,4 @@ export class RecruitmentIntakeRepository {
   }
 }
 
-export const recruitmentIntakeRepository = new RecruitmentIntakeRepository()
+export const recruitmentIntakeRepository = new PrismaRecruitmentIntakeRepository()

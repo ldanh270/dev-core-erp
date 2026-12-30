@@ -1,10 +1,13 @@
-import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
+import { BGC_STATUS, RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database"
 import type {
   ICreateBackgroundCheckInput,
   IListBackgroundChecksQuery,
   IUpdateBackgroundCheckInput,
 } from "@/types/recruitment.types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 
@@ -14,7 +17,7 @@ import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
  * @pattern Repository
  * @layer Repository
  */
-export class BackgroundCheckRepository {
+export class PrismaBackgroundCheckRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateBackgroundCheckInput): Promise<{ id: string }> {
@@ -29,7 +32,9 @@ export class BackgroundCheckRepository {
       where: { id: offerId },
       select: { candidateId: true },
     })
-    if (!offer) throw new Error("Offer not found")
+    if (!offer) {
+      throw new AppError("Offer not found", HttpStatusCode.NOT_FOUND, ErrorLayer.REPOSITORY)
+    }
     return this.db.backgroundCheck.create({
       data: { offerId, candidateId: offer.candidateId, group, status: "PENDING" },
       select: { id: true },
@@ -132,7 +137,13 @@ export class BackgroundCheckRepository {
   async update(id: string, data: IUpdateBackgroundCheckInput, checkedById?: string) {
     // Validate status transition
     const existing = await this.db.backgroundCheck.findUnique({ where: { id } })
-    if (!existing) throw new Error("Background check not found")
+    if (!existing) {
+      throw new AppError(
+        "Background check not found",
+        HttpStatusCode.NOT_FOUND,
+        ErrorLayer.REPOSITORY,
+      )
+    }
 
     const updateData: Prisma.BackgroundCheckUpdateInput = {}
 
@@ -180,8 +191,13 @@ export class BackgroundCheckRepository {
         where: { id },
         include: { offer: { select: { applicationId: true } } },
       })
-      if (!bgc || bgc.status !== "IN_PROGRESS")
-        throw new Error("Background check must be in progress to complete")
+      if (!bgc || bgc.status !== BGC_STATUS.IN_PROGRESS) {
+        throw new AppError(
+          "Background check must be in progress to complete",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       const nextApplicationStatus = passed
         ? RECRUITMENT_APPLICATION_STATUS.PENDING_ONBOARDING
@@ -199,7 +215,11 @@ export class BackgroundCheckRepository {
         },
       })
       if (application.count !== 1) {
-        throw new Error("Application is not in background check state")
+        throw new AppError(
+          "Application is not in background check state",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       return tx.backgroundCheck.update({
@@ -255,4 +275,4 @@ export class BackgroundCheckRepository {
   }
 }
 
-export const backgroundCheckRepository = new BackgroundCheckRepository()
+export const backgroundCheckRepository = new PrismaBackgroundCheckRepository()

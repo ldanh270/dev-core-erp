@@ -1,5 +1,7 @@
 import { SPENT_TIME_STATUS, SPENT_TIME_WORK_TIME_TYPE } from "@/configs/entities/project.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   IApprovedSpentTimePayrollRow,
   ICreateSpentTimeDto,
@@ -11,6 +13,7 @@ import {
   SpentTimeStatus,
   SpentTimeWorkTimeType,
 } from "@/types"
+import { AppError } from "@/utils/error.util.ts"
 
 import {
   Prisma,
@@ -154,7 +157,11 @@ export class PrismaSpentTimeRepository extends BaseRepository implements ISpentT
   /** Creates a PT spent time log — always persisted as pending until lead approves for payroll. */
   async create(data: ICreateSpentTimeDto): Promise<ISpentTime> {
     if (!data.employeeId) {
-      throw new Error("Employee ID is required to create a spent time log")
+      throw new AppError(
+        "Employee ID is required to create a spent time log",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.REPOSITORY,
+      )
     }
 
     const record = await this.prisma.spentTime.create({

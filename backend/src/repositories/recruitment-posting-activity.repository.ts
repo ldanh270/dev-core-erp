@@ -8,7 +8,7 @@ import type { Prisma, PrismaClient } from "@prisma/client"
  * @pattern Repository
  * @layer Repository
  */
-export class RecruitmentPostingActivityRepository {
+export class PrismaRecruitmentPostingActivityRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   create(data: Prisma.RecruitmentPostingActivityUncheckedCreateInput) {
@@ -36,4 +36,4 @@ export class RecruitmentPostingActivityRepository {
   }
 }
 
-export const recruitmentPostingActivityRepository = new RecruitmentPostingActivityRepository()
+export const recruitmentPostingActivityRepository = new PrismaRecruitmentPostingActivityRepository()

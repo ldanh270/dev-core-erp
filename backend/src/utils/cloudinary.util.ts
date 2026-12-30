@@ -3,6 +3,12 @@ import { cloudinary } from "@/configs/system/cloudinary.config.ts"
 import type { UploadApiOptions } from "cloudinary"
 import { Readable } from "stream"
 
+/**
+ * Adapter wrapping Cloudinary SDK stream uploads and asset deletions for avatars and attachments.
+ *
+ * @pattern Adapter
+ * @layer Utility
+ */
 export class CloudinaryUtil {
   /**
    * Uploads a Buffer to Cloudinary using a stream (avoids temp files)

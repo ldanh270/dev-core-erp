@@ -25,6 +25,12 @@ const SALARY_CONFIG_ACTIVE_INCLUDE = {
   },
 } as const
 
+/**
+ * Prisma-backed repository managing effective-dated employee salary configurations and version history.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaEmployeeSalaryConfigRepository
   extends BaseRepository
   implements IEmployeeSalaryConfigRepository

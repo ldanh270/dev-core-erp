@@ -41,7 +41,7 @@ export class LeaveBalanceController {
     const userId = requireAuthenticatedEmployeeId(req)
     const { year } = leaveYearQuerySchema.parse(req.query)
     const data = await this.service.getEmployeeBalance(userId, year ?? getVnCurrentYear())
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -52,7 +52,7 @@ export class LeaveBalanceController {
    */
   async getPolicy(_req: Request, res: Response): Promise<void> {
     const data = await this.service.getEffectivePolicy()
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -66,7 +66,7 @@ export class LeaveBalanceController {
     const userId = requireAuthenticatedEmployeeId(req)
     const body = updateLeavePolicySchema.parse(req.body)
     const data = await this.service.updatePolicy(body, userId)
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -78,7 +78,7 @@ export class LeaveBalanceController {
   async previewFormula(req: Request, res: Response): Promise<void> {
     const body = previewLeaveFormulaSchema.parse(req.body)
     const data = await this.service.previewFormula(body)
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -100,7 +100,7 @@ export class LeaveBalanceController {
         pageSize: parsed.pageSize,
         search: parsed.search,
       })
-      res.status(HttpStatusCode.OK).json({ data: result.data, meta: result.meta })
+      res.status(HttpStatusCode.OK).json({ data: result.data, meta: result.meta, error: null })
       return
     }
 
@@ -109,7 +109,7 @@ export class LeaveBalanceController {
       pageSize: parsed.pageSize,
       search: parsed.search,
     })
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -129,7 +129,7 @@ export class LeaveBalanceController {
       ? await this.service.getEmployeeBalanceForCaller(callerId, employeeId, targetYear)
       : await this.service.getEmployeeBalance(employeeId, targetYear)
 
-    res.status(HttpStatusCode.OK).json({ data })
+    res.status(HttpStatusCode.OK).json({ data, error: null })
   }
 
   /**
@@ -144,6 +144,6 @@ export class LeaveBalanceController {
     const employeeId = req.params.employeeId as string
     const body = createLeaveAdjustmentSchema.parse(req.body)
     const data = await this.service.createAdjustment(employeeId, body, userId)
-    res.status(HttpStatusCode.CREATED).json({ data })
+    res.status(HttpStatusCode.CREATED).json({ data, error: null })
   }
 }

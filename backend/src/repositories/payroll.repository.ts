@@ -6,6 +6,12 @@ import { Payroll, PayrollStatus, Prisma, PrismaClient } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
+/**
+ * Prisma-backed repository for payroll runs, payslip generation records, and period queries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaPayrollRepository extends BaseRepository implements IPayrollRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)

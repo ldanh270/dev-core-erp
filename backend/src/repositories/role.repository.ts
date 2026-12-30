@@ -1,5 +1,7 @@
 import { ADMIN_LOCKOUT_GUARD_PERMISSIONS } from "@/configs/entities/permission.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ROLE_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
   IAppRole,
@@ -10,6 +12,7 @@ import {
   IRoleRepository,
   IUpdateRoleDto,
 } from "@/types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Prisma, AppRole as PrismaAppRole, PrismaClient } from "@prisma/client"
 
@@ -242,10 +245,18 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
 
       // If deactivating the role or disabling default role, enforce locks & checks
       if (data.isActive === false && record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DEACTIVATE_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DEACTIVATE_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
       if (data.isDefault === false && record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DISABLE_ONLY_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DISABLE_ONLY_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       if (data.isActive === false) {
@@ -257,7 +268,11 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
 
         const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
         if (remainingAdminUsers === 0) {
-          throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
+          throw new AppError(
+            ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.REPOSITORY,
+          )
         }
       }
 
@@ -306,20 +321,32 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
 
       // Verify system role protection
       if (record.isSystem) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_SYSTEM_PROTECTED)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_SYSTEM_PROTECTED,
+          HttpStatusCode.FORBIDDEN,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Verify deleting this role doesn't leave the system with 0 active admins
       if (record.name.trim().toLowerCase() === "admin") {
         const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
         if (remainingAdminUsers === 0) {
-          throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
+          throw new AppError(
+            ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.REPOSITORY,
+          )
         }
       }
 
       // Verify deleting this role doesn't remove the default role
       if (record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DELETE_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DELETE_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Check employee assignments
@@ -327,7 +354,11 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
         where: { roleId: id },
       })
       if (employeesCount > 0) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_ASSIGNED_EMPLOYEE)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_ASSIGNED_EMPLOYEE,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Check permission assignments
@@ -335,7 +366,11 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
         where: { roleId: id },
       })
       if (permissionsCount > 0) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_ASSIGNED_PERMISSION)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_ASSIGNED_PERMISSION,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       await tx.appRole.update({

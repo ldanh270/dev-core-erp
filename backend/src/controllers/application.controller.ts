@@ -28,6 +28,12 @@ interface IApplicationListMeta {
   stats: IApplicationStatusStatsDTO
 }
 
+/**
+ * HTTP controller handling employee application workflows (leave, overtime, shift swap,
+ * regime, WFH, forgot card, business trip, and recruitment requests).
+ *
+ * @layer Controller
+ */
 export class ApplicationController {
   constructor(private service: IApplicationService) {}
 

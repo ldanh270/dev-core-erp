@@ -23,7 +23,7 @@ export class SystemSettingsController {
    */
   getPayrollSettings = async (_req: IAuthRequest, res: Response) => {
     const settings = await this.service.getPayrollSettings()
-    res.status(HttpStatusCode.OK).json({ data: settings })
+    res.status(HttpStatusCode.OK).json({ data: settings, error: null })
   }
 
   /**
@@ -40,7 +40,7 @@ export class SystemSettingsController {
     }
 
     const settings = await this.service.updatePayrollSettings(req.body, actorId)
-    res.status(HttpStatusCode.OK).json({ data: settings })
+    res.status(HttpStatusCode.OK).json({ data: settings, error: null })
   }
 
   /**

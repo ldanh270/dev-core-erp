@@ -80,6 +80,13 @@ const APPLICATION_LIST_SELECT = {
   approvedBy: { select: { id: true, fullName: true } },
 } as const
 
+/**
+ * Prisma-backed repository managing employee applications, detail sub-tables, leave allocations,
+ * and multi-criteria listing queries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaApplicationRepository extends BaseRepository implements IApplicationRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)
@@ -88,8 +95,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Stores an application with its type-specific details and initial workflow status.
    *
-   * @param {ISubmitApplicationDTO} data - Application details and optional routing information.
-   * @returns {Promise<IApplicationEntity>} The saved application and its associated details.
+   * @param data - Application details and optional routing information.
+   * @returns The saved application and its associated details.
    */
   async submit(data: ISubmitApplicationDTO): Promise<IApplicationEntity> {
     const { employeeId, type, startDate, endDate, reason, note, assignedToId, detail } = data
@@ -115,8 +122,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Stores a batch of applications in one transaction.
    *
-   * @param {ISubmitApplicationDTO[]} data - Applications to submit together.
-   * @returns {Promise<IApplicationEntity[]>} The saved applications and their associated details.
+   * @param data - Applications to submit together.
+   * @returns The saved applications and their associated details.
    */
   async submitBulk(data: ISubmitApplicationDTO[]): Promise<IApplicationEntity[]> {
     const creates = data.map((item) => {
@@ -146,8 +153,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Requires partner confirmation only when the shift swap names a colleague.
    *
-   * @param {ISubmitApplicationDTO} data - Application details used to determine its first workflow step.
-   * @returns {ApplicationStatus} The initial workflow status.
+   * @param data - Application details used to determine its first workflow step.
+   * @returns The initial workflow status.
    */
   private getInitialStatus(data: ISubmitApplicationDTO): ApplicationStatus {
     const requiresPartner =
@@ -278,9 +285,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Approves a pending application and commits its related workflow changes together.
    *
-   * @param {string} id - Application identifier.
-   * @param {string} approvedBy - Employee who approved the application.
-   * @returns {Promise<IApplicationEntity | null>} The approved application, or null if the decision could not be recorded.
+   * @param id - Application identifier.
+   * @param approvedBy - Employee who approved the application.
+   * @returns The approved application, or null if the decision could not be recorded.
    */
   async approve(id: string, approvedBy: string): Promise<IApplicationEntity | null> {
     try {
@@ -754,10 +761,10 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Records a rejection only if the application is still pending.
    *
-   * @param {string} id - Application identifier.
-   * @param {string} rejectedBy - Employee who rejected the application.
-   * @param {string} [rejectReason] - Optional explanation for the decision.
-   * @returns {Promise<IApplicationEntity | null>} The rejected application, or null if the decision could not be recorded.
+   * @param id - Application identifier.
+   * @param rejectedBy - Employee who rejected the application.
+   * @param [rejectReason] - Optional explanation for the decision.
+   * @returns The rejected application, or null if the decision could not be recorded.
    */
   async reject(
     id: string,

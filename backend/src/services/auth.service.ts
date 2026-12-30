@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   ACCOUNT_LOCK_TTL,
   ACTIVITY_ACTION,

@@ -41,7 +41,7 @@ export class PayslipTemplateController {
     if (isActive !== undefined) filter.isActive = isActive === "true"
 
     const templates = await this.service.listTemplates(filter)
-    res.status(HttpStatusCode.OK).json({ data: templates })
+    res.status(HttpStatusCode.OK).json({ data: templates, error: null })
   }
 
   /**
@@ -61,7 +61,7 @@ export class PayslipTemplateController {
     }
 
     const template = await this.service.getDefaultTemplate(filter)
-    res.status(HttpStatusCode.OK).json({ data: template })
+    res.status(HttpStatusCode.OK).json({ data: template, error: null })
   }
 
   /**
@@ -79,7 +79,7 @@ export class PayslipTemplateController {
 
     const validatedData = createPayslipTemplateSchema.parse(req.body)
     const template = await this.service.createTemplate(validatedData, createdById)
-    res.status(HttpStatusCode.CREATED).json({ data: template })
+    res.status(HttpStatusCode.CREATED).json({ data: template, error: null })
   }
 
   /**
@@ -92,7 +92,7 @@ export class PayslipTemplateController {
     const id = req.params.id as string
     const validatedData = updatePayslipTemplateSchema.parse(req.body)
     const template = await this.service.updateTemplate(id, validatedData)
-    res.status(HttpStatusCode.OK).json({ data: template })
+    res.status(HttpStatusCode.OK).json({ data: template, error: null })
   }
 
   /**

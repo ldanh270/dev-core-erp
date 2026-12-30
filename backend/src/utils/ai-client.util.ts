@@ -1,3 +1,6 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { AppError } from "@/utils/error.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
 export interface IAiMessage {
@@ -8,7 +11,11 @@ export interface IAiMessage {
 async function callGeminiFallback(prompt: string, isJson: boolean): Promise<string> {
   const geminiKey = process.env.GEMINI_API_KEY
   if (!geminiKey || geminiKey === "your_gemini_api_key") {
-    throw new Error("No Gemini API Key available for fallback.")
+    throw new AppError(
+      "No Gemini API Key available for fallback.",
+      HttpStatusCode.SERVICE_UNAVAILABLE,
+      ErrorLayer.SERVICE,
+    )
   }
 
   logger.info("Fallback triggered: Calling Google Gemini API...")
@@ -56,7 +63,11 @@ async function callGeminiFallback(prompt: string, isJson: boolean): Promise<stri
     clearTimeout(timeoutId)
 
     if (!response.ok) {
-      throw new Error(`Gemini API error! Status: ${response.status}`)
+      throw new AppError(
+        `Gemini API error! Status: ${response.status}`,
+        HttpStatusCode.SERVICE_UNAVAILABLE,
+        ErrorLayer.SERVICE,
+      )
     }
 
     interface IGeminiResponse {
@@ -142,7 +153,11 @@ export const aiClient = {
 
       if (!response.ok) {
         const body = await response.text()
-        throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
+        throw new AppError(
+          `HTTP error! Status: ${response.status}. Details: ${body}`,
+          HttpStatusCode.SERVICE_UNAVAILABLE,
+          ErrorLayer.SERVICE,
+        )
       }
 
       interface IChatCompletionResponse {
@@ -164,7 +179,11 @@ export const aiClient = {
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
         logger.error("All AI endpoints failed.", fallbackError.message)
-        throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
+        throw new AppError(
+          "Không thể kết nối đến cả AI cục bộ và Gemini API.",
+          HttpStatusCode.SERVICE_UNAVAILABLE,
+          ErrorLayer.SERVICE,
+        )
       }
     }
 
@@ -238,7 +257,11 @@ export const aiClient = {
 
       if (!response.ok) {
         const body = await response.text()
-        throw new Error(`HTTP error! Status: ${response.status}. Details: ${body}`)
+        throw new AppError(
+          `HTTP error! Status: ${response.status}. Details: ${body}`,
+          HttpStatusCode.SERVICE_UNAVAILABLE,
+          ErrorLayer.SERVICE,
+        )
       }
 
       interface IChatCompletionResponse {
@@ -260,7 +283,11 @@ export const aiClient = {
       } catch (fallbackErr) {
         const fallbackError = fallbackErr as Error
         logger.error("All AI endpoints failed.", fallbackError.message)
-        throw new Error("Không thể kết nối đến cả AI cục bộ và Gemini API.")
+        throw new AppError(
+          "Không thể kết nối đến cả AI cục bộ và Gemini API.",
+          HttpStatusCode.SERVICE_UNAVAILABLE,
+          ErrorLayer.SERVICE,
+        )
       }
     }
 

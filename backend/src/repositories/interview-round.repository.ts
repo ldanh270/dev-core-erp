@@ -1,12 +1,21 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database"
 import type {
   ICreateInterviewRoundInput,
   IUpdateInterviewRoundInput,
 } from "@/types/recruitment.types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { $Enums, Prisma, type PrismaClient } from "@prisma/client"
 
-export class InterviewRoundRepository {
+/**
+ * Prisma-backed repository for recruitment interview rounds, scheduling, and completion updates.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaInterviewRoundRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateInterviewRoundInput): Promise<{ id: string }> {
@@ -33,7 +42,9 @@ export class InterviewRoundRepository {
         where: { id: data.applicationId },
         select: { id: true, status: true },
       })
-      if (!application) throw new Error("Application not found")
+      if (!application) {
+        throw new AppError("Application not found", HttpStatusCode.NOT_FOUND, ErrorLayer.REPOSITORY)
+      }
 
       const interview = await tx.interviewRound.create({
         data: {
@@ -142,7 +153,13 @@ export class InterviewRoundRepository {
         where: { id },
         select: { id: true, applicationId: true, roundNumber: true, status: true },
       })
-      if (!existing) throw new Error("Interview round not found")
+      if (!existing) {
+        throw new AppError(
+          "Interview round not found",
+          HttpStatusCode.NOT_FOUND,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       const nextStatus =
         result === "FAIL"
@@ -270,4 +287,4 @@ export class InterviewRoundRepository {
   }
 }
 
-export const interviewRoundRepository = new InterviewRoundRepository()
+export const interviewRoundRepository = new PrismaInterviewRoundRepository()

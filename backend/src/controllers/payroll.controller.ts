@@ -50,7 +50,7 @@ export class PayrollController {
   async previewEligibleEmployees(req: Request, res: Response) {
     const dto = previewEligibleEmployeesSchema.parse(req.body)
     const result = await this.service.previewEligibleEmployees(dto)
-    res.status(HttpStatusCode.OK).json({ data: result })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
   /**
@@ -63,7 +63,7 @@ export class PayrollController {
     const dto = generatePayrollSchema.parse(req.body)
     const actorId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.generatePayroll(dto, undefined, undefined, actorId)
-    res.status(HttpStatusCode.CREATED).json({ data: payroll })
+    res.status(HttpStatusCode.CREATED).json({ data: payroll, error: null })
   }
 
   /**
@@ -75,7 +75,7 @@ export class PayrollController {
   async getPayroll(req: Request, res: Response) {
     const id = req.params.id as string
     const payroll = await this.service.getPayrollById(id)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -95,7 +95,7 @@ export class PayrollController {
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
     })
-    res.status(HttpStatusCode.OK).json({ data: payrolls })
+    res.status(HttpStatusCode.OK).json({ data: payrolls, error: null })
   }
 
   /**
@@ -110,7 +110,7 @@ export class PayrollController {
     const actorId = (req as IAuthenticatedRequest).user.empId
     const dto = updateColumnFormulaSchema.parse(req.body)
     const matrix = await this.service.updateColumnFormula(payrollId, itemId, dto, actorId)
-    res.status(HttpStatusCode.OK).json({ data: matrix })
+    res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
   }
 
   /**
@@ -132,7 +132,7 @@ export class PayrollController {
       dto,
       actorId,
     )
-    res.status(HttpStatusCode.OK).json({ data: matrix })
+    res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
   }
 
   /**
@@ -146,7 +146,7 @@ export class PayrollController {
     const actorId = (req as IAuthenticatedRequest).user.empId
     const dto = recalculatePayrollSchema.parse(req.body)
     const matrix = await this.service.recalculatePayroll(payrollId, dto, actorId)
-    res.status(HttpStatusCode.OK).json({ data: matrix })
+    res.status(HttpStatusCode.OK).json({ data: matrix, error: null })
   }
 
   /**
@@ -158,7 +158,7 @@ export class PayrollController {
   async getAuditLogs(req: Request, res: Response) {
     const payrollId = req.params.id as string
     const logs = await this.service.getAuditLogs(payrollId)
-    res.status(HttpStatusCode.OK).json({ data: logs })
+    res.status(HttpStatusCode.OK).json({ data: logs, error: null })
   }
 
   /**
@@ -171,7 +171,7 @@ export class PayrollController {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.submitPayroll(id, actorId)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -184,7 +184,7 @@ export class PayrollController {
     const id = req.params.id as string
     const approverId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.approvePayroll(id, approverId)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -198,7 +198,7 @@ export class PayrollController {
     const approverId = (req as IAuthenticatedRequest).user.empId
     const { reason } = rejectPayrollSchema.parse(req.body)
     const payroll = await this.service.rejectPayroll(id, approverId, reason)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -211,7 +211,7 @@ export class PayrollController {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.reopenPayroll(id, actorId)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -224,7 +224,7 @@ export class PayrollController {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId
     const payroll = await this.service.markPayrollPaid(id, actorId)
-    res.status(HttpStatusCode.OK).json({ data: payroll })
+    res.status(HttpStatusCode.OK).json({ data: payroll, error: null })
   }
 
   /**
@@ -250,7 +250,7 @@ export class PayrollController {
     const payrollId = req.params.id as string
     const empId = req.params.empId as string
     const payslip = await this.service.getPayslip(payrollId, empId)
-    res.status(HttpStatusCode.OK).json({ data: payslip })
+    res.status(HttpStatusCode.OK).json({ data: payslip, error: null })
   }
 
   /**
@@ -262,7 +262,7 @@ export class PayrollController {
   async getMyPayslips(req: Request, res: Response) {
     const employeeId = (req as IAuthenticatedRequest).user.empId
     const payslips = await this.service.getMyPayslips(employeeId)
-    res.status(HttpStatusCode.OK).json({ data: payslips })
+    res.status(HttpStatusCode.OK).json({ data: payslips, error: null })
   }
 
   /**
@@ -281,7 +281,7 @@ export class PayrollController {
       checkInAt: req.body.checkInAt ?? null,
       checkOutAt: req.body.checkOutAt ?? null,
     })
-    res.status(HttpStatusCode.CREATED).json({ data: feedback })
+    res.status(HttpStatusCode.CREATED).json({ data: feedback, error: null })
   }
 
   /**
@@ -293,6 +293,6 @@ export class PayrollController {
   async getEmployeePayslips(req: Request, res: Response) {
     const employeeId = req.params.empId as string
     const payslips = await this.service.getMyPayslips(employeeId)
-    res.status(HttpStatusCode.OK).json({ data: payslips })
+    res.status(HttpStatusCode.OK).json({ data: payslips, error: null })
   }
 }

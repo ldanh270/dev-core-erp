@@ -42,7 +42,7 @@ export class PayrollAdjustmentController {
     if (typeof search === "string") filter.search = search
 
     const items = await this.service.listAdjustments(filter)
-    res.status(HttpStatusCode.OK).json({ data: items })
+    res.status(HttpStatusCode.OK).json({ data: items, error: null })
   }
 
   /**
@@ -54,7 +54,7 @@ export class PayrollAdjustmentController {
   async previewAdjustment(req: Request, res: Response) {
     const dto = createPayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.previewAdjustment(dto)
-    res.status(HttpStatusCode.OK).json({ data: result })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
   /**
@@ -67,7 +67,7 @@ export class PayrollAdjustmentController {
     const actorId = (req as IAuthenticatedRequest).user.empId
     const dto = createPayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.createAdjustment(dto, actorId)
-    res.status(HttpStatusCode.CREATED).json({ data: result })
+    res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
   }
 
   /**
@@ -81,7 +81,7 @@ export class PayrollAdjustmentController {
     const actorId = (req as IAuthenticatedRequest).user.empId
     const dto = updatePayrollAdjustmentSchema.parse(req.body)
     const result = await this.service.updateAdjustment(id, dto, actorId)
-    res.status(HttpStatusCode.OK).json({ data: result })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
   /**
@@ -94,6 +94,6 @@ export class PayrollAdjustmentController {
     const id = req.params.id as string
     const actorId = (req as IAuthenticatedRequest).user.empId
     const result = await this.service.deleteAdjustment(id, actorId)
-    res.status(HttpStatusCode.OK).json({ data: result })
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 }

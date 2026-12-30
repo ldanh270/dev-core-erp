@@ -1,7 +1,10 @@
 import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config"
 import type { IGoogleFormFieldDefinition } from "@/configs/rules/google-form.config"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { prisma } from "@/libs/database"
 import type { UpdateJobPostingInput } from "@/schemas/recruitment.schema"
+import { AppError } from "@/utils/error.util.ts"
 
 import {
   type PostingStatus,
@@ -26,7 +29,7 @@ export interface IListJobPostingsQuery {
  * @pattern Repository
  * @layer Repository
  */
-export class JobPostingRepository {
+export class PrismaJobPostingRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   create(
@@ -117,7 +120,11 @@ export class JobPostingRepository {
         tx.recruitmentPipelineStage.findUniqueOrThrow({ where: { id: fallbackStageId } }),
       ])
       if (stage.id === fallback.id || stage.postingId !== fallback.postingId) {
-        throw new Error("Giai đoạn thay thế phải thuộc cùng bài đăng tuyển dụng")
+        throw new AppError(
+          "Giai đoạn thay thế phải thuộc cùng bài đăng tuyển dụng",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
       await tx.recruitmentApplication.updateMany({
         where: { pipelineStageId: id },
@@ -158,7 +165,11 @@ export class JobPostingRepository {
         new Set(stageIds).size !== stageIds.length ||
         stages.some((stage) => !stageIds.includes(stage.id))
       ) {
-        throw new Error("Danh sách thứ tự giai đoạn không hợp lệ")
+        throw new AppError(
+          "Danh sách thứ tự giai đoạn không hợp lệ",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
       const currentMax = await tx.recruitmentPipelineStage.aggregate({
         where: { postingId },
@@ -191,8 +202,13 @@ export class JobPostingRepository {
         tx.recruitmentApplication.findUniqueOrThrow({ where: { id: applicationId } }),
         tx.recruitmentPipelineStage.findUniqueOrThrow({ where: { id: pipelineStageId } }),
       ])
-      if (application.postingId !== stage.postingId)
-        throw new Error("Ứng viên và giai đoạn không thuộc cùng bài đăng")
+      if (application.postingId !== stage.postingId) {
+        throw new AppError(
+          "Ứng viên và giai đoạn không thuộc cùng bài đăng",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       return tx.recruitmentApplication.update({
         where: { id: applicationId },
         data: { pipelineStageId },
@@ -210,7 +226,13 @@ export class JobPostingRepository {
         where: { requisitionId: posting.requisitionId, isDefault: true },
         orderBy: { position: "asc" },
       })
-      if (!defaultStage) throw new Error("Bài đăng chưa có giai đoạn mặc định")
+      if (!defaultStage) {
+        throw new AppError(
+          "Bài đăng chưa có giai đoạn mặc định",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       const createdCandidate = await tx.candidate.create({ data: candidate })
       return tx.recruitmentApplication.create({
         data: {
@@ -386,4 +408,4 @@ export class JobPostingRepository {
   }
 }
 
-export const jobPostingRepository = new JobPostingRepository()
+export const jobPostingRepository = new PrismaJobPostingRepository()

@@ -279,11 +279,11 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "TERMINATED") {
+    if (existing.status === CONTRACT_STATUS.TERMINATED) {
       throw new AppError("Contract already terminated", HttpStatusCode.CONFLICT, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "RENEWED") {
+    if (existing.status === CONTRACT_STATUS.RENEWED) {
       throw new AppError(
         "Cannot terminate renewed contract",
         HttpStatusCode.BAD_REQUEST,
@@ -321,7 +321,7 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (!["active", "expired"].includes(existing.status)) {
+    if (existing.status !== CONTRACT_STATUS.ACTIVE && existing.status !== CONTRACT_STATUS.EXPIRED) {
       throw new AppError(
         "Can only renew active or expired contracts",
         HttpStatusCode.BAD_REQUEST,
@@ -349,7 +349,7 @@ export class EmployeeContractService implements IEmployeeContractService {
       throw new AppError("Contract not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
-    if (existing.status === "ACTIVE") {
+    if (existing.status === CONTRACT_STATUS.ACTIVE) {
       throw new AppError(
         "Cannot delete active contract. Terminate it first.",
         HttpStatusCode.BAD_REQUEST,

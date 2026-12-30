@@ -8,8 +8,8 @@ export const APPLICATION_NOTIFICATION = {
     title: "Tạo đơn thành công",
     /**
      * Formats the submission receipt.
-     * @param {string} type - Application type shown to the recipient.
-     * @returns {string} Notification body.
+     * @param type - Application type shown to the recipient.
+     * @returns Notification body.
      */
     message: (type: string) => `Đơn (${type}) của bạn đã được gửi.`,
   },
@@ -17,8 +17,8 @@ export const APPLICATION_NOTIFICATION = {
     title: "Có đơn mới cần duyệt",
     /**
      * Formats the request to review an application.
-     * @param {string} type - Application type shown to the recipient.
-     * @returns {string} Notification body.
+     * @param type - Application type shown to the recipient.
+     * @returns Notification body.
      */
     message: (type: string) => `Có đơn mới (${type}) cần bạn phê duyệt.`,
   },
@@ -30,8 +30,8 @@ export const APPLICATION_NOTIFICATION = {
     title: "Đơn đã được phê duyệt",
     /**
      * Formats the approval outcome.
-     * @param {string} type - Application type shown to the recipient.
-     * @returns {string} Notification body.
+     * @param type - Application type shown to the recipient.
+     * @returns Notification body.
      */
     message: (type: string) => `Đơn (${type}) của bạn đã được phê duyệt.`,
   },
@@ -39,8 +39,8 @@ export const APPLICATION_NOTIFICATION = {
     title: "Đơn bị từ chối",
     /**
      * Formats the rejection outcome.
-     * @param {string} type - Application type shown to the recipient.
-     * @returns {string} Notification body.
+     * @param type - Application type shown to the recipient.
+     * @returns Notification body.
      */
     message: (type: string) => `Đơn (${type}) của bạn đã bị từ chối. Xem chi tiết trong đơn.`,
   },

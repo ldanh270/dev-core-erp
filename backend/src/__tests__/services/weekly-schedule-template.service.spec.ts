@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 import { WEEKLY_SCHEDULE_MESSAGES } from "@/configs/messages/weekly-schedule.message.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type { IEmployeeRepository } from "@/types/employee.types.ts"
 import type { IEmployeeShiftRepository, IShiftScheduleRepository } from "@/types/shift.types.ts"
@@ -428,7 +429,11 @@ describe("WeeklyScheduleTemplateService", () => {
 
     it("UTCID03 - propagates AppError from repository list", async () => {
       // Arrange
-      const error = new AppError("forbidden list", 500, "service")
+      const error = new AppError(
+        "forbidden list",
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
       templateRepo.listAll.mockRejectedValue(error)
 
       // Act
@@ -437,8 +442,8 @@ describe("WeeklyScheduleTemplateService", () => {
       // Assert
       await expect(act).rejects.toMatchObject({
         message: "forbidden list",
-        statusCode: 500,
-        source: "service",
+        statusCode: HttpStatusCode.INTERNAL_SERVER_ERROR,
+        source: ErrorLayer.SERVICE,
       })
       expect(templateRepo.listAll).toHaveBeenCalledTimes(1)
     })

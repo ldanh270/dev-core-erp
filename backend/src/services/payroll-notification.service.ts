@@ -28,8 +28,8 @@ export class PayrollNotificationService {
   /**
    * Sets up payroll recipient lookup and notification delivery.
    *
-   * @param {{ findApproverIds(): Promise<string[]> }} approvers - Lookup for employees authorized to approve payroll.
-   * @param {typeof eventBus} [bus] - Event bus for delivery to notification subscribers.
+   * @param } approvers - Lookup for employees authorized to approve payroll.
+   * @param [bus] - Event bus for delivery to notification subscribers.
    */
   constructor(
     private readonly approvers: { findApproverIds(): Promise<string[]> },
@@ -39,9 +39,9 @@ export class PayrollNotificationService {
   /**
    * Alerts employees about new payslips and eligible approvers about payroll awaiting review.
    *
-   * @param {GeneratedPayroll} payroll - The committed payroll record.
-   * @param {readonly string[]} employeeIds - Employees whose payslips were created.
-   * @returns {void}
+   * @param payroll - The committed payroll record.
+   * @param employeeIds - Employees whose payslips were created.
+   * @returns
    */
   notifyGeneratedPayroll(payroll: GeneratedPayroll, employeeIds: readonly string[]): void {
     /**
@@ -81,9 +81,9 @@ export class PayrollNotificationService {
   /**
    * Sends the payroll review alert to each authorized approver.
    *
-   * @param {string} period - Display label for the payroll period.
-   * @param {string} query - Serialized query string linking to the payroll record.
-   * @returns {Promise<void>} Resolves after the approval events are published.
+   * @param period - Display label for the payroll period.
+   * @param query - Serialized query string linking to the payroll record.
+   * @returns Resolves after the approval events are published.
    */
   private async notifyApprovers(period: string, query: string): Promise<void> {
     const approverIds = await this.approvers.findApproverIds()

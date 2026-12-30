@@ -1,13 +1,7 @@
 import { RECRUITMENT_POSTING_ACTIVITY_TYPE } from "@/configs/entities/recruitment.config"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config"
-import {
-  FRONTEND_URL,
-  buildGoogleAuthUrl,
-  exchangeGoogleCode,
-  getGoogleOAuthConfig,
-  getGoogleOAuthRedirectUri,
-} from "@/configs/system/oauth-google.config"
+import { FRONTEND_URL } from "@/configs/system/oauth-google.config"
 import type { IAuthRequest } from "@/middlewares/auth.middleware"
 import {
   approveRequisitionSchema,
@@ -52,11 +46,16 @@ import { recruitmentPostingActivityService } from "@/services/recruitment-postin
 import { scorecardService } from "@/services/scorecard.service"
 import type { IApiResponse } from "@/types"
 import { AppError } from "@/utils/error.util"
-import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util"
 
 import { NextFunction, Response } from "express"
 import { z } from "zod"
 
+/**
+ * HTTP controller handling recruitment workflows: requisitions, postings, candidates,
+ * applications, Kanban stages, interviews, scorecards, offers, background checks, and OAuth connectors.
+ *
+ * @layer Controller
+ */
 export class RecruitmentController {
   private parseQuery = <T>(schema: z.ZodSchema<T>, query: Record<string, unknown>) => {
     const result = schema.safeParse(query)
@@ -436,7 +435,7 @@ export class RecruitmentController {
         .filter((application) => Boolean(application.postingId))
         .map((application) => {
           // postingId is truthy because of the filter above.
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- Validated non-empty by preceding guard check
           const postingId = application.postingId!
           return recruitmentPostingActivityService.record(
             postingId,
@@ -748,22 +747,24 @@ export class RecruitmentController {
     this.sendSuccess(res, result)
   }
 
-  deleteOAuthAccount = async (req: IAuthRequest, res: Response, next: NextFunction) => {
+  deleteOAuthAccount = async (req: IAuthRequest, res: Response, _next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     await recruitmentOAuthAccountService.delete(
       userId,
       (req.params.id || req.params.channel) as string,
     )
-    res.status(204).send()
+    res.status(HttpStatusCode.NO_CONTENT).send()
   }
 
   // Google OAuth Flow
 
   /**
-   * Initiate Google OAuth flow. Returns redirect URL for frontend to navigate to.
-   * State param contains userId + channel + name to persist after callback.
+   * Initiates the Google OAuth flow and returns the provider authorization URL.
+   *
+   * @param req - Authenticated request carrying `channel`, `name`, and optional `accountId` query params.
+   * @param res - Express response returning `{ authUrl }`.
    */
-  initiateGoogleOAuth = async (req: IAuthRequest, res: Response, next: NextFunction) => {
+  initiateGoogleOAuth = async (req: IAuthRequest, res: Response, _next: NextFunction) => {
     const userId = this.getActorEmployeeId(req)
     const { channel, name, accountId } = req.query as {
       channel?: string
@@ -778,94 +779,28 @@ export class RecruitmentController {
       )
     }
 
-    let config = getGoogleOAuthConfig()
-    if (accountId) {
-      const existingAccount = await recruitmentOAuthAccountService.getByIdWithCredentials(accountId)
-      if (existingAccount && existingAccount.userId === userId && existingAccount.clientId) {
-        config = {
-          clientId: existingAccount.clientId,
-          clientSecret: existingAccount.clientSecret,
-          redirectUri: config?.redirectUri ?? getGoogleOAuthRedirectUri(),
-        }
-      }
-    }
-
-    const state = await createOAuthState({ userId, channel, name, accountId })
-    const authUrl = buildGoogleAuthUrl(state, config)
-
-    this.sendSuccess(res, { authUrl })
+    const result = await recruitmentOAuthAccountService.initiateGoogleOAuthFlow(userId, {
+      channel,
+      name,
+      accountId,
+    })
+    this.sendSuccess(res, result)
   }
 
   /**
-   * Handle Google OAuth callback. Exchange code for tokens and save to DB.
-   * Redirects to frontend with success/error status.
+   * Handles the Google OAuth callback redirect by delegating token exchange and persistence
+   * to `recruitmentOAuthAccountService`, then redirecting back to the frontend accounts page.
+   *
+   * @param req - Express request carrying Google OAuth callback query parameters.
+   * @param res - Express response issuing a browser redirect to the frontend status URL.
    */
   handleGoogleOAuthCallback = async (req: IAuthRequest, res: Response, _next: NextFunction) => {
-    const { code, state, error } = req.query as {
+    const query = req.query as {
       code?: string
       state?: string
       error?: string
     }
-    if (!state || (!code && !error)) {
-      this.redirectToOAuthAccounts(res, "error", "missing_params")
-      return
-    }
-
-    try {
-      const { userId, channel, name, accountId } = await consumeOAuthState(state)
-      if (error) {
-        this.redirectToOAuthAccounts(res, "error", error)
-        return
-      }
-      if (!code) {
-        this.redirectToOAuthAccounts(res, "error", "missing_code")
-        return
-      }
-
-      let config = getGoogleOAuthConfig()
-      if (accountId) {
-        const existingAccount =
-          await recruitmentOAuthAccountService.getByIdWithCredentials(accountId)
-        if (
-          existingAccount &&
-          existingAccount.userId === userId &&
-          existingAccount.clientId &&
-          existingAccount.clientSecret
-        ) {
-          config = {
-            clientId: existingAccount.clientId,
-            clientSecret: existingAccount.clientSecret,
-            redirectUri: config?.redirectUri ?? getGoogleOAuthRedirectUri(),
-          }
-        }
-      }
-
-      if (!config) {
-        this.redirectToOAuthAccounts(res, "error", "missing_google_oauth_config")
-        return
-      }
-
-      // Exchange code for tokens
-      const tokens = await exchangeGoogleCode(code, config)
-
-      // Save to database with userId
-      await recruitmentOAuthAccountService.saveFromOAuthFlow(
-        userId,
-        channel,
-        name,
-        {
-          clientId: config.clientId,
-          clientSecret: config.clientSecret,
-          refreshToken: tokens.refreshToken,
-        },
-        accountId,
-      )
-
-      this.redirectToOAuthAccounts(res, "success", "connected")
-      return
-    } catch {
-      this.redirectToOAuthAccounts(res, "error", "token_exchange_failed")
-      return
-    }
+    const outcome = await recruitmentOAuthAccountService.completeGoogleOAuthCallback(query)
+    this.redirectToOAuthAccounts(res, outcome.status, outcome.reason)
   }
 }

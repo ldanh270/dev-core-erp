@@ -1,4 +1,6 @@
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { PERMISSION_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
   ICreatePermissionDto,
@@ -8,6 +10,7 @@ import {
   IPermissionRepository,
   IUpdatePermissionDto,
 } from "@/types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Prisma, PrismaClient, Permission as PrismaPermission } from "@prisma/client"
 
@@ -214,7 +217,11 @@ export class PrismaPermissionRepository extends BaseRepository implements IPermi
         where: { permissionId: id },
       })
       if (assignmentsCount > 0) {
-        throw new Error(PERMISSION_ERROR_CODES.ASSIGNED)
+        throw new AppError(
+          PERMISSION_ERROR_CODES.ASSIGNED,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       await tx.permission.update({

@@ -1,7 +1,14 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config"
+import {
+  buildGoogleAuthUrl,
+  exchangeGoogleCode,
+  getGoogleOAuthConfig,
+  getGoogleOAuthRedirectUri,
+} from "@/configs/system/oauth-google.config"
 import { recruitmentOAuthAccountRepository } from "@/repositories/recruitment-oauth-account.repository"
 import { AppError } from "@/utils/error.util"
+import { consumeOAuthState, createOAuthState } from "@/utils/oauth-state.util"
 
 import { RecruitmentOAuthAccount } from "@prisma/client"
 
@@ -181,6 +188,97 @@ export class RecruitmentOAuthAccountService {
       accountId,
     )
     return toPublicOAuthAccount(account)
+  }
+
+  /**
+   * Builds the Google OAuth authorization redirect URL and persists a single-use signed state nonce.
+   *
+   * @param userId - CUID of the employee initiating the OAuth handshake.
+   * @param input - Recruitment channel, display label, and optional existing account CUID for reconnects.
+   * @returns Redirect URL to launch the Google OAuth consent screen.
+   */
+  async initiateGoogleOAuthFlow(
+    userId: string,
+    input: { channel: string; name: string; accountId?: string },
+  ): Promise<{ authUrl: string }> {
+    const config = await this.resolveGoogleOAuthConfig(userId, input.accountId)
+    const state = await createOAuthState({
+      userId,
+      channel: input.channel,
+      name: input.name,
+      accountId: input.accountId,
+    })
+    return { authUrl: buildGoogleAuthUrl(state, config) }
+  }
+
+  /**
+   * Completes the Google OAuth redirect callback by verifying single-use state, exchanging the
+   * authorization code for tokens, and saving the encrypted connector account.
+   *
+   * @param query - Query parameters returned by Google OAuth (`code`, `state`, `error`).
+   * @returns Redirect status and reason token for the frontend OAuth accounts page.
+   */
+  async completeGoogleOAuthCallback(query: {
+    code?: string
+    state?: string
+    error?: string
+  }): Promise<{ status: "success" | "error"; reason: string }> {
+    const { code, state, error } = query
+    if (!state || (!code && !error)) {
+      return { status: "error", reason: "missing_params" }
+    }
+
+    try {
+      const { userId, channel, name, accountId } = await consumeOAuthState(state)
+      if (error) {
+        return { status: "error", reason: error }
+      }
+      if (!code) {
+        return { status: "error", reason: "missing_code" }
+      }
+
+      const config = await this.resolveGoogleOAuthConfig(userId, accountId)
+      if (!config) {
+        return { status: "error", reason: "missing_google_oauth_config" }
+      }
+
+      const tokens = await exchangeGoogleCode(code, config)
+      await this.saveFromOAuthFlow(
+        userId,
+        channel,
+        name,
+        {
+          clientId: config.clientId,
+          clientSecret: config.clientSecret,
+          refreshToken: tokens.refreshToken,
+        },
+        accountId,
+      )
+
+      return { status: "success", reason: "connected" }
+    } catch {
+      return { status: "error", reason: "token_exchange_failed" }
+    }
+  }
+
+  private async resolveGoogleOAuthConfig(userId: string, accountId?: string) {
+    let config = getGoogleOAuthConfig()
+    if (accountId) {
+      const existingAccount = await this.getByIdWithCredentials(accountId)
+      if (
+        existingAccount &&
+        existingAccount.userId === userId &&
+        existingAccount.clientId &&
+        existingAccount.clientSecret
+      ) {
+        config = {
+          clientId: existingAccount.clientId,
+          clientSecret: existingAccount.clientSecret,
+          redirectUri: config?.redirectUri ?? getGoogleOAuthRedirectUri(),
+        }
+      }
+    }
+    return config
   }
 }
 

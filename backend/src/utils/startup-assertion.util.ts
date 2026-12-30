@@ -1,3 +1,4 @@
+import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
 import { getSeedPassword } from "@/scripts/seeders/seed-password.util.ts"
@@ -97,15 +98,15 @@ export async function bootstrapAdmin(): Promise<void> {
         username: "admin",
         email: "admin@company.com",
         passwordHash: defaultPasswordHash,
-        status: "ACTIVE",
+        status: EMPLOYEE_STATUS.ACTIVE,
         position: "Administrator",
       },
     })
     logger.info("[created] employee 'admin' with password from SEED_PASSWORD.")
-  } else if (adminEmployee.status !== "ACTIVE") {
+  } else if (adminEmployee.status !== EMPLOYEE_STATUS.ACTIVE) {
     adminEmployee = await prisma.employee.update({
       where: { id: adminEmployee.id },
-      data: { status: "ACTIVE" },
+      data: { status: EMPLOYEE_STATUS.ACTIVE },
     })
     logger.info("[updated] employee 'admin' reactivated.")
   }

@@ -4,9 +4,9 @@ export const OAUTH_STATE_SECRET = process.env.OAUTH_STATE_SECRET || ACCESS_TOKEN
 /** 32-byte base64 key used to encrypt third-party OAuth credentials at rest. */
 export const OAUTH_CREDENTIAL_ENCRYPTION_KEY = process.env.OAUTH_CREDENTIAL_ENCRYPTION_KEY || ""
 
-export const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000 // 15 phút
+export const ACCESS_TOKEN_TTL_MS = 15 * 60 * 1000 // 15 minutes
 export const ACCESS_TOKEN_TTL = "15m"
-export const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 ngày
+export const REFRESH_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 export const REFRESH_TOKEN_TTL = "7d"
 export const ACTIVITY_LOG_TTL = 90 * 24 * 60 * 60 * 1000 // 90 days
 export const PASSWORD_RESET_TTL = 5 * 60 * 1000 // 5 mins

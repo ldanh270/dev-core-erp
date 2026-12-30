@@ -10,7 +10,7 @@ import { RecruitmentChannel } from "@prisma/client"
  * @pattern Repository
  * @layer Repository
  */
-export class RecruitmentOAuthAccountRepository {
+export class PrismaRecruitmentOAuthAccountRepository {
   create(
     userId: string,
     data: {
@@ -124,4 +124,4 @@ export class RecruitmentOAuthAccountRepository {
   }
 }
 
-export const recruitmentOAuthAccountRepository = new RecruitmentOAuthAccountRepository()
+export const recruitmentOAuthAccountRepository = new PrismaRecruitmentOAuthAccountRepository()

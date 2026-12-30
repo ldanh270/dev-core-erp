@@ -12,6 +12,11 @@ import { AppError } from "@/utils/error.util.ts"
 import { EmployeeSalaryConfig } from "@prisma/client"
 import { PrismaClient } from "@prisma/client"
 
+/**
+ * Business service managing employee salary configurations, effective-date history, and bulk updates.
+ *
+ * @layer Service
+ */
 export class EmployeeSalaryConfigService implements IEmployeeSalaryConfigService {
   constructor(
     private configRepo: IEmployeeSalaryConfigRepository,

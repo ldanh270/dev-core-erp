@@ -109,6 +109,11 @@ export interface IFormulaEngineService {
   listSupportedFunctions(): readonly IExcelFunctionMetadata[]
 }
 
+/**
+ * Domain error thrown when a payroll HyperFormula expression fails syntax, reference, or evaluation checks.
+ *
+ * @layer Service
+ */
 export class FormulaEvaluationError extends Error {
   constructor(
     message: string,

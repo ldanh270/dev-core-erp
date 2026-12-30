@@ -2647,11 +2647,13 @@ model NotificationRecipientState {
 // Module: Chat
 // Direct and group conversations with employee, project, and task mentions.
 
+/// Classification of a chat conversation thread (direct message, group, or project channel).
 enum ConversationType {
   DIRECT
   GROUP
 }
 
+/// Payload kind of a persisted chat message (text, file attachment, image, or system event).
 enum ChatMessageType {
   TEXT
   IMAGE

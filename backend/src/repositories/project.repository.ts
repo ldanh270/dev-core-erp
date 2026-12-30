@@ -28,6 +28,12 @@ type PrismaProjectWithRelations = Prisma.ProjectGetPayload<{
   include: typeof PROJECT_DEFAULT_INCLUDE
 }>
 
+/**
+ * Prisma-backed repository for project CRUD, team memberships, and dashboard overview aggregations.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaProjectRepository extends BaseRepository implements IProjectRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)

@@ -13,7 +13,7 @@ import { Prisma, type PrismaClient } from "@prisma/client"
  * @pattern Repository
  * @layer Repository
  */
-export class CandidateRepository {
+export class PrismaCandidateRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateCandidateInput): Promise<{ id: string }> {
@@ -115,4 +115,4 @@ export class CandidateRepository {
   }
 }
 
-export const candidateRepository = new CandidateRepository()
+export const candidateRepository = new PrismaCandidateRepository()
