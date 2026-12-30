@@ -28,5 +28,5 @@ import "./24-data-warehouse-project-demo.seeder.ts"
 
 export { registry } from "./seeder.registry.ts"
 export type { ISeeder } from "./seeder.interface.ts"
-export type { SeedContext } from "./seed-context.ts"
+export type { ISeedContext } from "./seed-context.ts"
 export { createEmptyContext } from "./seed-context.ts"

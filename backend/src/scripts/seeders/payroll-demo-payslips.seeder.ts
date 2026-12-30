@@ -5,14 +5,14 @@ import {
   payrollDemoSalaryConfigInclude,
   summarizePayrollDemoAttendance,
 } from "@/scripts/seeders/payroll-demo-payslip.util.ts"
-import { SeedContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 
 export class PayslipsSeeder implements ISeeder {
   readonly name = "Payslips"
   readonly order = 16
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding payslips (with PayrollItem snapshot columns & Header rollup)...")
     if (context.employees.length === 0 || context.payrollIds.length === 0)
       throw new Error("Missing required context (employees or payrolls).")

@@ -1,4 +1,4 @@
-export interface SeedContext {
+export interface ISeedContext {
   isFreshSeed?: boolean
   adminId: string
   employees: Array<{ id: string; position: string | null; username: string }>
@@ -12,7 +12,7 @@ export interface SeedContext {
   projectIds: string[]
 }
 
-export function createEmptyContext(): SeedContext {
+export function createEmptyContext(): ISeedContext {
   return {
     adminId: "",
     employees: [],

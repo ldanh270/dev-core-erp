@@ -12,7 +12,7 @@ import {
   TASK_TRACKER,
 } from "@/configs/entities/project.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { SeedContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -444,7 +444,7 @@ export class DataWarehouseProjectDemoSeeder implements ISeeder {
   readonly name = "DataWarehouseProjectDemo"
   readonly order = 18.3
 
-  async run(_context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(_context: ISeedContext): Promise<Partial<ISeedContext>> {
     await seedDataWarehouseProjectDemo()
     return {}
   }

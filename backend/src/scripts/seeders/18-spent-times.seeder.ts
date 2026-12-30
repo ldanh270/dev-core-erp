@@ -4,7 +4,7 @@ import {
   SPENT_TIME_WORK_TIME_TYPE,
 } from "@/configs/entities/project.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -12,7 +12,7 @@ export class SpentTimesSeeder implements ISeeder {
   readonly name = "SpentTimes"
   readonly order = 18
 
-  async run(_context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(_context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding spent time approval samples...")
 
     const teamLeader = await prisma.employee.findFirst({ where: { username: "team_leader" } })

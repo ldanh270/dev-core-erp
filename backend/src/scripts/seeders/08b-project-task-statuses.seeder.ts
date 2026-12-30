@@ -1,7 +1,7 @@
 import { DEFAULT_PROJECT_TASK_STATUSES } from "@/configs/entities/project.config.ts"
 import { SEEDER_CONFIGS } from "@/configs/system/seeder.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { SeedContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -9,7 +9,7 @@ export class ProjectTaskStatusesSeeder implements ISeeder {
   readonly name = SEEDER_CONFIGS.PROJECT_TASK_STATUSES.NAME
   readonly order = SEEDER_CONFIGS.PROJECT_TASK_STATUSES.ORDER
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding project task statuses...")
 
     const projectIds = context.projectIds || []

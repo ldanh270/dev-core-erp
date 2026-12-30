@@ -6,7 +6,7 @@ import {
 } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { getSeedPassword } from "@/scripts/seeders/seed-password.util.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
@@ -18,7 +18,7 @@ export class EmployeesSeeder implements ISeeder {
   readonly name = "Employees"
   readonly order = 1
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding employees...")
 
     // Ensure all 5 core role accounts exist (especially since seed-all clears the DB)
