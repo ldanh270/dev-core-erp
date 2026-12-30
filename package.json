@@ -39,9 +39,11 @@
     "quality:codacy": "nr lint:codacy",
     "format": "prettier --write \"backend/src/**/*.{ts,js,json}\" \"frontend/src/**/*.{ts,tsx,js,jsx,css,json}\"",
     "format:check": "prettier --check \"backend/src/**/*.{ts,js,json}\" \"frontend/src/**/*.{ts,tsx,js,jsx,css,json}\"",
-    "typecheck": "concurrently \"nr typecheck:backend\" \"nr typecheck:frontend\"",
+    "typecheck": "concurrently \"nr typecheck:backend\" \"nr typecheck:frontend\" \"nr typecheck:mcp\" \"nr typecheck:gateway\"",
     "typecheck:backend": "cd backend && nr typecheck",
     "typecheck:frontend": "cd frontend && nr typecheck",
+    "typecheck:mcp": "cd mcp-server && nr typecheck",
+    "typecheck:gateway": "cd agent-gateway && nr typecheck",
     "lint": "nr lint:codacy",
     "check:all": "nr format:check && nr typecheck && nr lint"
   },

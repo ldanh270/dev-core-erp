@@ -1,6 +1,6 @@
 import { createOpenAI } from "@ai-sdk/openai"
-import type { CoreMessage, CoreTool } from "ai"
-import { streamText } from "ai"
+import type { ModelMessage, ToolSet } from "ai"
+import { stepCountIs, streamText } from "ai"
 
 import { env } from "../config/env.js"
 export { convertMcpToolsToAiSdk } from "./mcp-tool-converter.js"
@@ -22,15 +22,15 @@ const MAX_AGENT_STEPS = 5
 
 /** Input parameters for running a single LLM agent turn. */
 export interface IGenerateOptions {
-  history: CoreMessage[]
-  tools: Record<string, CoreTool>
+  history: ModelMessage[]
+  tools: ToolSet
   abortSignal?: AbortSignal
 }
 
 /** Output produced by an LLM agent turn, including intermediate tool messages. */
 export interface IGenerateResult {
   text: string
-  messages: CoreMessage[]
+  messages: ModelMessage[]
 }
 
 /** Contract for LLM completion providers supporting multi-step tool execution. */
@@ -65,7 +65,7 @@ export class LlmService implements ILlmService {
       system: SYSTEM_PROMPT,
       messages: history,
       tools,
-      maxSteps: MAX_AGENT_STEPS,
+      stopWhen: stepCountIs(MAX_AGENT_STEPS),
       ...(abortSignal !== undefined && { abortSignal }),
     })
 
@@ -74,7 +74,7 @@ export class LlmService implements ILlmService {
     const [text, response] = await Promise.all([result.text, result.response])
     return {
       text,
-      messages: response.messages as CoreMessage[],
+      messages: response.messages as ModelMessage[],
     }
   }
 }

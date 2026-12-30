@@ -1,4 +1,4 @@
-import type { CoreMessage } from "ai"
+import type { ModelMessage } from "ai"
 import type { Context } from "telegraf"
 
 import { env } from "../config/env.js"
@@ -35,8 +35,8 @@ export function createAgentMessageHandler(deps: IAgentHandlerDeps) {
     await ctx.sendChatAction("typing")
 
     const history = await deps.redisService.getHistory(userId)
-    const userMessage: CoreMessage = { role: "user", content: userText }
-    const currentMessages: CoreMessage[] = [...history, userMessage]
+    const userMessage: ModelMessage = { role: "user", content: userText }
+    const currentMessages: ModelMessage[] = [...history, userMessage]
 
     const mcpTools = await deps.mcpService.getTools()
     const aiTools = convertMcpToolsToAiSdk(mcpTools, async (toolName, toolArgs) => {

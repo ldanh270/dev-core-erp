@@ -1,4 +1,4 @@
-import { type CoreMessage } from "ai"
+import { type ModelMessage } from "ai"
 import { Redis } from "ioredis"
 
 import { env } from "../config/env.js"
@@ -38,8 +38,8 @@ export interface IRedisService {
   setSession(userId: string, sessionId: string): Promise<void>
   deleteSession(userId: string): Promise<void>
 
-  getHistory(userId: string): Promise<CoreMessage[]>
-  appendHistory(userId: string, messages: CoreMessage[]): Promise<void>
+  getHistory(userId: string): Promise<ModelMessage[]>
+  appendHistory(userId: string, messages: ModelMessage[]): Promise<void>
   clearHistory(userId: string): Promise<void>
 
   getPendingLogin(userId: string): Promise<string | null>
@@ -125,12 +125,12 @@ export class RedisService implements IRedisService {
    * Retrieves the bounded conversation message history for a Telegram user.
    *
    * @param userId - Telegram user identifier.
-   * @returns Chronological `CoreMessage` array, or an empty array when no history exists.
+   * @returns Chronological `ModelMessage` array, or an empty array when no history exists.
    */
-  async getHistory(userId: string): Promise<CoreMessage[]> {
+  async getHistory(userId: string): Promise<ModelMessage[]> {
     const raw = await this.client.get(KEYS.history(userId))
     if (!raw) return []
-    return JSON.parse(raw) as CoreMessage[]
+    return JSON.parse(raw) as ModelMessage[]
   }
 
   /**
@@ -139,7 +139,7 @@ export class RedisService implements IRedisService {
    * @param userId - Telegram user identifier.
    * @param messages - New user, assistant, and tool messages produced by the latest turn.
    */
-  async appendHistory(userId: string, messages: CoreMessage[]): Promise<void> {
+  async appendHistory(userId: string, messages: ModelMessage[]): Promise<void> {
     const existing = await this.getHistory(userId)
     const combined = [...existing, ...messages]
 

@@ -9,7 +9,7 @@ import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-res
  * Registers GPS attendance punch (`attendance_scan`) and history query MCP tools on `mcpServer`.
  */
 export const registerAttendanceTools = (): void => {
-  // GROUP A — ATTENDANCE (Chấm công)
+  // GROUP A: Attendance tools
 
   // 1. attendance_scan
   mcpServer.tool(

@@ -1,4 +1,4 @@
-import type { CoreTool } from "ai"
+import type { ToolSet } from "ai"
 import { tool } from "ai"
 import { z } from "zod"
 
@@ -82,7 +82,7 @@ function zodFromJsonSchema(
 }
 
 /**
- * Converts MCP tool definitions into Vercel AI SDK `CoreTool` maps, stripping `sessionId`
+ * Converts MCP tool definitions into Vercel AI SDK `ToolSet` maps, stripping `sessionId`
  * because the gateway injects session context automatically on execution.
  *
  * @param mcpTools - Raw tool metadata returned by the MCP server.
@@ -92,7 +92,7 @@ function zodFromJsonSchema(
 export function convertMcpToolsToAiSdk(
   mcpTools: IMcpToolDefinition[],
   onToolCall: (name: string, args: Record<string, unknown>) => Promise<unknown>,
-): Record<string, CoreTool> {
+): ToolSet {
   const toolEntries = mcpTools.map((mcpTool) => {
     const properties = mcpTool.inputSchema.properties ?? {}
     const required = mcpTool.inputSchema.required ?? []
@@ -107,8 +107,8 @@ export function convertMcpToolsToAiSdk(
 
     const aiTool = tool({
       description: mcpTool.description ?? mcpTool.name,
-      parameters: z.object(Object.fromEntries(schemaEntries)),
-      execute: async (args) => onToolCall(mcpTool.name, args as Record<string, unknown>),
+      inputSchema: z.object(Object.fromEntries(schemaEntries)),
+      execute: async (args: Record<string, unknown>) => onToolCall(mcpTool.name, args),
     })
     return [mcpTool.name, aiTool] as const
   })
