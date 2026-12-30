@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button"
+import { POSTING_CHANNEL } from "@/config/entities/recruitment.config"
 import { ROUTES } from "@/config/routes.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IOAuthAccount } from "@/lib/api/recruitment.api"
@@ -30,7 +31,7 @@ export function JobPostingOAuthNotice({
   return (
     <>
       {!isLoadingOAuthAccounts &&
-        channel === "GOOGLE_FORM" &&
+        channel === POSTING_CHANNEL.GOOGLE_FORM &&
         filteredOAuthAccounts.length === 0 && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
             <div className="flex items-start gap-3">

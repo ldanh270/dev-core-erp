@@ -1,3 +1,4 @@
+/** Domain projection representing one configurable task workflow status inside a project. */
 export interface IProjectTaskStatus {
   id: string
   projectId: string

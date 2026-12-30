@@ -99,12 +99,15 @@ export function getInitialWizardFormData(defaultEmployeeCode: string): IEmployee
     department: "",
     positionId: "",
     startDate: new Date().toISOString().slice(0, 10),
+    employeeType: "FULL_TIME",
     workScheduleType: "FULL_TIME",
     managerId: "",
+    salaryTemplateId: "",
+    baseSalary: 0,
 
-    username: defaultEmployeeCode,
+    username: defaultEmployeeCode.toLowerCase(),
     password: "Password@123",
-    role: "EMPLOYEE",
+    role: "employee",
     autoGenUsername: true,
     autoGenPassword: true,
 

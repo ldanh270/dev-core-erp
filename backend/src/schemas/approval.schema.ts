@@ -2,6 +2,7 @@ import { APPLICATION_STATUS } from "@/configs/entities/attendance.config.ts"
 
 import { z } from "zod"
 
+/** Zod payload schema validating approval/rejection decisions and mandatory rejection reasons. */
 export const processApprovalSchema = z
   .object({
     status: z.enum([APPLICATION_STATUS.APPROVED, APPLICATION_STATUS.REJECTED]),

@@ -5,6 +5,7 @@ interface IApiResponse<T> {
   error: { message: string; code?: string } | null
 }
 
+/** Persisted per-user custom filter query returned by the backend custom-query API. */
 export interface ICustomQuery {
   id: string
   name: string

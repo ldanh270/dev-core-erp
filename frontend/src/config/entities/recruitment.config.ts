@@ -4,6 +4,7 @@ import { i18n } from "@/i18n"
 
 // Requisition
 
+/** Recruitment domain status enums and pipeline metadata mirrored from backend constants. */
 export const REQUISITION_STATUS = {
   DRAFT: "DRAFT",
   PENDING_APPROVAL: "PENDING_APPROVAL",
@@ -54,45 +55,63 @@ export const POSTING_STATUSES = [
   POSTING_STATUS.ARCHIVED,
 ] as const
 
+/** Supported job posting distribution channels across recruitment workflows. */
+export const POSTING_CHANNEL = {
+  LINKEDIN: "LINKEDIN",
+  FACEBOOK: "FACEBOOK",
+  GOOGLE_FORM: "GOOGLE_FORM",
+  COMPANY_WEBSITE: "COMPANY_WEBSITE",
+  AGENCY: "AGENCY",
+  REFERRAL: "REFERRAL",
+  OTHER: "OTHER",
+} as const
+
+/** External recruitment connector readiness states for a published posting. */
+export const POSTING_CONNECTOR_STATUS = {
+  READY: "READY",
+  ERROR: "ERROR",
+  NOT_CONFIGURED: "NOT_CONFIGURED",
+} as const
+
 export const POSTING_CHANNELS = [
   {
-    value: "LINKEDIN",
+    value: POSTING_CHANNEL.LINKEDIN,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.linkedin")
     },
   },
   {
-    value: "FACEBOOK",
+    value: POSTING_CHANNEL.FACEBOOK,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.facebook")
     },
   },
   {
-    value: "GOOGLE_FORM",
+    value: POSTING_CHANNEL.GOOGLE_FORM,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.googleForm")
     },
   },
   {
-    value: "COMPANY_WEBSITE",
+    value: POSTING_CHANNEL.COMPANY_WEBSITE,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.companyWebsite")
     },
   },
   {
-    value: "AGENCY",
+    value: POSTING_CHANNEL.AGENCY,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.agency")
     },
   },
   {
-    value: "REFERRAL",
+    value: POSTING_CHANNEL.REFERRAL,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.referral")
     },
   },
   {
-    value: "OTHER",
+    value: POSTING_CHANNEL.OTHER,
     get label(): string {
       return i18n.t("recruitment:coreDashboard.config.postingChannels.other")
     },
@@ -701,6 +720,7 @@ export const KANBAN_COLUMNS: IKanbanColumn[] = [
 
 // Safe reactive lookup helpers (avoid dynamic bracket object indexing)
 
+/** Resolves the localized display label for a requisition status enum value via i18n. */
 export function getRequisitionStatusLabel(status: string): string {
   switch (status) {
     case REQUISITION_STATUS.DRAFT:
@@ -720,6 +740,7 @@ export function getRequisitionStatusLabel(status: string): string {
   }
 }
 
+/** Maps a requisition status enum value to its semantic badge/pill visual variant. */
 export function getRequisitionStatusVariant(status: string): StatusPillVariant {
   switch (status) {
     case REQUISITION_STATUS.DRAFT:
@@ -739,6 +760,7 @@ export function getRequisitionStatusVariant(status: string): StatusPillVariant {
   }
 }
 
+/** Resolves the localized display label for a requisition priority enum value via i18n. */
 export function getRequisitionPriorityLabel(priority: string): string {
   switch (priority) {
     case REQUISITION_PRIORITY.LOW:
@@ -754,6 +776,7 @@ export function getRequisitionPriorityLabel(priority: string): string {
   }
 }
 
+/** Maps a requisition priority badge enum value to its semantic badge/pill visual variant. */
 export function getRequisitionPriorityBadgeVariant(
   priority: string,
 ): "destructive" | "secondary" | "outline" {
@@ -767,6 +790,7 @@ export function getRequisitionPriorityBadgeVariant(
   }
 }
 
+/** Resolves the localized display label for a posting status enum value via i18n. */
 export function getPostingStatusLabel(status: string): string {
   switch (status) {
     case POSTING_STATUS.DRAFT:
@@ -784,6 +808,7 @@ export function getPostingStatusLabel(status: string): string {
   }
 }
 
+/** Resolves the localized display label for a interview round status enum value via i18n. */
 export function getInterviewRoundStatusLabel(status: string): string {
   switch (status) {
     case INTERVIEW_ROUND_STATUS.SCHEDULED:
@@ -799,6 +824,7 @@ export function getInterviewRoundStatusLabel(status: string): string {
   }
 }
 
+/** Resolves the localized display label for a offer status enum value via i18n. */
 export function getOfferStatusLabel(status: string): string {
   switch (status) {
     case RECRUITMENT_OFFER_STATUS.DRAFT:
@@ -818,6 +844,7 @@ export function getOfferStatusLabel(status: string): string {
   }
 }
 
+/** Maps a offer status enum value to its semantic badge/pill visual variant. */
 export function getOfferStatusVariant(status: string): StatusPillVariant {
   switch (status) {
     case RECRUITMENT_OFFER_STATUS.DRAFT:
@@ -837,6 +864,7 @@ export function getOfferStatusVariant(status: string): StatusPillVariant {
   }
 }
 
+/** Resolves the localized display label for a bgc status enum value via i18n. */
 export function getBgcStatusLabel(status: string): string {
   switch (status) {
     case BGC_STATUS.PENDING:
@@ -854,6 +882,7 @@ export function getBgcStatusLabel(status: string): string {
   }
 }
 
+/** Maps a bgc status enum value to its semantic badge/pill visual variant. */
 export function getBgcStatusVariant(status: string): StatusPillVariant {
   switch (status) {
     case BGC_STATUS.PENDING:
@@ -871,6 +900,7 @@ export function getBgcStatusVariant(status: string): StatusPillVariant {
   }
 }
 
+/** Resolves the localized display label for a bgc group enum value via i18n. */
 export function getBgcGroupLabel(group: string): string {
   switch (group) {
     case BGC_GROUP.A:

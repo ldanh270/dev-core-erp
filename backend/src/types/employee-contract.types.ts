@@ -1,5 +1,6 @@
 import { IContractStatus, IContractType } from "@/configs/entities/employee-contract.config.ts"
 
+/** Contract lifecycle status alias synchronized with `CONTRACT_STATUS`. */
 export type ContractStatus = IContractStatus
 export type ContractType = IContractType
 

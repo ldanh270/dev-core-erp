@@ -11,8 +11,7 @@ import {
 } from "@/components/ui/select"
 import { LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
-import { useMyLeaveBalance } from "@/hooks/leave/use-leave"
-import { useLocale } from "@/hooks/use-locale"
+import { useLeaveApplicationFields } from "@/hooks/application/use-leave-application-fields"
 
 /** Props accepted by `LeaveApplicationFields`. */
 export interface ILeaveApplicationFieldsProps {
@@ -23,8 +22,11 @@ export interface ILeaveApplicationFieldsProps {
 }
 
 /**
- * Unified leave request fields: Paid/Unpaid regime, Session scope (full day / morning / afternoon),
- * date range, live leave balance hint with switch-to-unpaid CTA, reason, and supporting file.
+ * Renders unified leave request inputs: paid/unpaid regime, session scope, date range,
+ * remaining balance alert with unpaid fallback CTA, reason, and supporting file attachment.
+ * UI only; balance queries, duration estimates, and backdate checks live in `useLeaveApplicationFields`.
+ *
+ * @param props - Controlled application form state, setter, and date validation flags.
  */
 export function LeaveApplicationFields({
   form,
@@ -32,11 +34,24 @@ export function LeaveApplicationFields({
   isStartDatePast,
   isEndDateBeforeStart,
 }: ILeaveApplicationFieldsProps) {
-  const { t } = useLocale()
-  const { data: balance } = useMyLeaveBalance()
-  const isSingleDay = !form.endDate || form.endDate === form.startDate
-  const isLowBalance =
-    form.leaveRegimeType === REGIME_TYPE.PAID && balance !== undefined && balance.remainingDays <= 0
+  const {
+    t,
+    balance,
+    isSingleDay,
+    isCustomSession,
+    backdateFeedback,
+    isLowBalance,
+    shouldShowBalanceBanner,
+    handleRegimeChange,
+    handleSessionChange,
+    handleStartDateChange,
+    handleEndDateChange,
+    handleReasonChange,
+    handleStartTimeChange,
+    handleEndTimeChange,
+    handleSwitchToUnpaid,
+    handleUploadSuccess,
+  } = useLeaveApplicationFields({ form, set, isStartDatePast })
 
   return (
     <>
@@ -61,15 +76,7 @@ export function LeaveApplicationFields({
           </div>
           <div className="grid grid-cols-[180px_160px_330px_1fr]">
             <div className="border-r border-border p-3">
-              <Select
-                value={form.leaveRegimeType}
-                onValueChange={(value) => {
-                  set(
-                    "leaveRegimeType",
-                    value as typeof REGIME_TYPE.PAID | typeof REGIME_TYPE.UNPAID,
-                  )
-                }}
-              >
+              <Select value={form.leaveRegimeType} onValueChange={handleRegimeChange}>
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
                   <SelectValue />
                 </SelectTrigger>
@@ -85,9 +92,7 @@ export function LeaveApplicationFields({
               <Select
                 value={isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY}
                 disabled={!isSingleDay}
-                onValueChange={(value) => {
-                  set("leaveSession", value as IApplicationFormState["leaveSession"])
-                }}
+                onValueChange={handleSessionChange}
               >
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
                   <SelectValue />
@@ -105,9 +110,7 @@ export function LeaveApplicationFields({
               <div className="flex items-center gap-2">
                 <DatePicker
                   value={form.startDate || null}
-                  onChange={(val) => {
-                    set("startDate", val || "")
-                  }}
+                  onChange={handleStartDateChange}
                   placeholder={t(
                     "application:createPage.timeSection.leaveFields.fromDatePlaceholder",
                   )}
@@ -118,9 +121,7 @@ export function LeaveApplicationFields({
                 <DatePicker
                   value={form.endDate || null}
                   minDate={form.startDate}
-                  onChange={(val) => {
-                    set("endDate", val || "")
-                  }}
+                  onChange={handleEndDateChange}
                   placeholder={t(
                     "application:createPage.timeSection.leaveFields.toDatePlaceholder",
                   )}
@@ -128,9 +129,15 @@ export function LeaveApplicationFields({
                   triggerClassName="w-34"
                 />
               </div>
-              {isStartDatePast && (
-                <span className="text-xs text-destructive">
-                  {t("application:createPage.timeSection.dateFields.pastDateError")}
+              {backdateFeedback && (
+                <span
+                  className={
+                    backdateFeedback.isError
+                      ? "text-xs text-destructive"
+                      : "text-xs text-muted-foreground"
+                  }
+                >
+                  {backdateFeedback.text}
                 </span>
               )}
               {isEndDateBeforeStart && (
@@ -145,7 +152,7 @@ export function LeaveApplicationFields({
                 placeholder={t("application:createPage.timeSection.leaveFields.reasonPlaceholder")}
                 value={form.reason}
                 onChange={(e) => {
-                  set("reason", e.target.value)
+                  handleReasonChange(e.target.value)
                 }}
                 className="h-9 w-full rounded-full border border-input bg-background px-4 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               />
@@ -153,7 +160,34 @@ export function LeaveApplicationFields({
           </div>
         </div>
 
-        {balance && form.leaveRegimeType === REGIME_TYPE.PAID ? (
+        {isCustomSession ? (
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-xs">
+            <label className="flex items-center gap-2 font-medium text-muted-foreground">
+              <span>{t("leave:session.customStart")}:</span>
+              <input
+                type="time"
+                value={form.leaveStartTime}
+                onChange={(e) => {
+                  handleStartTimeChange(e.target.value)
+                }}
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+              />
+            </label>
+            <label className="flex items-center gap-2 font-medium text-muted-foreground">
+              <span>{t("leave:session.customEnd")}:</span>
+              <input
+                type="time"
+                value={form.leaveEndTime}
+                onChange={(e) => {
+                  handleEndTimeChange(e.target.value)
+                }}
+                className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+              />
+            </label>
+          </div>
+        ) : null}
+
+        {shouldShowBalanceBanner && balance ? (
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs">
             <span className="text-muted-foreground">
               {t("leave:balance.remaining")}:{" "}
@@ -171,9 +205,7 @@ export function LeaveApplicationFields({
                   size="sm"
                   variant="outline"
                   className="h-7 text-xs"
-                  onClick={() => {
-                    set("leaveRegimeType", REGIME_TYPE.UNPAID)
-                  }}
+                  onClick={handleSwitchToUnpaid}
                 >
                   {t("leave:balance.switchToUnpaid")}
                 </Button>
@@ -190,11 +222,7 @@ export function LeaveApplicationFields({
             {t("application:createPage.timeSection.leaveFields.evidenceFormatHint")}
           </span>
         </label>
-        <ApplicationFileUploader
-          onUploadSuccess={(url) => {
-            set("documentUrl", url)
-          }}
-        />
+        <ApplicationFileUploader onUploadSuccess={handleUploadSuccess} />
         {form.documentUrl && (
           <div className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">
             {t("application:createPage.timeSection.leaveFields.uploadedPrefix")}{" "}

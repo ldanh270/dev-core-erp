@@ -1,4 +1,4 @@
-import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config"
+import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { getPersonalEmployeeLink } from "@/utils/attendance/resolve-personal-employee-id.ts"
 import { EmailUtil } from "@/utils/email.util.ts"
 import { HashUtil } from "@/utils/hash.util.ts"

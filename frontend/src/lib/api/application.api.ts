@@ -20,6 +20,8 @@ interface IApiResponse<T> {
 export interface ILeaveDetail {
   regimeType?: string
   session?: string
+  startMinute?: number | null
+  endMinute?: number | null
   documentUrl?: string
 }
 
@@ -105,6 +107,9 @@ export interface IApplication {
   reason?: string
   note?: string
   rejectReason?: string
+  revokeStatus?: "PENDING" | "APPROVED" | "REJECTED" | null
+  revokeReason?: string | null
+  revokeRejectReason?: string | null
   detail: IApplicationDetail & Record<string, unknown>
   createdAt: string
   updatedAt: string
@@ -138,7 +143,16 @@ export interface IApplicationStatusStats {
 
 export type IApplicationListItem = Pick<
   IApplication,
-  "id" | "employeeId" | "type" | "status" | "createdAt" | "employee" | "assignedTo" | "approvedBy"
+  | "id"
+  | "employeeId"
+  | "type"
+  | "status"
+  | "revokeStatus"
+  | "revokeReason"
+  | "createdAt"
+  | "employee"
+  | "assignedTo"
+  | "approvedBy"
 >
 
 // Submit DTO
@@ -289,6 +303,33 @@ export const applicationApi = {
   swapReject: async (id: string, rejectReason: string): Promise<IApplication> => {
     const response = await apiClient.patch<IApiResponse<IApplication>>(
       `/applications/${id}/swap-reject`,
+      { rejectReason },
+    )
+    return response.data.data
+  },
+
+  /** Submits a revocation request for an approved leave application */
+  requestRevoke: async (id: string, reason: string): Promise<IApplication> => {
+    const response = await apiClient.post<IApiResponse<IApplication>>(
+      `/applications/${id}/revoke-request`,
+      { reason },
+    )
+    return response.data.data
+  },
+
+  /** Approves a pending leave revocation request */
+  approveRevoke: async (id: string): Promise<IApplication> => {
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
+      `/applications/${id}/revoke-approve`,
+      {},
+    )
+    return response.data.data
+  },
+
+  /** Rejects a pending leave revocation request */
+  rejectRevoke: async (id: string, rejectReason: string): Promise<IApplication> => {
+    const response = await apiClient.patch<IApiResponse<IApplication>>(
+      `/applications/${id}/revoke-reject`,
       { rejectReason },
     )
     return response.data.data

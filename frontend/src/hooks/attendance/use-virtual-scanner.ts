@@ -8,7 +8,7 @@ import { useAuthStore } from "@/store/auth-store"
 import type { User } from "@/store/auth-store"
 import type { IAttendanceRecord } from "@/types/attendance.types"
 import { addDays } from "@/utils/attendance/add-days"
-import { formatDateParam } from "@/utils/attendance/format-date-param"
+import { formatDateParam, formatDateParamInTimeZone } from "@/utils/attendance/format-date-param"
 import { getWeekStart } from "@/utils/attendance/get-week-start"
 import { mapPlannedWeekToScheduleDays } from "@/utils/attendance/map-planned-week-to-schedule-days.util"
 import { resolveScheduleDay } from "@/utils/attendance/resolve-schedule-day"
@@ -28,19 +28,12 @@ import { useEffect, useMemo, useState } from "react"
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
-function formatDateInTimeZone(date: Date, timeZone: string): string {
-  try {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(date)
-  } catch {
-    return formatDateParam(date)
-  }
-}
-
+/**
+ * Drives the employee virtual check-in/check-out scanner by resolving today's active shift,
+ * caching browser geolocation coordinates, and dispatching attendance scan mutations.
+ *
+ * @returns Live clock, geolocation status, resolved shift/record metadata, and `handleScan`.
+ */
 export function useVirtualScanner(): {
   user: User | null
   currentTime: Date
@@ -65,8 +58,8 @@ export function useVirtualScanner(): {
   )
   const [locating, setLocating] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
-  const defaultToday = formatDateInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
-  const defaultYesterday = formatDateInTimeZone(
+  const defaultToday = formatDateParamInTimeZone(currentTime, ATTENDANCE_TIME_RULES.TIME_ZONE)
+  const defaultYesterday = formatDateParamInTimeZone(
     addDays(currentTime, -1),
     ATTENDANCE_TIME_RULES.TIME_ZONE,
   )
@@ -95,11 +88,11 @@ export function useVirtualScanner(): {
     return buildTodayShiftInfo(scheduleDay?.shift)
   }, [currentTime, locale, plannedWeek, schedule])
   const activeTimeZone = todayShift?.timezone ?? ATTENDANCE_TIME_RULES.TIME_ZONE
-  const today = formatDateInTimeZone(currentTime, activeTimeZone)
+  const today = formatDateParamInTimeZone(currentTime, activeTimeZone)
   const yesterday =
     activeTimeZone === ATTENDANCE_TIME_RULES.TIME_ZONE
       ? defaultYesterday
-      : formatDateInTimeZone(addDays(currentTime, -1), activeTimeZone)
+      : formatDateParamInTimeZone(addDays(currentTime, -1), activeTimeZone)
   const { data: records, isLoading: isRecordsLoading } = useQuery({
     queryKey: [...ATTENDANCE_KEY, "scanner", yesterday, today],
     queryFn: () =>
@@ -142,7 +135,6 @@ export function useVirtualScanner(): {
         persistScannerLocation(coords)
       },
       (err) => {
-        console.warn("GPS mount error:", err.message)
         if (err.code === 1) {
           toast.warning(ATTENDANCE_MESSAGES.SCANNER.GEO_PERMISSION_DENIED)
         }
@@ -172,7 +164,6 @@ export function useVirtualScanner(): {
           : ATTENDANCE_MESSAGES.SCANNER.CHECK_IN_SUCCESS,
       )
     } catch (error) {
-      console.error("Scan error:", error)
       toast.error(getScannerApiErrorMessage(error, ATTENDANCE_MESSAGES.ERRORS.SCAN_FAILED))
     } finally {
       setLocating(false)

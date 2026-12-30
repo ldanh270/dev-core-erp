@@ -1,4 +1,5 @@
 import { ROUTES } from "@/config/routes.config"
+import { QUERY_PARAMS } from "@/config/system.config"
 import { useAuth } from "@/hooks/use-auth"
 import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
@@ -18,7 +19,7 @@ export function useResetPassword() {
   const { t } = useLocale()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const token = searchParams.get("token")
+  const token = searchParams.get(QUERY_PARAMS.TOKEN)
 
   const { validateResetToken, resetPassword, isResettingPassword } = useAuth()
 

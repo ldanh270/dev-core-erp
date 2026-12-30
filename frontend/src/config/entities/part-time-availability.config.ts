@@ -50,6 +50,7 @@ export const PART_TIME_AVAILABILITY_STATUS_VARIANTS: Record<
   REJECTED: "danger",
 }
 
+/** Resolves the localized display label for a part time availability status enum value via i18n. */
 export function getPartTimeAvailabilityStatusLabel(status: IPartTimeAvailabilityStatus): string {
   switch (status) {
     case PART_TIME_AVAILABILITY_STATUS.DRAFT:
@@ -63,6 +64,7 @@ export function getPartTimeAvailabilityStatusLabel(status: IPartTimeAvailability
   }
 }
 
+/** Maps a part time availability status enum value to its semantic badge/pill visual variant. */
 export function getPartTimeAvailabilityStatusVariant(
   status: IPartTimeAvailabilityStatus,
 ): "success" | "warning" | "danger" | "info" | "neutral" {

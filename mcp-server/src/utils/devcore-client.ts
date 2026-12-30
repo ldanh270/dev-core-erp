@@ -3,10 +3,12 @@ import axios, { AxiosInstance, InternalAxiosRequestConfig } from "axios"
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import { logger } from "./logger.js"
 
+/** Axios request config augmented with a request start timestamp for latency logging. */
 interface ITimedAxiosRequestConfig extends InternalAxiosRequestConfig {
   _startTime?: number
 }
 
+/** Narrowed Axios error shape used to format failed HTTP calls safely without `any`. */
 interface IAxiosErrorShape {
   config?: ITimedAxiosRequestConfig
   response?: {
@@ -33,7 +35,9 @@ function attachLoggingInterceptors(client: AxiosInstance, label: string): void {
     }
     const authHeader = config.headers?.["Authorization"] || config.headers?.authorization
     if (label === "authed") {
-      logger.debug("  Auth Header:", authHeader)
+      logger.debug("Authenticated request headers prepared", {
+        hasAuthorization: Boolean(authHeader),
+      })
     }
     timedConfig._startTime = Date.now()
     return timedConfig
@@ -78,6 +82,7 @@ export const devcoreClient = axios.create({
 })
 attachLoggingInterceptors(devcoreClient, "public")
 
+/** Legacy alias for `devcoreClient`. */
 export const hrpClient = devcoreClient
 
 /** Factory signature for creating session-scoped authenticated HTTP clients. */

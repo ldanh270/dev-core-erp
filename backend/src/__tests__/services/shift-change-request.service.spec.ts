@@ -2,6 +2,7 @@
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
+  IShiftChangeRequestRecord,
   IShiftChangeRequestRepository,
   ISubmitShiftChangeRequestDTO,
 } from "@/types/shift.types.ts"
@@ -202,7 +203,7 @@ describe("ShiftChangeRequestService", () => {
           rejectedBy: null,
           rejectedAt: null,
         },
-      ]
+      ] as unknown as IShiftChangeRequestRecord[]
       repo.findByEmployee.mockResolvedValue(requests)
 
       // Act

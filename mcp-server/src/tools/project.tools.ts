@@ -10,11 +10,15 @@ import {
   TASK_TRACKERS,
 } from "../constants/entities/project.config.js"
 import { mcpServer } from "../mcp.js"
+import type { UpdateProjectInput } from "../schemas/project.schema.js"
 import { projectService } from "../services/project.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerProjectTools = () => {
+/**
+ * Registers project, team membership, task, category, and spent-time MCP tools on `mcpServer`.
+ */
+export const registerProjectTools = (): void => {
   // GROUP A — PROJECTS (8 tools)
 
   // 1. project_list
@@ -159,7 +163,7 @@ export const registerProjectTools = () => {
     }) => {
       try {
         const session = requireSession(sessionId)
-        const payload: any = {
+        const payload: UpdateProjectInput = {
           ...(name !== undefined && { name }),
           ...(description !== undefined && { description }),
           ...(status !== undefined && { status }),

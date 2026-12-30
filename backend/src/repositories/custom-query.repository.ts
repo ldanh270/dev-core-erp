@@ -11,6 +11,12 @@ import { Prisma, PrismaClient } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
+/**
+ * Prisma-backed repository storing per-employee saved custom filter queries for Gantt and Issues views.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaCustomQueryRepository extends BaseRepository implements ICustomQueryRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)

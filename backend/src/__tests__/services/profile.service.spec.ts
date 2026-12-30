@@ -1,7 +1,9 @@
 /// <reference types="jest" />
 import { EMPLOYEE_STATUS } from "@/configs/entities/employee.config.ts"
 import { assertCloudinaryConfigured, cloudinary } from "@/configs/system/cloudinary.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import type { IProfileEmployeeDocument, IProfileRepository } from "@/types/profile.types.ts"
 import { HashUtil } from "@/utils/hash.util.ts"
 
 import { Writable } from "stream"
@@ -47,8 +49,19 @@ jest.mock("@/utils/error.util.ts", () => ({
 
 describe("ProfileService", () => {
   let service: ProfileService
-  let mockRepo: any
-  let mockEmployee: any
+  let mockRepo: {
+    findById: jest.Mock
+    updateProfile: jest.Mock
+    updateAvatar: jest.Mock
+    findAuthById: jest.Mock
+    updatePassword: jest.Mock
+    updatePersonalEmployeeLink: jest.Mock
+  }
+  let mockEmployee: Omit<IProfileEmployeeDocument, "positionId" | "workScheduleType"> & {
+    positionId?: string | null
+    workScheduleType?: IProfileEmployeeDocument["workScheduleType"]
+    passwordHash?: string
+  }
 
   beforeEach(() => {
     jest.clearAllMocks()
@@ -60,7 +73,7 @@ describe("ProfileService", () => {
       updatePassword: jest.fn(),
       updatePersonalEmployeeLink: jest.fn(),
     }
-    service = new ProfileService(mockRepo)
+    service = new ProfileService(mockRepo as unknown as IProfileRepository)
 
     mockEmployee = {
       id: "emp-123",
@@ -110,6 +123,7 @@ describe("ProfileService", () => {
       expect(authorizationService.getAuthorizationContext).toHaveBeenCalledWith("emp-123")
       expect(result).toEqual({
         id: "emp-123",
+        employeeCode: null,
         fullName: "Test User",
         username: "testuser",
         email: "test@example.com",
@@ -119,6 +133,7 @@ describe("ProfileService", () => {
         address: null,
         position: null,
         positionId: null,
+        managerId: null,
         roles: ["employee", "staff"],
         employeeType: "FULL_TIME",
         workScheduleType: undefined,
@@ -145,7 +160,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Profile not found",
           statusCode: 404,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -157,7 +172,7 @@ describe("ProfileService", () => {
         fullName: "Linked User",
         email: "linked@example.com",
         deletedAt: new Date(),
-        status: "INACTIVE",
+        status: EMPLOYEE_STATUS.INACTIVE,
       }
       mockEmployee.personalEmployeeId = "emp-456"
       mockEmployee.personalEmployee = inactiveLinkedEmployee
@@ -212,7 +227,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Profile not found",
           statusCode: 404,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -300,7 +315,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Cloudinary missing config variables",
           statusCode: 400,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -315,7 +330,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Profile not found",
           statusCode: 404,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -348,7 +363,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Failed to save avatar",
           statusCode: 500,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -407,7 +422,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Profile not found",
           statusCode: 404,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -426,7 +441,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Mật khẩu hiện tại không chính xác",
           statusCode: 400,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
           code: "INVALID_CURRENT_PASSWORD",
         }),
       )
@@ -478,7 +493,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Profile not found",
           statusCode: 404,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -499,7 +514,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Chỉ tài khoản quản trị mới được liên kết hồ sơ chấm công",
           statusCode: 403,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -521,7 +536,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Hồ sơ nhân viên liên kết không hợp lệ",
           statusCode: 400,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })
@@ -555,9 +570,8 @@ describe("ProfileService", () => {
       // Arrange
       mockRepo.findById.mockResolvedValueOnce(mockEmployee)
       ;(authorizationService.getAuthorizationContext as jest.Mock).mockResolvedValue({
-        roles: new Set(),
-        isDynamicAdmin: true,
-        permissions: new Set(),
+        roles: new Set(["admin"]),
+        permissions: new Set(["employee.profile.update.all"]),
       })
       mockRepo.updatePersonalEmployeeLink.mockResolvedValue(null)
 
@@ -568,7 +582,7 @@ describe("ProfileService", () => {
         expect.objectContaining({
           message: "Không thể cập nhật liên kết hồ sơ chấm công",
           statusCode: 500,
-          layerName: "ProfileService",
+          layerName: ErrorLayer.SERVICE,
         }),
       )
     })

@@ -11,7 +11,7 @@ import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 
 import { ApplicationFilterControls } from "./ApplicationFilterControls"
-import { useApplicationColumns } from "./application-list.columns"
+import { useApplicationColumns } from "./application-list-columns"
 
 /** Props for the application list table view. */
 export interface IApplicationListProps {

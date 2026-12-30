@@ -55,6 +55,9 @@ const LEGACY_REDIRECTS = [
   { path: ROUTES.SETTINGS.ROLE_PERMISSIONS, to: ROUTES.SETTINGS.ROLES },
 ]
 
+/**
+ * Root application shell composing QueryClient, Theme, Confirm, and Router providers.
+ */
 export default function App() {
   return (
     <Router>

@@ -9,8 +9,8 @@ import { Response } from "express"
  */
 export class RbacManagementController {
   constructor(
-    private employeeService: IEmployeeService,
-    private roleService: IRoleService,
+    private readonly employeeService: IEmployeeService,
+    private readonly roleService: IRoleService,
   ) {}
 
   /**

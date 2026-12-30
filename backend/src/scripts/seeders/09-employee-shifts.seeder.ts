@@ -1,7 +1,7 @@
 import { EMPLOYEE_SHIFT_STATUS } from "@/configs/entities/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { getSeedEmployeeShiftDates } from "@/scripts/seeders/employee-shift-seed-dates.util.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
@@ -10,11 +10,12 @@ const DEMO_SUNDAY_SHIFT_DATE = new Date("2026-08-02T00:00:00.000Z")
 const DEMO_SUNDAY = 0
 const DEMO_REFERENCE_WORKDAY = 1
 
+/** Database seeder responsible for populating employee shifts reference and demo records. */
 export class EmployeeShiftsSeeder implements ISeeder {
   readonly name = "EmployeeShifts"
   readonly order = 9
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding employee shifts...")
 
     const adminId = context.adminId
@@ -37,12 +38,12 @@ export class EmployeeShiftsSeeder implements ISeeder {
       include: { days: true },
     })
 
-    const schedulesById = schedules.reduce(
+    const schedulesById = schedules.reduce<Record<string, (typeof schedules)[number]>>(
       (acc, sch) => {
         acc[sch.id] = sch
         return acc
       },
-      {} as Record<string, any>,
+      {},
     )
 
     const shiftsToCreate = []
@@ -54,7 +55,7 @@ export class EmployeeShiftsSeeder implements ISeeder {
       const schedule = schedulesById[scheduleId]
       if (!schedule) continue
 
-      const dayMap = schedule.days.reduce((acc: any, day: any) => {
+      const dayMap = schedule.days.reduce<Record<number, string | null>>((acc, day) => {
         acc[day.dayOfWeek] = day.shiftId
         return acc
       }, {})

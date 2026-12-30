@@ -1,6 +1,9 @@
 import { PageCard } from "@/components/common"
 import { useLocale } from "@/hooks/use-locale"
 
+/**
+ * Presentational informational card listing key scheduling deadlines and shift rules.
+ */
 export function ScheduleRemindersCard() {
   const { t } = useLocale()
 

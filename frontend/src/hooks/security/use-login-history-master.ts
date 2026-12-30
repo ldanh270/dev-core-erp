@@ -1,3 +1,4 @@
+import { QUERY_PARAMS } from "@/config/system.config"
 import { useMyActivityLogs } from "@/hooks/security/queries/use-security-query"
 import type { IActivityLogQuery } from "@/types/security.types"
 
@@ -14,11 +15,11 @@ export function useLoginHistoryMaster() {
 
   // Initialize query state from search params
   const [query, setQuery] = useState<IActivityLogQuery>({
-    page: Number(searchParams.get("page")) || 1,
-    limit: Number(searchParams.get("limit")) || 10,
-    actionType: searchParams.get("actionType") || undefined,
-    fromDate: searchParams.get("fromDate") || undefined,
-    toDate: searchParams.get("toDate") || undefined,
+    page: Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1,
+    limit: Number(searchParams.get(QUERY_PARAMS.LIMIT)) || 10,
+    actionType: searchParams.get(QUERY_PARAMS.ACTION_TYPE) || undefined,
+    fromDate: searchParams.get(QUERY_PARAMS.FROM_DATE) || undefined,
+    toDate: searchParams.get(QUERY_PARAMS.TO_DATE) || undefined,
   })
 
   const [viewingLogId, setViewingLogId] = useState<string | null>(null)

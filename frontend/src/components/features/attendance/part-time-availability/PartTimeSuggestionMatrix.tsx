@@ -1,30 +1,28 @@
-/**
- * Read-only suggestion matrix explaining proposed shifts, scores, and uncovered demand.
- * Selecting a suggestion only fills the form; an Admin save is still required to persist it.
- */
 import { Button } from "@/components/ui/button"
 import { WORK_WEEK_DISPLAY_DAY_ORDER } from "@/config/entities/attendance.config"
-import { useAssignPartTimeShifts } from "@/hooks/attendance/use-part-time-availability"
+import { usePartTimeSuggestionMatrix } from "@/hooks/attendance/use-part-time-suggestion-matrix"
 import { useLocale } from "@/hooks/use-locale"
-import { toast } from "@/lib/toast"
 import type {
   IPartTimeUnassignedGap,
   ISuggestPartTimeCoverage,
   ISuggestPartTimeEmployeeSuggestion,
 } from "@/types/part-time-availability.types"
 
-import { useMemo, useState } from "react"
-
-const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
-
-interface IPartTimeSuggestionMatrixProps {
+/** Props for the reviewable part-time shift suggestion matrix and coverage badges. */
+export interface IPartTimeSuggestionMatrixProps {
   weekStartKey: string
   suggestions: ISuggestPartTimeEmployeeSuggestion[]
   coverage: ISuggestPartTimeCoverage[]
   gaps: IPartTimeUnassignedGap[]
 }
 
-/** Team review surface. Selection is explicit; persistence still uses assign-shifts. */
+/**
+ * Renders the selectable part-time shift suggestion table along with shift coverage
+ * summaries and uncovered demand badges.
+ * Presentation only; selection and bulk-assign mutations live in `usePartTimeSuggestionMatrix`.
+ *
+ * @param props - Target week key, suggested employee assignments, coverage metrics, and gaps (`IPartTimeSuggestionMatrixProps`).
+ */
 export function PartTimeSuggestionMatrix({
   weekStartKey,
   suggestions,
@@ -32,72 +30,8 @@ export function PartTimeSuggestionMatrix({
   gaps,
 }: IPartTimeSuggestionMatrixProps) {
   const { t } = useLocale()
-  const assignMutation = useAssignPartTimeShifts(weekStartKey)
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    () => new Set(suggestions.map((suggestion) => suggestion.availabilityId)),
-  )
-  const dayLabels = useMemo(
-    () =>
-      new Map<number, string>(
-        WEEKDAY_KEYS.map((key, index) => [index, t(`calendar.weekdaysShort.${key}`)]),
-      ),
-    [t],
-  )
-  const assignmentsByEmployeeDay = useMemo(() => {
-    const result = new Map<string, string>()
-    for (const suggestion of suggestions) {
-      for (const assignment of suggestion.assignments) {
-        const key = `${suggestion.availabilityId}:${assignment.dayOfWeek}`
-        const existing = result.get(key)
-        const label = `${assignment.startTime}–${assignment.endTime}`
-        result.set(key, existing ? `${existing}, ${label}` : label)
-      }
-    }
-    return result
-  }, [suggestions])
-
-  /** Toggles a single employee in/out of the confirmed set. */
-  const toggle = (availabilityId: string) => {
-    setSelectedIds((current) => {
-      const next = new Set(current)
-      if (next.has(availabilityId)) next.delete(availabilityId)
-      else next.add(availabilityId)
-      return next
-    })
-  }
-
-  /**
-   * Bulk-confirms all selected suggestions via assign-shifts mutations in parallel.
-   * Each selected employee is assigned independently so partial failures are visible.
-   */
-  const confirmSelected = async () => {
-    const selected = suggestions.filter((item) => selectedIds.has(item.availabilityId))
-    if (selected.length === 0) return
-    try {
-      await Promise.all(
-        selected.map((suggestion) =>
-          assignMutation.mutateAsync({
-            id: suggestion.availabilityId,
-            suggestionDecision: "accepted",
-            assignments: suggestion.assignments.map((assignment) => ({
-              dayOfWeek: assignment.dayOfWeek,
-              startTime: assignment.startTime,
-              endTime: assignment.endTime,
-            })),
-          }),
-        ),
-      )
-      toast.success(
-        t("attendance:partTime.suggestionMatrix.confirmSuccess", { count: selected.length }),
-      )
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t("attendance:partTime.suggestionMatrix.confirmError"),
-      )
-    }
-  }
+  const { selectedIds, dayLabels, assignmentsByEmployeeDay, isPending, toggle, confirmSelected } =
+    usePartTimeSuggestionMatrix({ weekStartKey, suggestions })
 
   return (
     <section
@@ -116,7 +50,7 @@ export function PartTimeSuggestionMatrix({
         <Button
           type="button"
           className="rounded-full"
-          disabled={selectedIds.size === 0 || assignMutation.isPending}
+          disabled={selectedIds.size === 0 || isPending}
           onClick={() => {
             void confirmSelected()
           }}
@@ -148,7 +82,7 @@ export function PartTimeSuggestionMatrix({
               <tr key={suggestion.availabilityId} className="border-t border-border">
                 <td className="px-3 py-2">
                   <input
-                    className="size-4  rounded-full accent-primary"
+                    className="size-4 rounded-full accent-primary"
                     type="checkbox"
                     checked={selectedIds.has(suggestion.availabilityId)}
                     onChange={() => {

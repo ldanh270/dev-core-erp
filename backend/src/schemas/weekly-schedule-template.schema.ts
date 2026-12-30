@@ -41,6 +41,7 @@ function refineWeeklyTemplateWeeks(
   }
 }
 
+/** Zod schema validating creation of a multi-week rotating shift schedule template. */
 export const createWeeklyScheduleTemplateSchema = weeklyScheduleTemplateBodySchema
   .strict()
   .superRefine(refineWeeklyTemplateWeeks)

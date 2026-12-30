@@ -6,7 +6,7 @@ import {
 } from "@/configs/entities/employee.config.ts"
 import { prisma } from "@/libs/database.ts"
 import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { getSeedPassword } from "@/scripts/seeders/seed-password.util.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
@@ -14,11 +14,12 @@ import { HashUtil } from "@/utils/hash.util.ts"
 
 import { faker } from "@faker-js/faker"
 
+/** Database seeder responsible for populating employees reference and demo records. */
 export class EmployeesSeeder implements ISeeder {
   readonly name = "Employees"
   readonly order = 1
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding employees...")
 
     // Ensure all 5 core role accounts exist (especially since seed-all clears the DB)
@@ -36,6 +37,10 @@ export class EmployeesSeeder implements ISeeder {
     const adminPos = await prisma.position.findFirst({ where: { code: "admin", deletedAt: null } })
 
     const passwordHash = await HashUtil.hash(getSeedPassword("SEED_PASSWORD"))
+
+    let codeCounter = 1
+    const nextSeedCode = () => `Emp${String(codeCounter++).padStart(4, "0")}`
+    let teamLeaderId: string | null = null
 
     for (const role of rolesToSeed) {
       const username = role === "admin" ? "admin" : role
@@ -62,9 +67,10 @@ export class EmployeesSeeder implements ISeeder {
 
         existing = await prisma.employee.create({
           data: {
+            employeeCode: nextSeedCode(),
             username,
             passwordHash,
-
+            managerId: role === "employee" ? teamLeaderId : null,
             fullName: `${fullName} User`,
             email: `${username}@example.com`,
             phone: `012345678${phoneSuffix}`,
@@ -80,6 +86,9 @@ export class EmployeesSeeder implements ISeeder {
       if (role === "admin") {
         adminId = existing.id
       }
+      if (role === "team_leader") {
+        teamLeaderId = existing.id
+      }
     }
 
     // Fixed part-time account for PT-by-project flows and E2E tests.
@@ -88,8 +97,10 @@ export class EmployeesSeeder implements ISeeder {
     if (!partTimeAccount) {
       partTimeAccount = await prisma.employee.create({
         data: {
+          employeeCode: nextSeedCode(),
           username: partTimeUsername,
           passwordHash,
+          managerId: teamLeaderId,
           employeeType: EMPLOYEE_TYPE.FULL_TIME,
           workScheduleType: WORK_SCHEDULE_TYPE.PART_TIME, // PT schedule, not contract type
           fullName: "Part Time User",
@@ -121,9 +132,11 @@ export class EmployeesSeeder implements ISeeder {
       const type = faker.helpers.arrayElement(EMPLOYEE_TYPES)
 
       return {
+        employeeCode: nextSeedCode(),
         fullName: `${firstName} ${lastName}`,
         username,
         passwordHash,
+        managerId: isTeamLeader ? null : teamLeaderId,
 
         email: faker.internet.email({ firstName, lastName, provider: "example.com" }),
         phone: faker.phone.number({ style: "national" }),

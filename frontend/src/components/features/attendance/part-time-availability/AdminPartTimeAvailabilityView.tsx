@@ -1,57 +1,32 @@
-/**
- * Admin weekly roster screen for reviewing availability and opening assignment workflows.
- * The selected week is the shared query key for cards, suggestions, and assignment details.
- */
 import { EmptyState, PageCard } from "@/components/common"
 import { WeekPickerActions } from "@/components/features/attendance/calendar/WeekPickerActions"
 import { AdminPartTimeAvailabilityCard } from "@/components/features/attendance/part-time-availability/AdminPartTimeAvailabilityCard"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { PART_TIME_AVAILABILITY_ASSIGNABLE_STATUSES } from "@/config/entities/part-time-availability.config"
-import { usePartTimeAvailabilityList } from "@/hooks/attendance/use-part-time-availability"
+import { useAdminPartTimeAvailabilityView } from "@/hooks/attendance/use-admin-part-time-availability-view"
 import { useLocale } from "@/hooks/use-locale"
-import { formatDateParam } from "@/utils/attendance/format-date-param"
-import { getWeekDates } from "@/utils/attendance/get-week-dates"
-import { getWeekRangeLabel } from "@/utils/attendance/get-week-range-label"
-import { getWeekStart } from "@/utils/attendance/get-week-start"
-import { getEarliestRequestableWeekStart } from "@/utils/attendance/part-time-availability.util"
-
-import { useMemo, useState } from "react"
 
 import { ChevronLeft, ChevronRight, Users } from "lucide-react"
 
-const DAYS_PER_WEEK = 7
-
-/** Admin page — week navigation, assignable-availability count, manual assignment card list. */
+/**
+ * Renders the admin weekly part-time availability roster with week navigation,
+ * submitted-count banner, and per-employee assignment cards.
+ * Presentation only; week state and roster queries live in `useAdminPartTimeAvailabilityView`.
+ */
 export function AdminPartTimeAvailabilityView() {
   const { t } = useLocale()
-  // Shift assignment starts from the upcoming week, not historical weeks.
-  const earliestWeekStart = useMemo(() => getEarliestRequestableWeekStart(), [])
-  const earliestWeekStartKey = formatDateParam(earliestWeekStart)
-
-  const [weekStart, setWeekStart] = useState(() => getEarliestRequestableWeekStart())
-  const weekStartKey = formatDateParam(weekStart)
-  // Block "Tuần trước" before earliest assignable week (same rule as employee submit).
-  const canGoToPreviousWeek = weekStart.getTime() > earliestWeekStart.getTime()
-  const weekDays = useMemo(() => getWeekDates(weekStart), [weekStart])
-  const weekRangeLabel = useMemo(() => getWeekRangeLabel(weekDays), [weekDays])
-  const { data: items = [], isLoading } = usePartTimeAvailabilityList(weekStartKey)
-
-  // Only submitted/approved rows are actionable for shift assignment.
-  const assignableItems = useMemo(
-    () => items.filter((item) => PART_TIME_AVAILABILITY_ASSIGNABLE_STATUSES.includes(item.status)),
-    [items],
-  )
-
-  const handleWeekStartChange = (nextWeekStart: Date) => {
-    setWeekStart(getWeekStart(nextWeekStart))
-  }
-
-  const shiftWeek = (offset: number) => {
-    const next = new Date(weekStart)
-    next.setDate(next.getDate() + offset * DAYS_PER_WEEK)
-    handleWeekStartChange(next)
-  }
+  const {
+    earliestWeekStart,
+    earliestWeekStartKey,
+    weekStart,
+    weekStartKey,
+    weekRangeLabel,
+    canGoToPreviousWeek,
+    assignableItems,
+    isLoading,
+    handleWeekStartChange,
+    shiftWeek,
+  } = useAdminPartTimeAvailabilityView()
 
   return (
     <PageCard

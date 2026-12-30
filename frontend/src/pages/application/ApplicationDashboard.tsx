@@ -7,7 +7,7 @@ import { ApplicationModals } from "@/components/features/application/Application
 import { LeavesSummaryTab } from "@/components/features/application/LeavesSummaryTab"
 import { useApplicationDashboard } from "@/hooks/application/use-application-dashboard"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import { formatDate } from "@/utils/formatters"
 
 import { Plus } from "lucide-react"
 
@@ -16,8 +16,7 @@ import { Plus } from "lucide-react"
  * Thin declarative composition shell powered by useApplicationDashboard presenter hook.
  */
 export default function ApplicationDashboard() {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   const {
     view,
@@ -117,7 +116,7 @@ export default function ApplicationDashboard() {
             : t("application:detail.titleFallback"),
         description: () =>
           selectedApp
-            ? `${selectedApp.employee?.fullName || t("application:list.notAvailable")} · ${new Date(selectedApp.createdAt).toLocaleDateString(dateLocale)}`
+            ? `${selectedApp.employee?.fullName || t("application:list.notAvailable")} · ${formatDate(selectedApp.createdAt)}`
             : t("application:detail.loadingDescription"),
         widthClassName: "w-full sm:max-w-2xl",
         render: () => (
@@ -138,6 +137,11 @@ export default function ApplicationDashboard() {
               handleBackToList()
             }}
             onSwapReject={setSwapConfirmTarget}
+            onRevokeMutated={() => {
+              myApps.refetch()
+              manageApps.refetch()
+              allApps.refetch()
+            }}
           />
         ),
       }}

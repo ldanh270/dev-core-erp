@@ -34,29 +34,29 @@ export class TaskService implements ITaskService {
   /**
    * Sets up task persistence, assignment rules, and notification delivery.
    *
-   * @param {ITaskRepository} repository - Task storage.
-   * @param {IProjectRepository} projectRepository - Project and membership lookup.
-   * @param {IEmployeeRepository} employeeRepository - Employee lookup for validating assignees.
-   * @param {IProjectTaskStatusRepository} [statusRepository] - Project task status lookup.
-   * @param {IPositionService} [positionService] - Task rules for employee positions.
-   * @param {typeof eventBus} [bus] - Event bus for notification delivery.
+   * @param repository - Task storage.
+   * @param projectRepository - Project and membership lookup.
+   * @param employeeRepository - Employee lookup for validating assignees.
+   * @param [statusRepository] - Project task status lookup.
+   * @param [positionService] - Task rules for employee positions.
+   * @param [bus] - Event bus for notification delivery.
    */
   constructor(
-    private repository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private statusRepository?: IProjectTaskStatusRepository,
-    private positionService?: IPositionService,
+    private readonly repository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly statusRepository?: IProjectTaskStatusRepository,
+    private readonly positionService?: IPositionService,
     private readonly bus = eventBus,
   ) {}
 
   /**
    * Queues a realtime alert for an employee after a task change has been saved.
    *
-   * @param {ITask} task - Persisted task shown in the notification.
-   * @param {string} employeeId - Employee who should receive the alert.
-   * @param {(typeof TASK_NOTIFICATION_TITLE)[keyof typeof TASK_NOTIFICATION_TITLE]} title - Title for the assignment or review event.
-   * @returns {void}
+   * @param task - Persisted task shown in the notification.
+   * @param employeeId - Employee who should receive the alert.
+   * @param title - Title for the assignment or review event.
+   * @returns
    */
   private notifyTaskChange(
     task: ITask,
@@ -76,12 +76,15 @@ export class TaskService implements ITaskService {
   /**
    * Checks whether an employee has permission to update projects.
    *
-   * @param {string} userId - Employee whose project permissions are checked.
-   * @returns {Promise<boolean>} Whether the employee can update projects.
+   * @param userId - Employee whose project permissions are checked.
+   * @returns Whether the employee can update projects.
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has(PERMISSION_CODE.PROJECT_UPDATE)
+    return (
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_TASK_MANAGE_ALL) ||
+      authContext.permissions.has(PERMISSION_CODE.PROJECT_UPDATE)
+    )
   }
 
   /**
@@ -160,9 +163,9 @@ export class TaskService implements ITaskService {
   /**
    * Creates a task and alerts its initial assignee after saving it.
    *
-   * @param {ICreateTaskDto} data - Task details, project, and optional assignee.
-   * @param {string} userId - Authenticated employee creating the task.
-   * @returns {Promise<ITask>} The saved task.
+   * @param data - Task details, project, and optional assignee.
+   * @param userId - Authenticated employee creating the task.
+   * @returns The saved task.
    * @throws {AppError} If the project, permission, assignee, or task status is invalid.
    */
   async createTask(data: ICreateTaskDto, userId: string): Promise<ITask> {
@@ -286,10 +289,10 @@ export class TaskService implements ITaskService {
   /**
    * Saves authorized task changes and alerts employees affected by assignment or review.
    *
-   * @param {string} id - Task identifier.
-   * @param {IUpdateTaskDto} data - Requested changes to the task.
-   * @param {string} userId - Authenticated employee requesting the update.
-   * @returns {Promise<ITask | null>} The saved task, or null when storage returns no update.
+   * @param id - Task identifier.
+   * @param data - Requested changes to the task.
+   * @param userId - Authenticated employee requesting the update.
+   * @returns The saved task, or null when storage returns no update.
    * @throws {AppError} If the task or project is unavailable, or a requested change is invalid or forbidden.
    */
   async updateTask(id: string, data: IUpdateTaskDto, userId: string): Promise<ITask | null> {

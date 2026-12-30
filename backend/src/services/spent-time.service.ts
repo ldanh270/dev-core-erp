@@ -23,10 +23,10 @@ const LAYER_NAME = "SpentTimeService"
  */
 export class SpentTimeService implements ISpentTimeService {
   constructor(
-    private repository: ISpentTimeRepository,
-    private taskRepository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private attendanceRepository: IAttendanceRepository,
+    private readonly repository: ISpentTimeRepository,
+    private readonly taskRepository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly attendanceRepository: IAttendanceRepository,
   ) {}
 
   /**
@@ -34,7 +34,10 @@ export class SpentTimeService implements ISpentTimeService {
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.spent_time.approve.all") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**

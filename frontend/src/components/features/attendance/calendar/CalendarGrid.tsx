@@ -128,6 +128,7 @@ interface ICalendarGridProps {
   activeShifts: IWorkingShift[]
 }
 
+/** Renders the weekly employee shift calendar grid with holiday markers, shift blocks, and attendance badges. */
 export function CalendarGrid({
   weekDays,
   todayDayOfWeek,

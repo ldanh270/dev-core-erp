@@ -1,7 +1,7 @@
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
-import { RecruitmentApplicationService } from "@/services/recruitment-application.service"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
+import { RecruitmentApplicationService } from "@/services/recruitment-application.service.ts"
 
-jest.mock("@/repositories/recruitment-application.repository", () => ({
+jest.mock("@/repositories/recruitment-application.repository.ts", () => ({
   recruitmentApplicationRepository: {
     create: jest.fn(),
     findById: jest.fn(),
@@ -17,11 +17,11 @@ jest.mock("@/repositories/recruitment-application.repository", () => ({
   },
 }))
 
-jest.mock("@/repositories/job-requisition.repository", () => ({
+jest.mock("@/repositories/job-requisition.repository.ts", () => ({
   jobRequisitionRepository: { findById: jest.fn() },
 }))
 
-jest.mock("@/repositories/job-posting.repository", () => ({
+jest.mock("@/repositories/job-posting.repository.ts", () => ({
   jobPostingRepository: { findById: jest.fn() },
 }))
 

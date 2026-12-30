@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-/* eslint-disable @typescript-eslint/unbound-method */
+/* eslint-disable @typescript-eslint/unbound-method -- Jest expect(mock.method) checks unbound mock references */
 import { IPermissionRepository } from "@/types"
 
 import { auditService } from "../../services/audit.service"

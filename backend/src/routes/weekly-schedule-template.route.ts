@@ -1,3 +1,4 @@
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { WeeklyScheduleTemplateController } from "@/controllers/weekly-schedule-template.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
@@ -10,6 +11,7 @@ import { WeeklyScheduleTemplateService } from "@/services/weekly-schedule-templa
 
 import express from "express"
 
+/** Express router mounting weekly schedule template CRUD and application endpoints. */
 const weeklyScheduleTemplateRoutes = express.Router()
 
 const templateRepo = new PrismaWeeklyScheduleTemplateRepository(prisma)
@@ -26,24 +28,28 @@ const service = new WeeklyScheduleTemplateService(
 const controller = new WeeklyScheduleTemplateController(service)
 
 weeklyScheduleTemplateRoutes.use(authenticate)
-weeklyScheduleTemplateRoutes.use(requirePermission("attendance.read"))
+weeklyScheduleTemplateRoutes.use(requirePermission(PERMISSION_CODE.ATTENDANCE_READ))
 
 weeklyScheduleTemplateRoutes.get("/", controller.list)
 weeklyScheduleTemplateRoutes.get("/:id", controller.getOne)
-weeklyScheduleTemplateRoutes.post("/", requirePermission("attendance.create"), controller.create)
+weeklyScheduleTemplateRoutes.post(
+  "/",
+  requirePermission(PERMISSION_CODE.ATTENDANCE_CREATE),
+  controller.create,
+)
 weeklyScheduleTemplateRoutes.patch(
   "/:id",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.update,
 )
 weeklyScheduleTemplateRoutes.delete(
   "/:id",
-  requirePermission("attendance.delete"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_DELETE),
   controller.delete,
 )
 weeklyScheduleTemplateRoutes.post(
   "/:id/apply",
-  requirePermission("attendance.update"),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_UPDATE),
   controller.apply,
 )
 

@@ -37,8 +37,9 @@ src/
 
 ## Run locally
 
+Configure `VITE_API_BASE_URL` in the root `.env` (copied from `../.env.example`), then start the dev server:
+
 ```powershell
-Copy-Item .env.example .env
 pnpm dev
 ```
 

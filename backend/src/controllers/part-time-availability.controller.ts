@@ -1,9 +1,4 @@
-/**
- * HTTP boundary for employee free-time submissions and Admin assignment actions.
- * Suggestion endpoints are read-only; only assign-shifts persists a proposed roster.
- */
 import { PART_TIME_AVAILABILITY_QUERY_PARAMS } from "@/configs/entities/part-time-availability.config.ts"
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
@@ -21,59 +16,40 @@ import {
   ISuggestPartTimeShiftsResult,
 } from "@/types/part-time-availability.types.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
 import { Request, Response } from "express"
 
 /**
- * Part-time weekly availability: employees declare free/busy windows; admins assign shifts from submissions.
- * Approval workflow is optional — assign is allowed once status is submitted (or legacy approved).
+ * HTTP controller for part-time weekly availability declarations, greedy shift suggestions,
+ * and admin shift assignment actions.
+ *
+ * @layer Controller
  */
 export class PartTimeAvailabilityController {
   constructor(
-    private service: IPartTimeAvailabilityService,
-    private suggestionService: IPtShiftSuggestionService,
+    private readonly service: IPartTimeAvailabilityService,
+    private readonly suggestionService: IPtShiftSuggestionService,
   ) {}
 
-  /** Employee self-service: map auth account to HR employee record before week lookup. */
+  /** Returns the signed-in employee's part-time availability declaration for the requested week. */
   getMine = async (
     req: IAuthRequest,
     res: Response<IApiResponse<IPartTimeWeeklyAvailability | null>>,
   ) => {
-    const accountId = req.user?.empId
-    // JWT may be valid before HR links account → employee; fail closed instead of 500 on lookup.
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: "Unauthorized",
-          code: ErrorCode.UNAUTHORIZED,
-        },
-      })
-    }
-
+    const accountId = requireAuthenticatedEmployeeId(req)
     const { weekStart } = weekStartQuerySchema.parse(req.query)
     const employeeId = await resolvePersonalEmployeeId(accountId)
     const availability = await this.service.getMine(employeeId, weekStart)
     res.status(HttpStatusCode.OK).json({ data: availability, error: null })
   }
 
-  /** Employee submits weekly availability; service forces submitted status, PT-only, future weeks, and slot rules. */
+  /** Creates or updates the signed-in employee's weekly free/busy availability slots. */
   upsertMine = async (
     req: IAuthRequest,
     res: Response<IApiResponse<IPartTimeWeeklyAvailability>>,
   ) => {
-    const accountId = req.user?.empId
-    // Same guard as getMine — upsert must not run without a resolvable employee id.
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: "Unauthorized",
-          code: ErrorCode.UNAUTHORIZED,
-        },
-      })
-    }
-
+    const accountId = requireAuthenticatedEmployeeId(req)
     const payload = upsertPartTimeAvailabilitySchema.parse(req.body)
     const availability = await this.service.upsertMine(accountId, {
       weekStart: payload.weekStart,
@@ -84,7 +60,7 @@ export class PartTimeAvailabilityController {
     res.status(HttpStatusCode.OK).json({ data: availability, error: null })
   }
 
-  /** Admin roster: all PT availability submissions for a given weekStart. */
+  /** Lists all submitted part-time availabilities for a target week (admin roster view). */
   listForWeek = async (
     req: Request,
     res: Response<IApiResponse<IPartTimeWeeklyAvailability[]>>,
@@ -94,7 +70,7 @@ export class PartTimeAvailabilityController {
     res.status(HttpStatusCode.OK).json({ data: items, error: null })
   }
 
-  /** Admin drill-down: one employee's availability for shift assignment UI. */
+  /** Fetches one part-time employee's weekly availability for admin shift assignment drill-down. */
   getByEmployee = async (
     req: Request,
     res: Response<IApiResponse<IPartTimeWeeklyAvailability | null>>,
@@ -104,14 +80,14 @@ export class PartTimeAvailabilityController {
     res.status(HttpStatusCode.OK).json({ data: availability, error: null })
   }
 
-  /** Read-only greedy suggestions — does not persist; admin confirms via assign-shifts. */
+  /** Generates read-only shift allocation suggestions without persisting schedule changes. */
   suggest = async (req: Request, res: Response<IApiResponse<ISuggestPartTimeShiftsResult>>) => {
     const input = suggestPartTimeShiftsSchema.parse(req.body)
     const result = await this.suggestionService.suggest(input)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
-  /** Creates EmployeeShift overrides from submitted free slots; createdById tracks assigning admin. */
+  /** Persists admin-confirmed `EmployeeShift` assignments derived from a submitted availability week. */
   assignShifts = async (
     req: IAuthRequest,
     res: Response<IApiResponse<{ assigned: number; skipped: number }>>,

@@ -5,22 +5,27 @@ import { mcpServer } from "../mcp.js"
 import { ApplicationFormSchema } from "../schemas/application.schema.js"
 import { applicationService } from "../services/application.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerApplicationTools = () => {
+/**
+ * Registers HR application creation, self-service listing, cancellation, and approval MCP tools.
+ */
+export const registerApplicationTools = (): void => {
   mcpServer.tool(
     "application_create",
     "Create any HR application using the exact backend form schema, including forgot card, regime, recruitment, and resignation.",
     {
       sessionId: z.string().describe("Active session ID"),
-      form: ApplicationFormSchema.describe("Exact application form accepted by the DevCore ERP backend"),
+      form: ApplicationFormSchema.describe(
+        "Exact application form accepted by the DevCore ERP backend",
+      ),
     },
     async ({ sessionId, form }) => {
       try {
         const session = requireSession(sessionId)
         return buildSuccess(await applicationService.createApplication(session, form))
       } catch (error: unknown) {
-        return buildError("Failed to create application", error instanceof Error ? error.message : String(error))
+        return buildError("Failed to create application", extractErrorMessage(error))
       }
     },
   )
@@ -109,7 +114,10 @@ export const registerApplicationTools = () => {
     "Create a work from home application (đơn làm việc tại nhà).",
     {
       sessionId: z.string().describe("Active session ID"),
-      startDate: z.string().refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date format").describe("Start date (ISO 8601 or YYYY-MM-DD)"),
+      startDate: z
+        .string()
+        .refine((value) => !Number.isNaN(Date.parse(value)), "Invalid date format")
+        .describe("Start date (ISO 8601 or YYYY-MM-DD)"),
       employeeShiftId: z.string().describe("ID of the employee shift"),
       location: z.string().max(255).optional().describe("Work location"),
       reason: z.string().min(5).max(500).optional().describe("Reason for application"),

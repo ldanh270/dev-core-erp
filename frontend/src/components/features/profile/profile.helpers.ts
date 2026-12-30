@@ -5,7 +5,8 @@ import {
   WORK_SCHEDULE_TYPE,
 } from "@/config/entities/employee.config"
 import type { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { type SupportedLocale } from "@/i18n/i18n.constants"
+import { formatDate } from "@/utils/formatters"
 
 export type ProfileStatusVariant = "success" | "warning" | "neutral"
 type AppTranslate = ReturnType<typeof useLocale>["t"]
@@ -95,12 +96,11 @@ export function getProfileWorkScheduleLabel(workScheduleType: string, t: AppTran
 /** Formats an ISO date string using the active UI locale. */
 export function formatProfileDate(
   value: string | null | undefined,
-  locale: SupportedLocale,
+  _locale: SupportedLocale,
   fallback: string,
 ): string {
   if (!value) return fallback
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
-  return new Date(value).toLocaleDateString(dateLocale)
+  return formatDate(value)
 }
 
 /** Builds up to two uppercase initials from a user's full name. */

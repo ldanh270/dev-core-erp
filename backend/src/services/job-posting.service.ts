@@ -1,33 +1,46 @@
 import {
+  POSTING_STATUS,
   RECRUITMENT_CHANNEL,
   RECRUITMENT_POSTING_ACTIVITY_TYPE,
   RECRUITMENT_SOURCE,
   REQUISITION_STATUS,
-} from "@/configs/entities/recruitment.config"
-import { GOOGLE_FORM_SOURCE_CODE_PREFIX } from "@/configs/rules/google-form.config"
-import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { googleFormsConnector } from "@/connectors/google-forms.connector"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { jobRequisitionRepository } from "@/repositories/job-requisition.repository"
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
-import { recruitmentOAuthAccountRepository } from "@/repositories/recruitment-oauth-account.repository"
-import type { CreateJobPostingInput, UpdateJobPostingInput } from "@/schemas/recruitment.schema"
-import type { CreatePostingCandidateInput } from "@/schemas/recruitment.schema"
-import { recruitmentIntakeService } from "@/services/recruitment-intake.service"
-import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service"
-import type { IConnectorSyncResult } from "@/types/recruitment-connector.types"
-import { AppError } from "@/utils/error.util"
+} from "@/configs/entities/recruitment.config.ts"
+import { GOOGLE_FORM_SOURCE_CODE_PREFIX } from "@/configs/rules/google-form.config.ts"
+import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { googleFormsConnector } from "@/connectors/google-forms.connector.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { jobRequisitionRepository } from "@/repositories/job-requisition.repository.ts"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
+import { recruitmentOAuthAccountRepository } from "@/repositories/recruitment-oauth-account.repository.ts"
+import type { CreateJobPostingInput, UpdateJobPostingInput } from "@/schemas/recruitment.schema.ts"
+import type { CreatePostingCandidateInput } from "@/schemas/recruitment.schema.ts"
+import { recruitmentIntakeService } from "@/services/recruitment-intake.service.ts"
+import { recruitmentPostingActivityService } from "@/services/recruitment-posting-activity.service.ts"
+import type { IConnectorSyncResult } from "@/types/recruitment-connector.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import type { Prisma, RecruitmentChannel } from "@prisma/client"
 import { randomUUID } from "node:crypto"
 
 const LAYER = "JobPostingService"
+/**
+ * Adapter contract for external recruitment channel connectors (e.g. Google Forms).
+ *
+ * @pattern Adapter
+ */
 export interface IRecruitmentConnector {
   publish(postingId: string): Promise<{ externalId: string; postingUrl: string }>
   sync(postingId: string): Promise<IConnectorSyncResult>
 }
 
+/**
+ * Business service orchestrating job postings, pipeline stages, external connector publishing,
+ * candidate response synchronization, and posting activity logging.
+ *
+ * @pattern Adapter
+ * @layer Service
+ */
 export class JobPostingService {
   private readonly syncingPostingIds = new Set<string>()
   constructor(
@@ -319,7 +332,7 @@ export class JobPostingService {
 
   async archive(id: string, actorId: string) {
     const posting = await this.findById(id)
-    if (posting.status === "ARCHIVED") return posting
+    if (posting.status === POSTING_STATUS.ARCHIVED) return posting
     const archived = await jobPostingRepository.archive(id, actorId)
     await recruitmentPostingActivityService.record(
       id,
@@ -443,7 +456,7 @@ export class JobPostingService {
       await jobPostingRepository.markConnectorError(id)
     } catch {
       // Preserve the actionable upstream error if status persistence also fails.
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Destructured out intentionally when cloning DTO without internal field
     }
   }
 
@@ -465,5 +478,5 @@ export class JobPostingService {
 }
 
 export const jobPostingService = new JobPostingService(
-  new Map([["google_form", googleFormsConnector]]),
+  new Map([[RECRUITMENT_CHANNEL.GOOGLE_FORM, googleFormsConnector]]),
 )

@@ -3,14 +3,16 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { useLocale } from "@/hooks/use-locale"
 import { useNotifications } from "@/hooks/use-notifications"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { type SupportedLocale } from "@/i18n/i18n.constants"
 import { routerNavigate } from "@/lib/router-navigator"
 import type { INotificationItem } from "@/types/notification.types"
+import { formatDate } from "@/utils/formatters"
 
 import { useState } from "react"
 
 import { Bell, Check, Trash2 } from "lucide-react"
 
+/** Localized relative timestamp formatting callbacks used by `formatNotificationTime`. */
 interface INotificationTimeFormatter {
   justNow: string
   formatMinutes: (count: number) => string
@@ -18,10 +20,19 @@ interface INotificationTimeFormatter {
   formatDays: (count: number) => string
 }
 
+/**
+ * Formats an ISO notification timestamp into a compact relative label (< 7 days)
+ * or a locale-appropriate calendar date string for older items.
+ *
+ * @param dateStr - ISO creation timestamp from the notification payload.
+ * @param formatter - Localized relative-time formatter functions.
+ * @param locale - Active UI locale used when falling back to calendar date formatting.
+ * @returns Human-readable relative or localized date string.
+ */
 function formatNotificationTime(
   dateStr: string,
   formatter: INotificationTimeFormatter,
-  locale: SupportedLocale,
+  _locale: SupportedLocale,
 ): string {
   const date = new Date(dateStr)
   const now = new Date()
@@ -35,7 +46,7 @@ function formatNotificationTime(
   const diffDays = Math.floor(diffHours / 24)
   if (diffDays < 7) return formatter.formatDays(diffDays)
 
-  return date.toLocaleDateString(locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN")
+  return formatDate(date)
 }
 
 /**

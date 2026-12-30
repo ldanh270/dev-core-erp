@@ -17,6 +17,8 @@ import {
   getEmployeeStatusLabel,
   getEmployeeTypeLabel,
 } from "@/config/entities/employee.config"
+import { SYSTEM_CONFIG } from "@/config/system.config"
+import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLocale } from "@/hooks/use-locale"
 import type { EmployeeStatus, WorkScheduleType } from "@/types/employee.types"
 
@@ -31,6 +33,7 @@ import type {
 
 export interface IEmployeeJobFieldsValues {
   positionId?: string
+  managerId?: string
   employeeType?: IEmploymentCategoryType | string
   status?: EmployeeStatus | string
   workScheduleType?: WorkScheduleType | string
@@ -45,6 +48,7 @@ interface IEmployeeJobFieldsSectionProps<
   watch: UseFormWatch<TFieldValues>
   setValue: UseFormSetValue<TFieldValues>
   positions: Array<{ id: string; name: string }>
+  currentEmployeeId?: string
   isEdit?: boolean
 }
 
@@ -59,9 +63,15 @@ export function EmployeeJobFieldsSection<
   watch,
   setValue,
   positions,
+  currentEmployeeId,
   isEdit = false,
 }: IEmployeeJobFieldsSectionProps<TFieldValues>) {
   const { t } = useLocale()
+  const { data: employeesPage } = useEmployees({
+    limit: SYSTEM_CONFIG.PAGINATION.BULK_LIMIT,
+    status: "ACTIVE",
+  })
+  const managerOptions = (employeesPage?.data ?? []).filter((emp) => emp.id !== currentEmployeeId)
 
   return (
     <section className={isEdit ? "" : "grid grid-cols-12 gap-8"}>
@@ -287,6 +297,39 @@ export function EmployeeJobFieldsSection<
               )}
             </div>
           )}
+        </div>
+
+        <div className={isEdit ? "space-y-1.5" : "col-span-2 space-y-1.5"}>
+          <Label htmlFor="managerId" className="text-[12px] text-muted-foreground font-medium">
+            {t("employees:directoryWizard.wizard.job.directManagerLabel")}
+          </Label>
+          <Select
+            value={(watch("managerId" as Path<TFieldValues>) as string) || "none"}
+            onValueChange={(val) => {
+              setValue(
+                "managerId" as Path<TFieldValues>,
+                (val === "none" ? "" : val) as PathValue<TFieldValues, Path<TFieldValues>>,
+                { shouldValidate: true, shouldDirty: true },
+              )
+            }}
+          >
+            <SelectTrigger id="managerId" className="h-10 bg-background">
+              <SelectValue
+                placeholder={t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
+              />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">
+                {t("employees:directoryWizard.wizard.job.directManagerPlaceholder")}
+              </SelectItem>
+              {managerOptions.map((emp) => (
+                <SelectItem key={emp.id} value={emp.id}>
+                  {emp.fullName}
+                  {emp.employeeCode ? ` (${emp.employeeCode})` : ` (${emp.username})`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
       </div>
     </section>

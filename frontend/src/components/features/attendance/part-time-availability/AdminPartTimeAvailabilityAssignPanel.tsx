@@ -1,20 +1,14 @@
-/**
- * Assignment orchestrator that switches between loading, validation, suggestion, and edit states.
- * Suggestions remain advisory until an admin explicitly saves the assignment form.
- */
+import { useAdminPartTimeAvailabilityAssignPanel } from "@/hooks/attendance/use-admin-part-time-availability-assign-panel"
 import { useLocale } from "@/hooks/use-locale"
 import type {
   IPartTimeWeeklyAvailability,
   ISuggestPartTimeEmployeeSuggestion,
 } from "@/types/part-time-availability.types"
-import { getWeekDates } from "@/utils/attendance/get-week-dates"
-import { isPartTimeAvailabilityAssignable } from "@/utils/attendance/part-time-availability.util"
-
-import { useMemo } from "react"
 
 import { AdminPartTimeAvailabilityAssignPanelForm } from "./AdminPartTimeAvailabilityAssignPanelForm"
 
-interface IAdminPartTimeAvailabilityAssignPanelProps {
+/** Props for the admin employee header and shift assignment drawer panel. */
+export interface IAdminPartTimeAvailabilityAssignPanelProps {
   availability: IPartTimeWeeklyAvailability
   weekStart: Date
   weekStartKey: string
@@ -22,7 +16,12 @@ interface IAdminPartTimeAvailabilityAssignPanelProps {
   suggestion?: ISuggestPartTimeEmployeeSuggestion
 }
 
-/** Admin shell: employee header + assign form keyed by availability id. */
+/**
+ * Renders the employee summary header and mounts `AdminPartTimeAvailabilityAssignPanelForm`
+ * keyed by availability ID. Presentation only; derived lookups live in `useAdminPartTimeAvailabilityAssignPanel`.
+ *
+ * @param props - Availability record, week range, optional suggestion, and completion callback (`IAdminPartTimeAvailabilityAssignPanelProps`).
+ */
 export function AdminPartTimeAvailabilityAssignPanel({
   availability,
   weekStart,
@@ -31,24 +30,20 @@ export function AdminPartTimeAvailabilityAssignPanel({
   suggestion,
 }: IAdminPartTimeAvailabilityAssignPanelProps) {
   const { t } = useLocale()
-  const weekDates = getWeekDates(weekStart)
-  const canAssign = isPartTimeAvailabilityAssignable(availability.status)
-
-  const dayMap = useMemo(
-    () => new Map(availability.days.map((day) => [day.dayOfWeek, day])),
-    [availability.days],
-  )
+  const { weekDates, canAssign, dayMap, employeeName, avatarInitials } =
+    useAdminPartTimeAvailabilityAssignPanel({
+      availability,
+      weekStart,
+    })
 
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-border/60 px-6 pb-5 pt-14 flex items-start gap-4">
-        <div className="size-12  rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg uppercase shrink-0">
-          {(availability.employee?.fullName ?? availability.employeeId).substring(0, 2)}
+        <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg uppercase shrink-0">
+          {avatarInitials}
         </div>
         <div className="space-y-1 flex-1">
-          <p className="text-lg font-bold text-foreground">
-            {availability.employee?.fullName ?? availability.employeeId}
-          </p>
+          <p className="text-lg font-bold text-foreground">{employeeName}</p>
           <p className="text-sm text-muted-foreground">{availability.employee?.email}</p>
           {suggestion ? (
             <p className="text-xs text-muted-foreground">

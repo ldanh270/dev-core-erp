@@ -15,14 +15,19 @@ import { useSidebarStore } from "@/store/sidebar-store"
 import { ChevronsUpDown, History, LogOut, User as UserIcon } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"
 
-/**
- * UserMenu — Displays user avatar and profile dropdown in the Sidebar Footer.
- */
+/** Props accepted by `UserMenu`. */
 interface IUserMenuProps {
+  /** Overrides sidebar collapse state when rendered inside a fixed-width container. */
   collapsed?: boolean
+  /** Switches dropdown placement to open above the trigger on mobile viewports. */
   isMobile?: boolean
 }
 
+/**
+ * Renders the authenticated user's avatar trigger and profile/logout dropdown in the sidebar footer.
+ *
+ * @param props - Optional collapse and mobile placement overrides (`IUserMenuProps`).
+ */
 export default function UserMenu({ collapsed, isMobile = false }: IUserMenuProps = {}) {
   const navigate = useNavigate()
   const { t } = useLocale()
@@ -40,8 +45,8 @@ export default function UserMenu({ collapsed, isMobile = false }: IUserMenuProps
     try {
       await logout()
       navigate(ROUTES.AUTH.LOGIN)
-    } catch (error) {
-      console.error("Logout failed", error)
+    } catch {
+      // Logout failure feedback and session cleanup are managed by `useAuth`.
     }
   }
 

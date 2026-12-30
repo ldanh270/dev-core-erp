@@ -43,6 +43,9 @@ interface IContractInfoSectionProps {
   isContractNumberError: boolean
 }
 
+/**
+ * Presentational form section rendering contract number, type, status, and date fields.
+ */
 export function ContractInfoSection({
   isOpen,
   onToggle,

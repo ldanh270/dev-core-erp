@@ -1,4 +1,5 @@
 import {
+  EMPLOYEE_CODE_CONFIG,
   EMPLOYEE_STATUSES,
   EMPLOYEE_TYPES,
   WORK_SCHEDULE_TYPES,
@@ -33,6 +34,18 @@ export const createEmployeeSchema = z
       .max(50, "Username too long")
       .trim()
       .toLowerCase(),
+
+    employeeCode: z.preprocess(
+      emptyToNull,
+      z
+        .string()
+        .trim()
+        .regex(EMPLOYEE_CODE_CONFIG.REGEX, "Invalid employee code format")
+        .optional()
+        .nullable(),
+    ),
+
+    managerId: z.preprocess(emptyToNull, z.string().trim().min(1).optional().nullable()),
 
     email: z
       .string({
@@ -139,6 +152,18 @@ export const updateEmployeeSchema = z
       .trim()
       .toLowerCase()
       .optional(),
+
+    employeeCode: z.preprocess(
+      emptyToNull,
+      z
+        .string()
+        .trim()
+        .regex(EMPLOYEE_CODE_CONFIG.REGEX, "Invalid employee code format")
+        .optional()
+        .nullable(),
+    ),
+
+    managerId: z.preprocess(emptyToNull, z.string().trim().min(1).optional().nullable()),
 
     email: z.string().email("Invalid email format").trim().toLowerCase().optional(),
 
@@ -261,6 +286,7 @@ export const listEmployeesQuerySchema = z.object({
   sortBy: z
     .enum([
       "id",
+      "employeeCode",
       "fullName",
       "username",
       "email",

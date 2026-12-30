@@ -1,32 +1,54 @@
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
-import "dotenv/config"
 import express from "express"
 import rateLimit from "express-rate-limit"
 import path from "path"
 import { fileURLToPath } from "url"
 
 import { loginStore } from "./auth/login-store.js"
+import "./config/env.js"
 import { mcpServer, registerTools } from "./mcp.js"
 import { authService } from "./services/auth.service.js"
 import { sessionManager } from "./session/session.manager.js"
+import type { ILoginResponse } from "./types/devcore-api.types.js"
 import { logger } from "./utils/logger.js"
+import { extractErrorMessage } from "./utils/tool-response.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+const DEFAULT_MCP_PORT = 3001
+const AUTH_RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000
+const AUTH_RATE_LIMIT_MAX_REQUESTS = 100
+
+/**
+ * Extracts a bearer token from DevCore login responses that may use either `token` or `accessToken`
+ * at the nested `data` level or top level.
+ *
+ * @param response - Login response body returned by `AuthService.login`.
+ * @returns Bearer JWT string when present, or `undefined` for cookie-only authentication.
+ */
+const extractAccessToken = (response: ILoginResponse): string | undefined =>
+  response.data?.token ?? response.data?.accessToken ?? response.token ?? response.accessToken
+
 // Register all tools before starting the server
 registerTools()
 
-const mountAuthRoutes = (app: any) => {
+/**
+ * Mounts rate-limited browser login page and credential submission routes on the `/mcp` router.
+ *
+ * @param router - Express router mounted under `/mcp`.
+ */
+const mountAuthRoutes = (router: express.Router): void => {
+  // Narrow across the @types/express-serve-static-core v4/v5 mismatch bundled by express-rate-limit.
   const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    max: 100, // max 100 requests per windowMs
-  })
+    windowMs: AUTH_RATE_LIMIT_WINDOW_MS,
+    max: AUTH_RATE_LIMIT_MAX_REQUESTS,
+  }) as unknown as express.RequestHandler
 
-  // 1. Serve the login page
-  app.get("/auth/login", authLimiter, (req: express.Request, res: express.Response) => {
-    const loginId = req.query.id as string
+  // Serve the browser login page
+  router.get("/auth/login", authLimiter, (req: express.Request, res: express.Response) => {
+    const loginId = typeof req.query.id === "string" ? req.query.id : ""
     if (!loginId || !loginStore.get(loginId)) {
       res.status(400).send("Invalid or expired login ID. Please try again from the AI assistant.")
       return
@@ -34,13 +56,16 @@ const mountAuthRoutes = (app: any) => {
     res.sendFile(path.join(__dirname, "auth", "login-page.html"))
   })
 
-  // 2. Handle form submission
-  app.post(
+  // Handle login form submission and exchange credentials for an MCP session
+  router.post(
     "/auth/submit",
     authLimiter,
     express.json(),
     async (req: express.Request, res: express.Response) => {
-      const { loginId, username, password } = req.body
+      const body = (req.body ?? {}) as Record<string, unknown>
+      const loginId = typeof body.loginId === "string" ? body.loginId : ""
+      const username = typeof body.username === "string" ? body.username : ""
+      const password = typeof body.password === "string" ? body.password : ""
 
       if (!loginId || !username || !password) {
         res.status(400).json({ error: "Missing required fields" })
@@ -54,107 +79,96 @@ const mountAuthRoutes = (app: any) => {
       }
 
       try {
-        // Call DevCore backend to authenticate
         const { data, cookies } = await authService.login({ username, password })
-        logger.debug("DevCore API Login Result:", data)
-
-        // Extract token properly based on actual backend response structure.
-        // Sometimes backends return `accessToken` instead of `token`.
-        const token =
-          data.data?.token ||
-          (data.data as any)?.accessToken ||
-          (data as any).token ||
-          (data as any).accessToken
-
-        if (!token && (!cookies || cookies.length === 0)) {
-          logger.error("Token and cookies are missing in the DevCore API response!", data)
-        }
-
-        // Save session
-        const sessionId = sessionManager.create({
-          jwt: token || "", // Fallback to empty if not provided in body
-          role: data.data?.employee?.role || "unknown",
-          employeeId: data.data?.employee?.id || "unknown",
-          cookies: cookies,
+        logger.debug("DevCore API login response received", {
+          status: data.status,
+          employeeId: data.data?.employee?.id,
         })
 
-        // Update login store
+        const token = extractAccessToken(data)
+
+        if (!token && (!cookies || cookies.length === 0)) {
+          logger.error("Token and cookies are missing in the DevCore API response")
+        }
+
+        const sessionId = sessionManager.create({
+          jwt: token ?? "",
+          role: data.data?.employee?.role || "unknown",
+          employeeId: data.data?.employee?.id || "unknown",
+          cookies,
+        })
+
         loginStore.setCompleted(loginId, sessionId)
 
         res.json({ success: true })
-      } catch (error: any) {
-        logger.error(`Login failed for ${username}:`, error.message)
-        loginStore.setFailed(loginId, error.message)
+      } catch (error: unknown) {
+        const message = extractErrorMessage(error)
+        logger.error("Login failed", { username, error: message })
+        loginStore.setFailed(loginId, message)
         res.status(401).json({ error: "Invalid credentials or server error" })
       }
     },
   )
 }
 
-const startSSEServer = () => {
+/**
+ * Starts the HTTP/SSE MCP server exposing `/health`, `/mcp/sse`, `/mcp/message`, and `/mcp/auth/*`.
+ */
+const startSSEServer = (): void => {
   const app = express()
-  const PORT = process.env.PORT || 3001
+  const port = process.env.MCP_PORT || process.env.PORT || DEFAULT_MCP_PORT
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "devcore-mcp" })
   })
 
-  // Build a sub-router that exposes all HTTP routes under the /mcp prefix.
-  // This is required for deployments behind reverse proxies / ngrok where
-  // PUBLIC_BASE_URL includes a path prefix (e.g. https://x.ngrok-free.dev/mcp).
-  // Endpoints exposed:
-  //   GET  /mcp/sse
-  //   POST /mcp/message
-  //   GET  /mcp/auth/login
-  //   POST /mcp/auth/submit
+  // Build a sub-router exposing all HTTP routes under /mcp for reverse proxies and ngrok.
   const apiRouter = express.Router()
 
   let transport: SSEServerTransport | null = null
 
   apiRouter.get("/sse", async (req, res) => {
     const clientIp = req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "unknown"
-    logger.info(`SSE connection request from ${clientIp}`)
+    logger.info("SSE connection request", { clientIp })
 
-    // Close the existing transport/connection before creating a new one.
-    // The MCP Server is a singleton and does not allow re-connecting without
-    // closing first.
+    // Close the existing transport before creating a new one because McpServer is a singleton.
     if (transport) {
-      logger.warn("Previous SSE transport still active - closing before reconnecting")
+      logger.warn("Previous SSE transport still active; closing before reconnecting")
       const oldTransport = transport
       transport = null
       await oldTransport.close()
     }
 
+    const activeTransport = new SSEServerTransport("/mcp/message", res)
     try {
-      // SSEServerTransport uses the second arg as the path clients POST messages to.
-      // Pass the absolute path so it works correctly when mounted under a sub-path.
-      transport = new SSEServerTransport("/mcp/message", res)
-      await mcpServer.server.connect(transport)
+      transport = activeTransport
+      await mcpServer.server.connect(activeTransport)
       logger.success("SSE transport connected successfully")
-    } catch (err) {
-      logger.error("Failed to connect SSE transport:", err)
+    } catch (err: unknown) {
+      if (transport === activeTransport) {
+        transport = null
+      }
+      logger.error("Failed to connect SSE transport", err)
       return
     }
 
-    // Clean up when client disconnects. Guard against clobbering a newer
-    // transport that already replaced this one.
-    const myTransport = transport!
+    // Clean up on disconnect without clobbering a newer transport that already replaced this one.
     req.on("close", () => {
-      if (transport === myTransport) {
-        logger.info("SSE client disconnected - cleaning up transport")
+      if (transport === activeTransport) {
+        logger.info("SSE client disconnected; cleaning up transport")
         transport = null
-        void myTransport.close()
+        void activeTransport.close()
       }
     })
   })
 
   apiRouter.post("/message", async (req, res) => {
     if (!transport) {
-      logger.warn("POST /message received but no active SSE transport")
+      logger.warn("POST /message received without an active SSE transport")
       res.status(400).json({ error: "SSE connection not established" })
       return
     }
-    logger.debug(`POST /message received`)
+    logger.debug("POST /message received")
     await transport.handlePostMessage(req, res)
   })
 
@@ -162,18 +176,21 @@ const startSSEServer = () => {
 
   app.use("/mcp", apiRouter)
 
-  app.listen(PORT, () => {
-    logger.info(`DevCore ERP MCP Server running on port ${PORT}`)
-    logger.info(`SSE endpoint : http://localhost:${PORT}/mcp/sse`)
-    logger.info(`Message endpoint: http://localhost:${PORT}/mcp/message`)
-    logger.info(`STDIO mode   : pass --stdio flag`)
-    logger.info(`Verbose debug: set DEBUG=true in .env`)
+  app.listen(port, () => {
+    logger.info("DevCore ERP MCP Server running", {
+      port,
+      sseEndpoint: `http://localhost:${port}/mcp/sse`,
+      messageEndpoint: `http://localhost:${port}/mcp/message`,
+    })
   })
 }
 
-const startStdioServer = async () => {
+/**
+ * Starts the MCP server over STDIO JSON-RPC while serving browser authentication routes over HTTP.
+ */
+const startStdioServer = async (): Promise<void> => {
   const app = express()
-  const PORT = process.env.PORT || 3001
+  const port = process.env.MCP_PORT || process.env.PORT || DEFAULT_MCP_PORT
 
   app.get("/health", (_req, res) => {
     res.json({ status: "ok", service: "devcore-mcp" })
@@ -183,21 +200,22 @@ const startStdioServer = async () => {
   mountAuthRoutes(apiRouter)
   app.use("/mcp", apiRouter)
 
-  app.listen(PORT, () => {
-    logger.info(`Browser Auth routes running on port ${PORT} (STDIO Mode)`)
-    logger.info(`Auth endpoints: http://localhost:${PORT}/mcp/auth/login`)
+  app.listen(port, () => {
+    logger.info("Browser auth routes running in STDIO mode", {
+      port,
+      loginEndpoint: `http://localhost:${port}/mcp/auth/login`,
+    })
   })
 
   const transport = new StdioServerTransport()
   await mcpServer.server.connect(transport)
-  // In STDIO mode, ALL LOGS must use console.error to avoid breaking the JSON-RPC stream in stdout
-  // logger automatically handles this when --stdio is present
+  // Structured logger writes exclusively to stderr so STDIO JSON-RPC on stdout stays clean.
   logger.info("DevCore ERP MCP Server running in STDIO mode")
 }
 
 // Check if running in STDIO mode
 if (process.argv.includes("--stdio")) {
-  startStdioServer().catch((err) => logger.error("STDIO server crashed:", err))
+  startStdioServer().catch((err: unknown) => logger.error("STDIO server crashed", err))
 } else {
   startSSEServer()
 }

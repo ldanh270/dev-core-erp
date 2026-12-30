@@ -1,4 +1,3 @@
-import { ROLE } from "@/config/entities/employee.config"
 import { ROUTES } from "@/config/routes.config"
 import {
   ATTENDANCE_SUBSYSTEM_PERMISSION,
@@ -14,7 +13,7 @@ export function resolveSubsystemDestination(
   subsystemId: SubsystemId,
   routePrefix: string,
   permissions: readonly string[] = [],
-  roles: readonly string[] = [],
+  _roles: readonly string[] = [],
 ): string {
   // Permission is evaluated at click time so a refreshed auth profile immediately
   // changes the destination without introducing derived React state.
@@ -33,7 +32,7 @@ export function resolveSubsystemDestination(
   // own attendance and the shared holiday calendar visible.
   if (subsystemId === "attendance") {
     if (!canReadAttendance) return ROUTES.ATTENDANCE.HOLIDAYS
-    if (!roles.includes(ROLE.ADMIN)) return ROUTES.ATTENDANCE.SUMMARY
+    if (!permissions.includes("attendance.read.all")) return ROUTES.ATTENDANCE.SUMMARY
   }
 
   if (subsystemId === "recruitment" && !canReadRecruitment) {

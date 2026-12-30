@@ -148,13 +148,17 @@ describe("ShiftService", () => {
         isActive: true,
       } as ICreateWorkingShiftDTO
       const dbError = new Error("duplicate key")
-      const processedError = new AppError("Shift name already exists", 409, "ShiftService")
+      const processedError = new AppError(
+        "Shift name already exists",
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
 
       shiftRepo.create.mockRejectedValue(dbError)
       mockedHandleDbUniqueError.mockImplementation(
         (error: unknown, serviceName: string, fields: Record<string, string>, message?: string) => {
           expect(error).toBe(dbError)
-          expect(serviceName).toBe("ShiftService")
+          expect(serviceName).toBe(ErrorLayer.SERVICE)
           expect(fields).toEqual({ name: "Shift name" })
           expect(message).toBe("Shift name already exists")
           throw processedError
@@ -198,7 +202,7 @@ describe("ShiftService", () => {
       expect(shiftRepo.create).toHaveBeenCalledWith(data)
       expect(mockedHandleDbUniqueError).toHaveBeenCalledWith(
         dbError,
-        "ShiftService",
+        ErrorLayer.SERVICE,
         { name: "Shift name" },
         "Shift name already exists",
       )
@@ -256,11 +260,11 @@ describe("ShiftService", () => {
       await expect(action).rejects.toMatchObject({
         message: "Shift not found",
         statusCode: HttpStatusCode.NOT_FOUND,
-        layer: "ShiftService",
+        layer: ErrorLayer.SERVICE,
       })
       expect(shiftRepo.update).toHaveBeenCalledWith(id, data)
       expect(mockedHandleDbUniqueError).toHaveBeenCalledTimes(1)
-      expect(mockedHandleDbUniqueError.mock.calls[0]?.[1]).toBe("ShiftService")
+      expect(mockedHandleDbUniqueError.mock.calls[0]?.[1]).toBe(ErrorLayer.SERVICE)
       expect(mockedHandleDbUniqueError.mock.calls[0]?.[2]).toEqual({ name: "Shift name" })
       expect(mockedHandleDbUniqueError.mock.calls[0]?.[3]).toBe("Shift name already exists")
     })
@@ -272,7 +276,11 @@ describe("ShiftService", () => {
         name: "Existing Shift Name",
       } as IUpdateWorkingShiftDTO
       const dbError = new Error("duplicate key")
-      const processedError = new AppError("Shift name already exists", 409, "ShiftService")
+      const processedError = new AppError(
+        "Shift name already exists",
+        HttpStatusCode.CONFLICT,
+        ErrorLayer.SERVICE,
+      )
 
       shiftRepo.update.mockRejectedValue(dbError)
       mockedHandleDbUniqueError.mockImplementation(() => {
@@ -287,7 +295,7 @@ describe("ShiftService", () => {
       expect(shiftRepo.update).toHaveBeenCalledWith(id, data)
       expect(mockedHandleDbUniqueError).toHaveBeenCalledWith(
         dbError,
-        "ShiftService",
+        ErrorLayer.SERVICE,
         { name: "Shift name" },
         "Shift name already exists",
       )
@@ -379,7 +387,7 @@ describe("ShiftService", () => {
       await expect(action).rejects.toMatchObject({
         message: "Shift not found",
         statusCode: HttpStatusCode.NOT_FOUND,
-        layer: "ShiftService",
+        layer: ErrorLayer.SERVICE,
       })
       expect(shiftRepo.findById).toHaveBeenCalledWith(id)
     })
@@ -445,7 +453,11 @@ describe("ShiftService", () => {
 
     it("UTCID03 - propagates repository listAll AppError failure", async () => {
       // Arrange
-      const repoError = new AppError("service unavailable", 500, "ShiftService")
+      const repoError = new AppError(
+        "service unavailable",
+        HttpStatusCode.INTERNAL_SERVER_ERROR,
+        ErrorLayer.SERVICE,
+      )
       shiftRepo.listAll.mockRejectedValue(repoError)
 
       // Act

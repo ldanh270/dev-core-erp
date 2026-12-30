@@ -8,6 +8,7 @@ import { Edit2, Shield, ShieldAlert, ShieldCheck, Trash2, User, Users } from "lu
 
 import type { RoleDetailTab } from "./RoleDetailDrawer"
 
+/** Props for a single RBAC role summary card. */
 export interface IRoleCardProps {
   role: IRole
   onOpenDetail: (role: IRole, tab?: RoleDetailTab) => void
@@ -32,6 +33,7 @@ function renderRoleIcon(roleName: string) {
   }
 }
 
+/** Renders a summary card for an RBAC role showing assigned permission counts, badges, and management actions. */
 export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRoleCardProps) {
   const { t } = useLocale()
   const isSystem = role.isSystem

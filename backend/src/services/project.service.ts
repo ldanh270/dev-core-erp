@@ -3,6 +3,7 @@ import {
   PROJECT_STATUS,
   TASK_CREATION_POLICY,
 } from "@/configs/entities/project.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
 import {
@@ -12,6 +13,7 @@ import {
   IPaginatedProjectsDto,
   IProject,
   IProjectListQuery,
+  IProjectMemberDto,
   IProjectRepository,
   IProjectService,
   IProjectTaskStatusService,
@@ -28,10 +30,10 @@ import { PrismaClient } from "@prisma/client"
  */
 export class ProjectService implements IProjectService {
   constructor(
-    private repository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private prisma: PrismaClient,
-    private statusService?: IProjectTaskStatusService,
+    private readonly repository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly prisma: PrismaClient,
+    private readonly statusService?: IProjectTaskStatusService,
   ) {}
 
   /**
@@ -39,7 +41,10 @@ export class ProjectService implements IProjectService {
    */
   private async checkIsAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.read.all") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**
@@ -48,7 +53,7 @@ export class ProjectService implements IProjectService {
   async getProject(id: string, userId: string): Promise<IProject | null> {
     const project = await this.repository.findById(id)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const isAdminOrGM = await this.checkIsAdminOrGM(userId)
@@ -56,7 +61,7 @@ export class ProjectService implements IProjectService {
       const isTL = project.teamLeaderId === userId
       const isMember = await this.repository.isMember(id, userId)
       if (!isTL && !isMember) {
-        throw new AppError("Access denied", HttpStatusCode.FORBIDDEN, "ProjectService")
+        throw new AppError("Access denied", HttpStatusCode.FORBIDDEN, ErrorLayer.SERVICE)
       }
     }
 
@@ -80,7 +85,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only General Managers or Admins can create projects",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -90,14 +95,14 @@ export class ProjectService implements IProjectService {
         throw new AppError(
           "Team Leader employee not found",
           HttpStatusCode.NOT_FOUND,
-          "ProjectService",
+          ErrorLayer.SERVICE,
         )
       }
     }
 
     const existing = await this.repository.findByName(data.name)
     if (existing) {
-      throw new AppError("Project name already exists", HttpStatusCode.CONFLICT, "ProjectService")
+      throw new AppError("Project name already exists", HttpStatusCode.CONFLICT, ErrorLayer.SERVICE)
     }
 
     if (data.startDate && data.expectedEndDate) {
@@ -107,7 +112,7 @@ export class ProjectService implements IProjectService {
         throw new AppError(
           "Ngày bắt đầu không được lớn hơn ngày kết thúc dự kiến",
           HttpStatusCode.BAD_REQUEST,
-          "ProjectService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -159,7 +164,7 @@ export class ProjectService implements IProjectService {
   ): Promise<IProject | null> {
     const project = await this.repository.findById(id)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const isTL = project.teamLeaderId === userId
@@ -168,7 +173,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only Admins, GMs, or the Project's Team Leader can update this project",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -178,7 +183,7 @@ export class ProjectService implements IProjectService {
         throw new AppError(
           "Team Leader employee not found",
           HttpStatusCode.NOT_FOUND,
-          "ProjectService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -186,7 +191,11 @@ export class ProjectService implements IProjectService {
     if (data.name && data.name !== project.name) {
       const existing = await this.repository.findByName(data.name)
       if (existing) {
-        throw new AppError("Project name already exists", HttpStatusCode.CONFLICT, "ProjectService")
+        throw new AppError(
+          "Project name already exists",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.SERVICE,
+        )
       }
     }
 
@@ -219,7 +228,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Ngày bắt đầu không được lớn hơn ngày kết thúc dự kiến",
         HttpStatusCode.BAD_REQUEST,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -227,7 +236,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Ngày bắt đầu không được lớn hơn ngày kết thúc thực tế",
         HttpStatusCode.BAD_REQUEST,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -244,13 +253,13 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only General Managers or Admins can delete projects",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
     const project = await this.repository.findById(id)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     return this.repository.deleteProject(id)
@@ -267,7 +276,7 @@ export class ProjectService implements IProjectService {
   ): Promise<boolean> {
     const project = await this.repository.findById(projectId)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const isTL = project.teamLeaderId === userId
@@ -276,13 +285,13 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only Admins, GMs, or the Project's Team Leader can manage members",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
     const employee = await this.employeeRepository.findById(employeeId)
     if (!employee) {
-      throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     if (
@@ -293,7 +302,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Part-time members require an hourly rate",
         HttpStatusCode.UNPROCESSABLE_ENTITY,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -302,7 +311,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Employee is already a member of this project",
         HttpStatusCode.CONFLICT,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -315,7 +324,7 @@ export class ProjectService implements IProjectService {
   async removeMember(projectId: string, employeeId: string, userId: string): Promise<boolean> {
     const project = await this.repository.findById(projectId)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const isTL = project.teamLeaderId === userId
@@ -324,7 +333,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only Admins, GMs, or the Project's Team Leader can manage members",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -333,7 +342,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Employee is not a member of this project",
         HttpStatusCode.NOT_FOUND,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -351,7 +360,7 @@ export class ProjectService implements IProjectService {
   ): Promise<boolean> {
     const project = await this.repository.findById(projectId)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const isTL = project.teamLeaderId === userId
@@ -360,7 +369,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Only Admins, GMs, or the Project's Team Leader can manage members",
         HttpStatusCode.FORBIDDEN,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -369,13 +378,13 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Employee is not a member of this project",
         HttpStatusCode.NOT_FOUND,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
     const employee = await this.employeeRepository.findById(employeeId)
     if (!employee) {
-      throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Employee not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     const existingMember = await this.repository.getMember(projectId, employeeId)
@@ -390,7 +399,7 @@ export class ProjectService implements IProjectService {
       throw new AppError(
         "Part-time members require an hourly rate",
         HttpStatusCode.UNPROCESSABLE_ENTITY,
-        "ProjectService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -400,10 +409,10 @@ export class ProjectService implements IProjectService {
   /**
    * Returns the active member list for one project when the caller can access that project.
    */
-  async getMembers(projectId: string, userId: string): Promise<any[]> {
+  async getMembers(projectId: string, userId: string): Promise<IProjectMemberDto[]> {
     const project = await this.getProject(projectId, userId)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     return this.repository.getMembers(projectId)
@@ -415,7 +424,7 @@ export class ProjectService implements IProjectService {
   async getGanttData(projectId: string, userId: string): Promise<IGanttDataDto> {
     const project = await this.getProject(projectId, userId)
     if (!project) {
-      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, "ProjectService")
+      throw new AppError("Project not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     return this.repository.getGanttData(projectId)

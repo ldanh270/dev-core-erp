@@ -1,3 +1,4 @@
+/** Canonical RBAC security audit actions recorded in `AuthorizationAuditLog`. */
 export const AUDIT_ACTIONS = [
   "ROLE_ASSIGNED",
   "ROLE_REVOKED",

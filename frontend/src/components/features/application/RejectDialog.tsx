@@ -6,6 +6,7 @@ import { toast } from "@/lib/toast"
 
 import { useState } from "react"
 
+/** Props for the application rejection dialog requiring a reviewer reason. */
 export interface IRejectDialogProps {
   app: IApplication
   onCancel: () => void
@@ -16,6 +17,7 @@ export interface IRejectDialogProps {
   optionalReason?: boolean
 }
 
+/** Renders the modal prompting an approver for a required rejection reason before declining an application. */
 export function RejectDialog({
   onCancel,
   onConfirm,

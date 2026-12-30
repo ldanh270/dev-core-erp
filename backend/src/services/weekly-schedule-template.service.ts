@@ -1,4 +1,5 @@
 import { WEEKLY_SCHEDULE_MESSAGES } from "@/configs/messages/weekly-schedule.message.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IEmployeeRepository } from "@/types/employee.types.ts"
 import { IEmployeeShiftRepository, IShiftScheduleRepository } from "@/types/shift.types.ts"
@@ -19,11 +20,11 @@ import { getCycleWeekIndex, normalizeScheduleDate } from "@/utils/schedule.util.
  */
 export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateService {
   constructor(
-    private templateRepo: IWeeklyScheduleTemplateRepository,
-    private scheduleRepo: IShiftScheduleRepository,
-    private employeeShiftRepo: IEmployeeShiftRepository,
+    private readonly templateRepo: IWeeklyScheduleTemplateRepository,
+    private readonly scheduleRepo: IShiftScheduleRepository,
+    private readonly employeeShiftRepo: IEmployeeShiftRepository,
     /** Used in applyTemplate to block PART_TIME employees (project Spent Time model). */
-    private employeeRepo: IEmployeeRepository,
+    private readonly employeeRepo: IEmployeeRepository,
   ) {}
 
   /** Creates a reusable weekly shift template (full-time employees only at apply time). */
@@ -46,7 +47,7 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
       throw new AppError(
         "Không tìm thấy template lịch hàng tuần",
         HttpStatusCode.NOT_FOUND,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
     await this.templateRepo.delete(id)
@@ -58,7 +59,7 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
       throw new AppError(
         "Không tìm thấy template lịch hàng tuần",
         HttpStatusCode.NOT_FOUND,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
     return template
@@ -74,21 +75,25 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
       throw new AppError(
         "Không tìm thấy template lịch hàng tuần",
         HttpStatusCode.NOT_FOUND,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
     if (!template.isActive) {
       throw new AppError(
         "Template đang tắt, không thể áp dụng",
         HttpStatusCode.BAD_REQUEST,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
 
     const validFrom = normalizeScheduleDate(new Date(data.validFrom))
     const validTo = data.validTo ? normalizeScheduleDate(new Date(data.validTo)) : null
     if (validTo && validTo < validFrom) {
-      throw new AppError("validTo phải sau validFrom", HttpStatusCode.BAD_REQUEST, "service")
+      throw new AppError(
+        "validTo phải sau validFrom",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+      )
     }
 
     const scheduleDays = template.weeks.flatMap((week) =>
@@ -105,7 +110,7 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
       throw new AppError(
         "Template không có ca làm việc nào để áp dụng",
         HttpStatusCode.BAD_REQUEST,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -118,7 +123,7 @@ export class WeeklyScheduleTemplateService implements IWeeklyScheduleTemplateSer
         throw new AppError(
           WEEKLY_SCHEDULE_MESSAGES.PART_TIME_NOT_APPLICABLE,
           HttpStatusCode.UNPROCESSABLE_ENTITY,
-          "service",
+          ErrorLayer.SERVICE,
         )
       }
     }

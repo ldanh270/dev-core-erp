@@ -1,3 +1,5 @@
+import { PayrollEligiblePreviewPanel } from "@/components/features/payroll/PayrollEligiblePreviewPanel"
+import { PayrollScopeSelector } from "@/components/features/payroll/PayrollScopeSelector"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -7,15 +9,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form-ui"
 import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import {
   Select,
   SelectContent,
@@ -23,220 +18,155 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useGeneratePayroll } from "@/hooks/payroll/use-payrolls"
-import { useLocale } from "@/hooks/use-locale"
-import { i18n } from "@/i18n"
+import { useGeneratePayrollModal } from "@/hooks/payroll/use-generate-payroll-modal"
 
-import { useState } from "react"
+import type { ReactNode } from "react"
 
-import { zodResolver } from "@hookform/resolvers/zod"
 import { CalendarDays } from "lucide-react"
-import { useForm, useWatch } from "react-hook-form"
-import { z } from "zod"
 
-const generatePayrollSchema = z.object({
-  month: z.string().min(1, {
-    error: () => i18n.t("payroll:managementPayslips.generateModal.validation.monthRequired"),
-  }),
-  year: z.string().min(1, {
-    error: () => i18n.t("payroll:managementPayslips.generateModal.validation.yearRequired"),
-  }),
-  name: z.string().optional(),
-})
-
-type GeneratePayrollFormData = z.infer<typeof generatePayrollSchema>
-
-/**
- * Modal dialog configuring batch payroll generation across employee groups and period dates.
- */
+/** Props contract for `GeneratePayrollModal`. */
 export interface IGeneratePayrollModalProps {
   triggerLabel?: string
-  trigger?: React.ReactNode
+  trigger?: ReactNode
 }
 
-/** Modal dialog configuring period, employee filters, and triggering batch payroll generation. */
+/**
+ * Renders the payroll generation modal with scope selection and live eligibility previews.
+ * UI only; preview queries, duplicate exclusion mapping, and submission live in `useGeneratePayrollModal`.
+ *
+ * @param props - Optional custom trigger button or label override (`IGeneratePayrollModalProps`).
+ */
 export function GeneratePayrollModal({ triggerLabel, trigger }: IGeneratePayrollModalProps = {}) {
-  const { t } = useLocale()
-  const [open, setOpen] = useState(false)
-  const { mutateAsync: generatePayroll, isPending } = useGeneratePayroll()
-
-  const resolvedTriggerLabel =
-    triggerLabel ?? t("payroll:managementPayslips.generateModal.triggerButton")
-
-  const currentYear = new Date().getFullYear()
-  const currentMonth = (new Date().getMonth() + 1).toString()
-
-  const form = useForm<GeneratePayrollFormData>({
-    resolver: zodResolver(generatePayrollSchema),
-    defaultValues: {
-      month: currentMonth,
-      year: currentYear.toString(),
-      name: "",
-    },
-  })
-
-  const [watchMonth, watchYear] = useWatch({
-    control: form.control,
-    name: ["month", "year"],
-  })
-
-  const onSubmit = async (data: GeneratePayrollFormData) => {
-    try {
-      await generatePayroll({
-        month: parseInt(data.month, 10),
-        year: parseInt(data.year, 10),
-        name: data.name?.trim() || undefined,
-      })
-      setOpen(false)
-      form.reset()
-    } catch {
-      // Error handled by hook
-    }
-  }
+  const {
+    open,
+    setOpen,
+    month,
+    setMonth,
+    year,
+    setYear,
+    name,
+    setName,
+    scopeType,
+    setScopeType,
+    targets,
+    setTargets,
+    preview,
+    isPreviewing,
+    isPending,
+    periodExcludedMap,
+    eligibleCount,
+    excludedDupCount,
+    excludedNoCfgCount,
+    defaultPlaceholder,
+    monthOptions,
+    yearOptions,
+    handleClose,
+    handleSubmit,
+  } = useGeneratePayrollModal()
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button className="rounded-full shadow-xs gap-1.5 font-semibold">
+          <Button className="rounded-full shadow-xs gap-1.5 font-semibold cursor-pointer">
             <CalendarDays className="size-4" />
-            {resolvedTriggerLabel}
+            {triggerLabel ?? "Tạo bảng lương"}
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-120 p-8 border border-border bg-background shadow-none rounded-xl gap-0">
-        <DialogHeader className="mb-6">
+      <DialogContent className="sm:max-w-xl max-h-[90vh] overflow-y-auto p-6 border border-border bg-background shadow-none rounded-xl">
+        <DialogHeader className="mb-4">
           <DialogTitle className="font-serif text-2xl tracking-tight text-foreground">
-            {t("payroll:managementPayslips.generateModal.title")}
+            Khởi tạo bảng lương mới
           </DialogTitle>
-          <DialogDescription className="text-[15px] leading-relaxed text-muted-foreground mt-2">
-            {t("payroll:managementPayslips.generateModal.description")}
+          <DialogDescription className="text-sm text-muted-foreground">
+            Chọn kỳ lương và phạm vi áp dụng. Nhân viên đã có trong bảng lương khác cùng kỳ sẽ tự
+            động được ẩn và bỏ qua để tránh tính trùng.
           </DialogDescription>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-2 gap-5">
-              <FormField
-                control={form.control}
-                name="month"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-foreground">
-                      {t("payroll:managementPayslips.generateModal.monthLabel")}
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-                          <SelectValue
-                            placeholder={t(
-                              "payroll:managementPayslips.generateModal.monthPlaceholder",
-                            )}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="border-border rounded-xl shadow-sm">
-                        {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                          <SelectItem
-                            key={m}
-                            value={m.toString()}
-                            className="rounded-lg cursor-pointer focus:bg-muted"
-                          >
-                            {t("payroll:managementPayslips.generateModal.monthOption", {
-                              month: m,
-                            })}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="year"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-sm font-medium text-foreground">
-                      {t("payroll:managementPayslips.generateModal.yearLabel")}
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-                          <SelectValue
-                            placeholder={t(
-                              "payroll:managementPayslips.generateModal.yearPlaceholder",
-                            )}
-                          />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent className="border-border rounded-xl shadow-sm">
-                        {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
-                          <SelectItem
-                            key={y}
-                            value={y.toString()}
-                            className="rounded-lg cursor-pointer focus:bg-muted"
-                          >
-                            {y}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label>Tháng</Label>
+              <Select value={String(month)} onValueChange={(v) => setMonth(Number(v))}>
+                <SelectTrigger className="rounded-xl h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  {monthOptions.map((m) => (
+                    <SelectItem key={m} value={String(m)}>
+                      Tháng {m}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel className="text-sm font-medium text-foreground">
-                    {t("payroll:managementPayslips.generateModal.nameLabel")}
-                  </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder={t("payroll:managementPayslips.generateModal.namePlaceholder", {
-                        month: watchMonth ?? currentMonth,
-                        year: watchYear ?? currentYear,
-                      })}
-                      className="rounded-full border-border h-11 bg-card focus-visible:ring-1 focus-visible:ring-primary shadow-none"
-                      {...field}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+            <div className="space-y-1.5">
+              <Label>Năm</Label>
+              <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
+                <SelectTrigger className="rounded-xl h-10">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl">
+                  {yearOptions.map((y) => (
+                    <SelectItem key={y} value={String(y)}>
+                      {y}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Tên bảng lương (tùy chọn)</Label>
+            <Input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={defaultPlaceholder}
+              className="rounded-xl h-10"
             />
+          </div>
 
-            <div className="flex justify-end gap-3 pt-6 mt-8 border-t border-border">
-              <Button
-                type="button"
-                variant="outline"
-                className="rounded-full border-border text-foreground hover:bg-accent"
-                onClick={() => {
-                  setOpen(false)
-                }}
-                disabled={isPending}
-              >
-                {t("common:actions.cancel")}
-              </Button>
-              <Button
-                type="submit"
-                className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-[0.98] transition-transform shadow-none"
-                disabled={isPending}
-              >
-                {isPending
-                  ? t("payroll:managementPayslips.generateModal.generating")
-                  : t("payroll:managementPayslips.generateModal.submit")}
-              </Button>
-            </div>
-          </form>
-        </Form>
+          <PayrollScopeSelector
+            scopeType={scopeType}
+            targets={targets}
+            onScopeTypeChange={setScopeType}
+            onTargetsChange={setTargets}
+            excludedEmployeeReasons={periodExcludedMap}
+          />
+
+          <PayrollEligiblePreviewPanel
+            month={month}
+            year={year}
+            isPreviewing={isPreviewing}
+            hasPreview={Boolean(preview)}
+            eligibleCount={eligibleCount}
+            excludedDupCount={excludedDupCount}
+            excludedNoCfgCount={excludedNoCfgCount}
+          />
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-border">
+            <Button
+              type="button"
+              variant="outline"
+              className="rounded-full"
+              onClick={handleClose}
+              disabled={isPending}
+            >
+              Hủy
+            </Button>
+            <Button
+              type="submit"
+              className="rounded-full"
+              disabled={isPending || eligibleCount === 0}
+            >
+              {isPending ? "Đang tính lương..." : `Tính lương (${eligibleCount} NV)`}
+            </Button>
+          </div>
+        </form>
       </DialogContent>
     </Dialog>
   )

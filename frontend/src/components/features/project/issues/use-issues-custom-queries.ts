@@ -1,3 +1,4 @@
+import { QUERY_PARAMS } from "@/config/system.config"
 import { i18n } from "@/i18n"
 import { customQueryApi } from "@/lib/api/custom-query.api"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
@@ -9,7 +10,7 @@ import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
-import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
+import { ALL_FILTER_VALUE } from "./column-metadata"
 
 const DEFAULT_COLUMNS = ["id", "tracker", "title", "assignee", "status", "priority", "progress"]
 
@@ -30,7 +31,13 @@ interface IUseIssuesCustomQueriesProps {
   onSaveSuccess: () => void
 }
 
-/** Custom hook coordinating custom query lifecycle, execution, and mutations for issues. */
+/**
+ * Coordinates saved issue custom queries, URL `queryId` synchronization,
+ * and save/delete mutations for the project issues board.
+ *
+ * @param props - Project ID, active user, filter state setters, and post-save callback.
+ * @returns Saved queries list, create/delete mutations, and a query applier handler.
+ */
 export function useIssuesCustomQueries({
   projectId,
   user,
@@ -57,7 +64,7 @@ export function useIssuesCustomQueries({
     enabled: !!projectId,
   })
 
-  const urlQueryId = searchParams.get("queryId")
+  const urlQueryId = searchParams.get(QUERY_PARAMS.QUERY_ID)
 
   useEffect(() => {
     if (urlQueryId && savedQueries.length > 0 && urlQueryId !== appliedUrlQueryId) {
@@ -100,8 +107,8 @@ export function useIssuesCustomQueries({
           toast.success(
             i18n.t("project:ganttIssues.issues.toasts.autoAppliedQuery", { name: matched.name }),
           )
-        } catch (e) {
-          console.error("Error parsing URL query data", e)
+        } catch {
+          toast.error(i18n.t("project:ganttIssues.issues.toasts.parseQueryFailed"))
         }
       }
     }

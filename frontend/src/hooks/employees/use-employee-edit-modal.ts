@@ -37,6 +37,7 @@ export function useEmployeeEditModal(employee: IEmployee | null, isOpen: boolean
       phone: data.phone === "" ? null : data.phone,
       position: data.position === "" ? null : data.position,
       positionId: data.positionId === "" ? null : data.positionId,
+      managerId: data.managerId === "" ? null : data.managerId,
       dateOfBirth: data.dateOfBirth === "" ? null : data.dateOfBirth,
       nationalId: data.nationalId === "" ? null : data.nationalId,
       address: data.address === "" ? null : data.address,

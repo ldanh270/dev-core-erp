@@ -12,7 +12,7 @@ import { BaseRepository } from "./base.repository.ts"
 /**
  * Repository handling Prisma operations for Project Member Roles.
  */
-export class ProjectRoleRepository extends BaseRepository implements IProjectRoleRepository {
+export class PrismaProjectRoleRepository extends BaseRepository implements IProjectRoleRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)
   }

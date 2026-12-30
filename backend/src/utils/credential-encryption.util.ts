@@ -1,4 +1,4 @@
-import { OAUTH_CREDENTIAL_ENCRYPTION_KEY } from "@/configs/auth/auth.config"
+import { OAUTH_CREDENTIAL_ENCRYPTION_KEY } from "@/configs/auth/auth.config.ts"
 
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto"
 

@@ -21,9 +21,11 @@ import {
 import { hasOverlappingShifts } from "@/utils/attendance/attendance-shift-regions.util.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { AppError } from "@/utils/error.util.ts"
+import { computeShiftLeaveWindow } from "@/utils/leave-shift-window.util.ts"
 import { logger } from "@/utils/logger.util.ts"
 
 import {
+  ApplicationRevokeStatus,
   ApplicationStatus,
   ApplicationType,
   AttendanceStatus,
@@ -44,6 +46,8 @@ const APPLICATION_INCLUDE = {
   },
   assignedTo: { select: { id: true, fullName: true } },
   approvedBy: { select: { id: true, fullName: true } },
+  revokeRequestedBy: { select: { id: true, fullName: true } },
+  revokeReviewedBy: { select: { id: true, fullName: true } },
   leaveDetail: true,
   leaveAllocations: true,
   overtimeDetail: { include: { employeeShift: { include: { shift: true } } } },
@@ -68,12 +72,21 @@ const APPLICATION_LIST_SELECT = {
   employeeId: true,
   type: true,
   status: true,
+  revokeStatus: true,
+  revokeReason: true,
   createdAt: true,
   employee: { select: { id: true, fullName: true } },
   assignedTo: { select: { id: true, fullName: true } },
   approvedBy: { select: { id: true, fullName: true } },
 } as const
 
+/**
+ * Prisma-backed repository managing employee applications, detail sub-tables, leave allocations,
+ * and multi-criteria listing queries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaApplicationRepository extends BaseRepository implements IApplicationRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)
@@ -82,8 +95,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Stores an application with its type-specific details and initial workflow status.
    *
-   * @param {ISubmitApplicationDTO} data - Application details and optional routing information.
-   * @returns {Promise<IApplicationEntity>} The saved application and its associated details.
+   * @param data - Application details and optional routing information.
+   * @returns The saved application and its associated details.
    */
   async submit(data: ISubmitApplicationDTO): Promise<IApplicationEntity> {
     const { employeeId, type, startDate, endDate, reason, note, assignedToId, detail } = data
@@ -109,8 +122,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Stores a batch of applications in one transaction.
    *
-   * @param {ISubmitApplicationDTO[]} data - Applications to submit together.
-   * @returns {Promise<IApplicationEntity[]>} The saved applications and their associated details.
+   * @param data - Applications to submit together.
+   * @returns The saved applications and their associated details.
    */
   async submitBulk(data: ISubmitApplicationDTO[]): Promise<IApplicationEntity[]> {
     const creates = data.map((item) => {
@@ -140,8 +153,8 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Requires partner confirmation only when the shift swap names a colleague.
    *
-   * @param {ISubmitApplicationDTO} data - Application details used to determine its first workflow step.
-   * @returns {ApplicationStatus} The initial workflow status.
+   * @param data - Application details used to determine its first workflow step.
+   * @returns The initial workflow status.
    */
   private getInitialStatus(data: ISubmitApplicationDTO): ApplicationStatus {
     const requiresPartner =
@@ -272,9 +285,9 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Approves a pending application and commits its related workflow changes together.
    *
-   * @param {string} id - Application identifier.
-   * @param {string} approvedBy - Employee who approved the application.
-   * @returns {Promise<IApplicationEntity | null>} The approved application, or null if the decision could not be recorded.
+   * @param id - Application identifier.
+   * @param approvedBy - Employee who approved the application.
+   * @returns The approved application, or null if the decision could not be recorded.
    */
   async approve(id: string, approvedBy: string): Promise<IApplicationEntity | null> {
     try {
@@ -506,6 +519,15 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             const isPaidLeave = app.leaveDetail.regimeType === RegimeType.PAID
             const session = app.leaveDetail.session as ILeaveSession
 
+            if (isPaidLeave && app.leaveAllocations.length === 0) {
+              throw new AppError(
+                "Đơn nghỉ có lương thiếu dữ liệu phân bổ ngày phép theo năm, không thể duyệt trừ phép.",
+                HttpStatusCode.BAD_REQUEST,
+                ErrorLayer.SERVICE,
+                "LEAVE_ALLOCATION_MISSING",
+              )
+            }
+
             // 2a. Lock and consume leave balance rows sorted by year ASC to avoid deadlocks.
             if (isPaidLeave && app.leaveAllocations.length > 0) {
               const sortedAllocations = [...app.leaveAllocations].sort((a, b) => a.year - b.year)
@@ -520,36 +542,40 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   WHERE "employeeId" = ${app.employeeId} AND "year" = ${alloc.year}
                   FOR UPDATE
                 `
-                if (lockedRows[0]) {
-                  const totalDays = Number(lockedRows[0].totalDays)
-                  const usedDays = Number(lockedRows[0].usedDays)
-                  if (usedDays + allocDays > totalDays) {
-                    throw new AppError(
-                      APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(
-                        totalDays,
-                        usedDays,
-                        allocDays,
-                      ),
-                      HttpStatusCode.BAD_REQUEST,
-                      ErrorLayer.SERVICE,
-                      "INSUFFICIENT_LEAVE_BALANCE",
-                    )
-                  }
-                  await tx.employeeLeaveBalance.update({
-                    where: {
-                      employeeId_year: { employeeId: app.employeeId, year: alloc.year },
-                    },
-                    data: { usedDays: { increment: allocDays } },
-                  })
+                if (!lockedRows[0]) {
+                  throw new AppError(
+                    APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(0, 0, allocDays),
+                    HttpStatusCode.BAD_REQUEST,
+                    ErrorLayer.SERVICE,
+                    "LEAVE_BALANCE_NOT_FOUND",
+                  )
                 }
+                const totalDays = Number(lockedRows[0].totalDays)
+                const usedDays = Number(lockedRows[0].usedDays)
+                if (usedDays + allocDays > totalDays) {
+                  throw new AppError(
+                    APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(
+                      totalDays,
+                      usedDays,
+                      allocDays,
+                    ),
+                    HttpStatusCode.BAD_REQUEST,
+                    ErrorLayer.SERVICE,
+                    "INSUFFICIENT_LEAVE_BALANCE",
+                  )
+                }
+                await tx.employeeLeaveBalance.update({
+                  where: {
+                    employeeId_year: { employeeId: app.employeeId, year: alloc.year },
+                  },
+                  data: { usedDays: { increment: allocDays } },
+                })
               }
             }
 
-            // 2b. Sync AttendanceRecord + RealShift for scheduled shifts (never overwriting actual check-ins).
+            // 2b. Sync AttendanceRecord + RealShift for scheduled shifts (supports partial-shift + worked punches).
             const startUtc = getAttendanceDateOnly(app.startDate)
             const endUtc = getAttendanceDateOnly(app.endDate)
-            const isSingleDay = startUtc.getTime() === endUtc.getTime()
-            const isHalfDay = isSingleDay && session !== LEAVE_SESSION.FULL_DAY
 
             const [employee, shifts, holidays] = await Promise.all([
               tx.employee.findUnique({
@@ -593,32 +619,59 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
               const dateKey = es.assignedDate.toISOString().slice(0, 10)
               if (holidayKeys.has(dateKey)) continue
 
+              const rawWorkDay = Number(es.shift.workDayValue)
+              const windowCalc = computeShiftLeaveWindow(
+                {
+                  startTime: es.shift.startTime,
+                  endTime: es.shift.endTime,
+                  breakStartTime: es.shift.breakStartTime,
+                  breakEndTime: es.shift.breakEndTime,
+                  workDayValue: rawWorkDay,
+                },
+                session,
+                {
+                  startMinute: app.leaveDetail.startMinute,
+                  endMinute: app.leaveDetail.endMinute,
+                },
+              )
+              if (windowCalc.deductedDays <= 0) continue
+
               const existingRecord = await tx.attendanceRecord.findUnique({
                 where: { employeeShiftId: es.id },
               })
-              if (existingRecord?.checkInAt) continue
 
-              const rawWorkDay = Number(es.shift.workDayValue)
-              const leaveWeight = isHalfDay
-                ? Math.round((rawWorkDay / 2) * 100) / 100
-                : Math.round(rawWorkDay * 100) / 100
+              // Full-shift leave never overwrites an actual physical check-in; partial leave coexists with punches.
+              if (windowCalc.isFullShiftLeave && existingRecord?.checkInAt) {
+                continue
+              }
 
-              const record = await tx.attendanceRecord.upsert({
-                where: { employeeShiftId: es.id },
-                create: {
-                  employeeId: app.employeeId,
-                  employeeShiftId: es.id,
-                  date: es.assignedDate,
-                  status: AttendanceStatus.ABSENT,
-                  note: isPaidLeave ? "PAID_LEAVE" : "UNPAID_LEAVE",
-                  correctedByApplicationId: app.id,
-                },
-                update: {
-                  status: AttendanceStatus.ABSENT,
-                  note: isPaidLeave ? "PAID_LEAVE" : "UNPAID_LEAVE",
-                  correctedByApplicationId: app.id,
-                },
-              })
+              const leaveNote = windowCalc.isFullShiftLeave
+                ? isPaidLeave
+                  ? "PAID_LEAVE"
+                  : "UNPAID_LEAVE"
+                : isPaidLeave
+                  ? "PARTIAL_PAID_LEAVE"
+                  : "PARTIAL_UNPAID_LEAVE"
+
+              const record = existingRecord
+                ? await tx.attendanceRecord.update({
+                    where: { id: existingRecord.id },
+                    data: {
+                      ...(windowCalc.isFullShiftLeave ? { status: AttendanceStatus.ABSENT } : {}),
+                      note: leaveNote,
+                      correctedByApplicationId: app.id,
+                    },
+                  })
+                : await tx.attendanceRecord.create({
+                    data: {
+                      employeeId: app.employeeId,
+                      employeeShiftId: es.id,
+                      date: es.assignedDate,
+                      status: AttendanceStatus.ABSENT,
+                      note: leaveNote,
+                      correctedByApplicationId: app.id,
+                    },
+                  })
 
               await tx.realShift.upsert({
                 where: { attendanceRecordId: record.id },
@@ -631,14 +684,27 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
                   isMatched: false,
                   isPaidLeave,
                   isUnpaidLeave: !isPaidLeave,
-                  leaveWorkDayValue: leaveWeight,
+                  leaveWorkDayValue: windowCalc.deductedDays,
+                  leaveStartMinute: windowCalc.leaveStartMinute,
+                  leaveEndMinute: windowCalc.leaveEndMinute,
                 },
                 update: {
                   isPaidLeave,
                   isUnpaidLeave: !isPaidLeave,
-                  leaveWorkDayValue: leaveWeight,
+                  leaveWorkDayValue: windowCalc.deductedDays,
+                  leaveStartMinute: windowCalc.leaveStartMinute,
+                  leaveEndMinute: windowCalc.leaveEndMinute,
                 },
               })
+
+              if (!windowCalc.isFullShiftLeave) {
+                recomputeTargets.push({
+                  employeeId: app.employeeId,
+                  date: es.assignedDate,
+                  correctedApplicationId: app.id,
+                  correctedEmployeeShiftId: es.id,
+                })
+              }
             }
           }
 
@@ -695,10 +761,10 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   /**
    * Records a rejection only if the application is still pending.
    *
-   * @param {string} id - Application identifier.
-   * @param {string} rejectedBy - Employee who rejected the application.
-   * @param {string} [rejectReason] - Optional explanation for the decision.
-   * @returns {Promise<IApplicationEntity | null>} The rejected application, or null if the decision could not be recorded.
+   * @param id - Application identifier.
+   * @param rejectedBy - Employee who rejected the application.
+   * @param [rejectReason] - Optional explanation for the decision.
+   * @returns The rejected application, or null if the decision could not be recorded.
    */
   async reject(
     id: string,
@@ -943,39 +1009,412 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
   }
 
   /**
-   * Constructs the nested detail creation payload for Prisma based on the application type.
-   *
-   * @param data - The application submission DTO.
-   * @returns The Prisma nested write object for details.
+   * Atomically persists a mixed bulk submission batch in one transaction, enforcing intra-batch
+   * and DB leave overlap checks, row-level `EmployeeLeaveBalance` locking (`FOR UPDATE` sorted by
+   * `(employeeId, year)`), cumulative paid-leave balance verification, and per-year allocations.
    */
-  private _buildDetailCreate(data: ISubmitApplicationDTO): Record<string, unknown> {
-    switch (data.type) {
-      case APPLICATION_TYPES.LEAVE.LABEL:
+  async submitBulkWithLeaveAllocations(
+    items: Array<{
+      data: ISubmitApplicationDTO
+      allocations?: Array<{ year: number; days: number }>
+      requireBalanceCheck?: boolean
+    }>,
+    baseQuotaByEmpYear: Map<string, { baseQuotaDays: number; carryOverDays: number }>,
+  ): Promise<IApplicationEntity[]> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        // 1. Verify no intra-batch or DB date overlap across all LEAVE items
+        const batchLeaveRangesByEmp = new Map<string, Array<{ start: Date; end: Date }>>()
+        for (const item of items) {
+          if (item.data.type !== ApplicationType.LEAVE) continue
+          const start = new Date(item.data.startDate)
+          const end = new Date(item.data.endDate ?? item.data.startDate)
+          const existingRanges = batchLeaveRangesByEmp.get(item.data.employeeId) ?? []
+          const intraConflict = existingRanges.some((r) => r.start <= end && r.end >= start)
+          if (intraConflict) {
+            throw new AppError(
+              APPLICATION_ERROR_MESSAGES.LEAVE_OVERLAP,
+              HttpStatusCode.CONFLICT,
+              ErrorLayer.SERVICE,
+              "LEAVE_OVERLAP",
+            )
+          }
+          existingRanges.push({ start, end })
+          batchLeaveRangesByEmp.set(item.data.employeeId, existingRanges)
+
+          const dbOverlap = await tx.application.findFirst({
+            where: {
+              employeeId: item.data.employeeId,
+              type: ApplicationType.LEAVE,
+              status: { in: [ApplicationStatus.PENDING, ApplicationStatus.APPROVED] },
+              startDate: { lte: end },
+              endDate: { gte: start },
+            },
+            select: { id: true },
+          })
+          if (dbOverlap) {
+            throw new AppError(
+              APPLICATION_ERROR_MESSAGES.LEAVE_OVERLAP,
+              HttpStatusCode.CONFLICT,
+              ErrorLayer.SERVICE,
+              "LEAVE_OVERLAP",
+            )
+          }
+        }
+
+        // 2. Aggregate required paid leave days per (employeeId, year) across the entire batch
+        const requiredByEmpYear = new Map<
+          string,
+          { employeeId: string; year: number; days: number }
+        >()
+        for (const item of items) {
+          if (!item.requireBalanceCheck || !item.allocations) continue
+          for (const alloc of item.allocations) {
+            const key = `${item.data.employeeId}:${alloc.year}`
+            const current = requiredByEmpYear.get(key)
+            requiredByEmpYear.set(key, {
+              employeeId: item.data.employeeId,
+              year: alloc.year,
+              days: Math.round(((current?.days ?? 0) + alloc.days) * 100) / 100,
+            })
+          }
+        }
+
+        const sortedBuckets = [...requiredByEmpYear.values()].sort((a, b) =>
+          a.employeeId === b.employeeId
+            ? a.year - b.year
+            : a.employeeId.localeCompare(b.employeeId),
+        )
+
+        for (const bucket of sortedBuckets) {
+          const key = `${bucket.employeeId}:${bucket.year}`
+          const quota = baseQuotaByEmpYear.get(key) ?? { baseQuotaDays: 0, carryOverDays: 0 }
+
+          await tx.employeeLeaveBalance.upsert({
+            where: { employeeId_year: { employeeId: bucket.employeeId, year: bucket.year } },
+            create: {
+              employeeId: bucket.employeeId,
+              year: bucket.year,
+              baseQuotaDays: quota.baseQuotaDays,
+              carryOverDays: quota.carryOverDays,
+              adjustmentDays: 0,
+              totalDays: quota.baseQuotaDays + quota.carryOverDays,
+              usedDays: 0,
+            },
+            update: {},
+          })
+
+          const locked = await tx.$queryRaw<
+            Array<{ totalDays: Prisma.Decimal; usedDays: Prisma.Decimal }>
+          >`
+            SELECT "totalDays", "usedDays"
+            FROM "EmployeeLeaveBalance"
+            WHERE "employeeId" = ${bucket.employeeId} AND "year" = ${bucket.year}
+            FOR UPDATE
+          `
+          const pendingAgg = await tx.applicationLeaveAllocation.aggregate({
+            where: {
+              year: bucket.year,
+              application: {
+                employeeId: bucket.employeeId,
+                type: ApplicationType.LEAVE,
+                status: ApplicationStatus.PENDING,
+                leaveDetail: { regimeType: RegimeType.PAID },
+              },
+            },
+            _sum: { days: true },
+          })
+
+          const totalDays = Number(locked[0]?.totalDays ?? 0)
+          const usedDays = Number(locked[0]?.usedDays ?? 0)
+          const pendingDays = Number(pendingAgg._sum.days ?? 0)
+
+          if (usedDays + pendingDays + bucket.days > totalDays) {
+            throw new AppError(
+              APPLICATION_ERROR_MESSAGES.INSUFFICIENT_LEAVE_BALANCE(
+                totalDays,
+                usedDays + pendingDays,
+                bucket.days,
+              ),
+              HttpStatusCode.BAD_REQUEST,
+              ErrorLayer.SERVICE,
+              "INSUFFICIENT_LEAVE_BALANCE",
+            )
+          }
+        }
+
+        // 3. Create every application and its per-year allocations inside the same transaction
+        const created: IApplicationEntity[] = []
+        for (const item of items) {
+          const { employeeId, type, startDate, endDate, reason, note, assignedToId } = item.data
+          const initialStatus = this.getInitialStatus(item.data)
+          const row = await tx.application.create({
+            data: {
+              employeeId,
+              type: type as ApplicationType,
+              status: initialStatus,
+              startDate: new Date(startDate),
+              endDate: new Date(endDate ?? startDate),
+              reason,
+              note,
+              assignedToId: assignedToId ?? null,
+              ...this._buildDetailCreate(item.data),
+              ...(item.allocations && item.allocations.length > 0
+                ? {
+                    leaveAllocations: {
+                      create: item.allocations.map((a) => ({ year: a.year, days: a.days })),
+                    },
+                  }
+                : {}),
+            },
+            include: APPLICATION_INCLUDE,
+          })
+          created.push(row)
+        }
+
+        return created
+      },
+      { timeout: 20000, maxWait: 10000 },
+    )
+  }
+
+  /**
+   * Marks an approved leave application as `revokeStatus = PENDING` while keeping `status = APPROVED`
+   * until an authorized approver reviews the revocation request.
+   */
+  async requestLeaveRevoke(
+    id: string,
+    requestedById: string,
+    reason: string,
+  ): Promise<IApplicationEntity | null> {
+    try {
+      return await this.prisma.application.update({
+        where: {
+          id,
+          type: ApplicationType.LEAVE,
+          status: ApplicationStatus.APPROVED,
+        },
+        data: {
+          revokeStatus: ApplicationRevokeStatus.PENDING,
+          revokeReason: reason.trim(),
+          revokeRequestedById: requestedById,
+          revokeRequestedAt: new Date(),
+          revokeReviewedById: null,
+          revokeReviewedAt: null,
+          revokeRejectReason: null,
+        },
+        include: APPLICATION_INCLUDE,
+      })
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Atomically approves a pending leave revocation request: refunds `usedDays` across all allocated
+   * years, clears `isPaidLeave`/`isUnpaidLeave` on affected `RealShift` rows, transitions the
+   * application to `CANCELLED` (`revokeStatus = APPROVED`), and recomputes attendance records.
+   */
+  async approveLeaveRevoke(id: string, reviewerId: string): Promise<IApplicationEntity | null> {
+    const recomputeDates: Date[] = []
+    let targetEmployeeId = ""
+
+    const revoked = await this.prisma.$transaction(
+      async (tx) => {
+        const app = await tx.application.findFirst({
+          where: {
+            id,
+            type: ApplicationType.LEAVE,
+            status: ApplicationStatus.APPROVED,
+            revokeStatus: ApplicationRevokeStatus.PENDING,
+          },
+          include: APPLICATION_INCLUDE,
+        })
+        if (!app || !app.leaveDetail) return null
+
+        targetEmployeeId = app.employeeId
+        const isPaidLeave = app.leaveDetail.regimeType === RegimeType.PAID
+
+        if (isPaidLeave && app.leaveAllocations.length > 0) {
+          const sortedAllocations = [...app.leaveAllocations].sort((a, b) => a.year - b.year)
+          for (const alloc of sortedAllocations) {
+            const refundDays = Number(alloc.days)
+            if (refundDays <= 0) continue
+
+            const locked = await tx.$queryRaw<Array<{ usedDays: Prisma.Decimal }>>`
+              SELECT "usedDays"
+              FROM "EmployeeLeaveBalance"
+              WHERE "employeeId" = ${app.employeeId} AND "year" = ${alloc.year}
+              FOR UPDATE
+            `
+            if (locked[0]) {
+              const currentUsed = Number(locked[0].usedDays)
+              const nextUsed = Math.max(0, Math.round((currentUsed - refundDays) * 100) / 100)
+              await tx.employeeLeaveBalance.update({
+                where: { employeeId_year: { employeeId: app.employeeId, year: alloc.year } },
+                data: { usedDays: nextUsed },
+              })
+            }
+          }
+        }
+
+        const startUtc = getAttendanceDateOnly(app.startDate)
+        const endUtc = getAttendanceDateOnly(app.endDate)
+        const affectedRecords = await tx.attendanceRecord.findMany({
+          where: {
+            employeeId: app.employeeId,
+            OR: [{ correctedByApplicationId: app.id }, { date: { gte: startUtc, lte: endUtc } }],
+          },
+          include: { realShift: true },
+        })
+
+        for (const rec of affectedRecords) {
+          if (!rec.realShift?.isPaidLeave && !rec.realShift?.isUnpaidLeave) continue
+          recomputeDates.push(rec.date)
+
+          if (!rec.checkInAt && !rec.checkOutAt) {
+            await tx.attendanceRecord.delete({ where: { id: rec.id } })
+          } else {
+            await tx.realShift.update({
+              where: { id: rec.realShift.id },
+              data: {
+                isPaidLeave: false,
+                isUnpaidLeave: false,
+                leaveWorkDayValue: null,
+                leaveStartMinute: null,
+                leaveEndMinute: null,
+              },
+            })
+            await tx.attendanceRecord.update({
+              where: { id: rec.id },
+              data: {
+                note: null,
+                correctedByApplicationId: null,
+              },
+            })
+          }
+        }
+
+        return tx.application.update({
+          where: { id: app.id },
+          data: {
+            status: ApplicationStatus.CANCELLED,
+            revokeStatus: ApplicationRevokeStatus.APPROVED,
+            revokeReviewedById: reviewerId,
+            revokeReviewedAt: new Date(),
+            revokeRejectReason: null,
+          },
+          include: APPLICATION_INCLUDE,
+        })
+      },
+      { timeout: 15000, maxWait: 10000 },
+    )
+
+    if (revoked && targetEmployeeId && recomputeDates.length > 0) {
+      const recomputeService = new AttendanceRecomputeService(
+        this.prisma,
+        new PrismaAttendanceRepository(this.prisma),
+        new PrismaAttendancePunchRepository(this.prisma),
+        new PrismaEmployeeShiftRepository(this.prisma),
+      )
+      const seen = new Set<string>()
+      for (const date of recomputeDates) {
+        const key = date.toISOString().slice(0, 10)
+        if (!seen.has(key)) {
+          seen.add(key)
+          await recomputeService.recomputeForEmployeeDate({
+            employeeId: targetEmployeeId,
+            date,
+            targetDateOnly: date,
+          })
+        }
+      }
+    }
+
+    return revoked
+  }
+
+  /**
+   * Rejects a pending leave revocation request, keeping the leave `APPROVED` and recording `revokeRejectReason`.
+   */
+  async rejectLeaveRevoke(
+    id: string,
+    reviewerId: string,
+    rejectReason: string,
+  ): Promise<IApplicationEntity | null> {
+    try {
+      return await this.prisma.application.update({
+        where: {
+          id,
+          type: ApplicationType.LEAVE,
+          status: ApplicationStatus.APPROVED,
+          revokeStatus: ApplicationRevokeStatus.PENDING,
+        },
+        data: {
+          revokeStatus: ApplicationRevokeStatus.REJECTED,
+          revokeReviewedById: reviewerId,
+          revokeReviewedAt: new Date(),
+          revokeRejectReason: rejectReason.trim(),
+        },
+        include: APPLICATION_INCLUDE,
+      })
+    } catch {
+      return null
+    }
+  }
+
+  /**
+   * Open/Closed strategy registry mapping each application type to its Prisma nested-create builder.
+   *
+   * @pattern Strategy
+   */
+  private static readonly DETAIL_CREATE_BUILDERS: ReadonlyMap<
+    string,
+    (data: ISubmitApplicationDTO) => Record<string, unknown>
+  > = new Map<string, (data: ISubmitApplicationDTO) => Record<string, unknown>>([
+    [
+      APPLICATION_TYPES.LEAVE.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.LEAVE.LABEL) return {}
         return {
           leaveDetail: {
             create: {
               regimeType: data.detail.regimeType,
               session: (data.detail.session ?? LEAVE_SESSION.FULL_DAY) as LeaveSession,
+              startMinute: data.detail.startMinute ?? null,
+              endMinute: data.detail.endMinute ?? null,
               documentUrl: data.detail.documentUrl ?? null,
             },
           },
         }
-
-      case APPLICATION_TYPES.OVERTIME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.OVERTIME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.OVERTIME.LABEL) return {}
         return {
           overtimeDetail: {
             create: { employeeShiftId: data.detail.employeeShiftId },
           },
         }
-
-      case APPLICATION_TYPES.WORK_FROM_HOME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.WORK_FROM_HOME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.WORK_FROM_HOME.LABEL) return {}
         return {
           workFromHomeDetail: {
             create: { employeeShiftId: data.detail.employeeShiftId },
           },
         }
-
-      case APPLICATION_TYPES.SHIFT_SWAP.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.SHIFT_SWAP.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.SHIFT_SWAP.LABEL) return {}
         return {
           shiftSwapDetail: {
             create: {
@@ -986,8 +1425,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.LATE_EARLY.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.LATE_EARLY.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.LATE_EARLY.LABEL) return {}
         return {
           lateEarlyDetail: {
             create: {
@@ -997,11 +1440,13 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.RESIGNATION.LABEL:
-        return {}
-
-      case APPLICATION_TYPES.FORGOT_CARD.LABEL:
+      },
+    ],
+    [APPLICATION_TYPES.RESIGNATION.LABEL, () => ({})],
+    [
+      APPLICATION_TYPES.FORGOT_CARD.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.FORGOT_CARD.LABEL) return {}
         return {
           forgotCardDetail: {
             create: {
@@ -1012,8 +1457,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.REGIME.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.REGIME.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.REGIME.LABEL) return {}
         return {
           regimeDetail: {
             create: {
@@ -1024,8 +1473,12 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
-
-      case APPLICATION_TYPES.RECRUITMENT.LABEL:
+      },
+    ],
+    [
+      APPLICATION_TYPES.RECRUITMENT.LABEL,
+      (data) => {
+        if (data.type !== APPLICATION_TYPES.RECRUITMENT.LABEL) return {}
         return {
           recruitmentDetail: {
             create: {
@@ -1036,10 +1489,19 @@ export class PrismaApplicationRepository extends BaseRepository implements IAppl
             },
           },
         }
+      },
+    ],
+  ])
 
-      default:
-        return {}
-    }
+  /**
+   * Constructs the nested detail creation payload for Prisma via the registered type builder strategy.
+   *
+   * @param data - Application submission DTO.
+   * @returns Prisma nested write payload for the matching detail table, or `{}` when none applies.
+   */
+  private _buildDetailCreate(data: ISubmitApplicationDTO): Record<string, unknown> {
+    const builder = PrismaApplicationRepository.DETAIL_CREATE_BUILDERS.get(data.type)
+    return builder ? builder(data) : {}
   }
 
   /**

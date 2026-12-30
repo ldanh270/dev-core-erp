@@ -23,6 +23,9 @@ export const ATTENDANCE_MESSAGES = {
     get BREAK_OUTSIDE_SHIFT(): string {
       return i18n.t("attendance:scannerCalendar.messages.shiftForm.breakOutsideShift")
     },
+    get WORK_DAY_VALUE_RANGE(): string {
+      return i18n.t("attendance:scannerCalendar.messages.shiftForm.workDayValueRange")
+    },
     get LATITUDE_NUMBER(): string {
       return i18n.t("attendance:scannerCalendar.messages.shiftForm.latitudeNumber")
     },

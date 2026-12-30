@@ -31,6 +31,7 @@ export function getPayrollDemoConfig(now: Date = new Date()) {
 
 export const PAYROLL_DEMO = getPayrollDemoConfig()
 
+/** Executes the is payroll demo attendance date seeding step. */
 export function isPayrollDemoAttendanceDate(date: Date): boolean {
   return date >= PAYROLL_DEMO.ATTENDANCE_START && date <= PAYROLL_DEMO.ATTENDANCE_END
 }

@@ -10,6 +10,7 @@ import { COMMON_TEXTS } from "@/config/system.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IActivityLogItem } from "@/types/security.types"
+import { formatDate, formatTime } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -61,11 +62,9 @@ function getActionIconColor(actionType: string) {
  * @param onViewDetail Callback invoked when clicking the view details action.
  */
 export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
 
   return useMemo<IDataTableColumn<IActivityLogItem>[]>(() => {
-    const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
-
     return [
       {
         id: "action",
@@ -137,15 +136,8 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         cell: (log) => (
           <div className="min-w-0 flex flex-col justify-center">
-            <p className={TYPOGRAPHY.CELL_DATE}>
-              {new Date(log.createdAt).toLocaleDateString(dateLocale)}
-            </p>
-            <p className={TYPOGRAPHY.CELL_TIME}>
-              {new Date(log.createdAt).toLocaleTimeString(dateLocale, {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
+            <p className={TYPOGRAPHY.CELL_DATE}>{formatDate(log.createdAt)}</p>
+            <p className={TYPOGRAPHY.CELL_TIME}>{formatTime(log.createdAt)}</p>
           </div>
         ),
       },
@@ -173,5 +165,5 @@ export function useActivityLogsColumns(onViewDetail: (id: string) => void) {
         ),
       },
     ]
-  }, [onViewDetail, t, locale])
+  }, [onViewDetail, t])
 }

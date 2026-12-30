@@ -2,8 +2,11 @@ import { StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
+  INTERVIEW_FORMAT,
   INTERVIEW_FORMAT_LABELS,
+  INTERVIEW_RESULT,
   INTERVIEW_RESULT_LABELS,
+  INTERVIEW_ROUND_STATUS,
 } from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
@@ -76,7 +79,7 @@ export function MyInterviewCard({ interview, onFeedback }: IMyInterviewCardProps
               </span>
             </div>
             <div className="flex items-center gap-1.5 rounded-full bg-secondary/50 px-3 py-1 text-foreground font-semibold">
-              {interview.format === "VIDEO_CALL" ? (
+              {interview.format === INTERVIEW_FORMAT.VIDEO_CALL ? (
                 <Video className="size-3.5 text-info" />
               ) : (
                 <MapPin className="size-3.5 text-success" />
@@ -90,23 +93,23 @@ export function MyInterviewCard({ interview, onFeedback }: IMyInterviewCardProps
       <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
         <StatusPill
           label={
-            interview.status === "COMPLETED"
+            interview.status === INTERVIEW_ROUND_STATUS.COMPLETED
               ? (interview.result && resultLabels.get(interview.result)) ||
                 t("recruitment:interviewsOffers.myInterviews.card.statusDone")
-              : interview.status === "SCHEDULED"
+              : interview.status === INTERVIEW_ROUND_STATUS.SCHEDULED
                 ? t("recruitment:interviewsOffers.myInterviews.card.statusUpcoming")
-                : interview.status === "CANCELLED"
+                : interview.status === INTERVIEW_ROUND_STATUS.CANCELLED
                   ? t("recruitment:interviewsOffers.myInterviews.card.statusCancelled")
                   : t("recruitment:interviewsOffers.myInterviews.card.statusNotInterviewed")
           }
           variant={
-            interview.result === "PASS"
+            interview.result === INTERVIEW_RESULT.PASS
               ? "success"
-              : interview.result === "FAIL" ||
-                  interview.status === "CANCELLED" ||
-                  interview.status === "NO_SHOW"
+              : interview.result === INTERVIEW_RESULT.FAIL ||
+                  interview.status === INTERVIEW_ROUND_STATUS.CANCELLED ||
+                  interview.status === INTERVIEW_ROUND_STATUS.NO_SHOW
                 ? "danger"
-                : interview.status === "SCHEDULED"
+                : interview.status === INTERVIEW_ROUND_STATUS.SCHEDULED
                   ? "info"
                   : "neutral"
           }
@@ -134,7 +137,7 @@ export function MyInterviewCard({ interview, onFeedback }: IMyInterviewCardProps
             className="h-8 rounded-full px-4 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm transition-all duration-200 hover:-translate-y-0.5"
           >
             <Star className="mr-1.5 size-3.5 fill-current" />
-            {interview.status === "COMPLETED"
+            {interview.status === INTERVIEW_ROUND_STATUS.COMPLETED
               ? t("recruitment:interviewsOffers.myInterviews.card.viewFeedbackAction")
               : t("recruitment:interviewsOffers.myInterviews.card.evaluateNowAction")}
           </Button>

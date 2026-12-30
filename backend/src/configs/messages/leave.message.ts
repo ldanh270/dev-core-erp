@@ -19,5 +19,20 @@ export const LEAVE_MESSAGES = {
       `Kỳ lương tháng ${month}/${year} đã được chốt, không thể tạo hoặc duyệt đơn nghỉ trong kỳ này.`,
     SHIFT_ALREADY_WORKED:
       "Không thể tạo đơn nghỉ cả ngày cho ngày bạn đã chấm công làm việc thực tế.",
+    SELF_ADJUSTMENT_FORBIDDEN: "Không được phép tự điều chỉnh quỹ phép của chính mình.",
+    ENCASHMENT_PERMISSION_REQUIRED:
+      "Quy đổi phép ra tiền lương yêu cầu thêm quyền cập nhật bảng lương (payroll.update).",
+    ENCASHMENT_PART_TIME_FORBIDDEN:
+      "Nhân sự làm việc theo giờ (Part-time Spent Time) không áp dụng quy đổi phép vào bảng lương tháng.",
+    SUBORDINATE_FORBIDDEN: "Bạn không có quyền xem quỹ phép của nhân sự ngoài phạm vi quản lý.",
+    CUSTOM_WINDOW_INVALID:
+      "Khung giờ nghỉ tùy chỉnh phải nằm trong ngày và giờ kết thúc phải lớn hơn giờ bắt đầu.",
+    MULTI_DAY_PARTIAL_FORBIDDEN:
+      "Nghỉ theo buổi hoặc theo khung giờ chỉ áp dụng cho đơn nghỉ trong 1 ngày.",
+    REVOKE_ONLY_APPROVED_LEAVE: "Chỉ có thể yêu cầu thu hồi đối với đơn nghỉ phép đã được duyệt.",
+    REVOKE_ALREADY_REQUESTED: "Đơn nghỉ phép này đang có yêu cầu thu hồi chờ duyệt.",
+    REVOKE_NOT_PENDING: "Đơn nghỉ phép này không có yêu cầu thu hồi nào đang chờ xử lý.",
+    LEAVE_ALLOCATION_MISSING:
+      "Đơn nghỉ có lương thiếu dữ liệu phân bổ ngày phép theo năm, không thể duyệt trừ phép.",
   },
 } as const

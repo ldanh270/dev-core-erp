@@ -17,7 +17,11 @@ export const WORKING_SHIFT_FORM_RULES = {
   DEFAULT_END_TIME: "17:00",
   DEFAULT_BREAK_START_TIME: "12:00",
   DEFAULT_BREAK_END_TIME: "13:00",
-  TABLE_COLUMN_COUNT: 7,
+  DEFAULT_WORK_DAY_VALUE: "1",
+  MIN_WORK_DAY_VALUE: 0.01,
+  MAX_WORK_DAY_VALUE: 5,
+  WORK_DAY_VALUE_STEP: "0.01",
+  TABLE_COLUMN_COUNT: 8,
 } as const
 
 /** GPS geofence floor for shift setup UI — must stay in sync with backend. */

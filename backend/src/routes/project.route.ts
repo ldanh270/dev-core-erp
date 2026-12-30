@@ -6,9 +6,9 @@ import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
 import { PrismaEmployeeRepository } from "@/repositories/employee.repository.ts"
 // Project Roles CRUD
-import { ProjectRoleRepository } from "@/repositories/project-role.repository.ts"
-import { ProjectTaskStatusRepository } from "@/repositories/project-task-status.repository.ts"
-import { ProjectTrackerRepository } from "@/repositories/project-tracker.repository.ts"
+import { PrismaProjectRoleRepository } from "@/repositories/project-role.repository.ts"
+import { PrismaProjectTaskStatusRepository } from "@/repositories/project-task-status.repository.ts"
+import { PrismaProjectTrackerRepository } from "@/repositories/project-tracker.repository.ts"
 import { PrismaProjectRepository } from "@/repositories/project.repository.ts"
 import { PrismaTaskRepository } from "@/repositories/task.repository.ts"
 import { ProjectRoleService } from "@/services/project-role.service.ts"
@@ -27,8 +27,8 @@ const projectRoutes = express.Router()
 const employeeRepository = new PrismaEmployeeRepository(prisma)
 const repository = new PrismaProjectRepository(prisma)
 const taskRepository = new PrismaTaskRepository(prisma)
-const statusRepository = new ProjectTaskStatusRepository(prisma)
-const trackerRepository = new ProjectTrackerRepository(prisma)
+const statusRepository = new PrismaProjectTaskStatusRepository(prisma)
+const trackerRepository = new PrismaProjectTrackerRepository(prisma)
 const statusService = new ProjectTaskStatusService(statusRepository, repository, taskRepository)
 const trackerService = new ProjectTrackerService(trackerRepository, repository)
 const service = new ProjectService(repository, employeeRepository, prisma, statusService)
@@ -69,7 +69,7 @@ projectRoutes.post("/:projectId/trackers", trackerController.create)
 projectRoutes.patch("/:projectId/trackers/:id", trackerController.update)
 projectRoutes.delete("/:projectId/trackers/:id", trackerController.delete)
 
-const roleRepository = new ProjectRoleRepository(prisma)
+const roleRepository = new PrismaProjectRoleRepository(prisma)
 const roleService = new ProjectRoleService(roleRepository, repository)
 const roleController = new ProjectRoleController(roleService)
 

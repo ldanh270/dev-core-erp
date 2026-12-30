@@ -1,6 +1,9 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLocale } from "@/hooks/use-locale"
 
+/**
+ * Presentational loading skeleton displayed while a requisition workspace is fetching.
+ */
 export function RecruitmentWorkspaceSkeleton() {
   const { t } = useLocale()
 

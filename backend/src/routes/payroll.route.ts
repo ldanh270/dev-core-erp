@@ -18,20 +18,19 @@ import { SystemSettingsService } from "@/services/system-settings.service.ts"
 
 import express from "express"
 
+/** Express router wiring payroll cycle generation, matrix overrides, approval workflow, and payslip endpoints. */
 const payrollRoutes = express.Router()
 
 const payrollRepo = new PrismaPayrollRepository(prisma)
 const payslipRepo = new PrismaPayslipRepository(prisma)
 const configRepo = new PrismaEmployeeSalaryConfigRepository(prisma)
 const attendanceRepo = new PrismaAttendanceRepository(prisma)
-// PT payroll lines come from approved Spent Time × project member hourlyRate, not attendance.
 const spentTimeRepo = new PrismaSpentTimeRepository(prisma)
 const employeeRepo = new PrismaEmployeeRepository(prisma)
 const settingsRepo = new PrismaSystemSettingsRepository(prisma)
 const settingsService = new SystemSettingsService(settingsRepo)
 const settingsController = new SystemSettingsController(settingsService)
 
-/** Wires HTTP payroll generation to the post-commit notification workflow. */
 const service = new PayrollService(
   payrollRepo,
   payslipRepo,
@@ -66,24 +65,62 @@ payrollRoutes.put(
   settingsController.updatePayrollSettings as express.RequestHandler,
 )
 
-payrollRoutes.get("/", controller.listPayrolls)
-payrollRoutes.get("/:id", controller.getPayroll)
-payrollRoutes.get("/:id/payslips/:empId", controller.getPayslip)
-payrollRoutes.get(
-  "/employee/:empId/payslips",
-  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.READ),
-  controller.getEmployeePayslips,
+// Eligible employees preview & generation
+payrollRoutes.post(
+  "/preview-eligible-employees",
+  requirePermission(PERMISSION_CODE.PAYROLL_CREATE),
+  controller.previewEligibleEmployees,
 )
-
-// Modifying routes for HR / Admin
 payrollRoutes.post(
   "/generate",
   requirePermission(PERMISSION_CODE.PAYROLL_CREATE),
   controller.generatePayroll,
 )
 
-// Modifying routes for GM / Admin
+payrollRoutes.get("/", controller.listPayrolls)
+payrollRoutes.get(
+  "/employee/:empId/payslips",
+  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.READ),
+  controller.getEmployeePayslips,
+)
+payrollRoutes.get("/:id", controller.getPayroll)
+payrollRoutes.get("/:id/audit-logs", controller.getAuditLogs)
+payrollRoutes.get("/:id/payslips/:empId", controller.getPayslip)
+
+// Formula-driven edits & recalculation (DRAFT / REJECTED only, audited)
+payrollRoutes.patch(
+  "/:id/items/:itemId/formula",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.updateColumnFormula,
+)
+payrollRoutes.patch(
+  "/:id/payslips/:payslipId/details/:detailId/formula",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.updateCellFormula,
+)
 payrollRoutes.post(
+  "/:id/recalculate",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.recalculatePayroll,
+)
+
+// Lifecycle transitions
+payrollRoutes.post(
+  "/:id/submit",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.submitPayroll,
+)
+payrollRoutes.patch(
+  "/:id/submit",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.submitPayroll,
+)
+payrollRoutes.post(
+  "/:id/approve",
+  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
+  controller.approvePayroll,
+)
+payrollRoutes.patch(
   "/:id/approve",
   requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
   controller.approvePayroll,
@@ -92,6 +129,36 @@ payrollRoutes.post(
   "/:id/reject",
   requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
   controller.rejectPayroll,
+)
+payrollRoutes.patch(
+  "/:id/reject",
+  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
+  controller.rejectPayroll,
+)
+payrollRoutes.post(
+  "/:id/reopen",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.reopenPayroll,
+)
+payrollRoutes.patch(
+  "/:id/reopen",
+  requirePermission(PERMISSION_CODE.PAYROLL_UPDATE),
+  controller.reopenPayroll,
+)
+payrollRoutes.post(
+  "/:id/pay",
+  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
+  controller.markPayrollPaid,
+)
+payrollRoutes.patch(
+  "/:id/pay",
+  requirePermission(PAYROLL_APPROVAL_PERMISSIONS.APPROVE),
+  controller.markPayrollPaid,
+)
+payrollRoutes.delete(
+  "/:id",
+  requirePermission(PERMISSION_CODE.PAYROLL_DELETE),
+  controller.deletePayroll,
 )
 
 export default payrollRoutes

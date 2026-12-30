@@ -15,7 +15,7 @@ export class ShiftChangeRequestService implements IShiftChangeRequestService {
    * Creates a new ShiftChangeRequestService instance.
    * @param repo - The shift change request repository implementation.
    */
-  constructor(private repo: IShiftChangeRequestRepository) {}
+  constructor(private readonly repo: IShiftChangeRequestRepository) {}
 
   /**
    * Submits a new shift change request, preventing self-swaps.
@@ -40,7 +40,7 @@ export class ShiftChangeRequestService implements IShiftChangeRequestService {
    * @param employeeId - The employee ID.
    * @returns An array of shift change requests.
    */
-  async getMyRequests(employeeId: string): Promise<any[]> {
+  async getMyRequests(employeeId: string): ReturnType<IShiftChangeRequestService["getMyRequests"]> {
     return this.repo.findByEmployee(employeeId)
   }
 }

@@ -1,11 +1,11 @@
-import type { CoreMessage } from "ai"
+import type { ModelMessage } from "ai"
 import type { Context } from "telegraf"
 
 import { env } from "../config/env.js"
-import { convertMcpToolsToAiSdk, llmService, type ILlmService } from "../services/llm.service.js"
-import { mcpService, type IMcpService } from "../services/mcp.service.js"
-import { redisService, type IRedisService } from "../services/redis.service.js"
-import { logger, type ILogger } from "../utils/logger.js"
+import { type ILlmService, convertMcpToolsToAiSdk, llmService } from "../services/llm.service.js"
+import { type IMcpService, mcpService } from "../services/mcp.service.js"
+import { type IRedisService, redisService } from "../services/redis.service.js"
+import { type ILogger, logger } from "../utils/logger.js"
 
 /** Dependencies required to process an incoming Telegram agent message. */
 export interface IAgentHandlerDeps {
@@ -35,8 +35,8 @@ export function createAgentMessageHandler(deps: IAgentHandlerDeps) {
     await ctx.sendChatAction("typing")
 
     const history = await deps.redisService.getHistory(userId)
-    const userMessage: CoreMessage = { role: "user", content: userText }
-    const currentMessages: CoreMessage[] = [...history, userMessage]
+    const userMessage: ModelMessage = { role: "user", content: userText }
+    const currentMessages: ModelMessage[] = [...history, userMessage]
 
     const mcpTools = await deps.mcpService.getTools()
     const aiTools = convertMcpToolsToAiSdk(mcpTools, async (toolName, toolArgs) => {
@@ -77,8 +77,7 @@ export function createAgentMessageHandler(deps: IAgentHandlerDeps) {
       await deps.redisService.appendHistory(userId, [userMessage, ...newMessages])
     } catch (err: unknown) {
       const isAborted =
-        err instanceof Error &&
-        (err.name === "AbortError" || err.message.includes("aborted"))
+        err instanceof Error && (err.name === "AbortError" || err.message.includes("aborted"))
 
       if (isAborted) {
         await ctx.reply("⏱ Yêu cầu xử lý quá lâu. Vui lòng thử lại hoặc gửi yêu cầu ngắn hơn.")
@@ -92,6 +91,7 @@ export function createAgentMessageHandler(deps: IAgentHandlerDeps) {
   }
 }
 
+/** Default Telegram agent message handler wired to the shared gateway services. */
 export const handleAgentMessage = createAgentMessageHandler({
   redisService,
   mcpService,

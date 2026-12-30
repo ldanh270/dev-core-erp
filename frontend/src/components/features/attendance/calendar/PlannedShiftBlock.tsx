@@ -10,6 +10,9 @@ interface IPlannedShiftBlockProps {
   labelPlacement?: "default" | "top" | "bottom" | "hidden"
 }
 
+/**
+ * Presentational timetable block displaying an employee's scheduled working shift window.
+ */
 export function PlannedShiftBlock({
   scheduleDay,
   hourRange,

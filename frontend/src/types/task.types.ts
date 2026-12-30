@@ -1,5 +1,6 @@
 import { TASK_PRIORITIES, TASK_STATUSES, TASK_TRACKERS } from "@/config/entities/project.config"
 
+/** Supported task tracker label union for project task filtering and forms. */
 export type TaskTracker = (typeof TASK_TRACKERS)[number]
 export type TaskPriority = (typeof TASK_PRIORITIES)[number]
 export type TaskStatus = (typeof TASK_STATUSES)[number]

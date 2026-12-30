@@ -4,7 +4,7 @@ import {
   updateInterviewRoundSchema,
   updateJobPostingSchema,
   updateJobRequisitionSchema,
-} from "@/schemas/recruitment.schema"
+} from "@/schemas/recruitment.schema.ts"
 
 describe("updateJobRequisitionSchema", () => {
   it("rejects workflow status changes from the generic update boundary", () => {

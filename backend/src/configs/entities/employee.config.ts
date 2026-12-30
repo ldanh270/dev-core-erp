@@ -3,6 +3,16 @@ export const APP_ROLE = {
   ADMIN: "admin",
 } as const
 
+/** Prefix and zero-padding configuration for sequential employee codes (e.g. Emp0001). */
+export const EMPLOYEE_CODE_CONFIG = {
+  PREFIX: "Emp",
+  PAD_LENGTH: 4,
+  REGEX: /^[A-Za-z0-9_-]{3,32}$/,
+} as const
+
+/** Maximum traversal depth when detecting direct-manager hierarchy cycles. */
+export const MAX_MANAGER_HIERARCHY_DEPTH = 15 as const
+
 export const EMPLOYEE_STATUS = {
   ACTIVE: "ACTIVE",
   INACTIVE: "INACTIVE",

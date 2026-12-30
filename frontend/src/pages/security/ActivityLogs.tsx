@@ -1,90 +1,78 @@
-import { DataTablePage } from "@/components/common"
-import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailDrawer"
+import { DataTablePage, ExportButton } from "@/components/common"
+import { ActivityLogDetailContent } from "@/components/features/security/ActivityLogDetailContent"
 import { ActivityLogsCategoryFilter } from "@/components/features/security/ActivityLogsCategoryFilter"
 import { ActivityLogsDateRangeToolbar } from "@/components/features/security/ActivityLogsDateRangeToolbar"
 import { ActivityLogsHeaderActions } from "@/components/features/security/ActivityLogsHeaderActions"
-import { useActivityLogsColumns } from "@/components/features/security/use-activity-logs-columns"
-import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useActivityLogsMaster } from "@/hooks/security/use-activity-logs-master"
-import { useLocale } from "@/hooks/use-locale"
+import { ExportLogsModal } from "@/components/features/security/ExportLogsModal"
+import { useActivityLogsPage } from "@/hooks/security/use-activity-logs-page"
 import type { IActivityLogItem } from "@/types/security.types"
 
 /**
- * Standardized ActivityLogs component powered by DataTablePage master component.
- * Integrates internal viewport scrolling, debounced search, responsive filters, and pinned pagination.
+ * Renders the system Activity Logs table page with category/date filters, detail drawer, and export modal.
+ * UI only; query coordination, URL filters, and modal state live in `useActivityLogsPage`.
  */
 export default function ActivityLogs() {
-  const { t } = useLocale()
   const {
+    t,
     query,
-    setQuery,
-    currentPage,
-    pageSize,
-    totalPages,
-    totalItems,
+    rows,
+    columns,
     searchTerm,
-    handleSearch,
-    handleFilterChange,
     viewingLogId,
-    setViewingLogId,
-    data,
     isLoading,
     isFetching,
-    refetch,
-  } = useActivityLogsMaster()
-
-  const columns = useActivityLogsColumns(setViewingLogId)
+    isExportModalOpen,
+    exportFormat,
+    pagination,
+    handleSearch,
+    handleClearSearch,
+    handleOpenExport,
+    handleCloseExport,
+    handleRefresh,
+    handleCategoryChange,
+    handleDateRangeChange,
+    handleRowClick,
+    handleCloseDetailDrawer,
+    handleResetFilters,
+  } = useActivityLogsPage()
 
   return (
     <DataTablePage<IActivityLogItem>
       title={t("security:accessLogs.activityLogs.title")}
       description={t("security:accessLogs.activityLogs.description")}
       headerActions={
-        <ActivityLogsHeaderActions
-          isFetching={isFetching}
-          onRefresh={() => {
-            void refetch()
-          }}
-        />
+        <div className="flex items-center gap-2">
+          <ExportButton onExport={handleOpenExport} disabled={isLoading} />
+          <ActivityLogsHeaderActions isFetching={isFetching} onRefresh={handleRefresh} />
+        </div>
       }
       search={{
         placeholder: t("security:accessLogs.activityLogs.searchPlaceholder"),
         value: searchTerm,
         onSearch: handleSearch,
-        onClear: () => {
-          handleSearch("")
-        },
+        onClear: handleClearSearch,
       }}
       filters={
         <ActivityLogsCategoryFilter
           category={query.category || "ALL"}
-          onCategoryChange={(val) => {
-            handleFilterChange("category", val)
-          }}
+          onCategoryChange={handleCategoryChange}
         />
       }
       toolbarActions={
         <ActivityLogsDateRangeToolbar
           fromDate={query.fromDate}
           toDate={query.toDate}
-          onDateRangeChange={({ startDate, endDate }) => {
-            handleFilterChange("fromDate", startDate)
-            handleFilterChange("toDate", endDate)
-          }}
+          onDateRangeChange={handleDateRangeChange}
         />
       }
       columns={columns}
-      data={data?.data || []}
+      data={rows}
       keyExtractor={(log) => log.id}
-      onRowClick={(log) => {
-        setViewingLogId(log.id)
-      }}
+      onRowClick={handleRowClick}
       activeRowKey={viewingLogId}
       detailDrawer={{
         isOpen: Boolean(viewingLogId),
-        onClose: () => {
-          setViewingLogId(null)
-        },
+        onClose: handleCloseDetailDrawer,
         title: () => t("security:accessLogs.activityLogs.detail.drawerTitle"),
         description: () => t("security:accessLogs.activityLogs.detail.pageDrawerDescription"),
         render: () => <ActivityLogDetailContent logId={viewingLogId} />,
@@ -96,25 +84,16 @@ export default function ActivityLogs() {
         title: t("security:accessLogs.activityLogs.empty.title"),
         description: t("security:accessLogs.activityLogs.empty.description"),
       }}
-      onResetFilters={() => {
-        handleSearch("")
-        handleFilterChange("category", "ALL")
-        handleFilterChange("fromDate", undefined)
-        handleFilterChange("toDate", undefined)
-      }}
-      pagination={{
-        currentPage,
-        totalPages: totalPages || SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE,
-        totalItems,
-        itemsPerPage: pageSize,
-        onPageChange: (p) => {
-          setQuery((prev) => ({ ...prev, page: p }))
-        },
-        onItemsPerPageChange: (limit) => {
-          setQuery((prev) => ({ ...prev, limit, page: SYSTEM_CONFIG.PAGINATION.DEFAULT_PAGE }))
-        },
-        pageSizeOptions: SYSTEM_CONFIG.PAGINATION.PAGE_SIZE_OPTIONS as unknown as number[],
-      }}
+      onResetFilters={handleResetFilters}
+      pagination={pagination}
+      extraContent={
+        <ExportLogsModal
+          isOpen={isExportModalOpen}
+          onClose={handleCloseExport}
+          query={query}
+          format={exportFormat}
+        />
+      }
     />
   )
 }

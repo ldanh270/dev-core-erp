@@ -1,14 +1,19 @@
 import type { IAllowanceRow } from "@/components/features/employee-contract/ContractAllowanceSection"
+import { API_ENDPOINTS } from "@/config/api.config"
 import { type ContractType } from "@/config/entities/employee-contract.config"
 import { ROUTES } from "@/config/routes.config"
 import { useCreateContract } from "@/hooks/employee-contract/use-contracts"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
+import { usePayslipTemplates } from "@/hooks/payroll/use-payslip-templates"
 import { useLocale } from "@/hooks/use-locale"
+import { usePermission } from "@/hooks/use-permission"
+import apiClient from "@/lib/api-client"
+import { getDefaultPayslipTemplate } from "@/lib/api/payroll.api"
 import { routerNavigate } from "@/lib/router-navigator"
 import { toast } from "@/lib/toast"
 import type { IEmployee } from "@/types/employee.types"
 
-import { useCallback, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 /**
  * Manages form state, section toggles, and validation for full-page employee contract creation.
@@ -18,8 +23,11 @@ import { useCallback, useState } from "react"
  */
 export function useEmployeeContractForm() {
   const { t } = useLocale()
+  const { hasPermission } = usePermission()
+  const canManagePayroll = hasPermission("payroll.read")
   const { data: employeesData } = useEmployees({ limit: 200 })
   const employees: IEmployee[] = employeesData?.data || []
+  const { data: payslipTemplates = [] } = usePayslipTemplates()
 
   const createContractMutation = useCreateContract()
 
@@ -56,6 +64,39 @@ export function useEmployeeContractForm() {
   const [salary, setSalary] = useState<number | "">(0)
   const [probationSalaryRate, setProbationSalaryRate] = useState<number | "">(100)
   const [insuranceSalary, setInsuranceSalary] = useState<number | "">(0)
+  const [salaryTemplateId, setSalaryTemplateId] = useState("")
+  const [suggestedTemplateId, setSuggestedTemplateId] = useState<string | null>(null)
+  const [syncSalaryConfig, setSyncSalaryConfig] = useState(true)
+
+  // Auto pre-fill default payslip template whenever selected employee changes
+  useEffect(() => {
+    if (!canManagePayroll || !selectedEmployee) {
+      setSuggestedTemplateId(null)
+      return
+    }
+    let cancelled = false
+    void getDefaultPayslipTemplate({
+      employeeType: selectedEmployee.employeeType || undefined,
+      workScheduleType: selectedEmployee.workScheduleType || undefined,
+    })
+      .then((tpl) => {
+        if (!cancelled && tpl?.id) {
+          setSuggestedTemplateId(tpl.id)
+          setSalaryTemplateId(tpl.id)
+        }
+      })
+      .catch(() => {
+        // Ignore if user lacks permission or no default template configured
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [
+    canManagePayroll,
+    selectedEmployee,
+    selectedEmployee?.employeeType,
+    selectedEmployee?.workScheduleType,
+  ])
 
   // Allowance line items
   const [allowanceRows, setAllowanceRows] = useState<IAllowanceRow[]>([
@@ -118,6 +159,26 @@ export function useEmployeeContractForm() {
           attachments: attachmentName ? [attachmentName] : [],
         })
 
+        if (canManagePayroll && syncSalaryConfig && salaryTemplateId) {
+          try {
+            await apiClient.post(
+              `${API_ENDPOINTS.PAYROLL.EMPLOYEE_SALARY_CONFIG}/${selectedEmployeeId}/salary-config`,
+              {
+                templateId: salaryTemplateId,
+                baseSalary: Number(salary) || 0,
+                effectiveFrom: startDate
+                  ? new Date(startDate).toISOString()
+                  : new Date().toISOString(),
+                note: `Đồng bộ tự động từ hợp đồng ${contractNumber}`,
+              },
+            )
+          } catch {
+            toast.warning(
+              "Đã tạo hợp đồng nhưng chưa thể đồng bộ Cấu hình lương NV; vui lòng kiểm tra ở mục Bảng lương.",
+            )
+          }
+        }
+
         toast.success(t("employees:contractsInsurance.createForm.createSuccessToast"))
         routerNavigate(ROUTES.HRM.CONTRACTS)
       } catch (err: unknown) {
@@ -141,12 +202,17 @@ export function useEmployeeContractForm() {
       probationSalaryRate,
       allowanceRows,
       attachmentName,
+      canManagePayroll,
+      syncSalaryConfig,
+      salaryTemplateId,
       t,
     ],
   )
 
   return {
     employees,
+    payslipTemplates,
+    canManagePayroll,
     isPending: createContractMutation.isPending,
     hasAttemptedSubmit,
     touchedFields,
@@ -182,6 +248,11 @@ export function useEmployeeContractForm() {
     setProbationSalaryRate,
     insuranceSalary,
     setInsuranceSalary,
+    salaryTemplateId,
+    setSalaryTemplateId,
+    suggestedTemplateId,
+    syncSalaryConfig,
+    setSyncSalaryConfig,
     allowanceRows,
     handleAddAllowanceRow,
     handleUpdateAllowanceRow,

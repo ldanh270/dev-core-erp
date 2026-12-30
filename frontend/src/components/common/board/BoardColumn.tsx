@@ -3,11 +3,13 @@ import { cn } from "@/lib/utils"
 
 import type { HTMLAttributes, ReactNode } from "react"
 
+/** Props accepted by `BoardColumn`. */
 export interface IBoardColumnProps extends HTMLAttributes<HTMLDivElement> {
   header?: ReactNode
   children: ReactNode
   emptyState?: ReactNode
   isEmpty?: boolean
+  /** Highlights the column container as an active drag-and-drop target. */
   isHighlighted?: boolean
   maxHeight?: string | number
   scrollType?: "always" | "auto" | "hover" | "scroll"
@@ -15,6 +17,12 @@ export interface IBoardColumnProps extends HTMLAttributes<HTMLDivElement> {
   bodyClassName?: string
 }
 
+/**
+ * Renders a vertically scrollable Kanban column with an optional pinned header, drop-target
+ * highlight styling, and empty-column placeholder slot.
+ *
+ * @param props - Column header, card list, empty state, and scroll configuration (`IBoardColumnProps`).
+ */
 export function BoardColumn({
   header,
   children,

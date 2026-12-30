@@ -1,5 +1,6 @@
 import { i18n } from "@/i18n"
 
+/** Employment contract types synchronized with the backend Prisma `ContractType` enum. */
 export const CONTRACT_TYPES = ["TRIAL", "DEFINITE", "INDEFINITE", "SERVICE"] as const
 export type ContractType = (typeof CONTRACT_TYPES)[number]
 
@@ -18,6 +19,7 @@ export const CONTRACT_TYPE_LABELS: Record<ContractType, string> = {
   },
 }
 
+/** Resolves the localized display label for a contract type enum value via i18n. */
 export function getContractTypeLabel(type: ContractType | string): string {
   switch (type) {
     case "TRIAL":
@@ -64,6 +66,7 @@ export const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
   },
 }
 
+/** Resolves the localized display label for a contract status enum value via i18n. */
 export function getContractStatusLabel(status: ContractStatus | string): string {
   switch (status) {
     case CONTRACT_STATUS.DRAFT:
@@ -97,6 +100,7 @@ export const CONTRACT_STATUS_COLORS: Record<
 
 export type ContractStatusVariant = "success" | "warning" | "danger" | "info" | "neutral"
 
+/** Maps a contract status enum value to its semantic badge/pill visual variant. */
 export function getContractStatusVariant(status: string): ContractStatusVariant {
   switch (status) {
     case CONTRACT_STATUS.ACTIVE:

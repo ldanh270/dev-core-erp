@@ -1,4 +1,4 @@
-import type { SessionData } from "../types/session.types.js"
+import type { ISessionData } from "../types/session.types.js"
 import { requireSession } from "./session-guard.js"
 
 /**
@@ -66,7 +66,7 @@ export const buildError = (message: string, errorDetails?: unknown) => {
  */
 export function withAuthedTool<TArgs extends { sessionId: string }>(
   errorMessage: string,
-  handler: (session: SessionData, args: Omit<TArgs, "sessionId">) => Promise<unknown>,
+  handler: (session: ISessionData, args: Omit<TArgs, "sessionId">) => Promise<unknown>,
 ) {
   return async (args: TArgs) => {
     try {

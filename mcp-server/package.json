@@ -13,6 +13,7 @@
   "scripts": {
     "dev": "tsx src/server.ts",
     "build": "tsc",
+    "typecheck": "tsc --noEmit",
     "test": "tsx --test src/contracts/*.test.ts src/schemas/application.schema.test.ts",
     "start": "node dist/server.js",
     "prepublishOnly": "nr build"
@@ -20,13 +21,6 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.8.0",
-      "onFail": "download"
-    }
-  },
   "type": "module",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

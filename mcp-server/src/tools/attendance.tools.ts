@@ -3,10 +3,13 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { attendanceService } from "../services/attendance.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerAttendanceTools = () => {
-  // GROUP A — ATTENDANCE (Chấm công)
+/**
+ * Registers GPS attendance punch (`attendance_scan`) and history query MCP tools on `mcpServer`.
+ */
+export const registerAttendanceTools = (): void => {
+  // GROUP A: Attendance tools
 
   // 1. attendance_scan
   mcpServer.tool(

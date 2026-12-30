@@ -2,6 +2,7 @@ import { CAPACITY_COPILOT_RULES } from "@/config/rules/capacity-copilot.config"
 import { usePermission } from "@/hooks/use-permission"
 import { capacityCopilotApi } from "@/lib/api/capacity-copilot.api"
 import type { ICapacityBoardProjectSnapshot } from "@/types/capacity-copilot.types"
+import { formatDate } from "@/utils/formatters"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -33,7 +34,7 @@ const getWeekRangeLabel = (weekStart: string) => {
   const start = parseLocalDateParam(weekStart)
   const end = new Date(start)
   end.setDate(start.getDate() + CAPACITY_COPILOT_RULES.DAYS_PER_WEEK - 1)
-  return `${start.toLocaleDateString("vi-VN")} - ${end.toLocaleDateString("vi-VN")}`
+  return `${formatDate(start)} - ${formatDate(end)}`
 }
 
 const sortByGapDescending = (

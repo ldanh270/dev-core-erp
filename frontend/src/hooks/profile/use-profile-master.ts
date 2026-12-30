@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
+/** URL-synced tab keys for the personal profile page. */
 export const PROFILE_TAB = {
   PROFILE: "profile",
   PASSWORD: "password",
@@ -75,6 +76,11 @@ export const passwordFormSchema = createPasswordFormSchema()
 
 export type PasswordFormValues = z.infer<typeof passwordFormSchema>
 
+/**
+ * Orchestrates user profile viewing, editing, avatar upload, password change, and personal employee linking.
+ *
+ * @returns Profile query state, form instances, tab controls, and mutation handlers.
+ */
 export const useProfileMaster = () => {
   const { t, locale } = useLocale()
   const { data: profile, isLoading, isError, error, refetch } = useProfile()

@@ -1,9 +1,13 @@
-import { prisma } from "@/libs/database"
+import { RECRUITMENT_OFFER_STATUS } from "@/configs/entities/recruitment.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateOfferInput,
   ICreateOfferVersionInput,
   IListOffersQuery,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import {
   type BgcGroup,
@@ -13,7 +17,14 @@ import {
   type RecruitmentOfferStatus,
 } from "@prisma/client"
 
-export class RecruitmentOfferRepository {
+/**
+ * Prisma-backed repository managing recruitment job offers, revision versions,
+ * atomic send/accept workflow transitions, and offer metrics.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaRecruitmentOfferRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateOfferInput, createdById: string): Promise<{ id: string }> {
@@ -161,13 +172,21 @@ export class RecruitmentOfferRepository {
         where: { id },
         select: { applicationId: true, status: true },
       })
-      if (!existing) throw new Error("Offer not found")
+      if (!existing) {
+        throw new AppError("Offer not found", HttpStatusCode.NOT_FOUND, ErrorLayer.REPOSITORY)
+      }
 
       const updated = await tx.recruitmentOffer.updateMany({
         where: { id, status: "DRAFT" },
         data: { status: "SENT", sentAt: new Date() },
       })
-      if (updated.count !== 1) throw new Error("Only draft offers can be sent")
+      if (updated.count !== 1) {
+        throw new AppError(
+          "Only draft offers can be sent",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       await tx.recruitmentApplication.update({
         where: { id: existing.applicationId },
@@ -214,10 +233,22 @@ export class RecruitmentOfferRepository {
           application: { select: { candidateId: true } },
         },
       })
-      if (!existing) throw new Error("Offer not found")
-      if (existing.status !== "SENT") throw new Error("Only sent offers can be accepted")
+      if (!existing) {
+        throw new AppError("Offer not found", HttpStatusCode.NOT_FOUND, ErrorLayer.REPOSITORY)
+      }
+      if (existing.status !== RECRUITMENT_OFFER_STATUS.SENT) {
+        throw new AppError(
+          "Only sent offers can be accepted",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       if (existing.candidateId !== existing.application.candidateId) {
-        throw new Error("Offer candidate does not match application candidate")
+        throw new AppError(
+          "Offer candidate does not match application candidate",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       const offer = await tx.recruitmentOffer.update({
@@ -279,7 +310,9 @@ export class RecruitmentOfferRepository {
       select: { currentVersion: true, offeredSalary: true, startDate: true, endDate: true },
     })
 
-    if (!offer) throw new Error("Offer not found")
+    if (!offer) {
+      throw new AppError("Offer not found", HttpStatusCode.NOT_FOUND, ErrorLayer.REPOSITORY)
+    }
 
     const newVersion = (offer.currentVersion || 1) + 1
 
@@ -342,4 +375,4 @@ export class RecruitmentOfferRepository {
   }
 }
 
-export const recruitmentOfferRepository = new RecruitmentOfferRepository()
+export const recruitmentOfferRepository = new PrismaRecruitmentOfferRepository()

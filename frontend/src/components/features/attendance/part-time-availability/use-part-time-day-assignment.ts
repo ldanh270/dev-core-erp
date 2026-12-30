@@ -18,6 +18,9 @@ interface IUsePartTimeDayAssignmentProps {
   onChange: (assignment: IPartTimeAssignmentDayForm) => void
 }
 
+/**
+ * Manages per-day shift slot selection and overlap feedback inside the part-time availability assignment form.
+ */
 export function usePartTimeDayAssignment({
   dayLabel,
   availabilityDay,

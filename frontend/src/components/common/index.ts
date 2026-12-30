@@ -18,6 +18,7 @@ export { ErrorState, type IErrorStateProps } from "./ErrorState"
 export { QueryState, type IQueryStateProps } from "./QueryState"
 export { PageHeader, type IPageHeaderProps } from "./PageHeader"
 export { BackButton, type IBackButtonProps } from "./BackButton"
+export { ExportButton, type IExportButtonProps } from "./ExportButton"
 export { SearchInput, type ISearchInputProps } from "./SearchInput"
 export {
   DataTablePage,

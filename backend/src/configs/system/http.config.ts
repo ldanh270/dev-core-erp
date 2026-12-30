@@ -1,3 +1,4 @@
+/** Canonical HTTP status codes used across controllers, middlewares, and `AppError` instances. */
 export const HttpStatusCode = {
   // Success
   OK: 200,

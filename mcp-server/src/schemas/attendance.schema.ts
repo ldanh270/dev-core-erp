@@ -12,6 +12,7 @@ export const LocationSchema = z
   })
   .strict()
 
+/** Zod enum matching all backend attendance status values. */
 export const AttendanceStatusEnum = z.enum(ATTENDANCE_STATUSES)
 
 /** Params for GET /api/attendance */
@@ -37,6 +38,7 @@ const minutesFromMidnight = z
   .max(1439)
   .describe("Minutes from midnight (e.g. 480 = 08:00, 1020 = 17:00)")
 
+/** Validation schema for creating a shift using minutes-from-midnight bounds. */
 export const CreateShiftSchema = z
   .object({
     name: z.string().min(1).describe("Name of the shift"),
@@ -45,6 +47,7 @@ export const CreateShiftSchema = z
   })
   .strict()
 
+/** Validation schema for partially updating a shift's name or minute boundaries. */
 export const UpdateShiftSchema = z
   .object({
     name: z.string().min(1).optional(),
@@ -55,6 +58,7 @@ export const UpdateShiftSchema = z
 
 // Schedules
 
+/** Validation schema for assigning a recurring shift effective from an ISO date. */
 export const AssignScheduleSchema = z
   .object({
     employeeId: z.string().describe("ID of the employee"),
@@ -66,6 +70,7 @@ export const AssignScheduleSchema = z
   })
   .strict()
 
+/** Validation schema for overriding a single employee's shift on a given ISO date. */
 export const OverrideScheduleSchema = z
   .object({
     employeeId: z.string().describe("ID of the employee"),
@@ -76,6 +81,7 @@ export const OverrideScheduleSchema = z
 
 // Shift Change Requests
 
+/** Validation schema for submitting a shift-change or peer-swap request. */
 export const SubmitShiftChangeSchema = z
   .object({
     employeeShiftId: z.string().describe("ID of the employee's own shift to swap away"),
@@ -91,19 +97,33 @@ export const SubmitShiftChangeSchema = z
   })
   .strict()
 
+/** Validation schema enforcing a 5-500 character reason when rejecting a shift change. */
 export const RejectShiftChangeSchema = z
   .object({
     rejectReason: z.string().min(5).max(500).describe("Reason for rejection (5–500 characters)"),
   })
   .strict()
 
-// Inferred types
-
+/** Inferred GPS coordinate payload for attendance scans. */
 export type LocationInput = z.infer<typeof LocationSchema>
+
+/** Inferred filter criteria for querying attendance history. */
 export type GetAttendanceInput = z.infer<typeof GetAttendanceSchema>
+
+/** Inferred payload for creating a shift via `AttendanceService.createShift`. */
 export type CreateShiftInput = z.infer<typeof CreateShiftSchema>
+
+/** Inferred partial payload for updating a shift via `AttendanceService.updateShift`. */
 export type UpdateShiftInput = z.infer<typeof UpdateShiftSchema>
+
+/** Inferred payload for assigning an employee shift schedule. */
 export type AssignScheduleInput = z.infer<typeof AssignScheduleSchema>
+
+/** Inferred payload for overriding an employee's scheduled shift on one date. */
 export type OverrideScheduleInput = z.infer<typeof OverrideScheduleSchema>
+
+/** Inferred payload for submitting a shift-change request. */
 export type SubmitShiftChangeInput = z.infer<typeof SubmitShiftChangeSchema>
+
+/** Inferred payload for rejecting a shift-change request. */
 export type RejectShiftChangeInput = z.infer<typeof RejectShiftChangeSchema>

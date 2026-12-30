@@ -1,4 +1,4 @@
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { usePermission } from "@/hooks/use-permission"
 import { useProfile } from "@/hooks/use-profile"
@@ -33,7 +33,7 @@ export function useNewTaskForm() {
   const queryClient = useQueryClient()
 
   const parentTaskId =
-    searchParams.get("parentTaskId") ||
+    searchParams.get(QUERY_PARAMS.PARENT_TASK_ID) ||
     sessionStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.PARENT_TASK_ID) ||
     ""
   useEffect(() => {

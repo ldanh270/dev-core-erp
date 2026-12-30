@@ -1,47 +1,31 @@
 import { DataTablePage } from "@/components/common"
 import { ShiftDialog } from "@/components/features/attendance/ShiftDialog"
-import { getShiftColumns } from "@/components/features/attendance/shift-columns"
 import { useShiftManagement } from "@/hooks/attendance/use-shift-management"
 import { useLocale } from "@/hooks/use-locale"
 import type { IWorkingShift } from "@/types/attendance.types"
 
-import { useMemo } from "react"
-
 import { Clock, Plus } from "lucide-react"
 
 /**
- * ShiftManagement — Standardized Management page for Defining and configuring Working Shifts.
- * Thin declarative composition shell powered by DataTablePage, useShiftManagement, and getShiftColumns.
+ * Composes the working shifts management page with paginated table, search bar,
+ * and create/edit shift dialog.
+ * Presentation only; queries, columns, pagination, and modal state live in `useShiftManagement`.
  */
 export default function ShiftManagement() {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const {
     shifts,
+    columns,
     isLoading,
     searchQuery,
-    currentPage,
-    pageSize,
     paginationConfig,
     sheetOpen,
     setSheetOpen,
     editing,
     handleCreate,
     handleEdit,
-    handleDelete,
     handleSearch,
   } = useShiftManagement()
-
-  const columns = useMemo(
-    () =>
-      getShiftColumns({
-        currentPage,
-        pageSize,
-        onEdit: handleEdit,
-        onDelete: handleDelete,
-        locale,
-      }),
-    [currentPage, pageSize, handleEdit, handleDelete, locale],
-  )
 
   return (
     <>

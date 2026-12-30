@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-r
 
 import { CALENDAR_MONTH_KEYS, CALENDAR_WEEKDAY_KEYS, formatDateToIso } from "./date-picker.utils"
 
+/** Props accepted by `DatePickerCalendar`. */
 export interface IDatePickerCalendarProps {
   currentYear: number
   currentMonth: number
@@ -22,6 +23,12 @@ export interface IDatePickerCalendarProps {
   onGoToday: () => void
 }
 
+/**
+ * Renders the interactive Monday-first monthly calendar grid with month/year navigation,
+ * min/max date constraints, and Today/Clear footer shortcuts inside `DatePicker`.
+ *
+ * @param props - Active calendar month/year, selected date, bounds, and navigation callbacks (`IDatePickerCalendarProps`).
+ */
 export function DatePickerCalendar({
   currentYear,
   currentMonth,

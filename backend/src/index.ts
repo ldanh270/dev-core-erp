@@ -1,3 +1,4 @@
+import "@/configs/system/env.ts"
 import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { PORT, validateStartupEnv } from "@/configs/system/server.config.ts"
@@ -26,6 +27,7 @@ import holidayRoutes from "@/routes/holiday.route.ts"
 import leaveBalanceRoutes from "@/routes/leave-balance.route.ts"
 import notificationRoutes from "@/routes/notification.route.ts"
 import partTimeAvailabilityRoutes from "@/routes/part-time-availability.route.ts"
+import payrollAdjustmentRoutes from "@/routes/payroll-adjustment.route.ts"
 import payrollRoutes from "@/routes/payroll.route.ts"
 import payslipTemplateRoutes from "@/routes/payslip-template.route.ts"
 import permissionRoutes from "@/routes/permission.route.ts"
@@ -35,8 +37,8 @@ import projectRoutes from "@/routes/project.route.ts"
 import recruitmentRoutes from "@/routes/recruitment.route.ts"
 import regimeCategoryRoutes from "@/routes/regime-category.route.ts"
 import roleRoutes from "@/routes/role.route.ts"
+import salaryAdvanceRoutes from "@/routes/salary-advance.route.ts"
 import salaryComponentRoutes from "@/routes/salary-component.route.ts"
-import salaryVariableRoutes from "@/routes/salary-variable.route.ts"
 import scheduleRoutes from "@/routes/schedule.route.ts"
 import securityRoutes from "@/routes/security.route.ts"
 import shiftChangeRequestRoutes from "@/routes/shift-change-request.route.ts"
@@ -52,7 +54,6 @@ import {
 } from "@/utils/startup-assertion.util.ts"
 
 import cookieParser from "cookie-parser"
-import dotenv from "dotenv"
 import express from "express"
 import { createServer } from "node:http"
 
@@ -64,7 +65,6 @@ const SERVICE_NAME = "devcore-backend"
 /**
  * Server configurations
  */
-dotenv.config() // Create config for using .env variables
 validateStartupEnv()
 const app = express()
 const httpServer = createServer(app)
@@ -131,10 +131,11 @@ app.use("/api/recruitment", recruitmentRoutes)
 
 // Payroll routes
 app.use("/api/salary-components", salaryComponentRoutes)
-app.use("/api/salary-variables", salaryVariableRoutes)
 app.use("/api/payslip-templates", payslipTemplateRoutes)
 app.use("/api/employees", employeeSalaryConfigRoutes)
 app.use("/api/payrolls", payrollRoutes)
+app.use("/api/payroll-adjustments", payrollAdjustmentRoutes)
+app.use("/api/salary-advances", salaryAdvanceRoutes)
 
 // Private routes
 app.use("/api/projects", projectRoutes)

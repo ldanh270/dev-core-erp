@@ -9,6 +9,9 @@ interface IAttendanceSummaryStatCardProps {
   icon: LucideIcon
 }
 
+/**
+ * Presentational KPI stat tile summarizing one attendance metric (present days, late minutes, OT).
+ */
 export function AttendanceSummaryStatCard({
   title,
   value,

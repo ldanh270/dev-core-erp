@@ -13,7 +13,7 @@ import { BaseRepository } from "./base.repository.ts"
  * Repository layer handling database query execution for project task custom statuses.
  * Implements IProjectTaskStatusRepository and interacts directly with PrismaClient.
  */
-export class ProjectTaskStatusRepository
+export class PrismaProjectTaskStatusRepository
   extends BaseRepository
   implements IProjectTaskStatusRepository
 {

@@ -1,6 +1,7 @@
 import { API_ENDPOINTS } from "@/config/api.config"
 import { PAYROLL_QUERY_KEYS } from "@/config/entities/payroll.config"
 import apiClient from "@/lib/api-client"
+import type { ICreatePayslipTemplatePayload } from "@/lib/api/payroll.api"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -18,14 +19,7 @@ export function usePayslipTemplates() {
   })
 }
 
-export interface ICreatePayslipTemplatePayload {
-  name: string
-  description?: string
-  components: Array<{
-    componentId: string
-    overrideFormula?: string
-  }>
-}
+export type { ICreatePayslipTemplatePayload }
 
 /** Mutation hook to create a new payslip template definition. */
 export function useCreatePayslipTemplate() {

@@ -49,6 +49,7 @@ export const employeeEditFormSchema = z.object({
     .max(100, { error: () => i18n.t("employees:directoryWizard.validation.positionMax") })
     .optional(),
   positionId: z.string().optional(),
+  managerId: z.string().optional(),
 
   employeeType: z.enum(EMPLOYEE_TYPES).optional(),
   workScheduleType: z.enum(WORK_SCHEDULE_TYPES).optional(),

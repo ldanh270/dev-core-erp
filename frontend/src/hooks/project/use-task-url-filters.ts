@@ -1,34 +1,30 @@
-import { useCallback, useEffect, useState } from "react"
+import { QUERY_PARAMS } from "@/config/system.config"
+
+import { useCallback } from "react"
 
 import { useSearchParams } from "react-router-dom"
 
 const ALL_FILTER_VALUE = "all"
+const DEFAULT_PAGE = 1
+const DEFAULT_PAGE_SIZE = 25
 
 /**
- * Custom Hook to handle task filters with two-way URL query parameters synchronization.
- * Updates browser URL when filters change and initializes filters from URL query parameters.
+ * Synchronizes task list filters and pagination with URL search parameters as the single source of truth.
+ * Omits parameters equal to their defaults to keep URLs clean and resets pagination when filters change.
+ *
+ * @returns Reactive URL-backed filter values and memoized URL parameter setters.
  */
 export function useTaskUrlFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const [issueSearch, setIssueSearchState] = useState(() => searchParams.get("search") || "")
-  const [trackerFilter, setTrackerFilterState] = useState(
-    () => searchParams.get("tracker") || ALL_FILTER_VALUE,
-  )
-  const [statusFilter, setStatusFilterState] = useState(
-    () => searchParams.get("statusId") || ALL_FILTER_VALUE,
-  )
-  const [priorityFilter, setPriorityFilterState] = useState(
-    () => searchParams.get("priority") || ALL_FILTER_VALUE,
-  )
-  const [assigneeFilter, setAssigneeFilterState] = useState(
-    () => searchParams.get("assigneeId") || ALL_FILTER_VALUE,
-  )
-  const [createdByIdFilter, setCreatedByIdFilterState] = useState(
-    () => searchParams.get("createdById") || ALL_FILTER_VALUE,
-  )
-  const [currentPage, setCurrentPageState] = useState(() => Number(searchParams.get("page")) || 1)
-  const [pageSize, setPageSizeState] = useState(() => Number(searchParams.get("limit")) || 25)
+  const issueSearch = searchParams.get(QUERY_PARAMS.SEARCH) || ""
+  const trackerFilter = searchParams.get(QUERY_PARAMS.TRACKER) || ALL_FILTER_VALUE
+  const statusFilter = searchParams.get(QUERY_PARAMS.STATUS_ID) || ALL_FILTER_VALUE
+  const priorityFilter = searchParams.get(QUERY_PARAMS.PRIORITY) || ALL_FILTER_VALUE
+  const assigneeFilter = searchParams.get(QUERY_PARAMS.ASSIGNEE_ID) || ALL_FILTER_VALUE
+  const createdByIdFilter = searchParams.get(QUERY_PARAMS.CREATED_BY_ID) || ALL_FILTER_VALUE
+  const currentPage = Number(searchParams.get(QUERY_PARAMS.PAGE)) || DEFAULT_PAGE
+  const pageSize = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || DEFAULT_PAGE_SIZE
 
   const updateUrlParams = useCallback(
     (paramsObj: Record<string, string | number | null | undefined>) => {
@@ -41,8 +37,8 @@ export function useTaskUrlFilters() {
               val === undefined ||
               val === "" ||
               val === ALL_FILTER_VALUE ||
-              (key === "page" && Number(val) === 1) ||
-              (key === "limit" && Number(val) === 25)
+              (key === QUERY_PARAMS.PAGE && Number(val) === DEFAULT_PAGE) ||
+              (key === QUERY_PARAMS.LIMIT && Number(val) === DEFAULT_PAGE_SIZE)
             ) {
               newParams.delete(key)
             } else {
@@ -57,61 +53,44 @@ export function useTaskUrlFilters() {
     [setSearchParams],
   )
 
-  useEffect(() => {
-    setIssueSearchState(searchParams.get("search") || "")
-    setTrackerFilterState(searchParams.get("tracker") || ALL_FILTER_VALUE)
-    setStatusFilterState(searchParams.get("statusId") || ALL_FILTER_VALUE)
-    setPriorityFilterState(searchParams.get("priority") || ALL_FILTER_VALUE)
-    setAssigneeFilterState(searchParams.get("assigneeId") || ALL_FILTER_VALUE)
-    setCreatedByIdFilterState(searchParams.get("createdById") || ALL_FILTER_VALUE)
-    setCurrentPageState(Number(searchParams.get("page")) || 1)
-    setPageSizeState(Number(searchParams.get("limit")) || 25)
-  }, [searchParams])
-
   const setIssueSearch = useCallback(
     (val: string) => {
-      setIssueSearchState(val)
-      updateUrlParams({ search: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.SEARCH]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
 
   const setTrackerFilter = useCallback(
     (val: string) => {
-      setTrackerFilterState(val)
-      updateUrlParams({ tracker: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.TRACKER]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
 
   const setStatusFilter = useCallback(
     (val: string) => {
-      setStatusFilterState(val)
-      updateUrlParams({ statusId: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.STATUS_ID]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
 
   const setPriorityFilter = useCallback(
     (val: string) => {
-      setPriorityFilterState(val)
-      updateUrlParams({ priority: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.PRIORITY]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
 
   const setAssigneeFilter = useCallback(
     (val: string) => {
-      setAssigneeFilterState(val)
-      updateUrlParams({ assigneeId: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.ASSIGNEE_ID]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
 
   const setCreatedByIdFilter = useCallback(
     (val: string) => {
-      setCreatedByIdFilterState(val)
-      updateUrlParams({ createdById: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.CREATED_BY_ID]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
@@ -119,17 +98,14 @@ export function useTaskUrlFilters() {
   const setCurrentPage = useCallback(
     (val: number | ((prev: number) => number)) => {
       const next = typeof val === "function" ? val(currentPage) : val
-      setCurrentPageState(next)
-      updateUrlParams({ page: next })
+      updateUrlParams({ [QUERY_PARAMS.PAGE]: next })
     },
     [currentPage, updateUrlParams],
   )
 
   const setPageSize = useCallback(
     (val: number) => {
-      setPageSizeState(val)
-      setCurrentPageState(1)
-      updateUrlParams({ limit: val, page: 1 })
+      updateUrlParams({ [QUERY_PARAMS.LIMIT]: val, [QUERY_PARAMS.PAGE]: DEFAULT_PAGE })
     },
     [updateUrlParams],
   )
@@ -151,10 +127,10 @@ export function useTaskUrlFilters() {
     setCurrentPage,
     pageSize,
     setPageSize,
-    setStatusFilterState,
-    setTrackerFilterState,
-    setPriorityFilterState,
-    setAssigneeFilterState,
-    setCreatedByIdFilterState,
+    setStatusFilterState: setStatusFilter,
+    setTrackerFilterState: setTrackerFilter,
+    setPriorityFilterState: setPriorityFilter,
+    setAssigneeFilterState: setAssigneeFilter,
+    setCreatedByIdFilterState: setCreatedByIdFilter,
   }
 }

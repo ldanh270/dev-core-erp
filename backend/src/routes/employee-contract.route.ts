@@ -2,7 +2,7 @@ import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { EmployeeContractController } from "@/controllers/employee-contract.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
-import { requirePermission } from "@/middlewares/permission.middleware.ts"
+import { requireAnyPermission, requirePermission } from "@/middlewares/permission.middleware.ts"
 import { validate } from "@/middlewares/validate.middleware.ts"
 import { PrismaEmployeeContractRepository } from "@/repositories/employee-contract.repository.ts"
 import {
@@ -26,15 +26,19 @@ const controller = new EmployeeContractController(service)
 // Apply authenticate middleware to all routes
 router.use(authenticate)
 
-// Read routes
-router.get("/", requirePermission(PERMISSION_CODE.EMPLOYEE_READ), controller.list)
-router.get("/expiring", requirePermission(PERMISSION_CODE.EMPLOYEE_READ), controller.getExpiring)
+// Read routes (scoped to explicit contract read permission)
+router.get("/", requirePermission(PERMISSION_CODE.EMPLOYEE_CONTRACT_READ), controller.list)
+router.get(
+  "/expiring",
+  requirePermission(PERMISSION_CODE.EMPLOYEE_CONTRACT_READ),
+  controller.getExpiring,
+)
 router.get(
   "/employee/:employeeId",
-  requirePermission(PERMISSION_CODE.EMPLOYEE_READ),
+  requireAnyPermission([PERMISSION_CODE.EMPLOYEE_CONTRACT_READ, PERMISSION_CODE.EMPLOYEE_UPDATE]),
   controller.getByEmployeeId,
 )
-router.get("/:id", requirePermission(PERMISSION_CODE.EMPLOYEE_READ), controller.getById)
+router.get("/:id", requirePermission(PERMISSION_CODE.EMPLOYEE_CONTRACT_READ), controller.getById)
 
 // Mutation routes with explicit RBAC and boundary schema validation
 router.post(

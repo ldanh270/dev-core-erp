@@ -1,6 +1,8 @@
 import type { IAttendanceRecordDTO } from "@/types/attendance.types.ts"
 import { getAttendanceDateOnly } from "@/utils/attendance/attendance-time-zone.util.ts"
 
+import { ApplicationType } from "@prisma/client"
+
 export interface IApprovedLateEarlyApp {
   type: string
   lateEarlyDetail: {
@@ -41,7 +43,7 @@ export function resolveExcusedAttendanceMinutes(params: {
 
   const lateEarlyByShift = new Map<string, { late: number; early: number }>()
   for (const app of approvedLateEarlyApps) {
-    if (app.type !== "LATE_EARLY" || !app.lateEarlyDetail?.employeeShiftId) continue
+    if (app.type !== ApplicationType.LATE_EARLY || !app.lateEarlyDetail?.employeeShiftId) continue
     const shiftId = app.lateEarlyDetail.employeeShiftId
     const entry = lateEarlyByShift.get(shiftId) ?? { late: 0, early: 0 }
     if (app.lateEarlyDetail.isLate) {
@@ -65,7 +67,7 @@ export function resolveExcusedAttendanceMinutes(params: {
     let regimeLate = 0
     let regimeEarly = 0
     for (const app of approvedRegimeApps) {
-      if (app.type !== "REGIME" || !app.regimeDetail) continue
+      if (app.type !== ApplicationType.REGIME || !app.regimeDetail) continue
       const startMs = getAttendanceDateOnly(app.startDate, shiftTz).getTime()
       const endMs = getAttendanceDateOnly(app.endDate, shiftTz).getTime()
       if (recordDateMs >= startMs && recordDateMs <= endMs) {

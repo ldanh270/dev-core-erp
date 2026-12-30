@@ -1,3 +1,4 @@
+/** OpenStreetMap tile URL template and Leaflet attribution defaults for GPS pickers. */
 export const OSM_TILE_LAYER_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
 
 export const OSM_TILE_ATTRIBUTION = "&copy; OpenStreetMap contributors"

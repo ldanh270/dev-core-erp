@@ -5,7 +5,7 @@ import { capacityCopilotService } from "@/libs/capacity-copilot-runtime.ts"
  * Express routes for project capacity forecasting.
  */
 import { authenticate } from "@/middlewares/auth.middleware.ts"
-import { requirePermission } from "@/middlewares/permission.middleware.ts"
+import { requireAnyPermission } from "@/middlewares/permission.middleware.ts"
 
 import express from "express"
 
@@ -18,12 +18,12 @@ capacityCopilotRoutes.use(authenticate)
 // Weekly board is read-only: Admin/PM compares shortage/surplus projects from cron-refreshed forecasts.
 capacityCopilotRoutes.get(
   "/weekly-board",
-  requirePermission(PERMISSION_CODE.PROJECT_UPDATE),
+  requireAnyPermission([PERMISSION_CODE.PROJECT_CAPACITY_FORECAST, PERMISSION_CODE.PROJECT_UPDATE]),
   controller.forecastCapacityBoard,
 )
 capacityCopilotRoutes.post(
   "/projects/:projectId/forecast",
-  requirePermission(PERMISSION_CODE.PROJECT_UPDATE),
+  requireAnyPermission([PERMISSION_CODE.PROJECT_CAPACITY_FORECAST, PERMISSION_CODE.PROJECT_UPDATE]),
   controller.forecastProjectCapacity,
 )
 

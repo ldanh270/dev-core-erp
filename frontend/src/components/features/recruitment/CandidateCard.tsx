@@ -7,7 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
+import {
+  INTERVIEW_ROUND_STATUS,
+  RECRUITMENT_SOURCE_LABELS,
+} from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
 import { routerNavigate } from "@/lib/router-navigator"
@@ -61,7 +64,9 @@ export function CandidateCard({
     normalizedStageName.includes(viInterviewKeyword) || normalizedStageName.includes("interview")
   const latestRound = application.interviewRounds?.[application.interviewRounds.length - 1]
   const completedRounds =
-    application.interviewRounds?.filter((round) => round.status === "COMPLETED").length ?? 0
+    application.interviewRounds?.filter(
+      (round) => round.status === INTERVIEW_ROUND_STATUS.COMPLETED,
+    ).length ?? 0
   const sourceLabel =
     (Reflect.get(RECRUITMENT_SOURCE_LABELS, application.source) as string | undefined) ??
     application.source
@@ -71,7 +76,7 @@ export function CandidateCard({
       ? t("recruitment:candidatesKanban.kanban.card.statusPass")
       : latestRoundResult === "fail"
         ? t("recruitment:candidatesKanban.kanban.card.statusFail")
-        : latestRound.status === "COMPLETED"
+        : latestRound.status === INTERVIEW_ROUND_STATUS.COMPLETED
           ? t("recruitment:candidatesKanban.kanban.card.statusCompleted")
           : t("recruitment:candidatesKanban.kanban.card.statusPending")
     : ""

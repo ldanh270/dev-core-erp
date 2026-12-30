@@ -45,11 +45,11 @@ import type { CapacityCopilotService } from "./capacity-copilot.service.ts"
 /** Part-time weekly availability: employee free-time submission and admin shift assignment. */
 export class PartTimeAvailabilityService implements IPartTimeAvailabilityService {
   constructor(
-    private availabilityRepo: IPartTimeAvailabilityRepository,
-    private employeeRepo: IEmployeeRepository,
-    private employeeShiftRepo: IEmployeeShiftRepository,
-    private workingShiftRepo: IWorkingShiftRepository,
-    private capacityCopilotService?: CapacityCopilotService,
+    private readonly availabilityRepo: IPartTimeAvailabilityRepository,
+    private readonly employeeRepo: IEmployeeRepository,
+    private readonly employeeShiftRepo: IEmployeeShiftRepository,
+    private readonly workingShiftRepo: IWorkingShiftRepository,
+    private readonly capacityCopilotService?: CapacityCopilotService,
   ) {}
 
   /** Employee reads own weekly availability for the selected Monday weekStart. */

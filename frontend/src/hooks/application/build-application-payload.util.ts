@@ -1,6 +1,10 @@
-import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
+import { APPLICATION_TYPES, LEAVE_SESSION } from "@/config/entities/attendance.config"
 
-import { type IApplicationFormState, combineDateAndTime } from "./application-form.types"
+import {
+  type IApplicationFormState,
+  clockStringToMinutes,
+  combineDateAndTime,
+} from "./application-form.types"
 
 /** Builds the API payload list for single or bulk application submission. */
 export function buildApplicationPayload(
@@ -12,13 +16,22 @@ export function buildApplicationPayload(
     let detail: Record<string, unknown> = {}
 
     switch (type) {
-      case APPLICATION_TYPES.LEAVE.LABEL:
+      case APPLICATION_TYPES.LEAVE.LABEL: {
+        const isSingleDay = !form.endDate || form.endDate === form.startDate
+        const effectiveSession = isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY
         detail = {
           regimeType: form.leaveRegimeType,
-          session: form.leaveSession,
+          session: effectiveSession,
+          ...(effectiveSession === LEAVE_SESSION.CUSTOM
+            ? {
+                startMinute: clockStringToMinutes(form.leaveStartTime),
+                endMinute: clockStringToMinutes(form.leaveEndTime),
+              }
+            : {}),
           documentUrl: form.documentUrl || undefined,
         }
         break
+      }
       case APPLICATION_TYPES.OVERTIME.LABEL:
         detail = {
           employeeShiftId: form.employeeShiftId,

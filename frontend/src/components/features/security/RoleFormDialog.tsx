@@ -11,27 +11,25 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import { useLocale } from "@/hooks/use-locale"
-import { toast } from "@/lib/toast"
+import { type IRoleFormValues, useRoleFormDialog } from "@/hooks/security/use-role-form-dialog"
 import { cn } from "@/lib/utils"
 import type { IRole } from "@/types/security.types"
 
-import { useEffect, useState } from "react"
-
-/**
- * Props for RoleFormDialog component.
- */
+/** Props contract for `RoleFormDialog`. */
 export interface IRoleFormDialogProps {
   open: boolean
   mode: "create" | "edit"
   role?: IRole | null
   onOpenChange: (open: boolean) => void
-  onSubmit: (data: { name: string; description: string; isDefault: boolean }) => Promise<void>
+  onSubmit: (data: IRoleFormValues) => Promise<void>
   isPending: boolean
 }
 
 /**
- * Modal dialog for creating a new custom role or editing an existing role's metadata.
+ * Renders the modal form for creating a custom security role or editing role metadata.
+ * UI only; form state, validation, and synchronization live in `useRoleFormDialog`.
+ *
+ * @param props - Dialog visibility, mode, initial role entity, and submission handlers (`IRoleFormDialogProps`).
  */
 export function RoleFormDialog({
   open,
@@ -41,39 +39,18 @@ export function RoleFormDialog({
   onSubmit,
   isPending,
 }: IRoleFormDialogProps) {
-  const { t } = useLocale()
-  const [roleName, setRoleName] = useState("")
-  const [roleDesc, setRoleDesc] = useState("")
-  const [isDefault, setIsDefault] = useState(false)
-
-  const isEdit = mode === "edit"
-
-  useEffect(() => {
-    if (open) {
-      if (isEdit && role) {
-        setRoleName(role.name)
-        setRoleDesc(role.description || "")
-        setIsDefault(role.isDefault)
-      } else {
-        setRoleName("")
-        setRoleDesc("")
-        setIsDefault(false)
-      }
-    }
-  }, [open, isEdit, role])
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!roleName.trim()) {
-      toast.error(t("security:accessLogs.roles.form.validationNameRequired"))
-      return
-    }
-    await onSubmit({
-      name: roleName,
-      description: roleDesc,
-      isDefault,
-    })
-  }
+  const {
+    t,
+    isEdit,
+    isNameDisabled,
+    roleName,
+    setRoleName,
+    roleDesc,
+    setRoleDesc,
+    isDefault,
+    setIsDefault,
+    handleSubmit,
+  } = useRoleFormDialog({ open, mode, role, onSubmit })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -114,7 +91,7 @@ export function RoleFormDialog({
                 }}
                 className="rounded-full text-xs"
                 required
-                disabled={isEdit && role?.name === "admin"}
+                disabled={isNameDisabled}
               />
             </div>
 
@@ -141,7 +118,7 @@ export function RoleFormDialog({
                 onChange={(e) => {
                   setIsDefault(e.target.checked)
                 }}
-                className="size-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                className="size-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <Label
                 htmlFor="role-form-is-default"

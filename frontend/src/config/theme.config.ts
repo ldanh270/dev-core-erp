@@ -1,3 +1,4 @@
+/** Supported UI theme modes (`LIGHT`, `DARK`, `SYSTEM`) and storage keys. */
 export const THEME = {
   LIGHT: "light",
   DARK: "dark",

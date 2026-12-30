@@ -17,6 +17,9 @@ const queryClient = new QueryClient({
   },
 })
 
+/**
+ * Composes application-level React context providers (TanStack Query, Theme, Auth/Confirm, Tooltip).
+ */
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <I18nextProvider i18n={i18n}>

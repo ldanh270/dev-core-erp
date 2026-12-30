@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 
 import type { LucideIcon } from "lucide-react"
 
+/** Column schema describing layout, rendering, sticky pinning, and responsive visibility. */
 export interface IDataTableColumn<T> {
   id: string
   header: ReactNode | string
@@ -24,6 +25,7 @@ export interface IDataTableColumn<T> {
   truncate?: boolean
 }
 
+/** Descriptor for a single filter tab rendered above a `DataTablePage` grid. */
 export interface IDataTableTabItem {
   id: string
   label: string
@@ -31,6 +33,7 @@ export interface IDataTableTabItem {
   icon?: LucideIcon
 }
 
+/** Pagination state and callbacks passed from a table page to `AppPagination`. */
 export interface IDataTablePaginationConfig {
   currentPage: number
   totalPages: number
@@ -41,6 +44,7 @@ export interface IDataTablePaginationConfig {
   pageSizeOptions?: number[]
 }
 
+/** Declarative dropdown action item rendered in a table row's trailing menu. */
 export interface IDataTableRowAction<T> {
   id: string
   label: string
@@ -52,6 +56,7 @@ export interface IDataTableRowAction<T> {
   separatorBefore?: boolean
 }
 
+/** Configuration for the slide-over detail drawer integrated into `DataTablePage`. */
 export interface IDataTableDetailDrawerConfig<T> {
   /** Optional controlled open state (e.g. when also opened via deep-link or row action menu). */
   isOpen?: boolean
@@ -63,7 +68,7 @@ export interface IDataTableDetailDrawerConfig<T> {
   description?: (item: T | null) => ReactNode
   render: (item: T | null, controls: { close: () => void }) => ReactNode
   footer?: (item: T | null, controls: { close: () => void }) => ReactNode
-  /** Renders a standard "Đóng" outline button in the footer when `footer` is omitted. Defaults to true. */
+  /** Renders a standard localized close button in the footer when `footer` is omitted. Defaults to `true`. */
   showDefaultCloseFooter?: boolean
   widthClassName?: string
   contentClassName?: string
@@ -84,6 +89,7 @@ export interface IDataTableStickyConfig {
 
 export type DataTableStickyColumnsProp = number | IDataTableStickyConfig
 
+/** Props accepted by `DataTablePage`. */
 export interface IDataTablePageProps<T> {
   title: string
   description?: string
@@ -133,9 +139,9 @@ export interface IDataTablePageProps<T> {
   onRowClick?: (item: T, index: number) => void
   onRowContextMenu?: (e: React.MouseEvent, item: T, index: number) => void
   rowClassName?: (item: T, index: number) => string | undefined
-  /** Optional declarative action menu rendered as the trailing "Thao tác" column. */
+  /** Optional declarative action menu rendered as the trailing actions column. */
   rowActions?: IDataTableRowAction<T>[] | ((item: T, index: number) => IDataTableRowAction<T>[])
-  /** Header label for the declarative `rowActions` column. Defaults to "Thao tác". */
+  /** Header label for the declarative `rowActions` column. Defaults to the localized actions label. */
   rowActionsHeader?: string
   /** Built-in detail drawer opened automatically when a row is clicked. */
   detailDrawer?: IDataTableDetailDrawerConfig<T>

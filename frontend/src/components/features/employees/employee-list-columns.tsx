@@ -11,8 +11,8 @@ import {
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IEmployee } from "@/types/employee.types"
+import { formatDate } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -40,8 +40,7 @@ export function useEmployeeListColumns({
   onEdit,
   onView,
 }: IUseEmployeeListColumnsProps): IDataTableColumn<IEmployee>[] {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   return useMemo(
     () => [
@@ -133,9 +132,7 @@ export function useEmployeeListColumns({
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
         hideBelow: "lg",
         cell: (employee) => {
-          const dateStr = employee.startDate
-            ? new Date(employee.startDate).toLocaleDateString(dateLocale)
-            : "—"
+          const dateStr = employee.startDate ? formatDate(employee.startDate) : "—"
           return (
             <span
               className="text-sm text-muted-foreground font-medium whitespace-nowrap"
@@ -197,6 +194,6 @@ export function useEmployeeListColumns({
         ),
       },
     ],
-    [dateLocale, isAdminOrManager, onDelete, onEdit, onReinstate, onUnlock, onView, t],
+    [isAdminOrManager, onDelete, onEdit, onReinstate, onUnlock, onView, t],
   )
 }

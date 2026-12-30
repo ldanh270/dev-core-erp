@@ -32,19 +32,7 @@ export const requirePermission = (permissionCode: string) => {
 
       const authContext = await authorizationService.getAuthorizationContext(req.user.empId)
 
-      // Superuser bypass (dynamic admin only)
-      if (authContext.isDynamicAdmin) {
-        authorizationService.logDecision(
-          req.user.empId,
-          permissionCode,
-          true,
-          PERMISSION_DECISION_REASONS.DYNAMIC_ADMIN,
-        )
-        next()
-        return
-      }
-
-      // Permission check
+      // Permission check (single source of truth)
       if (authContext.permissions.has(permissionCode)) {
         authorizationService.logDecision(
           req.user.empId,
@@ -95,17 +83,6 @@ export const requireAnyPermission = (permissionCodes: string[]) => {
       }
 
       const authContext = await authorizationService.getAuthorizationContext(req.user.empId)
-
-      if (authContext.isDynamicAdmin) {
-        authorizationService.logDecision(
-          req.user.empId,
-          permissionCodes.join(","),
-          true,
-          PERMISSION_DECISION_REASONS.DYNAMIC_ADMIN,
-        )
-        next()
-        return
-      }
 
       const hasAny = permissionCodes.some((code) => authContext.permissions.has(code))
       if (hasAny) {
@@ -158,17 +135,6 @@ export const requireAllPermissions = (permissionCodes: string[]) => {
 
       const authContext = await authorizationService.getAuthorizationContext(req.user.empId)
 
-      if (authContext.isDynamicAdmin) {
-        authorizationService.logDecision(
-          req.user.empId,
-          permissionCodes.join(","),
-          true,
-          PERMISSION_DECISION_REASONS.DYNAMIC_ADMIN,
-        )
-        next()
-        return
-      }
-
       const hasAll = permissionCodes.every((code) => authContext.permissions.has(code))
       if (hasAll) {
         authorizationService.logDecision(
@@ -220,18 +186,8 @@ export const requireRole = (roleName: string) => {
 
       const authContext = await authorizationService.getAuthorizationContext(req.user.empId)
 
-      if (authContext.isDynamicAdmin) {
-        authorizationService.logDecision(
-          req.user.empId,
-          `role:${roleName}`,
-          true,
-          PERMISSION_DECISION_REASONS.DYNAMIC_ADMIN,
-        )
-        next()
-        return
-      }
-
-      const hasRole = authContext.roles.has(roleName.trim().toLowerCase())
+      const normalizedRoles = new Set([...authContext.roles].map((r) => r.trim().toLowerCase()))
+      const hasRole = normalizedRoles.has(roleName.trim().toLowerCase())
       if (hasRole) {
         authorizationService.logDecision(
           req.user.empId,

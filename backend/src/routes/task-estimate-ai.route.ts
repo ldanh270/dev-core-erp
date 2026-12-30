@@ -10,6 +10,7 @@ import { TaskEstimateAiService } from "@/services/task-estimate-ai.service.ts"
 
 import express from "express"
 
+/** Express router mounting AI-assisted task estimation, breakdown, and assignee recommendation endpoints. */
 const taskEstimateAiRoutes = express.Router()
 
 const taskRepository = new PrismaTaskRepository(prisma)

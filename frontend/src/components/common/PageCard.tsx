@@ -39,12 +39,19 @@ const cardBodyPaddingVariants = cva("min-w-0 flex-1", {
   },
 })
 
+/**
+ * Resolves horizontal header padding aligned with the card's body padding variant.
+ *
+ * @param padding - Configured `PageCard` padding size variant.
+ * @returns Tailwind padding utility string for the header bar wrapper.
+ */
 function getHeaderPaddingClass(padding: IPageCardProps["padding"]): string {
   if (padding === "lg") return "px-card-lg py-3"
   if (padding === "md") return "px-card py-3"
   return "px-card-sm py-3"
 }
 
+/** Props accepted by `PageCard`. */
 export interface IPageCardProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title">, VariantProps<typeof pageCardVariants> {
   children: ReactNode

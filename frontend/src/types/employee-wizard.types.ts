@@ -1,3 +1,4 @@
+/** Education history entry captured in the employee onboarding wizard. */
 export interface IEducationItem {
   id: string
   fromMonthYear: string
@@ -65,8 +66,11 @@ export interface IEmployeeWizardFormData {
   department: string
   positionId: string
   startDate: string
+  employeeType: string
   workScheduleType: string
   managerId: string
+  salaryTemplateId?: string
+  baseSalary?: number
 
   // Account credentials
   username: string

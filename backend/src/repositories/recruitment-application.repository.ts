@@ -1,14 +1,24 @@
-import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config"
-import { prisma } from "@/libs/database"
+import { RECRUITMENT_APPLICATION_STATUS } from "@/configs/entities/recruitment.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateApplicationInput,
   IListApplicationsQuery,
   IUpdateApplicationStatusInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Prisma, type PrismaClient, type RecruitmentApplicationStatus } from "@prisma/client"
 
-export class RecruitmentApplicationRepository {
+/**
+ * Prisma-backed repository for recruitment applications, optimistic-lock status transitions,
+ * Kanban stage movement, notes, and pipeline analytics.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaRecruitmentApplicationRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateApplicationInput): Promise<{ id: string }> {
@@ -18,7 +28,13 @@ export class RecruitmentApplicationRepository {
         orderBy: { position: "asc" },
         select: { id: true },
       })
-      if (!defaultStage) throw new Error("Bài đăng chưa có giai đoạn mặc định")
+      if (!defaultStage) {
+        throw new AppError(
+          "Bài đăng chưa có giai đoạn mặc định",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       return tx.recruitmentApplication.create({
         data: {
           requisitionId: data.requisitionId,
@@ -268,7 +284,9 @@ export class RecruitmentApplicationRepository {
           },
           data: { filledCount: { increment: 1 } },
         })
-        if (reservation.count !== 1) throw new Error("HEADCOUNT_FILLED")
+        if (reservation.count !== 1) {
+          throw new AppError("HEADCOUNT_FILLED", HttpStatusCode.CONFLICT, ErrorLayer.REPOSITORY)
+        }
       }
 
       const updated = await tx.recruitmentApplication.updateMany({
@@ -281,7 +299,13 @@ export class RecruitmentApplicationRepository {
           version: { increment: 1 },
         },
       })
-      if (updated.count !== 1) throw new Error("APPLICATION_VERSION_CONFLICT")
+      if (updated.count !== 1) {
+        throw new AppError(
+          "APPLICATION_VERSION_CONFLICT",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       return tx.recruitmentApplication.findUniqueOrThrow({
         where: { id },
@@ -303,13 +327,25 @@ export class RecruitmentApplicationRepository {
         where: { id: pipelineStageId, requisitionId: application.requisitionId },
         select: { id: true },
       })
-      if (!stage) throw new Error("PIPELINE_STAGE_REQUISITION_MISMATCH")
+      if (!stage) {
+        throw new AppError(
+          "PIPELINE_STAGE_REQUISITION_MISMATCH",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       const updated = await tx.recruitmentApplication.updateMany({
         where: { id, version: expectedVersion },
         data: { pipelineStageId: stage.id, version: { increment: 1 } },
       })
-      if (updated.count !== 1) throw new Error("APPLICATION_VERSION_CONFLICT")
+      if (updated.count !== 1) {
+        throw new AppError(
+          "APPLICATION_VERSION_CONFLICT",
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       return tx.recruitmentApplication.findUniqueOrThrow({ where: { id } })
     })
   }
@@ -375,4 +411,4 @@ export class RecruitmentApplicationRepository {
   }
 }
 
-export const recruitmentApplicationRepository = new RecruitmentApplicationRepository()
+export const recruitmentApplicationRepository = new PrismaRecruitmentApplicationRepository()

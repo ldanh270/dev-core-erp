@@ -8,6 +8,9 @@ export const createPayslipTemplateSchema = z.object({
     .min(2, { error: () => i18n.t("payroll:managementPayslips.schema.templateNameMin") })
     .max(255),
   description: z.string().optional(),
+  defaultForType: z.string().nullable().optional(),
+  defaultForSchedule: z.string().nullable().optional(),
+  isDefault: z.boolean().optional(),
   components: z
     .array(
       z.object({

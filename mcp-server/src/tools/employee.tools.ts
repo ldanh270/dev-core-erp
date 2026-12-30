@@ -4,9 +4,12 @@ import { EMPLOYEE_STATUSES } from "../constants/entities/employee.config.js"
 import { mcpServer } from "../mcp.js"
 import { employeeService } from "../services/employee.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerEmployeeTools = () => {
+/**
+ * Registers employee directory listing, approver lookup, CRUD, and status transition MCP tools.
+ */
+export const registerEmployeeTools = (): void => {
   mcpServer.tool(
     "employee_list",
     "Get a list of employees. Can be filtered by search term, role, or status.",

@@ -4,11 +4,14 @@ import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import { mcpServer } from "../mcp.js"
 import { createAuthedClient } from "../utils/devcore-client.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
 const approvalCategory = z.enum(["application", "password_reset", "recruitment_proposal"])
 
-export const registerApprovalTools = () => {
+/**
+ * Registers unified approval inbox listing and approve/reject processing MCP tools on `mcpServer`.
+ */
+export const registerApprovalTools = (): void => {
   mcpServer.tool(
     "approval_list_pending",
     "List all approval requests the authenticated user is authorized to process.",
@@ -16,10 +19,12 @@ export const registerApprovalTools = () => {
     async ({ sessionId }) => {
       try {
         const session = requireSession(sessionId)
-        const response = await createAuthedClient(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.APPROVAL.BASE)
+        const response = await createAuthedClient(session).get(
+          DEVCORE_API_CONSTANTS.ENDPOINTS.APPROVAL.BASE,
+        )
         return buildSuccess(response.data)
       } catch (error: unknown) {
-        return buildError("Failed to list pending approvals", error instanceof Error ? error.message : String(error))
+        return buildError("Failed to list pending approvals", extractErrorMessage(error))
       }
     },
   )
@@ -36,7 +41,9 @@ export const registerApprovalTools = () => {
     },
     async ({ sessionId, category, requestId, status, rejectReason }) => {
       try {
-        if (status === "REJECTED" && !rejectReason) throw new Error("rejectReason is required when rejecting")
+        if (status === "REJECTED" && !rejectReason) {
+          throw new Error("rejectReason is required when rejecting")
+        }
         const session = requireSession(sessionId)
         const response = await createAuthedClient(session).patch(
           DEVCORE_API_CONSTANTS.ENDPOINTS.APPROVAL.PROCESS(category, requestId),
@@ -44,7 +51,7 @@ export const registerApprovalTools = () => {
         )
         return buildSuccess(response.data)
       } catch (error: unknown) {
-        return buildError("Failed to process approval", error instanceof Error ? error.message : String(error))
+        return buildError("Failed to process approval", extractErrorMessage(error))
       }
     },
   )

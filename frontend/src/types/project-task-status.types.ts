@@ -1,3 +1,4 @@
+/** Workflow status column belonging to a project's Kanban board and task list. */
 export interface IProjectTaskStatus {
   id: string
   projectId: string

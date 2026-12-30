@@ -1,9 +1,16 @@
-import { prisma } from "@/libs/database"
-import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util"
+import { prisma } from "@/libs/database.ts"
+import { decryptCredential, encryptCredential } from "@/utils/credential-encryption.util.ts"
 
 import { RecruitmentChannel } from "@prisma/client"
 
-export class RecruitmentOAuthAccountRepository {
+/**
+ * Prisma-backed repository persisting encrypted OAuth credentials for external recruitment channels.
+ * Encrypts secrets on write and exposes explicit decryption helpers for connector callers.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaRecruitmentOAuthAccountRepository {
   create(
     userId: string,
     data: {
@@ -117,4 +124,4 @@ export class RecruitmentOAuthAccountRepository {
   }
 }
 
-export const recruitmentOAuthAccountRepository = new RecruitmentOAuthAccountRepository()
+export const recruitmentOAuthAccountRepository = new PrismaRecruitmentOAuthAccountRepository()

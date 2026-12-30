@@ -1,3 +1,7 @@
+/**
+ * Public entry point re-exporting chat TanStack Query keys, conversation/message queries,
+ * mutation hooks, and WebSocket realtime synchronization hooks.
+ */
 export { CHAT_QUERY_KEYS } from "./chat-query-keys"
 export { useAddChatParticipants } from "./use-add-chat-participants"
 export { useChatConversations } from "./use-chat-conversations"

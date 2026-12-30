@@ -58,6 +58,12 @@ type PrismaTaskWithRelations = PrismaTask & {
   createdBy?: TaskEmployeeSummary | null
 }
 
+/**
+ * Prisma-backed repository for project tasks, Kanban ordering, subtask trees, and activity queries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaTaskRepository extends BaseRepository implements ITaskRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)

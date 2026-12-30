@@ -5,7 +5,7 @@ import type { ICustomQuery } from "@/lib/api/custom-query.api"
 
 import { Plus, Trash2 } from "lucide-react"
 
-import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
+import { ALL_FILTER_VALUE } from "./column-metadata"
 
 interface IIssuesSidebarQueriesProps {
   user: {

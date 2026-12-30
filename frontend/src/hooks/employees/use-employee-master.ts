@@ -7,7 +7,7 @@ import {
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useLocale } from "@/hooks/use-locale"
 import { useServerPagination } from "@/hooks/use-pagination"
@@ -16,6 +16,8 @@ import { i18n } from "@/i18n"
 import { employeeApi } from "@/lib/api/employee.api"
 import { toast } from "@/lib/toast"
 import type { EmployeeType, IEmployee, IEmployeeListQuery } from "@/types/employee.types"
+import { exportEmployees, fetchAllEmployeesForExport } from "@/utils/employee/employee-export.util"
+import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
 
 import { useCallback, useMemo, useState } from "react"
 
@@ -94,10 +96,10 @@ export const useEmployeeMaster = () => {
 
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const page = Number(searchParams.get("page")) || 1
-  const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const search = searchParams.get("search") || ""
-  const activeTab = searchParams.get("tab") || "all"
+  const page = Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1
+  const limit = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+  const search = searchParams.get(QUERY_PARAMS.SEARCH) || ""
+  const activeTab = searchParams.get(QUERY_PARAMS.TAB) || "all"
 
   const query: IEmployeeListQuery = {
     page,
@@ -139,7 +141,6 @@ export const useEmployeeMaster = () => {
     [limit, page, search, searchParams, setSearchParams],
   )
 
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
   const [editEmployee, setEditEmployee] = useState<IEmployee | null>(null)
   const [viewingEmployeeId, setViewingEmployeeId] = useState<string | null>(null)
   // Auth context to check permission roles
@@ -327,7 +328,7 @@ export const useEmployeeMaster = () => {
       onTabHover: handleTabHover,
     }),
     // Re-evaluate reactive TAB_DEFINITIONS getters when active locale changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect intentionally runs only when filter/pagination inputs change
     [activeTab, getTabCount, handleTabChange, handleTabHover, locale],
   )
 
@@ -362,6 +363,27 @@ export const useEmployeeMaster = () => {
     })
   }, [setSearchParams])
 
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      try {
+        const employeesToExport = await fetchAllEmployeesForExport({
+          search: query.search,
+          status: query.status,
+          type: query.type,
+        })
+        if (employeesToExport.length === 0) {
+          toast.info(t("actions.exportEmpty"))
+          return
+        }
+        await exportEmployees(employeesToExport, format)
+        toast.success(t("actions.exportSuccess"))
+      } catch {
+        toast.error(t("actions.exportError"))
+      }
+    },
+    [query.search, query.status, query.type, t],
+  )
+
   return {
     // State
     query,
@@ -369,8 +391,6 @@ export const useEmployeeMaster = () => {
     activeTab,
     tabsConfig,
     paginationConfig,
-    isCreateModalOpen,
-    setIsCreateModalOpen,
     editEmployee,
     setEditEmployee,
     viewingEmployeeId,
@@ -383,6 +403,7 @@ export const useEmployeeMaster = () => {
     handleSearch,
     handleSearchKeyword,
     handleResetFilters,
+    handleExport,
     handleTabChange,
     handleStatusChange,
     handleDelete,

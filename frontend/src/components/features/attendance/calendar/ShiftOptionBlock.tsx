@@ -9,6 +9,9 @@ interface IShiftOptionBlockProps {
   hourRange?: ICalendarHourRange
 }
 
+/**
+ * Presentational catalog shift overlay block shown when toggling all available company shifts.
+ */
 export function ShiftOptionBlock({ shift, isAssigned, hourRange }: IShiftOptionBlockProps) {
   const shiftStyle = getCalendarRangeStyle(shift.startTime, shift.endTime, hourRange)
 

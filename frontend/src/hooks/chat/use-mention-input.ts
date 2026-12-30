@@ -110,8 +110,8 @@ export function useMentionInput({
             setMentionIndex(0)
           }
         }
-      } catch (error) {
-        console.error("Failed to query mentions:", error)
+      } catch {
+        // Keep mention autocomplete non-blocking when lookup fails transiently.
       } finally {
         if (isMounted) setIsLoadingMentions(false)
       }
@@ -273,8 +273,7 @@ export function useMentionInput({
    * Handles send submission from click or Enter key.
    */
   const handleSendFromInput = useCallback(() => {
-    void send().catch((error: unknown) => {
-      console.error("Failed to send chat message:", error)
+    void send().catch(() => {
       toast.error(i18n.t("chat:toasts.sendMessageError"))
     })
   }, [send])
@@ -384,8 +383,7 @@ export function useMentionInput({
     try {
       setIsUploading(true)
       setAttachedFile(await chatApi.uploadAttachment(file))
-    } catch (error) {
-      console.error("Attachment upload failed:", error)
+    } catch {
       toast.error(i18n.t("chat:toasts.attachmentUploadError"))
     } finally {
       setIsUploading(false)

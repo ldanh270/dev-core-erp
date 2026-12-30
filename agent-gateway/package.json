@@ -1,7 +1,7 @@
 {
   "name": "@ldanh270/devcore-agent-gateway",
   "version": "1.0.0",
-  "description": "Telegram AI Agent Gateway tích hợp DevCore ERP MCP Server",
+  "description": "Telegram AI Agent Gateway integrating DevCore ERP MCP Server",
   "main": "dist/app.js",
   "type": "module",
   "scripts": {
@@ -11,17 +11,10 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --ext .ts"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "pnpm",
-      "version": "^11.8.0",
-      "onFail": "download"
-    }
-  },
   "dependencies": {
-    "@ai-sdk/openai": "^1.3.22",
+    "@ai-sdk/openai": "^4.0.145",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "ai": "^7.0.156",
+    "ai": "^7.1.22",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",
     "ioredis": "^5.4.2",

@@ -2,6 +2,7 @@ import { AttendanceSummaryContent } from "@/components/features/attendance/Atten
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useLocale } from "@/hooks/use-locale"
 
+/** Selected employee monthly attendance summary projection rendered inside the detail sheet. */
 export interface ISelectedEmployeeSummary {
   id: string
   fullName: string
@@ -13,6 +14,7 @@ interface IEmployeeAttendanceSummarySheetProps {
   onClose: () => void
 }
 
+/** Renders the slide-over summary sheet showing an employee monthly attendance breakdown and punch logs. */
 export function EmployeeAttendanceSummarySheet({
   employee,
   onClose,

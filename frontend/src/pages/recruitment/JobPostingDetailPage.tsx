@@ -5,6 +5,7 @@ import { CreateCandidateDialog } from "@/components/features/recruitment/job-pos
 import { JobPostingApplicantsTab } from "@/components/features/recruitment/job-posting-detail/JobPostingApplicantsTab"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { ROUTES } from "@/config/routes.config"
 import { useJobPostingDetail } from "@/hooks/recruitment/use-job-posting-detail"
 import { getPostingStatusLabel } from "@/hooks/recruitment/use-job-postings-management"
@@ -97,7 +98,7 @@ export default function JobPostingDetailPage() {
             </h1>
             <StatusPill
               label={getPostingStatusLabel(posting.status, locale)}
-              variant={posting.status === "OPEN" ? "success" : "neutral"}
+              variant={posting.status === POSTING_STATUS.OPEN ? "success" : "neutral"}
             />
           </div>
           <p className="text-sm text-muted-foreground">

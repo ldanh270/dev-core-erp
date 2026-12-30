@@ -30,6 +30,8 @@ export type WorkScheduleType = IWorkScheduleType
 export interface IEmployee {
   /** Unique ID of the employee */
   id: string
+  /** Sequential human-readable employee identifier (e.g. Emp0001) */
+  employeeCode?: string | null
   /** Full name of the employee */
   fullName: string
   /** Login username of the employee */
@@ -43,6 +45,10 @@ export interface IEmployee {
   /** FK to dynamic Position catalog */
   positionId?: string | null
   positionRel?: unknown
+  /** Direct reporting manager employee ID */
+  managerId?: string | null
+  /** Summary of direct reporting manager */
+  manager?: { id: string; fullName: string; email: string } | null
   /** Employment category (e.g. official, intern, contractor) */
   employeeType: EmployeeType
   /** Hours-based schedule — drives PT availability, Spent Time payroll, and GPS rules (not employeeType). */
@@ -84,6 +90,8 @@ export interface ICreateEmployeeDto {
   fullName: string
   email: string
   username: string
+  employeeCode?: string | null
+  managerId?: string | null
   role?: string
   roleId?: string
   passwordHash?: string
@@ -106,6 +114,8 @@ export interface IUpdateEmployeeDto {
   fullName?: string
   email?: string
   username?: string
+  employeeCode?: string | null
+  managerId?: string | null
   password?: string
   phone?: string | null
   position?: string | null
@@ -210,6 +220,8 @@ export interface IEmployeeRepository {
   ): Promise<void>
   /** Count active admin users in the system */
   countActiveAdmins(tx?: Prisma.TransactionClient): Promise<number>
+  /** Computes the next sequential employee code (e.g. Emp0001). */
+  getNextEmployeeCode?(tx?: Prisma.TransactionClient): Promise<string>
 }
 
 /**
@@ -242,6 +254,8 @@ export interface IEmployeeService {
   listApprovers(): Promise<
     { id: string; fullName: string; position: string | null; role: string }[]
   >
+  /** Computes the next sequential employee code (e.g. Emp0001). */
+  getNextEmployeeCode(): Promise<string>
   /** Find roles assigned to an employee */
   getEmployeeRoles(employeeId: string): Promise<IAppRole[]>
   /** Assign a role to an employee */
@@ -262,7 +276,6 @@ export interface IEmployeeService {
 }
 
 export interface IAuthorizationContext {
-  isDynamicAdmin: boolean
   roles: Set<string>
   permissions: Set<string>
 }

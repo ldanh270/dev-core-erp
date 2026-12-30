@@ -31,8 +31,9 @@ For each message, the gateway loads bounded history, retrieves MCP tools, conver
 
 ## Local setup
 
+Configure the Agent Gateway section in the root `.env` (copied from `../.env.example`), then install and run:
+
 ```powershell
-Copy-Item .env.example .env
 pnpm install
 pnpm dev
 ```
@@ -43,7 +44,7 @@ Required configuration categories:
 - `NINE_ROUTER_BASE_URL`, `NINE_ROUTER_API_KEY`, `NINE_ROUTER_MODEL`
 - `MCP_SSE_URL`, `MCP_MESSAGE_URL`
 - `REDIS_URL`
-- `PORT`, `AGENT_TIMEOUT_MS`, and `NODE_ENV`
+- `GATEWAY_PORT` (or `PORT`), `AGENT_TIMEOUT_MS`, and `NODE_ENV`
 
 The health endpoint is `GET /health` on the configured port.
 

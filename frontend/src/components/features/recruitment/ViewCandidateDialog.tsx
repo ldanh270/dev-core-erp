@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator"
 import { RECRUITMENT_SOURCE_LABELS } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { ICandidate } from "@/types/recruitment.types"
+import { formatDate } from "@/utils/formatters"
 
 import { ExternalLink, Mail, MapPin, Phone, User } from "lucide-react"
 
@@ -20,9 +21,11 @@ interface IViewCandidateDialogProps {
   candidate: ICandidate | null
 }
 
+/**
+ * Presentational modal dialog showing a recruitment candidate's profile, resume link, and applications.
+ */
 export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCandidateDialogProps) {
-  const { t, locale } = useLocale()
-  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+  const { t } = useLocale()
 
   return !candidate ? null : (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -137,9 +140,7 @@ export function ViewCandidateDialog({ open, onOpenChange, candidate }: IViewCand
             <div>
               <span>{t("recruitment:candidatesKanban.candidates.detail.createdAt")}</span>
               <span className="font-medium text-foreground">
-                {candidate.createdAt
-                  ? new Date(candidate.createdAt).toLocaleDateString(intlLocale)
-                  : "—"}
+                {candidate.createdAt ? formatDate(candidate.createdAt) : "—"}
               </span>
             </div>
             <div>

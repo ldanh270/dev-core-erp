@@ -4,6 +4,9 @@ import type { IEmployeeWizardFormData } from "@/types/employee-wizard.types"
 const VIETNAMESE_PHONE_PATTERN = /^(?:\+84|0)(?:3|5|7|8|9)\d{8}$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/**
+ * Validates biographical fields in the employee onboarding/edit form and returns a localized error message or `undefined`.
+ */
 export function getBioFieldError(
   field: "fullName" | "phone" | "email",
   value: string,
@@ -29,6 +32,7 @@ export function getBioFieldError(
   return undefined
 }
 
+/** Validates employment job-step fields (department, position, start date, schedule) and returns localized error text. */
 export function getJobFieldError(
   field: "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
   value: string,
@@ -49,6 +53,7 @@ export function getJobFieldError(
   }
 }
 
+/** Returns `true` when all mandatory employee onboarding wizard fields are populated and valid. */
 export function hasRequiredEmployeeFields(data: IEmployeeWizardFormData): boolean {
   return (
     !getBioFieldError("fullName", data.fullName) &&

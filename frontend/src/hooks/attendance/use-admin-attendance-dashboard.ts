@@ -1,13 +1,20 @@
-import { type IAttendanceStatus } from "@/config/entities/attendance.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { ATTENDANCE_STATUS, type IAttendanceStatus } from "@/config/entities/attendance.config"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
+import { useLocale } from "@/hooks/use-locale"
 import { attendanceApi } from "@/lib/api/attendance.api"
+import { toast } from "@/lib/toast"
 import type { IAttendanceRecord } from "@/types/attendance.types"
 import { getCurrentMonthRange } from "@/utils/attendance/get-current-month-range"
+import {
+  EXPORT_FORMAT,
+  type ExportFormat,
+  convertCsvBlobToXlsxBlob,
+  downloadBlob,
+} from "@/utils/export"
 
 import { useCallback, useMemo, useState } from "react"
 
-import dayjs from "dayjs"
+import { isSameDay } from "date-fns"
 
 export interface ISelectedEmployeeSummary {
   id: string
@@ -15,6 +22,7 @@ export interface ISelectedEmployeeSummary {
   email?: string
 }
 
+/** Projects a raw employee record into the minimal summary shape required by the attendance inspector. */
 export function toSelectedEmployee(record: IAttendanceRecord): ISelectedEmployeeSummary {
   return {
     id: record.employeeId,
@@ -28,6 +36,7 @@ export function toSelectedEmployee(record: IAttendanceRecord): ISelectedEmployee
  * Adheres strictly to Single Responsibility Principle (SRP).
  */
 export function useAdminAttendanceDashboard() {
+  const { t } = useLocale()
   const [startDate, setStartDate] = useState(() => getCurrentMonthRange().startDate)
   const [endDate, setEndDate] = useState(() => getCurrentMonthRange().endDate)
   const [statusFilter, setStatusFilter] = useState<IAttendanceStatus | "all">("all")
@@ -44,12 +53,12 @@ export function useAdminAttendanceDashboard() {
 
   const { data: records, isLoading, isError } = useAttendanceRecords(query)
 
-  const today = dayjs()
-  const todayRecords = records?.filter((r) => dayjs(r.date).isSame(today, "day")) ?? []
+  const today = new Date()
+  const todayRecords = records?.filter((r) => isSameDay(new Date(r.date), today)) ?? []
 
   const presentToday = todayRecords.filter((r) => r.checkInAt).length
-  const lateToday = todayRecords.filter((r) => r.status === "LATE").length
-  const absentToday = todayRecords.filter((r) => r.status === "ABSENT").length
+  const lateToday = todayRecords.filter((r) => r.status === ATTENDANCE_STATUS.LATE).length
+  const absentToday = todayRecords.filter((r) => r.status === ATTENDANCE_STATUS.ABSENT).length
   const openCheckoutToday = todayRecords.filter((r) => r.checkInAt && !r.checkOutAt)
 
   const attentionRecords = useMemo(() => {
@@ -57,45 +66,37 @@ export function useAdminAttendanceDashboard() {
       records?.filter(
         (record) =>
           (record.checkInAt && !record.checkOutAt) ||
-          record.status === "LATE" ||
-          record.status === "EARLY_LEAVE" ||
-          record.status === "OVERTIME" ||
+          record.status === ATTENDANCE_STATUS.LATE ||
+          record.status === ATTENDANCE_STATUS.EARLY_LEAVE ||
+          record.status === ATTENDANCE_STATUS.OVERTIME ||
           record.earlyLeaveMinutes > 0 ||
           record.overtimeMinutes > 0,
       ) ?? []
     )
   }, [records])
 
-  const handleExport = useCallback(async () => {
-    const url = attendanceApi.exportCsv({
-      startDate,
-      endDate,
-      ...(statusFilter !== "all" ? { status: statusFilter } : {}),
-    })
-
-    try {
-      const token = localStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.AUTH_TOKEN)
-      const response = await fetch(url, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      if (!response.ok) throw new Error("Export failed")
-
-      const blob = await response.blob()
-      const downloadUrl = window.URL.createObjectURL(blob)
-      const link = document.createElement("a")
-      link.href = downloadUrl
-      link.setAttribute("download", `attendance_export_${startDate}_to_${endDate}.csv`)
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.URL.revokeObjectURL(downloadUrl)
-    } catch {
-      // Handle error gracefully
-    }
-  }, [startDate, endDate, statusFilter])
+  const handleExport = useCallback(
+    async (format: ExportFormat = EXPORT_FORMAT.XLSX) => {
+      try {
+        const csvBlob = await attendanceApi.downloadExportCsv({
+          startDate,
+          endDate,
+          ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+        })
+        const baseName = `attendance_export_${startDate}_to_${endDate}`
+        if (format === EXPORT_FORMAT.XLSX) {
+          const xlsxBlob = await convertCsvBlobToXlsxBlob(csvBlob, "Attendance")
+          downloadBlob(xlsxBlob, `${baseName}.xlsx`)
+        } else {
+          downloadBlob(csvBlob, `${baseName}.csv`)
+        }
+        toast.success(t("actions.exportSuccess"))
+      } catch {
+        toast.error(t("actions.exportError"))
+      }
+    },
+    [startDate, endDate, statusFilter, t],
+  )
 
   return {
     startDate,

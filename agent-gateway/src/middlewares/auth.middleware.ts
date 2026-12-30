@@ -1,8 +1,8 @@
 import type { Context, MiddlewareFn } from "telegraf"
 
-import { mcpService, type IMcpService } from "../services/mcp.service.js"
-import { redisService, type IRedisService } from "../services/redis.service.js"
-import { logger, type ILogger } from "../utils/logger.js"
+import { type IMcpService, mcpService } from "../services/mcp.service.js"
+import { type IRedisService, redisService } from "../services/redis.service.js"
+import { type ILogger, logger } from "../utils/logger.js"
 
 const LOGIN_POLL_INTERVAL_MS = 5_000
 const LOGIN_POLL_MAX_MS = 5 * 60_000
@@ -58,9 +58,7 @@ async function pollLoginCompletion(
 
       if (status === "completed" && sessionId) {
         await deps.redisService.setSession(userId, sessionId)
-        await notifyUser(
-          "✅ Đăng nhập thành công! Bạn có thể bắt đầu sử dụng trợ lý ngay bây giờ.",
-        )
+        await notifyUser("✅ Đăng nhập thành công! Bạn có thể bắt đầu sử dụng trợ lý ngay bây giờ.")
       } else {
         await notifyUser("❌ Đăng nhập thất bại. Vui lòng nhắn tin để thử lại.")
       }
@@ -80,11 +78,12 @@ export function createAuthMiddleware(deps: IAuthMiddlewareDeps): MiddlewareFn<Co
   const log = deps.logger ?? logger
 
   return async (ctx, next) => {
-    const userId = String(ctx.from?.id)
-    if (!userId) {
+    const telegramUserId = ctx.from?.id
+    if (!telegramUserId) {
       await ctx.reply("Không thể xác định người dùng.")
       return
     }
+    const userId = String(telegramUserId)
 
     const session = await deps.redisService.getSession(userId)
     if (session) {
@@ -94,9 +93,7 @@ export function createAuthMiddleware(deps: IAuthMiddlewareDeps): MiddlewareFn<Co
 
     const pendingLoginId = await deps.redisService.getPendingLogin(userId)
     if (pendingLoginId) {
-      await ctx.reply(
-        "🔄 Bạn đang trong quá trình đăng nhập. Vui lòng hoàn tất trên trình duyệt.",
-      )
+      await ctx.reply("🔄 Bạn đang trong quá trình đăng nhập. Vui lòng hoàn tất trên trình duyệt.")
       return
     }
 
@@ -118,13 +115,14 @@ export function createAuthMiddleware(deps: IAuthMiddlewareDeps): MiddlewareFn<Co
     )
 
     pollLoginCompletion(deps, loginId, userId, async (text) => {
-      await ctx.telegram.sendMessage(ctx.from!.id, text)
+      await ctx.telegram.sendMessage(telegramUserId, text)
     }).catch((err: unknown) => {
       log.error("Auth", "Login status poll error", err, { userId })
     })
   }
 }
 
+/** Default Telegraf authentication middleware bound to the shared gateway services. */
 export const authMiddleware: MiddlewareFn<Context> = createAuthMiddleware({
   redisService,
   mcpService,

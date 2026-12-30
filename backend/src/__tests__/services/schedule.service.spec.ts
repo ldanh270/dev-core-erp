@@ -1,4 +1,5 @@
 /// <reference types="jest" />
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import type { IEmployeeShiftRepository, IShiftScheduleRepository } from "@/types/shift.types.ts"
 import { AppError } from "@/utils/error.util.ts"
 import {
@@ -588,7 +589,7 @@ describe("ScheduleService.previewGeneratedShifts", () => {
     await expect(action).rejects.toMatchObject({
       message: "Ngày kết thúc phải sau ngày bắt đầu",
       statusCode: 400,
-      source: "service",
+      source: ErrorLayer.SERVICE,
     })
     expect(employeeShiftRepo.listByEmployeesAndDateRange).not.toHaveBeenCalled()
   })
@@ -731,7 +732,7 @@ describe("ScheduleService.generateShifts", () => {
     await expect(action).rejects.toMatchObject({
       message: "Thiếu thông tin người thực hiện",
       statusCode: 400,
-      source: "service",
+      source: ErrorLayer.SERVICE,
     })
     expect(mockedNormalizeScheduleDate).not.toHaveBeenCalled()
     expect(employeeShiftRepo.generateShiftForDate).not.toHaveBeenCalled()
@@ -758,7 +759,7 @@ describe("ScheduleService.generateShifts", () => {
     await expect(action).rejects.toMatchObject({
       message: "Ngày kết thúc phải sau ngày bắt đầu",
       statusCode: 400,
-      source: "service",
+      source: ErrorLayer.SERVICE,
     })
     expect(mockedEachScheduleDate).not.toHaveBeenCalled()
     expect(employeeShiftRepo.generateShiftForDate).not.toHaveBeenCalled()

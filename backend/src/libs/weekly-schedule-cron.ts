@@ -22,6 +22,10 @@ function addUtcDays(date: Date, days: number): Date {
   return result
 }
 
+/**
+ * Registers the per-minute cron job that checks weekly schedule auto-generation settings
+ * and materializes upcoming employee shift schedules at the configured local day/time.
+ */
 export const initWeeklyScheduleCron = () => {
   cron.schedule(
     "* * * * *",
@@ -75,6 +79,11 @@ export const initWeeklyScheduleCron = () => {
   logger.info("[CRON] Weekly schedule auto-generate job scheduled.")
 }
 
+/**
+ * Returns default singleton configuration for the weekly shift auto-generation cron schedule.
+ *
+ * @returns Default weekly schedule generation settings record.
+ */
 export function getDefaultWeeklyScheduleSettings() {
   return {
     id: WEEKLY_SCHEDULE_SETTINGS_ID,

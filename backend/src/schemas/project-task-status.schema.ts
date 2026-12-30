@@ -1,5 +1,6 @@
 import { z } from "zod"
 
+/** Zod schema validating payload fields when creating a custom project task status column. */
 export const createProjectTaskStatusSchema = z
   .object({
     projectId: z.string().min(1, "Project ID is required"),

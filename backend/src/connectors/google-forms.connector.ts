@@ -2,19 +2,19 @@ import {
   GOOGLE_FORM_DEFAULT_FIELDS,
   type IGoogleFormFieldDefinition,
   googleFormQuestionId,
-} from "@/configs/rules/google-form.config"
-import { HttpStatusCode } from "@/configs/system/http.config"
-import { jobPostingRepository } from "@/repositories/job-posting.repository"
-import { googleFormFieldSchema, intakeRowSchema } from "@/schemas/recruitment.schema"
-import type { IRecruitmentConnector } from "@/services/job-posting.service"
-import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-account.service"
+} from "@/configs/rules/google-form.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { jobPostingRepository } from "@/repositories/job-posting.repository.ts"
+import { googleFormFieldSchema, intakeRowSchema } from "@/schemas/recruitment.schema.ts"
+import type { IRecruitmentConnector } from "@/services/job-posting.service.ts"
+import { recruitmentOAuthAccountService } from "@/services/recruitment-oauth-account.service.ts"
 import type {
   ConnectorIntakeRow,
   IConnectorRowError,
   IConnectorSyncResult,
-} from "@/types/recruitment-connector.types"
-import { decryptCredential } from "@/utils/credential-encryption.util"
-import { AppError } from "@/utils/error.util"
+} from "@/types/recruitment-connector.types.ts"
+import { decryptCredential } from "@/utils/credential-encryption.util.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 interface IGoogleOAuthCredentials {
   clientId: string
@@ -69,6 +69,13 @@ type PostingRepository = Pick<
   "findById" | "storeConnectorExternalId" | "updateFieldQuestionIds"
 >
 
+/**
+ * Google Forms recruitment connector adapter implementing form publishing, response polling,
+ * and candidate intake mapping via Google Forms API v1.
+ *
+ * @pattern Adapter
+ * @layer Connector
+ */
 export class GoogleFormsConnector implements IRecruitmentConnector {
   private readonly oauthService = recruitmentOAuthAccountService
 
@@ -326,7 +333,7 @@ export class GoogleFormsConnector implements IRecruitmentConnector {
       })
     } catch {
       // Re-throw as typed error when network is unreachable.
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Destructured out intentionally to omit field from API payload
       throw this.apiError("Không thể kết nối Google Forms")
     }
     if (!response.ok) {
@@ -336,7 +343,7 @@ export class GoogleFormsConnector implements IRecruitmentConnector {
         detail = body.error?.message ? `: ${body.error.message}` : ""
       } catch {
         // Do not leak raw upstream responses.
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Destructured out intentionally to omit field from API payload
       }
       throw this.apiError(`Google Forms API từ chối yêu cầu${detail}`)
     }
@@ -383,7 +390,7 @@ export class GoogleFormsConnector implements IRecruitmentConnector {
 
   private text(response: IGoogleFormResponse, questionId: string): string {
     // questionId originates from validated posting field snapshots (typed as Google form question id).
-    // eslint-disable-next-line security/detect-object-injection
+    // eslint-disable-next-line security/detect-object-injection -- Indexed lookup into Google Forms response map keyed by question ID
     return response.answers?.[questionId]?.textAnswers?.answers?.[0]?.value?.trim() ?? ""
   }
 
@@ -395,7 +402,7 @@ export class GoogleFormsConnector implements IRecruitmentConnector {
     const text = this.optionalText(response, questionId)
     if (text) return text
     // questionId originates from validated posting field snapshots (typed as Google form question id).
-    // eslint-disable-next-line security/detect-object-injection
+    // eslint-disable-next-line security/detect-object-injection -- Indexed lookup into Google Forms response map keyed by question ID
     const fileId = response.answers?.[questionId]?.fileUploadAnswers?.answers?.[0]?.fileId
     return fileId ? `https://drive.google.com/open?id=${encodeURIComponent(fileId)}` : undefined
   }

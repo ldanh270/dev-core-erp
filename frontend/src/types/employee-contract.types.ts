@@ -1,5 +1,6 @@
 import type { ContractStatus, ContractType } from "@/config/entities/employee-contract.config.ts"
 
+/** Serialized employment contract record returned by the contract management API. */
 export interface IContract {
   id: string
   employeeId: string

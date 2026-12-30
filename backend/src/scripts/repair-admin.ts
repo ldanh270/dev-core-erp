@@ -37,21 +37,35 @@ async function runRepair(): Promise<void> {
       console.log("Admin role not found. Creating a new dynamic Admin role...")
       adminRole = await prisma.appRole.create({
         data: {
-          name: "Admin",
+          name: "admin",
           description: "Full system administration access",
           isSystem: true,
           isActive: true,
-          isAdministrative: true,
         },
       })
     } else {
-      console.log("Admin role found. Ensuring isAdministrative and isActive are true...")
+      console.log("Admin role found. Ensuring isActive and isSystem are true...")
       adminRole = await prisma.appRole.update({
         where: { id: adminRole.id },
         data: {
           isActive: true,
-          isAdministrative: true,
+          isSystem: true,
         },
+      })
+    }
+
+    const activePermissions = await prisma.permission.findMany({
+      where: { isActive: true, deletedAt: null },
+      select: { id: true },
+    })
+    if (activePermissions.length > 0) {
+      await prisma.rolePermission.createMany({
+        data: activePermissions.map((p) => ({
+          roleId: adminRole.id,
+          permissionId: p.id,
+          assignedBy: "SYSTEM_REPAIR",
+        })),
+        skipDuplicates: true,
       })
     }
 
@@ -84,6 +98,7 @@ async function runRepair(): Promise<void> {
         resetPasswordHash ?? (await HashUtil.hash(getSeedPassword("SEED_PASSWORD")))
       adminEmployee = await prisma.employee.create({
         data: {
+          employeeCode: "Emp0001",
           fullName: "System Administrator",
           username: "admin",
           email: "admin@company.com",

@@ -18,15 +18,16 @@ import {
   toAttendanceInstant,
 } from "@/utils/attendance/attendance-time-zone.util.ts"
 
-import { SeedContext, createEmptyContext } from "./seed-context.ts"
+import { ISeedContext, createEmptyContext } from "./seed-context.ts"
 import { ISeeder } from "./seeder.interface.ts"
 import { registry } from "./seeder.registry.ts"
 
+/** Database seeder responsible for populating attendance demo week reference and demo records. */
 export class AttendanceDemoWeekSeeder implements ISeeder {
   readonly name = "AttendanceDemoWeek"
   readonly order = 12.5
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     const [employees, fallbackShift] = await Promise.all([
       prisma.employee.findMany({
         where: { deletedAt: null, status: EMPLOYEE_STATUS.ACTIVE },

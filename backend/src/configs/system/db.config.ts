@@ -1,4 +1,4 @@
-import "dotenv/config"
+import "@/configs/system/env.ts"
 
 /** Database connection string from environment */
 export const CONNECTION_STRING = process.env.DATABASE_URL

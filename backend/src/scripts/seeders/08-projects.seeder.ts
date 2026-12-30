@@ -1,15 +1,17 @@
 import { prisma } from "@/libs/database.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
 import { faker } from "@faker-js/faker"
+import { ProjectStatus } from "@prisma/client"
 
+/** Database seeder responsible for populating projects reference and demo records. */
 export class ProjectsSeeder implements ISeeder {
   readonly name = "Projects"
   readonly order = 8
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding projects...")
 
     const adminId = context.adminId
@@ -32,7 +34,7 @@ export class ProjectsSeeder implements ISeeder {
         name: "HR Management System Migration",
         description: "Migrate legacy HR system to modern stack",
         techStack: ["React", "Node.js", "PostgreSQL", "Prisma"],
-        status: "ACTIVE" as any,
+        status: ProjectStatus.ACTIVE,
         teamLeaderId: faker.helpers.arrayElement(teamLeaders).id,
         createdById: adminId,
         startDate: faker.date.past({ years: 1 }),
@@ -41,7 +43,7 @@ export class ProjectsSeeder implements ISeeder {
         name: "E-Commerce Mobile App",
         description: "Build native mobile app for existing e-commerce platform",
         techStack: ["React Native", "Firebase"],
-        status: "PLANNING" as any,
+        status: ProjectStatus.PLANNING,
         teamLeaderId: faker.helpers.arrayElement(teamLeaders).id,
         createdById: adminId,
         startDate: faker.date.future(),
@@ -50,7 +52,7 @@ export class ProjectsSeeder implements ISeeder {
         name: "Data Warehouse Integration",
         description: "Set up Snowflake and ETL pipelines",
         techStack: ["Python", "Snowflake", "dbt"],
-        status: "COMPLETED" as any,
+        status: ProjectStatus.COMPLETED,
         teamLeaderId: faker.helpers.arrayElement(teamLeaders).id,
         createdById: adminId,
         startDate: faker.date.past({ years: 2 }),

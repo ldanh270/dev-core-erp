@@ -1,14 +1,17 @@
 import { HOLIDAY_SCOPE } from "@/configs/entities/attendance.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
+import { HolidayType } from "@prisma/client"
+
+/** Database seeder responsible for populating holiday calendars reference and demo records. */
 export class HolidayCalendarsSeeder implements ISeeder {
   readonly name = "HolidayCalendars"
   readonly order = 3
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding holiday calendars...")
 
     const adminId = context.adminId
@@ -21,57 +24,57 @@ export class HolidayCalendarsSeeder implements ISeeder {
       {
         date: new Date(`${currentYear}-01-01`),
         name: "New Year",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-10`),
         name: "Lunar New Year Eve",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-11`),
         name: "Lunar New Year Day 1",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-12`),
         name: "Lunar New Year Day 2",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-02-13`),
         name: "Lunar New Year Day 3",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       // Other holidays
       {
         date: new Date(`${currentYear}-04-30`),
         name: "Reunification Day",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-05-01`),
         name: "Labor Day",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       {
         date: new Date(`${currentYear}-09-02`),
         name: "National Day",
-        type: "NATIONAL" as any,
+        type: HolidayType.NATIONAL,
         createdById: adminId,
       },
       // Company specific
       {
         date: new Date(`${currentYear}-08-15`),
         name: "Company Anniversary",
-        type: "COMPANY" as any,
+        type: HolidayType.COMPANY,
         createdById: adminId,
       },
     ]

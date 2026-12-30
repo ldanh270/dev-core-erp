@@ -27,9 +27,27 @@ export function PayslipOverviewCard({ payslip, onOpenFeedback }: IPayslipOvervie
       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
         <div className="space-y-2">
           <span className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-            {t("payroll:managementPayslips.payslipDetail.overview.netSalary")}
+            {Number(payslip.totalAdvanceDeducted ?? 0) > 0
+              ? "Thực nhận (Sau tạm ứng)"
+              : t("payroll:managementPayslips.payslipDetail.overview.netSalary")}
           </span>
-          <div className="text-5xl font-bold text-primary">{formatCurrency(payslip.netSalary)}</div>
+          <div className="text-5xl font-bold text-primary">
+            {formatCurrency(payslip.takeHomePay ?? payslip.netSalary)}
+          </div>
+          {Number(payslip.totalAdvanceDeducted ?? 0) > 0 && (
+            <div className="text-xs text-muted-foreground flex flex-wrap gap-3">
+              <span>
+                Lương Net:{" "}
+                <strong className="text-foreground">{formatCurrency(payslip.netSalary)}</strong>
+              </span>
+              <span>
+                Tạm ứng đã trừ:{" "}
+                <strong className="text-amber-600 dark:text-amber-400">
+                  -{formatCurrency(payslip.totalAdvanceDeducted ?? 0)}
+                </strong>
+              </span>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {payslip.status ? (
               <Badge

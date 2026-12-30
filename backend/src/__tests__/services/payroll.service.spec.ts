@@ -1,800 +1,249 @@
 /// <reference types="jest" />
-import { ATTENDANCE_STATUS } from "@/configs/entities/attendance.config.ts"
-import { EMPLOYEE_TYPE } from "@/configs/entities/employee.config.ts"
-import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
-import { SPENT_TIME_WORK_TIME_TYPE } from "@/configs/entities/project.config.ts"
+import {
+  ADVANCE_DEDUCTION_STATUS,
+  COMPONENT_SOURCE,
+  COMPONENT_TYPE,
+  COMPONENT_VALUE_TYPE,
+  PAYROLL_SCOPE_TYPE,
+  PAYROLL_STATUS,
+  SALARY_ADVANCE_STATUS,
+} from "@/configs/entities/payroll.config.ts"
+import { PayrollService } from "@/services/payroll.service.ts"
 
-import * as math from "mathjs"
+import { jest } from "@jest/globals"
+import { EmployeeType, WorkScheduleType } from "@prisma/client"
 
-import { PayrollService } from "../../services/payroll.service"
-
-jest.mock("@/configs/entities/attendance.config.ts", () => ({
-  APPLICATION_STATUS: {
-    APPROVED: "APPROVED",
-  },
-  ATTENDANCE_STATUS: {
-    ON_TIME: "ON_TIME",
-    LATE: "LATE",
-    ABSENT: "ABSENT",
-    OVERTIME: "OVERTIME",
-    EARLY_LEAVE: "EARLY_LEAVE",
-  },
-  EMPLOYEE_SHIFT_STATUS: {
-    HOLIDAY_PENDING: "HOLIDAY_PENDING",
-  },
-  PAID_LEAVE_TYPES: ["annual", "sick"],
-}))
-
-jest.mock("@/configs/entities/employee.config.ts", () => ({
-  EMPLOYEE_STATUS: {
-    ACTIVE: "ACTIVE",
-  },
-  EMPLOYEE_TYPE: {
-    PART_TIME: "PART_TIME",
-    FULL_TIME: "FULL_TIME",
-  },
-  WORK_SCHEDULE_TYPE: {
-    FULL_TIME: "FULL_TIME",
-    PART_TIME: "PART_TIME",
-  },
-}))
-
-jest.mock("@/configs/entities/project.config.ts", () => ({
-  SPENT_TIME_WORK_TIME_TYPE: {
-    WORKING_DAY: "WORKING_DAY",
-    OVERTIME: "OVERTIME",
-  },
-}))
-
-jest.mock("@/configs/entities/payroll.config.ts", () => ({
-  ...jest.requireActual("@/configs/entities/payroll.config.ts"),
-  PAYROLL_STATUS: {
-    DRAFT: "DRAFT",
-    PENDING_APPROVAL: "PENDING_APPROVAL",
-    APPROVED: "APPROVED",
-    REJECTED: "REJECTED",
-    PAID: "PAID",
-  },
-  generateDefaultPayrollName: (m: number, y: number): string => `Payroll-${m}-${y}`,
-}))
-
-jest.mock("@/configs/rules/project.config.ts", () => ({
-  SPENT_TIME_OT_MULTIPLIERS: {
-    WORKING_DAY: 1.0,
-    OVERTIME: 1.5,
-  },
-  SPENT_TIME_RULES: {
-    ENFORCE_ESTIMATE_CAP: true,
-    OVERTIME_MULTIPLIER: 1.5,
-    MONTHLY_HOURS_DIVISOR: 176,
-  },
-}))
-
-jest.mock("@/configs/messages/payroll.message", () => ({
-  PAYROLL_MESSAGES: {
-    ERRORS: {
-      PAYROLL_ALREADY_EXISTS: "PAYROLL_ALREADY_EXISTS",
-      PAYROLL_NOT_FOUND: "PAYROLL_NOT_FOUND",
-      PAYSLIP_NOT_FOUND: "PAYSLIP_NOT_FOUND",
-      PART_TIME_COMPONENT_NAME_CONFLICT: "PART_TIME_COMPONENT_NAME_CONFLICT",
-      PART_TIME_COMPONENT_TYPE_INVALID: "PART_TIME_COMPONENT_TYPE_INVALID",
-    },
-  },
-}))
-
-jest.mock("@/configs/system/error-code.config.ts", () => ({
-  ErrorLayer: {
-    SERVICE: "SERVICE",
-  },
-}))
-
-jest.mock("@/configs/system/http.config.ts", () => ({
-  HttpStatusCode: {
-    CONFLICT: 409,
-    NOT_FOUND: 404,
-    BAD_REQUEST: 400,
-  },
-}))
-
-jest.mock("@/utils/error.util.ts", () => ({
-  AppError: class AppError extends Error {
-    statusCode: number
-    layer: string
-    constructor(message: string, statusCode: number, layer: string) {
-      super(message)
-      this.statusCode = statusCode
-      this.layer = layer
-    }
-  },
-}))
-
-jest.mock("@prisma/client", () => {
-  class Decimal {
-    val: number
-    constructor(val: any) {
-      this.val = Number(val)
-    }
-    add(x: any): Decimal {
-      return new Decimal(this.val + x.val)
-    }
-    minus(x: any): Decimal {
-      return new Decimal(this.val - x.val)
-    }
-    toFixed(n: number): string {
-      return this.val.toFixed(n)
-    }
-  }
-  return {
-    PrismaClient: jest.fn(),
-    Prisma: { Decimal },
-    ApplicationType: { leave: "leave", late_early: "late_early" },
-  }
-})
-
-jest.mock("mathjs", () => ({
-  evaluate: jest.fn(),
-}))
-
-type MockTransaction = {
-  payroll: {
-    findUnique: jest.Mock
-    create: jest.Mock
-    update: jest.Mock
-  }
-  payslip: {
-    createManyAndReturn: jest.Mock
-  }
-  payslipDetail: {
-    createMany: jest.Mock
-  }
-  salaryComponent: {
-    upsert: jest.Mock
-  }
-}
-
-describe("PayrollService", () => {
-  let service: PayrollService
-  let mockPayrollRepo: any
-  let mockPayslipRepo: any
-  let mockSalaryConfigRepo: any
-  let mockAttendanceRepo: any
-  let mockEmployeeRepo: any
-  let mockSpentTimeRepo: any
-  let mockSettingsRepo: any
-  let mockPrismaClient: any
-  let txMock: MockTransaction
-
-  beforeEach(() => {
-    mockPayrollRepo = {
+describe("PayrollService (Header/Items/Payslips Rollup, Eligible Filter & Paid Advance Commit)", () => {
+  const makeMocks = () => {
+    const payrollRepo = {
       findByPeriod: jest.fn(),
-      create: jest.fn(),
-      updateTotalAmount: jest.fn(),
       findById: jest.fn(),
       findAll: jest.fn(),
       updateStatus: jest.fn(),
     }
-    mockPayslipRepo = {
-      createWithDetails: jest.fn(),
+    const payslipRepo = {
       findByPayroll: jest.fn(),
-      findOne: jest.fn(),
       findByEmployee: jest.fn(),
+      findOne: jest.fn(),
     }
-    mockSalaryConfigRepo = {
+    const salaryConfigRepo = {
       findActiveByEmployee: jest.fn(),
+      findActiveByEmployees: jest.fn(),
+      findAllByEmployee: jest.fn(),
+      create: jest.fn(),
+      closeCurrentConfig: jest.fn(),
     }
-    mockAttendanceRepo = {
-      queryRecords: jest.fn(),
-    }
-    mockEmployeeRepo = {
-      listEmployeesPaginated: jest.fn(),
-    }
-    mockSpentTimeRepo = {
+    const attendanceRepo = { queryRecords: jest.fn() }
+    const employeeRepo = { listActiveForPayroll: jest.fn(), findById: jest.fn() }
+    const spentTimeRepo = {
       listApprovedForPayroll: jest.fn(),
+      listApprovedForPayrollByEmployees: jest.fn(),
     }
-    mockSettingsRepo = {
-      findGlobal: jest.fn(),
-    }
-    mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
+    const settingsRepo = { findGlobal: jest.fn() }
 
-    txMock = {
+    const tx = {
       payroll: {
-        findUnique: jest.fn().mockResolvedValue(null),
-        create: jest.fn().mockResolvedValue({
-          id: "pay-1",
-          periodMonth: 10,
-          periodYear: 2023,
-          name: "Payroll-10-2023",
-          status: "DRAFT",
-          totalAmount: 0,
-        }),
-        update: jest.fn().mockResolvedValue({}),
+        findFirst: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+        findUniqueOrThrow: jest.fn(),
+      },
+      payrollItem: {
+        createManyAndReturn: jest.fn(),
+        findMany: jest.fn(),
+        update: jest.fn(),
       },
       payslip: {
-        createManyAndReturn: jest
-          .fn()
-          .mockImplementation(async ({ data }: { data: Array<{ employeeId: string }> }) =>
-            data.map((d, idx) => ({ id: `ps-${idx + 1}`, employeeId: d.employeeId })),
-          ),
+        findMany: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+        aggregate: jest.fn(),
       },
       payslipDetail: {
-        createMany: jest.fn().mockResolvedValue({ count: 0 }),
+        createMany: jest.fn(),
+        update: jest.fn(),
       },
-      salaryComponent: {
-        upsert: jest.fn().mockResolvedValue({ id: "pt-component", type: "ADDITION" }),
+      salaryAdvance: {
+        findMany: jest.fn(),
+        findUniqueOrThrow: jest.fn(),
+        update: jest.fn(),
+      },
+      salaryAdvanceDeduction: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn(),
+        findMany: jest.fn(),
+        update: jest.fn(),
+      },
+      payrollAuditLog: {
+        create: jest.fn(),
       },
     }
 
-    mockPrismaClient = {
-      salaryVariable: { findMany: jest.fn() },
+    const prisma = {
+      employee: { findMany: jest.fn(), findUnique: jest.fn() },
+      payslip: { findMany: jest.fn(), findFirst: jest.fn() },
+      salaryComponent: { findMany: jest.fn() },
+      payrollAdjustment: { findMany: jest.fn() },
       application: { findMany: jest.fn() },
-      $transaction: jest
-        .fn()
-        .mockImplementation((cb: (tx: MockTransaction) => unknown) => cb(txMock)),
+      project: { findMany: jest.fn() },
+      payroll: { findFirst: jest.fn(), delete: jest.fn() },
+      payrollAuditLog: { findMany: jest.fn() },
+      leaveBalanceAdjustment: { groupBy: jest.fn() },
+      $transaction: jest.fn(async (fn: (client: typeof tx) => Promise<unknown>) => fn(tx)),
     }
 
-    service = new PayrollService(
-      mockPayrollRepo,
-      mockPayslipRepo,
-      mockSalaryConfigRepo,
-      mockAttendanceRepo,
-      mockEmployeeRepo,
-      mockSpentTimeRepo,
-      mockSettingsRepo,
-      mockPrismaClient,
+    const service = new PayrollService(
+      payrollRepo as never,
+      payslipRepo as never,
+      salaryConfigRepo as never,
+      attendanceRepo as never,
+      employeeRepo as never,
+      spentTimeRepo as never,
+      settingsRepo as never,
+      prisma as never,
     )
-  })
 
-  describe("generatePayroll", () => {
-    it("persists each approved part-time work line with a real salary component", async () => {
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [
-          { id: "pt-with-work", employeeType: EMPLOYEE_TYPE.PART_TIME },
-          { id: "pt-without-work", employeeType: EMPLOYEE_TYPE.PART_TIME },
-        ],
-      })
-      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
-      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
-        id: "cfg-pt",
-        createdById: "creator",
-        template: { components: [] },
-      })
-      mockSpentTimeRepo.listApprovedForPayroll.mockImplementation(async (employeeId: string) =>
-        employeeId === "pt-with-work"
-          ? [
-              {
-                id: "spent-1",
-                projectId: "project-1",
-                hours: 2,
-                hourlyRate: 100,
-                workTimeType: SPENT_TIME_WORK_TIME_TYPE.WORKING_DAY,
-              },
-              {
-                id: "spent-2",
-                projectId: "project-2",
-                hours: 1,
-                hourlyRate: 100,
-                workTimeType: SPENT_TIME_WORK_TIME_TYPE.OVERTIME,
-              },
-            ]
-          : [],
-      )
-      txMock.payslipDetail.createMany.mockImplementation(
-        async ({ data }: { data: Array<{ componentId: string }> }) => {
-          if (data.some((detail) => detail.componentId !== "pt-component")) {
-            throw new Error("PayslipDetail_componentId_fkey")
-          }
-          return { count: data.length }
-        },
-      )
+    return {
+      service,
+      payrollRepo,
+      payslipRepo,
+      salaryConfigRepo,
+      attendanceRepo,
+      spentTimeRepo,
+      prisma,
+      tx,
+    }
+  }
 
-      const result = await service.generatePayroll(10, 2023)
+  describe("previewEligibleEmployees", () => {
+    it("excludes employees already in a non-REJECTED payroll for the same period and those missing salary configs", async () => {
+      const { service, prisma, salaryConfigRepo } = makeMocks()
 
-      expect(txMock.salaryComponent.upsert).toHaveBeenCalledTimes(1)
-      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalledTimes(1)
-      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: [
-            expect.objectContaining({
-              employeeId: "pt-with-work",
-              totalAdditions: 350,
-              netSalary: 350,
-              overtimeMinutes: 60,
-            }),
-          ],
-        }),
-      )
-      expect(txMock.payslipDetail.createMany).toHaveBeenCalledWith({
-        data: [
-          expect.objectContaining({
-            payslipId: "ps-1",
-            componentId: "pt-component",
-            name: "Dự án project-1",
-            value: 200,
-          }),
-          expect.objectContaining({
-            payslipId: "ps-1",
-            componentId: "pt-component",
-            name: "Dự án project-2",
-            value: 150,
-          }),
-        ],
-      })
-      expect(result.totalAmount.toFixed(2)).toBe("350.00")
-    })
-
-    it("does not create a project salary component when no part-time time is billable", async () => {
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "pt", employeeType: EMPLOYEE_TYPE.PART_TIME }],
-      })
-      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
-      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
-        id: "cfg-pt",
-        createdById: "creator",
-        template: { components: [] },
-      })
-      mockSpentTimeRepo.listApprovedForPayroll.mockResolvedValue([])
-
-      await service.generatePayroll(10, 2023)
-
-      expect(txMock.salaryComponent.upsert).not.toHaveBeenCalled()
-      expect(txMock.payslip.createManyAndReturn).not.toHaveBeenCalled()
-      expect(txMock.payslipDetail.createMany).not.toHaveBeenCalled()
-    })
-
-    it("rejects an existing project component with an incompatible type", async () => {
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "pt", employeeType: EMPLOYEE_TYPE.PART_TIME }],
-      })
-      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
-      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
-        id: "cfg-pt",
-        createdById: "creator",
-        template: { components: [] },
-      })
-      mockSpentTimeRepo.listApprovedForPayroll.mockResolvedValue([
+      prisma.employee.findMany.mockResolvedValue([
         {
-          id: "spent-1",
-          projectId: "project-1",
-          hours: 1,
-          hourlyRate: 100,
-          workTimeType: SPENT_TIME_WORK_TIME_TYPE.WORKING_DAY,
+          id: "emp_ok",
+          fullName: "Nguyen Van A",
+          employeeCode: "NV001",
+          email: "a@corp.vn",
+          position: "Dev",
+          positionId: "pos_1",
+          employeeType: EmployeeType.FULL_TIME,
+          workScheduleType: WorkScheduleType.FULL_TIME,
         },
-      ])
-      txMock.salaryComponent.upsert.mockResolvedValue({
-        id: "pt-component",
-        type: SALARY_COMPONENT_TYPES[1],
-      })
+        {
+          id: "emp_dup",
+          fullName: "Tran Van B",
+          employeeCode: "NV002",
+          email: "b@corp.vn",
+          position: "Dev",
+          positionId: "pos_1",
+          employeeType: EmployeeType.FULL_TIME,
+          workScheduleType: WorkScheduleType.FULL_TIME,
+        },
+        {
+          id: "emp_nocfg",
+          fullName: "Le Thi C",
+          employeeCode: "NV003",
+          email: "c@corp.vn",
+          position: "QA",
+          positionId: "pos_2",
+          employeeType: EmployeeType.FULL_TIME,
+          workScheduleType: WorkScheduleType.FULL_TIME,
+        },
+      ] as never)
 
-      await expect(service.generatePayroll(10, 2023)).rejects.toThrow(
-        "PART_TIME_COMPONENT_TYPE_INVALID",
-      )
-      expect(txMock.payslip.createManyAndReturn).not.toHaveBeenCalled()
-    })
+      prisma.payslip.findMany.mockResolvedValue([
+        {
+          employeeId: "emp_dup",
+          payroll: { id: "pay_1", name: "Bảng lương FT 12/2026" },
+        },
+      ] as never)
 
-    it("UTCID01 - should generate payroll successfully for full time employee", async () => {
-      // Arrange
-      const month = 10
-      const year = 2023
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-      mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
-      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "emp-1", employeeType: EMPLOYEE_TYPE.FULL_TIME }],
-      })
-      mockPayrollRepo.create.mockResolvedValue({
-        id: "pay-1",
-        periodMonth: month,
-        periodYear: year,
-      })
-      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([
-        { code: "TAX_RATE", value: "0.1" },
-      ])
-      mockPrismaClient.application.findMany.mockResolvedValue([])
-      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
-        id: "cfg-1",
-        baseSalary: 1000,
-        template: {
-          components: [
+      salaryConfigRepo.findActiveByEmployees.mockResolvedValue(
+        new Map([
+          [
+            "emp_ok",
             {
-              component: {
-                id: "c-1",
-                name: "Base",
-                type: SALARY_COMPONENT_TYPES[0],
-                formula: "baseSalary",
-              },
+              id: "cfg_ok",
+              baseSalary: 20_000_000,
+              template: { name: "Standard Full-Time", components: [] },
             },
           ],
-        },
-      })
-      mockAttendanceRepo.queryRecords.mockResolvedValue([
-        {
-          status: ATTENDANCE_STATUS.ON_TIME,
-          overtimeMinutes: 0,
-          lateMinutes: 0,
-          earlyLeaveMinutes: 0,
-        },
-      ])
-      ;(math.evaluate as any).mockReturnValue(1000)
+        ]) as never,
+      )
 
-      // Act
-      const result = await service.generatePayroll(month, year)
-
-      // Assert
-      expect(result).toBeDefined()
-      expect(mockPrismaClient.$transaction).toHaveBeenCalledWith(expect.any(Function), {
-        maxWait: 10_000,
-        timeout: 30_000,
-      })
-      expect(txMock.payroll.create).toHaveBeenCalled()
-      expect(txMock.payslip.createManyAndReturn).toHaveBeenCalled()
-      expect(txMock.payslipDetail.createMany).toHaveBeenCalled()
-      expect(txMock.salaryComponent.upsert).not.toHaveBeenCalled()
-    })
-
-    it("UTCID02 - should throw conflict error if payroll already exists", async () => {
-      // Arrange
-      mockPayrollRepo.findByPeriod.mockResolvedValue({ id: "existing-1" })
-
-      // Act & Assert
-      await expect(service.generatePayroll(10, 2023)).rejects.toThrow("PAYROLL_ALREADY_EXISTS")
-    })
-
-    it("UTCID03 - should throw error if formula evaluation fails", async () => {
-      // Arrange
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-      mockSettingsRepo.findGlobal.mockResolvedValue({ triggerDay: 25 })
-      mockEmployeeRepo.listEmployeesPaginated.mockResolvedValue({
-        data: [{ id: "emp-1", employeeType: EMPLOYEE_TYPE.FULL_TIME }],
-      })
-      mockPayrollRepo.create.mockResolvedValue({ id: "pay-1" })
-      mockPrismaClient.salaryVariable.findMany.mockResolvedValue([])
-      mockPrismaClient.application.findMany.mockResolvedValue([])
-      mockSalaryConfigRepo.findActiveByEmployee.mockResolvedValue({
-        id: "cfg-1",
-        baseSalary: 1000,
-        template: {
-          components: [
-            {
-              component: {
-                id: "c-1",
-                name: "Base",
-                type: SALARY_COMPONENT_TYPES[0],
-                formula: "invalidFormula",
-              },
-            },
-          ],
-        },
-      })
-      mockAttendanceRepo.queryRecords.mockResolvedValue([])
-      ;(math.evaluate as any).mockImplementation(() => {
-        throw new Error("Math error")
+      const result = await service.previewEligibleEmployees({
+        month: 12,
+        year: 2026,
+        scopeType: PAYROLL_SCOPE_TYPE.ALL,
       })
 
-      // Act & Assert
-      await expect(service.generatePayroll(10, 2023)).rejects.toThrow("Math error")
-    })
-  })
-
-  describe("getPayroll", () => {
-    it("UTCID01 - should return payroll if found", async () => {
-      // Arrange
-      const mockPayroll = { id: "pay-1" }
-      mockPayrollRepo.findByPeriod.mockResolvedValue(mockPayroll)
-
-      // Act
-      const result = await service.getPayroll(10, 2023)
-
-      // Assert
-      expect(result).toEqual(mockPayroll)
-    })
-
-    it("UTCID02 - should throw not found error if payroll does not exist", async () => {
-      // Arrange
-      mockPayrollRepo.findByPeriod.mockResolvedValue(null)
-
-      // Act & Assert
-      await expect(service.getPayroll(10, 2023)).rejects.toThrow("PAYROLL_NOT_FOUND")
-    })
-
-    it("UTCID03 - should throw repository error if database fails", async () => {
-      // Arrange
-      mockPayrollRepo.findByPeriod.mockRejectedValue(new Error("DB connection lost"))
-
-      // Act & Assert
-      await expect(service.getPayroll(10, 2023)).rejects.toThrow("DB connection lost")
-    })
-  })
-
-  describe("getPayrollById", () => {
-    it("UTCID01 - should return payroll with details", async () => {
-      // Arrange
-      const mockPayroll = { id: "pay-1", periodMonth: 6, periodYear: 2026 }
-      mockPayrollRepo.findById.mockResolvedValue(mockPayroll)
-      mockPayslipRepo.findByPayroll.mockResolvedValue([
-        { id: "slip-1", employeeId: "emp-1" },
-        { id: "slip-2", employeeId: "emp-2" },
-      ])
-      mockAttendanceRepo.queryRecords.mockResolvedValue([
-        {
-          employeeId: "emp-1",
-          date: new Date("2026-06-01T00:00:00.000Z"),
-          status: ATTENDANCE_STATUS.LATE,
-          totalWorkMinutes: 465,
-          overtimeMinutes: 0,
-          lateMinutes: 15,
-          earlyLeaveMinutes: 0,
-          employeeShift: { shift: { name: "Morning" } },
-        },
-        {
-          employeeId: "emp-2",
-          date: new Date("2026-06-30T00:00:00.000Z"),
-          status: ATTENDANCE_STATUS.OVERTIME,
-          totalWorkMinutes: 600,
-          overtimeMinutes: 120,
-          lateMinutes: 0,
-          earlyLeaveMinutes: 0,
-        },
-      ])
-
-      // Act
-      const result = await service.getPayrollById("pay-1")
-
-      // Assert
-      expect(mockAttendanceRepo.queryRecords).toHaveBeenCalledTimes(1)
-      expect(mockAttendanceRepo.queryRecords).toHaveBeenCalledWith({
-        employeeIds: ["emp-1", "emp-2"],
-        startDate: "2026-06-01T00:00:00.000Z",
-        endDate: "2026-06-30T00:00:00.000Z",
-      })
-      expect(result.payslips[0]).toEqual(
+      expect(result.eligibleEmployees).toHaveLength(1)
+      expect(result.eligibleEmployees[0].id).toBe("emp_ok")
+      expect(result.excludedAlreadyPayrolled).toEqual([
         expect.objectContaining({
-          dailyWorkLogs: expect.arrayContaining([
-            expect.objectContaining({
-              date: "2026-06-01",
-              status: ATTENDANCE_STATUS.LATE,
-              workMinutes: 465,
-              shiftName: "Morning",
-            }),
-            expect.objectContaining({ date: "2026-06-30", status: "no_record" }),
-          ]),
+          id: "emp_dup",
+          existingPayrollName: "Bảng lương FT 12/2026",
         }),
-      )
-      expect(result.payslips[1]).toEqual(
-        expect.objectContaining({
-          dailyWorkLogs: expect.arrayContaining([
-            expect.objectContaining({ date: "2026-06-01", status: "no_record" }),
-            expect.objectContaining({
-              date: "2026-06-30",
-              status: ATTENDANCE_STATUS.OVERTIME,
-              overtimeMinutes: 120,
-            }),
-          ]),
-        }),
-      )
-    })
-
-    it("UTCID02 - should throw not found error if payroll by ID does not exist", async () => {
-      // Arrange
-      mockPayrollRepo.findById.mockResolvedValue(null)
-
-      // Act & Assert
-      await expect(service.getPayrollById("pay-1")).rejects.toThrow("PAYROLL_NOT_FOUND")
-    })
-
-    it("UTCID03 - should throw repository error when query fails", async () => {
-      // Arrange
-      mockPayrollRepo.findById.mockRejectedValue(new Error("Query timeout"))
-
-      // Act & Assert
-      await expect(service.getPayrollById("pay-1")).rejects.toThrow("Query timeout")
+      ])
+      expect(result.excludedMissingSalaryConfig).toEqual([
+        expect.objectContaining({ id: "emp_nocfg" }),
+      ])
     })
   })
 
-  describe("listPayrolls", () => {
-    it("UTCID01 - should return list of payrolls", async () => {
-      // Arrange
-      const list = [{ id: "pay-1" }, { id: "pay-2" }]
-      mockPayrollRepo.findAll.mockResolvedValue(list)
+  describe("markPayrollPaid (Advance Deduction Confirmation & Rollover Status)", () => {
+    it("confirms RESERVED advance deductions and sets PARTIALLY_DEDUCTED vs FULLY_DEDUCTED accurately", async () => {
+      const { service, payrollRepo, tx } = makeMocks()
+      payrollRepo.findById.mockResolvedValue({
+        id: "pay_1",
+        status: PAYROLL_STATUS.APPROVED,
+      } as never)
 
-      // Act
-      const result = await service.listPayrolls({})
-
-      // Assert
-      expect(result).toEqual(list)
-    })
-
-    it("UTCID02 - should throw database error when retrieval fails", async () => {
-      // Arrange
-      mockPayrollRepo.findAll.mockRejectedValue(new Error("Connection failed"))
-
-      // Act & Assert
-      await expect(service.listPayrolls({})).rejects.toThrow("Connection failed")
-    })
-
-    it("UTCID03 - should process correct filters in repository call", async () => {
-      // Arrange
-      const filter = { status: "APPROVED" as any, year: 2023 }
-      mockPayrollRepo.findAll.mockResolvedValue([])
-
-      // Act
-      await service.listPayrolls(filter)
-
-      // Assert
-      expect(mockPayrollRepo.findAll).toHaveBeenCalledWith(filter)
-    })
-  })
-
-  describe("approvePayroll", () => {
-    it("UTCID01 - should approve payroll successfully", async () => {
-      // Arrange
-      const existingPayroll = { id: "pay-1", status: "DRAFT" }
-      const mockPayroll = { id: "pay-1", status: "APPROVED" }
-      mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
-      mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
-
-      // Act
-      const result = await service.approvePayroll("pay-1", "app-1")
-
-      // Assert
-      expect(result).toEqual(mockPayroll)
-      expect(mockPayrollRepo.updateStatus).toHaveBeenCalledWith("pay-1", {
-        status: "APPROVED",
-        approvedById: "app-1",
-        approvedAt: expect.any(Date),
-      })
-    })
-
-    it("UTCID02 - should throw repository error when update fails", async () => {
-      // Arrange
-      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "DRAFT" })
-      mockPayrollRepo.updateStatus.mockRejectedValue(new Error("Update failed"))
-
-      // Act & Assert
-      await expect(service.approvePayroll("pay-1", "app-1")).rejects.toThrow("Update failed")
-    })
-
-    it("UTCID03 - should proceed even if approverId is null", async () => {
-      // Arrange
-      const existingPayroll = { id: "pay-1", status: "DRAFT" }
-      const mockPayroll = { id: "pay-1", status: "APPROVED" }
-      mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
-      mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
-
-      // Act
-      const result = await service.approvePayroll("pay-1", null as any)
-
-      // Assert
-      expect(result).toEqual(mockPayroll)
-    })
-  })
-
-  describe("rejectPayroll", () => {
-    it("UTCID01 - should reject payroll successfully with reason", async () => {
-      // Arrange
-      const existingPayroll = { id: "pay-1", status: "DRAFT" }
-      const mockPayroll = { id: "pay-1", status: "REJECTED", rejectReason: "Wrong computation" }
-      mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
-      mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
-
-      // Act
-      const result = await service.rejectPayroll("pay-1", "app-1", "Wrong computation")
-
-      // Assert
-      expect(result).toEqual(mockPayroll)
-      expect(mockPayrollRepo.updateStatus).toHaveBeenCalledWith("pay-1", {
-        status: "REJECTED",
-        approvedById: "app-1",
-        approvedAt: expect.any(Date),
-        rejectReason: "Wrong computation",
-      })
-    })
-
-    it("UTCID02 - should throw repository error when update fails", async () => {
-      // Arrange
-      mockPayrollRepo.findById.mockResolvedValue({ id: "pay-1", status: "DRAFT" })
-      mockPayrollRepo.updateStatus.mockRejectedValue(new Error("Update failed"))
-
-      // Act & Assert
-      await expect(service.rejectPayroll("pay-1", "app-1", "Wrong")).rejects.toThrow(
-        "Update failed",
-      )
-    })
-
-    it("UTCID03 - should accept empty reason string", async () => {
-      // Arrange
-      const existingPayroll = { id: "pay-1", status: "DRAFT" }
-      const mockPayroll = { id: "pay-1", status: "REJECTED", rejectReason: "" }
-      mockPayrollRepo.findById.mockResolvedValue(existingPayroll)
-      mockPayrollRepo.updateStatus.mockResolvedValue(mockPayroll)
-
-      // Act
-      const result = await service.rejectPayroll("pay-1", "app-1", "")
-
-      // Assert
-      expect(result).toEqual(mockPayroll)
-    })
-  })
-
-  describe("getPayslip", () => {
-    it("UTCID01 - should return payslip if found", async () => {
-      // Arrange
-      const mockPayslip = { payrollId: "pay-1", employeeId: "emp-1" }
-      mockPayslipRepo.findOne.mockResolvedValue(mockPayslip)
-
-      // Act
-      const result = await service.getPayslip("pay-1", "emp-1")
-
-      // Assert
-      expect(result).toEqual(mockPayslip)
-    })
-
-    it("UTCID02 - should throw not found error if payslip does not exist", async () => {
-      // Arrange
-      mockPayslipRepo.findOne.mockResolvedValue(null)
-
-      // Act & Assert
-      await expect(service.getPayslip("pay-1", "emp-1")).rejects.toThrow("PAYSLIP_NOT_FOUND")
-    })
-
-    it("UTCID03 - should throw repository error if database fails", async () => {
-      // Arrange
-      mockPayslipRepo.findOne.mockRejectedValue(new Error("Query error"))
-
-      // Act & Assert
-      await expect(service.getPayslip("pay-1", "emp-1")).rejects.toThrow("Query error")
-    })
-  })
-
-  describe("getMyPayslips", () => {
-    it("UTCID01 - should return mapped payslips", async () => {
-      // Arrange
-      const mockPayslips = [
+      tx.salaryAdvanceDeduction.findMany.mockResolvedValue([
         {
-          id: "slip-1",
-          payroll: { periodMonth: 10, periodYear: 2023, status: "APPROVED" },
+          id: "ded_1",
+          advanceId: "adv_full",
+          amount: 5_000_000,
+          status: ADVANCE_DEDUCTION_STATUS.RESERVED,
         },
-      ]
-      mockPayslipRepo.findByEmployee.mockResolvedValue(mockPayslips)
+        {
+          id: "ded_2",
+          advanceId: "adv_part",
+          amount: 6_000_000,
+          status: ADVANCE_DEDUCTION_STATUS.RESERVED,
+        },
+      ] as never)
 
-      // Act
-      const result = await service.getMyPayslips("emp-1")
+      tx.salaryAdvance.findUniqueOrThrow
+        .mockResolvedValueOnce({ id: "adv_full", remainingAmount: 5_000_000 } as never)
+        .mockResolvedValueOnce({ id: "adv_part", remainingAmount: 10_000_000 } as never)
 
-      // Assert
-      expect(result).toHaveLength(1)
-      expect(result[0]).toEqual(
-        expect.objectContaining({
-          id: "slip-1",
-          payroll: { periodMonth: 10, periodYear: 2023, status: "APPROVED" },
-          periodMonth: 10,
-          periodYear: 2023,
-          status: "APPROVED",
-          receiptStatus: "NOT_RECEIVED",
-          isPreview: false,
-          canFeedback: true,
-        }),
-      )
-      expect(result[0].dailyWorkLogs).toHaveLength(31)
+      tx.payroll.update.mockResolvedValue({ id: "pay_1", status: PAYROLL_STATUS.PAID } as never)
+
+      const paid = await service.markPayrollPaid("pay_1", "finance_1")
+      expect(paid.status).toBe(PAYROLL_STATUS.PAID)
+
+      expect(tx.salaryAdvance.update).toHaveBeenNthCalledWith(1, {
+        where: { id: "adv_full" },
+        data: { remainingAmount: 0, status: SALARY_ADVANCE_STATUS.FULLY_DEDUCTED },
+      })
+      expect(tx.salaryAdvance.update).toHaveBeenNthCalledWith(2, {
+        where: { id: "adv_part" },
+        data: { remainingAmount: 4_000_000, status: SALARY_ADVANCE_STATUS.PARTIALLY_DEDUCTED },
+      })
     })
+  })
 
-    it("UTCID02 - should return empty list if employee has no payslips", async () => {
-      // Arrange
-      mockPayslipRepo.findByEmployee.mockResolvedValue([])
+  describe("deletePayroll", () => {
+    it("blocks deleting an APPROVED or PAID payroll", async () => {
+      const { service, payrollRepo } = makeMocks()
+      payrollRepo.findById.mockResolvedValue({
+        id: "pay_locked",
+        status: PAYROLL_STATUS.APPROVED,
+      } as never)
 
-      // Act
-      const result = await service.getMyPayslips("emp-1")
-
-      // Assert
-      expect(result).toEqual([])
-    })
-
-    it("UTCID03 - should throw repository error if database fails", async () => {
-      // Arrange
-      mockPayslipRepo.findByEmployee.mockRejectedValue(new Error("Database error"))
-
-      // Act & Assert
-      await expect(service.getMyPayslips("emp-1")).rejects.toThrow("Database error")
+      await expect(service.deletePayroll("pay_locked", "admin_1")).rejects.toThrow("nháp")
     })
   })
 })

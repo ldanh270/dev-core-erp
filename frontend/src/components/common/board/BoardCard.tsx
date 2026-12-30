@@ -2,12 +2,20 @@ import { cn } from "@/lib/utils"
 
 import type { HTMLAttributes, ReactNode } from "react"
 
+/** Props accepted by `BoardCard`. */
 export interface IBoardCardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode
+  /** Applies primary border/ring emphasis when the card is currently selected. */
   isActive?: boolean
+  /** Reduces opacity and scales slightly while the card is actively dragged. */
   isDragging?: boolean
 }
 
+/**
+ * Renders a draggable/selectable card surface inside a `BoardColumn`.
+ *
+ * @param props - Card content, active/dragging visual states, and div attributes (`IBoardCardProps`).
+ */
 export function BoardCard({
   children,
   isActive,

@@ -5,6 +5,7 @@ import {
 
 import { z } from "zod"
 
+/** Zod query schema validating pagination and unread filter parameters for notification listings. */
 export const notificationQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional(),
   limit: z.coerce.number().int().positive().max(100).optional(),

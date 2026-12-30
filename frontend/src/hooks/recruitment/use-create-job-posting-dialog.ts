@@ -1,3 +1,4 @@
+import { REQUISITION_STATUS } from "@/config/entities/recruitment.config"
 import {
   useCreateJobPosting,
   useOAuthAccounts,
@@ -33,13 +34,15 @@ export function useCreateJobPostingDialog({
   const { t } = useLocale()
   const create = useCreateJobPosting()
   const { data: reqData, isLoading: isLoadingRequisitions } = useRequisitions({
-    status: "APPROVED",
+    status: REQUISITION_STATUS.APPROVED,
   })
   const { data: oauthAccounts = [], isLoading: isLoadingOAuthAccounts } = useOAuthAccounts()
 
   const requisitions = useMemo(() => {
     const list = jobRequisitions ?? reqData?.data ?? []
-    return list.filter((req) => req.status === "APPROVED" || req.id === initialRequisitionId)
+    return list.filter(
+      (req) => req.status === REQUISITION_STATUS.APPROVED || req.id === initialRequisitionId,
+    )
   }, [jobRequisitions, reqData, initialRequisitionId])
 
   const [requisitionId, setRequisitionId] = useState(initialRequisitionId ?? "")

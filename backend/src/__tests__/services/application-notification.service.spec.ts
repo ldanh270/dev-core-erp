@@ -21,8 +21,8 @@ describe("Application notifications", () => {
   const received: ICreateNotificationDto[] = []
   /**
    * Records an application notification for recipient assertions.
-   * @param {ICreateNotificationDto} payload - Emitted notification.
-   * @returns {number} Number of collected notifications.
+   * @param payload - Emitted notification.
+   * @returns Number of collected notifications.
    */
   const collect = (payload: ICreateNotificationDto) => received.push(payload)
 

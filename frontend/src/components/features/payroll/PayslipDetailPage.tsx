@@ -1,149 +1,32 @@
 import { AppDrawer } from "@/components/common/AppDrawer"
+import { PayslipDetailContent } from "@/components/features/payroll/PayslipDetailContent"
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { COMPONENT_TYPE } from "@/config/entities/payroll.config"
-import { useLocale } from "@/hooks/use-locale"
-import { formatCurrency } from "@/lib/utils"
+import { usePayslipDetailPage } from "@/hooks/payroll/use-payslip-detail-page"
 import type { IPayslip } from "@/types/payroll.types"
 
-import { useState } from "react"
-
-import { Activity, Clock, DollarSign, MessageSquare } from "lucide-react"
-
-import { PayslipAttendanceSummary } from "./payslip-detail/PayslipAttendanceSummary"
-import { PayslipComponentsTab } from "./payslip-detail/PayslipComponentsTab"
-import { PayslipDailyWorkTab } from "./payslip-detail/PayslipDailyWorkTab"
-import { PayslipFeedbackDialog } from "./payslip-detail/PayslipFeedbackDialog"
-import { PayslipOverviewCard } from "./payslip-detail/PayslipOverviewCard"
-
+/** Props contract for `PayslipDetailPage`. */
 interface IPayslipDetailPageProps {
   isOpen?: boolean
   payslip: IPayslip | null
   onClose: () => void
 }
 
-export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) {
-  const { t } = useLocale()
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const [feedbackDate, setFeedbackDate] = useState("")
-
-  const openFeedback = (date?: string) => {
-    setFeedbackDate(date ?? payslip?.dailyWorkLogs?.[0]?.date ?? "")
-    setFeedbackOpen(true)
-  }
-
-  const dailyWorkLogs = payslip?.dailyWorkLogs ?? []
-
-  return !payslip ? (
-    <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
-      <p>{t("payroll:managementPayslips.payslipDetail.loadError")}</p>
-    </div>
-  ) : (
-    <>
-      <div className="space-y-section">
-        <PayslipOverviewCard
-          payslip={payslip}
-          onOpenFeedback={() => {
-            openFeedback()
-          }}
-        />
-
-        <PayslipAttendanceSummary
-          workingDays={payslip.workingDays}
-          absentDays={payslip.absentDays}
-          overtimeMinutes={payslip.overtimeMinutes}
-        />
-
-        <Tabs
-          defaultValue="daily-work"
-          className="bg-background border border-border rounded-card overflow-hidden shadow-none gap-0"
-        >
-          <div className="px-card py-4 border-b border-border bg-muted/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-            <TabsList className="w-full sm:w-auto justify-start">
-              <TabsTrigger value="daily-work" className="gap-2">
-                <Clock className="size-4 " />
-                {t("payroll:managementPayslips.payslipDetail.tabs.dailyWork")}
-              </TabsTrigger>
-              <TabsTrigger value="additions" className="gap-2">
-                <DollarSign className="size-4 " />
-                {t("payroll:managementPayslips.payslipDetail.tabs.additions")}
-                <span className="hidden md:inline text-success">
-                  +{formatCurrency(payslip.totalAdditions)}
-                </span>
-              </TabsTrigger>
-              <TabsTrigger value="deductions" className="gap-2">
-                <Activity className="size-4 " />
-                {t("payroll:managementPayslips.payslipDetail.tabs.deductions")}
-                <span className="hidden md:inline text-destructive">
-                  -{formatCurrency(payslip.totalDeductions)}
-                </span>
-              </TabsTrigger>
-            </TabsList>
-            {payslip.canFeedback ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className="rounded-full shrink-0"
-                onClick={() => {
-                  openFeedback()
-                }}
-              >
-                <MessageSquare className="size-4  mr-2" />
-                {t("payroll:managementPayslips.payslipDetail.reportDiscrepancy")}
-              </Button>
-            ) : null}
-          </div>
-
-          <TabsContent value="daily-work" className="m-0">
-            <PayslipDailyWorkTab
-              dailyWorkLogs={dailyWorkLogs}
-              canFeedback={payslip.canFeedback}
-              onOpenFeedback={openFeedback}
-            />
-          </TabsContent>
-
-          <TabsContent value="additions" className="m-0">
-            <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.ADDITION} />
-          </TabsContent>
-
-          <TabsContent value="deductions" className="m-0">
-            <PayslipComponentsTab details={payslip.details} type={COMPONENT_TYPE.DEDUCTION} />
-          </TabsContent>
-        </Tabs>
-      </div>
-
-      <PayslipFeedbackDialog
-        open={feedbackOpen}
-        onOpenChange={setFeedbackOpen}
-        payslipId={payslip.id}
-        initialDate={feedbackDate}
-      />
-    </>
-  )
-}
-
 /**
- * Standalone right-side detail sheet wrapper for non-table views.
+ * Renders the standalone right-side detail drawer wrapping `PayslipDetailContent` for non-table views.
+ * UI only; localized period copy resolution lives in `usePayslipDetailPage`.
+ *
+ * @param props - Drawer visibility, active payslip record, and close handler (`IPayslipDetailPageProps`).
  */
 export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipDetailPageProps) {
-  const { t } = useLocale()
-  const periodMonth = payslip?.periodMonth ?? payslip?.payroll?.periodMonth
-  const periodYear = payslip?.periodYear ?? payslip?.payroll?.periodYear
+  const { t, periodDescription } = usePayslipDetailPage(payslip)
 
   return (
     <AppDrawer
       isOpen={isOpen}
       onClose={onClose}
       title={t("payroll:managementPayslips.payslipDetail.title")}
-      description={
-        payslip && periodMonth
-          ? t("payroll:managementPayslips.payslipDetail.periodDescription", {
-              month: periodMonth,
-              year: periodYear ?? "",
-            })
-          : undefined
-      }
-      widthClassName="w-full sm:max-w-3xl"
+      description={periodDescription}
+      widthClassName="w-full sm:max-w-4xl"
       contentClassName="p-modal-body"
       footerActions={
         <Button type="button" variant="outline" onClick={onClose}>

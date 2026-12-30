@@ -17,6 +17,7 @@ function assertClearAllowed(force = false) {
   }
 }
 
+/** Truncates all application tables in dependency-safe order for clean re-seeding. */
 export async function clearDatabase(options: { force?: boolean } = {}) {
   assertClearAllowed(options.force)
   console.log("Clearing database...")
@@ -32,8 +33,17 @@ export async function clearDatabase(options: { force?: boolean } = {}) {
     "Task",
     "ProjectMember",
     "Project",
+    "SalaryAdvanceDeduction",
+    "SalaryAdvance",
+    "SalaryAdvanceBatchTarget",
+    "SalaryAdvanceBatch",
+    "PayrollAdjustmentTarget",
+    "PayrollAdjustment",
+    "PayrollAuditLog",
     "PayslipDetail",
     "Payslip",
+    "PayrollItem",
+    "PayrollApplyTarget",
     "Payroll",
     "PayrollSettings",
     "EmployeeSalaryConfig",

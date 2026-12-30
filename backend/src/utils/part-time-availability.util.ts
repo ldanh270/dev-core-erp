@@ -54,6 +54,12 @@ export function parseTimeToMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
+/**
+ * Determines whether a shift crosses midnight (`endTime < startTime` in minutes from 00:00).
+ *
+ * @param shift - Shift start and end times expressed as minutes since midnight.
+ * @returns `true` when the shift spans into the next calendar day.
+ */
 export function isOvernightShift(shift: { startTime: number; endTime: number }): boolean {
   // end < start means cross-midnight — not representable in a single-day availability slot.
   return shift.endTime < shift.startTime

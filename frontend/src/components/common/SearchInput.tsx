@@ -1,18 +1,24 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { useSearchInput } from "@/hooks/common/use-search-input"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 
-import { type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState } from "react"
-
 import { Search, X } from "lucide-react"
 
+/** Props accepted by `SearchInput`. */
 export interface ISearchInputProps {
+  /** Controlled search query synced from URL or parent state. */
   value?: string
+  /** Initial uncontrolled search query when `value` is omitted. */
   defaultValue?: string
+  /** Optional input placeholder overriding the default localized search hint. */
   placeholder?: string
+  /** Debounce delay in milliseconds before firing `onSearch` after keystrokes. */
   debounceMs?: number
+  /** Callback invoked with the trimmed search term after debounce, Enter, or trigger click. */
   onSearch: (value: string) => void
+  /** Optional callback invoked when the input is cleared via button or Escape. */
   onClear?: () => void
   className?: string
   disabled?: boolean
@@ -21,10 +27,10 @@ export interface ISearchInputProps {
 }
 
 /**
- * Enterprise debounced search input component.
- * Provides instant 60fps local state response while debouncing server callbacks by 400ms (default).
- * Supports manual Enter key trigger and instant Clear button.
- * Aligned to 40px standard control height (h-10 rounded-full).
+ * Renders the standardized pill search input with instant clear and trigger controls.
+ * UI only; debounce scheduling and keystroke state live in `useSearchInput`.
+ *
+ * @param props - Search value, debounce settings, and search/clear callbacks (`ISearchInputProps`).
  */
 export function SearchInput({
   value: controlledValue,
@@ -39,80 +45,17 @@ export function SearchInput({
   ariaLabel,
 }: ISearchInputProps) {
   const { t } = useLocale()
-  const resolvedPlaceholder = placeholder ?? t("search.placeholder")
-  const resolvedAriaLabel = ariaLabel ?? t("search.ariaLabel")
-  const isControlled = controlledValue !== undefined
-  const [searchTerm, setSearchTerm] = useState(isControlled ? controlledValue : defaultValue)
-  const isFirstRender = useRef(true)
-  const prevSearchTermRef = useRef(searchTerm)
-  const onSearchRef = useRef(onSearch)
-
-  // Keep latest onSearch callback in ref to prevent re-triggering debounce on parent re-renders
-  useEffect(() => {
-    onSearchRef.current = onSearch
-  }, [onSearch])
-
-  // Keep local state in sync when controlled value changes externally
-  useEffect(() => {
-    if (isControlled && controlledValue !== searchTerm) {
-      prevSearchTermRef.current = controlledValue
-      setSearchTerm(controlledValue)
-    }
-  }, [controlledValue, isControlled, searchTerm])
-
-  // Debounced callback execution on term change
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-
-    if (prevSearchTermRef.current === searchTerm) {
-      return
-    }
-
-    prevSearchTermRef.current = searchTerm
-
-    const timer = setTimeout(() => {
-      onSearchRef.current(searchTerm.trim())
-    }, debounceMs)
-
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [searchTerm, debounceMs])
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value)
-  }
-
-  const handleClear = () => {
-    setSearchTerm("")
-    prevSearchTermRef.current = ""
-    onSearchRef.current("")
-    if (onClear) {
-      onClear()
-    }
-  }
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault()
-      onSearchRef.current(searchTerm.trim())
-    } else if (e.key === "Escape") {
-      e.preventDefault()
-      handleClear()
-    }
-  }
-
-  const handleTriggerSearch = () => {
-    prevSearchTermRef.current = searchTerm
-    onSearchRef.current(searchTerm.trim())
-  }
+  const { searchTerm, handleChange, handleClear, handleKeyDown, handleTriggerSearch } =
+    useSearchInput({
+      value: controlledValue,
+      defaultValue,
+      debounceMs,
+      onSearch,
+      onClear,
+    })
 
   return (
     <div className={cn("relative flex items-center min-w-50", className)}>
-      {/* Search trigger button */}
       <Button
         type="button"
         variant="ghost"
@@ -125,20 +68,18 @@ export function SearchInput({
         <Search className="size-4" />
       </Button>
 
-      {/* Search input field */}
       <Input
         type="text"
         value={searchTerm}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         autoFocus={autoFocus}
-        placeholder={resolvedPlaceholder}
-        aria-label={resolvedAriaLabel}
+        placeholder={placeholder ?? t("search.placeholder")}
+        aria-label={ariaLabel ?? t("search.ariaLabel")}
         disabled={disabled}
         className="bg-background border-border/80 pl-10 pr-9 text-foreground placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-primary shadow-none"
       />
 
-      {/* Clear search button */}
       {searchTerm && (
         <Button
           type="button"

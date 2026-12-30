@@ -53,7 +53,7 @@ const payrollService = new PayrollService(
 
 /**
  * Schedules automated payroll generation and approval according to the configured cycle.
- * @returns {void}
+ * @returns
  */
 export const initCronJobs = () => {
   // Run every minute to check if current time matches payroll automation settings.

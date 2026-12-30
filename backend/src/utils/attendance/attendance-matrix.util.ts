@@ -79,7 +79,7 @@ export function buildAttendanceMatrix(
   for (const profile of profiles) {
     employees.set(profile.id, {
       employeeId: profile.id,
-      employeeCode: profile.username,
+      employeeCode: profile.employeeCode || profile.username,
       fullName: profile.fullName,
       email: profile.email,
       position: profile.position ?? undefined,

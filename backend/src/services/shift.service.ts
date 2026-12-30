@@ -17,7 +17,7 @@ export class ShiftService implements IShiftService {
    * Creates a new ShiftService instance.
    * @param shiftRepo - The working shift repository implementation.
    */
-  constructor(private shiftRepo: IWorkingShiftRepository) {}
+  constructor(private readonly shiftRepo: IWorkingShiftRepository) {}
 
   /**
    * Creates a new working shift definition.
@@ -31,7 +31,7 @@ export class ShiftService implements IShiftService {
     } catch (error: unknown) {
       handleDbUniqueError(
         error,
-        "ShiftService",
+        ErrorLayer.SERVICE,
         { name: "Shift name" },
         "Shift name already exists",
       )
@@ -52,13 +52,13 @@ export class ShiftService implements IShiftService {
     try {
       const shift = await this.shiftRepo.update(id, data)
       if (!shift) {
-        throw new AppError("Shift not found", HttpStatusCode.NOT_FOUND, "ShiftService")
+        throw new AppError("Shift not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
       }
       return shift
     } catch (error: unknown) {
       handleDbUniqueError(
         error,
-        "ShiftService",
+        ErrorLayer.SERVICE,
         { name: "Shift name" },
         "Shift name already exists",
       )
@@ -84,19 +84,18 @@ export class ShiftService implements IShiftService {
    * @returns The working shift data.
    * @throws {AppError} If the shift is not found.
    */
-  async getShift(id: string): Promise<any | null> {
+  async getShift(id: string): ReturnType<IShiftService["getShift"]> {
     const shift = await this.shiftRepo.findById(id)
     if (!shift) {
-      throw new AppError("Shift not found", HttpStatusCode.NOT_FOUND, "ShiftService")
+      throw new AppError("Shift not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return shift
   }
 
   /**
-   * Lists all working shift definitions.
-   * @returns An array of working shifts.
+   * Lists all working shift definitions ordered from newest to oldest.
    */
-  async listShifts(): Promise<any[]> {
+  async listShifts(): ReturnType<IShiftService["listShifts"]> {
     return this.shiftRepo.listAll()
   }
 }

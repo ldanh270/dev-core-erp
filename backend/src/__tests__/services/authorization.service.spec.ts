@@ -1,5 +1,4 @@
 /// <reference types="jest" />
-/* eslint-disable @typescript-eslint/unbound-method */
 import { prisma } from "../../libs/database.ts"
 import { AuthorizationService } from "../../services/authorization.service.ts"
 import { cacheService } from "../../services/cache.service.ts"
@@ -195,7 +194,6 @@ describe("AuthorizationService", () => {
       // Arrange
       const employeeId = "emp-123"
       const cachedPayload = {
-        isDynamicAdmin: false,
         roles: ["Editor"],
         permissions: ["post:edit"],
       }
@@ -206,7 +204,6 @@ describe("AuthorizationService", () => {
       const context = await service.getAuthorizationContext(employeeId)
 
       // Assert
-      expect(context.isDynamicAdmin).toBe(false)
       expect(context.roles).toEqual(new Set(["Editor"]))
       expect(context.permissions).toEqual(new Set(["post:edit"]))
       expect(service.getMetrics().authorization_cache_hits_total).toBe(1)
@@ -222,7 +219,6 @@ describe("AuthorizationService", () => {
       const context = await service.getAuthorizationContext(employeeId)
 
       // Assert
-      expect(context.isDynamicAdmin).toBe(false)
       expect(context.roles.size).toBe(0)
       expect(context.permissions.size).toBe(0)
       expect(service.getMetrics().authorization_cache_hits_total).toBe(0)
@@ -237,7 +233,6 @@ describe("AuthorizationService", () => {
           {
             role: {
               name: "Viewer",
-              isAdministrative: false,
               permissions: [{ permission: { code: "post:view" } }],
             },
           },
@@ -251,7 +246,6 @@ describe("AuthorizationService", () => {
       const context = await service.getAuthorizationContext(employeeId, { skipCache: true })
 
       // Assert
-      expect(context.isDynamicAdmin).toBe(false)
       expect(context.roles).toEqual(new Set(["Viewer"]))
       expect(context.permissions).toEqual(new Set(["post:view"]))
       expect(jest.mocked(cacheService.get)).not.toHaveBeenCalled()
@@ -266,7 +260,6 @@ describe("AuthorizationService", () => {
           {
             role: {
               name: "Viewer",
-              isAdministrative: false,
               permissions: [{ permission: { code: "post:view" } }],
             },
           },
@@ -289,16 +282,18 @@ describe("AuthorizationService", () => {
       expect(service.getMetrics().authorization_cache_misses_total).toBe(1)
     })
 
-    it("UTCID05 - should return dynamic admin permissions if employee has administrative role", async () => {
+    it("UTCID05 - should resolve strictly from explicit role permissions without superuser flag bypass", async () => {
       // Arrange
       const employeeId = "admin-123"
       const dbEmployee = {
         employeeRoles: [
           {
             role: {
-              name: "SuperAdmin",
-              isAdministrative: true,
-              permissions: [],
+              name: "admin",
+              permissions: [
+                { permission: { code: "system:reboot" } },
+                { permission: { code: "users:delete" } },
+              ],
             },
           },
         ],
@@ -307,23 +302,17 @@ describe("AuthorizationService", () => {
         .mockResolvedValueOnce({ authorizationVersion: 3 })
         .mockResolvedValueOnce(dbEmployee)
       ;(cacheService.get as jest.Mock).mockResolvedValueOnce(null)
-      ;(prisma.permission.findMany as jest.Mock).mockResolvedValueOnce([
-        { code: "system:reboot" },
-        { code: "users:delete" },
-      ])
 
       // Act
       const context = await service.getAuthorizationContext(employeeId)
 
       // Assert
-      expect(context.isDynamicAdmin).toBe(true)
-      expect(context.roles).toEqual(new Set(["SuperAdmin"]))
+      expect(context.roles).toEqual(new Set(["admin"]))
       expect(context.permissions).toEqual(new Set(["system:reboot", "users:delete"]))
       expect(jest.mocked(cacheService.set)).toHaveBeenCalledWith(
-        "permissions:v2:3:admin-123",
+        "permissions:v3:3:admin-123",
         {
-          isDynamicAdmin: true,
-          roles: ["SuperAdmin"],
+          roles: ["admin"],
           permissions: ["system:reboot", "users:delete"],
         },
         300,
@@ -360,7 +349,7 @@ describe("AuthorizationService", () => {
       const context = await service.getAuthorizationContext(employeeId)
 
       // Assert
-      expect(context.isDynamicAdmin).toBe(false)
+      expect(context.permissions.size).toBe(0)
       expect(logger.warn).toHaveBeenCalledWith(
         "Cache set failed, continuing without cache:",
         expect.any(Error),

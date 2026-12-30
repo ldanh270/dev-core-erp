@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { weeklyTemplateService } from "../services/weekly-template.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerWeeklyTemplateTools = () => {
+/**
+ * Registers weekly schedule template CRUD and employee batch-application MCP tools.
+ */
+export const registerWeeklyTemplateTools = (): void => {
   mcpServer.tool(
     "weekly_template_list",
     "List all weekly schedule templates. Restricted to Admin and HR Manager.",

@@ -1,4 +1,4 @@
-﻿import { SafeHtml } from "@/components/common"
+import { SafeHtml } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -62,7 +62,7 @@ function TaskReviewStatusBanner({ task }: { task: ITask }) {
       </div>
 
       {/* Display previous rejection reason if reopened */}
-      {task.status === "REOPENED" && task.rejectionReason && (
+      {task.status === TASK_STATUS.REOPENED && task.rejectionReason && (
         <div className="rounded-xl bg-rose-500/10 border border-rose-500/25 p-3.5 space-y-1">
           <div className="flex items-center gap-1.5 text-xs font-bold text-rose-600">
             <AlertTriangle className="size-4" />
@@ -75,7 +75,7 @@ function TaskReviewStatusBanner({ task }: { task: ITask }) {
       )}
 
       {/* Done state details */}
-      {task.status === "DONE" && (
+      {task.status === TASK_STATUS.DONE && (
         <div className="rounded-xl bg-green-500/10 border border-green-500/25 p-3.5 space-y-2">
           <div className="flex items-center gap-1.5 text-xs font-bold text-green-600">
             <CheckCircle2 className="size-4" />
@@ -113,7 +113,7 @@ function TaskEmployeeSubmitSection({
 }) {
   const { t } = useLocale()
 
-  return task.status !== "DONE" && task.status !== "IN_REVIEW" ? (
+  return task.status !== TASK_STATUS.DONE && task.status !== TASK_STATUS.IN_REVIEW ? (
     <form onSubmit={handleSubmitWork} className="space-y-4">
       <div className="space-y-1.5">
         <Label
@@ -136,7 +136,7 @@ function TaskEmployeeSubmitSection({
           : t("project:tasksKanban.reviewModal.submitForReview")}
       </Button>
     </form>
-  ) : task.status === "IN_REVIEW" ? (
+  ) : task.status === TASK_STATUS.IN_REVIEW ? (
     <div className="space-y-4 rounded-xl border border-border/40 p-4 bg-muted/5">
       <div className="flex items-center gap-2 text-xs font-bold text-purple-600 animate-pulse">
         <Clock className="size-4" />
@@ -180,7 +180,7 @@ function TaskLeaderReviewSection({
 }) {
   const { t } = useLocale()
 
-  return task.status === "IN_REVIEW" ? (
+  return task.status === TASK_STATUS.IN_REVIEW ? (
     <div className="space-y-4">
       <div className="rounded-xl border border-border/40 p-4 bg-muted/5 space-y-2 text-xs">
         <span className="font-bold text-muted-foreground uppercase text-[10px] tracking-wider block">
@@ -263,7 +263,7 @@ function TaskLeaderReviewSection({
         </form>
       )}
     </div>
-  ) : task.status !== "DONE" ? (
+  ) : task.status !== TASK_STATUS.DONE ? (
     <div className="space-y-3 pt-2">
       <p className="text-xs text-muted-foreground font-medium">
         {t("project:tasksKanban.reviewModal.directApproveNotice")}

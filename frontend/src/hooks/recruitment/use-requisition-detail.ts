@@ -3,6 +3,7 @@ import {
   getRequisitionStatusVariant,
 } from "@/config/entities/recruitment.config"
 import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
+import { QUERY_PARAMS } from "@/config/system.config"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { i18n } from "@/i18n"
@@ -82,7 +83,9 @@ export function useRequisitionDetail() {
   const queryClient = useQueryClient()
 
   const [search, setSearch] = useState("")
-  const [isPostingOpen, setIsPostingOpen] = useState(searchParams.get("createPosting") === "1")
+  const [isPostingOpen, setIsPostingOpen] = useState(
+    searchParams.get(QUERY_PARAMS.CREATE_POSTING) === "1",
+  )
   const [selectedPosting, setSelectedPosting] = useState<IJobPosting | null>(null)
   const [selectedAppId, setSelectedAppId] = useState<string | null>(null)
 

@@ -6,6 +6,7 @@ interface IApiResponse<T> {
   status?: string
 }
 
+/** AI-generated task duration estimate and breakdown suggestion payload. */
 export interface ITaskEstimateAiSuggestion {
   employeeId: string
   fullName: string

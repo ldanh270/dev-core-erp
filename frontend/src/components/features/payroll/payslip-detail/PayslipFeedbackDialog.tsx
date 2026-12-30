@@ -10,13 +10,11 @@ import {
 } from "@/components/ui/dialog"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { useSubmitPayslipFeedback } from "@/hooks/payroll/use-my-payslips"
+import { usePayslipFeedbackDialog } from "@/hooks/payroll/use-payslip-feedback-dialog"
 import { useLocale } from "@/hooks/use-locale"
-import { toast } from "@/lib/toast"
 
-import { useEffect, useState } from "react"
-
-interface IPayslipFeedbackDialogProps {
+/** Props contract for `PayslipFeedbackDialog`. */
+export interface IPayslipFeedbackDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   payslipId: string
@@ -24,7 +22,10 @@ interface IPayslipFeedbackDialogProps {
 }
 
 /**
- * Dialog enabling employees to submit inquiries or dispute calculations on their payslip.
+ * Renders the modal dialog allowing employees to dispute attendance or calculation lines on a payslip.
+ * UI only; form state, reset lifecycle, and submission live in `usePayslipFeedbackDialog`.
+ *
+ * @param props - Modal visibility controls, payslip ID, and optional initial date (`IPayslipFeedbackDialogProps`).
  */
 export function PayslipFeedbackDialog({
   open,
@@ -33,47 +34,19 @@ export function PayslipFeedbackDialog({
   initialDate = "",
 }: IPayslipFeedbackDialogProps) {
   const { t } = useLocale()
-  const submitFeedback = useSubmitPayslipFeedback()
-  const [feedbackDate, setFeedbackDate] = useState(initialDate)
-  const [feedbackReason, setFeedbackReason] = useState("")
-  const [checkInAt, setCheckInAt] = useState("")
-  const [checkOutAt, setCheckOutAt] = useState("")
-
-  useEffect(() => {
-    if (open) {
-      setFeedbackDate(initialDate)
-      setFeedbackReason("")
-      setCheckInAt("")
-      setCheckOutAt("")
-    }
-  }, [open, initialDate])
-
-  const handleSubmit = () => {
-    if (!feedbackDate || !feedbackReason.trim()) {
-      toast.error(t("payroll:managementPayslips.payslipDetail.feedback.validationRequired"))
-      return
-    }
-    submitFeedback.mutate(
-      {
-        payslipId,
-        payload: {
-          date: feedbackDate,
-          reason: feedbackReason,
-          checkInAt: checkInAt || null,
-          checkOutAt: checkOutAt || null,
-        },
-      },
-      {
-        onSuccess: () => {
-          toast.success(t("payroll:managementPayslips.payslipDetail.feedback.submitSuccess"))
-          onOpenChange(false)
-        },
-        onError: () => {
-          toast.error(t("payroll:managementPayslips.payslipDetail.feedback.submitError"))
-        },
-      },
-    )
-  }
+  const {
+    feedbackDate,
+    setFeedbackDate,
+    feedbackReason,
+    setFeedbackReason,
+    checkInAt,
+    setCheckInAt,
+    checkOutAt,
+    setCheckOutAt,
+    isPending,
+    handleSubmit,
+    handleClose,
+  } = usePayslipFeedbackDialog({ open, onOpenChange, payslipId, initialDate })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -97,9 +70,7 @@ export function PayslipFeedbackDialog({
             <DatePicker
               id="payroll-feedback-date"
               value={feedbackDate || null}
-              onChange={(val) => {
-                setFeedbackDate(val || "")
-              }}
+              onChange={(val) => setFeedbackDate(val || "")}
               placeholder={t("payroll:managementPayslips.payslipDetail.feedback.datePlaceholder")}
             />
           </div>
@@ -143,31 +114,17 @@ export function PayslipFeedbackDialog({
             <Textarea
               id="payroll-feedback-reason"
               value={feedbackReason}
-              onChange={(event) => {
-                setFeedbackReason(event.target.value)
-              }}
+              onChange={(event) => setFeedbackReason(event.target.value)}
               placeholder={t("payroll:managementPayslips.payslipDetail.feedback.reasonPlaceholder")}
               className="min-h-24 resize-none rounded-xl"
             />
           </div>
         </div>
         <DialogFooter className="px-5 py-4 border-t border-border bg-muted/30">
-          <Button
-            variant="outline"
-            size="sm"
-            className="rounded-full"
-            onClick={() => {
-              onOpenChange(false)
-            }}
-          >
+          <Button variant="outline" size="sm" className="rounded-full" onClick={handleClose}>
             {t("common:actions.cancel")}
           </Button>
-          <Button
-            size="sm"
-            className="rounded-full"
-            onClick={handleSubmit}
-            disabled={submitFeedback.isPending}
-          >
+          <Button size="sm" className="rounded-full" onClick={handleSubmit} disabled={isPending}>
             {t("payroll:managementPayslips.payslipDetail.feedback.submitButton")}
           </Button>
         </DialogFooter>

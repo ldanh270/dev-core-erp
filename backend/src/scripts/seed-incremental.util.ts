@@ -5,7 +5,7 @@
 import { prisma } from "@/libs/database.ts"
 
 import { createEmptyContext, registry } from "./seeders/index.ts"
-import type { SeedContext } from "./seeders/seed-context.ts"
+import type { ISeedContext } from "./seeders/seed-context.ts"
 
 type OptionalPrismaCounters = typeof prisma & {
   employeeContract?: { count: () => Promise<number> }
@@ -15,7 +15,7 @@ type OptionalPrismaCounters = typeof prisma & {
 const prismaCounters = prisma as OptionalPrismaCounters
 
 /** Load FK ids and lookup maps from DB so downstream seeders can reference existing rows. */
-export async function hydrateSeedContext(context: SeedContext): Promise<SeedContext> {
+export async function hydrateSeedContext(context: ISeedContext): Promise<ISeedContext> {
   const admin = await prisma.employee.findFirst({ where: { username: "admin" } })
   if (!admin) {
     throw new Error("Missing admin account. Run: bun run seed:admin")
@@ -80,10 +80,6 @@ async function shouldSkipSeederInternal(name: string): Promise<boolean> {
 
     case "SalaryComponents":
       count = await prisma.salaryComponent.count()
-      return count > 0
-
-    case "SalaryVariables":
-      count = await prisma.salaryVariable.count()
       return count > 0
 
     case "PayslipTemplates":

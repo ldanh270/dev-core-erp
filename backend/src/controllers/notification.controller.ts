@@ -12,224 +12,117 @@ import {
   INotificationService,
   IPaginatedNotifications,
 } from "@/types/notification.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
 import { Response } from "express"
 
 /**
- * Handles notification HTTP requests and manages the SSE stream.
- * Validates input, delegates business logic to the service, and formats HTTP responses.
+ * HTTP controller for user notifications and real-time Server-Sent Events (SSE) delivery.
+ *
+ * @layer Controller
  */
 export class NotificationController {
-  constructor(private readonly service: INotificationService) {
-    // Inject the service so the controller remains independent of persistence details.
-  }
+  constructor(private readonly service: INotificationService) {}
 
+  /** Lists paginated notifications for the authenticated recipient. */
   list = async (
     req: IAuthRequest,
     res: Response<IApiResponse<IPaginatedNotifications>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Validate and transform pagination, notification type, and read-state query parameters.
+    const empId = requireAuthenticatedEmployeeId(req)
     const query = notificationQuerySchema.parse(req.query)
-
-    // List notifications for the authenticated employee, never using an employee ID from the client.
-    const result = await this.service.listNotifications(req.user.empId, query)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: result,
-      error: null,
-    })
+    const result = await this.service.listNotifications(empId, query)
+    return res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
+  /** Fetches a single notification belonging to the authenticated recipient. */
   getOne = async (
     req: IAuthRequest,
     res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Validate the notification ID before calling the service.
+    const empId = requireAuthenticatedEmployeeId(req)
     const { id } = notificationIdParamSchema.parse(req.params)
-
-    // Let the service load the notification and verify access for the current employee.
-    const notification = await this.service.getNotification(id, req.user.empId)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: notification,
-      error: null,
-    })
+    const notification = await this.service.getNotification(id, empId)
+    return res.status(HttpStatusCode.OK).json({ data: notification, error: null })
   }
 
+  /** Creates a new notification and broadcasts it to subscribed SSE clients. */
   create = async (
     req: IAuthRequest,
     res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Validate the request body against the schema before creating the notification.
+    requireAuthenticatedEmployeeId(req)
     const data = createNotificationSchema.parse(req.body)
-
-    // Let the service persist the notification and publish its real-time event.
     const notification = await this.service.createNotification(data)
-
-    return res.status(HttpStatusCode.CREATED).json({
-      data: notification,
-      error: null,
-    })
+    return res.status(HttpStatusCode.CREATED).json({ data: notification, error: null })
   }
 
+  /** Marks one recipient notification as read. */
   markAsRead = async (
     req: IAuthRequest,
     res: Response<IApiResponse<INotification>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Validate the notification ID before calling the service.
+    const empId = requireAuthenticatedEmployeeId(req)
     const { id } = notificationIdParamSchema.parse(req.params)
-
-    // Mark the notification as read for the current recipient after service-level authorization.
-    const updated = await this.service.markAsRead(id, req.user.empId)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: updated,
-      error: null,
-    })
+    const updated = await this.service.markAsRead(id, empId)
+    return res.status(HttpStatusCode.OK).json({ data: updated, error: null })
   }
 
+  /** Marks every unread notification for the authenticated recipient as read. */
   markAllAsRead = async (
     req: IAuthRequest,
     res: Response<IApiResponse<{ updatedCount: number }>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Mark all visible notifications as read and return the number of updates.
-    const result = await this.service.markAllAsRead(req.user.empId)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: result,
-      error: null,
-    })
+    const empId = requireAuthenticatedEmployeeId(req)
+    const result = await this.service.markAllAsRead(empId)
+    return res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
+  /** Dismisses/hides one notification from the authenticated recipient's inbox. */
   delete = async (
     req: IAuthRequest,
     res: Response<IApiResponse<{ success: boolean }>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Validate the notification ID before calling the service.
+    const empId = requireAuthenticatedEmployeeId(req)
     const { id } = notificationIdParamSchema.parse(req.params)
-
-    // Let the service verify access and hide the notification from this recipient's inbox.
-    await this.service.deleteNotification(id, req.user.empId)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: { success: true },
-      error: null,
-    })
+    await this.service.deleteNotification(id, empId)
+    return res.status(HttpStatusCode.OK).json({ data: { success: true }, error: null })
   }
 
+  /** Returns the authenticated recipient's current unread notification badge count. */
   getUnreadCount = async (
     req: IAuthRequest,
     res: Response<IApiResponse<{ count: number }>>,
   ): Promise<Response> => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    // Retrieve the employee's unread count for display in the frontend badge.
-    const count = await this.service.getUnreadCount(req.user.empId)
-
-    return res.status(HttpStatusCode.OK).json({
-      data: { count },
-      error: null,
-    })
+    const empId = requireAuthenticatedEmployeeId(req)
+    const count = await this.service.getUnreadCount(empId)
+    return res.status(HttpStatusCode.OK).json({ data: { count }, error: null })
   }
 
   /**
-   * Keeps the HTTP response open so the server can push notifications through SSE.
+   * Opens a persistent Server-Sent Events (SSE) stream for live notification delivery
+   * with periodic keep-alive comments and automatic cleanup on client disconnect.
    */
   stream = (req: IAuthRequest, res: Response): void => {
-    // Ensure authentication middleware attached the current user to the request.
-    if (!req.user) {
-      res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-      return
-    }
+    const empId = requireAuthenticatedEmployeeId(req)
 
-    // Use the authenticated employee ID to subscribe to the correct notification channel.
-    const empId = req.user.empId
-
-    // Configure the response as SSE, disable caching, and keep the connection open.
-    // X-Accel-Buffering tells Nginx to send data without buffering it.
     res.setHeader("Content-Type", "text/event-stream")
     res.setHeader("Cache-Control", "no-cache, no-transform")
     res.setHeader("Connection", "keep-alive")
     res.setHeader("X-Accel-Buffering", "no")
-
-    // Send headers immediately instead of waiting for the first notification.
     res.flushHeaders()
 
-    // Send a connection confirmation without exposing user data in the handshake.
     res.write(`data: ${JSON.stringify({ type: "connected" })}\n\n`)
 
-    // Subscribe to notifications and retain the unsubscribe callback for cleanup.
     const unsubscribe = this.service.subscribeToStream(empId, (notification) => {
-      // Encode each notification as JSON and terminate it with the SSE line ending.
       res.write(`data: ${JSON.stringify(notification)}\n\n`)
     })
 
-    // Send periodic heartbeats to prevent timeouts while no notification is available.
     const keepAliveTimer = setInterval(() => {
-      // A line starting with ":" is an SSE comment and does not trigger onmessage.
       res.write(": keep-alive\n\n")
     }, NOTIFICATION_STREAM_CONFIG.KEEP_ALIVE_INTERVAL_MS)
 
-    // Attach resource cleanup to the request close event.
     req.on("close", () => {
-      // Stop the heartbeat and remove listeners to release resources.
       clearInterval(keepAliveTimer)
       unsubscribe()
     })

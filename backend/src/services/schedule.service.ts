@@ -1,5 +1,6 @@
 import { WEEKLY_SCHEDULE_PLANNING } from "@/configs/entities/attendance.config.ts"
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
   IShiftScheduleWithDays,
@@ -34,9 +35,9 @@ import { buildPlannedWeek } from "@/utils/schedule/build-planned-week.util.ts"
  */
 export class ScheduleService implements IScheduleService {
   constructor(
-    private scheduleRepo: IShiftScheduleRepository,
-    private employeeShiftRepo: IEmployeeShiftRepository,
-    private workingShiftRepo?: IWorkingShiftRepository,
+    private readonly scheduleRepo: IShiftScheduleRepository,
+    private readonly employeeShiftRepo: IEmployeeShiftRepository,
+    private readonly workingShiftRepo?: IWorkingShiftRepository,
   ) {}
 
   async assignSchedule(data: IAssignShiftScheduleDTO): Promise<IShiftScheduleWithTemplate> {
@@ -198,7 +199,7 @@ export class ScheduleService implements IScheduleService {
           throw new AppError(
             ATTENDANCE_ERROR_MESSAGES.SHIFT_OVERLAP_CONFLICT,
             HttpStatusCode.CONFLICT,
-            "ScheduleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -231,7 +232,11 @@ export class ScheduleService implements IScheduleService {
 
   async generateShifts(data: IGenerateShiftsDTO): Promise<IGenerateShiftsResult> {
     if (!data.createdById) {
-      throw new AppError("Thiếu thông tin người thực hiện", HttpStatusCode.BAD_REQUEST, "service")
+      throw new AppError(
+        "Thiếu thông tin người thực hiện",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.SERVICE,
+      )
     }
 
     const { start, end } = this.parseDateRange(data.startDate, data.endDate)
@@ -273,7 +278,7 @@ export class ScheduleService implements IScheduleService {
       throw new AppError(
         "Ngày kết thúc phải sau ngày bắt đầu",
         HttpStatusCode.BAD_REQUEST,
-        "service",
+        ErrorLayer.SERVICE,
       )
     }
     return { start, end }

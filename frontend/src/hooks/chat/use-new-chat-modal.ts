@@ -62,8 +62,8 @@ export function useNewChatModal({
         .then((results) => {
           if (isMounted) setEmployees(results)
         })
-        .catch((error: unknown) => {
-          console.error("Failed to search employees:", error)
+        .catch(() => {
+          // Keep employee search non-blocking when autocomplete lookup fails transiently.
         })
         .finally(() => {
           if (isMounted) setIsLoading(false)
@@ -113,23 +113,23 @@ export function useNewChatModal({
   }, [groupTitle, onClose, onCreateGroup, selectedMembers])
 
   /**
-   * Wrapper for direct partner selection with error logging.
+   * Triggers direct partner conversation creation safely from a synchronous click handler.
    */
   const selectDirectFromClick = useCallback(
     (employeeId: string) => {
-      void selectDirect(employeeId).catch((error: unknown) => {
-        console.error("Failed to create direct conversation:", error)
+      void selectDirect(employeeId).catch(() => {
+        // Error notification is surfaced by the underlying mutation hook.
       })
     },
     [selectDirect],
   )
 
   /**
-   * Wrapper for group creation with error logging.
+   * Triggers group conversation creation safely from a synchronous button click handler.
    */
   const createGroupFromClick = useCallback(() => {
-    void createGroup().catch((error: unknown) => {
-      console.error("Failed to create group conversation:", error)
+    void createGroup().catch(() => {
+      // Error notification is surfaced by the underlying mutation hook.
     })
   }, [createGroup])
 

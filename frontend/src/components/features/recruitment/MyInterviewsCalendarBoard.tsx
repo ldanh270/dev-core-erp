@@ -7,7 +7,10 @@ import {
 } from "@/components/common"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { INTERVIEW_FORMAT_LABELS } from "@/config/entities/recruitment.config"
+import {
+  INTERVIEW_FORMAT_LABELS,
+  INTERVIEW_ROUND_STATUS,
+} from "@/config/entities/recruitment.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
@@ -27,13 +30,13 @@ const WEEKDAY_KEYS = [
 ] as const
 
 function getStatusPillInfo(status: string) {
-  if (status === "COMPLETED") {
+  if (status === INTERVIEW_ROUND_STATUS.COMPLETED) {
     return {
       labelKey: "recruitment:interviewsOffers.myInterviews.calendar.statusDone" as const,
       variant: "success" as const,
     }
   }
-  if (status === "CANCELLED") {
+  if (status === INTERVIEW_ROUND_STATUS.CANCELLED) {
     return {
       labelKey: "recruitment:interviewsOffers.myInterviews.calendar.statusCancelled" as const,
       variant: "danger" as const,

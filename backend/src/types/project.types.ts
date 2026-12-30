@@ -1,5 +1,7 @@
 import { PROJECT_STATUS, TASK_CREATION_POLICY } from "@/configs/entities/project.config.ts"
 
+import type { ProjectRole } from "@prisma/client"
+
 import { ITask, TaskTracker } from "./task.types.ts"
 
 /**
@@ -134,7 +136,7 @@ export interface IProjectRepository {
     projectId: string,
     employeeId: string,
   ): Promise<{ hourlyRate: number | null; workMode: string; roleId: string | null } | null>
-  getMembers(projectId: string): Promise<any[]>
+  getMembers(projectId: string): Promise<IProjectMemberDto[]>
   getGanttData(projectId: string): Promise<IGanttDataDto>
   /** Onsite PT only — AttendanceService uses this to allow GPS check-in. */
   hasActiveOnsiteMembership(employeeId: string): Promise<boolean>
@@ -143,6 +145,25 @@ export interface IProjectRepository {
     employeeId: string,
     data: { hourlyRate?: number | null; workMode?: string; roleId?: string | null },
   ): Promise<boolean>
+}
+
+/** Projected active project member row including optional employee and role metadata. */
+export interface IProjectMemberDto {
+  id: string
+  projectId: string
+  employeeId: string
+  hourlyRate: number | null
+  workMode: string
+  roleId: string | null
+  role: ProjectRole | null
+  joinedAt: Date
+  removedAt: Date | null
+  employee?: {
+    id: string
+    fullName: string
+    email: string
+    position: string | null
+  }
 }
 
 export interface IGanttMemberDto {
@@ -182,7 +203,7 @@ export interface IProjectService {
     options?: { hourlyRate?: number | null; workMode?: string; roleId?: string | null },
   ): Promise<boolean>
   removeMember(projectId: string, employeeId: string, userId: string): Promise<boolean>
-  getMembers(projectId: string, userId: string): Promise<any[]>
+  getMembers(projectId: string, userId: string): Promise<IProjectMemberDto[]>
   getGanttData(projectId: string, userId: string): Promise<IGanttDataDto>
   updateMember(
     projectId: string,

@@ -1,9 +1,8 @@
-import { APP_ROLE } from "@/configs/entities/employee.config.ts"
 import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { AttendanceController } from "@/controllers/attendance.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
-import { requirePermission, requireRole } from "@/middlewares/permission.middleware.ts"
+import { requirePermission } from "@/middlewares/permission.middleware.ts"
 import { PrismaAttendancePunchRepository } from "@/repositories/attendance-punch.repository.ts"
 import { PrismaAttendanceRepository } from "@/repositories/attendance.repository.ts"
 import { PrismaEmployeeShiftRepository } from "@/repositories/employee-shift.repository.ts"
@@ -52,11 +51,10 @@ attendanceRoutes.get(
   controller.exportReport,
 )
 
-/** Admin-only workforce matrix; employee self-service continues to use the base record route. */
+/** Workforce matrix gated by `attendance.read.all`; personal self-service uses the base record route. */
 attendanceRoutes.get(
   "/matrix",
-  requirePermission(PERMISSION_CODE.ATTENDANCE_READ),
-  requireRole(APP_ROLE.ADMIN),
+  requirePermission(PERMISSION_CODE.ATTENDANCE_READ_ALL),
   controller.queryMatrix,
 )
 

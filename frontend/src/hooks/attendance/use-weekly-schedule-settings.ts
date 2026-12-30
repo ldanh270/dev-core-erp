@@ -8,6 +8,9 @@ import type { IWeeklyScheduleSettings } from "@/types/attendance.types"
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/**
+ * Queries and updates automated weekly shift-schedule generation settings.
+ */
 export function useWeeklyScheduleSettings() {
   return useQuery({
     queryKey: WEEKLY_SCHEDULE_QUERY_KEYS.SETTINGS,
@@ -19,6 +22,7 @@ export function useWeeklyScheduleSettings() {
   })
 }
 
+/** TanStack Query mutation hook to update weekly schedule settings and invalidate dependent cached queries. */
 export function useUpdateWeeklyScheduleSettings() {
   const queryClient = useQueryClient()
   return useMutation({

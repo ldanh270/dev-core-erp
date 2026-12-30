@@ -1,4 +1,7 @@
+import { ADMIN_LOCKOUT_GUARD_PERMISSIONS } from "@/configs/entities/permission.config.ts"
 import { SORT_ORDER } from "@/configs/system/db.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { ROLE_ERROR_CODES } from "@/constants/permission.constants.ts"
 import {
   IAppRole,
@@ -9,6 +12,7 @@ import {
   IRoleRepository,
   IUpdateRoleDto,
 } from "@/types"
+import { AppError } from "@/utils/error.util.ts"
 
 import { Prisma, AppRole as PrismaAppRole, PrismaClient } from "@prisma/client"
 
@@ -47,7 +51,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       description: role.description,
       isSystem: role.isSystem,
       isActive: role.isActive,
-      isAdministrative: role.isAdministrative,
       isDefault: role.isDefault,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
@@ -219,7 +222,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
           name: data.name,
           description: data.description || null,
           createdBy: data.createdBy || null,
-          isAdministrative: data.isAdministrative || false,
           isDefault: data.isDefault || false,
         },
       })
@@ -243,26 +245,34 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
 
       // If deactivating the role or disabling default role, enforce locks & checks
       if (data.isActive === false && record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DEACTIVATE_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DEACTIVATE_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
       if (data.isDefault === false && record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DISABLE_ONLY_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DISABLE_ONLY_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       if (data.isActive === false) {
-        // Locking is based on the case-normalized role name "admin" because the unique constraint on the name field is case-sensitive, allowing different cases like "Admin" and "admin" to coexist. Normalized lock LOWER(TRIM(name)) = 'admin' ensures deactivating/deleting any of these active roles named "Admin" (case-insensitively) will acquire a lock on ALL of them, preventing race conditions.
         await tx.$executeRaw`
-          SELECT id FROM roles 
-          WHERE LOWER(TRIM(name)) = 'admin' 
-            AND "deletedAt" IS NULL 
+          SELECT id FROM roles
+          WHERE "deletedAt" IS NULL
           FOR UPDATE
         `
 
-        if (record.name.trim().toLowerCase() === "admin") {
-          const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
-          if (remainingAdminUsers === 0) {
-            throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
-          }
+        const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
+        if (remainingAdminUsers === 0) {
+          throw new AppError(
+            ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.REPOSITORY,
+          )
         }
       }
 
@@ -280,7 +290,6 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
           description: data.description,
           isActive: data.isActive,
           updatedBy: data.updatedBy,
-          isAdministrative: data.isAdministrative,
           isDefault: data.isDefault,
         },
       })
@@ -312,20 +321,32 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
 
       // Verify system role protection
       if (record.isSystem) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_SYSTEM_PROTECTED)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_SYSTEM_PROTECTED,
+          HttpStatusCode.FORBIDDEN,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Verify deleting this role doesn't leave the system with 0 active admins
       if (record.name.trim().toLowerCase() === "admin") {
         const remainingAdminUsers = await this.countRemainingAdminUsers(id, tx)
         if (remainingAdminUsers === 0) {
-          throw new Error(ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN)
+          throw new AppError(
+            ROLE_ERROR_CODES.CANNOT_REMOVE_LAST_ADMIN,
+            HttpStatusCode.CONFLICT,
+            ErrorLayer.REPOSITORY,
+          )
         }
       }
 
       // Verify deleting this role doesn't remove the default role
       if (record.isDefault) {
-        throw new Error(ROLE_ERROR_CODES.CANNOT_DELETE_DEFAULT_ROLE)
+        throw new AppError(
+          ROLE_ERROR_CODES.CANNOT_DELETE_DEFAULT_ROLE,
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Check employee assignments
@@ -333,7 +354,11 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
         where: { roleId: id },
       })
       if (employeesCount > 0) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_ASSIGNED_EMPLOYEE)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_ASSIGNED_EMPLOYEE,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       // Check permission assignments
@@ -341,7 +366,11 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
         where: { roleId: id },
       })
       if (permissionsCount > 0) {
-        throw new Error(ROLE_ERROR_CODES.ROLE_ASSIGNED_PERMISSION)
+        throw new AppError(
+          ROLE_ERROR_CODES.ROLE_ASSIGNED_PERMISSION,
+          HttpStatusCode.CONFLICT,
+          ErrorLayer.REPOSITORY,
+        )
       }
 
       await tx.appRole.update({
@@ -395,23 +424,31 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
       where: {
         status: "ACTIVE",
         deletedAt: null,
-        employeeRoles: {
-          some: {
-            role: {
-              name: { equals: "Admin", mode: "insensitive" },
-              isActive: true,
-              deletedAt: null,
-              id: { not: roleId },
+        AND: ADMIN_LOCKOUT_GUARD_PERMISSIONS.map((code) => ({
+          employeeRoles: {
+            some: {
+              role: {
+                isActive: true,
+                deletedAt: null,
+                id: { not: roleId },
+                permissions: {
+                  some: {
+                    permission: {
+                      code,
+                      isActive: true,
+                      deletedAt: null,
+                    },
+                  },
+                },
+              },
             },
           },
-        },
+        })),
       },
     })
   }
 
-  /**
-   * Performs operations for mapPermissionToDomain.
-   */
+  /** Maps a Prisma permission record into the domain `IPermission` projection. */
   private mapPermissionToDomain(permission: Prisma.PermissionGetPayload<object>): IPermission {
     return {
       id: permission.id,
@@ -429,9 +466,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     }
   }
 
-  /**
-   * Performs operations for findPermissionsByRoleId.
-   */
+  /** Lists all non-deleted permissions currently granted to `roleId`. */
   async findPermissionsByRoleId(roleId: string): Promise<IPermission[]> {
     const rolePermissions = await this.prisma.rolePermission.findMany({
       where: {
@@ -447,9 +482,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return rolePermissions.map((rp) => this.mapPermissionToDomain(rp.permission))
   }
 
-  /**
-   * Performs operations for assignPermission.
-   */
+  /** Idempotently links `permissionId` to `roleId`, reporting whether a new assignment row was created. */
   async assignPermission(
     roleId: string,
     permissionId: string,
@@ -476,9 +509,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return { success: true, created: true }
   }
 
-  /**
-   * Performs operations for revokePermission.
-   */
+  /** Removes the role-permission join row if present, returning `false` when already absent. */
   async revokePermission(roleId: string, permissionId: string): Promise<boolean> {
     const existing = await this.prisma.rolePermission.findUnique({
       where: {
@@ -502,9 +533,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return true
   }
 
-  /**
-   * Performs operations for updatePermissions.
-   */
+  /** Atomically replaces a role's full permission set under a `FOR UPDATE` row lock. */
   async updatePermissions(
     roleId: string,
     permissionIds: string[],
@@ -526,6 +555,53 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
           })),
         })
       }
+    })
+  }
+
+  /**
+   * Looks up a single active, non-deleted permission by ID.
+   *
+   * @param permissionId - CUID of the permission to verify.
+   * @returns Minimal permission projection, or `null` if missing or inactive.
+   */
+  async findActivePermissionById(
+    permissionId: string,
+  ): Promise<{ id: string; code: string } | null> {
+    return this.prisma.permission.findFirst({
+      where: { id: permissionId, deletedAt: null, isActive: true },
+      select: { id: true, code: true },
+    })
+  }
+
+  /**
+   * Looks up a non-deleted permission by ID regardless of active flag.
+   *
+   * @param permissionId - CUID of the permission being revoked.
+   * @returns Minimal permission projection, or `null` if soft-deleted or absent.
+   */
+  async findPermissionById(permissionId: string): Promise<{ id: string; code: string } | null> {
+    return this.prisma.permission.findFirst({
+      where: { id: permissionId, deletedAt: null },
+      select: { id: true, code: true },
+    })
+  }
+
+  /**
+   * Batch-fetches active, non-deleted permissions matching the requested ID list.
+   *
+   * @param permissionIds - Array of permission CUIDs to validate.
+   * @returns Matching active permission projections.
+   */
+  async findActivePermissionsByIds(
+    permissionIds: string[],
+  ): Promise<Array<{ id: string; code: string }>> {
+    return this.prisma.permission.findMany({
+      where: {
+        id: { in: permissionIds },
+        deletedAt: null,
+        isActive: true,
+      },
+      select: { id: true, code: true },
     })
   }
 }

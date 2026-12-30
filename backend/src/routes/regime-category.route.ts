@@ -6,6 +6,7 @@ import { RegimeCategoryService } from "@/services/regime-category.service.ts"
 
 import express from "express"
 
+/** Express router mounting special-regime category lookup and administration endpoints. */
 const regimeCategoryRoutes = express.Router()
 
 const repository = new PrismaRegimeCategoryRepository(prisma)

@@ -1,9 +1,9 @@
-import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository"
-import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository"
-import { recruitmentApplicationService } from "@/services/recruitment-application.service"
-import { RecruitmentOfferService } from "@/services/recruitment-offer.service"
+import { recruitmentApplicationRepository } from "@/repositories/recruitment-application.repository.ts"
+import { recruitmentOfferRepository } from "@/repositories/recruitment-offer.repository.ts"
+import { recruitmentApplicationService } from "@/services/recruitment-application.service.ts"
+import { RecruitmentOfferService } from "@/services/recruitment-offer.service.ts"
 
-jest.mock("@/repositories/recruitment-offer.repository", () => ({
+jest.mock("@/repositories/recruitment-offer.repository.ts", () => ({
   recruitmentOfferRepository: {
     findByApplication: jest.fn(),
     create: jest.fn(),
@@ -13,13 +13,13 @@ jest.mock("@/repositories/recruitment-offer.repository", () => ({
   },
 }))
 
-jest.mock("@/repositories/recruitment-application.repository", () => ({
+jest.mock("@/repositories/recruitment-application.repository.ts", () => ({
   recruitmentApplicationRepository: {
     findById: jest.fn(),
   },
 }))
 
-jest.mock("@/services/recruitment-application.service", () => ({
+jest.mock("@/services/recruitment-application.service.ts", () => ({
   recruitmentApplicationService: {
     findById: jest.fn(),
     updateStatus: jest.fn(),

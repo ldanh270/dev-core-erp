@@ -1,3 +1,4 @@
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
 import { PositionController } from "@/controllers/position.controller.ts"
 import { prisma } from "@/libs/database.ts"
 import { authenticate } from "@/middlewares/auth.middleware.ts"
@@ -31,19 +32,19 @@ positionRoutes.get("/:id", controller.getOne as express.RequestHandler)
 
 positionRoutes.post(
   "/",
-  requirePermission("permission.create"),
+  requirePermission(PERMISSION_CODE.PERMISSION_CREATE),
   controller.create as express.RequestHandler,
 )
 
 positionRoutes.put(
   "/:id",
-  requirePermission("permission.update"),
+  requirePermission(PERMISSION_CODE.PERMISSION_UPDATE),
   controller.update as express.RequestHandler,
 )
 
 positionRoutes.delete(
   "/:id",
-  requirePermission("permission.delete"),
+  requirePermission(PERMISSION_CODE.PERMISSION_DELETE),
   controller.delete as express.RequestHandler,
 )
 

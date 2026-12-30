@@ -1,6 +1,10 @@
 import { PageCard } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
-import { APPLICATION_STATUS_LABELS } from "@/config/entities/recruitment.config"
+import {
+  APPLICATION_STATUS_LABELS,
+  INTERVIEW_RESULT,
+  RECRUITMENT_APPLICATION_STATUS,
+} from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
 import type {
@@ -98,7 +102,8 @@ export function ApplicationPipelineStepper({
       <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1">
         {stagesList.map((stg: IPipelineStageItem, idx: number) => {
           const isCurrent = idx === activeIdx
-          const isPast = idx < activeIdx || application.status === "HIRED"
+          const isPast =
+            idx < activeIdx || application.status === RECRUITMENT_APPLICATION_STATUS.HIRED
 
           const normalizedStageName = stg.name.toLowerCase()
           const viInterviewKeyword = i18n
@@ -140,14 +145,14 @@ export function ApplicationPipelineStepper({
 
                 {linkedRound ? (
                   <div className="mt-0.5 flex items-center gap-1">
-                    {linkedRound.result === "PASS" ? (
+                    {linkedRound.result === INTERVIEW_RESULT.PASS ? (
                       <Badge
                         variant="outline"
                         className="rounded-full border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0 text-[9px] font-bold text-emerald-600"
                       >
                         {t("recruitment:candidatesKanban.applicationDetail.pipeline.roundPassed")}
                       </Badge>
-                    ) : linkedRound.result === "FAIL" ? (
+                    ) : linkedRound.result === INTERVIEW_RESULT.FAIL ? (
                       <Badge
                         variant="outline"
                         className="rounded-full border-destructive/30 bg-destructive/10 px-1.5 py-0 text-[9px] font-bold text-destructive"

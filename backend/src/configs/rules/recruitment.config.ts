@@ -4,7 +4,7 @@ import {
   BGC_STATUS,
   RECRUITMENT_APPLICATION_STATUS,
   TERMINAL_APPLICATION_STATUSES,
-} from "@/configs/entities/recruitment.config"
+} from "@/configs/entities/recruitment.config.ts"
 
 // Type Aliases
 
@@ -17,6 +17,7 @@ type BgcStatus = (typeof BGC_STATUS)[keyof typeof BGC_STATUS]
 type ApplicationStatus =
   (typeof RECRUITMENT_APPLICATION_STATUS)[keyof typeof RECRUITMENT_APPLICATION_STATUS]
 
+/** Allowed state-machine transitions for each recruitment application lifecycle status. */
 export const APPLICATION_STATUS_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
   [RECRUITMENT_APPLICATION_STATUS.NEW]: [
     RECRUITMENT_APPLICATION_STATUS.REVIEWING,
@@ -64,23 +65,40 @@ export const APPLICATION_STATUS_TRANSITIONS: Record<ApplicationStatus, Applicati
   [RECRUITMENT_APPLICATION_STATUS.CANDIDATE_WITHDREW]: [],
 }
 
-// Check if transition is valid
+/**
+ * Validates whether a recruitment application is allowed to move between two lifecycle statuses.
+ *
+ * @param from - Current persisted application status.
+ * @param to - Requested destination status.
+ * @returns `true` when the state machine permits the transition.
+ */
 export function canTransitionApplicationStatus(
   from: ApplicationStatus,
   to: ApplicationStatus,
 ): boolean {
   // from is typed as ApplicationStatus (key of the map), so the lookup is safe.
-  // eslint-disable-next-line security/detect-object-injection
+  // eslint-disable-next-line security/detect-object-injection -- Dynamic status transition lookup against static enum map
   return new Map(Object.entries(APPLICATION_STATUS_TRANSITIONS)).get(from)?.includes(to) ?? false
 }
 
-// Get all possible next statuses
+/**
+ * Returns the list of valid next lifecycle statuses reachable from the given application status.
+ *
+ * @param status - Current application status.
+ * @returns Permitted successor statuses (empty array for terminal states).
+ */
 export function getNextApplicationStatuses(status: ApplicationStatus): ApplicationStatus[] {
   // status is typed as ApplicationStatus (key of the map), so the lookup is safe.
-  // eslint-disable-next-line security/detect-object-injection
+  // eslint-disable-next-line security/detect-object-injection -- Dynamic status transition lookup against static enum map
   return new Map(Object.entries(APPLICATION_STATUS_TRANSITIONS)).get(status) || []
 }
 
+/**
+ * Determines whether an application has reached a final, non-transitionable status (e.g. HIRED, REJECTED).
+ *
+ * @param status - Application status to inspect.
+ * @returns `true` if no further status transitions are permitted.
+ */
 export function isTerminalApplicationStatus(status: ApplicationStatus): boolean {
   return (TERMINAL_APPLICATION_STATUSES as readonly ApplicationStatus[]).includes(status)
 }
@@ -164,7 +182,12 @@ export const BGC_CHECKS: Record<BgcGroup, IBgcCheckDefinition[]> = {
   ],
 }
 
-// Get BGC group for position level
+/**
+ * Maps a free-text position level (e.g. Junior, Senior, Director) to its required background-check tier.
+ *
+ * @param positionLevel - Position seniority label (case-insensitive).
+ * @returns Background check group code (`A` through `D`).
+ */
 export function getBgcGroupForLevel(positionLevel: string): (typeof BGC_GROUPS)[number] {
   const level = positionLevel.toLowerCase()
 

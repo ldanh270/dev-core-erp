@@ -1,17 +1,27 @@
-import { PERMISSION_CODE } from "@/configs/entities/permission.config"
-import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config"
-import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config"
-import { prisma } from "@/libs/database"
+import { PERMISSION_CODE } from "@/configs/entities/permission.config.ts"
+import { RECRUITMENT_PIPELINE_STAGE_TEMPLATE } from "@/configs/entities/recruitment.config.ts"
+import { GOOGLE_FORM_DEFAULT_FIELDS } from "@/configs/rules/google-form.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateJobRequisitionInput,
   IListRequisitionsQuery,
   IUpdateJobRequisitionInput,
-} from "@/types/recruitment.types"
-import { generateRequisitionCode } from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
+import { generateRequisitionCode } from "@/types/recruitment.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import { type EmployeeType, Prisma, type PrismaClient } from "@prisma/client"
 
-export class JobRequisitionRepository {
+/**
+ * Prisma-backed repository managing job requisitions, unique code generation, approver lookup,
+ * and requisition-scoped Kanban pipeline stages.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaJobRequisitionRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateJobRequisitionInput, requestedById: string): Promise<{ id: string }> {
@@ -57,7 +67,11 @@ export class JobRequisitionRepository {
           throw error
       }
     }
-    throw new Error("Không thể tạo mã yêu cầu tuyển dụng")
+    throw new AppError(
+      "Không thể tạo mã yêu cầu tuyển dụng",
+      HttpStatusCode.CONFLICT,
+      ErrorLayer.REPOSITORY,
+    )
   }
 
   async findById(id: string) {
@@ -193,7 +207,13 @@ export class JobRequisitionRepository {
           where: { id: fallbackStageId, requisitionId },
         }),
       ])
-      if (stage.id === fallback.id) throw new Error("Giai đoạn thay thế không hợp lệ")
+      if (stage.id === fallback.id) {
+        throw new AppError(
+          "Giai đoạn thay thế không hợp lệ",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       await tx.recruitmentApplication.updateMany({
         where: { pipelineStageId: stage.id, requisitionId },
         data: { pipelineStageId: fallback.id },
@@ -230,8 +250,13 @@ export class JobRequisitionRepository {
         stages.length !== stageIds.length ||
         new Set(stageIds).size !== stageIds.length ||
         stages.some((stage) => !stageIds.includes(stage.id))
-      )
-        throw new Error("Danh sách thứ tự giai đoạn không hợp lệ")
+      ) {
+        throw new AppError(
+          "Danh sách thứ tự giai đoạn không hợp lệ",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
       await Promise.all(
         stages.map((stage, index) =>
           tx.recruitmentPipelineStage.update({
@@ -496,4 +521,4 @@ export class JobRequisitionRepository {
   }
 }
 
-export const jobRequisitionRepository = new JobRequisitionRepository()
+export const jobRequisitionRepository = new PrismaJobRequisitionRepository()

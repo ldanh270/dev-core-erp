@@ -1,3 +1,7 @@
+/**
+ * Unified part-time availability utility module combining week-window eligibility rules
+ * with schedule form mapping, slot validation, and issue-collection helpers.
+ */
 export {
   getEarliestRequestableWeekStart,
   clampToEarliestRequestableWeek,

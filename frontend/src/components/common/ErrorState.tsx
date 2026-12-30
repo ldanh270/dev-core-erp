@@ -17,7 +17,7 @@ export interface IErrorStateProps {
   description?: string
   /** Optional caught error object used to derive a fallback description. */
   error?: unknown
-  /** Optional retry callback that renders a "Thử lại" action button. */
+  /** Optional retry callback that renders a localized retry action button. */
   onRetry?: () => void
   /** Custom label for the retry button. */
   retryLabel?: string

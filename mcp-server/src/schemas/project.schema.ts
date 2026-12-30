@@ -14,6 +14,7 @@ import {
 const ProjectStatusEnum = z.enum(PROJECT_STATUSES)
 const TaskCreationPolicyEnum = z.enum(TASK_CREATION_POLICIES)
 
+/** Validation schema for creating a project with required tech stack and optional timeline. */
 export const CreateProjectSchema = z
   .object({
     name: z.string().min(2).max(100),
@@ -27,6 +28,7 @@ export const CreateProjectSchema = z
   })
   .strict()
 
+/** Validation schema for partially updating project metadata, timeline, or team leader. */
 export const UpdateProjectSchema = z
   .object({
     name: z.string().min(2).max(100).optional(),
@@ -41,6 +43,7 @@ export const UpdateProjectSchema = z
   })
   .strict()
 
+/** Validation schema for paginated, searchable, and sortable project listings. */
 export const ListProjectsSchema = z
   .object({
     page: z.number().int().positive().optional(),
@@ -57,6 +60,7 @@ const TaskTrackerEnum = z.enum(TASK_TRACKERS)
 const TaskStatusEnum = z.enum(TASK_STATUSES)
 const TaskPriorityEnum = z.enum(TASK_PRIORITIES)
 
+/** Validation schema for creating a task under a specific project. */
 export const CreateTaskSchema = z
   .object({
     projectId: z.string(),
@@ -74,6 +78,7 @@ export const CreateTaskSchema = z
   })
   .strict()
 
+/** Validation schema for partially updating task attributes, progress, or dates. */
 export const UpdateTaskSchema = z
   .object({
     title: z.string().min(2).max(150).optional(),
@@ -91,6 +96,7 @@ export const UpdateTaskSchema = z
   })
   .strict()
 
+/** Validation schema for paginated, multi-criteria task listings. */
 export const ListTasksSchema = z
   .object({
     projectId: z.string().optional(),
@@ -111,6 +117,7 @@ export const ListTasksSchema = z
 const ActivityEnum = z.enum(SPENT_TIME_ACTIVITIES)
 const WorkTimeTypeEnum = z.enum(SPENT_TIME_WORK_TIME_TYPES)
 
+/** Validation schema for recording work hours (`0.01-24`) against a task. */
 export const LogSpentTimeSchema = z
   .object({
     taskId: z.string(),
@@ -123,6 +130,7 @@ export const LogSpentTimeSchema = z
   })
   .strict()
 
+/** Validation schema for editing a previously logged spent-time record. */
 export const UpdateSpentTimeSchema = z
   .object({
     date: z.string().datetime().optional(),
@@ -133,6 +141,7 @@ export const UpdateSpentTimeSchema = z
   })
   .strict()
 
+/** Validation schema for filtering spent-time entries by task, employee, project, or date range. */
 export const ListSpentTimesSchema = z
   .object({
     taskId: z.string().optional(),
@@ -143,15 +152,29 @@ export const ListSpentTimesSchema = z
   })
   .strict()
 
-// Inferred types
+/** Inferred payload for creating a project. */
 export type CreateProjectInput = z.infer<typeof CreateProjectSchema>
+
+/** Inferred partial payload for updating a project. */
 export type UpdateProjectInput = z.infer<typeof UpdateProjectSchema>
+
+/** Inferred query filter parameters for listing projects. */
 export type ListProjectsInput = z.infer<typeof ListProjectsSchema>
 
+/** Inferred payload for creating a task. */
 export type CreateTaskInput = z.infer<typeof CreateTaskSchema>
+
+/** Inferred partial payload for updating a task. */
 export type UpdateTaskInput = z.infer<typeof UpdateTaskSchema>
+
+/** Inferred query filter parameters for listing tasks. */
 export type ListTasksInput = z.infer<typeof ListTasksSchema>
 
+/** Inferred payload for logging work hours on a task. */
 export type LogSpentTimeInput = z.infer<typeof LogSpentTimeSchema>
+
+/** Inferred partial payload for updating a spent-time log. */
 export type UpdateSpentTimeInput = z.infer<typeof UpdateSpentTimeSchema>
+
+/** Inferred query filter parameters for listing spent-time entries. */
 export type ListSpentTimesInput = z.infer<typeof ListSpentTimesSchema>

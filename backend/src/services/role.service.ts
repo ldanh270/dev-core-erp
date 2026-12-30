@@ -1,6 +1,6 @@
 import { PROTECTED_PERMISSIONS } from "@/configs/auth/auth.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { prisma } from "@/libs/database.ts"
 import {
   IAppRole,
   ICreateRoleDto,
@@ -24,7 +24,7 @@ export class RoleService implements IRoleService {
    * Initializes the service with the AppRole repository.
    * @param repository Concrete implementation of IRoleRepository.
    */
-  constructor(private repository: IRoleRepository) {}
+  constructor(private readonly repository: IRoleRepository) {}
 
   /**
    * Lists roles with pagination and filtering.
@@ -44,7 +44,7 @@ export class RoleService implements IRoleService {
   async getRole(id: string): Promise<IAppRole | null> {
     const role = await this.repository.findById(id)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return role
   }
@@ -64,7 +64,7 @@ export class RoleService implements IRoleService {
       throw new AppError(
         `Role with name '${trimmedName}' already exists.`,
         HttpStatusCode.CONFLICT,
-        "RoleService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -107,7 +107,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot rename the Admin role.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "SYSTEM_ROLE_PROTECTED",
         )
       }
@@ -120,7 +120,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot deactivate the last active Admin role assignment in the system.",
           HttpStatusCode.CONFLICT,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -136,7 +136,7 @@ export class RoleService implements IRoleService {
           throw new AppError(
             `Role with name '${trimmedName}' already exists.`,
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -177,21 +177,21 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Cannot deactivate the last active Admin role assignment in the system.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DEACTIVATE_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot deactivate the default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DISABLE_ONLY_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot disable the only default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -216,7 +216,7 @@ export class RoleService implements IRoleService {
       throw new AppError(
         "Cannot delete the Admin role.",
         HttpStatusCode.FORBIDDEN,
-        "RoleService",
+        ErrorLayer.SERVICE,
         "SYSTEM_ROLE_PROTECTED",
       )
     }
@@ -229,7 +229,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot delete the last admin role assignment in the system.",
           HttpStatusCode.CONFLICT,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -252,21 +252,21 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Cannot delete the last admin role assignment in the system.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DELETE_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot delete the default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "ROLE_SYSTEM_PROTECTED") {
           throw new AppError(
             "Cannot delete system roles.",
             HttpStatusCode.FORBIDDEN,
-            "RoleService",
+            ErrorLayer.SERVICE,
             "SYSTEM_ROLE_PROTECTED",
           )
         }
@@ -274,14 +274,14 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Role is assigned to one or more employees.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "ROLE_ASSIGNED_PERMISSION") {
           throw new AppError(
             "Role is assigned to one or more permissions.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -295,7 +295,7 @@ export class RoleService implements IRoleService {
   async getRolePermissions(roleId: string): Promise<IPermission[]> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return this.repository.findPermissionsByRoleId(roleId)
   }
@@ -310,26 +310,24 @@ export class RoleService implements IRoleService {
   ): Promise<{ success: boolean; created: boolean }> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
-    const permission = await prisma.permission.findFirst({
-      where: { id: permissionId, deletedAt: null, isActive: true },
-    })
+    const permission = await this.repository.findActivePermissionById(permissionId)
     if (!permission) {
       throw new AppError(
         "Permission not found or inactive",
         HttpStatusCode.NOT_FOUND,
-        "RoleService",
+        ErrorLayer.SERVICE,
       )
     }
 
     if (PROTECTED_PERMISSIONS.includes(permission.code) && actorId) {
       const actorContext = await authorizationService.getAuthorizationContext(actorId)
-      if (!actorContext.isDynamicAdmin) {
+      if (!actorContext.permissions.has(permission.code)) {
         throw new AppError(
-          "Only administrators can assign protected permissions.",
+          "You cannot grant a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "FORBIDDEN",
         )
       }
@@ -352,17 +350,15 @@ export class RoleService implements IRoleService {
    * Revokes a permission from a role while enforcing protected permission rules.
    */
   async revokePermission(roleId: string, permissionId: string, actorId?: string): Promise<boolean> {
-    const perm = await prisma.permission.findFirst({
-      where: { id: permissionId, deletedAt: null },
-    })
+    const perm = await this.repository.findPermissionById(permissionId)
 
     if (perm && PROTECTED_PERMISSIONS.includes(perm.code) && actorId) {
       const actorContext = await authorizationService.getAuthorizationContext(actorId)
-      if (!actorContext.isDynamicAdmin) {
+      if (!actorContext.permissions.has(perm.code)) {
         throw new AppError(
-          "Only administrators can revoke protected permissions.",
+          "You cannot revoke a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "FORBIDDEN",
         )
       }
@@ -391,7 +387,7 @@ export class RoleService implements IRoleService {
   ): Promise<void> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     // Find current permissions
@@ -400,19 +396,12 @@ export class RoleService implements IRoleService {
     // Check if all new permissionIds exist and are active
     let perms: { id: string; code: string }[] = []
     if (permissionIds.length > 0) {
-      perms = await prisma.permission.findMany({
-        where: {
-          id: { in: permissionIds },
-          deletedAt: null,
-          isActive: true,
-        },
-        select: { id: true, code: true },
-      })
+      perms = await this.repository.findActivePermissionsByIds(permissionIds)
       if (perms.length !== permissionIds.length) {
         throw new AppError(
           "One or more permissions not found or inactive",
           HttpStatusCode.NOT_FOUND,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -432,14 +421,15 @@ export class RoleService implements IRoleService {
         }
       }
 
-      const hasProtected = affectedCodes.some((code) => PROTECTED_PERMISSIONS.includes(code))
-      if (hasProtected) {
+      const protectedAffected = affectedCodes.filter((code) => PROTECTED_PERMISSIONS.includes(code))
+      if (protectedAffected.length > 0) {
         const actorContext = await authorizationService.getAuthorizationContext(actorId)
-        if (!actorContext.isDynamicAdmin) {
+        const missingOwn = protectedAffected.some((code) => !actorContext.permissions.has(code))
+        if (missingOwn) {
           throw new AppError(
-            "Only administrators can assign protected permissions.",
+            "You cannot modify protected permissions that you do not currently hold.",
             HttpStatusCode.FORBIDDEN,
-            "RoleService",
+            ErrorLayer.SERVICE,
             "FORBIDDEN",
           )
         }

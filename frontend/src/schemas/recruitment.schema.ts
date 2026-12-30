@@ -16,6 +16,7 @@ const optionalPositiveNumber = z.preprocess(
   z.coerce.number().positive().optional(),
 )
 
+/** Zod schema validating job requisition creation and editing form fields. */
 export const requisitionFormSchema = z
   .object({
     title: z

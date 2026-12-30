@@ -46,6 +46,7 @@ export const PROJECT_STATUS_LABELS: Record<(typeof PROJECT_STATUSES)[number], st
 
 export type ProjectStatusVariant = "success" | "warning" | "danger" | "info" | "neutral"
 
+/** Maps a project status enum value to its semantic badge/pill visual variant. */
 export function getProjectStatusVariant(status: string): ProjectStatusVariant {
   switch (status) {
     case PROJECT_STATUS.ACTIVE:
@@ -62,6 +63,7 @@ export function getProjectStatusVariant(status: string): ProjectStatusVariant {
   }
 }
 
+/** Resolves the localized display label for a project status enum value via i18n. */
 export function getProjectStatusLabel(status: string): string {
   switch (status.toUpperCase()) {
     case PROJECT_STATUS.PLANNING:
@@ -288,6 +290,7 @@ export const PROJECT_MEMBER_WORK_MODE_LABELS: Record<
 export type SpentTimeStatusValue = (typeof SPENT_TIME_STATUSES)[number]
 export type ProjectMemberWorkModeValue = (typeof PROJECT_MEMBER_WORK_MODES)[number]
 
+/** Resolves the localized display label for a spent time status enum value via i18n. */
 export function getSpentTimeStatusLabel(status: string): string {
   switch (status) {
     case SPENT_TIME_STATUS.PENDING:
@@ -301,6 +304,7 @@ export function getSpentTimeStatusLabel(status: string): string {
   }
 }
 
+/** Resolves the localized display label for a project member work mode enum value via i18n. */
 export function getProjectMemberWorkModeLabel(mode: string): string {
   switch (mode) {
     case PROJECT_MEMBER_WORK_MODE.REMOTE:

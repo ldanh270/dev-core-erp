@@ -3,13 +3,19 @@ import express from "express"
 import { createBot } from "./bot/index.js"
 import { env } from "./config/env.js"
 import { LlmService } from "./services/llm.service.js"
-import { McpService, type IMcpService } from "./services/mcp.service.js"
+import { type IMcpService, McpService } from "./services/mcp.service.js"
 import { RedisService } from "./services/redis.service.js"
 import { logger } from "./utils/logger.js"
 
 const MCP_CONNECTION_MAX_ATTEMPTS = 20
 const MCP_CONNECTION_RETRY_DELAY_MS = 1_000
 
+/**
+ * Retries MCP server tool discovery during startup until the server responds or attempts exhaust.
+ *
+ * @param mcp - MCP client service used to probe readiness.
+ * @throws {Error} Re-throws the final connection error after all retry attempts fail.
+ */
 const waitForMcpServer = async (mcp: IMcpService): Promise<void> => {
   for (let attempt = 1; attempt <= MCP_CONNECTION_MAX_ATTEMPTS; attempt += 1) {
     try {

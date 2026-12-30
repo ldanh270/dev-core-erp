@@ -57,6 +57,7 @@ export function getApplicantSourceLabel(value: string, locale?: SupportedLocale)
   }
 }
 
+/** Orchestrates candidate spreadsheet/CSV upload, client-side row validation, and batch intake submission. */
 export function useApplicantIntake() {
   const { t, locale } = useLocale()
   const fileRef = useRef<HTMLInputElement>(null)

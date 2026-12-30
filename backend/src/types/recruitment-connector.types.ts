@@ -1,5 +1,6 @@
-import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
+import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema.ts"
 
+/** Normalized candidate response row produced by an external recruitment channel connector. */
 export type ConnectorIntakeRow = ImportRecruitmentIntakeInput["rows"][number] & {
   externalResponseId: string
   responseData: Record<string, string>

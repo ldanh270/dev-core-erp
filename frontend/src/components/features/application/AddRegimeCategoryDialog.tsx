@@ -1,62 +1,37 @@
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { useRegimeCategories } from "@/hooks/attendance/use-regime-categories"
-import { useLocale } from "@/hooks/use-locale"
+import { useAddRegimeCategoryDialog } from "@/hooks/application/use-add-regime-category-dialog"
 import type { IRegimeCategory } from "@/lib/api/regime-category.api"
-import { toast } from "@/lib/toast"
 
-import { useState } from "react"
-
-interface IAddRegimeCategoryDialogProps {
+/** Props contract for `AddRegimeCategoryDialog`. */
+export interface IAddRegimeCategoryDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onCreated?: (category: IRegimeCategory) => void
 }
 
-/** Displays the form used to create a custom attendance regime category. */
+/**
+ * Renders the modal dialog for creating a custom attendance regime category.
+ * UI only; form state, validation, and creation mutation live in `useAddRegimeCategoryDialog`.
+ *
+ * @param props - Dialog open state, visibility callback, and optional creation listener (`IAddRegimeCategoryDialogProps`).
+ */
 export function AddRegimeCategoryDialog({
   open,
   onOpenChange,
   onCreated,
 }: IAddRegimeCategoryDialogProps) {
-  const { t } = useLocale()
-  const [name, setName] = useState("")
-  const [maxLateMinutes, setMaxLateMinutes] = useState<string>("")
-  const [maxEarlyMinutes, setMaxEarlyMinutes] = useState<string>("")
-
-  const { createCategory, isCreating } = useRegimeCategories()
-
-  /** Validates dialog inputs and persists the new category. */
-  const handleSave = async () => {
-    if (!name.trim()) {
-      toast.error(t("application:dialogs.addRegimeCategory.validationNameRequired"))
-      return
-    }
-    if (!maxLateMinutes) {
-      toast.error(t("application:dialogs.addRegimeCategory.validationMaxLateRequired"))
-      return
-    }
-    if (!maxEarlyMinutes) {
-      toast.error(t("application:dialogs.addRegimeCategory.validationMaxEarlyRequired"))
-      return
-    }
-
-    try {
-      const category = await createCategory({
-        name: name.trim(),
-        maxLateMinutes: Number(maxLateMinutes),
-        maxEarlyMinutes: Number(maxEarlyMinutes),
-      })
-      toast.success(t("application:dialogs.addRegimeCategory.createSuccess"))
-      onOpenChange(false)
-      setName("")
-      setMaxLateMinutes("")
-      setMaxEarlyMinutes("")
-      onCreated?.(category)
-    } catch {
-      toast.error(t("application:dialogs.addRegimeCategory.createFailed"))
-    }
-  }
+  const {
+    t,
+    name,
+    setName,
+    maxLateMinutes,
+    setMaxLateMinutes,
+    maxEarlyMinutes,
+    setMaxEarlyMinutes,
+    isCreating,
+    handleSave,
+  } = useAddRegimeCategoryDialog({ onOpenChange, onCreated })
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -131,7 +106,13 @@ export function AddRegimeCategoryDialog({
           >
             {t("common:actions.cancel")}
           </Button>
-          <Button type="button" onClick={handleSave} disabled={isCreating}>
+          <Button
+            type="button"
+            onClick={() => {
+              void handleSave()
+            }}
+            disabled={isCreating}
+          >
             {t("common:actions.save")}
           </Button>
         </div>

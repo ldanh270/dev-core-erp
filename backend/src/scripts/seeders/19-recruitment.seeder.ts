@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-confusing-void-expression */
+/* eslint-disable @typescript-eslint/no-confusing-void-expression -- CLI seeder chains helper calls returning void */
 import { EMPLOYEE_TYPE } from "@/configs/entities/employee.config.ts"
 import {
   BGC_GROUP,
@@ -16,7 +16,7 @@ import {
   REQUISITION_STATUS,
 } from "@/configs/entities/recruitment.config.ts"
 import { prisma } from "@/libs/database.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -27,11 +27,12 @@ function requireSeedRecord<T>(record: T | undefined | null, label: string): NonN
   return record as NonNullable<T>
 }
 
+/** Database seeder responsible for populating recruitment reference and demo records. */
 export class RecruitmentSeeder implements ISeeder {
   readonly name = "Recruitment"
   readonly order = 19
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding recruitment module...")
 
     const employees = context.employees
@@ -485,7 +486,7 @@ export class RecruitmentSeeder implements ISeeder {
       const existing = await prisma.interviewRound.findFirst({
         where: { applicationId: round.applicationId, roundNumber: round.roundNumber },
       })
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Runtime safety guard for seeded fixture lookup
       if (!existing) {
         const created = await prisma.interviewRound.create({ data: round })
         createdRounds.push(created)
@@ -498,7 +499,7 @@ export class RecruitmentSeeder implements ISeeder {
     const codingRound = createdRounds.find(
       (r) => r.roundNumber === 1 && r.applicationId === linhApp.id,
     )
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- Runtime safety guard for seeded fixture lookup
     if (!codingRound) {
       throw new Error("Failed to find coding round")
     }

@@ -1,3 +1,4 @@
+/** Single backend route manifest entry used for RBAC route reconciliation diagnostics. */
 export interface IRouteManifestEntry {
   name: string
   description?: string

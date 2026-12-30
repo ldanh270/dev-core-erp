@@ -1,10 +1,9 @@
-import { DataTablePage } from "@/components/common"
+import { DataTablePage, ExportButton } from "@/components/common"
+import { EmployeeEditDrawer } from "@/components/features/employees/EmployeeEditDrawer"
 import { useInsuranceColumns } from "@/components/features/employees/insurance-columns"
 import { useInsuranceManagement } from "@/hooks/employees/use-insurance-management"
 import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
-
-import { Plus } from "lucide-react"
 
 /**
  * Standardized Social & Health Insurance management page.
@@ -21,9 +20,12 @@ export default function InsurancePage() {
     currentPage,
     pageSize,
     searchTerm,
+    editingEmployee,
+    setEditingEmployee,
     handleSearch,
     handlePageChange,
     handleLimitChange,
+    handleExport,
   } = useInsuranceManagement()
 
   const columns = useInsuranceColumns()
@@ -33,21 +35,20 @@ export default function InsurancePage() {
       title={t("employees:contractsInsurance.insurancePage.title")}
       description={t("employees:contractsInsurance.insurancePage.description")}
       density="compact"
-      primaryAction={{
-        label: t("employees:contractsInsurance.insurancePage.updateAction"),
-        icon: Plus,
-        onClick: () => {
-          // Placeholder for batch update modal
-        },
-      }}
+      toolbarActions={<ExportButton onExport={handleExport} disabled={isLoading} />}
       search={{
         placeholder: t("employees:contractsInsurance.insurancePage.searchPlaceholder"),
         value: searchTerm,
         onSearch: handleSearch,
       }}
+      onResetFilters={() => {
+        handleSearch("")
+      }}
       columns={columns}
       data={employees}
       keyExtractor={(employee) => employee.id}
+      onRowClick={setEditingEmployee}
+      activeRowKey={editingEmployee?.id ?? null}
       isLoading={isLoading}
       isFetching={isFetching}
       pagination={{
@@ -58,6 +59,15 @@ export default function InsurancePage() {
         onPageChange: handlePageChange,
         onItemsPerPageChange: handleLimitChange,
       }}
+      extraContent={
+        <EmployeeEditDrawer
+          isOpen={Boolean(editingEmployee)}
+          onClose={() => {
+            setEditingEmployee(null)
+          }}
+          employee={editingEmployee}
+        />
+      }
     />
   )
 }

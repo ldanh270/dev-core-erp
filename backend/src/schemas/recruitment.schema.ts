@@ -11,9 +11,9 @@ import {
   RECRUITMENT_SOURCES,
   REQUISITION_PRIORITIES,
   REQUISITION_STATUSES,
-} from "@/configs/entities/recruitment.config"
-import { GOOGLE_FORM_FIELD_TYPES } from "@/configs/rules/google-form.config"
-import { EXTERNAL_URL_PROTOCOLS } from "@/configs/system/url.config"
+} from "@/configs/entities/recruitment.config.ts"
+import { GOOGLE_FORM_FIELD_TYPES } from "@/configs/rules/google-form.config.ts"
+import { EXTERNAL_URL_PROTOCOLS } from "@/configs/system/url.config.ts"
 
 import { z } from "zod"
 
@@ -33,6 +33,7 @@ const secureExternalUrlSchema = z
 
 // Requisition Schemas
 
+/** Zod schema validating one custom candidate intake field definition for Google Forms and requisitions. */
 export const googleFormFieldSchema = z.object({
   key: z.string().regex(/^[a-z][a-z0-9_]{1,49}$/),
   label: z.string().trim().min(1).max(200),

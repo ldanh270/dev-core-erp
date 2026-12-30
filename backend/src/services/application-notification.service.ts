@@ -35,8 +35,8 @@ interface IApplicationNotificationRoute extends IApplicationNotificationDetails 
 /**
  * Confirms receipt to the applicant and alerts the person responsible for the next step.
  *
- * @param {IApplicationNotificationRoute} application - Persisted application with its current routing information.
- * @returns {void}
+ * @param application - Persisted application with its current routing information.
+ * @returns
  */
 export function notifyApplicationSubmitted(application: IApplicationNotificationRoute): void {
   const { SUBMITTED, NEEDS_SWAP_CONFIRMATION, ROUTE } = APPLICATION_NOTIFICATION
@@ -73,8 +73,8 @@ export function notifyApplicationSubmitted(application: IApplicationNotification
 /**
  * Alerts the assigned approver when the application is ready for review.
  *
- * @param {IApplicationNotificationRoute} application - Persisted application with its current routing information.
- * @returns {void}
+ * @param application - Persisted application with its current routing information.
+ * @returns
  */
 export function notifyApplicationApprover(application: IApplicationNotificationRoute): void {
   if (
@@ -99,9 +99,9 @@ export function notifyApplicationApprover(application: IApplicationNotificationR
 /**
  * Informs the applicant of a recorded approval or rejection.
  *
- * @param {IApplicationNotificationDetails} application - Applicant identifier and application type.
- * @param {typeof APPLICATION_STATUS.APPROVED | typeof APPLICATION_STATUS.REJECTED} status - Recorded decision.
- * @returns {void}
+ * @param application - Applicant identifier and application type.
+ * @param status - Recorded decision.
+ * @returns
  */
 export function notifyApplicationDecision(
   application: IApplicationNotificationDetails,

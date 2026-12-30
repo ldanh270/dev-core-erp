@@ -1,5 +1,6 @@
 import { PageCard, StatCard } from "@/components/common"
 import { Button } from "@/components/ui/button"
+import { ATTENDANCE_STATUS } from "@/config/entities/attendance.config"
 import { ROUTES } from "@/config/routes.config"
 import { useManageApplications } from "@/hooks/application/use-manage-applications"
 import { useAttendanceRecords } from "@/hooks/attendance/use-attendance"
@@ -57,7 +58,8 @@ export function OverviewKpiStrip({
 
   const workedShiftCount =
     records?.filter((record) => record.checkInAt && record.checkOutAt).length ?? 0
-  const lateCount = records?.filter((record) => record.status === "LATE").length ?? 0
+  const lateCount =
+    records?.filter((record) => record.status === ATTENDANCE_STATUS.LATE).length ?? 0
   const earlyLeaveCount = records?.filter((record) => record.earlyLeaveMinutes > 0).length ?? 0
 
   const metrics: ISummaryMetric[] = [

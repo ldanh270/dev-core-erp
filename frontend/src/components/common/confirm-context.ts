@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { createContext, useContext } from "react"
 
+/** Configuration payload for the asynchronous confirmation dialog. */
 export interface IConfirmOptions {
   title?: string
   description?: string
@@ -10,6 +11,7 @@ export interface IConfirmOptions {
   icon?: ReactNode
 }
 
+/** Configuration payload for the asynchronous text-input prompt dialog. */
 export interface IPromptOptions {
   title?: string
   description?: string
@@ -25,7 +27,10 @@ export interface IPromptOptions {
 export type ConfirmContextType = (options: IConfirmOptions) => Promise<boolean>
 export type PromptContextType = (options: IPromptOptions) => Promise<string | null>
 
+/** React context providing the imperative confirmation dialog trigger. */
 export const ConfirmContext = createContext<ConfirmContextType | undefined>(undefined)
+
+/** React context providing the imperative text-prompt dialog trigger. */
 export const PromptContext = createContext<PromptContextType | undefined>(undefined)
 
 /**

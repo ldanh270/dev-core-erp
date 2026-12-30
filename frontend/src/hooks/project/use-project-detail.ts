@@ -1,6 +1,6 @@
 import { useConfirm } from "@/components/common"
 import { ROUTES } from "@/config/routes.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { i18n } from "@/i18n"
@@ -39,7 +39,7 @@ export function useProjectDetail() {
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const openCreateParam = searchParams.get("createTask") === "true"
+  const openCreateParam = searchParams.get(QUERY_PARAMS.CREATE_TASK) === "true"
   const { user } = useAuthStore()
   const { hasAnyPermission } = usePermission()
   const { locale } = useLocale()

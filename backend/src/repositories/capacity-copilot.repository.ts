@@ -22,6 +22,13 @@ import { PrismaClient } from "@prisma/client"
 
 import { BaseRepository } from "./base.repository.ts"
 
+/**
+ * Prisma-backed repository querying project allocations, employee velocity history, and availability
+ * snapshots consumed by the capacity copilot forecasting engine.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaCapacityCopilotRepository
   extends BaseRepository
   implements ICapacityCopilotRepository

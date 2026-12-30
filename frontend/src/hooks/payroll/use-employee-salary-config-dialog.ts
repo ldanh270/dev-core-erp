@@ -71,14 +71,16 @@ export function useEmployeeSalaryConfigDialog({
         note: activeConfig.note || "",
       })
     } else if (open) {
+      // Auto pre-fill default PayslipTemplate for first-time employee onboarding
+      const defaultTemplate = templates?.find((t) => t.isDefault) ?? templates?.[0]
       reset({
-        templateId: "",
+        templateId: defaultTemplate?.id ?? "",
         baseSalary: 0,
         effectiveFrom: new Date().toISOString().split("T")[0],
         note: "",
       })
     }
-  }, [open, activeConfig, reset])
+  }, [open, activeConfig, templates, reset])
 
   const onSubmit = useCallback(
     async (values: SalaryConfigFormValues) => {

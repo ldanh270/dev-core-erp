@@ -24,6 +24,9 @@ interface IEmployeeInfoSectionProps {
   isError: boolean
 }
 
+/**
+ * Presentational form section selecting the target employee and showing active position summary.
+ */
 export function EmployeeInfoSection({
   isOpen,
   onToggle,

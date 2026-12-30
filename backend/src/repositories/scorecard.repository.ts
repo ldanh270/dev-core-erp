@@ -1,9 +1,15 @@
-import { prisma } from "@/libs/database"
-import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types"
+import { prisma } from "@/libs/database.ts"
+import type { ICreateScorecardInput, IUpdateScorecardInput } from "@/types/recruitment.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 
-export class ScorecardRepository {
+/**
+ * Prisma-backed repository managing interview evaluation scorecards and rating aggregations.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaScorecardRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateScorecardInput): Promise<{ id: string }> {
@@ -117,4 +123,4 @@ export class ScorecardRepository {
   }
 }
 
-export const scorecardRepository = new ScorecardRepository()
+export const scorecardRepository = new PrismaScorecardRepository()

@@ -93,7 +93,7 @@ const baseApplicationFields = {
 
 // TYPE-SPECIFIC APPLICATION SCHEMAS
 
-/** leave: nghỉ phép — unified PAID/UNPAID pool with optional session scope */
+/** Leave request schema: unified PAID/UNPAID pool with session or custom minute-window scope. */
 const leaveApplicationSchema = z
   .object({
     type: z.literal("LEAVE"),
@@ -102,12 +102,38 @@ const leaveApplicationSchema = z
     detail: z.object({
       regimeType: z.enum(REGIME_TYPES),
       session: z.enum(LEAVE_SESSION_VALUES).optional().default("FULL_DAY"),
+      startMinute: z.number().int().min(0).max(1440).nullable().optional(),
+      endMinute: z.number().int().min(0).max(1440).nullable().optional(),
       documentUrl: z.string().url("Invalid URL format").optional(),
     }),
   })
   .strict()
+  .superRefine((val, ctx) => {
+    const startKey = new Date(val.startDate).toISOString().slice(0, 10)
+    const endKey = new Date(val.endDate).toISOString().slice(0, 10)
+    if (startKey !== endKey && val.detail.session !== "FULL_DAY") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["detail", "session"],
+        message: "Nghỉ theo buổi hoặc theo khung giờ chỉ áp dụng cho đơn nghỉ trong 1 ngày",
+      })
+    }
+    if (val.detail.session === "CUSTOM") {
+      if (
+        val.detail.startMinute == null ||
+        val.detail.endMinute == null ||
+        val.detail.endMinute <= val.detail.startMinute
+      ) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["detail", "endMinute"],
+          message: "Khung giờ nghỉ tùy chỉnh phải có giờ kết thúc lớn hơn giờ bắt đầu",
+        })
+      }
+    }
+  })
 
-/** overtime: làm thêm giờ — requires employeeShiftId */
+/** Overtime request schema requiring a bound `employeeShiftId`. */
 const overtimeApplicationSchema = z
   .object({
     type: z.literal("OVERTIME"),
@@ -118,7 +144,7 @@ const overtimeApplicationSchema = z
   })
   .strict()
 
-/** work_from_home: WFH — optional location */
+/** Work-from-home request schema with optional remote location note. */
 const workFromHomeApplicationSchema = z
   .object({
     type: z.literal("WORK_FROM_HOME"),
@@ -130,7 +156,7 @@ const workFromHomeApplicationSchema = z
   })
   .strict()
 
-/** shift_swap: đổi ca — requires own employeeShiftId, optionally target */
+/** Shift swap request schema requiring the caller's shift and optional swap partner/shift. */
 const shiftSwapApplicationSchema = z
   .object({
     type: z.literal("SHIFT_SWAP"),
@@ -144,7 +170,7 @@ const shiftSwapApplicationSchema = z
   })
   .strict()
 
-/** late_early: đi muộn/về sớm — requires shift ref + duration */
+/** Late arrival / early departure request schema requiring shift reference and minute duration. */
 const lateEarlyApplicationSchema = z
   .object({
     type: z.literal("LATE_EARLY"),
@@ -157,7 +183,7 @@ const lateEarlyApplicationSchema = z
   })
   .strict()
 
-/** forgot_card: quên chấm công — requires shift ref + checkInAt and/or checkOutAt */
+/** Missed-punch correction schema requiring shift reference and at least one timestamp. */
 const forgotCardApplicationSchema = z
   .object({
     type: z.literal("FORGOT_CARD"),
@@ -201,7 +227,7 @@ const forgotCardApplicationSchema = z
 
 // DISCRIMINATED UNION
 
-/** regime: chế độ — requires regimeCategoryId + start/end dates */
+/** Special work-regime request schema requiring category ID and date range. */
 const regimeApplicationSchema = z
   .object({
     type: z.literal("REGIME"),
@@ -228,7 +254,7 @@ const regimeApplicationSchema = z
   })
   .strict()
 
-/** resignation: thôi việc — no specific details */
+/** Resignation notice schema requiring no extra type-specific detail fields. */
 const resignationApplicationSchema = z
   .object({
     type: z.literal("RESIGNATION"),
@@ -237,7 +263,7 @@ const resignationApplicationSchema = z
   })
   .strict()
 
-/** recruitment: tuyển dụng */
+/** Internal recruitment request schema specifying target position and headcount. */
 const recruitmentApplicationSchema = z
   .object({
     type: z.literal("RECRUITMENT"),
@@ -323,6 +349,22 @@ export const cancelApplicationSchema = z
   .strict()
 
 export type CancelApplicationSchemaType = z.infer<typeof cancelApplicationSchema>
+
+export const requestLeaveRevokeSchema = z
+  .object({
+    reason: z.string().trim().min(5, "Lý do thu hồi phải có ít nhất 5 ký tự").max(500),
+  })
+  .strict()
+
+export const rejectLeaveRevokeSchema = z
+  .object({
+    rejectReason: z
+      .string()
+      .trim()
+      .min(5, "Lý do từ chối thu hồi phải có ít nhất 5 ký tự")
+      .max(500),
+  })
+  .strict()
 
 // LIST / QUERY
 

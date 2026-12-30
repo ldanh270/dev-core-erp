@@ -1,13 +1,19 @@
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 import type {
   ICreateCandidateInput,
   IListCandidatesQuery,
   IUpdateCandidateInput,
-} from "@/types/recruitment.types"
+} from "@/types/recruitment.types.ts"
 
 import { Prisma, type PrismaClient } from "@prisma/client"
 
-export class CandidateRepository {
+/**
+ * Prisma-backed repository managing recruitment candidate profiles, deduplication lookups, and search.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaCandidateRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   async create(data: ICreateCandidateInput): Promise<{ id: string }> {
@@ -109,4 +115,4 @@ export class CandidateRepository {
   }
 }
 
-export const candidateRepository = new CandidateRepository()
+export const candidateRepository = new PrismaCandidateRepository()

@@ -5,6 +5,7 @@ import {
   IPaginatedProjectsDto,
   IProject,
   IProjectListQuery,
+  IProjectMemberDto,
   IProjectRepository,
   IUpdateProjectDto,
 } from "@/types"
@@ -28,6 +29,12 @@ type PrismaProjectWithRelations = Prisma.ProjectGetPayload<{
   include: typeof PROJECT_DEFAULT_INCLUDE
 }>
 
+/**
+ * Prisma-backed repository for project CRUD, team memberships, and dashboard overview aggregations.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
 export class PrismaProjectRepository extends BaseRepository implements IProjectRepository {
   constructor(prisma: PrismaClient) {
     super(prisma)
@@ -322,7 +329,7 @@ export class PrismaProjectRepository extends BaseRepository implements IProjectR
    * Retrieves all active members of a project with their details
    * Only includes members with removedAt = null
    */
-  async getMembers(projectId: string): Promise<any[]> {
+  async getMembers(projectId: string): Promise<IProjectMemberDto[]> {
     const members = await this.prisma.projectMember.findMany({
       where: { projectId, removedAt: null },
       include: {

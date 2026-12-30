@@ -1,34 +1,21 @@
 import Header from "@/components/layouts/Header"
 import Sidebar from "@/components/layouts/Sidebar"
-import { SUBSYSTEMS } from "@/config/subsystem.config"
-import { useSubsystemStore } from "@/store/subsystem-store"
+import { useSyncActiveSubsystem } from "@/hooks/use-sync-active-subsystem"
 
 import type { ReactNode } from "react"
-import { useEffect } from "react"
-
-import { useLocation } from "react-router-dom"
 
 interface IMainLayoutProps {
   children?: ReactNode
 }
 
+/**
+ * Authenticated application shell rendering the collapsible sidebar, top header bar, and scrollable content outlet.
+ * UI only; subsystem route synchronization lives in `useSyncActiveSubsystem`.
+ *
+ * @param props - Child route elements to render inside the workspace frame.
+ */
 export default function MainLayout({ children }: IMainLayoutProps) {
-  const location = useLocation()
-  const { setActiveSubsystem } = useSubsystemStore()
-
-  // Sync active subsystem based on current URL
-  useEffect(() => {
-    const currentPath = location.pathname
-    // Find the subsystem whose routePrefix matches or has a sidebarItem matching the current path
-    const matchedSubsystem = SUBSYSTEMS.find(
-      (sub) =>
-        currentPath.startsWith(sub.routePrefix) ||
-        sub.sidebarItems.some((item) => currentPath.startsWith(item.path.split("?")[0])),
-    )
-    if (matchedSubsystem) {
-      setActiveSubsystem(matchedSubsystem.id)
-    }
-  }, [location.pathname, setActiveSubsystem])
+  useSyncActiveSubsystem()
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background">

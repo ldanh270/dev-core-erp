@@ -9,11 +9,13 @@ import type { ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 
+/** Badge descriptor with semantic color variant rendered on `EntityCard`. */
 export interface IEntityCardBadge {
   label: string
   variant?: "default" | "secondary" | "outline" | "success" | "info" | "warning" | "danger"
 }
 
+/** Props accepted by `EntityCard`. */
 export interface IEntityCardProps {
   icon?: ReactNode
   code?: string
@@ -34,6 +36,12 @@ export interface IEntityCardProps {
   className?: string
 }
 
+/**
+ * Maps a plain string or typed badge descriptor into a styled pill `Badge`.
+ *
+ * @param badge - Badge label or semantic variant descriptor.
+ * @param idx - Stable list index key within the card badge row.
+ */
 function renderBadge(badge: string | IEntityCardBadge, idx: number) {
   if (typeof badge === "string") {
     return (

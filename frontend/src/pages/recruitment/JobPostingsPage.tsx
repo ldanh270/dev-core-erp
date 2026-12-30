@@ -1,28 +1,21 @@
 import { DataTablePage } from "@/components/common"
 import { CreateJobPostingDialog } from "@/components/features/recruitment/CreateJobPostingDialog"
-import { getJobPostingsColumns } from "@/components/features/recruitment/job-postings-columns"
-import { POSTING_STATUS } from "@/config/entities/recruitment.config"
-import {
-  JOB_POSTING_TAB_IDS,
-  type JobPostingTabId,
-  useJobPostingsManagement,
-} from "@/hooks/recruitment/use-job-postings-management"
-import { useLocale } from "@/hooks/use-locale"
+import { useJobPostingsManagement } from "@/hooks/recruitment/use-job-postings-management"
 import type { IJobPosting } from "@/types/recruitment.types"
-
-import { useMemo } from "react"
 
 import { Plus, Share2 } from "lucide-react"
 
 /**
- * Tier 2 Page Orchestrator for Job Postings.
- * Thin declarative composition shell connecting useJobPostingsManagement, DataTablePage, and CreateJobPostingDialog.
+ * Route entry page for recruitment Job Postings.
+ * UI only; filtering, status tabs, columns, and dialog state live in `useJobPostingsManagement`.
  */
 export default function JobPostingsPage() {
-  const { t, locale } = useLocale()
   const {
+    t,
     postings,
     requisitions,
+    columns,
+    tabsConfig,
     isLoading,
     canManage,
     keyword,
@@ -32,61 +25,13 @@ export default function JobPostingsPage() {
     setCurrentPage,
     pageSize,
     setPageSize,
-    activeTab,
-    tabCounts,
     createModalOpen,
     setCreateModalOpen,
     initialRequisitionId,
     handleOpenWorkspace,
     handleCreateNew,
     handleSearch,
-    handleTabChange,
   } = useJobPostingsManagement()
-
-  const columns = useMemo(
-    () => getJobPostingsColumns(handleOpenWorkspace, locale),
-    [handleOpenWorkspace, locale],
-  )
-
-  const tabsConfig = useMemo(() => {
-    const getTabMeta = (tabId: JobPostingTabId) => {
-      switch (tabId) {
-        case POSTING_STATUS.OPEN:
-          return {
-            label: t("recruitment:postingsIntake.postingsList.tabs.open"),
-            count: tabCounts[POSTING_STATUS.OPEN],
-          }
-        case POSTING_STATUS.CLOSED:
-          return {
-            label: t("recruitment:postingsIntake.postingsList.tabs.closed"),
-            count: tabCounts[POSTING_STATUS.CLOSED],
-          }
-        case POSTING_STATUS.DRAFT:
-          return {
-            label: t("recruitment:postingsIntake.postingsList.tabs.draft"),
-            count: tabCounts[POSTING_STATUS.DRAFT],
-          }
-        default:
-          return {
-            label: t("recruitment:postingsIntake.postingsList.tabs.all"),
-            count: tabCounts.all,
-          }
-      }
-    }
-
-    return {
-      items: JOB_POSTING_TAB_IDS.map((tabId) => {
-        const meta = getTabMeta(tabId)
-        return {
-          id: tabId,
-          label: meta.label,
-          count: meta.count,
-        }
-      }),
-      activeTab,
-      onTabChange: handleTabChange,
-    }
-  }, [tabCounts, activeTab, handleTabChange, t])
 
   return (
     <>

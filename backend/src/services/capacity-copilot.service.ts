@@ -19,12 +19,18 @@ import {
   buildCapacityForecast,
 } from "@/utils/project-capacity-copilot.util.ts"
 
+/**
+ * Business service computing project staffing forecasts, role capacity gaps, and AI-assisted
+ * reallocation recommendations with in-memory snapshot caching.
+ *
+ * @layer Service
+ */
 export class CapacityCopilotService {
   // Runtime cache stores the latest auto-refreshed snapshots from cron/event jobs.
   // It is advisory only; board requests can recompute and overwrite it without changing project data.
   private forecastCache = new Map<string, ICapacityBoardProjectSnapshot>()
 
-  constructor(private repository: ICapacityCopilotRepository) {}
+  constructor(private readonly repository: ICapacityCopilotRepository) {}
 
   /**
    * Forecasts one project's delivery percentage for a normalized week.

@@ -1,5 +1,6 @@
 import type { IHolidayType } from "@/configs/entities/attendance.config.ts"
 
+/** Fixed solar public holidays in Vietnam recurring on the same month-day every year. */
 const VIETNAM_FIXED_HOLIDAYS = [
   { monthDay: "01-01", name: "Tết Dương lịch" },
   { monthDay: "04-30", name: "Ngày Giải phóng miền Nam" },
@@ -28,6 +29,12 @@ export interface IVietnamHoliday {
   description: string
 }
 
+/**
+ * Returns Vietnam's fixed national holidays combined with configured lunar holidays for a calendar year.
+ *
+ * @param year - Four-digit Gregorian calendar year (e.g. 2026).
+ * @returns Chronological list of Vietnam public holidays for that year.
+ */
 export function getVietnamHolidays(year: number): IVietnamHoliday[] {
   const fixedHolidays = VIETNAM_FIXED_HOLIDAYS.map((holiday) => ({
     date: `${year}-${holiday.monthDay}`,
@@ -46,6 +53,12 @@ export function getVietnamHolidays(year: number): IVietnamHoliday[] {
   return [...fixedHolidays, ...lunarHolidays].toSorted((a, b) => a.date.localeCompare(b.date))
 }
 
+/**
+ * Looks up a Vietnam national holiday matching an ISO date string (`YYYY-MM-DD`).
+ *
+ * @param date - Date string in `YYYY-MM-DD` format.
+ * @returns Matching holiday definition, or `undefined` on regular workdays.
+ */
 export function getVietnamHolidayByDate(date: string): IVietnamHoliday | undefined {
   const year = Number(date.slice(0, 4))
 

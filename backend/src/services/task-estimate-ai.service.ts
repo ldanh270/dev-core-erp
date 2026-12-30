@@ -38,13 +38,19 @@ export interface IGeneratedTaskSuggestion {
   estimatedTime: number
 }
 
+/**
+ * Business service orchestrating AI-powered task effort estimation, assignee ranking,
+ * and project task breakdown suggestions with velocity-adjusted fallback scoring.
+ *
+ * @layer Service
+ */
 export class TaskEstimateAiService {
   constructor(
-    private taskRepository: ITaskRepository,
-    private projectRepository: IProjectRepository,
-    private employeeRepository: IEmployeeRepository,
-    private applicationRepository: IApplicationRepository,
-    private spentTimeRepository: ISpentTimeRepository,
+    private readonly taskRepository: ITaskRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly employeeRepository: IEmployeeRepository,
+    private readonly applicationRepository: IApplicationRepository,
+    private readonly spentTimeRepository: ISpentTimeRepository,
   ) {}
 
   /**
@@ -162,7 +168,7 @@ export class TaskEstimateAiService {
       let velocity = 1.0 // default multiplier
       if (totalSpent > 0 && totalBaseline > 0) {
         velocity = totalBaseline / totalSpent
-        // Giới hạn hệ số từ 0.5 đến 2.0 để tránh lệch điểm quá lớn
+        // Clamp multiplier between 0.5 and 2.0 to prevent extreme score distortion
         velocity = Math.max(0.5, Math.min(2.0, velocity))
       }
       velocities.set(employeeId, velocity)
@@ -173,7 +179,7 @@ export class TaskEstimateAiService {
         fullName: employee.fullName,
         position: employee.position || "Employee",
         completedTaskTitles,
-        personalVelocity: velocity.toFixed(2), // báo cho AI tốc độ của nhân viên này
+        personalVelocity: velocity.toFixed(2), // Provide employee historical velocity to AI
       })
 
       // Store basic data in temporary array
@@ -255,7 +261,7 @@ export class TaskEstimateAiService {
         s.finalScore = Math.round(finalScore * 10) / 10
         s.reasons = ["Gặp lỗi khi gọi AI API. Đây là điểm số dự phòng có tính đến tốc độ."]
       }
-      // Đảm bảo danh sách dự phòng vẫn được sắp xếp giảm dần theo điểm số
+      // Ensure fallback candidate list stays sorted descending by final score
       suggestions.sort((a, b) => b.finalScore - a.finalScore)
     }
 

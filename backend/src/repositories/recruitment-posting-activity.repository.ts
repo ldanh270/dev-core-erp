@@ -1,8 +1,14 @@
-import { prisma } from "@/libs/database"
+import { prisma } from "@/libs/database.ts"
 
 import type { Prisma, PrismaClient } from "@prisma/client"
 
-export class RecruitmentPostingActivityRepository {
+/**
+ * Prisma-backed repository storing and paginating immutable job-posting activity timeline entries.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaRecruitmentPostingActivityRepository {
   constructor(private readonly db: PrismaClient = prisma) {}
 
   create(data: Prisma.RecruitmentPostingActivityUncheckedCreateInput) {
@@ -30,4 +36,4 @@ export class RecruitmentPostingActivityRepository {
   }
 }
 
-export const recruitmentPostingActivityRepository = new RecruitmentPostingActivityRepository()
+export const recruitmentPostingActivityRepository = new PrismaRecruitmentPostingActivityRepository()

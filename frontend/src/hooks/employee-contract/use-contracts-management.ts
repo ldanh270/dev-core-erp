@@ -5,7 +5,7 @@ import {
   CONTRACT_STATUS_LABELS,
   type ContractStatus,
 } from "@/config/entities/employee-contract.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useContracts, useUpdateContract } from "@/hooks/employee-contract/use-contracts"
 import { useLocale } from "@/hooks/use-locale"
 import { i18n } from "@/i18n"
@@ -69,10 +69,10 @@ export function useContractsManagement() {
   const { t } = useLocale()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = Number(searchParams.get("page")) || 1
-  const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const activeTab = (searchParams.get("status") as ContractStatus | "all") || "all"
-  const searchTerm = searchParams.get("search") || ""
+  const page = Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1
+  const limit = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+  const activeTab = (searchParams.get(QUERY_PARAMS.STATUS) as ContractStatus | "all") || "all"
+  const searchTerm = searchParams.get(QUERY_PARAMS.SEARCH) || ""
 
   const [modalMode, setModalMode] = useState<ContractModalMode | null>(null)
   const [selectedContract, setSelectedContract] = useState<IContract | null>(null)

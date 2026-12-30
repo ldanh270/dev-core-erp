@@ -5,6 +5,9 @@ interface IHolidayBlockProps {
   holiday: IHoliday
 }
 
+/**
+ * Presentational overlay banner marking a public or company holiday on the weekly calendar.
+ */
 export function HolidayBlock({ holiday }: IHolidayBlockProps) {
   const { t } = useLocale()
 

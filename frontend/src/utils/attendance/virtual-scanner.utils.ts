@@ -7,6 +7,7 @@ import { minutesToDayTime } from "@/utils/attendance/minutes-to-day-time"
 
 const LOCATION_CACHE_TTL_MS = 30 * 60 * 1000
 const LOCATION_MATCH_PRECISION = 0.0001
+/** Maximum wait duration in milliseconds when acquiring browser geolocation for virtual punch-in. */
 export const GEOLOCATION_TIMEOUT_MS = 10_000
 
 export type ScanAction = "check_in" | "check_out"
@@ -20,11 +21,13 @@ export interface ITodayShiftInfo {
   timezone: string
 }
 
+/** Caches the last resolved GPS coordinates in browser storage to speed up subsequent attendance scans. */
 export function persistScannerLocation(location: { lat: number; lng: number }) {
   const data = JSON.stringify({ ...location, timestamp: Date.now() })
   localStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.LOCATION_CACHE, btoa(data))
 }
 
+/** Reads previously cached GPS coordinates from storage when still within the freshness window. */
 export function readCachedScannerLocation(): { lat: number; lng: number } | null {
   const cached = localStorage.getItem(SYSTEM_CONFIG.STORAGE_KEYS.LOCATION_CACHE)
   if (!cached) return null
@@ -43,11 +46,13 @@ export function readCachedScannerLocation(): { lat: number; lng: number } | null
   }
 }
 
+/** Maps backend attendance scan error codes (geofence, duplicate punch, no shift) to localized user messages. */
 export function getScannerApiErrorMessage(error: unknown, fallback: string): string {
   const err = error as { response?: { data?: { error?: { message?: string } } } }
   return err.response?.data?.error?.message ?? fallback
 }
 
+/** Derives today shift window display metadata and grace thresholds from the active attendance dashboard payload. */
 export function buildTodayShiftInfo(
   scheduleShift?: Partial<IWorkingShift>,
 ): ITodayShiftInfo | null {
@@ -99,6 +104,7 @@ function buildScannerGpsLabel(
   return ATTENDANCE_MESSAGES.SCANNER.GPS_RADIUS_LABEL(radius, locationName)
 }
 
+/** Determines the next expected punch action label (check-in vs check-out) from today recorded punches. */
 export function resolveNextScanAction(records?: IAttendanceRecord[]): ScanAction {
   // Only an open record flips the button to Checkout. Completed same-day records must not
   // trap the scanner in checkout mode after a successful checkout.
@@ -108,6 +114,7 @@ export function resolveNextScanAction(records?: IAttendanceRecord[]): ScanAction
   return "check_in"
 }
 
+/** Acquires current browser geolocation coordinates with timeout handling and cached-location fallback. */
 export function getCurrentScannerLocation(): Promise<{ lat: number; lng: number }> {
   if (!("geolocation" in navigator)) {
     return Promise.reject(new Error("Geolocation is not supported"))

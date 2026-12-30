@@ -1,3 +1,4 @@
+/** Configurable role definition assigned to project members. */
 export interface IProjectRole {
   id: string
   projectId: string

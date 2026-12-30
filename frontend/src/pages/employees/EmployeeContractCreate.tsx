@@ -16,6 +16,8 @@ export default function EmployeeContractCreate() {
   const { t } = useLocale()
   const {
     employees,
+    payslipTemplates,
+    canManagePayroll,
     isPending,
     hasAttemptedSubmit,
     touchedFields,
@@ -51,6 +53,11 @@ export default function EmployeeContractCreate() {
     setProbationSalaryRate,
     insuranceSalary,
     setInsuranceSalary,
+    salaryTemplateId,
+    setSalaryTemplateId,
+    suggestedTemplateId,
+    syncSalaryConfig,
+    setSyncSalaryConfig,
     allowanceRows,
     handleAddAllowanceRow,
     handleUpdateAllowanceRow,
@@ -133,6 +140,13 @@ export default function EmployeeContractCreate() {
           onProbationSalaryRateChange={setProbationSalaryRate}
           insuranceSalary={insuranceSalary}
           onInsuranceSalaryChange={setInsuranceSalary}
+          payslipTemplates={payslipTemplates}
+          salaryTemplateId={salaryTemplateId}
+          onSalaryTemplateChange={setSalaryTemplateId}
+          suggestedTemplateId={suggestedTemplateId}
+          syncSalaryConfig={syncSalaryConfig}
+          onSyncSalaryConfigChange={setSyncSalaryConfig}
+          canManagePayroll={canManagePayroll}
         />
 
         <ContractAllowanceSection

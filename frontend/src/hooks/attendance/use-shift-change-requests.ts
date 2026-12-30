@@ -6,9 +6,11 @@ import type {
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/** TanStack Query cache key root for shift-change request queries and mutations. */
 export const SHIFT_CHANGE_REQUESTS_KEY = ["shift-change-requests"] as const
 export const APPROVALS_KEY = ["approvals"] as const
 
+/** TanStack Query hook fetching and caching my shift change requests data from the ERP API. */
 export function useMyShiftChangeRequests() {
   return useQuery({
     queryKey: SHIFT_CHANGE_REQUESTS_KEY,
@@ -16,6 +18,7 @@ export function useMyShiftChangeRequests() {
   })
 }
 
+/** TanStack Query mutation hook to submit shift change request and invalidate dependent cached queries. */
 export function useSubmitShiftChangeRequest() {
   const qc = useQueryClient()
   return useMutation({
@@ -24,6 +27,7 @@ export function useSubmitShiftChangeRequest() {
   })
 }
 
+/** TanStack Query hook fetching and caching pending approvals data from the ERP API. */
 export function usePendingApprovals() {
   return useQuery({
     queryKey: APPROVALS_KEY,
@@ -31,6 +35,7 @@ export function usePendingApprovals() {
   })
 }
 
+/** TanStack Query mutation hook to process approval and invalidate dependent cached queries. */
 export function useProcessApproval() {
   const qc = useQueryClient()
   return useMutation({

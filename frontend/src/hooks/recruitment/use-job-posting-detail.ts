@@ -1,4 +1,5 @@
 import { useConfirm } from "@/components/common"
+import { POSTING_CHANNEL, POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { QUERY_PARAMS } from "@/config/system.config"
 import {
   useArchiveJobPosting,
@@ -108,7 +109,8 @@ export function useJobPostingDetail() {
 
   const candidates = useMemo(() => applications?.data ?? [], [applications?.data])
 
-  const canSync = posting?.channel === "GOOGLE_FORM" && posting?.status === "OPEN"
+  const canSync =
+    posting?.channel === POSTING_CHANNEL.GOOGLE_FORM && posting?.status === POSTING_STATUS.OPEN
 
   const invalidResponses = useMemo(
     () => responses.filter((response) => !response.applicationId),

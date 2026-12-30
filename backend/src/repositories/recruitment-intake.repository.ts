@@ -1,10 +1,17 @@
-import { prisma } from "@/libs/database"
-import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema"
-import type { ConnectorIntakeRow, IConnectorImportInput } from "@/types/recruitment-connector.types"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
+import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import { prisma } from "@/libs/database.ts"
+import type { ImportRecruitmentIntakeInput } from "@/schemas/recruitment.schema.ts"
+import type {
+  ConnectorIntakeRow,
+  IConnectorImportInput,
+} from "@/types/recruitment-connector.types.ts"
+import { AppError } from "@/utils/error.util.ts"
 
 import type { Prisma } from "@prisma/client"
 import { createHash } from "node:crypto"
 
+/** Per-row validation or deduplication error collected during candidate batch import. */
 export interface IIntakeRowError {
   row: number
   email: string
@@ -27,7 +34,13 @@ function sourceRef(input: IntakeInput, row: IntakeInput["rows"][number]): string
   return `${input.postingId}:${input.source}:${stableValue}`
 }
 
-export class RecruitmentIntakeRepository {
+/**
+ * Prisma-backed repository importing candidate batches transactionally with idempotent deduplication.
+ *
+ * @pattern Repository
+ * @layer Repository
+ */
+export class PrismaRecruitmentIntakeRepository {
   async importCandidateBatch(input: IntakeInput, postingSourceRef?: string | null) {
     return prisma.$transaction(async (tx) => {
       let created = 0
@@ -41,7 +54,13 @@ export class RecruitmentIntakeRepository {
         orderBy: { position: "asc" },
         select: { id: true },
       })
-      if (!defaultStage) throw new Error("Bài đăng chưa có giai đoạn mặc định")
+      if (!defaultStage) {
+        throw new AppError(
+          "Bài đăng chưa có giai đoạn mặc định",
+          HttpStatusCode.BAD_REQUEST,
+          ErrorLayer.REPOSITORY,
+        )
+      }
 
       if (isConnectorImport) {
         for (const connectorError of input.connectorErrors) {
@@ -217,4 +236,4 @@ export class RecruitmentIntakeRepository {
   }
 }
 
-export const recruitmentIntakeRepository = new RecruitmentIntakeRepository()
+export const recruitmentIntakeRepository = new PrismaRecruitmentIntakeRepository()

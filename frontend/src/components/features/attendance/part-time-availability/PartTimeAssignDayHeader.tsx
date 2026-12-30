@@ -17,6 +17,9 @@ interface IPartTimeAssignDayHeaderProps {
   onOffDayClick: () => void
 }
 
+/**
+ * Presentational day header inside the part-time assignment panel showing date and declared availability.
+ */
 export function PartTimeAssignDayHeader({
   dayLabel,
   shortDate,

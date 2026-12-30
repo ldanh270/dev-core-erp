@@ -1,13 +1,14 @@
 import { prisma } from "@/libs/database.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
+/** Database seeder responsible for populating payroll settings reference and demo records. */
 export class PayrollSettingsSeeder implements ISeeder {
   readonly name = "PayrollSettings"
   readonly order = 7
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding payroll settings...")
 
     const adminId = context.adminId

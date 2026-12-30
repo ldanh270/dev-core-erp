@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
 
+/** Props accepted by `BoardView`. */
 export interface IBoardViewProps {
   toolbarLeft?: ReactNode
   toolbarRight?: ReactNode
@@ -16,6 +17,12 @@ export interface IBoardViewProps {
   contentClassName?: string
 }
 
+/**
+ * Renders a framed Kanban board viewport with optional toolbar, horizontally scrollable column
+ * canvas, and legend/summary footer bar.
+ *
+ * @param props - Toolbar slots, board columns, scroll behavior, and footer metadata (`IBoardViewProps`).
+ */
 export function BoardView({
   toolbarLeft,
   toolbarRight,

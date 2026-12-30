@@ -1,12 +1,15 @@
 /// <reference types="jest" />
-import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message"
+import { PAYROLL_MESSAGES } from "@/configs/messages/payroll.message.ts"
 import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IEmployeeSalaryConfigRepository } from "@/types/payroll.types.ts"
 import { AppError } from "@/utils/error.util.ts"
+
+import type { PrismaClient } from "@prisma/client"
 
 import { EmployeeSalaryConfigService } from "../../services/employee-salary-config.service"
 
-jest.mock("@/configs/messages/payroll.message", () => ({
+jest.mock("@/configs/messages/payroll.message.ts", () => ({
   PAYROLL_MESSAGES: {
     ERRORS: {
       SALARY_CONFIG_NOT_FOUND: jest
@@ -42,9 +45,19 @@ jest.mock("@/utils/error.util.ts", () => ({
 
 describe("EmployeeSalaryConfigService", () => {
   let service: EmployeeSalaryConfigService
-  let mockRepo: any
-  let mockPrisma: any
-  let mockTx: any
+  let mockRepo: {
+    findActiveByEmployee: jest.Mock
+    findAllByEmployee: jest.Mock
+  }
+  let mockPrisma: {
+    $transaction: jest.Mock
+  }
+  let mockTx: {
+    employeeSalaryConfig: {
+      updateMany: jest.Mock
+      create: jest.Mock
+    }
+  }
 
   beforeEach(() => {
     mockRepo = {
@@ -58,9 +71,14 @@ describe("EmployeeSalaryConfigService", () => {
       },
     }
     mockPrisma = {
-      $transaction: jest.fn().mockImplementation((callback) => callback(mockTx)),
+      $transaction: jest
+        .fn()
+        .mockImplementation((callback: (tx: typeof mockTx) => unknown) => callback(mockTx)),
     }
-    service = new EmployeeSalaryConfigService(mockRepo, mockPrisma)
+    service = new EmployeeSalaryConfigService(
+      mockRepo as unknown as IEmployeeSalaryConfigRepository,
+      mockPrisma as unknown as PrismaClient,
+    )
   })
 
   describe("getActiveConfig", () => {

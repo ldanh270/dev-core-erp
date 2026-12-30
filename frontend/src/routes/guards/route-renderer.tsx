@@ -6,6 +6,9 @@ import { Outlet, Route } from "react-router-dom"
 
 import { ProtectedRoute } from "./ProtectedRoute"
 
+/**
+ * Wraps a protected page component with authentication, RBAC permission guard, and shared layout chrome.
+ */
 export const renderPrivateRoute = (
   route: IRouteConfig,
   index: number,
@@ -19,7 +22,11 @@ export const renderPrivateRoute = (
       key={`${keyPrefix}-${index}`}
       path={route.path}
       element={
-        <ProtectedRoute requiredPermissions={route.permissions} requiredRoles={route.roles}>
+        <ProtectedRoute
+          requiredPermissions={route.permissions}
+          anyPermissions={route.anyPermissions}
+          requiredRoles={route.roles}
+        >
           <Layout>
             <Outlet />
           </Layout>
@@ -33,7 +40,11 @@ export const renderPrivateRoute = (
       key={`${keyPrefix}-${index}`}
       path={route.path}
       element={
-        <ProtectedRoute requiredPermissions={route.permissions} requiredRoles={route.roles}>
+        <ProtectedRoute
+          requiredPermissions={route.permissions}
+          anyPermissions={route.anyPermissions}
+          requiredRoles={route.roles}
+        >
           <Layout>
             <Page />
           </Layout>

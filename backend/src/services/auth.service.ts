@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import {
   ACCOUNT_LOCK_TTL,
   ACTIVITY_ACTION,
@@ -75,7 +74,7 @@ export class AuthService implements IAuthService {
   /**
    * Injecting the repository via constructor (Dependency Injection)
    */
-  constructor(private repo: IAuthRepository) {}
+  constructor(private readonly repo: IAuthRepository) {}
 
   /**
    * Issue a new access/refresh token pair and persist only the refresh token's SHA-256 hash.
@@ -275,7 +274,7 @@ export class AuthService implements IAuthService {
       if (Date.now() - oldToken.revokedAt.getTime() <= GRACE_PERIOD_MS) {
         const employee = await this.repo.findById(oldToken.employeeId)
         if (!employee || employee.status !== EMPLOYEE_STATUS.ACTIVE) {
-          throw new AppError("Account inactive", HttpStatusCode.FORBIDDEN, "Authentication")
+          throw new AppError("Account inactive", HttpStatusCode.FORBIDDEN, ErrorLayer.SERVICE)
         }
 
         const tokens = await this.generateTokens(employee, oldToken.expiresAt)

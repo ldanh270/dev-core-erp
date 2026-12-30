@@ -1,3 +1,4 @@
+/** Authentication activity log record displayed in personal and admin login history views. */
 export interface IActivityLogItem {
   id: string
   employeeId?: string | null
@@ -63,7 +64,6 @@ export interface IRole {
   description: string | null
   isSystem: boolean
   isActive: boolean
-  isAdministrative: boolean
   isDefault: boolean
   createdAt: string
   updatedAt: string

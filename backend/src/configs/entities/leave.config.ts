@@ -8,15 +8,24 @@ export const LEAVE_SESSION = {
   FULL_DAY: "FULL_DAY",
   MORNING: "MORNING",
   AFTERNOON: "AFTERNOON",
+  CUSTOM: "CUSTOM",
 } as const
 
 export const LEAVE_SESSION_VALUES = [
   LEAVE_SESSION.FULL_DAY,
   LEAVE_SESSION.MORNING,
   LEAVE_SESSION.AFTERNOON,
+  LEAVE_SESSION.CUSTOM,
 ] as const
 
 export type ILeaveSession = (typeof LEAVE_SESSION_VALUES)[number]
+
+/** Pagination bounds for HR/Manager company leave balance queries. */
+export const LEAVE_BALANCE_PAGINATION = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_PAGE_SIZE: 50,
+  MAX_PAGE_SIZE: 200,
+} as const
 
 /** Audit ledger classification for manual HR/Admin leave balance adjustments. */
 export const LEAVE_ADJUSTMENT_TYPE = {
@@ -41,7 +50,7 @@ export type ILeaveAdjustmentType = (typeof LEAVE_ADJUSTMENT_TYPE_VALUES)[number]
 export const LEAVE_POLICY_DEFAULTS = {
   ANNUAL_QUOTA_DAYS: 12,
   QUOTA_FORMULA:
-    "IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + FLOOR(seniorityYears / 5)",
+    "IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + INT(seniorityYears / 5)",
   CARRY_OVER_ENABLED: true,
   MAX_CARRY_OVER_DAYS: 5,
   CARRY_OVER_FORMULA: "MIN(prevRemaining, maxCarryOver)",

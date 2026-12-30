@@ -39,9 +39,12 @@ model Position {
   allowedTaskTrackers     String[]
   allowedApplicationTypes ApplicationType[]
 
-  employees    Employee[]
-  holidays     HolidayCalendar[]
-  requisitions JobRequisition[]
+  employees                Employee[]
+  holidays                 HolidayCalendar[]
+  requisitions             JobRequisition[]
+  payrollApplyTargets      PayrollApplyTarget[]
+  payrollAdjustmentTargets PayrollAdjustmentTarget[]
+  advanceBatchTargets      SalaryAdvanceBatchTarget[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -58,6 +61,7 @@ model Employee {
   id                    String           @id @default(cuid())
   fullName              String
   username              String
+  employeeCode          String?
   passwordHash          String
   email                 String
   phone                 String?
@@ -80,6 +84,9 @@ model Employee {
   personalEmployeeId    String?
   personalEmployee      Employee?        @relation("PersonalEmployeeLink", fields: [personalEmployeeId], references: [id], onDelete: SetNull)
   personalEmployeeLinks Employee[]       @relation("PersonalEmployeeLink")
+  managerId             String?
+  manager               Employee?        @relation("DirectManager", fields: [managerId], references: [id], onDelete: SetNull)
+  subordinates          Employee[]       @relation("DirectManager")
 
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
@@ -108,6 +115,8 @@ model Employee {
   applicationsApproved           Application[]                @relation("ApplicationApprover")
   applicationsAssigned           Application[]                @relation("ApplicationAssignedTo")
   applicationsPartnerApproved    Application[]                @relation("ApplicationPartnerApprover")
+  applicationsRevokeRequested    Application[]                @relation("ApplicationRevokeRequester")
+  applicationsRevokeReviewed     Application[]                @relation("ApplicationRevokeReviewer")
   swapApplicationsAsPartner      ApplicationShiftSwapDetail[] @relation("ApplicationSwapWith")
   shiftSchedules                 ShiftSchedule[]              @relation("ShiftScheduleEmployee")
   shiftSchedulesCreated          ShiftSchedule[]              @relation("ShiftScheduleCreator")
@@ -115,14 +124,25 @@ model Employee {
   weeklyScheduleTemplatesCreated WeeklyScheduleTemplate[]     @relation("WeeklyScheduleTemplateCreator")
   holidayCalendarsCreated        HolidayCalendar[]
   holidayCalendarAssignees       HolidayCalendarAssignee[]
-  salaryVariablesCreated         SalaryVariable[]
   salaryComponentsCreated        SalaryComponent[]
   payslipTemplatesCreated        PayslipTemplate[]
   salaryConfigs                  EmployeeSalaryConfig[]
   salaryConfigsCreated           EmployeeSalaryConfig[]       @relation("SalaryConfigCreator")
   payrollSettingsUpdated         PayrollSettings[]
   weeklyScheduleSettingsUpdated  WeeklyScheduleSettings[]
-  payrollsApproved               Payroll[]
+  payrollsCreated                Payroll[]                    @relation("PayrollCreator")
+  payrollsApproved               Payroll[]                    @relation("PayrollApprover")
+  payrollApplyTargets            PayrollApplyTarget[]
+  payrollAuditLogs               PayrollAuditLog[]            @relation("PayrollAuditActor")
+  payrollAdjustmentsCreated      PayrollAdjustment[]          @relation("PayrollAdjustmentCreator")
+  payrollAdjustmentsUpdated      PayrollAdjustment[]          @relation("PayrollAdjustmentUpdater")
+  payrollAdjustmentTargets       PayrollAdjustmentTarget[]
+  salaryAdvanceBatchesCreated    SalaryAdvanceBatch[]         @relation("AdvanceBatchCreator")
+  advanceBatchTargets            SalaryAdvanceBatchTarget[]
+  salaryAdvances                 SalaryAdvance[]              @relation("EmployeeSalaryAdvances")
+  salaryAdvancesApproved         SalaryAdvance[]              @relation("AdvanceApprover")
+  salaryAdvancesDisbursed        SalaryAdvance[]              @relation("AdvanceDisburser")
+  salaryAdvancesCreated          SalaryAdvance[]              @relation("AdvanceCreator")
   payslips                       Payslip[]
   projectsLead                   Project[]                    @relation("ProjectTeamLeader")
   projectsCreated                Project[]                    @relation("ProjectCreator")
@@ -169,6 +189,8 @@ model Employee {
   @@index([failedLoginCount])
   @@index([positionId])
   @@index([personalEmployeeId])
+  @@index([managerId])
+  @@index([employeeCode])
   @@index([username])
   @@index([email])
 }
@@ -568,6 +590,8 @@ model RealShift {
   isPaidLeave        Boolean          @default(false)
   isUnpaidLeave      Boolean          @default(false)
   leaveWorkDayValue  Decimal?         @db.Decimal(4, 2)
+  leaveStartMinute   Int?
+  leaveEndMinute     Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -623,11 +647,19 @@ enum ApplicationStatus {
   CANCELLED
 }
 
-/// Session scope for a leave request (supports half-day deductions on full-day shifts).
+/// Lifecycle states for a post-approval revocation request on an approved leave application.
+enum ApplicationRevokeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// Session scope for a leave request (supports half-day and custom partial-shift deductions).
 enum LeaveSession {
   FULL_DAY
   MORNING
   AFTERNOON
+  CUSTOM
 }
 
 /// Reason classification for manual HR/Admin leave balance ledger entries.
@@ -670,6 +702,16 @@ model Application {
   assignedToId String?
   assignedTo   Employee? @relation("ApplicationAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
 
+  revokeStatus        ApplicationRevokeStatus?
+  revokeReason        String?
+  revokeRequestedById String?
+  revokeRequestedBy   Employee?                @relation("ApplicationRevokeRequester", fields: [revokeRequestedById], references: [id], onDelete: SetNull)
+  revokeRequestedAt   DateTime?
+  revokeReviewedById  String?
+  revokeReviewedBy    Employee?                @relation("ApplicationRevokeReviewer", fields: [revokeReviewedById], references: [id], onDelete: SetNull)
+  revokeReviewedAt    DateTime?
+  revokeRejectReason  String?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -695,13 +737,14 @@ model Application {
   @@index([approvedById])
   @@index([partnerApprovedById])
   @@index([assignedToId, status, createdAt(sort: Desc)])
+  @@index([revokeStatus, status])
 }
 
 /// Company-wide leave policy settings evaluated dynamically via FormulaEngine. Singleton id defaults to GLOBAL.
 model LeavePolicySettings {
   id                       String         @id @default("GLOBAL")
   annualQuotaDays          Decimal        @default(12) @db.Decimal(5, 2)
-  quotaFormula             String         @default("IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + FLOOR(seniorityYears / 5)")
+  quotaFormula             String         @default("IF(hireDay <= 15, annualBase * (12 - hireMonth + 1) / 12, annualBase * (12 - hireMonth) / 12) + INT(seniorityYears / 5)")
   carryOverEnabled         Boolean        @default(true)
   maxCarryOverDays         Decimal?       @default(5) @db.Decimal(5, 2)
   carryOverFormula         String         @default("MIN(prevRemaining, maxCarryOver)")
@@ -796,6 +839,8 @@ model ApplicationLeaveDetail {
   application   Application  @relation(fields: [applicationId], references: [id], onDelete: Cascade)
   regimeType    RegimeType
   session       LeaveSession @default(FULL_DAY)
+  startMinute   Int?
+  endMinute     Int?
   documentUrl   String?
 }
 
@@ -953,7 +998,8 @@ model HolidayCalendarAssignee {
 }
 
 // Module: Payroll and compensation
-// Salary formulas, payslip templates, effective salary configurations, and payroll results.
+// Unified salary components (HyperFormula), payslip templates, effective salary configs,
+// payroll headers, union template columns, payslips, adjustments (apply), advances, and audit logs.
 
 /// Payroll processing and approval states, including payment completion.
 enum PayrollStatus {
@@ -964,10 +1010,18 @@ enum PayrollStatus {
   PAID
 }
 
-/// Salary component classification as an addition or a deduction.
+/// Salary component classification: addition, deduction, or informational/constant helper.
 enum ComponentType {
   ADDITION
   DEDUCTION
+  INFO
+}
+
+/// Origin of a salary component value: runtime system feed, constant parameter, or Excel formula.
+enum ComponentSource {
+  SYSTEM
+  CONSTANT
+  FORMULA
 }
 
 /// Value interpretation for salary components: currency, number, or percentage.
@@ -977,80 +1031,126 @@ enum ComponentValueType {
   PERCENTAGE
 }
 
-/// Reusable salary calculation component with a formula and value interpretation. Referenced by template memberships and calculated payslip lines.
+/// Reusable employee targeting scope for payroll runs, adjustments, and advance batches.
+enum PayrollScopeType {
+  ALL
+  POSITION
+  EMPLOYEE_TYPE
+  WORK_SCHEDULE_TYPE
+  EMPLOYEES
+}
+
+/// Origin of a snapshot column inside a payroll matrix.
+enum PayrollItemSource {
+  COMPONENT
+  ADJUSTMENT
+}
+
+/// Transparent audit events recorded for payroll generation, formula edits, and sync operations.
+enum PayrollAuditAction {
+  GENERATED
+  RECALCULATED
+  COLUMN_FORMULA_UPDATED
+  CELL_FORMULA_UPDATED
+  ADJUSTMENT_SYNCED
+  ADJUSTMENT_REMOVED
+  ADVANCE_SYNCED
+  STATUS_CHANGED
+}
+
+/// Creation channel of a salary advance record.
+enum SalaryAdvanceSource {
+  PERSONAL_REQUEST
+  COMPANY_BATCH
+}
+
+/// Lifecycle state of a salary advance from request through disbursement and payroll offset.
+enum SalaryAdvanceStatus {
+  PENDING
+  APPROVED
+  DISBURSED
+  PARTIALLY_DEDUCTED
+  FULLY_DEDUCTED
+  REJECTED
+  CANCELLED
+}
+
+/// Reservation and settlement state for an advance offset linked to a specific payslip.
+enum AdvanceDeductionStatus {
+  RESERVED
+  CONFIRMED
+  RELEASED
+}
+
+/// Unified salary calculation node (system runtime input, constant parameter, or Excel formula).
 model SalaryComponent {
   id          String             @id @default(cuid())
-  code        String             @unique @default(cuid())
+  code        String             @unique
   name        String             @unique
   type        ComponentType
+  source      ComponentSource    @default(FORMULA)
   valueType   ComponentValueType @default(CURRENCY)
-  formula     String
+  formula     String             @default("0")
+  isTaxable   Boolean            @default(true)
+  isSystem    Boolean            @default(false)
   description String?
   isActive    Boolean            @default(true)
   createdById String
   createdBy   Employee           @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
   payslipTemplateComponents PayslipTemplateComponent[]
+  payrollItems              PayrollItem[]
   payslipDetails            PayslipDetail[]
 
-  @@index([type, isActive])
-  @@index([createdById])
-}
-
-/// Named decimal input available to salary calculations. Codes uniquely identify variables independently of their display names.
-model SalaryVariable {
-  id          String  @id @default(cuid())
-  code        String  @unique
-  name        String
-  value       Decimal @default(0) @db.Decimal(15, 2)
-  description String?
-  isActive    Boolean @default(true)
-
-  createdById String
-  createdBy   Employee @relation(fields: [createdById], references: [id], onDelete: Restrict)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([isActive])
+  @@index([type, source, isActive])
+  @@index([deletedAt])
   @@index([createdById])
 }
 
 /// Reusable collection of salary components referenced by employee salary configurations.
 model PayslipTemplate {
-  id          String   @id @default(cuid())
-  name        String   @unique
-  description String?
-  isActive    Boolean  @default(true)
-  createdById String
-  createdBy   Employee @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  id                 String            @id @default(cuid())
+  name               String            @unique
+  description        String?
+  defaultForType     EmployeeType?
+  defaultForSchedule WorkScheduleType?
+  isDefault          Boolean           @default(false)
+  isActive           Boolean           @default(true)
+  createdById        String
+  createdBy          Employee          @relation(fields: [createdById], references: [id], onDelete: Restrict)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
 
   components    PayslipTemplateComponent[]
   salaryConfigs EmployeeSalaryConfig[]
 
-  @@index([isActive])
+  @@index([isActive, isDefault])
+  @@index([deletedAt])
   @@index([createdById])
 }
 
-/// Join record adding a salary component to a payslip template. An optional formula overrides the component formula for this membership.
+/// Join record adding a salary component to a payslip template with ordering and optional overrides.
 model PayslipTemplateComponent {
   templateId      String
   template        PayslipTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
   componentId     String
   component       SalaryComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  displayName     String?
   overrideFormula String?
+  sortOrder       Int             @default(0)
 
   @@id([templateId, componentId])
   @@index([componentId])
+  @@index([templateId, sortOrder])
 }
 
-/// Employee base salary and payslip template for an effective date range. Generated payslips reference the configuration; overlapping date ranges are not prevented here.
+/// Employee base salary and payslip template for an effective date range.
 model EmployeeSalaryConfig {
   id         String          @id @default(cuid())
   employeeId String
@@ -1078,7 +1178,7 @@ model EmployeeSalaryConfig {
   @@index([createdById])
 }
 
-/// Payroll generation and approval timing configuration with an editor reference. The identifier defaults to GLOBAL; the schema does not enforce a singleton.
+/// Payroll generation and approval timing configuration.
 model PayrollSettings {
   id             String   @id @default("GLOBAL")
   triggerDay     Int
@@ -1096,51 +1196,122 @@ model PayrollSettings {
   @@index([updatedById])
 }
 
-/// Payroll batch for a named month and year, with approval metadata and a stored total. Contains employee payslips and is unique by year, month, and name.
+/// Payroll header for a period with scope metadata and totals rolled up from child payslips.
 model Payroll {
-  id           String        @id @default(cuid())
-  name         String        @default("Bảng lương")
-  periodMonth  Int
-  periodYear   Int
-  status       PayrollStatus @default(DRAFT)
-  totalAmount  Decimal       @default(0) @db.Decimal(15, 2)
-  approvedById String?
-  approvedBy   Employee?     @relation(fields: [approvedById], references: [id], onDelete: Restrict)
-  approvedAt   DateTime?
-  rejectReason String?
+  id                   String           @id @default(cuid())
+  name                 String           @default("Bảng lương")
+  periodMonth          Int
+  periodYear           Int
+  scopeType            PayrollScopeType @default(ALL)
+  status               PayrollStatus    @default(DRAFT)
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  employeeCount        Int              @default(0)
+  totalAdditions       Decimal          @default(0) @db.Decimal(15, 2)
+  totalDeductions      Decimal          @default(0) @db.Decimal(15, 2)
+  totalNet             Decimal          @default(0) @db.Decimal(15, 2)
+  totalAdvanceDeducted Decimal          @default(0) @db.Decimal(15, 2)
+  totalTakeHome        Decimal          @default(0) @db.Decimal(15, 2)
+  totalAmount          Decimal          @default(0) @db.Decimal(15, 2)
 
-  payslips Payslip[]
+  createdById          String?
+  createdBy            Employee?        @relation("PayrollCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById         String?
+  approvedBy           Employee?        @relation("PayrollApprover", fields: [approvedById], references: [id], onDelete: Restrict)
+  approvedAt           DateTime?
+  paidAt               DateTime?
+  rejectReason         String?
+  version              Int              @default(1)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  applyTargets PayrollApplyTarget[]
+  items        PayrollItem[]
+  payslips     Payslip[]
+  auditLogs    PayrollAuditLog[]
 
   @@unique([periodYear, periodMonth, name])
   @@index([status, periodYear(sort: Desc), periodMonth(sort: Desc)])
+  @@index([periodYear, periodMonth, status])
   @@index([approvedById])
+  @@index([createdById])
+  @@index([deletedAt])
 }
 
-/// Employee payroll result linked to the salary configuration used for calculation. Stores attendance totals and compensation totals; each payroll has at most one payslip per employee.
+/// Target criteria defining which employees a payroll run applies to.
+model PayrollApplyTarget {
+  id               String            @id @default(cuid())
+  payrollId        String
+  payroll          Payroll           @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  positionId       String?
+  position         Position?         @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  employeeType     EmployeeType?
+  workScheduleType WorkScheduleType?
+  employeeId       String?
+  employee         Employee?         @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([payrollId])
+  @@index([positionId])
+  @@index([employeeId])
+}
+
+/// Snapshot column definition for a payroll matrix (union of components and adjustments across payslips).
+model PayrollItem {
+  id              String             @id @default(cuid())
+  payrollId       String
+  payroll         Payroll            @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  source          PayrollItemSource  @default(COMPONENT)
+  componentId     String?
+  component       SalaryComponent?   @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  adjustmentId    String?
+  adjustment      PayrollAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
+  code            String
+  name            String
+  type            ComponentType
+  valueType       ComponentValueType @default(CURRENCY)
+  isTaxable       Boolean            @default(true)
+  formulaSnapshot String
+  overrideFormula String?
+  sortOrder       Int                @default(0)
+
+  details PayslipDetail[]
+
+  @@unique([payrollId, code])
+  @@index([payrollId, sortOrder])
+  @@index([componentId])
+  @@index([adjustmentId])
+}
+
+/// Employee payroll result linked to the salary config used, with full compensation rollup and traceable inputs.
 model Payslip {
-  id         String   @id @default(cuid())
-  payrollId  String
-  payroll    Payroll  @relation(fields: [payrollId], references: [id], onDelete: Cascade)
-  employeeId String
-  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  id                   String               @id @default(cuid())
+  payrollId            String
+  payroll              Payroll              @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  employeeId           String
+  employee             Employee             @relation(fields: [employeeId], references: [id], onDelete: Restrict)
+  salaryConfigId       String
+  salaryConfig         EmployeeSalaryConfig @relation(fields: [salaryConfigId], references: [id], onDelete: Restrict)
 
-  salaryConfigId String
-  salaryConfig   EmployeeSalaryConfig @relation(fields: [salaryConfigId], references: [id], onDelete: Restrict)
+  totalAdditions        Decimal @default(0) @db.Decimal(15, 2)
+  totalTaxableIncome    Decimal @default(0) @db.Decimal(15, 2)
+  totalDeductions       Decimal @default(0) @db.Decimal(15, 2)
+  netSalary             Decimal @db.Decimal(15, 2)
+  totalAdvanceDeducted  Decimal @default(0) @db.Decimal(15, 2)
+  takeHomePay           Decimal @db.Decimal(15, 2)
 
-  totalAdditions  Decimal @default(0) @db.Decimal(15, 2)
-  totalDeductions Decimal @default(0) @db.Decimal(15, 2)
-  netSalary       Decimal @db.Decimal(15, 2)
-  workingDays     Decimal @default(0) @db.Decimal(5, 2)
-  absentDays      Decimal @default(0) @db.Decimal(5, 2)
-  overtimeMinutes Int     @default(0)
+  workingDays           Decimal @default(0) @db.Decimal(5, 2)
+  absentDays            Decimal @default(0) @db.Decimal(5, 2)
+  overtimeMinutes       Int     @default(0)
+  systemContextSnapshot Json?
+  partTimeBreakdown     Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  details PayslipDetail[]
+  details           PayslipDetail[]
+  advanceDeductions SalaryAdvanceDeduction[]
+  auditLogs         PayrollAuditLog[]
 
   @@unique([payrollId, employeeId])
   @@index([employeeId, payrollId(sort: Desc)])
@@ -1148,19 +1319,201 @@ model Payslip {
   @@index([salaryConfigId])
 }
 
-/// Calculated salary component line belonging to a payslip. Stores the line name, classification, and value alongside the source component reference.
+/// Calculated cell belonging to a payslip and mapped to a payroll column, storing the exact formula used.
 model PayslipDetail {
-  id          String          @id @default(cuid())
-  payslipId   String
-  payslip     Payslip         @relation(fields: [payslipId], references: [id], onDelete: Cascade)
-  componentId String
-  component   SalaryComponent @relation(fields: [componentId], references: [id], onDelete: Restrict)
-  name        String
-  type        ComponentType
-  value       Decimal         @db.Decimal(15, 2)
+  id              String             @id @default(cuid())
+  payslipId       String
+  payslip         Payslip            @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+  payrollItemId   String
+  payrollItem     PayrollItem        @relation(fields: [payrollItemId], references: [id], onDelete: Cascade)
+  componentId     String?
+  component       SalaryComponent?   @relation(fields: [componentId], references: [id], onDelete: Restrict)
+  adjustmentId    String?
+  adjustment      PayrollAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
+  code            String
+  name            String
+  type            ComponentType
+  isTaxable       Boolean            @default(true)
+  formulaUsed     String
+  overrideFormula String?
+  value           Decimal            @db.Decimal(15, 2)
 
+  @@unique([payslipId, payrollItemId])
   @@index([payslipId])
+  @@index([payrollItemId])
   @@index([componentId])
+  @@index([adjustmentId])
+}
+
+/// Immutable audit log tracking every payroll formula edit, recalculation, sync, and status transition.
+model PayrollAuditLog {
+  id         String             @id @default(cuid())
+  payrollId  String
+  payroll    Payroll            @relation(fields: [payrollId], references: [id], onDelete: Cascade)
+  payslipId  String?
+  payslip    Payslip?           @relation(fields: [payslipId], references: [id], onDelete: SetNull)
+  action     PayrollAuditAction
+  targetCode String?
+  oldFormula String?
+  newFormula String?
+  oldValue   Decimal?           @db.Decimal(15, 2)
+  newValue   Decimal?           @db.Decimal(15, 2)
+  reason     String
+  metadata   Json?
+  actedById  String
+  actedBy    Employee           @relation("PayrollAuditActor", fields: [actedById], references: [id], onDelete: Restrict)
+  createdAt  DateTime           @default(now())
+
+  @@index([payrollId, createdAt(sort: Desc)])
+  @@index([payslipId])
+  @@index([actedById])
+}
+
+/// Independent period-scoped bonus/penalty adjustment evaluated via Excel formula and auto-synced to draft payrolls.
+model PayrollAdjustment {
+  id          String           @id @default(cuid())
+  code        String           @unique
+  name        String
+  periodMonth Int
+  periodYear  Int
+  type        ComponentType
+  isTaxable   Boolean          @default(true)
+  formula     String
+  scopeType   PayrollScopeType @default(ALL)
+  reason      String
+  isActive    Boolean          @default(true)
+  createdById String
+  createdBy   Employee         @relation("PayrollAdjustmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedById String?
+  updatedBy   Employee?        @relation("PayrollAdjustmentUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  targets        PayrollAdjustmentTarget[]
+  payrollItems   PayrollItem[]
+  payslipDetails PayslipDetail[]
+
+  @@index([periodYear, periodMonth, isActive, deletedAt])
+  @@index([createdById])
+}
+
+/// Target criteria specifying which employees receive a period payroll adjustment.
+model PayrollAdjustmentTarget {
+  id               String            @id @default(cuid())
+  adjustmentId     String
+  adjustment       PayrollAdjustment @relation(fields: [adjustmentId], references: [id], onDelete: Cascade)
+  positionId       String?
+  position         Position?         @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  employeeType     EmployeeType?
+  workScheduleType WorkScheduleType?
+  employeeId       String?
+  employee         Employee?         @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([adjustmentId])
+  @@index([positionId])
+  @@index([employeeId])
+}
+
+/// Company-initiated salary advance batch evaluated via constant or Excel formula across a target scope.
+model SalaryAdvanceBatch {
+  id               String           @id @default(cuid())
+  name             String
+  deductStartMonth Int
+  deductStartYear  Int
+  scopeType        PayrollScopeType @default(ALL)
+  formula          String
+  reason           String
+  createdById      String
+  createdBy        Employee         @relation("AdvanceBatchCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  targets  SalaryAdvanceBatchTarget[]
+  advances SalaryAdvance[]
+
+  @@index([deductStartYear, deductStartMonth])
+  @@index([createdById])
+  @@index([deletedAt])
+}
+
+/// Target criteria specifying which employees are included in a company advance batch.
+model SalaryAdvanceBatchTarget {
+  id               String             @id @default(cuid())
+  batchId          String
+  batch            SalaryAdvanceBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  positionId       String?
+  position         Position?          @relation(fields: [positionId], references: [id], onDelete: SetNull)
+  employeeType     EmployeeType?
+  workScheduleType WorkScheduleType?
+  employeeId       String?
+  employee         Employee?          @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+
+  @@index([batchId])
+  @@index([positionId])
+  @@index([employeeId])
+}
+
+/// Individual employee salary advance supporting personal requests, company batches, and multi-period rollover.
+model SalaryAdvance {
+  id               String              @id @default(cuid())
+  employeeId       String
+  employee         Employee            @relation("EmployeeSalaryAdvances", fields: [employeeId], references: [id], onDelete: Restrict)
+  source           SalaryAdvanceSource
+  batchId          String?
+  batch            SalaryAdvanceBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+
+  amount           Decimal             @db.Decimal(15, 2)
+  remainingAmount  Decimal             @db.Decimal(15, 2)
+  deductStartMonth Int
+  deductStartYear  Int
+  reason           String
+  status           SalaryAdvanceStatus @default(PENDING)
+
+  approvedById     String?
+  approvedBy       Employee?           @relation("AdvanceApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt       DateTime?
+  rejectReason     String?
+  disbursedById    String?
+  disbursedBy      Employee?           @relation("AdvanceDisburser", fields: [disbursedById], references: [id], onDelete: SetNull)
+  disbursedAt      DateTime?
+
+  createdById      String
+  createdBy        Employee            @relation("AdvanceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  deletedAt        DateTime?
+
+  deductions SalaryAdvanceDeduction[]
+
+  @@index([employeeId, status])
+  @@index([status, deductStartYear, deductStartMonth])
+  @@index([batchId])
+  @@index([approvedById])
+  @@index([disbursedById])
+  @@index([createdById])
+  @@index([deletedAt])
+}
+
+/// Ledger row tracking how much of a salary advance is reserved or confirmed against a specific payslip.
+model SalaryAdvanceDeduction {
+  id        String                 @id @default(cuid())
+  advanceId String
+  advance   SalaryAdvance          @relation(fields: [advanceId], references: [id], onDelete: Restrict)
+  payslipId String
+  payslip   Payslip                @relation(fields: [payslipId], references: [id], onDelete: Cascade)
+  amount    Decimal                @db.Decimal(15, 2)
+  status    AdvanceDeductionStatus @default(RESERVED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([advanceId, payslipId])
+  @@index([payslipId])
+  @@index([advanceId, status])
 }
 
 // Module: Projects, tasks and time tracking
@@ -1454,15 +1807,14 @@ model RefreshToken {
 // Module: Authorization and access control
 // Application roles, permissions, employee grants, and authorization change history.
 
-/// Application access role with system, administrative, default, and activation flags. Links permissions and employees through explicit join tables and supports soft deletion.
+/// Application access role with system, default, and activation flags. Links permissions and employees through explicit join tables and supports soft deletion.
 model AppRole {
-  id               String  @id @default(cuid())
-  name             String
-  description      String?
-  isSystem         Boolean @default(false)
-  isActive         Boolean @default(true)
-  isAdministrative Boolean @default(false)
-  isDefault        Boolean @default(false)
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+  isSystem    Boolean @default(false)
+  isActive    Boolean @default(true)
+  isDefault   Boolean @default(false)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -1477,7 +1829,7 @@ model AppRole {
   @@index([isActive])
   @@index([deletedAt])
   @@index([isDefault])
-  @@index([isAdministrative, isActive, deletedAt])
+  @@index([isActive, deletedAt])
   @@map("roles")
 }
 
@@ -2295,11 +2647,13 @@ model NotificationRecipientState {
 // Module: Chat
 // Direct and group conversations with employee, project, and task mentions.
 
+/// Classification of a chat conversation thread (direct message, group, or project channel).
 enum ConversationType {
   DIRECT
   GROUP
 }
 
+/// Payload kind of a persisted chat message (text, file attachment, image, or system event).
 enum ChatMessageType {
   TEXT
   IMAGE

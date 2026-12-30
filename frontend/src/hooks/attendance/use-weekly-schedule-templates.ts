@@ -7,8 +7,10 @@ import type {
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
+/** TanStack Query cache key root for weekly schedule template queries. */
 export const WEEKLY_SCHEDULE_TEMPLATES_KEY = ["weekly-schedule-templates"] as const
 
+/** TanStack Query hook fetching and caching weekly schedule templates data from the ERP API. */
 export function useWeeklyScheduleTemplates(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: WEEKLY_SCHEDULE_TEMPLATES_KEY,
@@ -17,6 +19,7 @@ export function useWeeklyScheduleTemplates(options?: { enabled?: boolean }) {
   })
 }
 
+/** TanStack Query hook fetching and caching weekly schedule template data from the ERP API. */
 export function useWeeklyScheduleTemplate(id: string | null) {
   return useQuery({
     queryKey: [...WEEKLY_SCHEDULE_TEMPLATES_KEY, id],
@@ -30,6 +33,7 @@ export function useWeeklyScheduleTemplate(id: string | null) {
   })
 }
 
+/** TanStack Query mutation hook to create weekly schedule template and invalidate dependent cached queries. */
 export function useCreateWeeklyScheduleTemplate() {
   const qc = useQueryClient()
   return useMutation({
@@ -41,6 +45,7 @@ export function useCreateWeeklyScheduleTemplate() {
   })
 }
 
+/** TanStack Query mutation hook to update weekly schedule template and invalidate dependent cached queries. */
 export function useUpdateWeeklyScheduleTemplate() {
   const qc = useQueryClient()
   return useMutation({
@@ -52,6 +57,7 @@ export function useUpdateWeeklyScheduleTemplate() {
   })
 }
 
+/** TanStack Query mutation hook to delete weekly schedule template and invalidate dependent cached queries. */
 export function useDeleteWeeklyScheduleTemplate() {
   const qc = useQueryClient()
   return useMutation({
@@ -62,6 +68,7 @@ export function useDeleteWeeklyScheduleTemplate() {
   })
 }
 
+/** TanStack Query mutation hook to apply weekly schedule template and invalidate dependent cached queries. */
 export function useApplyWeeklyScheduleTemplate() {
   const qc = useQueryClient()
   return useMutation({

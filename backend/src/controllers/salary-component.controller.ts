@@ -1,110 +1,124 @@
-import { SALARY_COMPONENT_TYPES } from "@/configs/entities/payroll.config.ts"
+import {
+  SALARY_COMPONENT_SOURCES,
+  SALARY_COMPONENT_TYPES,
+} from "@/configs/entities/payroll.config.ts"
 import { ErrorCode, ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
+import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   createSalaryComponentSchema,
   updateSalaryComponentSchema,
+  validateFormulaSchema,
 } from "@/schemas/payroll.schema.ts"
-import { IAuthenticatedRequest } from "@/types/auth.types.ts"
-import { ISalaryComponentService } from "@/types/payroll.types.ts"
+import type { ISalaryComponentFilter, ISalaryComponentService } from "@/types/payroll.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 import { AppError } from "@/utils/error.util.ts"
 
-import { NextFunction, Request, Response } from "express"
+import type { Request, Response } from "express"
 
+/**
+ * HTTP controller for salary component catalog CRUD, formula validation, and formula autocomplete metadata.
+ * Validates boundary payloads and delegates business rules to `ISalaryComponentService`.
+ *
+ * @layer Controller
+ */
 export class SalaryComponentController {
-  constructor(private service: ISalaryComponentService) {
-    this.listComponents = this.listComponents.bind(this)
-    this.createComponent = this.createComponent.bind(this)
-    this.updateComponent = this.updateComponent.bind(this)
-    this.deleteComponent = this.deleteComponent.bind(this)
-    this.validateFormula = this.validateFormula.bind(this)
-  }
+  constructor(private readonly service: ISalaryComponentService) {}
 
   /**
-   * Process business logic for listComponents.
+   * Lists salary components optionally filtered by `type`, `source`, and `isActive` query parameters.
    *
-   * @param req - The req parameter
-   * @param res - The res parameter
-   * @param next - The next parameter
-   * @returns Returns nothing (void)
+   * @param req - Express request with optional component filter query parameters.
+   * @param res - Express response returning `{ data: ISalaryComponent[] }`.
    */
-  async listComponents(req: Request, res: Response, next: NextFunction) {
-    const { type, isActive } = req.query
-    const filter: { type?: (typeof SALARY_COMPONENT_TYPES)[number]; isActive?: boolean } = {}
+  listComponents = async (req: Request, res: Response) => {
+    const { type, source, isActive } = req.query
+    const filter: ISalaryComponentFilter = {}
     if (typeof type === "string" && (SALARY_COMPONENT_TYPES as readonly string[]).includes(type)) {
-      filter.type = type as (typeof SALARY_COMPONENT_TYPES)[number]
+      filter.type = type as ISalaryComponentFilter["type"]
+    }
+    if (
+      typeof source === "string" &&
+      (SALARY_COMPONENT_SOURCES as readonly string[]).includes(source)
+    ) {
+      filter.source = source as ISalaryComponentFilter["source"]
     }
     if (isActive !== undefined) filter.isActive = isActive === "true"
 
     const components = await this.service.listComponents(filter)
-    res.status(HttpStatusCode.OK).json({ data: components })
+    res.status(HttpStatusCode.OK).json({ data: components, error: null })
   }
 
   /**
-   * Process business logic for createComponent.
+   * Creates a new salary component and validates its formula dependencies before persisting.
    *
-   * @param req - The req parameter
-   * @param res - The res parameter
-   * @param next - The next parameter
-   * @returns Returns nothing (void)
-   * @throws AppError if a business logic error occurs or data is not found
+   * @param req - Authenticated request carrying `createSalaryComponentSchema` payload.
+   * @param res - Express response returning `201 Created` with the created component.
+   * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
-  async createComponent(req: Request, res: Response, next: NextFunction) {
-    const createdById = (req as IAuthenticatedRequest).user.empId
-    if (!createdById)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
+  createComponent = async (req: IAuthRequest, res: Response) => {
+    const createdById = requireAuthenticatedEmployeeId(req)
 
     const validatedData = createSalaryComponentSchema.parse(req.body)
     const component = await this.service.createComponent(validatedData, createdById)
-    res.status(HttpStatusCode.CREATED).json({ data: component })
+    res.status(HttpStatusCode.CREATED).json({ data: component, error: null })
   }
 
   /**
-   * Process business logic for updateComponent.
+   * Updates an existing salary component by ID after schema validation.
    *
-   * @param req - The req parameter
-   * @param res - The res parameter
-   * @param next - The next parameter
-   * @returns Returns nothing (void)
+   * @param req - Express request with `:id` path param and `updateSalaryComponentSchema` body.
+   * @param res - Express response returning the updated component.
    */
-  async updateComponent(req: Request, res: Response, next: NextFunction) {
+  updateComponent = async (req: Request, res: Response) => {
     const id = req.params.id as string
     const validatedData = updateSalaryComponentSchema.parse(req.body)
     const component = await this.service.updateComponent(id, validatedData)
-    res.status(HttpStatusCode.OK).json({ data: component })
+    res.status(HttpStatusCode.OK).json({ data: component, error: null })
   }
 
   /**
-   * Delete a salary component from the system configuration.
+   * Soft-deletes a salary component by ID when not referenced by active templates.
    *
-   * @param req - The req parameter
-   * @param res - The res parameter
-   * @param next - The next parameter
-   * @returns Returns nothing (void)
+   * @param req - Express request with `:id` path parameter.
+   * @param res - Express response returning `204 No Content`.
    */
-  async deleteComponent(req: Request, res: Response, next: NextFunction) {
+  deleteComponent = async (req: Request, res: Response) => {
     const id = req.params.id as string
     await this.service.deleteComponent(id)
     res.status(HttpStatusCode.NO_CONTENT).send()
   }
 
   /**
-   * Analyze and validate the mathematical salary calculation formula.
+   * Evaluates and validates a HyperFormula expression against available payroll variables and components.
    *
-   * @param req - The req parameter
-   * @param res - The res parameter
-   * @param next - The next parameter
-   * @returns Returns nothing (void)
+   * @param req - Express request carrying `{ formula, code? }` payload.
+   * @param res - Express response returning validation preview metadata.
+   * @throws {AppError} With `400 Bad Request` and `ErrorCode.INVALID_FORMULA` when validation fails.
    */
-  async validateFormula(req: Request, res: Response, next: NextFunction) {
-    const { formula } = req.body
-    const result = await this.service.validateFormula(formula)
-    if (result.valid) {
-      res.status(HttpStatusCode.OK).json({ data: { valid: true } })
-    } else {
-      res.status(HttpStatusCode.BAD_REQUEST).json({
-        error: { message: result.error, code: ErrorCode.INVALID_FORMULA },
-      })
+  validateFormula = async (req: Request, res: Response) => {
+    const { formula, code } = validateFormulaSchema.parse(req.body)
+    const result = await this.service.validateFormula(formula, code)
+    if (!result.valid) {
+      throw new AppError(
+        result.error ?? "Invalid formula expression",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.CONTROLLER,
+        ErrorCode.INVALID_FORMULA,
+        { errorCode: result.errorCode },
+      )
     }
+    res.status(HttpStatusCode.OK).json({ data: result, error: null })
+  }
+
+  /**
+   * Returns the catalog of supported Excel functions, system payroll variables, and component codes for UI autocomplete.
+   *
+   * @param _req - Express request (unused).
+   * @param res - Express response returning `{ data: IFormulaCatalog }`.
+   */
+  getFormulaCatalog = async (_req: Request, res: Response) => {
+    const catalog = await this.service.getFormulaCatalog()
+    res.status(HttpStatusCode.OK).json({ data: catalog, error: null })
   }
 }

@@ -4,6 +4,7 @@ import type {
   IWorkScheduleType,
 } from "@/config/entities/employee.config"
 
+/** Employee status union re-exported for profile view models. */
 export type EmployeeStatus = IEmployeeStatus
 export type EmployeeType = IEmployeeType
 export type WorkScheduleType = IWorkScheduleType // mirrored from employee.workScheduleType
@@ -11,6 +12,7 @@ export type EmployeeRole = string
 
 export interface IProfileDto {
   id: string
+  employeeCode?: string | null
   fullName: string
   username: string
   email: string
@@ -20,6 +22,7 @@ export interface IProfileDto {
   address: string | null
   position: string | null
   positionId: string | null
+  managerId?: string | null
   roles: EmployeeRole[]
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // exposed on profile for PT vs full-time UX

@@ -10,11 +10,11 @@ import {
 } from "@/config/entities/recruitment.config"
 import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
-import { getCurrentLocale, i18n } from "@/i18n"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { i18n } from "@/i18n"
+import { type SupportedLocale } from "@/i18n/i18n.constants"
 import { cn } from "@/lib/utils"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
-import { formatCurrency as formatCurrencyUtil } from "@/utils/formatters"
+import { formatCurrency as formatCurrencyUtil, formatNumber } from "@/utils/formatters"
 
 import { Eye, Send } from "lucide-react"
 
@@ -33,15 +33,11 @@ const responseVariantMap = new Map<string, "success" | "warning" | "danger" | "n
   [OFFER_RESPONSE.NEGOTIATE, "warning"],
 ])
 
-const formatCurrency = (
-  amount: number,
-  currency: string = CURRENCY.VND,
-  intlLocale: string = "vi-VN",
-) => {
+const formatCurrency = (amount: number, currency: string = CURRENCY.VND) => {
   if (currency === CURRENCY.VND) {
     return formatCurrencyUtil(amount)
   }
-  return `${amount.toLocaleString(intlLocale)} ${currency}`
+  return `${formatNumber(amount)} ${currency}`
 }
 
 const getCandidateName = (offer: IRecruitmentOffer) => {
@@ -52,6 +48,7 @@ const getCandidateEmail = (offer: IRecruitmentOffer) => {
   return offer.candidateEmail ?? offer.candidate?.email ?? ""
 }
 
+/** Callbacks and permission flags passed when building recruitment offer table columns. */
 export interface IGetOffersColumnsOptions {
   onViewDetails: (offer: IRecruitmentOffer) => void
   onSendOffer: (id: string) => void
@@ -60,6 +57,7 @@ export interface IGetOffersColumnsOptions {
   lng?: SupportedLocale
 }
 
+/** Builds localized data-table column definitions for the recruitment offer management list. */
 export function getOffersColumns({
   onViewDetails,
   onSendOffer,
@@ -67,9 +65,7 @@ export function getOffersColumns({
   isSending,
   lng,
 }: IGetOffersColumnsOptions): IDataTableColumn<IRecruitmentOffer>[] {
-  const activeLocale = lng ?? getCurrentLocale()
   const lngOpt = lng ? { lng } : {}
-  const intlLocale = activeLocale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
   const offerResponseLabels = new Map(Object.entries(OFFER_RESPONSE_LABELS))
 
   return [
@@ -123,7 +119,7 @@ export function getOffersColumns({
       minWidth: getTableColWidthPx("CURRENCY"),
       cell: (offer) => (
         <span className={TYPOGRAPHY.CELL_CURRENCY}>
-          {formatCurrency(offer.offeredSalary, offer.currency, intlLocale)}
+          {formatCurrency(offer.offeredSalary, offer.currency)}
         </span>
       ),
     },

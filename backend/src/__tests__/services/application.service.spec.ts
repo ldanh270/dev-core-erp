@@ -1,6 +1,7 @@
 /// <reference types="jest" />
 import { prisma } from "@/libs/database.ts"
 import { authorizationService } from "@/services/authorization.service.ts"
+import { subordinateResolver } from "@/services/subordinate-resolver.service.ts"
 import type { IApplicationRepository } from "@/types/attendance.types.ts"
 import type { IPositionService } from "@/types/position.types.ts"
 
@@ -36,7 +37,13 @@ jest.mock("@/configs/entities/employee.config.ts", () => ({
 jest.mock("@/configs/entities/permission.config.ts", () => ({
   PERMISSION_CODE: {
     APPLICATION_READ: "application.read",
+    APPLICATION_READ_SUBORDINATES: "application.read.subordinates",
+    APPLICATION_READ_ALL: "application.read.all",
     APPLICATION_APPROVE: "application.approve",
+    APPLICATION_APPROVE_SUBORDINATES: "application.approve.subordinates",
+    APPLICATION_APPROVE_ALL: "application.approve.all",
+    LEAVE_BALANCE_ADJUST: "leave.balance.adjust",
+    LEAVE_REVOKE_APPROVE: "leave.revoke.approve",
   },
 }))
 
@@ -113,6 +120,13 @@ jest.mock("@/services/authorization.service.ts", () => ({
   },
 }))
 
+jest.mock("@/services/subordinate-resolver.service.ts", () => ({
+  subordinateResolver: {
+    getSubordinateIds: jest.fn(),
+    isSubordinate: jest.fn(),
+  },
+}))
+
 jest.mock("@/utils/error.util.ts", () => {
   return {
     AppError: class AppError extends Error {
@@ -157,6 +171,10 @@ describe("ApplicationService", () => {
       partnerReject: jest.fn(),
       findLeaveOverlappingEmployees: jest.fn(),
       submitLeaveWithAllocations: jest.fn(),
+      submitBulkWithLeaveAllocations: jest.fn(),
+      requestLeaveRevoke: jest.fn(),
+      approveLeaveRevoke: jest.fn(),
+      rejectLeaveRevoke: jest.fn(),
     }
 
     mockPositionService = {
@@ -185,7 +203,10 @@ describe("ApplicationService", () => {
       prismaEmployeeFindUniqueMock.mockResolvedValue({ id: "approver-1", status: "ACTIVE" })
 
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
-      getAuthorizationContextMock.mockResolvedValue({ isDynamicAdmin: true })
+      getAuthorizationContextMock.mockResolvedValue({
+        roles: new Set(["admin"]),
+        permissions: new Set(["application.approve.all"]),
+      })
 
       mockRepo.submit.mockResolvedValue({ id: "app-1", status: "PENDING" })
 
@@ -416,16 +437,14 @@ describe("ApplicationService", () => {
       )
     })
 
-    it("UTCID04 - should throw FORBIDDEN if requester has approve permission but no active project with employee", async () => {
+    it("UTCID04 - should throw FORBIDDEN if requester has subordinate approve permission but target is not subordinate", async () => {
       // Arrange
       mockRepo.findById.mockResolvedValue({ id: "app-1", employeeId: "emp-owner" })
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({
-        isDynamicAdmin: false,
-        permissions: new Set(["application.approve"]),
+        permissions: new Set(["application.approve.subordinates"]),
       })
-      const prismaProjectFindFirstMock = prisma.project.findFirst as jest.Mock
-      prismaProjectFindFirstMock.mockResolvedValue(null)
+      ;(subordinateResolver.isSubordinate as jest.Mock).mockResolvedValue(false)
 
       // Act & Assert
       await expect(service.getApplicationById("app-1", { empId: "emp-other" })).rejects.toThrow(
@@ -503,17 +522,15 @@ describe("ApplicationService", () => {
       ).rejects.toThrow("Employee not found: emp-deleted")
     })
 
-    it("UTCID03 - should throw FORBIDDEN if requester has only approve permission but no active project with target employee", async () => {
+    it("UTCID03 - should throw FORBIDDEN if requester has only subordinate approve permission and target is not subordinate", async () => {
       // Arrange
       const prismaEmployeeFindFirstMock = prisma.employee.findFirst as jest.Mock
       prismaEmployeeFindFirstMock.mockResolvedValue({ id: "emp-target" })
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({
-        isDynamicAdmin: false,
-        permissions: new Set(["application.approve"]),
+        permissions: new Set(["application.approve.subordinates"]),
       })
-      const prismaProjectFindFirstMock = prisma.project.findFirst as jest.Mock
-      prismaProjectFindFirstMock.mockResolvedValue(null)
+      ;(subordinateResolver.isSubordinate as jest.Mock).mockResolvedValue(false)
 
       // Act & Assert
       await expect(
@@ -647,12 +664,11 @@ describe("ApplicationService", () => {
   })
 
   describe("getApprovalsList", () => {
-    it("UTCID01 - should fetch approvals successfully as a global admin", async () => {
+    it("UTCID01 - should fetch approvals successfully as a global approver", async () => {
       // Arrange
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({
-        isDynamicAdmin: true,
-        permissions: new Set(),
+        permissions: new Set(["application.approve.all"]),
       })
       mockRepo.findApprovals.mockResolvedValue({ data: [], total: 0 })
 
@@ -667,17 +683,13 @@ describe("ApplicationService", () => {
       expect(mockRepo.findApprovals).toHaveBeenCalledWith("approver-1", [], true, {})
     })
 
-    it("UTCID02 - should fetch approvals restricted to team projects as non-global approver", async () => {
+    it("UTCID02 - should fetch approvals restricted to subordinates as non-global approver", async () => {
       // Arrange
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({
-        isDynamicAdmin: false,
-        permissions: new Set(["application.approve"]),
+        permissions: new Set(["application.approve.subordinates"]),
       })
-      const prismaProjectFindManyMock = prisma.project.findMany as jest.Mock
-      prismaProjectFindManyMock.mockResolvedValue([
-        { members: [{ employeeId: "emp-1" }, { employeeId: "emp-2" }] },
-      ])
+      ;(subordinateResolver.getSubordinateIds as jest.Mock).mockResolvedValue(["emp-1", "emp-2"])
       mockRepo.findApprovals.mockResolvedValue({ data: [], total: 0 })
 
       // Act
@@ -710,15 +722,15 @@ describe("ApplicationService", () => {
       ).rejects.toThrow("Auth failed")
     })
 
-    it("UTCID04 - should propagate database query error", async () => {
+    it("UTCID04 - should propagate subordinate resolver query error", async () => {
       // Arrange
       const getAuthorizationContextMock = authorizationService.getAuthorizationContext as jest.Mock
       getAuthorizationContextMock.mockResolvedValue({
-        isDynamicAdmin: false,
-        permissions: new Set(["application.approve"]),
+        permissions: new Set(["application.approve.subordinates"]),
       })
-      const prismaProjectFindManyMock = prisma.project.findMany as jest.Mock
-      prismaProjectFindManyMock.mockRejectedValue(new Error("Database select error"))
+      ;(subordinateResolver.getSubordinateIds as jest.Mock).mockRejectedValue(
+        new Error("Database select error"),
+      )
 
       // Act & Assert
       await expect(

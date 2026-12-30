@@ -4,16 +4,24 @@ import { cn } from "@/lib/utils"
 
 import type { ReactNode } from "react"
 
+/** Props accepted by `BoardColumnHeader`. */
 export interface IBoardColumnHeaderProps {
   title: ReactNode
   subtitle?: ReactNode
   count?: number
+  /** Tailwind background class or hex/rgb color string for the leading status dot. */
   dotColor?: string
   badge?: ReactNode
   actions?: ReactNode
   className?: string
 }
 
+/**
+ * Renders the standardized header bar for a `BoardColumn` with optional status indicator dot,
+ * item count pill, secondary badge, subtitle, and trailing action controls.
+ *
+ * @param props - Column title, count, status dot color, and action slots (`IBoardColumnHeaderProps`).
+ */
 export function BoardColumnHeader({
   title,
   subtitle,

@@ -1,8 +1,7 @@
+/** Base URL and route path builders for all DevCore ERP backend REST endpoints. */
 export const DEVCORE_API_CONSTANTS = {
   BASE_URL:
-    process.env.DEVCORE_API_BASE_URL ||
-    process.env.HRP_API_BASE_URL ||
-    "http://localhost:5000",
+    process.env.DEVCORE_API_BASE_URL || process.env.HRP_API_BASE_URL || "http://localhost:5000",
   ENDPOINTS: {
     AUTH: {
       LOGIN: "/api/auth/login",
@@ -93,24 +92,30 @@ export const DEVCORE_API_CONSTANTS = {
     PAYROLL: {
       SALARY_COMPONENTS: "/api/salary-components",
       SALARY_COMPONENT_BY_ID: (id: string) => `/api/salary-components/${id}`,
-      SALARY_COMPONENT_VALIDATE: "/api/salary-components/validate",
-      SALARY_VARIABLES: "/api/salary-variables",
-      SALARY_VARIABLE_BY_ID: (id: string) => `/api/salary-variables/${id}`,
+      SALARY_COMPONENT_VALIDATE: "/api/salary-components/validate-formula",
+      SALARY_COMPONENT_CATALOG: "/api/salary-components/formula-catalog",
       PAYSLIP_TEMPLATES: "/api/payslip-templates",
       PAYSLIP_TEMPLATE_BY_ID: (id: string) => `/api/payslip-templates/${id}`,
+      PAYSLIP_TEMPLATE_DEFAULT: "/api/payslip-templates/default",
       EMPLOYEE_SALARY_CONFIG: (empId: string) => `/api/employees/${empId}/salary-config`,
       EMPLOYEE_SALARY_CONFIG_HISTORY: (empId: string) =>
         `/api/employees/${empId}/salary-config/history`,
       PAYROLLS: "/api/payrolls",
       PAYROLL_BY_ID: (id: string) => `/api/payrolls/${id}`,
       PAYROLL_SETTINGS: "/api/payrolls/settings",
+      PAYROLL_PREVIEW_ELIGIBLE: "/api/payrolls/preview-eligible-employees",
       PAYROLL_GENERATE: "/api/payrolls/generate",
       PAYROLL_APPROVE: (id: string) => `/api/payrolls/${id}/approve`,
       PAYROLL_REJECT: (id: string) => `/api/payrolls/${id}/reject`,
+      PAYROLL_PAY: (id: string) => `/api/payrolls/${id}/pay`,
+      PAYROLL_AUDIT_LOGS: (id: string) => `/api/payrolls/${id}/audit-logs`,
       PAYROLL_PAYSLIP: (payrollId: string, empId: string) =>
         `/api/payrolls/${payrollId}/payslips/${empId}`,
       EMPLOYEE_PAYSLIPS: (empId: string) => `/api/payrolls/employee/${empId}/payslips`,
       MY_PAYSLIPS: "/api/payrolls/my/payslips",
+      ADJUSTMENTS: "/api/payroll-adjustments",
+      ADVANCES: "/api/salary-advances",
+      MY_ADVANCES: "/api/salary-advances/my",
     },
     PROJECTS: {
       BASE: "/api/projects",
@@ -129,4 +134,5 @@ export const DEVCORE_API_CONSTANTS = {
   },
 }
 
+/** Legacy alias for `DEVCORE_API_CONSTANTS`. */
 export const HRP_API_CONSTANTS = DEVCORE_API_CONSTANTS

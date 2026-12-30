@@ -12,6 +12,9 @@ import { Lock, Unlock } from "lucide-react"
 
 // Main Hook
 
+/**
+ * Builds memoized table columns for the RBAC permission matrix view.
+ */
 export function usePermissionMatrixColumns() {
   const { t } = useLocale()
 

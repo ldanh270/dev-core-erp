@@ -2,10 +2,16 @@ import { cn } from "@/lib/utils"
 
 import type { HTMLAttributes } from "react"
 
+/** Props accepted by `BoardContainer`. */
 export interface IBoardContainerProps extends HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode
 }
 
+/**
+ * Renders a horizontally scrollable flex track for laying out `BoardColumn` elements side by side.
+ *
+ * @param props - Column children and native container div attributes (`IBoardContainerProps`).
+ */
 export function BoardContainer({ children, className, ...props }: IBoardContainerProps) {
   return (
     <div

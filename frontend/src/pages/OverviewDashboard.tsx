@@ -7,59 +7,54 @@ import { DashboardTaskTablesLayout } from "@/components/features/project/Dashboa
 import LogTimeModal from "@/components/features/project/LogTimeModal"
 import { ProjectGridCards } from "@/components/features/project/ProjectGridCards"
 import { TaskContextMenu } from "@/components/features/project/context-menu/TaskContextMenu"
-import { useTaskTableColumns } from "@/components/features/project/use-task-table-columns"
-import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { ROUTES } from "@/config/routes.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
-import { useProjectDashboard } from "@/hooks/project/use-project-dashboard"
-import { useLocale } from "@/hooks/use-locale"
-
-import { useState } from "react"
+import { useOverviewDashboard } from "@/hooks/dashboard/use-overview-dashboard"
 
 /**
- * Native DevCore ERP Personal Overview Dashboard powered by `DashboardLayout`.
- * Consolidates Today's shift/time clock, active projects, personal KPI summary,
- * assigned & reported task tables, and the full-width weekly timetable.
+ * Renders the personal Overview Dashboard consolidating today's shift, KPI strip,
+ * active projects, assigned/reported task tables, and the weekly schedule.
+ * UI only; dashboard queries, columns, and modal controls live in `useOverviewDashboard`.
  */
 export default function OverviewDashboard() {
-  const { t } = useLocale()
-  const [modalConfig, setModalConfig] = useState<{ open: boolean; initialType?: string }>({
-    open: false,
-  })
-
   const {
-    user,
+    t,
+    currentUserId,
     hasAnyPermission,
-    navigate,
+    modalConfig,
     contextMenu,
-    handleCloseContextMenu,
+    activeContextMenuTaskId,
     isLogTimeOpen,
     setIsLogTimeOpen,
     logTimeTask,
-    handleOpenLogTime,
-    assignedPage,
-    setAssignedPage,
-    assignedLimit,
-    setAssignedLimit,
-    reportedPage,
-    setReportedPage,
-    reportedLimit,
-    setReportedLimit,
-    assignedTasks,
-    assignedTasksData,
-    isLoadingAssigned,
-    reportedTasks,
-    reportedTasksData,
-    isLoadingReported,
+    taskColumns,
     projects,
     isLoadingProjects,
     activeProjectMembers,
+    assignedTasks,
+    assignedTotal,
+    assignedTotalPages,
+    assignedPage,
+    setAssignedPage,
+    assignedLimit,
+    isLoadingAssigned,
+    reportedTasks,
+    reportedTotal,
+    reportedTotalPages,
+    reportedPage,
+    setReportedPage,
+    reportedLimit,
+    isLoadingReported,
+    handleCloseContextMenu,
+    handleOpenLogTime,
     handleUpdateTask,
     handleRowContextMenu,
-    handleOpenActionMenu,
-  } = useProjectDashboard()
-
-  const taskColumns = useTaskTableColumns({ onOpenActionMenu: handleOpenActionMenu })
+    handleOpenCreateApplication,
+    handleOpenCreateLeaveApplication,
+    handleCloseApplicationModal,
+    handleSelectProject,
+    handleAssignedLimitChange,
+    handleReportedLimitChange,
+  } = useOverviewDashboard()
 
   return (
     <>
@@ -68,18 +63,12 @@ export default function OverviewDashboard() {
         statsSection={
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:items-stretch">
             <div className="xl:col-span-5">
-              <OverviewTodayShiftCard
-                onCreateApplication={() => {
-                  setModalConfig({ open: true })
-                }}
-              />
+              <OverviewTodayShiftCard onCreateApplication={handleOpenCreateApplication} />
             </div>
             <div className="min-w-0 xl:col-span-7">
               <OverviewKpiStrip
                 variant="grid"
-                onCreateLeaveApplication={() => {
-                  setModalConfig({ open: true, initialType: APPLICATION_TYPES.LEAVE.LABEL })
-                }}
+                onCreateLeaveApplication={handleOpenCreateLeaveApplication}
               />
             </div>
           </div>
@@ -99,7 +88,7 @@ export default function OverviewDashboard() {
             <ProjectGridCards
               projects={projects}
               isLoading={isLoadingProjects}
-              currentUserId={user?.id}
+              currentUserId={currentUserId}
               hasAnyPermission={hasAnyPermission}
               gridColsClassName="grid-cols-1"
               className="h-full max-h-170 lg:max-h-none"
@@ -107,10 +96,7 @@ export default function OverviewDashboard() {
                 label: t("common:overview.viewAll"),
                 to: ROUTES.PROJECT.LIST,
               }}
-              onSelectProject={(projectId) => {
-                sessionStorage.setItem(SYSTEM_CONFIG.STORAGE_KEYS.ACTIVE_PROJECT_ID, projectId)
-                navigate(`/project/${projectId}/overview`)
-              }}
+              onSelectProject={handleSelectProject}
             />
           }
           right={
@@ -119,29 +105,23 @@ export default function OverviewDashboard() {
               density="compact"
               taskColumns={taskColumns}
               assignedTasks={assignedTasks}
-              assignedTotal={assignedTasksData?.meta.total || 0}
-              assignedTotalPages={assignedTasksData?.meta.totalPages || 0}
+              assignedTotal={assignedTotal}
+              assignedTotalPages={assignedTotalPages}
               assignedPage={assignedPage}
               assignedLimit={assignedLimit}
               isLoadingAssigned={isLoadingAssigned}
               onAssignedPageChange={setAssignedPage}
-              onAssignedLimitChange={(newLimit) => {
-                setAssignedLimit(newLimit)
-                setAssignedPage(1)
-              }}
+              onAssignedLimitChange={handleAssignedLimitChange}
               reportedTasks={reportedTasks}
-              reportedTotal={reportedTasksData?.meta.total || 0}
-              reportedTotalPages={reportedTasksData?.meta.totalPages || 0}
+              reportedTotal={reportedTotal}
+              reportedTotalPages={reportedTotalPages}
               reportedPage={reportedPage}
               reportedLimit={reportedLimit}
               isLoadingReported={isLoadingReported}
               onReportedPageChange={setReportedPage}
-              onReportedLimitChange={(newLimit) => {
-                setReportedLimit(newLimit)
-                setReportedPage(1)
-              }}
+              onReportedLimitChange={handleReportedLimitChange}
               onRowContextMenu={handleRowContextMenu}
-              activeContextMenuTaskId={contextMenu.isOpen ? contextMenu.task?.id : null}
+              activeContextMenuTaskId={activeContextMenuTaskId}
             />
           }
         />
@@ -170,12 +150,8 @@ export default function OverviewDashboard() {
       {modalConfig.open ? (
         <SubmitApplicationModal
           initialType={modalConfig.initialType}
-          onClose={() => {
-            setModalConfig({ open: false })
-          }}
-          onSuccess={() => {
-            setModalConfig({ open: false })
-          }}
+          onClose={handleCloseApplicationModal}
+          onSuccess={handleCloseApplicationModal}
         />
       ) : null}
     </>

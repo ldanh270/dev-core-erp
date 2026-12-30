@@ -15,8 +15,8 @@ import { AppError } from "@/utils/error.util.ts"
  */
 export class ProjectTrackerService implements IProjectTrackerService {
   constructor(
-    private repository: IProjectTrackerRepository,
-    private projectRepository: IProjectRepository,
+    private readonly repository: IProjectTrackerRepository,
+    private readonly projectRepository: IProjectRepository,
   ) {}
 
   /**
@@ -131,12 +131,12 @@ export class ProjectTrackerService implements IProjectTrackerService {
 
     let code: string | undefined = undefined
     if (data.name) {
+      const normalizedName = data.name.toLowerCase()
       code = this.generateSlug(data.name)
       // Check duplicate name/code
       const existing = await this.repository.list(projectId)
       const duplicate = existing.find(
-        (t) =>
-          t.id !== id && (t.code === code || t.name.toLowerCase() === data.name!.toLowerCase()),
+        (t) => t.id !== id && (t.code === code || t.name.toLowerCase() === normalizedName),
       )
       if (duplicate) {
         throw new AppError(

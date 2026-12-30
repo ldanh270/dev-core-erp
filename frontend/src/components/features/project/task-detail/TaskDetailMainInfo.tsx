@@ -2,9 +2,9 @@ import { PageCard, SafeHtml, StatusPill } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { TASK_STATUS } from "@/config/entities/project.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IProjectTaskStatus } from "@/types/project-task-status.types"
 import type { ITask } from "@/types/task.types"
+import { formatDate } from "@/utils/formatters"
 
 import { Calendar, Clock, User } from "lucide-react"
 
@@ -58,8 +58,7 @@ interface ITaskDetailMainInfoProps {
 
 /** Detailed metadata and attribute inspector for a selected task. */
 export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   const statusKey = getStatusLabelKey(task.status)
   const priorityKey = getPriorityLabelKey(task.priority)
@@ -134,7 +133,7 @@ export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps)
             </span>
             <span className="flex items-center gap-1 font-mono text-xs font-semibold text-foreground">
               <Calendar className="size-3.5 text-muted-foreground" />
-              {task.startDate ? new Date(task.startDate).toLocaleDateString(dateLocale) : "-"}
+              {task.startDate ? formatDate(task.startDate) : "-"}
             </span>
           </div>
 
@@ -144,7 +143,7 @@ export function TaskDetailMainInfo({ task, statuses }: ITaskDetailMainInfoProps)
             </span>
             <span className="flex items-center gap-1 font-mono text-xs font-semibold text-foreground">
               <Calendar className="size-3.5 text-muted-foreground" />
-              {task.dueDate ? new Date(task.dueDate).toLocaleDateString(dateLocale) : "-"}
+              {task.dueDate ? formatDate(task.dueDate) : "-"}
             </span>
           </div>
 

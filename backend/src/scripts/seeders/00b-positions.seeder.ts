@@ -1,5 +1,5 @@
 import { prisma } from "@/libs/database.ts"
-import { SeedContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -15,7 +15,7 @@ export class PositionsSeeder implements ISeeder {
    * @param context - The shared seed context database.
    * @returns Updated context object.
    */
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     console.log("  Seeding Positions...")
     const positionsData = [
       { name: "Admin", code: "admin", description: "System Administrator" },

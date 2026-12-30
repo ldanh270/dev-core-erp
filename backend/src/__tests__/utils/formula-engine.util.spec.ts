@@ -5,7 +5,7 @@ import {
   validateFormula,
 } from "@/utils/formula-engine.util.ts"
 
-describe("FormulaEngine utility", () => {
+describe("FormulaEngine utility (HyperFormula facade)", () => {
   describe("evaluateFormula", () => {
     it("evaluates Excel-like IF, MIN, MAX, FLOOR, ROUND, CEIL, ABS helpers", () => {
       const result = evaluateFormula(
@@ -24,16 +24,14 @@ describe("FormulaEngine utility", () => {
     })
 
     it("rejects empty formula or forbidden identifiers", () => {
-      expect(() => evaluateFormula("   ", {})).toThrow("Formula must not be empty")
-      expect(() => evaluateFormula("import('fs')", {})).toThrow("Forbidden identifier")
-      expect(() => evaluateFormula("evaluate('1+1')", {})).toThrow("Forbidden identifier")
-      expect(() => evaluateFormula("x.constructor", { x: 1 })).toThrow("Forbidden identifier")
+      expect(() => evaluateFormula("   ", {})).toThrow("không được để trống")
+      expect(() => evaluateFormula("import('fs')", {})).toThrow("không được phép")
+      expect(() => evaluateFormula("evaluate('1+1')", {})).toThrow("không được phép")
+      expect(() => evaluateFormula("x.constructor", { x: 1 })).toThrow("không được phép")
     })
 
-    it("rejects non-finite numeric results like division by zero", () => {
-      expect(() => evaluateFormula("10 / 0", {})).toThrow(
-        "Formula must evaluate to a finite number",
-      )
+    it("rejects division by zero", () => {
+      expect(() => evaluateFormula("10 / 0", {})).toThrow("#DIV/0!")
     })
   })
 
@@ -44,7 +42,8 @@ describe("FormulaEngine utility", () => {
         { hireDay: 12, seniorityYears: 5 },
         { allowedVariables: ["hireDay", "seniorityYears"] },
       )
-      expect(result).toEqual({ valid: true, previewValue: 13 })
+      expect(result.valid).toBe(true)
+      expect(result.previewValue).toBe(13)
     })
 
     it("rejects unknown variables when allowedVariables is specified", () => {
@@ -59,8 +58,8 @@ describe("FormulaEngine utility", () => {
   })
 
   describe("extractFormulaIdentifiers", () => {
-    it("returns unique identifier names", () => {
-      expect(extractFormulaIdentifiers("a + b * a + IF(c, 1, 2)")).toEqual(["a", "b", "IF", "c"])
+    it("returns unique variable identifiers excluding Excel function names", () => {
+      expect(extractFormulaIdentifiers("a + b * a + IF(c, 1, 2)")).toEqual(["a", "b", "c"])
     })
   })
 })

@@ -1,6 +1,8 @@
+import { getJobPostingsColumns } from "@/components/features/recruitment/job-postings-columns"
 import { POSTING_STATUS } from "@/config/entities/recruitment.config"
 import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useJobPostings, useRequisitions } from "@/hooks/recruitment/use-recruitment-queries"
+import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
 import { useTableUrlState } from "@/hooks/use-table-url-state"
 import { i18n } from "@/i18n"
@@ -11,6 +13,7 @@ import { useCallback, useMemo, useState } from "react"
 
 import { useNavigate } from "react-router-dom"
 
+/** Ordered status tab identifiers rendered on `JobPostingsPage`. */
 export const JOB_POSTING_TAB_IDS = [
   "all",
   POSTING_STATUS.OPEN,
@@ -18,6 +21,7 @@ export const JOB_POSTING_TAB_IDS = [
   POSTING_STATUS.DRAFT,
 ] as const
 
+/** Union of valid status tab identifiers for `JobPostingsPage`. */
 export type JobPostingTabId = (typeof JOB_POSTING_TAB_IDS)[number]
 
 /** Returns the localized display label for a recruitment posting channel key. */
@@ -61,10 +65,13 @@ export function getPostingStatusLabel(status: string, locale?: SupportedLocale):
 }
 
 /**
- * Custom hook to encapsulate JobPostingsPage state, search, tabs, permissions, and modals.
- * Adheres strictly to Single Responsibility Principle (SRP).
+ * Encapsulates `JobPostingsPage` URL-synced filters, client pagination, localized columns,
+ * status tab configuration, permissions, workspace navigation, and create-dialog state.
+ *
+ * @returns Translation helper, paginated postings, columns, tab config, modal state, and callbacks.
  */
 export function useJobPostingsManagement() {
+  const { t, locale } = useLocale()
   const navigate = useNavigate()
   const {
     page,
@@ -133,10 +140,58 @@ export function useJobPostingsManagement() {
     return filteredPostings.slice((safeCurrentPage - 1) * pageSize, safeCurrentPage * pageSize)
   }, [filteredPostings, safeCurrentPage, pageSize])
 
+  const columns = useMemo(
+    () => getJobPostingsColumns(handleOpenWorkspace, locale),
+    [handleOpenWorkspace, locale],
+  )
+
+  const tabsConfig = useMemo(() => {
+    const getTabMeta = (tabId: JobPostingTabId) => {
+      switch (tabId) {
+        case POSTING_STATUS.OPEN:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.open"),
+            count: tabCounts[POSTING_STATUS.OPEN],
+          }
+        case POSTING_STATUS.CLOSED:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.closed"),
+            count: tabCounts[POSTING_STATUS.CLOSED],
+          }
+        case POSTING_STATUS.DRAFT:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.draft"),
+            count: tabCounts[POSTING_STATUS.DRAFT],
+          }
+        default:
+          return {
+            label: t("recruitment:postingsIntake.postingsList.tabs.all"),
+            count: tabCounts.all,
+          }
+      }
+    }
+
+    return {
+      items: JOB_POSTING_TAB_IDS.map((tabId) => {
+        const meta = getTabMeta(tabId)
+        return {
+          id: tabId,
+          label: meta.label,
+          count: meta.count,
+        }
+      }),
+      activeTab,
+      onTabChange: handleTabChange,
+    }
+  }, [tabCounts, activeTab, handleTabChange, t])
+
   return {
+    t,
     postings: paginatedPostings,
     rawPostings: postings,
     requisitions,
+    columns,
+    tabsConfig,
     isLoading,
     canManage,
     keyword,

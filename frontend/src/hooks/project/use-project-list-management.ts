@@ -1,5 +1,5 @@
 ﻿import { PROJECT_STATUS, PROJECT_STATUS_LABELS } from "@/config/entities/project.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useProjectTrackers } from "@/hooks/project/use-project-tracker"
 import { useLocale } from "@/hooks/use-locale"
 import { usePermission } from "@/hooks/use-permission"
@@ -63,10 +63,10 @@ export function useProjectListManagement() {
   const { t } = useLocale()
   const queryClient = useQueryClient()
   const [searchParams, setSearchParams] = useSearchParams()
-  const page = Number(searchParams.get("page")) || 1
-  const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const searchTerm = searchParams.get("search") || ""
-  const statusFilter = searchParams.get("status") || "all"
+  const page = Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1
+  const limit = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+  const searchTerm = searchParams.get(QUERY_PARAMS.SEARCH) || ""
+  const statusFilter = searchParams.get(QUERY_PARAMS.STATUS) || "all"
 
   const { hasPermission } = usePermission()
   const isManager = hasPermission("project.create")

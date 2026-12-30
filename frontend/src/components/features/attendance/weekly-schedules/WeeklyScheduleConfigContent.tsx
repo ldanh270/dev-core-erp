@@ -1,39 +1,30 @@
-import { ROUTES } from "@/config/routes.config"
-import { useWeeklyScheduleConfigForm } from "@/hooks/attendance/use-weekly-schedule-config-form"
-import type { useWeeklyScheduleSettings } from "@/hooks/attendance/use-weekly-schedule-settings"
-import { routerNavigate } from "@/lib/router-navigator"
-
-import { useCallback } from "react"
+import {
+  type WeeklyScheduleSettingsData,
+  useWeeklyScheduleConfigContent,
+} from "@/hooks/attendance/use-weekly-schedule-config-content"
 
 import { WeeklyScheduleConfigView } from "./WeeklyScheduleConfigView"
 
 /** Props for the resolved weekly schedule configuration form section. */
 export interface IWeeklyScheduleConfigContentProps {
-  settings: NonNullable<ReturnType<typeof useWeeklyScheduleSettings>["data"]>
+  settings: WeeklyScheduleSettingsData
 }
 
 /**
- * Connects hydrated weekly schedule settings to `useWeeklyScheduleConfigForm` and `WeeklyScheduleConfigView`.
+ * Renders `WeeklyScheduleConfigView` wired to the hydrated weekly schedule settings hook.
+ * Presentation only; form reset and navigation logic live in `useWeeklyScheduleConfigContent`.
+ *
+ * @param props - Loaded automated weekly schedule trigger settings (`IWeeklyScheduleConfigContentProps`).
  */
 export function WeeklyScheduleConfigContent({ settings }: IWeeklyScheduleConfigContentProps) {
-  const { form, isPending, onSubmit } = useWeeklyScheduleConfigForm({
-    initialData: settings,
-  })
-
-  const handleCancel = useCallback(() => {
-    form.reset({
-      triggerDayOfWeek: settings.triggerDayOfWeek,
-      triggerHour: settings.triggerHour,
-      triggerMinute: settings.triggerMinute,
-    })
-    routerNavigate(ROUTES.ATTENDANCE.WEEKLY_SCHEDULES)
-  }, [form, settings.triggerDayOfWeek, settings.triggerHour, settings.triggerMinute])
+  const { form, isPending, isDirty, onSubmit, handleCancel } =
+    useWeeklyScheduleConfigContent(settings)
 
   return (
     <WeeklyScheduleConfigView
       form={form}
       isPending={isPending}
-      isDirty={form.formState.isDirty}
+      isDirty={isDirty}
       onSubmit={onSubmit}
       onCancel={handleCancel}
     />

@@ -34,9 +34,6 @@ export class ErrorBoundary extends Component<IErrorBoundaryProps, IErrorBoundary
 
   /** Captures component stack metadata for development diagnostics without leaking internals to production UI. */
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    if (import.meta.env.DEV) {
-      console.error("Uncaught render error:", error, errorInfo)
-    }
     this.setState({
       error,
       errorInfo,

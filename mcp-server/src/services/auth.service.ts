@@ -1,12 +1,12 @@
 import type { AxiosInstance } from "axios"
 
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
-import { LoginInput } from "../schemas/auth.schema.js"
-import { GenericResponse, LoginResponse } from "../types/devcore-api.types.js"
+import type { LoginInput } from "../schemas/auth.schema.js"
+import type { IGenericResponse, ILoginResponse } from "../types/devcore-api.types.js"
 import {
+  type AuthedClientFactory,
   createAuthedClient,
   devcoreClient,
-  type AuthedClientFactory,
 } from "../utils/devcore-client.js"
 import { BaseApiService } from "./base-api.service.js"
 
@@ -16,6 +16,12 @@ import { BaseApiService } from "./base-api.service.js"
  * @layer Service
  */
 export class AuthService extends BaseApiService {
+  /**
+   * Wires public and authenticated HTTP clients for DevCore authentication requests.
+   *
+   * @param publicClient - Unauthenticated Axios instance used for login calls.
+   * @param clientFactory - Factory creating authenticated Axios instances for logout calls.
+   */
   constructor(
     private readonly publicClient: AxiosInstance = devcoreClient,
     clientFactory: AuthedClientFactory = createAuthedClient,
@@ -26,12 +32,13 @@ export class AuthService extends BaseApiService {
   /**
    * Authenticates with DevCore ERP to obtain a JWT token and session cookies.
    *
-   * @param input - Login credentials payload.
+   * @param input - Username and password credentials submitted via the browser login flow.
    * @returns Login response payload and any `Set-Cookie` headers returned by the API.
+   * @throws {Error} When credentials are rejected or the backend is unreachable.
    */
-  public async login(input: LoginInput): Promise<{ data: LoginResponse; cookies?: string[] }> {
+  public async login(input: LoginInput): Promise<{ data: ILoginResponse; cookies?: string[] }> {
     return this.execute(async () => {
-      const response = await this.publicClient.post<LoginResponse>(
+      const response = await this.publicClient.post<ILoginResponse>(
         DEVCORE_API_CONSTANTS.ENDPOINTS.AUTH.LOGIN,
         input,
       )
@@ -47,11 +54,12 @@ export class AuthService extends BaseApiService {
    *
    * @param session - Active session JWT and optional cookies.
    * @returns Generic logout confirmation payload.
+   * @throws {Error} When the logout request fails or times out.
    */
-  public async logout(session: { jwt: string; cookies?: string[] }): Promise<GenericResponse> {
+  public async logout(session: { jwt: string; cookies?: string[] }): Promise<IGenericResponse> {
     return this.execute(async () => {
       const authedClient = this.client(session)
-      const response = await authedClient.post<GenericResponse>(
+      const response = await authedClient.post<IGenericResponse>(
         DEVCORE_API_CONSTANTS.ENDPOINTS.AUTH.LOGOUT,
       )
       return response.data
@@ -59,4 +67,5 @@ export class AuthService extends BaseApiService {
   }
 }
 
+/** Default authentication service instance used by MCP auth routes and tools. */
 export const authService = new AuthService()

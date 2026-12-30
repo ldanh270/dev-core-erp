@@ -10,7 +10,7 @@ import {
   ChevronsUp,
 } from "lucide-react"
 
-import { AVAILABLE_COLUMNS } from "./COLUMN_METADATA"
+import { AVAILABLE_COLUMNS } from "./column-metadata"
 
 interface ICustomQueryColumnsTransferProps {
   newQuerySelectedCols: string[]

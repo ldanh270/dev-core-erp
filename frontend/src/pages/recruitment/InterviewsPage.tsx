@@ -1,19 +1,15 @@
 import { DataTablePage } from "@/components/common"
+import { InterviewDetailContent } from "@/components/features/recruitment/InterviewDetailContent"
+import { InterviewDetailTitle } from "@/components/features/recruitment/InterviewDetailTitle"
 import { InterviewsCardsView } from "@/components/features/recruitment/InterviewsCardsView"
 import { InterviewsViewToggle } from "@/components/features/recruitment/InterviewsViewToggle"
-import {
-  InterviewDetailContent,
-  InterviewDetailTitle,
-  ViewInterviewDialog,
-} from "@/components/features/recruitment/ViewInterviewDialog"
+import { ViewInterviewDialog } from "@/components/features/recruitment/ViewInterviewDialog"
 import { getInterviewsColumns } from "@/components/features/recruitment/interviews-columns"
 import { useInterviewsManagement } from "@/hooks/recruitment/use-interviews-management"
 import { useLocale } from "@/hooks/use-locale"
 import type { IInterviewRound } from "@/types/recruitment.types"
 
 import { useMemo } from "react"
-
-import { Plus } from "lucide-react"
 
 /**
  * Tier 2 Page Orchestrator for upcoming interview rounds.
@@ -54,12 +50,6 @@ export default function InterviewsPage() {
     onItemsPerPageChange: handlePageSizeChange,
   }
 
-  const primaryAction = {
-    label: t("recruitment:interviewsOffers.interviewsPage.createAction"),
-    icon: Plus,
-    onClick: () => {},
-  }
-
   const viewToggle = <InterviewsViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
 
   return viewMode === "cards" ? (
@@ -67,7 +57,6 @@ export default function InterviewsPage() {
       <InterviewsCardsView
         title={t("recruitment:interviewsOffers.interviewsPage.title")}
         description={t("recruitment:interviewsOffers.interviewsPage.description")}
-        primaryAction={primaryAction}
         viewToggle={viewToggle}
         tabs={tabsConfig}
         searchQuery={keyword}
@@ -101,7 +90,6 @@ export default function InterviewsPage() {
         placeholder: t("recruitment:interviewsOffers.interviewsPage.searchPlaceholder"),
       }}
       filters={viewToggle}
-      primaryAction={primaryAction}
       onRowClick={handleViewDetails}
       detailDrawer={{
         isOpen: viewInterviewOpen,

@@ -1,5 +1,6 @@
 import type { NotificationPriority, NotificationType } from "@/config/entities/notification.config"
 
+/** Real-time and persisted user notification item rendered in the notification popover. */
 export interface INotificationItem {
   id: string
   employeeId: string

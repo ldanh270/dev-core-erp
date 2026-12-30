@@ -12,6 +12,7 @@ import type { IEmployee } from "@/types/employee.types"
 
 import { Edit, MoreHorizontal, RotateCcw, Trash2, Unlock } from "lucide-react"
 
+/** Props for the employee directory table row action menu cell. */
 export interface IEmployeeTableActionsCellProps {
   employee: IEmployee
   isAdminOrManager: boolean
@@ -21,6 +22,7 @@ export interface IEmployeeTableActionsCellProps {
   onEdit: (employee: IEmployee) => void
 }
 
+/** Renders per-row view, edit, and status action triggers in the employee master table. */
 export function EmployeeTableActionsCell({
   employee,
   isAdminOrManager,

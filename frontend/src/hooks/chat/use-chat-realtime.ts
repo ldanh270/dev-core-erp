@@ -163,9 +163,6 @@ export function useChatRealtime(conversationId?: string) {
     socket.on(CHAT_SOCKET_EVENT.ERROR, ({ message }) => {
       toast.error(message)
     })
-    socket.on(CHAT_SOCKET_EVENT.CONNECT_ERROR, (error) => {
-      console.error("Chat WebSocket connection failed:", error)
-    })
 
     return () => {
       socket.off(CHAT_SOCKET_EVENT.CONNECT, handleConnect)

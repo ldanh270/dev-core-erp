@@ -40,8 +40,8 @@ export function useNotifications() {
         setNotifications(response.data.data.notifications)
         setUnreadCount(response.data.data.unreadCount)
       }
-    } catch (error) {
-      console.error("Failed to load notifications:", error)
+    } catch {
+      // Preserve existing inbox items when a background refresh fails transiently.
     } finally {
       if (isMountedRef.current && requestId === latestFetchRef.current) setIsLoading(false)
     }
@@ -61,8 +61,7 @@ export function useNotifications() {
 
       try {
         await apiClient.patch(API_ENDPOINTS.NOTIFICATIONS.MARK_READ(id))
-      } catch (error) {
-        console.error("Failed to mark notification as read:", error)
+      } catch {
         void fetchNotifications()
       }
     },
@@ -76,8 +75,7 @@ export function useNotifications() {
 
     try {
       await apiClient.patch(API_ENDPOINTS.NOTIFICATIONS.READ_ALL)
-    } catch (error) {
-      console.error("Failed to mark all notifications as read:", error)
+    } catch {
       void fetchNotifications()
     }
   }, [fetchNotifications])
@@ -99,8 +97,7 @@ export function useNotifications() {
 
       try {
         await apiClient.delete(API_ENDPOINTS.NOTIFICATIONS.DELETE(id))
-      } catch (error) {
-        console.error("Failed to delete notification:", error)
+      } catch {
         void fetchNotifications()
       }
     },
@@ -171,12 +168,8 @@ export function useNotifications() {
           // Ignore non-json or handshake keep-alive messages
         }
       }
-
-      eventSource.onerror = (error) => {
-        console.warn("EventSource notification stream error / reconnecting...", error)
-      }
-    } catch (err) {
-      console.error("Failed to initialize EventSource:", err)
+    } catch {
+      // Fall back gracefully when SSE initialization is unavailable in the browser environment.
     }
 
     return () => {

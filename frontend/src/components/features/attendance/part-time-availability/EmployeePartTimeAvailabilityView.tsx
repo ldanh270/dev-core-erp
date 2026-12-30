@@ -1,40 +1,26 @@
 import { Skeleton } from "@/components/ui/skeleton"
-import { useMyPartTimeAvailability } from "@/hooks/attendance/use-part-time-availability"
-import { formatDateParam } from "@/utils/attendance/format-date-param"
-import { getWeekDates } from "@/utils/attendance/get-week-dates"
-import { getWeekRangeLabel } from "@/utils/attendance/get-week-range-label"
-import {
-  clampToEarliestRequestableWeek,
-  getEarliestRequestableWeekStart,
-} from "@/utils/attendance/part-time-availability.util"
-
-import { useMemo, useState } from "react"
+import { useEmployeePartTimeAvailabilityView } from "@/hooks/attendance/use-employee-part-time-availability-view"
 
 import { EmployeePartTimeAvailabilityForm } from "./EmployeePartTimeAvailabilityForm"
 
-/** Employee page shell — week navigation + loading gate around the form. */
+/**
+ * Renders the employee self-service part-time availability shell with a loading gate
+ * around `EmployeePartTimeAvailabilityForm`.
+ * Presentation only; week navigation and data fetching live in `useEmployeePartTimeAvailabilityView`.
+ */
 export function EmployeePartTimeAvailabilityView() {
-  const earliestWeekStart = useMemo(() => getEarliestRequestableWeekStart(), [])
-  const earliestWeekStartKey = formatDateParam(earliestWeekStart)
-
-  const [weekStart, setWeekStart] = useState(() => getEarliestRequestableWeekStart())
-  const weekStartKey = formatDateParam(weekStart)
-  const weekDays = useMemo(() => getWeekDates(weekStart), [weekStart])
-  const weekRangeLabel = useMemo(() => getWeekRangeLabel(weekDays), [weekDays])
-
-  const { data: availability, isLoading } = useMyPartTimeAvailability(weekStartKey)
-
-  const canGoToPreviousWeek = weekStart.getTime() > earliestWeekStart.getTime()
-
-  const handleWeekStartChange = (nextWeekStart: Date) => {
-    setWeekStart(clampToEarliestRequestableWeek(nextWeekStart))
-  }
-
-  const shiftWeek = (offset: number) => {
-    const next = new Date(weekStart)
-    next.setDate(next.getDate() + offset * 7)
-    handleWeekStartChange(next)
-  }
+  const {
+    availability,
+    isLoading,
+    weekStart,
+    weekStartKey,
+    weekRangeLabel,
+    earliestWeekStart,
+    earliestWeekStartKey,
+    canGoToPreviousWeek,
+    handleWeekStartChange,
+    shiftWeek,
+  } = useEmployeePartTimeAvailabilityView()
 
   return isLoading ? (
     <Skeleton className="h-40 w-full rounded-xl" />

@@ -10,6 +10,9 @@ type EmployeeScheduleFields = {
   employeeType?: IEmployeeType | null
 }
 
+/**
+ * Determines whether an employee follows a part-time work schedule (explicit `workScheduleType` or fallback `employeeType`).
+ */
 export function isPartTimeWorkSchedule(employee: EmployeeScheduleFields): boolean {
   // Prefer workScheduleType; fall back to legacy employeeType for older records.
   return (
@@ -18,6 +21,7 @@ export function isPartTimeWorkSchedule(employee: EmployeeScheduleFields): boolea
   )
 }
 
+/** Normalizes an employee work-schedule classification (`FULL_TIME` vs `PART_TIME`) with safe fallback. */
 export function resolveWorkScheduleType(
   employee: EmployeeScheduleFields,
 ): typeof WORK_SCHEDULE_TYPE.FULL_TIME | typeof WORK_SCHEDULE_TYPE.PART_TIME {

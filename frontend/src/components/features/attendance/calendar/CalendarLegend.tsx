@@ -6,6 +6,9 @@ interface ICalendarLegendProps {
   showAllShifts: boolean
 }
 
+/**
+ * Presentational color-key legend explaining planned shift, actual punch, and holiday blocks.
+ */
 export function CalendarLegend({ activeTab, showAllShifts }: ICalendarLegendProps) {
   const { t } = useLocale()
   const showPlannedLegend = showAllShifts && activeTab === "planned"

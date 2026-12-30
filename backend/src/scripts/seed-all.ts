@@ -10,7 +10,7 @@ import { prisma } from "../libs/database.ts"
 import { clearDatabase } from "./clear-db.ts"
 import { runIncrementalSeed } from "./seed-incremental.util.ts"
 import { assertSeedSchemaReady } from "./seed-schema-preflight.util.ts"
-import { SeedContext, createEmptyContext, registry } from "./seeders/index.ts"
+import { ISeedContext, createEmptyContext, registry } from "./seeders/index.ts"
 
 const isIncremental = process.argv.includes("--incremental")
 const isFreshSeedConfirmed = process.argv.includes("--force-clear")
@@ -18,7 +18,7 @@ const isFreshSeedConfirmed = process.argv.includes("--force-clear")
 /** Wipe DB then run every registered seeder — default first-time / reset flow. */
 async function runFreshSeed(): Promise<void> {
   console.log("Starting full database seed (clear + seed)...")
-  let context: SeedContext = { ...createEmptyContext(), isFreshSeed: true }
+  let context: ISeedContext = { ...createEmptyContext(), isFreshSeed: true }
 
   const sortedSeeders = registry.getSorted()
   if (sortedSeeders.length === 0) {

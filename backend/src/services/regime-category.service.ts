@@ -21,7 +21,7 @@ export interface IRegimeCategoryService {
  * Guards against mutating the two system-default categories.
  */
 export class RegimeCategoryService implements IRegimeCategoryService {
-  constructor(private repo: IRegimeCategoryRepository) {}
+  constructor(private readonly repo: IRegimeCategoryRepository) {}
 
   /** Ensures defaults exist then returns full list. */
   async list(requesterId: string): Promise<RegimeCategory[]> {

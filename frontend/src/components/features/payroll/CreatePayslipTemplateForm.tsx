@@ -1,44 +1,16 @@
+import { SalaryComponentSelectModal } from "@/components/features/payroll/SalaryComponentSelectModal"
+import { TemplateBasicInfoCard } from "@/components/features/payroll/payslip-template/TemplateBasicInfoCard"
+import { TemplateFormFooter } from "@/components/features/payroll/payslip-template/TemplateFormFooter"
+import { TemplateSalaryComponentsTable } from "@/components/features/payroll/payslip-template/TemplateSalaryComponentsTable"
 import { Button } from "@/components/ui/button"
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form-ui"
-import { Input } from "@/components/ui/input"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
-import { Textarea } from "@/components/ui/textarea"
-import {
-  type IExtendedFormData,
-  usePayslipTemplateForm,
-} from "@/hooks/payroll/use-payslip-template-form"
+import { Form } from "@/components/ui/form-ui"
+import { usePayslipTemplateForm } from "@/hooks/payroll/use-payslip-template-form"
 import { useLocale } from "@/hooks/use-locale"
 import type { IPayslipTemplate } from "@/types/payroll.types"
 
-import { ChevronLeft, Minus, Plus } from "lucide-react"
-import type { FieldArrayWithId, UseFormReturn } from "react-hook-form"
+import { ChevronLeft } from "lucide-react"
 
-import { SalaryComponentSelectModal } from "./SalaryComponentSelectModal"
-
-/**
- * Form presenter component for creating or editing payslip templates with component rules.
- */
+/** Props contract for `CreatePayslipTemplateForm`. */
 export interface ICreatePayslipTemplateFormProps {
   initialData?: IPayslipTemplate | null
   isReadOnly?: boolean
@@ -47,299 +19,12 @@ export interface ICreatePayslipTemplateFormProps {
   onEdit?: () => void
 }
 
-/** Presenter card for template code, name, and description inputs. */
-function TemplateBasicInfoCard({
-  form,
-  isReadOnly,
-}: {
-  form: UseFormReturn<IExtendedFormData>
-  isReadOnly?: boolean
-}) {
-  const { t } = useLocale()
-
-  return (
-    <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
-      <div className="px-6 py-4 border-b border-border bg-muted/50">
-        <h2 className="font-semibold text-foreground">
-          {t("payroll:salaryTemplates.payslipTemplates.form.basicInfoTitle")}
-        </h2>
-      </div>
-      <div className="p-6 space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-foreground">
-                {t("payroll:salaryTemplates.payslipTemplates.form.nameLabel")}{" "}
-                <span className="text-destructive">*</span>
-              </FormLabel>
-              <FormControl>
-                <Input
-                  placeholder={t("payroll:salaryTemplates.payslipTemplates.form.namePlaceholder")}
-                  {...field}
-                  className="rounded-full border-border shadow-none"
-                  disabled={isReadOnly}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel className="text-foreground">
-                {t("payroll:salaryTemplates.payslipTemplates.form.descriptionLabel")}
-              </FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder={t(
-                    "payroll:salaryTemplates.payslipTemplates.form.descriptionPlaceholder",
-                  )}
-                  {...field}
-                  className="rounded-xl border-border shadow-none min-h-25 resize-y"
-                  disabled={isReadOnly}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      </div>
-    </div>
-  )
-}
-
-/** Presenter table listing selected salary components and formula ordering. */
-function TemplateSalaryComponentsTable({
-  form,
-  fields,
-  remove,
-  isReadOnly,
-  onOpenSelectModal,
-}: {
-  form: UseFormReturn<IExtendedFormData>
-  fields: FieldArrayWithId<IExtendedFormData, "components", "id">[]
-  remove: (index: number) => void
-  isReadOnly?: boolean
-  onOpenSelectModal: () => void
-}) {
-  const { t } = useLocale()
-
-  return (
-    <div className="bg-background border border-border rounded-xl overflow-hidden shadow-none">
-      <div className="px-6 py-4 border-b border-border bg-muted/50 flex items-center justify-between">
-        <h2 className="font-semibold text-foreground">
-          {t("payroll:salaryTemplates.payslipTemplates.form.componentsSectionTitle")}
-        </h2>
-        <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">
-            {t("payroll:salaryTemplates.payslipTemplates.form.copyExistingLabel")}
-          </span>
-          <Select disabled={isReadOnly}>
-            <SelectTrigger className="w-50 rounded-full border-border h-11 bg-card shadow-none focus:ring-1 focus:ring-primary">
-              <SelectValue
-                placeholder={t(
-                  "payroll:salaryTemplates.payslipTemplates.form.copyExistingPlaceholder",
-                )}
-              />
-            </SelectTrigger>
-            <SelectContent className="border-border rounded-xl shadow-sm">
-              <SelectItem value="none" disabled>
-                {t("payroll:salaryTemplates.payslipTemplates.form.copyExistingEmpty")}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="p-6">
-        <div className="border border-border rounded-xl overflow-hidden bg-background mb-4">
-          <Table>
-            <TableHeader className="bg-muted/50">
-              <TableRow className="border-b border-border hover:bg-transparent">
-                <TableHead className="font-semibold text-foreground">
-                  {t("payroll:salaryTemplates.payslipTemplates.form.colComponentName")}
-                </TableHead>
-                <TableHead className="font-semibold text-foreground">
-                  {t("payroll:salaryTemplates.payslipTemplates.form.colDisplayName")}
-                </TableHead>
-                <TableHead className="font-semibold text-foreground">
-                  {t("payroll:salaryTemplates.payslipTemplates.form.colFormula")}
-                </TableHead>
-                <TableHead className="text-center font-semibold text-foreground w-20">
-                  {t("actions.actions")}
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {fields.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center py-12">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="rounded-full border-primary text-primary hover:bg-primary/10 shadow-none px-6"
-                      onClick={onOpenSelectModal}
-                      disabled={isReadOnly}
-                    >
-                      <Plus className="size-4  mr-2" />
-                      {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                fields.map((field, index) => (
-                  <TableRow key={field.id} className="border-b border-border hover:bg-muted/50">
-                    <TableCell>
-                      <Input
-                        disabled
-                        value={field._name}
-                        className="bg-transparent border-none shadow-none text-foreground px-0 disabled:opacity-100"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <FormField
-                        control={form.control}
-                        name={`components.${index}._displayName`}
-                        render={({ field: inputField }) => (
-                          <Input
-                            {...inputField}
-                            className="rounded-full border-border shadow-none h-8 text-foreground"
-                            disabled={isReadOnly}
-                          />
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <FormField
-                        control={form.control}
-                        name={`components.${index}.overrideFormula`}
-                        render={({ field: inputField }) => (
-                          <Input
-                            {...inputField}
-                            className="rounded-full border-border shadow-none h-8 font-mono text-sm text-foreground"
-                            disabled={isReadOnly}
-                          />
-                        )}
-                      />
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="size-8  rounded-full text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => {
-                          remove(index)
-                        }}
-                        disabled={isReadOnly}
-                      >
-                        <Minus className="size-4 " />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-
-        {!isReadOnly && fields.length > 0 && (
-          <div className="flex justify-center mt-4">
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-full border-primary text-primary hover:bg-primary/10 shadow-none px-6"
-              onClick={onOpenSelectModal}
-            >
-              <Plus className="size-4  mr-2" />
-              {t("payroll:salaryTemplates.payslipTemplates.form.addComponent")}
-            </Button>
-          </div>
-        )}
-        {form.formState.errors.components?.root && (
-          <p className="text-sm font-medium text-destructive mt-2 text-center">
-            {form.formState.errors.components.root.message}
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/** Presenter footer containing submission and cancel buttons for template form. */
-function TemplateFormFooter({
-  isReadOnly,
-  isPending,
-  isDirty,
-  onCancel,
-  onEdit,
-}: {
-  isReadOnly?: boolean
-  isPending?: boolean
-  isDirty?: boolean
-  onCancel?: () => void
-  onEdit?: () => void
-}) {
-  const { t } = useLocale()
-
-  return (
-    <div className="sticky bottom-0 z-10 flex items-center justify-end gap-3 px-6 py-4 bg-background border-t border-border">
-      {isReadOnly ? (
-        <>
-          <Button
-            key="close-btn"
-            type="button"
-            variant="outline"
-            className="rounded-full border-border hover:bg-accent shadow-none px-8"
-            onClick={onCancel}
-          >
-            {t("actions.close")}
-          </Button>
-          <Button
-            key="edit-btn"
-            type="button"
-            className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-8"
-            onClick={(e) => {
-              e.preventDefault()
-              onEdit?.()
-            }}
-          >
-            {t("actions.edit")}
-          </Button>
-        </>
-      ) : (
-        <>
-          <Button
-            key="cancel-btn"
-            type="button"
-            variant="outline"
-            className="rounded-full border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground shadow-none px-8"
-            onClick={onCancel}
-          >
-            {t("actions.cancel")}
-          </Button>
-          <Button
-            key="save-btn"
-            type="submit"
-            form="create-template-form"
-            className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-10"
-            disabled={isPending || !isDirty}
-          >
-            {isPending ? t("payroll:salaryTemplates.common.saving") : t("actions.save")}
-          </Button>
-        </>
-      )}
-    </div>
-  )
-}
-
-/** Master form component allowing creation and editing of payslip templates. */
+/**
+ * Composes the full-page payslip template editor (basic metadata, ordered formula components,
+ * and sticky footer). UI only; form schema and persistence live in `usePayslipTemplateForm`.
+ *
+ * @param props - Optional existing template, read-only flag, and lifecycle callbacks (`ICreatePayslipTemplateFormProps`).
+ */
 export function CreatePayslipTemplateForm({
   initialData,
   isReadOnly = false,
@@ -352,6 +37,8 @@ export function CreatePayslipTemplateForm({
     form,
     fields,
     remove,
+    moveComponentUp,
+    moveComponentDown,
     existingComponentIds,
     handleSelectComponents,
     isModalOpen,
@@ -369,7 +56,7 @@ export function CreatePayslipTemplateForm({
           onClick={onCancel}
           className="rounded-full hover:bg-accent"
         >
-          <ChevronLeft className="size-5  text-foreground" />
+          <ChevronLeft className="size-5 text-foreground" />
         </Button>
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           {isReadOnly
@@ -393,6 +80,8 @@ export function CreatePayslipTemplateForm({
               form={form}
               fields={fields}
               remove={remove}
+              moveComponentUp={moveComponentUp}
+              moveComponentDown={moveComponentDown}
               isReadOnly={isReadOnly}
               onOpenSelectModal={() => setIsModalOpen(true)}
             />

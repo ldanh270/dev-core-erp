@@ -7,6 +7,7 @@ import type { EmployeeStatus, EmployeeType, WorkScheduleType } from "./employee.
  */
 export interface IProfileDto {
   id: string
+  employeeCode: string | null
   fullName: string
   username: string
   email: string
@@ -16,6 +17,7 @@ export interface IProfileDto {
   address: string | null
   position: string | null
   positionId: string | null
+  managerId: string | null
   roles: string[]
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // full_time | part_time scheduling model
@@ -56,6 +58,7 @@ export interface IUpdatePersonalEmployeeLinkDto {
  */
 export interface IProfileEmployeeDocument {
   id: string
+  employeeCode?: string | null
   fullName: string
   username: string
   email: string
@@ -65,6 +68,7 @@ export interface IProfileEmployeeDocument {
   address: string | null
   position: string | null
   positionId: string | null
+  managerId?: string | null
   employeeType: EmployeeType
   workScheduleType: WorkScheduleType // full_time | part_time scheduling model
   status: EmployeeStatus

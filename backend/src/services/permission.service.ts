@@ -27,7 +27,7 @@ export class PermissionService implements IPermissionService {
    * Initializes the service with the Permission repository dependency.
    * @param repository The permission repository.
    */
-  constructor(private repository: IPermissionRepository) {}
+  constructor(private readonly repository: IPermissionRepository) {}
 
   /**
    * Lists permissions with pagination and filtering.

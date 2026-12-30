@@ -9,7 +9,7 @@ import {
   getDemoContractTerms,
 } from "@/scripts/seeders/payroll-demo-employment.util.ts"
 import { PAYROLL_DEMO } from "@/scripts/seeders/payroll-demo.config.ts"
-import { SeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
+import { ISeedContext, createEmptyContext } from "@/scripts/seeders/seed-context.ts"
 import { ISeeder } from "@/scripts/seeders/seeder.interface.ts"
 import { registry } from "@/scripts/seeders/seeder.registry.ts"
 
@@ -45,7 +45,7 @@ export class EmployeeContractsSeeder implements ISeeder {
   readonly name = "EmployeeContracts"
   readonly order = 10.5
 
-  async run(context: SeedContext): Promise<Partial<SeedContext>> {
+  async run(context: ISeedContext): Promise<Partial<ISeedContext>> {
     if (!context.adminId || context.employees.length === 0) {
       throw new Error("Missing required context (admin or employees).")
     }

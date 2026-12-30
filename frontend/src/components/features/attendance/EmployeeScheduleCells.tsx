@@ -12,6 +12,9 @@ interface IEmployeeScheduleCellsProps {
   holidaysByDate: Map<string, IHoliday[]>
 }
 
+/**
+ * Presentational weekly shift cells rendered for one employee row in the company schedule grid.
+ */
 export function EmployeeScheduleCells({
   employee,
   plannedWeek,

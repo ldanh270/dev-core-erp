@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import {
+  BGC_STATUS,
   getBgcGroupLabel,
   getBgcStatusLabel,
   getBgcStatusVariant,
@@ -20,6 +21,7 @@ import type { IBackgroundCheck } from "@/types/recruitment.types"
 
 import { CheckCircle2, ChevronRight, Eye, MoreHorizontal, Play, XCircle } from "lucide-react"
 
+/** Callbacks and permission flags passed to `useBackgroundChecksColumns`. */
 export interface IUseBackgroundChecksColumnsOptions {
   onViewDetails: (bgc: IBackgroundCheck) => void
   onStart: (id: string) => void
@@ -31,6 +33,7 @@ export interface IUseBackgroundChecksColumnsOptions {
   lng?: SupportedLocale
 }
 
+/** Builds localized data-table column definitions for the recruitment background-check management list. */
 export function getBackgroundChecksColumns({
   onViewDetails,
   onStart,
@@ -163,7 +166,7 @@ export function getBackgroundChecksColumns({
                   )}
                 </DropdownMenuItem>
 
-                {bgc.status === "PENDING" && canStart && (
+                {bgc.status === BGC_STATUS.PENDING && canStart && (
                   <DropdownMenuItem
                     onClick={() => {
                       onStart(bgc.id)
@@ -178,7 +181,7 @@ export function getBackgroundChecksColumns({
                   </DropdownMenuItem>
                 )}
 
-                {bgc.status === "IN_PROGRESS" && canComplete && (
+                {bgc.status === BGC_STATUS.IN_PROGRESS && canComplete && (
                   <>
                     <DropdownMenuItem
                       onClick={() => {

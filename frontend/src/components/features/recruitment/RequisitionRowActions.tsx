@@ -1,6 +1,7 @@
 import { RejectRequisitionDialog } from "@/components/features/recruitment/RejectRequisitionDialog"
 import { Button } from "@/components/ui/button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { REQUISITION_STATUS } from "@/config/entities/recruitment.config"
 import {
   useApproveRequisition,
   useSubmitRequisitionForApproval,
@@ -93,7 +94,7 @@ export function RequisitionRowActions({
           </Tooltip>
         )}
 
-        {canSubmit && requisition.status === "DRAFT" && (
+        {canSubmit && requisition.status === REQUISITION_STATUS.DRAFT && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -117,7 +118,7 @@ export function RequisitionRowActions({
           </Tooltip>
         )}
 
-        {canApprove && requisition.status === "PENDING_APPROVAL" && (
+        {canApprove && requisition.status === REQUISITION_STATUS.PENDING_APPROVAL && (
           <>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -165,7 +166,7 @@ export function RequisitionRowActions({
           </>
         )}
 
-        {canCreateJd && requisition.status === "APPROVED" && (
+        {canCreateJd && requisition.status === REQUISITION_STATUS.APPROVED && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

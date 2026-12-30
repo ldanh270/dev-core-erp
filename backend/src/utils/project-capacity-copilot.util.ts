@@ -116,7 +116,7 @@ export const buildCapacityForecast = (
   const roleCodes = Array.from(new Set(memberForecasts.map((member) => member.roleCode)))
   const roles = roleCodes.map((roleCode) => {
     const firstMember = memberForecasts.find((member) => member.roleCode === roleCode)
-    // Role summary is what lets PM/Admin spot "developer thiếu, tester dư" across projects.
+    // Role summary lets PM/Admin spot capacity imbalances (e.g. understaffed developers, surplus testers) across projects.
     const effectiveHours = memberForecasts
       .filter((member) => member.roleCode === roleCode)
       .reduce((sum, member) => sum + member.effectiveHours, 0)

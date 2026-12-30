@@ -7,34 +7,21 @@ import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import { Inbox } from "lucide-react"
 
+/** Props accepted by `EmptyState`. */
 export interface IEmptyStateProps {
-  /**
-   * Lucide icon component. Defaults to Inbox.
-   */
+  /** Lucide icon component rendered inside the top icon box. Defaults to `Inbox`. */
   icon?: LucideIcon
-  /**
-   * Main headline for the empty state, e.g. "Không tìm thấy dữ liệu"
-   */
+  /** Main headline for the empty state (e.g. `"No records found"`). */
   title?: string
-  /**
-   * Secondary explanatory text explaining why the view is empty or what to do next.
-   */
+  /** Secondary explanatory text describing why the view is empty or what to do next. */
   description?: string
-  /**
-   * Slot for action button, e.g. `<Button className="rounded-full">+ Thêm mới</Button>`
-   */
+  /** Optional call-to-action button slot (e.g. `<Button className="rounded-full">+ Create</Button>`). */
   action?: ReactNode
-  /**
-   * Backward-compatible alias for title if older callers pass message.
-   */
+  /** Backward-compatible alias for `title` when older callers pass `message`. */
   message?: string
-  /**
-   * Additional container classes.
-   */
+  /** Additional container classes. */
   className?: string
-  /**
-   * Compact mode with reduced padding and smaller icon for table cells, cards, or popovers.
-   */
+  /** Compact mode with reduced padding and smaller icon for table cells, cards, or popovers. */
   compact?: boolean
 }
 

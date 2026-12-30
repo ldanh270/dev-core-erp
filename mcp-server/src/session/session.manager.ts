@@ -1,19 +1,30 @@
 import { v4 as uuidv4 } from "uuid"
 
-import { AuthInfo, SessionData } from "../types/session.types.js"
+import type { IAuthInfo, ISessionData } from "../types/session.types.js"
 
+/**
+ * In-memory registry of authenticated MCP sessions with automatic 8-hour TTL expiration.
+ *
+ * @layer Infrastructure
+ */
 export class SessionManager {
-  private sessions = new Map<string, SessionData>()
+  private readonly sessions = new Map<string, ISessionData>()
 
-  // Default session time-to-live (e.g., 8 hours, matching the refresh token)
+  // Default session time-to-live (8 hours, matching the refresh token)
   private readonly DEFAULT_TTL = 8 * 60 * 60 * 1000
 
+  /** Schedules an hourly cleanup sweep to evict expired session entries. */
   constructor() {
-    // Automatically clean up expired sessions every hour
     setInterval(() => this.cleanup(), 60 * 60 * 1000)
   }
 
-  public create(authInfo: AuthInfo): string {
+  /**
+   * Stores authenticated user credentials and issues a new opaque MCP session identifier.
+   *
+   * @param authInfo - JWT, role, employee ID, and optional session cookies from DevCore ERP.
+   * @returns Newly generated `session-*` identifier.
+   */
+  public create(authInfo: IAuthInfo): string {
     const sessionId = `session-${uuidv4()}`
     const expiresAt = Date.now() + this.DEFAULT_TTL
 
@@ -25,7 +36,13 @@ export class SessionManager {
     return sessionId
   }
 
-  public get(sessionId: string): SessionData | undefined {
+  /**
+   * Looks up a session by ID, evicting and returning `undefined` if its TTL has elapsed.
+   *
+   * @param sessionId - Opaque `session-*` identifier passed by an MCP tool caller.
+   * @returns Active `ISessionData`, or `undefined` when missing or expired.
+   */
+  public get(sessionId: string): ISessionData | undefined {
     const session = this.sessions.get(sessionId)
 
     // Check if the session has expired
@@ -37,10 +54,16 @@ export class SessionManager {
     return session
   }
 
+  /**
+   * Immediately revokes a session from the in-memory store (e.g. on logout).
+   *
+   * @param sessionId - Session identifier to remove.
+   */
   public delete(sessionId: string): void {
     this.sessions.delete(sessionId)
   }
 
+  /** Removes all sessions whose `expiresAt` timestamp has passed. */
   private cleanup(): void {
     const now = Date.now()
     for (const [id, session] of this.sessions.entries()) {
@@ -51,5 +74,5 @@ export class SessionManager {
   }
 }
 
-// Global instance (Singleton)
+/** Shared in-memory session manager instance for the MCP server process. */
 export const sessionManager = new SessionManager()

@@ -21,9 +21,9 @@ const LAYER_NAME = "ProjectTaskStatusService"
  */
 export class ProjectTaskStatusService implements IProjectTaskStatusService {
   constructor(
-    private repository: IProjectTaskStatusRepository,
-    private projectRepository: IProjectRepository,
-    private taskRepository: ITaskRepository,
+    private readonly repository: IProjectTaskStatusRepository,
+    private readonly projectRepository: IProjectRepository,
+    private readonly taskRepository: ITaskRepository,
   ) {}
 
   /**
@@ -31,7 +31,10 @@ export class ProjectTaskStatusService implements IProjectTaskStatusService {
    */
   private async isAuthorizedAdminOrGM(userId: string): Promise<boolean> {
     const authContext = await authorizationService.getAuthorizationContext(userId)
-    return authContext.permissions.has("project.update")
+    return (
+      authContext.permissions.has("project.status.manage") ||
+      authContext.permissions.has("project.update")
+    )
   }
 
   /**

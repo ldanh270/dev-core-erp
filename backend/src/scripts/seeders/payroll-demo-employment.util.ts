@@ -5,10 +5,12 @@ import {
 
 import { Prisma } from "@prisma/client"
 
+/** Executes the get demo contract end date seeding step. */
 export function getDemoContractEndDate(attendanceEnd: Date): Date {
   return new Date(Date.UTC(attendanceEnd.getUTCFullYear() + 1, 11, 31))
 }
 
+/** Executes the get demo contract terms seeding step. */
 export function getDemoContractTerms(
   isFreshSeed: boolean,
   configuredSalary: Prisma.Decimal | number | undefined,
@@ -21,6 +23,7 @@ export function getDemoContractTerms(
   }
 }
 
+/** Executes the get demo schedule days seeding step. */
 export function getDemoScheduleDays(
   primaryShiftId: string,
   saturdayShiftId: string | undefined,
