@@ -81,13 +81,23 @@ export const ATTENDANCE_QUERY_KEYS = {
 
 export const ATTENDANCE_EMPLOYEE_PICKER_LIMIT = 200
 
+/** Canonical attendance evaluation statuses returned by the attendance API. */
+export const ATTENDANCE_STATUS = {
+  ON_TIME: "ON_TIME",
+  LATE: "LATE",
+  EARLY_LEAVE: "EARLY_LEAVE",
+  LATE_AND_EARLY_LEAVE: "LATE_AND_EARLY_LEAVE",
+  ABSENT: "ABSENT",
+  OVERTIME: "OVERTIME",
+} as const
+
 export const ATTENDANCE_STATUSES = [
-  "ON_TIME",
-  "LATE",
-  "EARLY_LEAVE",
-  "LATE_AND_EARLY_LEAVE",
-  "ABSENT",
-  "OVERTIME",
+  ATTENDANCE_STATUS.ON_TIME,
+  ATTENDANCE_STATUS.LATE,
+  ATTENDANCE_STATUS.EARLY_LEAVE,
+  ATTENDANCE_STATUS.LATE_AND_EARLY_LEAVE,
+  ATTENDANCE_STATUS.ABSENT,
+  ATTENDANCE_STATUS.OVERTIME,
 ] as const
 export type IAttendanceStatus = (typeof ATTENDANCE_STATUSES)[number]
 
@@ -414,6 +424,7 @@ export const WEEKLY_SCHEDULE_SETTINGS_FIELDS = [
   "triggerMinute",
 ] as const
 
+/** Resolves the localized full weekday name for a numeric day-of-week index (0 = Sunday .. 6 = Saturday). */
 export function getDayOfWeekFullLabel(dayOfWeek: number): string {
   return DAY_OF_WEEK_FULL_LABELS.get(dayOfWeek) ?? i18n.t("common:calendar.unknownWeekday")
 }

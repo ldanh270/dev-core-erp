@@ -2,8 +2,8 @@ import { AppDrawer } from "@/components/common"
 import { ApplicationDetailContent } from "@/components/features/application/detail/ApplicationDetailContent"
 import { ApplicationDetailFooterActions } from "@/components/features/application/detail/ApplicationDetailFooterActions"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IApplication } from "@/lib/api/application.api"
+import { formatDate } from "@/utils/formatters"
 
 export { ApplicationDetailContent, ApplicationDetailFooterActions }
 
@@ -37,8 +37,7 @@ export function ApplicationDetail({
   onSwapConfirm,
   onSwapReject,
 }: IApplicationDetailProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   return (
     <AppDrawer
@@ -53,7 +52,7 @@ export function ApplicationDetail({
       }
       description={
         application
-          ? `${application.employee?.fullName || t("application:list.notAvailable")} · ${new Date(application.createdAt).toLocaleDateString(dateLocale)}`
+          ? `${application.employee?.fullName || t("application:list.notAvailable")} · ${formatDate(application.createdAt)}`
           : t("application:detail.loadingDescription")
       }
       widthClassName="w-full sm:max-w-2xl"

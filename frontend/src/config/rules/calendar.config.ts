@@ -15,6 +15,7 @@ export const DEFAULT_CALENDAR_HOUR_RANGE: ICalendarHourRange = {
   endHour: CALENDAR_END_HOUR,
 }
 
+/** Generates the ordered hourly time-slot labels used to render the calendar grid vertical axis. */
 export function buildCalendarHours(startHour: number, endHour: number): number[] {
   return Array.from({ length: endHour - startHour + 1 }, (_, index) => startHour + index)
 }

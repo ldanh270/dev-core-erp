@@ -14,7 +14,7 @@ import type { IProjectMember } from "@/types/project.types"
 
 import { Search } from "lucide-react"
 
-import { ALL_FILTER_VALUE, formatPriority, formatTracker } from "./COLUMN_METADATA"
+import { ALL_FILTER_VALUE, formatPriority, formatTracker } from "./column-metadata"
 
 interface IIssuesFilterToolbarProps {
   issueSearch: string

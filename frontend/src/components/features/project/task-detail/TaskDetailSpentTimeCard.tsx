@@ -5,8 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { SPENT_TIME_STATUS } from "@/config/entities/project.config"
 import { getSpentTimeStatusPillVariant } from "@/config/rules/spent-time.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { ISpentTime } from "@/types/spent-time.types"
+import { formatDate } from "@/utils/formatters"
 
 import { Check, Clock, Edit, History, Trash2, X } from "lucide-react"
 
@@ -66,10 +66,9 @@ export function TaskDetailSpentTimeCard({
   onEdit,
   onDelete,
 }: ITaskDetailSpentTimeCardProps) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const confirm = useConfirm()
   const prompt = usePrompt()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
 
   const formatActivity = (act: string) => {
     const key = getActivityLabelKey(act)
@@ -119,9 +118,7 @@ export function TaskDetailSpentTimeCard({
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="text-xs font-bold text-foreground">{st.employee?.fullName}</div>
-                    <div className="text-[10px] text-muted-foreground">
-                      {new Date(st.date).toLocaleDateString(dateLocale)}
-                    </div>
+                    <div className="text-[10px] text-muted-foreground">{formatDate(st.date)}</div>
                   </div>
 
                   <div className="flex items-center gap-2">

@@ -77,6 +77,14 @@ export const QUERY_PARAMS = {
   SEARCH: "search",
   SORT: "sort",
   STATUS: "status",
+  STATUS_ID: "statusId",
+  TRACKER: "tracker",
+  PRIORITY: "priority",
+  ASSIGNEE_ID: "assigneeId",
+  CREATED_BY_ID: "createdById",
+  PARENT_TASK_ID: "parentTaskId",
+  CREATE_TASK: "createTask",
+  CREATE_POSTING: "createPosting",
   TAB: "tab",
   CATEGORY: "category",
   TYPE: "type",
@@ -87,6 +95,8 @@ export const QUERY_PARAMS = {
   FROM_DATE: "fromDate",
   TO_DATE: "toDate",
   METHOD: "method",
+  ERROR: "error",
+  SUCCESS: "success",
 } as const
 
 /**

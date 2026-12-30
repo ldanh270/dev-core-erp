@@ -15,6 +15,7 @@ export interface IShiftInfo {
 
 const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
 
+/** Fetches aggregated personal and operational KPI metrics for the main overview dashboard. */
 export function useDashboard() {
   const user = useAuthStore((state) => state.user)
   const { t } = useLocale()

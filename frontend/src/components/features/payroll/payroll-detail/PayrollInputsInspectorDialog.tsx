@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog"
 import type { SelectedMatrixTarget } from "@/hooks/payroll/use-payroll-detail-sheet"
 import { formatCurrency } from "@/lib/utils"
+import { formatNumber } from "@/utils/formatters"
 
 import { Eye } from "lucide-react"
 
@@ -64,7 +65,7 @@ export function PayrollInputsInspectorDialog({
                   <div key={key} className="flex items-center justify-between px-3 py-1.5">
                     <span className="font-mono text-muted-foreground">{key}</span>
                     <span className="font-mono font-semibold tabular-nums text-foreground">
-                      {typeof val === "number" ? val.toLocaleString("vi-VN") : String(val)}
+                      {typeof val === "number" ? formatNumber(val) : String(val)}
                     </span>
                   </div>
                 ),

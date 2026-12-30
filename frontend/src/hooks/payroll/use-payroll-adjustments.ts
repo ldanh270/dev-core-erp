@@ -31,12 +31,14 @@ export function usePayrollAdjustments(params?: {
   })
 }
 
+/** TanStack Query mutation hook to preview payroll adjustment and invalidate dependent cached queries. */
 export function usePreviewPayrollAdjustment() {
   return useMutation({
     mutationFn: (payload: ICreatePayrollAdjustmentPayload) => previewPayrollAdjustment(payload),
   })
 }
 
+/** TanStack Query mutation hook to create payroll adjustment and invalidate dependent cached queries. */
 export function useCreatePayrollAdjustment() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -56,6 +58,7 @@ export function useCreatePayrollAdjustment() {
   })
 }
 
+/** TanStack Query mutation hook to update payroll adjustment and invalidate dependent cached queries. */
 export function useUpdatePayrollAdjustment() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -74,6 +77,7 @@ export function useUpdatePayrollAdjustment() {
   })
 }
 
+/** TanStack Query mutation hook to delete payroll adjustment and invalidate dependent cached queries. */
 export function useDeletePayrollAdjustment() {
   const queryClient = useQueryClient()
   return useMutation({

@@ -1,6 +1,6 @@
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IApplication } from "@/lib/api/application.api"
+import { formatDate } from "@/utils/formatters"
 
 /** Props contract for `ApplicationTimeTableCard`. */
 export interface IApplicationTimeTableCardProps {
@@ -112,19 +112,13 @@ function renderDetailTableHeader(type: string, t: ReturnType<typeof useLocale>["
  * @param dateLocale - BCP 47 locale tag for date formatting.
  * @returns Table cells displaying schedule dates, punch times, regime minutes, or recruitment targets.
  */
-function renderDetailTableRow(
-  application: IApplication,
-  t: ReturnType<typeof useLocale>["t"],
-  dateLocale: string,
-) {
+function renderDetailTableRow(application: IApplication, t: ReturnType<typeof useLocale>["t"]) {
   switch (application.type) {
     case "forgot_card": {
       const fc = application.forgotCardDetail
       return (
         <>
-          <td className="p-4 text-foreground">
-            {new Date(application.startDate).toLocaleDateString(dateLocale)}
-          </td>
+          <td className="p-4 text-foreground">{formatDate(application.startDate)}</td>
           <td className="p-4 font-mono text-sm text-foreground">
             {fc?.checkInAt ? formatClockTime(fc.checkInAt) : "—"}
           </td>
@@ -169,12 +163,8 @@ function renderDetailTableRow(
     default:
       return (
         <>
-          <td className="p-4 text-foreground">
-            {new Date(application.startDate).toLocaleDateString(dateLocale)}
-          </td>
-          <td className="p-4 text-foreground">
-            {new Date(application.endDate).toLocaleDateString(dateLocale)}
-          </td>
+          <td className="p-4 text-foreground">{formatDate(application.startDate)}</td>
+          <td className="p-4 text-foreground">{formatDate(application.endDate)}</td>
           <td className="p-4 text-foreground">{application.reason || "-"}</td>
         </>
       )
@@ -187,8 +177,7 @@ function renderDetailTableRow(
  * @param props - Loaded application entity (`IApplicationTimeTableCardProps`).
  */
 export function ApplicationTimeTableCard({ application }: IApplicationTimeTableCardProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
@@ -204,7 +193,7 @@ export function ApplicationTimeTableCard({ application }: IApplicationTimeTableC
           </thead>
           <tbody className="divide-y divide-border">
             <tr className="hover:bg-muted/30 transition-colors">
-              {renderDetailTableRow(application, t, dateLocale)}
+              {renderDetailTableRow(application, t)}
             </tr>
           </tbody>
         </table>

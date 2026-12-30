@@ -1,9 +1,9 @@
 import { type IDataTableColumn, StatusPill } from "@/components/common"
 import { getOfferStatusLabel, getOfferStatusVariant } from "@/config/entities/recruitment.config"
 import type { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { type SupportedLocale } from "@/i18n/i18n.constants"
 import type { IKanbanApplication } from "@/types/recruitment.types"
-import { formatCurrency } from "@/utils/formatters"
+import { formatCurrency, formatNumber } from "@/utils/formatters"
 
 /** Flattened table row pairing a candidate application with one compensation offer. */
 export interface IRequisitionOfferRow {
@@ -22,11 +22,11 @@ export interface IRequisitionOfferRow {
 function formatOfferSalary(
   value: number | string,
   currency: string,
-  locale: SupportedLocale,
+  _locale: SupportedLocale,
 ): string {
   return currency === "VND"
     ? formatCurrency(Number(value))
-    : `${Number(value).toLocaleString(locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN")} ${currency}`
+    : `${formatNumber(Number(value))} ${currency}`
 }
 
 /**

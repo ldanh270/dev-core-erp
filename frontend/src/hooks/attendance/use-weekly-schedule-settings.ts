@@ -22,6 +22,7 @@ export function useWeeklyScheduleSettings() {
   })
 }
 
+/** TanStack Query mutation hook to update weekly schedule settings and invalidate dependent cached queries. */
 export function useUpdateWeeklyScheduleSettings() {
   const queryClient = useQueryClient()
   return useMutation({

@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button"
 import { ATTENDANCE_MESSAGES } from "@/config/messages/attendance.message"
 import { useVirtualScanner } from "@/hooks/attendance/use-virtual-scanner"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { formatHours } from "@/utils/attendance/format-hours"
+import { formatDateWithOptions, formatTime } from "@/utils/formatters"
 
 import { AlertCircle, CheckCircle2, Clock, Fingerprint, Loader2, MapPin, Plus } from "lucide-react"
 
@@ -29,9 +29,9 @@ export interface IOverviewTodayShiftCardProps {
   onCreateApplication: () => void
 }
 
-function formatClockTime(iso: string | null | undefined, locale: string): string {
+function formatClockTime(iso: string | null | undefined): string {
   if (!iso) return "--:--"
-  return new Date(iso).toLocaleTimeString(locale, {
+  return formatTime(iso, {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -43,7 +43,7 @@ function formatClockTime(iso: string | null | undefined, locale: string): string
  * worked-hours progress, and quick scan/request actions via `useVirtualScanner`.
  */
 export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodayShiftCardProps) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const {
     currentTime,
     location,
@@ -57,16 +57,15 @@ export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodaySh
     handleScan,
   } = useVirtualScanner()
 
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
-  const formattedDate = currentTime.toLocaleDateString(dateLocale, {
+  const formattedDate = formatDateWithOptions(currentTime, {
     weekday: "long",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   })
 
-  const checkInTime = formatClockTime(todayRecord?.checkInAt, dateLocale)
-  const checkOutTime = formatClockTime(todayRecord?.checkOutAt, dateLocale)
+  const checkInTime = formatClockTime(todayRecord?.checkInAt)
+  const checkOutTime = formatClockTime(todayRecord?.checkOutAt)
   const workedMinutes = todayRecord?.totalWorkMinutes ?? 0
   const targetMinutes = 8 * 60
   const progressPercent = Math.min(100, Math.round((workedMinutes / targetMinutes) * 100))
@@ -78,7 +77,7 @@ export function OverviewTodayShiftCard({ onCreateApplication }: IOverviewTodaySh
       headerAction={
         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 font-mono text-xs font-semibold text-foreground tabular-nums">
           <Clock className="size-3.5 text-primary" />
-          {currentTime.toLocaleTimeString(dateLocale, {
+          {formatTime(currentTime, {
             hour: "2-digit",
             minute: "2-digit",
             second: "2-digit",

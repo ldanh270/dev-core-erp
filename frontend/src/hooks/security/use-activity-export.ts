@@ -7,7 +7,7 @@ import type { IActivityLogItem, IActivityLogQuery } from "@/types/security.types
 import { buildCSVChunk, buildCSVHeaders, downloadCSVFromChunks } from "@/utils/csv.util"
 import { normalizeApiError } from "@/utils/error-helper"
 import { EXPORT_FORMAT, type ExportFormat, exportTabularData } from "@/utils/export"
-import { formatDateTime } from "@/utils/formatters"
+import { formatDateTime, formatNumber } from "@/utils/formatters"
 
 import { useRef, useState } from "react"
 
@@ -33,8 +33,7 @@ export function useActivityExport(
   baseQuery: IActivityLogQuery,
   format: ExportFormat = EXPORT_FORMAT.XLSX,
 ) {
-  const { t, locale } = useLocale()
-  const numberLocale = locale === "en" ? "en-US" : "vi-VN"
+  const { t } = useLocale()
 
   const [progress, setProgress] = useState<IExportProgress>({
     status: EXPORT_STATUS.IDLE,
@@ -121,8 +120,8 @@ export function useActivityExport(
 
       if (total > MAX_EXPORT_ROWS) {
         const errorMsg = t("security:accessLogs.export.errors.tooManyRows", {
-          total: total.toLocaleString(numberLocale),
-          max: MAX_EXPORT_ROWS.toLocaleString(numberLocale),
+          total: formatNumber(total),
+          max: formatNumber(MAX_EXPORT_ROWS),
         })
         setProgress({ status: EXPORT_STATUS.ERROR, totalRows: total, fetchedRows: 0, errorMsg })
         return
@@ -199,7 +198,7 @@ export function useActivityExport(
       })
       toast.success(
         t("security:accessLogs.export.toasts.success", {
-          total: total.toLocaleString(numberLocale),
+          total: formatNumber(total),
         }),
       )
 

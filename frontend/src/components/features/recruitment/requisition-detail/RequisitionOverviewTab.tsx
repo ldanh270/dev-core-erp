@@ -13,13 +13,13 @@ import { getEmployeeTypeLabel } from "@/config/entities/employee.config"
 import { getRequisitionPriorityLabel } from "@/config/entities/recruitment.config"
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { isEmployeeType } from "@/schemas/recruitment.schema"
 import type {
   IJobRequisition,
   IKanbanApplication,
   IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
+import { formatNumber } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -294,8 +294,7 @@ function RequisitionStageBreakdownCard({
 }
 
 function RequisitionMetaInfoCard({ requisition }: { requisition: IJobRequisition }) {
-  const { t, locale } = useLocale()
-  const numberLocale = locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
+  const { t } = useLocale()
   const negotiableLabel = t("recruitment:coreDashboard.requisitionDetail.overview.negotiable")
   const employmentTypeLabel = isEmployeeType(requisition.employmentType)
     ? getEmployeeTypeLabel(requisition.employmentType)
@@ -342,7 +341,7 @@ function RequisitionMetaInfoCard({ requisition }: { requisition: IJobRequisition
           </span>
           <span className="font-semibold text-foreground">
             {requisition.salaryMin
-              ? `${requisition.salaryMin.toLocaleString(numberLocale)} - ${requisition.salaryMax?.toLocaleString(numberLocale) ?? negotiableLabel}`
+              ? `${formatNumber(requisition.salaryMin)} - ${requisition.salaryMax != null ? formatNumber(requisition.salaryMax) : negotiableLabel}`
               : negotiableLabel}
           </span>
         </div>

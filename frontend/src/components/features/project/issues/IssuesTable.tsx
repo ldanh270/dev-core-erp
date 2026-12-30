@@ -11,7 +11,7 @@ import { useMemo } from "react"
 
 import { AlertCircle, MoreVertical } from "lucide-react"
 
-import { COLUMN_METADATA } from "./COLUMN_METADATA"
+import { COLUMN_METADATA } from "./column-metadata"
 
 const columnMetadataMap = new Map(Object.entries(COLUMN_METADATA))
 

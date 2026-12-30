@@ -1,9 +1,12 @@
 import { StatusPill } from "@/components/common"
-import { getTaskPriorityVariant, getTaskTrackerVariant } from "@/config/entities/project.config"
-import { getCurrentLocale, i18n } from "@/i18n"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
+import {
+  TASK_STATUS,
+  getTaskPriorityVariant,
+  getTaskTrackerVariant,
+} from "@/config/entities/project.config"
+import { i18n } from "@/i18n"
 import type { ITask } from "@/types/task.types"
-import { formatShortId } from "@/utils/formatters"
+import { formatDate, formatShortId } from "@/utils/formatters"
 
 import React from "react"
 
@@ -13,10 +16,6 @@ import { Link } from "react-router-dom"
  * Default table column configurations and cell renderers for project issues.
  */
 export const ALL_FILTER_VALUE = "all"
-
-function getDateLocale(): string {
-  return getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
-}
 
 /**
  * Returns localized label for task status codes in issue columns.
@@ -231,7 +230,7 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
       const label = customStatus ? customStatus.name : formatStatus(task.status)
       const isCompleted = customStatus
         ? customStatus.isCompleted
-        : task.status === "DONE" || task.status === "CANCELLED"
+        : task.status === TASK_STATUS.DONE || task.status === TASK_STATUS.CANCELLED
       const variant = isCompleted
         ? "success"
         : customStatus?.name.toLowerCase().includes("progress")
@@ -276,8 +275,7 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-24 font-semibold text-xs",
     cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
-    render: (task: ITask) =>
-      task.startDate ? new Date(task.startDate).toLocaleDateString(getDateLocale()) : "-",
+    render: (task: ITask) => (task.startDate ? formatDate(task.startDate) : "-"),
   },
   dueDate: {
     get label(): string {
@@ -285,8 +283,7 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-24 font-semibold text-xs",
     cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
-    render: (task: ITask) =>
-      task.dueDate ? new Date(task.dueDate).toLocaleDateString(getDateLocale()) : "-",
+    render: (task: ITask) => (task.dueDate ? formatDate(task.dueDate) : "-"),
   },
   estimatedTime: {
     get label(): string {
@@ -303,7 +300,6 @@ export const COLUMN_METADATA: Record<string, IColumnDefinition> = {
     },
     className: "w-28 font-semibold text-xs",
     cellClassName: "text-xs text-muted-foreground font-mono whitespace-nowrap",
-    render: (task: ITask) =>
-      task.updatedAt ? new Date(task.updatedAt).toLocaleDateString(getDateLocale()) : "-",
+    render: (task: ITask) => (task.updatedAt ? formatDate(task.updatedAt) : "-"),
   },
 }

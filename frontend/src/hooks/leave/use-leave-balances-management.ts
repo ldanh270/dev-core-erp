@@ -1,7 +1,7 @@
 import {
   getLeaveAdjustmentHistoryColumns,
   getLeaveBalancesColumns,
-} from "@/components/features/attendance/leave-balances/leave-balances.columns"
+} from "@/components/features/attendance/leave-balances/leave-balances-columns"
 import {
   useCompanyLeaveBalancesPaginated,
   useCreateLeaveAdjustment,

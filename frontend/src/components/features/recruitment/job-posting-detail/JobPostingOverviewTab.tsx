@@ -1,11 +1,11 @@
 import { PageCard } from "@/components/common"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type {
   IJobPosting,
   IRecruitmentApplication,
   IRecruitmentPipelineStage,
 } from "@/types/recruitment.types"
+import { formatDate } from "@/utils/formatters"
 
 import type { ReactNode } from "react"
 
@@ -34,11 +34,10 @@ export function JobPostingOverviewTab({
   stages,
   candidates,
 }: IJobPostingOverviewTabProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
   const applicationTotal = overview?.applicationTotal ?? candidates.length
   const syncDateLabel = posting.lastSyncedAt
-    ? new Date(posting.lastSyncedAt).toLocaleDateString(dateLocale)
+    ? formatDate(posting.lastSyncedAt)
     : t("recruitment:postingsIntake.postingDetail.overview.neverSynced")
 
   return (

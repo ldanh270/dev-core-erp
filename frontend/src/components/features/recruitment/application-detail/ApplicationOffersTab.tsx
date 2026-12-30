@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { getOfferStatusLabel } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
+import { formatNumber } from "@/utils/formatters"
 
 import { format } from "date-fns"
 import { Plus } from "lucide-react"
@@ -22,8 +23,7 @@ export function ApplicationOffersTab({
   canManage,
   onCreateOffer,
 }: IApplicationOffersTabProps) {
-  const { t, locale } = useLocale()
-  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+  const { t } = useLocale()
 
   return (
     <PageCard className="border border-border/60 p-6">
@@ -62,7 +62,7 @@ export function ApplicationOffersTab({
               </div>
               <p className="text-sm font-semibold text-primary">
                 {t("recruitment:candidatesKanban.applicationDetail.offers.salary", {
-                  amount: Number(offer.offeredSalary).toLocaleString(intlLocale),
+                  amount: formatNumber(Number(offer.offeredSalary)),
                   currency: offer.currency,
                 })}
               </p>

@@ -44,6 +44,7 @@ export function usePayslip(payrollId: string | null, employeeId: string | null) 
   })
 }
 
+/** TanStack Query hook fetching and caching payrolls data from the ERP API. */
 export function usePayrolls(params?: { status?: string; year?: number; month?: number }) {
   return useQuery({
     queryKey: [...PAYROLL_QUERY_KEYS.PAYROLLS, params],
@@ -51,6 +52,7 @@ export function usePayrolls(params?: { status?: string; year?: number; month?: n
   })
 }
 
+/** TanStack Query hook fetching and caching payroll details data from the ERP API. */
 export function usePayrollDetails(id: string) {
   return useQuery({
     queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_DETAILS, id],
@@ -59,6 +61,7 @@ export function usePayrollDetails(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching payroll audit logs data from the ERP API. */
 export function usePayrollAuditLogs(payrollId: string, enabled = true) {
   return useQuery({
     queryKey: [...PAYROLL_QUERY_KEYS.PAYROLL_AUDIT_LOGS, payrollId],
@@ -67,6 +70,7 @@ export function usePayrollAuditLogs(payrollId: string, enabled = true) {
   })
 }
 
+/** TanStack Query mutation hook to preview eligible employees and invalidate dependent cached queries. */
 export function usePreviewEligibleEmployees() {
   return useMutation({
     mutationFn: (payload: IPayrollScopePayload & { month: number; year: number }) =>
@@ -74,6 +78,7 @@ export function usePreviewEligibleEmployees() {
   })
 }
 
+/** TanStack Query mutation hook to generate payroll and invalidate dependent cached queries. */
 export function useGeneratePayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -90,6 +95,7 @@ export function useGeneratePayroll() {
   })
 }
 
+/** TanStack Query mutation hook to update payroll column formula and invalidate dependent cached queries. */
 export function useUpdatePayrollColumnFormula(payrollId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -118,6 +124,7 @@ export function useUpdatePayrollColumnFormula(payrollId: string) {
   })
 }
 
+/** TanStack Query mutation hook to update payroll cell formula and invalidate dependent cached queries. */
 export function useUpdatePayrollCellFormula(payrollId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -148,6 +155,7 @@ export function useUpdatePayrollCellFormula(payrollId: string) {
   })
 }
 
+/** TanStack Query mutation hook to recalculate payroll and invalidate dependent cached queries. */
 export function useRecalculatePayroll(payrollId: string) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -169,6 +177,7 @@ export function useRecalculatePayroll(payrollId: string) {
   })
 }
 
+/** TanStack Query mutation hook to submit payroll and invalidate dependent cached queries. */
 export function useSubmitPayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -183,6 +192,7 @@ export function useSubmitPayroll() {
   })
 }
 
+/** TanStack Query mutation hook to approve payroll and invalidate dependent cached queries. */
 export function useApprovePayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -198,6 +208,7 @@ export function useApprovePayroll() {
   })
 }
 
+/** TanStack Query mutation hook to reject payroll and invalidate dependent cached queries. */
 export function useRejectPayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -215,6 +226,7 @@ export function useRejectPayroll() {
   })
 }
 
+/** TanStack Query mutation hook to reopen payroll and invalidate dependent cached queries. */
 export function useReopenPayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -228,6 +240,7 @@ export function useReopenPayroll() {
   })
 }
 
+/** TanStack Query mutation hook to mark payroll paid and invalidate dependent cached queries. */
 export function useMarkPayrollPaid() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -243,6 +256,7 @@ export function useMarkPayrollPaid() {
   })
 }
 
+/** TanStack Query mutation hook to delete payroll and invalidate dependent cached queries. */
 export function useDeletePayroll() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -255,6 +269,7 @@ export function useDeletePayroll() {
   })
 }
 
+/** TanStack Query hook fetching and caching employee payslips history data from the ERP API. */
 export function useEmployeePayslipsHistory(employeeId: string | null) {
   return useQuery({
     queryKey: [...PAYROLL_QUERY_KEYS.PAYSLIPS_HISTORY, employeeId],

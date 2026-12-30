@@ -1,4 +1,4 @@
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { useLocale } from "@/hooks/use-locale"
 import { toast } from "@/lib/toast"
@@ -20,9 +20,9 @@ export function useInsuranceManagement() {
   const { t } = useLocale()
   const [searchParams, setSearchParams] = useSearchParams()
   const [editingEmployee, setEditingEmployee] = useState<IEmployee | null>(null)
-  const page = Number(searchParams.get("page")) || 1
-  const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const searchTerm = searchParams.get("search") || ""
+  const page = Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1
+  const limit = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+  const searchTerm = searchParams.get(QUERY_PARAMS.SEARCH) || ""
 
   const {
     data: paginatedData,

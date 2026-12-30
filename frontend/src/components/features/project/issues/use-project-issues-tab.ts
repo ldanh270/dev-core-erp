@@ -13,7 +13,7 @@ import { useState } from "react"
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
+import { ALL_FILTER_VALUE } from "./column-metadata"
 import { useIssuesCustomQueries } from "./use-issues-custom-queries"
 import { useIssuesCustomQueryForm } from "./use-issues-custom-query-form"
 

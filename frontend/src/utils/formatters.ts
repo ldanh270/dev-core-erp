@@ -63,9 +63,48 @@ export function formatShortId(id: string, length = 6): string {
 
 /**
  * Formats a date string into a localized datetime string.
+ *
+ * @param date - ISO date string or Date instance.
+ * @param options - Optional Intl date/time formatting options.
+ * @returns Localized datetime string, or `"-"` when absent.
  */
-export function formatDateTime(date?: string | Date | null): string {
+export function formatDateTime(
+  date?: string | Date | null,
+  options?: Intl.DateTimeFormatOptions,
+): string {
   if (!date) return "-"
   const intlLocale = getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
-  return new Date(date).toLocaleString(intlLocale)
+  return new Date(date).toLocaleString(intlLocale, options)
+}
+
+/**
+ * Formats a date string into a localized date string with optional Intl formatting options.
+ *
+ * @param date - ISO date string or Date instance.
+ * @param options - Optional Intl date formatting options (e.g. weekday, month style).
+ * @returns Localized date string, or `"-"` when absent.
+ */
+export function formatDateWithOptions(
+  date?: string | Date | null,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  if (!date) return "-"
+  const intlLocale = getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  return new Date(date).toLocaleDateString(intlLocale, options)
+}
+
+/**
+ * Formats a date string or Date instance into a localized time string (`HH:mm` by default).
+ *
+ * @param date - ISO date string or Date instance.
+ * @param options - Optional Intl time formatting options.
+ * @returns Localized time string, or `"-"` when absent.
+ */
+export function formatTime(
+  date?: string | Date | null,
+  options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" },
+): string {
+  if (!date) return "-"
+  const intlLocale = getCurrentLocale() === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  return new Date(date).toLocaleTimeString(intlLocale, options)
 }

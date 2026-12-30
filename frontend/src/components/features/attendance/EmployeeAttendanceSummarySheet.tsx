@@ -14,6 +14,7 @@ interface IEmployeeAttendanceSummarySheetProps {
   onClose: () => void
 }
 
+/** Renders the slide-over summary sheet showing an employee monthly attendance breakdown and punch logs. */
 export function EmployeeAttendanceSummarySheet({
   employee,
   onClose,

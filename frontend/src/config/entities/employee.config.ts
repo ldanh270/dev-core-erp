@@ -126,12 +126,14 @@ export const EMPLOYEE_STATUS_VARIANTS: Record<
   [EMPLOYEE_STATUS.TERMINATED]: "danger",
 } as const
 
+/** Resolves the localized display label for a work schedule type enum value via i18n. */
 export function getWorkScheduleTypeLabel(type: IWorkScheduleType): string {
   return type === WORK_SCHEDULE_TYPE.FULL_TIME
     ? WORK_SCHEDULE_TYPE_LABELS.FULL_TIME
     : WORK_SCHEDULE_TYPE_LABELS.PART_TIME
 }
 
+/** Resolves the localized display label for a employee type enum value via i18n. */
 export function getEmployeeTypeLabel(type: IEmployeeType): string {
   switch (type) {
     case EMPLOYEE_TYPE.FULL_TIME:
@@ -145,6 +147,7 @@ export function getEmployeeTypeLabel(type: IEmployeeType): string {
   }
 }
 
+/** Resolves the localized display label for a employee status enum value via i18n. */
 export function getEmployeeStatusLabel(status: IEmployeeStatus): string {
   switch (status) {
     case EMPLOYEE_STATUS.ACTIVE:
@@ -158,6 +161,7 @@ export function getEmployeeStatusLabel(status: IEmployeeStatus): string {
   }
 }
 
+/** Maps a employee status enum value to its semantic badge/pill visual variant. */
 export function getEmployeeStatusVariant(
   status: IEmployeeStatus,
 ): "success" | "danger" | "warning" | "neutral" {
@@ -173,6 +177,7 @@ export function getEmployeeStatusVariant(
   }
 }
 
+/** Resolves the localized display label for a role enum value via i18n. */
 export function getRoleLabel(role: string): string {
   switch (role) {
     case ROLE.ADMIN:

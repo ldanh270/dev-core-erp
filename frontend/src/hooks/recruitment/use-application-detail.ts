@@ -1,5 +1,6 @@
 import { INTERVIEW_FORMAT } from "@/config/entities/recruitment.config"
 import { RECRUITMENT_MESSAGES } from "@/config/messages/recruitment.message"
+import { QUERY_PARAMS } from "@/config/system.config"
 import { useEmployees } from "@/hooks/employees/queries/use-employee-query"
 import { usePermission } from "@/hooks/use-permission"
 import { applicationApi, interviewApi, requisitionApi } from "@/lib/api/recruitment.api"
@@ -22,7 +23,7 @@ export function useApplicationDetail() {
   const { id } = useParams<{ id: string }>()
   const applicationId = id ?? ""
   const [searchParams] = useSearchParams()
-  const defaultTab = searchParams.get("tab") ?? "overview"
+  const defaultTab = searchParams.get(QUERY_PARAMS.TAB) ?? "overview"
   const [activeTab, setActiveTab] = useState(defaultTab)
 
   const queryClient = useQueryClient()

@@ -40,6 +40,7 @@ export const PAYROLL_STATUS_BADGE: Record<
   PAID: "outline",
 }
 
+/** Resolves the localized display label for a payroll status enum value via i18n. */
 export function getPayrollStatusLabel(status: string): string {
   switch (status) {
     case PAYROLL_STATUS.DRAFT:
@@ -57,6 +58,7 @@ export function getPayrollStatusLabel(status: string): string {
   }
 }
 
+/** Maps a payroll status enum value to its semantic badge/pill visual variant. */
 export function getPayrollStatusBadge(
   status: PayrollStatus,
 ): "default" | "secondary" | "outline" | "destructive" {
@@ -90,6 +92,7 @@ export const PAYSLIP_RECEIPT_STATUS_LABELS: Record<PayslipReceiptStatus, string>
   },
 }
 
+/** Resolves the localized display label for a payslip receipt status enum value via i18n. */
 export function getPayslipReceiptStatusLabel(status?: PayslipReceiptStatus | null): string {
   switch (status) {
     case PAYSLIP_RECEIPT_STATUS.RECEIVED:

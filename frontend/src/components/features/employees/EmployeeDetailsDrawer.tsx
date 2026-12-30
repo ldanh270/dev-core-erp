@@ -16,6 +16,7 @@ import { useLocale } from "@/hooks/use-locale"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IContract } from "@/types/employee-contract.types"
 import type { IEmployee } from "@/types/employee.types"
+import { formatDateWithOptions } from "@/utils/formatters"
 
 import {
   Briefcase,
@@ -36,9 +37,9 @@ interface IEmployeeDetailsDrawerProps {
   onEdit?: (employee: IEmployee) => void
 }
 
-function formatDate(dateStr: string | null | undefined, dateLocale: string, emptyLabel: string) {
+function formatDate(dateStr: string | null | undefined, _dateLocale: string, emptyLabel: string) {
   if (!dateStr) return emptyLabel
-  return new Date(dateStr).toLocaleDateString(dateLocale, {
+  return formatDateWithOptions(dateStr, {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

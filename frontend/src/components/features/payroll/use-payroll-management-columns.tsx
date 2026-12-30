@@ -14,9 +14,9 @@ import {
 import { PAYROLL_STATUS, getPayrollStatusLabel } from "@/config/entities/payroll.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { cn, formatCurrency } from "@/lib/utils"
 import type { IPayroll } from "@/types/payroll.types"
+import { formatDate } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -49,8 +49,7 @@ export function usePayrollManagementColumns({
   onApprove,
   onReject,
 }: IUsePayrollManagementColumnsProps) {
-  const { t, locale } = useLocale()
-  const intlLocale = locale === SUPPORTED_LOCALES.EN ? "en-US" : "vi-VN"
+  const { t } = useLocale()
 
   return useMemo<IDataTableColumn<IPayroll>[]>(
     () => [
@@ -72,7 +71,7 @@ export function usePayrollManagementColumns({
             <span className={TYPOGRAPHY.CELL_SECONDARY}>
               T{item.periodMonth}/{item.periodYear} · {item.employeeCount ?? 0} NV ·{" "}
               {t("payroll:managementPayslips.management.columns.createdAt", {
-                date: new Date(item.createdAt).toLocaleDateString(intlLocale),
+                date: formatDate(item.createdAt),
               })}
             </span>
           </div>
@@ -168,6 +167,6 @@ export function usePayrollManagementColumns({
         ),
       },
     ],
-    [intlLocale, onApprove, onReject, onSelectPayroll, t],
+    [onApprove, onReject, onSelectPayroll, t],
   )
 }

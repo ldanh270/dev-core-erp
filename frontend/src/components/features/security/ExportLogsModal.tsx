@@ -12,6 +12,7 @@ import { useActivityExport } from "@/hooks/security/use-activity-export"
 import { useLocale } from "@/hooks/use-locale"
 import type { IActivityLogQuery } from "@/types/security.types"
 import { EXPORT_FORMAT, type ExportFormat } from "@/utils/export"
+import { formatDate, formatNumber } from "@/utils/formatters"
 
 import { FileDown, FileWarning, Loader2 } from "lucide-react"
 
@@ -34,10 +35,8 @@ export function ExportLogsModal({
   query,
   format = EXPORT_FORMAT.XLSX,
 }: IExportLogsModalProps) {
-  const { t, locale } = useLocale()
+  const { t } = useLocale()
   const { progress, startExport, cancelExport } = useActivityExport(query, format)
-  const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
-  const numberLocale = locale === "en" ? "en-US" : "vi-VN"
 
   const handleClose = () => {
     if (
@@ -76,7 +75,7 @@ export function ExportLogsModal({
                 <span>{t("security:accessLogs.export.fromDateLabel")}</span>
                 <span className="font-medium text-foreground">
                   {query.fromDate
-                    ? new Date(query.fromDate).toLocaleDateString(dateLocale)
+                    ? formatDate(query.fromDate)
                     : t("security:accessLogs.export.notSelected")}
                 </span>
               </div>
@@ -84,7 +83,7 @@ export function ExportLogsModal({
                 <span>{t("security:accessLogs.export.toDateLabel")}</span>
                 <span className="font-medium text-foreground">
                   {query.toDate
-                    ? new Date(query.toDate).toLocaleDateString(dateLocale)
+                    ? formatDate(query.toDate)
                     : t("security:accessLogs.export.notSelected")}
                 </span>
               </div>
@@ -130,8 +129,8 @@ export function ExportLogsModal({
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
                   {t("security:accessLogs.export.progressRows", {
-                    fetched: progress.fetchedRows.toLocaleString(numberLocale),
-                    total: progress.totalRows.toLocaleString(numberLocale),
+                    fetched: formatNumber(progress.fetchedRows),
+                    total: formatNumber(progress.totalRows),
                   })}
                 </p>
               </div>

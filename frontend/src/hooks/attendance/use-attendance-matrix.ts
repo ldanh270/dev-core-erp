@@ -1,4 +1,4 @@
-import { getAttendanceMatrixColumns } from "@/components/features/attendance/attendance-matrix.columns"
+import { getAttendanceMatrixColumns } from "@/components/features/attendance/attendance-matrix-columns"
 import {
   ATTENDANCE_MATRIX_VIEW,
   type IAttendanceMatrixView,

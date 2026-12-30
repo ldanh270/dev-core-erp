@@ -7,7 +7,7 @@ import {
   getEmployeeTypeLabel,
   getWorkScheduleTypeLabel,
 } from "@/config/entities/employee.config"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { useUnlockAccount } from "@/hooks/security/queries/use-security-query"
 import { useLocale } from "@/hooks/use-locale"
 import { useServerPagination } from "@/hooks/use-pagination"
@@ -96,10 +96,10 @@ export const useEmployeeMaster = () => {
 
   const [searchParams, setSearchParams] = useSearchParams()
 
-  const page = Number(searchParams.get("page")) || 1
-  const limit = Number(searchParams.get("limit")) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
-  const search = searchParams.get("search") || ""
-  const activeTab = searchParams.get("tab") || "all"
+  const page = Number(searchParams.get(QUERY_PARAMS.PAGE)) || 1
+  const limit = Number(searchParams.get(QUERY_PARAMS.LIMIT)) || SYSTEM_CONFIG.PAGINATION.SMALL_LIMIT
+  const search = searchParams.get(QUERY_PARAMS.SEARCH) || ""
+  const activeTab = searchParams.get(QUERY_PARAMS.TAB) || "all"
 
   const query: IEmployeeListQuery = {
     page,
@@ -328,7 +328,7 @@ export const useEmployeeMaster = () => {
       onTabHover: handleTabHover,
     }),
     // Re-evaluate reactive TAB_DEFINITIONS getters when active locale changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- Effect intentionally runs only when filter/pagination inputs change
     [activeTab, getTabCount, handleTabChange, handleTabHover, locale],
   )
 

@@ -15,6 +15,7 @@ import {
   INTERVIEW_TIME_OPTIONS,
 } from "@/hooks/recruitment/use-schedule-interview-dialog"
 import { useLocale } from "@/hooks/use-locale"
+import { formatDateTime } from "@/utils/formatters"
 
 import { Calendar, CalendarClock, Clock, MapPin, Phone, Video } from "lucide-react"
 
@@ -42,7 +43,6 @@ export function ScheduleInterviewTimingFields({
   onDurationMinutesChange,
   scheduledAt,
   onScheduledAtChange,
-  intlLocale,
 }: IScheduleInterviewTimingFieldsProps) {
   const { t } = useLocale()
 
@@ -123,7 +123,7 @@ export function ScheduleInterviewTimingFields({
               <Calendar className="mr-1.5 size-3.5 text-emerald-500 shrink-0" />
               <span className="truncate">
                 {scheduledAt
-                  ? new Date(scheduledAt).toLocaleString(intlLocale, {
+                  ? formatDateTime(scheduledAt, {
                       dateStyle: "short",
                       timeStyle: "short",
                     })

@@ -1,6 +1,7 @@
 import { Badge } from "@/components/ui/badge"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import type { IPayrollAuditLog } from "@/types/payroll.types"
+import { formatDateTime } from "@/utils/formatters"
 
 import { History } from "lucide-react"
 
@@ -37,9 +38,7 @@ export function PayrollAuditLogSheet({
                 <Badge variant="secondary" className="font-mono text-[10px]">
                   {log.action}
                 </Badge>
-                <span className="text-muted-foreground">
-                  {new Date(log.createdAt).toLocaleString("vi-VN")}
-                </span>
+                <span className="text-muted-foreground">{formatDateTime(log.createdAt)}</span>
               </div>
               <p className="font-medium text-foreground">{log.reason}</p>
               {log.targetCode && (

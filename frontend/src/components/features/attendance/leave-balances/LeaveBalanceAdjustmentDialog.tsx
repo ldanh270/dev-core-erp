@@ -1,4 +1,4 @@
-import { getLeaveAdjustmentLabel } from "@/components/features/attendance/leave-balances/leave-balances.columns"
+import { getLeaveAdjustmentLabel } from "@/components/features/attendance/leave-balances/leave-balances-columns"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,

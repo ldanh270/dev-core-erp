@@ -21,6 +21,7 @@ interface IApiErrorResponse {
   error?: { message?: string }
 }
 
+/** Resolves the localized human-readable label for a holiday applicability scope (`ALL` vs targeted). */
 export function getHolidayScopeLabel(holiday: IHoliday): string {
   const scope = (holiday.scope as IHolidayScope) || HOLIDAY_SCOPE.ALL
   if (scope === HOLIDAY_SCOPE.POSITION) {

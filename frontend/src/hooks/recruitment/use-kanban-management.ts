@@ -1,3 +1,4 @@
+import { QUERY_PARAMS } from "@/config/system.config"
 import { usePermission } from "@/hooks/use-permission"
 
 import { useState } from "react"
@@ -21,7 +22,7 @@ export function useKanbanManagement({
   requisitionId = "",
 }: IUseKanbanManagementOptions = {}) {
   const [searchParams] = useSearchParams()
-  const postingId = givenPostingId ?? searchParams.get("postingId") ?? ""
+  const postingId = givenPostingId ?? searchParams.get(QUERY_PARAMS.POSTING_ID) ?? ""
   const [selectedApplicationId, setSelectedApplicationId] = useState<string | null>(null)
   const { hasPermission } = usePermission()
   const canManage = hasPermission("recruitment.posting.manage")

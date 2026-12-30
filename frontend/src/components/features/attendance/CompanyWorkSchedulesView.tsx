@@ -4,7 +4,7 @@ import { useLocale } from "@/hooks/use-locale"
 import type { IEmployee } from "@/types/employee.types"
 
 import { CompanyWorkSchedulesToolbar } from "./CompanyWorkSchedulesToolbar"
-import { useCompanyWorkSchedulesColumns } from "./company-work-schedules.columns"
+import { useCompanyWorkSchedulesColumns } from "./company-work-schedules-columns"
 
 /**
  * Displays company-wide weekly work schedules in a paginated table.

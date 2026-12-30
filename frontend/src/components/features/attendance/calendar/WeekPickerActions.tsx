@@ -13,6 +13,7 @@ interface IWeekPickerActionsProps {
   defaultWeekLabel?: string
 }
 
+/** Renders previous/next week navigation and jump-to-today controls for calendar views. */
 export function WeekPickerActions({
   weekStartIso,
   weekRangeLabel,

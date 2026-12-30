@@ -401,12 +401,12 @@ export const privateRoutes: IRouteConfig[] = [
   // Both entry points render the same page; ChatPage reads the optional route ID as active state.
   {
     path: ROUTES.CHAT.BASE,
-    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
+    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
     layout: MainLayout,
   },
   {
     path: ROUTES.CHAT.CONVERSATION,
-    component: lazy(() => import("@/pages/chat/chat-page.tsx")),
+    component: lazy(() => import("@/pages/chat/ChatPage.tsx")),
     layout: MainLayout,
   },
 ]

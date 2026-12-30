@@ -32,6 +32,7 @@ interface IUsePayslipTemplateFormProps {
   onSuccess?: () => void
 }
 
+/** Manages payslip template form state, ordered salary component selection, and create/update mutations. */
 export function usePayslipTemplateForm({ initialData, onSuccess }: IUsePayslipTemplateFormProps) {
   const { mutateAsync: createTemplate, isPending: isCreating } = useCreatePayslipTemplate()
   const { mutateAsync: updateTemplate, isPending: isUpdating } = useUpdatePayslipTemplate()

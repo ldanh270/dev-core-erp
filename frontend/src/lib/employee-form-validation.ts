@@ -32,6 +32,7 @@ export function getBioFieldError(
   return undefined
 }
 
+/** Validates employment job-step fields (department, position, start date, schedule) and returns localized error text. */
 export function getJobFieldError(
   field: "employeeCode" | "workLocation" | "department" | "positionId" | "startDate",
   value: string,
@@ -52,6 +53,7 @@ export function getJobFieldError(
   }
 }
 
+/** Returns `true` when all mandatory employee onboarding wizard fields are populated and valid. */
 export function hasRequiredEmployeeFields(data: IEmployeeWizardFormData): boolean {
   return (
     !getBioFieldError("fullName", data.fullName) &&

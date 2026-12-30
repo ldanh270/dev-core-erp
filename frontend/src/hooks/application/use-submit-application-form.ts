@@ -37,6 +37,7 @@ interface IUseSubmitApplicationFormProps {
   onClose: () => void
 }
 
+/** Encapsulates dynamic application form state, schema validation, attachment upload, and submission mutation. */
 export function useSubmitApplicationForm({
   selectedType,
   onSuccess,

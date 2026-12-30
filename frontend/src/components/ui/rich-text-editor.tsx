@@ -26,6 +26,7 @@ interface IRichTextEditorProps {
   placeholder?: string
 }
 
+/** Renders a TipTap-backed rich-text editor with formatting toolbar, links, and sanitized HTML output. */
 export function RichTextEditor({ value, onChange, placeholder }: IRichTextEditorProps) {
   "use no memo"
   const { t } = useLocale()

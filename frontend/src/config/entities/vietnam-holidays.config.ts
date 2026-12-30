@@ -67,6 +67,7 @@ export interface IVietnamHoliday {
   description: string
 }
 
+/** Returns Vietnam fixed and lunar national holidays configured for a given calendar year. */
 export function getVietnamHolidays(year: number): IVietnamHoliday[] {
   const defaultDescription = i18n.t("attendance:holidaysShifts.holidays.vietnam.defaultDescription")
 
@@ -87,6 +88,7 @@ export function getVietnamHolidays(year: number): IVietnamHoliday[] {
   return [...fixedHolidays, ...lunarHolidays].toSorted((a, b) => a.date.localeCompare(b.date))
 }
 
+/** Looks up a Vietnam public holiday by ISO date string (`YYYY-MM-DD`), returning `undefined` on workdays. */
 export function getVietnamHolidayByDate(date: string): IVietnamHoliday | undefined {
   const year = Number(date.slice(0, 4))
 

@@ -22,6 +22,7 @@ export interface IEmployeeTableActionsCellProps {
   onEdit: (employee: IEmployee) => void
 }
 
+/** Renders per-row view, edit, and status action triggers in the employee master table. */
 export function EmployeeTableActionsCell({
   employee,
   isAdminOrManager,

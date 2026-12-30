@@ -91,6 +91,7 @@ export function parseApplicantCsv(value: string): IApplicantImportRow[] {
   }) as IApplicantImportRow[]
 }
 
+/** Validates parsed CSV/XLSX applicant rows for required fields, email format, and duplicates before bulk import. */
 export function validateApplicantRows(
   rows: IApplicantImportRow[],
   locale?: SupportedLocale,

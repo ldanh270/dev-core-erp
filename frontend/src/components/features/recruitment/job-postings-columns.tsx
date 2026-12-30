@@ -11,8 +11,9 @@ import {
   getPostingStatusLabel,
 } from "@/hooks/recruitment/use-job-postings-management"
 import { i18n } from "@/i18n"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import { type SupportedLocale } from "@/i18n/i18n.constants"
 import type { IJobPosting } from "@/types/recruitment.types"
+import { formatDate } from "@/utils/formatters"
 
 /**
  * Factory function defining data table column schema for job postings.
@@ -22,7 +23,6 @@ export function getJobPostingsColumns(
   locale?: SupportedLocale,
 ): IDataTableColumn<IJobPosting>[] {
   const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
 
   return [
     {
@@ -93,7 +93,7 @@ export function getJobPostingsColumns(
         if (!posting.publishedAt) return <span className="text-xs text-muted-foreground">—</span>
         return (
           <div className="text-xs flex flex-col gap-0.5">
-            <span>{new Date(posting.publishedAt).toLocaleDateString(dateLocale)}</span>
+            <span>{formatDate(posting.publishedAt)}</span>
           </div>
         )
       },

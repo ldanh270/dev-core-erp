@@ -6,9 +6,10 @@ import { getTableColWidthPx } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
 import { i18n } from "@/i18n"
-import { SUPPORTED_LOCALES, type SupportedLocale } from "@/i18n/i18n.constants"
+import type { SupportedLocale } from "@/i18n/i18n.constants"
 import type { IOAuthAccount } from "@/lib/api/recruitment.api"
 import { cn } from "@/lib/utils"
+import { formatDateWithOptions } from "@/utils/formatters"
 
 import { Link2, RefreshCw, Trash2 } from "lucide-react"
 
@@ -27,7 +28,6 @@ export function getOAuthAccountsColumns({
   locale,
 }: IOAuthAccountsColumnsOptions): IDataTableColumn<IOAuthAccount>[] {
   const lngOptions: { lng?: SupportedLocale } = locale ? { lng: locale } : {}
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
 
   return [
     {
@@ -96,7 +96,7 @@ export function getOAuthAccountsColumns({
       hideBelow: "md",
       cell: (account) => (
         <span className={TYPOGRAPHY.CELL_DATE}>
-          {new Date(account.createdAt).toLocaleDateString(dateLocale, {
+          {formatDateWithOptions(account.createdAt, {
             year: "numeric",
             month: "2-digit",
             day: "2-digit",

@@ -12,6 +12,7 @@ export function usePersonalEmployeeId(): string | undefined {
   return user.personalEmployee?.id ?? user.id
 }
 
+/** Returns whether the currently authenticated user account is linked to an active employee profile. */
 export function useHasPersonalEmployeeLink(): boolean {
   const user = useAuthStore((state) => state.user)
   return Boolean(user?.personalEmployee?.id)

@@ -60,6 +60,7 @@ export function useContracts(params?: {
   })
 }
 
+/** TanStack Query hook fetching and caching contract data from the ERP API. */
 export function useContract(id: string | null) {
   return useQuery({
     queryKey: [...CONTRACT_QUERY_KEYS.DETAIL, id],
@@ -68,6 +69,7 @@ export function useContract(id: string | null) {
   })
 }
 
+/** TanStack Query hook fetching and caching employee contracts data from the ERP API. */
 export function useEmployeeContracts(employeeId: string | null, includeInactive = false) {
   return useQuery({
     queryKey: [...CONTRACT_QUERY_KEYS.EMPLOYEE(employeeId || ""), includeInactive],
@@ -79,6 +81,7 @@ export function useEmployeeContracts(employeeId: string | null, includeInactive 
   })
 }
 
+/** TanStack Query hook fetching and caching expiring contracts data from the ERP API. */
 export function useExpiringContracts(days = 30) {
   return useQuery({
     queryKey: [...CONTRACT_QUERY_KEYS.EXPIRING, days],
@@ -86,6 +89,7 @@ export function useExpiringContracts(days = 30) {
   })
 }
 
+/** TanStack Query mutation hook to create contract and invalidate dependent cached queries. */
 export function useCreateContract() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -102,6 +106,7 @@ export function useCreateContract() {
   })
 }
 
+/** TanStack Query mutation hook to update contract and invalidate dependent cached queries. */
 export function useUpdateContract() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -119,6 +124,7 @@ export function useUpdateContract() {
   })
 }
 
+/** TanStack Query mutation hook to terminate contract and invalidate dependent cached queries. */
 export function useTerminateContract() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -136,6 +142,7 @@ export function useTerminateContract() {
   })
 }
 
+/** TanStack Query mutation hook to renew contract and invalidate dependent cached queries. */
 export function useRenewContract() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -153,6 +160,7 @@ export function useRenewContract() {
   })
 }
 
+/** TanStack Query mutation hook to delete contract and invalidate dependent cached queries. */
 export function useDeleteContract() {
   const queryClient = useQueryClient()
   return useMutation({

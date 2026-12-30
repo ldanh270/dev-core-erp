@@ -1,3 +1,4 @@
+import { TASK_STATUS } from "@/config/entities/project.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IHoveredTaskState } from "@/types/gantt.types"
 
@@ -34,7 +35,7 @@ export function GanttTaskHoverTooltip({ hoveredTask }: IGanttTaskHoverTooltipPro
   const isTopClose = hoveredTask ? hoveredTask.y < 140 : false
   const statusKey = hoveredTask ? getStatusLabelKey(hoveredTask.task.status) : null
   const localizedStatus = hoveredTask
-    ? hoveredTask.task.status === "DONE" && hoveredTask.isCompletedEarly
+    ? hoveredTask.task.status === TASK_STATUS.DONE && hoveredTask.isCompletedEarly
       ? t("project:ganttIssues.gantt.tooltip.completedEarly")
       : statusKey
         ? t(statusKey)
@@ -67,7 +68,7 @@ export function GanttTaskHoverTooltip({ hoveredTask }: IGanttTaskHoverTooltipPro
           status: localizedStatus,
         })}
       </p>
-      {hoveredTask.task.status === "DONE" &&
+      {hoveredTask.task.status === TASK_STATUS.DONE &&
         hoveredTask.isCompletedEarly &&
         hoveredTask.task.completedAt && (
           <p className="text-emerald-400 font-semibold text-[10px]">

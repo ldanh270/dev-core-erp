@@ -46,6 +46,7 @@ export function useJobPostings(requisitionId?: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching job posting data from the ERP API. */
 export function useJobPosting(id?: string) {
   return useQuery({
     queryKey: ["recruitment", "job-postings", id],
@@ -54,6 +55,7 @@ export function useJobPosting(id?: string) {
   })
 }
 
+/** TanStack Query mutation hook to create job posting and invalidate dependent cached queries. */
 export function useCreateJobPosting() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -70,6 +72,7 @@ export function useCreateJobPosting() {
   })
 }
 
+/** TanStack Query mutation hook to publish job posting and invalidate dependent cached queries. */
 export function usePublishJobPosting() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -91,6 +94,7 @@ export function usePublishJobPosting() {
   })
 }
 
+/** TanStack Query mutation hook to archive job posting and invalidate dependent cached queries. */
 export function useArchiveJobPosting() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -109,6 +113,7 @@ export function useArchiveJobPosting() {
   })
 }
 
+/** TanStack Query mutation hook to import applicants and invalidate dependent cached queries. */
 export function useImportApplicants() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -126,6 +131,7 @@ export function useImportApplicants() {
   })
 }
 
+/** TanStack Query mutation hook to sync job posting and invalidate dependent cached queries. */
 export function useSyncJobPosting() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -150,6 +156,7 @@ export function useSyncJobPosting() {
   })
 }
 
+/** TanStack Query hook fetching and caching requisitions data from the ERP API. */
 export function useRequisitions(query?: {
   status?: string
   department?: string
@@ -165,6 +172,7 @@ export function useRequisitions(query?: {
   })
 }
 
+/** TanStack Query hook fetching and caching requisition approvers data from the ERP API. */
 export function useRequisitionApprovers() {
   return useQuery({
     queryKey: ["recruitment", "requisition-approvers"],
@@ -172,6 +180,7 @@ export function useRequisitionApprovers() {
   })
 }
 
+/** TanStack Query hook fetching and caching requisition data from the ERP API. */
 export function useRequisition(id: string) {
   return useQuery({
     queryKey: ["recruitment", "requisitions", id],
@@ -180,6 +189,7 @@ export function useRequisition(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching requisition stats data from the ERP API. */
 export function useRequisitionStats() {
   return useQuery({
     queryKey: ["recruitment", "requisitions", "stats"],
@@ -187,6 +197,7 @@ export function useRequisitionStats() {
   })
 }
 
+/** TanStack Query mutation hook to create requisition and invalidate dependent cached queries. */
 export function useCreateRequisition() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -204,6 +215,7 @@ export function useCreateRequisition() {
   })
 }
 
+/** TanStack Query mutation hook to update requisition and invalidate dependent cached queries. */
 export function useUpdateRequisition() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -223,6 +235,7 @@ export function useUpdateRequisition() {
   })
 }
 
+/** TanStack Query mutation hook to submit requisition for approval and invalidate dependent cached queries. */
 export function useSubmitRequisitionForApproval() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -240,6 +253,7 @@ export function useSubmitRequisitionForApproval() {
   })
 }
 
+/** TanStack Query mutation hook to approve requisition and invalidate dependent cached queries. */
 export function useApproveRequisition() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -258,6 +272,7 @@ export function useApproveRequisition() {
   })
 }
 
+/** TanStack Query mutation hook to close requisition and invalidate dependent cached queries. */
 export function useCloseRequisition() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -277,6 +292,7 @@ export function useCloseRequisition() {
 
 // Candidate Hooks
 
+/** TanStack Query hook fetching and caching candidates data from the ERP API. */
 export function useCandidates(query?: {
   status?: string
   source?: string
@@ -292,6 +308,7 @@ export function useCandidates(query?: {
   })
 }
 
+/** TanStack Query hook fetching and caching candidate data from the ERP API. */
 export function useCandidate(id: string) {
   return useQuery({
     queryKey: ["recruitment", "candidates", id],
@@ -300,6 +317,7 @@ export function useCandidate(id: string) {
   })
 }
 
+/** TanStack Query mutation hook to create candidate and invalidate dependent cached queries. */
 export function useCreateCandidate() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -317,6 +335,7 @@ export function useCreateCandidate() {
   })
 }
 
+/** TanStack Query mutation hook to update candidate and invalidate dependent cached queries. */
 export function useUpdateCandidate() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -338,6 +357,7 @@ export function useUpdateCandidate() {
 
 // Application Hooks
 
+/** TanStack Query hook fetching and caching applications data from the ERP API. */
 export function useApplications(query?: {
   requisitionId?: string
   postingId?: string
@@ -352,6 +372,7 @@ export function useApplications(query?: {
   })
 }
 
+/** TanStack Query hook fetching and caching application data from the ERP API. */
 export function useApplication(id: string) {
   return useQuery({
     queryKey: ["recruitment", "applications", id],
@@ -360,6 +381,7 @@ export function useApplication(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching application stats data from the ERP API. */
 export function useApplicationStats() {
   return useQuery({
     queryKey: ["recruitment", "applications", "stats"],
@@ -367,6 +389,7 @@ export function useApplicationStats() {
   })
 }
 
+/** TanStack Query mutation hook to create application and invalidate dependent cached queries. */
 export function useCreateApplication() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -384,6 +407,7 @@ export function useCreateApplication() {
   })
 }
 
+/** TanStack Query mutation hook to update application status and invalidate dependent cached queries. */
 export function useUpdateApplicationStatus() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -410,6 +434,7 @@ export function useUpdateApplicationStatus() {
 
 // Kanban Hooks
 
+/** TanStack Query hook fetching and caching kanban data from the ERP API. */
 export function useKanban(query?: {
   requisitionId?: string
   postingId?: string
@@ -423,6 +448,7 @@ export function useKanban(query?: {
   })
 }
 
+/** TanStack Query mutation hook to move kanban and invalidate dependent cached queries. */
 export function useMoveKanban() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -441,6 +467,7 @@ export function useMoveKanban() {
 
 // Interview Hooks
 
+/** TanStack Query hook fetching and caching interviews data from the ERP API. */
 export function useInterviews(applicationId: string) {
   return useQuery({
     queryKey: ["recruitment", "interviews", applicationId],
@@ -449,6 +476,7 @@ export function useInterviews(applicationId: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching interview data from the ERP API. */
 export function useInterview(id: string) {
   return useQuery({
     queryKey: ["recruitment", "interviews", "detail", id],
@@ -457,6 +485,7 @@ export function useInterview(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching upcoming interviews data from the ERP API. */
 export function useUpcomingInterviews(days = 7) {
   return useQuery({
     queryKey: ["recruitment", "interviews", "upcoming", days],
@@ -464,6 +493,7 @@ export function useUpcomingInterviews(days = 7) {
   })
 }
 
+/** TanStack Query mutation hook to create interview and invalidate dependent cached queries. */
 export function useCreateInterview() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -482,6 +512,7 @@ export function useCreateInterview() {
   })
 }
 
+/** TanStack Query mutation hook to update interview and invalidate dependent cached queries. */
 export function useUpdateInterview() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -499,6 +530,7 @@ export function useUpdateInterview() {
   })
 }
 
+/** TanStack Query mutation hook to complete interview and invalidate dependent cached queries. */
 export function useCompleteInterview() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -519,6 +551,7 @@ export function useCompleteInterview() {
 
 // Scorecard Hooks
 
+/** TanStack Query hook fetching and caching scorecards data from the ERP API. */
 export function useScorecards(interviewId: string) {
   return useQuery({
     queryKey: ["recruitment", "scorecards", interviewId],
@@ -527,6 +560,7 @@ export function useScorecards(interviewId: string) {
   })
 }
 
+/** TanStack Query mutation hook to create scorecard and invalidate dependent cached queries. */
 export function useCreateScorecard() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -545,6 +579,7 @@ export function useCreateScorecard() {
   })
 }
 
+/** TanStack Query mutation hook to update scorecard and invalidate dependent cached queries. */
 export function useUpdateScorecard() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -564,6 +599,7 @@ export function useUpdateScorecard() {
 
 // Offer Hooks
 
+/** TanStack Query hook fetching and caching offers data from the ERP API. */
 export function useOffers(query?: {
   status?: string
   search?: string
@@ -577,6 +613,7 @@ export function useOffers(query?: {
   })
 }
 
+/** TanStack Query hook fetching and caching offer data from the ERP API. */
 export function useOffer(id: string) {
   return useQuery({
     queryKey: ["recruitment", "offers", id],
@@ -585,6 +622,7 @@ export function useOffer(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching offer stats data from the ERP API. */
 export function useOfferStats() {
   return useQuery({
     queryKey: ["recruitment", "offers", "stats"],
@@ -592,6 +630,7 @@ export function useOfferStats() {
   })
 }
 
+/** TanStack Query mutation hook to create offer and invalidate dependent cached queries. */
 export function useCreateOffer() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -608,6 +647,7 @@ export function useCreateOffer() {
   })
 }
 
+/** TanStack Query mutation hook to send offer and invalidate dependent cached queries. */
 export function useSendOffer() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -625,6 +665,7 @@ export function useSendOffer() {
   })
 }
 
+/** TanStack Query mutation hook to respond to offer and invalidate dependent cached queries. */
 export function useRespondToOffer() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -643,6 +684,7 @@ export function useRespondToOffer() {
 
 // Background Check Hooks
 
+/** TanStack Query hook fetching and caching background checks data from the ERP API. */
 export function useBackgroundChecks(query?: {
   status?: string
   search?: string
@@ -656,6 +698,7 @@ export function useBackgroundChecks(query?: {
   })
 }
 
+/** TanStack Query hook fetching and caching background check data from the ERP API. */
 export function useBackgroundCheck(id: string) {
   return useQuery({
     queryKey: ["recruitment", "background-checks", id],
@@ -664,6 +707,7 @@ export function useBackgroundCheck(id: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching background check by offer data from the ERP API. */
 export function useBackgroundCheckByOffer(offerId: string) {
   return useQuery({
     queryKey: ["recruitment", "background-checks", "offer", offerId],
@@ -672,6 +716,7 @@ export function useBackgroundCheckByOffer(offerId: string) {
   })
 }
 
+/** TanStack Query hook fetching and caching background check stats data from the ERP API. */
 export function useBackgroundCheckStats() {
   return useQuery({
     queryKey: ["recruitment", "background-checks", "stats"],
@@ -679,6 +724,7 @@ export function useBackgroundCheckStats() {
   })
 }
 
+/** TanStack Query mutation hook to create background check and invalidate dependent cached queries. */
 export function useCreateBackgroundCheck() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -695,6 +741,7 @@ export function useCreateBackgroundCheck() {
   })
 }
 
+/** TanStack Query mutation hook to start background check and invalidate dependent cached queries. */
 export function useStartBackgroundCheck() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -712,6 +759,7 @@ export function useStartBackgroundCheck() {
   })
 }
 
+/** TanStack Query mutation hook to complete background check and invalidate dependent cached queries. */
 export function useCompleteBackgroundCheck() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -732,6 +780,7 @@ export function useCompleteBackgroundCheck() {
 
 // OAuth Account Hooks
 
+/** TanStack Query hook fetching and caching o auth accounts data from the ERP API. */
 export function useOAuthAccounts() {
   return useQuery({
     queryKey: ["recruitment", "oauth-accounts"],
@@ -739,6 +788,7 @@ export function useOAuthAccounts() {
   })
 }
 
+/** TanStack Query mutation hook to upsert o auth account and invalidate dependent cached queries. */
 export function useUpsertOAuthAccount() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -756,6 +806,7 @@ export function useUpsertOAuthAccount() {
   })
 }
 
+/** TanStack Query mutation hook to delete o auth account and invalidate dependent cached queries. */
 export function useDeleteOAuthAccount() {
   const queryClient = useQueryClient()
   return useMutation({

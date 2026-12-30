@@ -1,5 +1,5 @@
 import { useConfirm } from "@/components/common"
-import { SYSTEM_CONFIG } from "@/config/system.config"
+import { QUERY_PARAMS, SYSTEM_CONFIG } from "@/config/system.config"
 import { getPostingChannelLabel } from "@/hooks/recruitment/use-job-postings-management"
 import {
   useDeleteOAuthAccount,
@@ -52,8 +52,8 @@ export function useOAuthAccountsManagement() {
   const [isConnecting, setIsConnecting] = useState(false)
 
   useEffect(() => {
-    const error = searchParams.get("error")
-    const success = searchParams.get("success")
+    const error = searchParams.get(QUERY_PARAMS.ERROR)
+    const success = searchParams.get(QUERY_PARAMS.SUCCESS)
     if (error) {
       toast.error(t("recruitment:postingsIntake.oauthAccounts.toasts.connectFailed", { error }))
       setSearchParams((prev) => {

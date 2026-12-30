@@ -22,14 +22,15 @@ import { useLocale } from "@/hooks/use-locale"
 import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import { formatCurrency } from "@/lib/utils"
 import type { IContract } from "@/types/employee-contract.types"
+import { formatDate as formatLocalizedDate } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
 import { MoreHorizontal } from "lucide-react"
 
-const formatDate = (dateStr: string | null | undefined, dateLocale: string) => {
+const formatDate = (dateStr: string | null | undefined, _dateLocale: string) => {
   if (!dateStr) return "—"
-  return new Date(dateStr).toLocaleDateString(dateLocale)
+  return formatLocalizedDate(dateStr)
 }
 
 interface IUseContractsColumnsProps {

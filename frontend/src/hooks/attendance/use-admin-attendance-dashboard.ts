@@ -22,6 +22,7 @@ export interface ISelectedEmployeeSummary {
   email?: string
 }
 
+/** Projects a raw employee record into the minimal summary shape required by the attendance inspector. */
 export function toSelectedEmployee(record: IAttendanceRecord): ISelectedEmployeeSummary {
   return {
     id: record.employeeId,

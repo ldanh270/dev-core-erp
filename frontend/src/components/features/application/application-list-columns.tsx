@@ -3,9 +3,9 @@ import { APPLICATION_STATUS, APPLICATION_TYPES } from "@/config/entities/attenda
 import { TABLE_COL_WIDTH } from "@/config/table-columns.config"
 import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IApplicationListItem } from "@/lib/api/application.api"
 import { cn } from "@/lib/utils"
+import { formatDate } from "@/utils/formatters"
 
 import { useMemo } from "react"
 
@@ -65,8 +65,7 @@ function getApplicationTypeLabel(type: string, t: ReturnType<typeof useLocale>["
  * @returns Configured table columns.
  */
 export function useApplicationColumns(mode: "mine" | "manage" | "all") {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   return useMemo(() => {
     const cols: IDataTableColumn<IApplicationListItem>[] = [
@@ -140,11 +139,7 @@ export function useApplicationColumns(mode: "mine" | "manage" | "all") {
         header: t("application:list.columns.createdAt"),
         width: `${TABLE_COL_WIDTH.DATE}px`,
         minWidth: `${TABLE_COL_WIDTH.DATE}px`,
-        cell: (app) => (
-          <span className={TYPOGRAPHY.CELL_DATE}>
-            {new Date(app.createdAt).toLocaleDateString(dateLocale)}
-          </span>
-        ),
+        cell: (app) => <span className={TYPOGRAPHY.CELL_DATE}>{formatDate(app.createdAt)}</span>,
       },
       {
         id: "createdBy",
@@ -179,5 +174,5 @@ export function useApplicationColumns(mode: "mine" | "manage" | "all") {
     )
 
     return cols
-  }, [dateLocale, mode, t])
+  }, [mode, t])
 }

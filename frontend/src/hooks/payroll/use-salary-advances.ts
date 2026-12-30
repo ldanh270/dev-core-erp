@@ -35,6 +35,7 @@ export function useMySalaryAdvances() {
   })
 }
 
+/** TanStack Query hook fetching and caching salary advances data from the ERP API. */
 export function useSalaryAdvances(params?: {
   status?: string
   source?: string
@@ -49,6 +50,7 @@ export function useSalaryAdvances(params?: {
   })
 }
 
+/** TanStack Query hook fetching and caching salary advance batches data from the ERP API. */
 export function useSalaryAdvanceBatches() {
   return useQuery({
     queryKey: PAYROLL_QUERY_KEYS.SALARY_ADVANCE_BATCHES,
@@ -56,6 +58,7 @@ export function useSalaryAdvanceBatches() {
   })
 }
 
+/** TanStack Query mutation hook to terminate d advance debt and invalidate dependent cached queries. */
 export function useTerminatedAdvanceDebt() {
   return useQuery({
     queryKey: PAYROLL_QUERY_KEYS.TERMINATED_ADVANCE_DEBT,
@@ -63,6 +66,7 @@ export function useTerminatedAdvanceDebt() {
   })
 }
 
+/** TanStack Query mutation hook to request personal advance and invalidate dependent cached queries. */
 export function useRequestPersonalAdvance() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -76,6 +80,7 @@ export function useRequestPersonalAdvance() {
   })
 }
 
+/** TanStack Query mutation hook to cancel personal advance and invalidate dependent cached queries. */
 export function useCancelPersonalAdvance() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -89,12 +94,14 @@ export function useCancelPersonalAdvance() {
   })
 }
 
+/** TanStack Query mutation hook to preview advance batch and invalidate dependent cached queries. */
 export function usePreviewAdvanceBatch() {
   return useMutation({
     mutationFn: (payload: ICreateAdvanceBatchPayload) => previewAdvanceBatch(payload),
   })
 }
 
+/** TanStack Query mutation hook to create advance batch and invalidate dependent cached queries. */
 export function useCreateAdvanceBatch() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -114,6 +121,7 @@ export function useCreateAdvanceBatch() {
   })
 }
 
+/** TanStack Query mutation hook to approve salary advance and invalidate dependent cached queries. */
 export function useApproveSalaryAdvance() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -126,6 +134,7 @@ export function useApproveSalaryAdvance() {
   })
 }
 
+/** TanStack Query mutation hook to reject salary advance and invalidate dependent cached queries. */
 export function useRejectSalaryAdvance() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -138,6 +147,7 @@ export function useRejectSalaryAdvance() {
   })
 }
 
+/** TanStack Query mutation hook to disburse salary advance and invalidate dependent cached queries. */
 export function useDisburseSalaryAdvance() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -156,6 +166,7 @@ export function useDisburseSalaryAdvance() {
   })
 }
 
+/** TanStack Query mutation hook to disburse advance batch and invalidate dependent cached queries. */
 export function useDisburseAdvanceBatch() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -171,6 +182,7 @@ export function useDisburseAdvanceBatch() {
   })
 }
 
+/** TanStack Query mutation hook to settle advance outside payroll and invalidate dependent cached queries. */
 export function useSettleAdvanceOutsidePayroll() {
   const queryClient = useQueryClient()
   return useMutation({

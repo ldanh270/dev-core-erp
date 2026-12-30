@@ -33,6 +33,7 @@ function renderRoleIcon(roleName: string) {
   }
 }
 
+/** Renders a summary card for an RBAC role showing assigned permission counts, badges, and management actions. */
 export function RoleCard({ role, onOpenDetail, onOpenEdit, onDeleteRole }: IRoleCardProps) {
   const { t } = useLocale()
   const isSystem = role.isSystem

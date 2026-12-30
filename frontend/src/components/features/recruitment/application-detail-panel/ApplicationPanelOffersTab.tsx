@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { getOfferStatusLabel } from "@/config/entities/recruitment.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IRecruitmentOffer } from "@/types/recruitment.types"
+import { formatNumber } from "@/utils/formatters"
 
 import { format } from "date-fns"
 import { Plus } from "lucide-react"
@@ -25,8 +26,7 @@ export function ApplicationPanelOffersTab({
   canManageInterviews,
   onOpenCreateOffer,
 }: IApplicationPanelOffersTabProps) {
-  const { t, locale } = useLocale()
-  const intlLocale = locale === "en" ? "en-US" : "vi-VN"
+  const { t } = useLocale()
 
   return (
     <div className="space-y-4">
@@ -66,7 +66,7 @@ export function ApplicationPanelOffersTab({
               </div>
               <p className="text-xs font-semibold text-primary">
                 {t("recruitment:candidatesKanban.applicationPanel.offers.salary", {
-                  amount: Number(offer.offeredSalary).toLocaleString(intlLocale),
+                  amount: formatNumber(Number(offer.offeredSalary)),
                   currency: offer.currency,
                 })}
               </p>

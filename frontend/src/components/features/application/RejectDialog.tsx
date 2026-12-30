@@ -17,6 +17,7 @@ export interface IRejectDialogProps {
   optionalReason?: boolean
 }
 
+/** Renders the modal prompting an approver for a required rejection reason before declining an application. */
 export function RejectDialog({
   onCancel,
   onConfirm,

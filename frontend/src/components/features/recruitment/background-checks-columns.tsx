@@ -32,6 +32,7 @@ export interface IUseBackgroundChecksColumnsOptions {
   lng?: SupportedLocale
 }
 
+/** Builds localized data-table column definitions for the recruitment background-check management list. */
 export function getBackgroundChecksColumns({
   onViewDetails,
   onStart,

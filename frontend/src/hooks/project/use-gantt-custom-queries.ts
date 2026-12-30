@@ -1,4 +1,5 @@
 import { CUSTOM_QUERY_TYPE } from "@/config/entities/project.config"
+import { QUERY_PARAMS } from "@/config/system.config"
 import { PROJECT_QUERY_KEY } from "@/constants/gantt.constants"
 import { i18n } from "@/i18n"
 import { customQueryApi } from "@/lib/api/custom-query.api"
@@ -52,7 +53,7 @@ export function useGanttCustomQueries({
     enabled: !!projectId,
   })
 
-  const urlQueryId = searchParams.get("queryId")
+  const urlQueryId = searchParams.get(QUERY_PARAMS.QUERY_ID)
 
   useEffect(() => {
     if (urlQueryId && savedQueries.length > 0 && urlQueryId !== appliedUrlQueryId) {

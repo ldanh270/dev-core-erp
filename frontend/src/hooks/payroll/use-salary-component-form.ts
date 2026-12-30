@@ -40,6 +40,7 @@ interface IUseSalaryComponentFormProps {
   onSuccess?: () => void
 }
 
+/** Manages salary component form state, formula validation preview, and create/update mutations. */
 export function useSalaryComponentForm({
   initialData,
   onSuccess,

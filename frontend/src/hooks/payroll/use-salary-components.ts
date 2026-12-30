@@ -23,6 +23,7 @@ export function useSalaryComponents(params?: {
   })
 }
 
+/** TanStack Query hook fetching and caching formula catalog data from the ERP API. */
 export function useFormulaCatalog() {
   return useQuery({
     queryKey: PAYROLL_QUERY_KEYS.FORMULA_CATALOG,
@@ -31,6 +32,7 @@ export function useFormulaCatalog() {
   })
 }
 
+/** TanStack Query mutation hook to create salary component and invalidate dependent cached queries. */
 export function useCreateSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -45,6 +47,7 @@ export function useCreateSalaryComponent() {
   })
 }
 
+/** TanStack Query mutation hook to update salary component and invalidate dependent cached queries. */
 export function useUpdateSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -59,6 +62,7 @@ export function useUpdateSalaryComponent() {
   })
 }
 
+/** TanStack Query mutation hook to delete salary component and invalidate dependent cached queries. */
 export function useDeleteSalaryComponent() {
   const queryClient = useQueryClient()
   return useMutation({

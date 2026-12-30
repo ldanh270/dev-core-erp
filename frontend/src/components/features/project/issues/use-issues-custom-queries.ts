@@ -1,3 +1,4 @@
+import { QUERY_PARAMS } from "@/config/system.config"
 import { i18n } from "@/i18n"
 import { customQueryApi } from "@/lib/api/custom-query.api"
 import type { ICustomQuery } from "@/lib/api/custom-query.api"
@@ -9,7 +10,7 @@ import { useEffect, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSearchParams } from "react-router-dom"
 
-import { ALL_FILTER_VALUE } from "./COLUMN_METADATA"
+import { ALL_FILTER_VALUE } from "./column-metadata"
 
 const DEFAULT_COLUMNS = ["id", "tracker", "title", "assignee", "status", "priority", "progress"]
 
@@ -63,7 +64,7 @@ export function useIssuesCustomQueries({
     enabled: !!projectId,
   })
 
-  const urlQueryId = searchParams.get("queryId")
+  const urlQueryId = searchParams.get(QUERY_PARAMS.QUERY_ID)
 
   useEffect(() => {
     if (urlQueryId && savedQueries.length > 0 && urlQueryId !== appliedUrlQueryId) {

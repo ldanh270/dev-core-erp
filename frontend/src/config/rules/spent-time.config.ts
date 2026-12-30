@@ -97,6 +97,7 @@ export const SPENT_TIME_UI = {
   TASK_HOURS_BADGE_SUFFIX: "h",
 } as const
 
+/** Maps a spent-time approval status to its semantic `StatusPill` visual variant. */
 export function getSpentTimeStatusPillVariant(status: SpentTimeStatus): SpentTimeStatusPillVariant {
   switch (status) {
     case SPENT_TIME_STATUS.APPROVED:
@@ -108,6 +109,7 @@ export function getSpentTimeStatusPillVariant(status: SpentTimeStatus): SpentTim
   }
 }
 
+/** Builds localized dropdown filter options for spent-time activity and approval statuses. */
 export function buildSpentTimeFilterOptions(
   _lng?: string,
 ): { value: SpentTimeFilterValue; label: string }[] {
@@ -124,6 +126,7 @@ export function buildSpentTimeFilterOptions(
   ]
 }
 
+/** Formats the localized bulk-approve button label including the selected entry count. */
 export function formatBulkApproveLabel(count: number): string {
   return `${SPENT_TIME_UI.BULK_APPROVE_PREFIX} (${count})`
 }

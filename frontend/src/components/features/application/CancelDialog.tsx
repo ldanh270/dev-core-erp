@@ -1,8 +1,8 @@
 import { APP_TYPE_META } from "@/components/attendance/attendance-ui.meta"
 import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IApplication } from "@/lib/api/application.api"
+import { formatDate } from "@/utils/formatters"
 
 import { AlertTriangle } from "lucide-react"
 
@@ -38,9 +38,9 @@ function resolveAppTypeMeta(type: string) {
   }
 }
 
+/** Renders the confirmation modal allowing an employee to withdraw a pending application. */
 export function CancelDialog({ app, onCancel, onConfirm, isLoading }: ICancelDialogProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
   const typeMeta = resolveAppTypeMeta(app.type)
 
   return (
@@ -57,7 +57,7 @@ export function CancelDialog({ app, onCancel, onConfirm, isLoading }: ICancelDia
             {t("application:dialogs.cancel.descriptionPrefix")}{" "}
             <strong className={typeMeta.color}>{typeMeta.label}</strong>{" "}
             {t("application:dialogs.cancel.descriptionFrom", {
-              date: new Date(app.startDate).toLocaleDateString(dateLocale),
+              date: formatDate(app.startDate),
             })}
           </p>
         </div>

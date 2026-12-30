@@ -21,6 +21,7 @@ interface IWorkScheduleToolbarProps {
   onSelectedDateChange: (value: string) => void
 }
 
+/** Renders search, schedule-type filter, and action controls for the company work schedule view. */
 export function WorkScheduleToolbar({
   employeeSearch,
   selectedDate,

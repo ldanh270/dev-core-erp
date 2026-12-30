@@ -4,6 +4,7 @@ import { TYPOGRAPHY } from "@/config/typography.config"
 import { useLocale } from "@/hooks/use-locale"
 import { cn } from "@/lib/utils"
 import type { IActivityLogItem } from "@/types/security.types"
+import { formatDate, formatTime } from "@/utils/formatters"
 
 import { History, Lock, type LucideIcon, ShieldCheck, UserCheck, UserX } from "lucide-react"
 
@@ -85,8 +86,7 @@ export function SecurityEventsSection({
   recentSecurityEvents,
   recentRoleEvents,
 }: ISecurityEventsSectionProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === "en" ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
 
   const getEventActionLabel = (actionType: string): string => {
     switch (actionType) {
@@ -133,10 +133,7 @@ export function SecurityEventsSection({
                 subtitle={`${event.employeeName || t("security:accessLogs.common.system")} • ${event.ipAddress || t("security:accessLogs.dashboard.events.unknownIp")}`}
                 statusLabel={event.actionType}
                 statusVariant={ACTION_VARIANT_MAP.get(event.actionType) ?? "neutral"}
-                timestamp={new Date(event.createdAt).toLocaleTimeString(dateLocale, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                timestamp={formatTime(event.createdAt)}
                 colorClass={
                   event.actionType === "account_locked"
                     ? "bg-destructive/10 text-destructive"
@@ -171,7 +168,7 @@ export function SecurityEventsSection({
                 subtitle={`${event.employeeName} • ${parseRoleDetails(event.details)}`}
                 statusLabel={event.actionType}
                 statusVariant={ACTION_VARIANT_MAP.get(event.actionType) ?? "neutral"}
-                timestamp={new Date(event.createdAt).toLocaleDateString(dateLocale)}
+                timestamp={formatDate(event.createdAt)}
                 colorClass={
                   event.actionType === "role_assigned"
                     ? "bg-primary/10 text-primary"

@@ -2,6 +2,7 @@ import { ApplicationForgotCardSection } from "@/components/features/application/
 import { ApplicationGeneralInfoCard } from "@/components/features/application/detail/ApplicationGeneralInfoCard"
 import { ApplicationTimeTableCard } from "@/components/features/application/detail/ApplicationTimeTableCard"
 import { Skeleton } from "@/components/ui/skeleton"
+import { APPLICATION_TYPES } from "@/config/entities/attendance.config"
 import { useLocale } from "@/hooks/use-locale"
 import type { IApplication } from "@/lib/api/application.api"
 
@@ -37,7 +38,7 @@ export function ApplicationDetailContent({
     <div className="space-y-section">
       <ApplicationGeneralInfoCard application={application} />
       <ApplicationTimeTableCard application={application} />
-      {application.type === "FORGOT_CARD" && (
+      {application.type === APPLICATION_TYPES.FORGOT_CARD.LABEL && (
         <ApplicationForgotCardSection application={application} />
       )}
     </div>

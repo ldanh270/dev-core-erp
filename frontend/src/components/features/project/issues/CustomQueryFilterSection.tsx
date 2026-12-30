@@ -11,7 +11,7 @@ import type { IProjectMember } from "@/types/project.types"
 
 import type { ReactNode } from "react"
 
-import { formatPriority, formatTracker } from "./COLUMN_METADATA"
+import { formatPriority, formatTracker } from "./column-metadata"
 
 interface IFilterOption {
   value: string

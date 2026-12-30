@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogFooter } from "@/components/ui/dialog"
 import { useViewJobPostingDialog } from "@/hooks/recruitment/use-view-job-posting-dialog"
 import type { IJobPosting } from "@/types/recruitment.types"
-import { formatDateTime } from "@/utils/formatters"
+import { formatDate, formatDateTime } from "@/utils/formatters"
 
 import { Calendar, Check, Clock } from "lucide-react"
 
@@ -25,7 +25,7 @@ export interface IViewJobPostingDialogProps {
  * @param props - Visibility state, close handler, and selected posting (`IViewJobPostingDialogProps`).
  */
 export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPostingDialogProps) {
-  const { t, dateLocale, fields, copiedLink, copiedCode, handleCopyLink, handleCopyCode } =
+  const { t, fields, copiedLink, copiedCode, handleCopyLink, handleCopyCode } =
     useViewJobPostingDialog(posting)
 
   if (!posting) return null
@@ -56,11 +56,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
               <Calendar className="size-3.5 text-muted-foreground" />
               <span>
                 {t("recruitment:postingsIntake.viewPostingDialog.createdAt")}{" "}
-                <strong>
-                  {posting.createdAt
-                    ? new Date(posting.createdAt).toLocaleDateString(dateLocale)
-                    : "—"}
-                </strong>
+                <strong>{posting.createdAt ? formatDate(posting.createdAt) : "—"}</strong>
               </span>
             </div>
             {posting.publishedAt && (
@@ -68,7 +64,7 @@ export function ViewJobPostingDialog({ open, onOpenChange, posting }: IViewJobPo
                 <Check className="size-3.5 text-emerald-500" />
                 <span>
                   {t("recruitment:postingsIntake.viewPostingDialog.publishedAt")}{" "}
-                  <strong>{new Date(posting.publishedAt).toLocaleDateString(dateLocale)}</strong>
+                  <strong>{formatDate(posting.publishedAt)}</strong>
                 </span>
               </div>
             )}

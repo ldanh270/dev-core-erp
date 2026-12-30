@@ -1,8 +1,8 @@
 import { StatusPill } from "@/components/common"
 import { APPLICATION_STATUS } from "@/config/entities/attendance.config"
 import { useLocale } from "@/hooks/use-locale"
-import { SUPPORTED_LOCALES } from "@/i18n/i18n.constants"
 import type { IApplication } from "@/lib/api/application.api"
+import { formatDate } from "@/utils/formatters"
 
 import { Paperclip } from "lucide-react"
 
@@ -42,8 +42,7 @@ function getDetailStatusLabel(status: string, t: ReturnType<typeof useLocale>["t
  * @param props - Loaded application entity (`IApplicationGeneralInfoCardProps`).
  */
 export function ApplicationGeneralInfoCard({ application }: IApplicationGeneralInfoCardProps) {
-  const { t, locale } = useLocale()
-  const dateLocale = locale === SUPPORTED_LOCALES.EN ? "en-GB" : "vi-VN"
+  const { t } = useLocale()
   const documentUrl =
     application.leaveDetail?.documentUrl ||
     application.forgotCardDetail?.documentUrl ||
@@ -70,7 +69,7 @@ export function ApplicationGeneralInfoCard({ application }: IApplicationGeneralI
             {t("application:detail.fields.createdAt")}
           </span>
           <span className="text-sm font-semibold text-foreground">
-            {new Date(application.createdAt).toLocaleDateString(dateLocale)}
+            {formatDate(application.createdAt)}
           </span>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -99,7 +98,7 @@ export function ApplicationGeneralInfoCard({ application }: IApplicationGeneralI
           <span className="text-sm font-semibold text-foreground">
             {application.status !== APPLICATION_STATUS.PENDING &&
             application.status !== APPLICATION_STATUS.CANCELLED
-              ? new Date(application.updatedAt).toLocaleDateString(dateLocale)
+              ? formatDate(application.updatedAt)
               : "-"}
           </span>
         </div>
