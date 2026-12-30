@@ -1,6 +1,6 @@
 import type { IDbSchemaData, IModuleTheme, ITableDef } from "./database-reference.types"
 
-// Normalized relationship item rendered in the "Quan hệ liên kết" column (-> outgoing, <- incoming).
+/** Normalized foreign-key relationship badge item for table rows (`out` = references, `in` = referenced by). */
 export interface ITableRelationItem {
   id: string
   type: "out" | "in"
@@ -10,7 +10,7 @@ export interface ITableRelationItem {
   module: string | null
 }
 
-// Centralized semantic Tailwind utility themes per business module (no hardcoded hex literals).
+/** Semantic Tailwind utility token themes keyed by business module ID (avoids hardcoded hex colors). */
 export const MODULE_THEMES: Record<string, IModuleTheme> = {
   HRM: {
     badge: "bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20",
@@ -65,10 +65,28 @@ export const MODULE_THEMES: Record<string, IModuleTheme> = {
 
 const moduleThemeMap = new Map(Object.entries(MODULE_THEMES))
 
+/**
+ * Resolves the Tailwind theme token set for a schema module, falling back to `MODULE_THEMES.SYSTEM`
+ * for unknown or unmapped module identifiers.
+ *
+ * @param moduleId - Uppercase business module key (e.g. `HRM`, `PAYROLL`).
+ * @returns Matching module theme token bundle.
+ */
 export function getModuleTheme(moduleId: string): IModuleTheme {
   return moduleThemeMap.get(moduleId) ?? MODULE_THEMES.SYSTEM
 }
 
+/**
+ * Filters schema tables by active module and case-insensitive substring matching across
+ * table names, descriptions, column metadata, foreign-key targets, and referenced enum values.
+ *
+ * @param tables - Complete list of parsed schema table definitions.
+ * @param modules - Module catalog used to match human-readable module names.
+ * @param enums - Enum dictionary used to include enum member values in search matching.
+ * @param selectedModule - Active module ID, or `"ALL"` to search across every module.
+ * @param searchQuery - Free-text filter entered by the user; trimmed and lowercased internally.
+ * @returns Subset of tables satisfying both module and keyword filters.
+ */
 export function filterTables(
   tables: ITableDef[],
   modules: IDbSchemaData["modules"],
@@ -101,6 +119,13 @@ export function filterTables(
   })
 }
 
+/**
+ * Serializes a schema table definition into pretty-printed JSON suitable for clipboard export
+ * or developer inspection.
+ *
+ * @param table - Table metadata definition to serialize.
+ * @returns Two-space indented JSON string containing model, columns, indexes, and relations.
+ */
 export function formatTableSummary(table: ITableDef): string {
   return JSON.stringify(
     {
@@ -118,7 +143,14 @@ export function formatTableSummary(table: ITableDef): string {
   )
 }
 
-// Combine outgoing (->) and incoming (<-) foreign-key relations for a table row.
+/**
+ * Combines outgoing and incoming foreign-key constraints of a table into a flat list of
+ * display-ready relation items annotated with the peer table's business module.
+ *
+ * @param table - Table definition whose relations are being normalized.
+ * @param moduleByTableName - Lookup map from table name to module ID for badge coloring.
+ * @returns Ordered array with outgoing references first, followed by incoming references.
+ */
 export function buildTableRelations(
   table: ITableDef,
   moduleByTableName: ReadonlyMap<string, string>,

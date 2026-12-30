@@ -11,11 +11,12 @@ import {
 } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ADVANCE_DEDUCTION_STATUS, COMPONENT_TYPE } from "@/config/entities/payroll.config"
-import { useLocale } from "@/hooks/use-locale"
+import {
+  usePayslipDetailContent,
+  usePayslipDetailPage,
+} from "@/hooks/payroll/use-payslip-detail-page"
 import { formatCurrency } from "@/lib/utils"
 import type { IPayslip } from "@/types/payroll.types"
-
-import { useState } from "react"
 
 import { Activity, Briefcase, Clock, DollarSign, MessageSquare, Wallet } from "lucide-react"
 
@@ -25,31 +26,47 @@ import { PayslipDailyWorkTab } from "./payslip-detail/PayslipDailyWorkTab"
 import { PayslipFeedbackDialog } from "./payslip-detail/PayslipFeedbackDialog"
 import { PayslipOverviewCard } from "./payslip-detail/PayslipOverviewCard"
 
+/** Props contract for `PayslipDetailContent`. */
+interface IPayslipDetailContentProps {
+  payslip: IPayslip | null
+}
+
+/** Props contract for `PayslipDetailPage`. */
 interface IPayslipDetailPageProps {
   isOpen?: boolean
   payslip: IPayslip | null
   onClose: () => void
 }
 
-export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) {
-  const { t } = useLocale()
-  const [feedbackOpen, setFeedbackOpen] = useState(false)
-  const [feedbackDate, setFeedbackDate] = useState("")
+/**
+ * Renders the tabbed payslip breakdown (daily work logs, additions, deductions, salary advances,
+ * and part-time project hours) plus the discrepancy feedback dialog.
+ * UI only; feedback state and section derivations live in `usePayslipDetailContent`.
+ *
+ * @param props - Payslip payload to inspect (`IPayslipDetailContentProps`).
+ */
+export function PayslipDetailContent({ payslip }: IPayslipDetailContentProps) {
+  const {
+    t,
+    feedbackOpen,
+    setFeedbackOpen,
+    feedbackDate,
+    openFeedback,
+    dailyWorkLogs,
+    advanceDeductions,
+    partTimeBreakdown,
+    hasAdvanceDeducted,
+  } = usePayslipDetailContent(payslip)
 
-  const openFeedback = (date?: string) => {
-    setFeedbackDate(date ?? payslip?.dailyWorkLogs?.[0]?.date ?? "")
-    setFeedbackOpen(true)
+  if (!payslip) {
+    return (
+      <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
+        <p>{t("payroll:managementPayslips.payslipDetail.loadError")}</p>
+      </div>
+    )
   }
 
-  const dailyWorkLogs = payslip?.dailyWorkLogs ?? []
-  const advanceDeductions = payslip?.advanceDeductions ?? []
-  const partTimeBreakdown = payslip?.partTimeBreakdown ?? []
-
-  return !payslip ? (
-    <div className="flex h-40 items-center justify-center text-destructive bg-background border border-border rounded-card shadow-none">
-      <p>{t("payroll:managementPayslips.payslipDetail.loadError")}</p>
-    </div>
-  ) : (
+  return (
     <>
       <div className="space-y-section">
         <PayslipOverviewCard
@@ -92,7 +109,7 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
               <TabsTrigger value="advances" className="gap-1.5 whitespace-nowrap">
                 <Wallet className="size-4 shrink-0" />
                 Tạm ứng
-                {Number(payslip.totalAdvanceDeducted ?? 0) > 0 && (
+                {hasAdvanceDeducted && (
                   <span className="hidden xl:inline text-amber-600 dark:text-amber-400">
                     -{formatCurrency(payslip.totalAdvanceDeducted ?? 0)}
                   </span>
@@ -225,26 +242,20 @@ export function PayslipDetailContent({ payslip }: { payslip: IPayslip | null }) 
 }
 
 /**
- * Standalone right-side detail sheet wrapper for non-table views.
+ * Renders the standalone right-side detail drawer wrapping `PayslipDetailContent` for non-table views.
+ * UI only; localized period copy resolution lives in `usePayslipDetailPage`.
+ *
+ * @param props - Drawer visibility, active payslip record, and close handler (`IPayslipDetailPageProps`).
  */
 export function PayslipDetailPage({ isOpen = true, payslip, onClose }: IPayslipDetailPageProps) {
-  const { t } = useLocale()
-  const periodMonth = payslip?.periodMonth ?? payslip?.payroll?.periodMonth
-  const periodYear = payslip?.periodYear ?? payslip?.payroll?.periodYear
+  const { t, periodDescription } = usePayslipDetailPage(payslip)
 
   return (
     <AppDrawer
       isOpen={isOpen}
       onClose={onClose}
       title={t("payroll:managementPayslips.payslipDetail.title")}
-      description={
-        payslip && periodMonth
-          ? t("payroll:managementPayslips.payslipDetail.periodDescription", {
-              month: periodMonth,
-              year: periodYear ?? "",
-            })
-          : undefined
-      }
+      description={periodDescription}
       widthClassName="w-full sm:max-w-4xl"
       contentClassName="p-modal-body"
       footerActions={

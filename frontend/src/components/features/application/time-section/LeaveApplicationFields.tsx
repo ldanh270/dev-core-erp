@@ -11,10 +11,7 @@ import {
 } from "@/components/ui/select"
 import { LEAVE_SESSION, REGIME_TYPE } from "@/config/entities/attendance.config"
 import type { IApplicationFormState } from "@/hooks/application/use-create-application-form"
-import { useLeavePolicy, useMyLeaveBalance } from "@/hooks/leave/use-leave"
-import { useLocale } from "@/hooks/use-locale"
-
-import { useMemo } from "react"
+import { useLeaveApplicationFields } from "@/hooks/application/use-leave-application-fields"
 
 /** Props accepted by `LeaveApplicationFields`. */
 export interface ILeaveApplicationFieldsProps {
@@ -25,8 +22,11 @@ export interface ILeaveApplicationFieldsProps {
 }
 
 /**
- * Unified leave request fields: Paid/Unpaid regime, Session scope (full day / morning / afternoon),
- * date range, live leave balance hint with switch-to-unpaid CTA, reason, and supporting file.
+ * Renders unified leave request inputs: paid/unpaid regime, session scope, date range,
+ * remaining balance alert with unpaid fallback CTA, reason, and supporting file attachment.
+ * UI only; balance queries, duration estimates, and backdate checks live in `useLeaveApplicationFields`.
+ *
+ * @param props - Controlled application form state, setter, and date validation flags.
  */
 export function LeaveApplicationFields({
   form,
@@ -34,73 +34,24 @@ export function LeaveApplicationFields({
   isStartDatePast,
   isEndDateBeforeStart,
 }: ILeaveApplicationFieldsProps) {
-  const { t } = useLocale()
-  const targetYear = form.startDate ? Number(form.startDate.slice(0, 4)) || undefined : undefined
-  const { data: balance } = useMyLeaveBalance(targetYear)
-  const { data: policy } = useLeavePolicy()
-  const isSingleDay = !form.endDate || form.endDate === form.startDate
-
-  const estimatedDays = useMemo(() => {
-    if (!form.startDate) return 0
-    const start = new Date(`${form.startDate}T00:00:00Z`)
-    const end = new Date(`${form.endDate || form.startDate}T00:00:00Z`)
-    if (end < start) return 0
-    if (isSingleDay) {
-      if (form.leaveSession === LEAVE_SESSION.FULL_DAY) return 1
-      if (form.leaveSession === LEAVE_SESSION.CUSTOM) {
-        const [sh = 8, sm = 0] = form.leaveStartTime.split(":").map(Number)
-        const [eh = 12, em = 0] = form.leaveEndTime.split(":").map(Number)
-        const mins = Math.max(0, eh * 60 + em - (sh * 60 + sm))
-        return Math.round(Math.min(1, mins / 480) * 100) / 100
-      }
-      return 0.5
-    }
-    let count = 0
-    const cursor = new Date(start)
-    while (cursor <= end) {
-      const dow = cursor.getUTCDay()
-      if (dow !== 0 && dow !== 6) count += 1
-      cursor.setUTCDate(cursor.getUTCDate() + 1)
-    }
-    return count
-  }, [
-    form.startDate,
-    form.endDate,
-    form.leaveSession,
-    form.leaveStartTime,
-    form.leaveEndTime,
+  const {
+    t,
+    balance,
     isSingleDay,
-  ])
-
-  const backdateFeedback = useMemo(() => {
-    if (!isStartDatePast || !form.startDate) return null
-    const todayMidnight = new Date()
-    todayMidnight.setHours(0, 0, 0, 0)
-    const startLocal = new Date(`${form.startDate}T00:00:00`)
-    const daysPast = Math.floor((todayMidnight.getTime() - startLocal.getTime()) / 86_400_000)
-    if (daysPast <= 0) return null
-    if (policy && !policy.allowBackdatedLeave) {
-      return { isError: true, text: t("leave:backdate.notAllowed") }
-    }
-    if (policy && daysPast > policy.maxBackdateDays) {
-      return {
-        isError: true,
-        text: t("leave:backdate.exceeded", { max: policy.maxBackdateDays }),
-      }
-    }
-    if (policy?.allowBackdatedLeave) {
-      return {
-        isError: false,
-        text: t("leave:backdate.withinLimit", { max: policy.maxBackdateDays }),
-      }
-    }
-    return null
-  }, [isStartDatePast, form.startDate, policy, t])
-
-  const isLowBalance =
-    form.leaveRegimeType === REGIME_TYPE.PAID &&
-    balance !== undefined &&
-    (balance.remainingDays <= 0 || estimatedDays > balance.remainingDays)
+    isCustomSession,
+    backdateFeedback,
+    isLowBalance,
+    shouldShowBalanceBanner,
+    handleRegimeChange,
+    handleSessionChange,
+    handleStartDateChange,
+    handleEndDateChange,
+    handleReasonChange,
+    handleStartTimeChange,
+    handleEndTimeChange,
+    handleSwitchToUnpaid,
+    handleUploadSuccess,
+  } = useLeaveApplicationFields({ form, set, isStartDatePast })
 
   return (
     <>
@@ -125,15 +76,7 @@ export function LeaveApplicationFields({
           </div>
           <div className="grid grid-cols-[180px_160px_330px_1fr]">
             <div className="border-r border-border p-3">
-              <Select
-                value={form.leaveRegimeType}
-                onValueChange={(value) => {
-                  set(
-                    "leaveRegimeType",
-                    value as typeof REGIME_TYPE.PAID | typeof REGIME_TYPE.UNPAID,
-                  )
-                }}
-              >
+              <Select value={form.leaveRegimeType} onValueChange={handleRegimeChange}>
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
                   <SelectValue />
                 </SelectTrigger>
@@ -149,9 +92,7 @@ export function LeaveApplicationFields({
               <Select
                 value={isSingleDay ? form.leaveSession : LEAVE_SESSION.FULL_DAY}
                 disabled={!isSingleDay}
-                onValueChange={(value) => {
-                  set("leaveSession", value as IApplicationFormState["leaveSession"])
-                }}
+                onValueChange={handleSessionChange}
               >
                 <SelectTrigger className="h-9 rounded-full bg-background px-3 text-xs">
                   <SelectValue />
@@ -169,9 +110,7 @@ export function LeaveApplicationFields({
               <div className="flex items-center gap-2">
                 <DatePicker
                   value={form.startDate || null}
-                  onChange={(val) => {
-                    set("startDate", val || "")
-                  }}
+                  onChange={handleStartDateChange}
                   placeholder={t(
                     "application:createPage.timeSection.leaveFields.fromDatePlaceholder",
                   )}
@@ -182,9 +121,7 @@ export function LeaveApplicationFields({
                 <DatePicker
                   value={form.endDate || null}
                   minDate={form.startDate}
-                  onChange={(val) => {
-                    set("endDate", val || "")
-                  }}
+                  onChange={handleEndDateChange}
                   placeholder={t(
                     "application:createPage.timeSection.leaveFields.toDatePlaceholder",
                   )}
@@ -215,7 +152,7 @@ export function LeaveApplicationFields({
                 placeholder={t("application:createPage.timeSection.leaveFields.reasonPlaceholder")}
                 value={form.reason}
                 onChange={(e) => {
-                  set("reason", e.target.value)
+                  handleReasonChange(e.target.value)
                 }}
                 className="h-9 w-full rounded-full border border-input bg-background px-4 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               />
@@ -223,7 +160,7 @@ export function LeaveApplicationFields({
           </div>
         </div>
 
-        {isSingleDay && form.leaveSession === LEAVE_SESSION.CUSTOM ? (
+        {isCustomSession ? (
           <div className="mt-2.5 flex flex-wrap items-center gap-3 rounded-lg border border-border/60 bg-muted/20 px-3 py-2 text-xs">
             <label className="flex items-center gap-2 font-medium text-muted-foreground">
               <span>{t("leave:session.customStart")}:</span>
@@ -231,7 +168,7 @@ export function LeaveApplicationFields({
                 type="time"
                 value={form.leaveStartTime}
                 onChange={(e) => {
-                  set("leaveStartTime", e.target.value)
+                  handleStartTimeChange(e.target.value)
                 }}
                 className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
               />
@@ -242,7 +179,7 @@ export function LeaveApplicationFields({
                 type="time"
                 value={form.leaveEndTime}
                 onChange={(e) => {
-                  set("leaveEndTime", e.target.value)
+                  handleEndTimeChange(e.target.value)
                 }}
                 className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
               />
@@ -250,7 +187,7 @@ export function LeaveApplicationFields({
           </div>
         ) : null}
 
-        {balance && form.leaveRegimeType === REGIME_TYPE.PAID ? (
+        {shouldShowBalanceBanner && balance ? (
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-xs">
             <span className="text-muted-foreground">
               {t("leave:balance.remaining")}:{" "}
@@ -268,9 +205,7 @@ export function LeaveApplicationFields({
                   size="sm"
                   variant="outline"
                   className="h-7 text-xs"
-                  onClick={() => {
-                    set("leaveRegimeType", REGIME_TYPE.UNPAID)
-                  }}
+                  onClick={handleSwitchToUnpaid}
                 >
                   {t("leave:balance.switchToUnpaid")}
                 </Button>
@@ -287,11 +222,7 @@ export function LeaveApplicationFields({
             {t("application:createPage.timeSection.leaveFields.evidenceFormatHint")}
           </span>
         </label>
-        <ApplicationFileUploader
-          onUploadSuccess={(url) => {
-            set("documentUrl", url)
-          }}
-        />
+        <ApplicationFileUploader onUploadSuccess={handleUploadSuccess} />
         {form.documentUrl && (
           <div className="mt-2 flex items-center gap-1 text-xs font-medium text-primary">
             {t("application:createPage.timeSection.leaveFields.uploadedPrefix")}{" "}

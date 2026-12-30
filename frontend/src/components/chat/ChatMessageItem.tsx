@@ -20,7 +20,7 @@ interface IChatMessageItemProps {
   isEditing: boolean
   /** Draft text currently entered in the inline edit field. */
   editContent: string
-  /** Read receipt label (e.g. "Đã gửi", "Đã nhận", "Đã xem") for outgoing messages. */
+  /** Localized delivery/read receipt label (e.g. "Sent", "Delivered", "Seen") for outgoing messages. */
   receiptStatus: string
   /** Callback fired when the draft edit content changes. */
   onEditContentChange: (content: string) => void
