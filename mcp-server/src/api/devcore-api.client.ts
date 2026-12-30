@@ -9,16 +9,36 @@ import {
 import { DevcoreApiError } from '../errors/devcore-api.error.js'
 import { createAuthedClient, devcoreClient } from '../utils/devcore-client.js'
 
+/** Minimal session credentials required to construct an authenticated DevCore API client. */
 export type DevcoreApiSession = {
   jwt: string
   cookies?: string[]
 }
 
+/** Legacy alias for `DevcoreApiSession`. */
 export type HrpApiSession = DevcoreApiSession
 
+/**
+ * Envelope-normalizing HTTP adapter over Axios for DevCore ERP backend requests.
+ *
+ * @pattern Adapter
+ * @layer Infrastructure
+ */
 export class DevcoreApiClient {
+  /**
+   * Creates a client adapter bound to the supplied Axios instance.
+   *
+   * @param client - Pre-configured public or session-authenticated Axios instance.
+   */
   constructor(private readonly client: AxiosInstance) {}
 
+  /**
+   * Executes an HTTP request and wraps both payloads and Axios failures in `ApiResponse<T>`.
+   *
+   * @param config - Axios request configuration (method, URL, params, payload).
+   * @returns Normalized `{ data, error, meta }` response envelope.
+   * @throws {unknown} Re-throws non-Axios runtime failures unchanged.
+   */
   public async request<T>(config: AxiosRequestConfig): Promise<ApiResponse<T>> {
     try {
       const response = await this.client.request<T>(config)
@@ -43,6 +63,13 @@ export class DevcoreApiClient {
     }
   }
 
+  /**
+   * Executes an HTTP request and unwraps `data`, throwing `DevcoreApiError` on API error envelopes.
+   *
+   * @param config - Axios request configuration.
+   * @returns Unwrapped response payload of type `T`.
+   * @throws {DevcoreApiError} When the API returns an error envelope or an HTTP failure status.
+   */
   public async requestOrThrow<T>(config: AxiosRequestConfig): Promise<T> {
     const response = await this.request<T>(config)
     if (response.error) {
@@ -51,6 +78,12 @@ export class DevcoreApiClient {
     return response.data as T
   }
 
+  /**
+   * Extracts a numeric HTTP status code from response metadata when present.
+   *
+   * @param meta - Arbitrary metadata attached to a normalized `ApiResponse`.
+   * @returns Numeric HTTP status code, or `undefined` if unavailable.
+   */
   private statusFromMeta(meta: unknown): number | undefined {
     if (!meta || typeof meta !== 'object') return undefined
     const status = (meta as Record<string, unknown>).status
@@ -58,11 +91,23 @@ export class DevcoreApiClient {
   }
 }
 
+/** Shared unauthenticated DevCore ERP API client instance. */
 export const publicDevcoreApi = new DevcoreApiClient(devcoreClient)
+
+/** Legacy alias for `publicDevcoreApi`. */
 export const publicHrpApi = publicDevcoreApi
 
+/**
+ * Instantiates a session-scoped `DevcoreApiClient` carrying the caller's JWT and cookies.
+ *
+ * @param session - Active user session credentials.
+ * @returns Authenticated `DevcoreApiClient` instance.
+ */
 export const createDevcoreApiClient = (session: DevcoreApiSession): DevcoreApiClient =>
   new DevcoreApiClient(createAuthedClient(session))
 
+/** Legacy alias for `createDevcoreApiClient`. */
 export const createHrpApiClient = createDevcoreApiClient
+
+/** Legacy alias for `DevcoreApiClient`. */
 export const HrpApiClient = DevcoreApiClient

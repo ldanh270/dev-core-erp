@@ -4,7 +4,7 @@ import { Redis } from "ioredis"
 import { env } from "../config/env.js"
 import { logger, type ILogger } from "../utils/logger.js"
 
-// Types
+/** Stored MCP session reference and expiry timestamp for a Telegram user. */
 export interface ISessionData {
   sessionId: string
   expiresAt: number
@@ -32,32 +32,32 @@ const TTL = {
 // Max messages to keep in history (older ones are trimmed)
 const MAX_HISTORY_MESSAGES = 20
 
-// IRedisService Interface
+/** Persistence contract for user sessions, conversation history, login locks, and rate limits. */
 export interface IRedisService {
-  // Session
-  getSession(userId: string): Promise<SessionData | null>
+  getSession(userId: string): Promise<ISessionData | null>
   setSession(userId: string, sessionId: string): Promise<void>
   deleteSession(userId: string): Promise<void>
 
-  // Chat history
   getHistory(userId: string): Promise<CoreMessage[]>
   appendHistory(userId: string, messages: CoreMessage[]): Promise<void>
   clearHistory(userId: string): Promise<void>
 
-  // Login polling
   getPendingLogin(userId: string): Promise<string | null>
   setPendingLogin(userId: string, loginId: string): Promise<void>
   deletePendingLogin(userId: string): Promise<void>
 
-  // Rate limiting
   checkRateLimit(userId: string): Promise<boolean>
 
-  // Lifecycle
   ping(): Promise<void>
   quit(): Promise<void>
 }
 
-// Implementation
+/**
+ * Redis-backed state store implementing `IRedisService` for Telegram gateway sessions and throttling.
+ *
+ * @pattern Repository
+ * @layer Service
+ */
 export class RedisService implements IRedisService {
   private readonly client: Redis
 
@@ -65,6 +65,11 @@ export class RedisService implements IRedisService {
     this.log.error("Redis", "Connection error", err)
   }
 
+  /**
+   * Initializes a lazy-connecting `ioredis` client using `env.REDIS_URL`.
+   *
+   * @param log - Structured logger for Redis connection error reporting.
+   */
   constructor(private readonly log: ILogger = logger) {
     this.client = new Redis(env.REDIS_URL, {
       maxRetriesPerRequest: 3,
@@ -74,13 +79,17 @@ export class RedisService implements IRedisService {
     this.client.on("error", this.handleClientError)
   }
 
-  // Session
-
-  async getSession(userId: string): Promise<SessionData | null> {
+  /**
+   * Reads a user's active MCP session, pruning and returning `null` if locally expired.
+   *
+   * @param userId - Telegram numeric user ID serialized as a string.
+   * @returns Active session payload, or `null` when missing or expired.
+   */
+  async getSession(userId: string): Promise<ISessionData | null> {
     const raw = await this.client.get(KEYS.session(userId))
     if (!raw) return null
 
-    const data = JSON.parse(raw) as SessionData
+    const data = JSON.parse(raw) as ISessionData
 
     // Double-check expiry locally (belt-and-suspenders with Redis TTL)
     if (data.expiresAt < Date.now()) {
@@ -91,24 +100,45 @@ export class RedisService implements IRedisService {
     return data
   }
 
+  /**
+   * Persists a Telegram user's MCP session identifier with an 8-hour TTL.
+   *
+   * @param userId - Telegram user identifier.
+   * @param sessionId - Authenticated MCP session ID.
+   */
   async setSession(userId: string, sessionId: string): Promise<void> {
     const expiresAt = Date.now() + TTL.SESSION * 1000
-    const payload: SessionData = { sessionId, expiresAt }
+    const payload: ISessionData = { sessionId, expiresAt }
     await this.client.set(KEYS.session(userId), JSON.stringify(payload), "EX", TTL.SESSION)
   }
 
+  /**
+   * Removes the stored MCP session for a Telegram user on logout or unauthorized error.
+   *
+   * @param userId - Telegram user identifier.
+   */
   async deleteSession(userId: string): Promise<void> {
     await this.client.del(KEYS.session(userId))
   }
 
-  // History
-
+  /**
+   * Retrieves the bounded conversation message history for a Telegram user.
+   *
+   * @param userId - Telegram user identifier.
+   * @returns Chronological `CoreMessage` array, or an empty array when no history exists.
+   */
   async getHistory(userId: string): Promise<CoreMessage[]> {
     const raw = await this.client.get(KEYS.history(userId))
     if (!raw) return []
     return JSON.parse(raw) as CoreMessage[]
   }
 
+  /**
+   * Appends new turn messages to a user's history, trimming to the latest `MAX_HISTORY_MESSAGES` items.
+   *
+   * @param userId - Telegram user identifier.
+   * @param messages - New user, assistant, and tool messages produced by the latest turn.
+   */
   async appendHistory(userId: string, messages: CoreMessage[]): Promise<void> {
     const existing = await this.getHistory(userId)
     const combined = [...existing, ...messages]
@@ -119,29 +149,49 @@ export class RedisService implements IRedisService {
     await this.client.set(KEYS.history(userId), JSON.stringify(trimmed), "EX", TTL.HISTORY)
   }
 
+  /**
+   * Deletes all stored conversation history for a Telegram user.
+   *
+   * @param userId - Telegram user identifier.
+   */
   async clearHistory(userId: string): Promise<void> {
     await this.client.del(KEYS.history(userId))
   }
 
-  // Login polling
-
+  /**
+   * Looks up an in-progress browser login flow ID for a user to prevent duplicate login prompts.
+   *
+   * @param userId - Telegram user identifier.
+   * @returns Pending `loginId`, or `null` if no login flow is active.
+   */
   async getPendingLogin(userId: string): Promise<string | null> {
     return this.client.get(KEYS.pendingLogin(userId))
   }
 
+  /**
+   * Marks a browser login flow as in-progress with a 5-minute TTL matching the MCP login window.
+   *
+   * @param userId - Telegram user identifier.
+   * @param loginId - Pending login identifier returned by the MCP server.
+   */
   async setPendingLogin(userId: string, loginId: string): Promise<void> {
     await this.client.set(KEYS.pendingLogin(userId), loginId, "EX", TTL.PENDING_LOGIN)
   }
 
+  /**
+   * Clears the pending browser login marker once login succeeds, fails, or times out.
+   *
+   * @param userId - Telegram user identifier.
+   */
   async deletePendingLogin(userId: string): Promise<void> {
     await this.client.del(KEYS.pendingLogin(userId))
   }
 
-  // Rate limiting
-
   /**
-   * Returns `true` if the user is allowed to send a message (not rate-limited).
-   * Uses atomic INCR + EXPIRE: allows 1 message per TTL.RATE_LIMIT seconds.
+   * Atomically increments a 1-second counter to enforce a single message per second per user.
+   *
+   * @param userId - Telegram user identifier.
+   * @returns `true` when the request is within the rate limit; `false` when throttled.
    */
   async checkRateLimit(userId: string): Promise<boolean> {
     const key = KEYS.rateLimit(userId)
@@ -152,16 +202,16 @@ export class RedisService implements IRedisService {
     return count <= 1
   }
 
-  // Lifecycle
-
+  /** Verifies Redis server reachability during startup health checks. */
   async ping(): Promise<void> {
     await this.client.ping()
   }
 
+  /** Gracefully closes the underlying Redis connection during process shutdown. */
   async quit(): Promise<void> {
     await this.client.quit()
   }
 }
 
-// Singleton export
+/** Default shared Redis service instance. */
 export const redisService: IRedisService = new RedisService()

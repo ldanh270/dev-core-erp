@@ -1,5 +1,7 @@
+/** Migration disposition for mapping a backend route module to MCP tools. */
 export type CoverageStatus = 'align' | 'add' | 'replace' | 'exclude'
 
+/** Contract entry binding one backend Express route mount to its target MCP tool group and rollout wave. */
 export type BackendModuleContract = {
   mount: string
   routeFile: `${string}.route.ts`
@@ -47,6 +49,7 @@ export const BACKEND_MODULE_CONTRACTS = [
   { mount: '/api/debug', routeFile: 'debug.route.ts', mcpGroup: 'debug', status: 'exclude', wave: 'never' },
 ] as const satisfies readonly BackendModuleContract[]
 
+/** Baseline registered MCP tool counts grouped by backend domain module. */
 export const CURRENT_MCP_TOOL_COUNTS = {
   application: 13,
   approval: 2,
@@ -66,6 +69,7 @@ export const CURRENT_MCP_TOOL_COUNTS = {
   'weekly-template': 6,
 } as const
 
+/** Total count of baseline MCP tools across all registered groups. */
 export const CURRENT_MCP_TOOL_COUNT = Object.values(CURRENT_MCP_TOOL_COUNTS).reduce(
   (total, count) => total + count,
   0,

@@ -5,9 +5,12 @@ import { mcpServer } from "../mcp.js"
 import { authService } from "../services/auth.service.js"
 import { sessionManager } from "../session/session.manager.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerAuthTools = () => {
+/**
+ * Registers browser login orchestration (`login_start`, `login_status`) and `logout` MCP tools.
+ */
+export const registerAuthTools = (): void => {
   // Tool: login_start
   mcpServer.tool(
     "login_start",

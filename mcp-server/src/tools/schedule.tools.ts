@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { scheduleService } from "../services/schedule.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerScheduleTools = () => {
+/**
+ * Registers shift schedule querying, assignment, override, generation, and settings MCP tools.
+ */
+export const registerScheduleTools = (): void => {
   mcpServer.tool(
     "schedule_get_mine",
     "Get your own shift schedule.",

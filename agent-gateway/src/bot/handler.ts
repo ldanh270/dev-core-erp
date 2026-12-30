@@ -92,6 +92,7 @@ export function createAgentMessageHandler(deps: IAgentHandlerDeps) {
   }
 }
 
+/** Default Telegram agent message handler wired to the shared gateway services. */
 export const handleAgentMessage = createAgentMessageHandler({
   redisService,
   mcpService,

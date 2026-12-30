@@ -66,6 +66,7 @@ export const SPENT_TIME_ACTIVITY = {
   OTHER: "OTHER",
 } as const
 
+/** Allowed spent-time activity codes for schema validation. */
 export const SPENT_TIME_ACTIVITIES = [
   SPENT_TIME_ACTIVITY.DEVELOP,
   SPENT_TIME_ACTIVITY.DESIGN,
@@ -82,6 +83,7 @@ export const SPENT_TIME_WORK_TIME_TYPE = {
   OVERTIME: "OVERTIME",
 } as const
 
+/** Allowed spent-time work classifications (`working_day` or `OVERTIME`). */
 export const SPENT_TIME_WORK_TIME_TYPES = [
   SPENT_TIME_WORK_TIME_TYPE.WORKING_DAY,
   SPENT_TIME_WORK_TIME_TYPE.OVERTIME,

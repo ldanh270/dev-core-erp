@@ -1,85 +1,138 @@
 import { DEVCORE_API_CONSTANTS } from "../constants/devcore-api.constants.js"
 import type {
-  CreateEmployeeInput,
-  ListEmployeesInput,
-  UpdateEmployeeInput,
-  UpdateEmployeeStatusInput,
+  ICreateEmployeeInput,
+  IListEmployeesInput,
+  IUpdateEmployeeInput,
+  IUpdateEmployeeStatusInput,
 } from "../schemas/employee.schema.js"
-import { SessionData } from "../types/session.types.js"
+import type { ISessionData } from "../types/session.types.js"
 import { BaseApiService } from "./base-api.service.js"
 
+/**
+ * Proxies employee directory CRUD, approver discovery, and status transitions to DevCore ERP.
+ *
+ * @layer Service
+ */
 export class EmployeeService extends BaseApiService {
-
-  async list(session: SessionData, params?: ListEmployeesInput) {
-    try {
+  /**
+   * Retrieves a paginated, optionally filtered list of employees visible to the caller.
+   *
+   * @param session - Active MCP session.
+   * @param params - Optional pagination, search term, role, and status filters.
+   * @returns Paginated employee directory response.
+   * @throws {Error} When the directory query fails.
+   */
+  public async list(session: ISessionData, params?: IListEmployeesInput) {
+    return this.execute(async () => {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BASE, {
         params,
       })
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to list employees")
-    }
+    }, "Failed to list employees")
   }
 
-  async listApprovers(session: SessionData) {
-    try {
+  /**
+   * Lists employees eligible to approve HR applications (Team Leader, HR, GM, Admin).
+   *
+   * @param session - Active MCP session.
+   * @returns Approver candidate list payload.
+   * @throws {Error} When the approver lookup fails.
+   */
+  public async listApprovers(session: ISessionData) {
+    return this.execute(async () => {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.APPROVERS)
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to list approvers")
-    }
+    }, "Failed to list approvers")
   }
 
-  async getOne(session: SessionData, id: string) {
-    try {
+  /**
+   * Fetches detailed profile information for a single employee by CUID.
+   *
+   * @param session - Active MCP session.
+   * @param id - Target employee CUID.
+   * @returns Employee detail payload.
+   * @throws {Error} When the employee does not exist or caller lacks access.
+   */
+  public async getOne(session: ISessionData, id: string) {
+    return this.execute(async () => {
       const res = await this.client(session).get(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id))
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to fetch employee")
-    }
+    }, "Failed to fetch employee")
   }
 
-  async create(session: SessionData, data: CreateEmployeeInput) {
-    try {
-      const res = await this.client(session).post(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BASE, data)
+  /**
+   * Provisions a new employee record (restricted to Admin, HR Manager, and General Manager).
+   *
+   * @param session - Active MCP session with employee creation privileges.
+   * @param data - Email, full name parts, role identifier, and optional join date.
+   * @returns Created employee payload.
+   * @throws {Error} When email conflicts, validation fails, or caller is unauthorized.
+   */
+  public async create(session: ISessionData, data: ICreateEmployeeInput) {
+    return this.execute(async () => {
+      const res = await this.client(session).post(
+        DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BASE,
+        data,
+      )
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to create employee")
-    }
+    }, "Failed to create employee")
   }
 
-  async update(session: SessionData, id: string, data: UpdateEmployeeInput) {
-    try {
+  /**
+   * Partially updates an employee's name or assigned role.
+   *
+   * @param session - Active MCP session.
+   * @param id - Target employee CUID.
+   * @param data - Partial employee attribute updates.
+   * @returns Updated employee payload.
+   * @throws {Error} When unauthorized, missing, or validation fails.
+   */
+  public async update(session: ISessionData, id: string, data: IUpdateEmployeeInput) {
+    return this.execute(async () => {
       const res = await this.client(session).patch(
         DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id),
         data,
       )
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to update employee")
-    }
+    }, "Failed to update employee")
   }
 
-  async updateStatus(session: SessionData, id: string, data: UpdateEmployeeStatusInput) {
-    try {
+  /**
+   * Transitions an employee's lifecycle status (e.g. `ACTIVE`, `ON_LEAVE`, `TERMINATED`).
+   *
+   * @param session - Active MCP session.
+   * @param id - Target employee CUID.
+   * @param data - Target status and optional audit reason.
+   * @returns Updated employee status payload.
+   * @throws {Error} When transition or authorization fails.
+   */
+  public async updateStatus(session: ISessionData, id: string, data: IUpdateEmployeeStatusInput) {
+    return this.execute(async () => {
       const res = await this.client(session).patch(
         DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.STATUS(id),
         data,
       )
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to update employee status")
-    }
+    }, "Failed to update employee status")
   }
 
-  async delete(session: SessionData, id: string) {
-    try {
-      const res = await this.client(session).delete(DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id))
+  /**
+   * Soft-deletes an employee record via `DELETE /api/employees/:id`.
+   *
+   * @param session - Active MCP session.
+   * @param id - Employee CUID to delete.
+   * @returns Deletion confirmation payload.
+   * @throws {Error} When unauthorized or the employee cannot be deleted.
+   */
+  public async delete(session: ISessionData, id: string) {
+    return this.execute(async () => {
+      const res = await this.client(session).delete(
+        DEVCORE_API_CONSTANTS.ENDPOINTS.EMPLOYEE.BY_ID(id),
+      )
       return res.data
-    } catch (e: unknown) {
-      this.handleError(e, "Failed to delete employee")
-    }
+    }, "Failed to delete employee")
   }
 }
 
+/** Shared employee service instance for MCP employee tools. */
 export const employeeService = new EmployeeService()

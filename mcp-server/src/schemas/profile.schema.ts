@@ -1,4 +1,5 @@
-export interface UpdateProfileInput {
+/** Editable personal contact, banking, and emergency fields for self-service profile updates. */
+export interface IUpdateProfileInput {
   firstName?: string
   lastName?: string
   phone?: string
@@ -10,12 +11,14 @@ export interface UpdateProfileInput {
   emergencyContactPhone?: string
 }
 
-export interface ChangePasswordInput {
+/** Credentials payload for updating the authenticated user's password. */
+export interface IChangePasswordInput {
   currentPassword?: string
   newPassword: string
 }
 
-export interface LinkEmployeeInput {
+/** Payload for binding an existing employee profile using an issued access code. */
+export interface ILinkEmployeeInput {
   employeeId: string
   accessCode: string
 }

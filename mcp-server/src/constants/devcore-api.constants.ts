@@ -1,3 +1,4 @@
+/** Base URL and route path builders for all DevCore ERP backend REST endpoints. */
 export const DEVCORE_API_CONSTANTS = {
   BASE_URL:
     process.env.DEVCORE_API_BASE_URL ||
@@ -135,4 +136,5 @@ export const DEVCORE_API_CONSTANTS = {
   },
 }
 
+/** Legacy alias for `DEVCORE_API_CONSTANTS`. */
 export const HRP_API_CONSTANTS = DEVCORE_API_CONSTANTS

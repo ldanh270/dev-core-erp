@@ -2,6 +2,8 @@ import dotenv from "dotenv"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 
+import { logger } from "../utils/logger.js"
+
 // Load the shared monorepo root `.env` first, then fall back to package/cwd-relative candidates.
 dotenv.config({
   path: [
@@ -12,6 +14,8 @@ dotenv.config({
   ],
   quiet: true,
 })
+
+const DEFAULT_GATEWAY_PORT = 3002
 
 // Schema
 const EnvSchema = z.object({
@@ -41,16 +45,19 @@ const EnvSchema = z.object({
 const parsed = EnvSchema.safeParse(process.env)
 
 if (!parsed.success) {
-  console.error("❌ Invalid environment variables:")
-  console.error(parsed.error.flatten().fieldErrors)
+  logger.error("Env", "Invalid environment variables", undefined, {
+    fieldErrors: parsed.error.flatten().fieldErrors,
+  })
   process.exit(1)
 }
 
 const { GATEWAY_PORT, PORT, ...restEnv } = parsed.data
 
+/** Validated runtime environment configuration for the Agent Gateway service. */
 export const env = {
   ...restEnv,
-  PORT: GATEWAY_PORT ?? PORT ?? 3002,
+  PORT: GATEWAY_PORT ?? PORT ?? DEFAULT_GATEWAY_PORT,
 }
 
+/** Inferred configuration contract derived from the validated gateway environment. */
 export type Env = typeof env

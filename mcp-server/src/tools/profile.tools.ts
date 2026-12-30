@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { profileService } from "../services/profile.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerProfileTools = () => {
+/**
+ * Registers self-service profile read, edit, and password-change MCP tools on `mcpServer`.
+ */
+export const registerProfileTools = (): void => {
   mcpServer.tool(
     "profile_get_me",
     "Get the authenticated user's profile.",

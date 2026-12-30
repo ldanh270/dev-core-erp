@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { shiftChangeRequestService } from "../services/shift-change-request.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerShiftChangeRequestTools = () => {
+/**
+ * Registers shift-change request listing, submission, and approval/rejection MCP tools.
+ */
+export const registerShiftChangeRequestTools = (): void => {
   mcpServer.tool(
     "shift_change_list_mine",
     "Get your own shift change requests.",

@@ -10,6 +10,12 @@ import { logger } from "./utils/logger.js"
 const MCP_CONNECTION_MAX_ATTEMPTS = 20
 const MCP_CONNECTION_RETRY_DELAY_MS = 1_000
 
+/**
+ * Retries MCP server tool discovery during startup until the server responds or attempts exhaust.
+ *
+ * @param mcp - MCP client service used to probe readiness.
+ * @throws {Error} Re-throws the final connection error after all retry attempts fail.
+ */
 const waitForMcpServer = async (mcp: IMcpService): Promise<void> => {
   for (let attempt = 1; attempt <= MCP_CONNECTION_MAX_ATTEMPTS; attempt += 1) {
     try {

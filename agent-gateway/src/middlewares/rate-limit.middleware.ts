@@ -20,4 +20,5 @@ export function createRateLimitMiddleware(redis: IRedisService): MiddlewareFn<Co
   }
 }
 
+/** Default per-user Telegram rate-limit middleware backed by the shared Redis service. */
 export const rateLimitMiddleware: MiddlewareFn<Context> = createRateLimitMiddleware(redisService)

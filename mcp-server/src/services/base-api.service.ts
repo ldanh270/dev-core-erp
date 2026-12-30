@@ -1,8 +1,9 @@
 import axios, { AxiosInstance } from "axios"
 
-import type { SessionData } from "../types/session.types.js"
+import type { ISessionData } from "../types/session.types.js"
 import { createAuthedClient, type AuthedClientFactory } from "../utils/devcore-client.js"
 
+/** Expected error response body shape returned by the DevCore ERP backend. */
 interface IErrorResponseBody {
   message?: string
   error?: { message?: string }
@@ -16,6 +17,11 @@ interface IErrorResponseBody {
  * @layer Service
  */
 export abstract class BaseApiService {
+  /**
+   * Initializes the base API service with an optional authenticated HTTP client factory.
+   *
+   * @param clientFactory - Factory producing session-scoped Axios clients; defaults to `createAuthedClient`.
+   */
   constructor(private readonly clientFactory: AuthedClientFactory = createAuthedClient) {}
 
   /**
@@ -24,7 +30,7 @@ export abstract class BaseApiService {
    * @param session - Active MCP session containing JWT and optional cookies.
    * @returns Configured Axios client.
    */
-  protected client(session: Pick<SessionData, "jwt" | "cookies">): AxiosInstance {
+  protected client(session: Pick<ISessionData, "jwt" | "cookies">): AxiosInstance {
     return this.clientFactory(session)
   }
 

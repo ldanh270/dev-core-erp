@@ -125,6 +125,7 @@ export function createAuthMiddleware(deps: IAuthMiddlewareDeps): MiddlewareFn<Co
   }
 }
 
+/** Default Telegraf authentication middleware bound to the shared gateway services. */
 export const authMiddleware: MiddlewareFn<Context> = createAuthMiddleware({
   redisService,
   mcpService,

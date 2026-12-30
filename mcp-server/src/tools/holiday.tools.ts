@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { holidayService } from "../services/holiday.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerHolidayTools = () => {
+/**
+ * Registers holiday calendar inspection, date-check, and CRUD MCP tools on `mcpServer`.
+ */
+export const registerHolidayTools = (): void => {
   mcpServer.tool(
     "holiday_list",
     "List all holidays. Restricted to Admin and HR Manager.",

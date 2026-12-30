@@ -1,6 +1,7 @@
-import { IEmployeeStatus } from "../constants/entities/employee.config.js"
+import type { IEmployeeStatus } from "../constants/entities/employee.config.js"
 
-export interface ListEmployeesInput {
+/** Query parameters for paginated and filtered employee directory lookups. */
+export interface IListEmployeesInput {
   page?: number
   pageSize?: number
   search?: string
@@ -8,7 +9,8 @@ export interface ListEmployeesInput {
   status?: IEmployeeStatus
 }
 
-export interface CreateEmployeeInput {
+/** Payload for provisioning a new employee record via `POST /api/employees`. */
+export interface ICreateEmployeeInput {
   email: string
   firstName: string
   lastName: string
@@ -16,13 +18,15 @@ export interface CreateEmployeeInput {
   joinDate?: string
 }
 
-export interface UpdateEmployeeInput {
+/** Partial payload for editing an employee's core identity or assigned role. */
+export interface IUpdateEmployeeInput {
   firstName?: string
   lastName?: string
   role?: string
 }
 
-export interface UpdateEmployeeStatusInput {
+/** Payload for transitioning an employee's employment status with an optional audit reason. */
+export interface IUpdateEmployeeStatusInput {
   status: IEmployeeStatus
   reason?: string
 }

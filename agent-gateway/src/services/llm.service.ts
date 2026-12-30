@@ -79,6 +79,7 @@ export class LlmService implements ILlmService {
   }
 }
 
+/** Default 9Router LLM service instance shared across gateway handlers. */
 export const llmService: ILlmService = new LlmService()
 
 /**

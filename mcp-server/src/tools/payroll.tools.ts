@@ -2,11 +2,16 @@ import { z } from "zod"
 
 import { SALARY_COMPONENT_TYPES } from "../constants/entities/payroll.config.js"
 import { mcpServer } from "../mcp.js"
+import type { UpdatePayslipTemplateInput } from "../schemas/payroll.schema.js"
 import { payrollService } from "../services/payroll.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerPayrollTools = () => {
+/**
+ * Registers salary component, payslip template, employee salary config, payroll run,
+ * adjustment, advance, and payslip MCP tools on `mcpServer`.
+ */
+export const registerPayrollTools = (): void => {
   // GROUP A — SALARY COMPONENTS (5 tools)
 
   mcpServer.tool(
@@ -230,7 +235,7 @@ export const registerPayrollTools = () => {
     async ({ sessionId, templateId, name, componentIds, description }) => {
       try {
         const session = requireSession(sessionId)
-        const payload: any = {}
+        const payload: UpdatePayslipTemplateInput = {}
         if (name !== undefined) payload.name = name
         if (description !== undefined) payload.description = description
         if (componentIds !== undefined) {

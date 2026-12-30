@@ -3,9 +3,12 @@ import { z } from "zod"
 import { mcpServer } from "../mcp.js"
 import { shiftService } from "../services/shift.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerShiftTools = () => {
+/**
+ * Registers working shift definition listing, detail, creation, update, and deletion MCP tools.
+ */
+export const registerShiftTools = (): void => {
   mcpServer.tool(
     "shift_list",
     "Get a list of all shifts. Restricted to Admin and HR Manager.",

@@ -37,22 +37,22 @@ export type ToolCallResult<T = unknown> =
   | { success: true; data: T }
   | { success: false; error: string; code: "UNAUTHORIZED" | "VALIDATION_ERROR" | "UNKNOWN" }
 
-// IMcpService Interface
+/** Contract for communicating with the DevCore ERP MCP server over SSE. */
 export interface IMcpService {
-  /** List all available tools (cached) */
+  /** Returns available MCP tool definitions, serving from an in-memory TTL cache when warm. */
   getTools(): Promise<IMcpToolDefinition[]>
 
-  /** Call a tool, auto-injecting sessionId into args when required */
+  /** Executes an MCP tool and automatically injects `sessionId` unless the tool is session-exempt. */
   callTool(
     name: string,
     args: Record<string, unknown>,
     sessionId: string,
   ): Promise<ToolCallResult>
 
-  /** Start a browser-based login flow */
+  /** Initiates a browser-based login session and returns the polling ID and redirect URL. */
   startLogin(): Promise<ToolCallResult<ILoginStartResult>>
 
-  /** Poll the status of a pending login */
+  /** Polls a pending browser login flow for completion, failure, or remaining pending state. */
   pollLoginStatus(loginId: string): Promise<ToolCallResult<ILoginStatusResult>>
 }
 
@@ -62,10 +62,14 @@ const SESSION_EXEMPT_TOOLS = new Set(["login_start", "login_status"])
 // Tool cache TTL in milliseconds
 const TOOLS_CACHE_TTL_MS = 5 * 60 * 1000 // 5 minutes
 
-// MCP Client factory
-// Creates a fresh SSE client, runs the operation, then closes.
-// This avoids managing persistent SSE connections per user.
-// Async arrow avoids security-node's null-handler crash on try/finally declarations.
+/**
+ * Opens an ephemeral SSE MCP client connection, runs the supplied operation, and always closes it.
+ *
+ * Avoids holding long-lived per-user SSE sockets open across idle Telegram conversations.
+ *
+ * @param operation - Callback receiving the connected MCP SDK client.
+ * @returns Resolved output of `operation`.
+ */
 const withMcpClient = async <T>(
   operation: (client: Client) => Promise<T>,
 ): Promise<T> => {
@@ -83,13 +87,21 @@ const withMcpClient = async <T>(
   }
 }
 
-// Implementation
+/**
+ * SSE-backed MCP client adapter implementing `IMcpService` with cached tool discovery and error classification.
+ *
+ * @pattern Adapter
+ * @layer Service
+ */
 export class McpService implements IMcpService {
   private cachedTools: IMcpToolDefinition[] | null = null
   private toolsCachedAt = 0
 
-  // Tool listing
-
+  /**
+   * Lists MCP tools exposed by the server, refreshing the cache once `TOOLS_CACHE_TTL_MS` elapses.
+   *
+   * @returns Array of MCP tool definitions with JSON Schema input contracts.
+   */
   async getTools(): Promise<IMcpToolDefinition[]> {
     const now = Date.now()
     if (this.cachedTools && now - this.toolsCachedAt < TOOLS_CACHE_TTL_MS) {
@@ -106,8 +118,14 @@ export class McpService implements IMcpService {
     return this.cachedTools
   }
 
-  // Tool calling
-
+  /**
+   * Invokes a named MCP tool over a fresh SSE session, parsing JSON text payloads and normalizing failures.
+   *
+   * @param name - Registered MCP tool name.
+   * @param args - Tool arguments excluding `sessionId` for authenticated tools.
+   * @param sessionId - Active MCP session identifier injected automatically when required.
+   * @returns Discriminated success payload or classified error result.
+   */
   async callTool(
     name: string,
     args: Record<string, unknown>,
@@ -138,8 +156,11 @@ export class McpService implements IMcpService {
     }
   }
 
-  // Login flow helpers
-
+  /**
+   * Triggers `login_start` on the MCP server to obtain a browser authentication URL and polling token.
+   *
+   * @returns Login flow metadata on success, or an error result if the payload is malformed.
+   */
   async startLogin(): Promise<ToolCallResult<ILoginStartResult>> {
     const result = await this.callTool("login_start", {}, "")
     if (!result.success) return result
@@ -160,6 +181,12 @@ export class McpService implements IMcpService {
     }
   }
 
+  /**
+   * Queries `login_status` for an in-flight browser authentication flow.
+   *
+   * @param loginId - Identifier returned by `startLogin`.
+   * @returns Current login state (`pending`, `completed`, or `failed`) with optional `sessionId`.
+   */
   async pollLoginStatus(loginId: string): Promise<ToolCallResult<ILoginStatusResult>> {
     const result = await this.callTool("login_status", { loginId }, "")
     if (!result.success) return result
@@ -177,8 +204,12 @@ export class McpService implements IMcpService {
     }
   }
 
-  // Error classifier
-
+  /**
+   * Maps raw MCP transport or tool exceptions into stable gateway error codes for caller branching.
+   *
+   * @param err - Caught unknown exception from the MCP SDK call.
+   * @returns Failed `ToolCallResult` tagged as `UNAUTHORIZED`, `VALIDATION_ERROR`, or `UNKNOWN`.
+   */
   private classifyError(err: unknown): ToolCallResult {
     const message = err instanceof Error ? err.message : String(err)
     const lower = message.toLowerCase()
@@ -195,5 +226,5 @@ export class McpService implements IMcpService {
   }
 }
 
-// Singleton export
+/** Default shared MCP client service instance. */
 export const mcpService: IMcpService = new McpService()

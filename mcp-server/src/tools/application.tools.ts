@@ -5,9 +5,12 @@ import { mcpServer } from "../mcp.js"
 import { ApplicationFormSchema } from "../schemas/application.schema.js"
 import { applicationService } from "../services/application.service.js"
 import { requireSession } from "../utils/session-guard.js"
-import { buildError, buildSuccess , extractErrorMessage } from "../utils/tool-response.js"
+import { buildError, buildSuccess, extractErrorMessage } from "../utils/tool-response.js"
 
-export const registerApplicationTools = () => {
+/**
+ * Registers HR application creation, self-service listing, cancellation, and approval MCP tools.
+ */
+export const registerApplicationTools = (): void => {
   mcpServer.tool(
     "application_create",
     "Create any HR application using the exact backend form schema, including forgot card, regime, recruitment, and resignation.",
@@ -20,7 +23,7 @@ export const registerApplicationTools = () => {
         const session = requireSession(sessionId)
         return buildSuccess(await applicationService.createApplication(session, form))
       } catch (error: unknown) {
-        return buildError("Failed to create application", error instanceof Error ? error.message : String(error))
+        return buildError("Failed to create application", extractErrorMessage(error))
       }
     },
   )
