@@ -1,110 +1,62 @@
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { createTaskSchema, listTasksQuerySchema, updateTaskSchema } from "@/schemas/task.schema.ts"
 import { IApiResponse, IPaginatedTasksDto, ITask, ITaskService } from "@/types"
-import { AppError } from "@/utils/error.util.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
+import { NotFoundError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
 
+/**
+ * HTTP controller for project task CRUD endpoints.
+ * Delegates project access checks and policy enforcement to `ITaskService`.
+ *
+ * @layer Controller
+ */
 export class TaskController {
-  constructor(private service: ITaskService) {}
+  constructor(private readonly service: ITaskService) {}
 
-  /**
-   * Retrieves a paginated list of tasks
-   * Filters include project ID, status, priority, assignee, and search parameters
-   * Access control: Users can only view tasks from projects they have access to
-   */
+  /** Lists paginated tasks visible to the authenticated user matching query filters. */
   list = async (req: IAuthRequest, res: Response<IApiResponse<IPaginatedTasksDto>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const query = listTasksQuerySchema.parse(req.query)
-    const result = await this.service.listTasks(query, req.user.empId)
+    const result = await this.service.listTasks(query, actorId)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
-  /**
-   * Retrieves a single task by ID
-   * Validates user has access to the parent project before returning task details
-   */
+  /** Fetches a single task by ID after project-access verification or throws `NotFoundError`. */
   getOne = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
-    const task = await this.service.getTask(String(req.params.id), req.user.empId)
+    const actorId = requireAuthenticatedEmployeeId(req)
+    const task = await this.service.getTask(String(req.params.id), actorId)
     if (!task) {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        data: null,
-        error: { message: "Task not found", code: ErrorCode.NOT_FOUND },
-      })
+      throw new NotFoundError("Task not found")
     }
     res.status(HttpStatusCode.OK).json({ data: task, error: null })
   }
 
-  /**
-   * Creates a new task within a project
-   * Enforces task creation policy of the project (leader_only or all_members)
-   * Validates assignee is a member of the project
-   */
+  /** Creates a new task within a project subject to project creation policy and member validation. */
   create = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = createTaskSchema.parse(req.body)
-    const task = await this.service.createTask(data, req.user.empId)
+    const task = await this.service.createTask(data, actorId)
     res.status(HttpStatusCode.CREATED).json({ data: task, error: null })
   }
 
-  /**
-   * Updates an existing task
-   * Only Admins, project Team Leaders, task creator, or assignee can update
-   * Validates new assignee is a member of the project
-   */
+  /** Updates an existing task by ID or throws `NotFoundError` when absent. */
   update = async (req: IAuthRequest, res: Response<IApiResponse<ITask>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = updateTaskSchema.parse(req.body)
-    const task = await this.service.updateTask(String(req.params.id), data, req.user.empId)
+    const task = await this.service.updateTask(String(req.params.id), data, actorId)
     if (!task) {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        data: null,
-        error: { message: "Task not found", code: ErrorCode.NOT_FOUND },
-      })
+      throw new NotFoundError("Task not found")
     }
     res.status(HttpStatusCode.OK).json({ data: task, error: null })
   }
 
-  /**
-   * Deletes a task by ID
-   * Only Admins, project Team Leaders, or task creator can delete
-   */
+  /** Soft-deletes a task by ID when authorized by role or creator ownership. */
   delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
-    await this.service.deleteTask(String(req.params.id), req.user.empId)
+    const actorId = requireAuthenticatedEmployeeId(req)
+    await this.service.deleteTask(String(req.params.id), actorId)
     res.status(HttpStatusCode.OK).json({ data: null, error: null })
   }
 }

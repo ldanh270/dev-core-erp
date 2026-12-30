@@ -1,3 +1,4 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { UPLOAD_CONFIG } from "@/configs/system/upload.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
@@ -15,7 +16,7 @@ import {
 import { IApiResponse } from "@/types"
 import { IApplicationService, IApplicationStatusStatsDTO } from "@/types/attendance.types.ts"
 import { CloudinaryUtil } from "@/utils/cloudinary.util.ts"
-import { AppError } from "@/utils/error.util.ts"
+import { AppError, ValidationError } from "@/utils/error.util.ts"
 
 import { Request, Response } from "express"
 
@@ -32,9 +33,9 @@ export class ApplicationController {
 
   uploadAttachment = async (req: IAuthRequest, res: Response) => {
     if (!req.file)
-      throw new AppError("No file uploaded", HttpStatusCode.BAD_REQUEST, "ApplicationController")
+      throw new AppError("No file uploaded", HttpStatusCode.BAD_REQUEST, ErrorLayer.CONTROLLER)
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
 
     const { url, id } = await CloudinaryUtil.uploadStream(req.file.buffer, {
       folder: UPLOAD_CONFIG.CLOUDINARY_FOLDERS.APPLICATIONS,
@@ -56,7 +57,7 @@ export class ApplicationController {
    */
   submit = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const employeeId = req.user.empId // §SEC: always from JWT, never from body
     const data = submitApplicationSchema.parse(req.body)
     const result = await this.service.submitApplication({ ...data, employeeId })
@@ -73,7 +74,7 @@ export class ApplicationController {
    */
   submitBulk = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const employeeId = req.user.empId // §SEC: always from JWT, never from body
     const data = submitBulkApplicationsSchema.parse(req.body)
 
@@ -140,7 +141,7 @@ export class ApplicationController {
     res: Response<IApiResponse<unknown, IApplicationListMeta>>,
   ) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const approverId = req.user.empId
     const query = listApplicationsQuerySchema.parse(req.query)
     const result = await this.service.getApprovalsList(approverId, query)
@@ -170,7 +171,7 @@ export class ApplicationController {
     res: Response<IApiResponse<unknown, IApplicationListMeta>>,
   ) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const employeeId = req.user.empId
     const query = listApplicationsQuerySchema.parse(req.query)
     const result = await this.service.getEmployeeApplications(employeeId, query)
@@ -201,13 +202,7 @@ export class ApplicationController {
   ) => {
     const employeeId = String(req.params.employeeId ?? "")
     if (!employeeId) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: {
-          message: "Missing employeeId in request body",
-          code: "VALIDATION_ERROR",
-        },
-      })
+      throw new ValidationError("Missing employeeId in request params")
     }
 
     const query = listApplicationsQuerySchema.parse(req.query)
@@ -235,7 +230,7 @@ export class ApplicationController {
    */
   cancel = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const employeeId = req.user.empId
     cancelApplicationSchema.parse(req.body ?? {}) // validates optional reason field
     const app = await this.service.cancelApplication(String(req.params.id), employeeId)
@@ -252,7 +247,7 @@ export class ApplicationController {
    */
   approve = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const processorId = req.user.empId // §SEC: from JWT
     approveApplicationSchema.parse(req.body) // validates status=approved only
 
@@ -270,7 +265,7 @@ export class ApplicationController {
    */
   reject = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const processorId = req.user.empId // §SEC: from JWT
     const { rejectReason } = rejectApplicationSchema.parse(req.body)
 
@@ -288,7 +283,7 @@ export class ApplicationController {
    */
   swapConfirm = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const partnerId = req.user.empId
     const app = await this.service.confirmSwapPartner(String(req.params.id), partnerId)
     res.status(HttpStatusCode.OK).json({ data: app, error: null })
@@ -299,7 +294,7 @@ export class ApplicationController {
    */
   swapReject = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const partnerId = req.user.empId
     const { rejectReason } = swapRejectApplicationSchema.parse(req.body)
     const app = await this.service.rejectSwapPartner(
@@ -315,7 +310,7 @@ export class ApplicationController {
    */
   requestRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const requesterId = req.user.empId
     const { reason } = requestLeaveRevokeSchema.parse(req.body)
     const app = await this.service.requestLeaveRevoke(String(req.params.id), requesterId, reason)
@@ -327,7 +322,7 @@ export class ApplicationController {
    */
   approveRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const reviewerId = req.user.empId
     const app = await this.service.approveLeaveRevoke(String(req.params.id), reviewerId)
     res.status(HttpStatusCode.OK).json({ data: app, error: null })
@@ -338,7 +333,7 @@ export class ApplicationController {
    */
   rejectRevoke = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     if (!req.user)
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "ApplicationController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     const reviewerId = req.user.empId
     const { rejectReason } = rejectLeaveRevokeSchema.parse(req.body)
     const app = await this.service.rejectLeaveRevoke(

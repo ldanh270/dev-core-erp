@@ -1,4 +1,5 @@
 import { RECRUITMENT_POSTING_ACTIVITY_TYPE } from "@/configs/entities/recruitment.config"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config"
 import {
   FRONTEND_URL,
@@ -76,7 +77,7 @@ export class RecruitmentController {
   private getActorEmployeeId(req: IAuthRequest): string {
     const employeeId = req.user?.empId
     if (!employeeId) {
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, "RecruitmentController")
+      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
     }
     return employeeId
   }
@@ -770,7 +771,11 @@ export class RecruitmentController {
       accountId?: string
     }
     if (!channel || !name) {
-      throw new AppError("Thiếu channel hoặc name", HttpStatusCode.BAD_REQUEST, "OAuthController")
+      throw new AppError(
+        "Thiếu channel hoặc name",
+        HttpStatusCode.BAD_REQUEST,
+        ErrorLayer.CONTROLLER,
+      )
     }
 
     let config = getGoogleOAuthConfig()

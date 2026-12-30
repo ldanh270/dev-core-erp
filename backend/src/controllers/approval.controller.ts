@@ -1,28 +1,29 @@
 import { RequestCategory } from "@/configs/rules/approval.config.ts"
-import { ErrorCode, ErrorMessage } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { processApprovalSchema } from "@/schemas/approval.schema.ts"
 import { IApiResponse } from "@/types"
 import { IApprovalService } from "@/types/approval.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
-import { Request, Response } from "express"
+import { Response } from "express"
 
+/**
+ * HTTP controller for listing and deciding pending cross-category approval items.
+ *
+ * @layer Controller
+ */
 export class ApprovalController {
-  constructor(private service: IApprovalService) {}
+  constructor(private readonly service: IApprovalService) {}
 
   /**
-   * List all pending approvals that the current authenticated user can approve
+   * Lists all pending approvals that the authenticated user is authorized to review.
+   *
+   * @param req - Authenticated request populated with caller employee ID.
+   * @param res - Express response returning `{ data: IApprovalItem[], error: null }`.
    */
   listPending = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: ErrorMessage.UNAUTHORIZED, code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
-    const { empId } = req.user
+    const empId = requireAuthenticatedEmployeeId(req)
     const approvals = await this.service.getPendingApprovals(empId)
 
     res.status(HttpStatusCode.OK).json({
@@ -32,20 +33,14 @@ export class ApprovalController {
   }
 
   /**
-   * Process (approve or reject) a specific request
+   * Approves or rejects a pending request belonging to `:category` and `:id`.
+   *
+   * @param req - Authenticated request carrying `:category`, `:id` params and `processApprovalSchema` body.
+   * @param res - Express response returning the processed request result.
    */
   process = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: ErrorMessage.UNAUTHORIZED, code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
-    const { empId } = req.user
+    const empId = requireAuthenticatedEmployeeId(req)
     const { category, id } = req.params
-
-    // Validate query / params
     const parsedBody = processApprovalSchema.parse(req.body)
 
     const result = await this.service.processApproval({

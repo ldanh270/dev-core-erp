@@ -1,5 +1,6 @@
 import { WEEKLY_SCHEDULE_PLANNING } from "@/configs/entities/attendance.config.ts"
 import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type {
   IShiftScheduleWithDays,
@@ -198,7 +199,7 @@ export class ScheduleService implements IScheduleService {
           throw new AppError(
             ATTENDANCE_ERROR_MESSAGES.SHIFT_OVERLAP_CONFLICT,
             HttpStatusCode.CONFLICT,
-            "ScheduleService",
+            ErrorLayer.SERVICE,
           )
         }
       }

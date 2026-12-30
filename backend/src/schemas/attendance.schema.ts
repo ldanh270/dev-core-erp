@@ -93,7 +93,7 @@ const baseApplicationFields = {
 
 // TYPE-SPECIFIC APPLICATION SCHEMAS
 
-/** leave: nghỉ phép — unified PAID/UNPAID pool with session or custom minute-window scope */
+/** Leave request schema: unified PAID/UNPAID pool with session or custom minute-window scope. */
 const leaveApplicationSchema = z
   .object({
     type: z.literal("LEAVE"),
@@ -133,7 +133,7 @@ const leaveApplicationSchema = z
     }
   })
 
-/** overtime: làm thêm giờ — requires employeeShiftId */
+/** Overtime request schema requiring a bound `employeeShiftId`. */
 const overtimeApplicationSchema = z
   .object({
     type: z.literal("OVERTIME"),
@@ -144,7 +144,7 @@ const overtimeApplicationSchema = z
   })
   .strict()
 
-/** work_from_home: WFH — optional location */
+/** Work-from-home request schema with optional remote location note. */
 const workFromHomeApplicationSchema = z
   .object({
     type: z.literal("WORK_FROM_HOME"),
@@ -156,7 +156,7 @@ const workFromHomeApplicationSchema = z
   })
   .strict()
 
-/** shift_swap: đổi ca — requires own employeeShiftId, optionally target */
+/** Shift swap request schema requiring the caller's shift and optional swap partner/shift. */
 const shiftSwapApplicationSchema = z
   .object({
     type: z.literal("SHIFT_SWAP"),
@@ -170,7 +170,7 @@ const shiftSwapApplicationSchema = z
   })
   .strict()
 
-/** late_early: đi muộn/về sớm — requires shift ref + duration */
+/** Late arrival / early departure request schema requiring shift reference and minute duration. */
 const lateEarlyApplicationSchema = z
   .object({
     type: z.literal("LATE_EARLY"),
@@ -183,7 +183,7 @@ const lateEarlyApplicationSchema = z
   })
   .strict()
 
-/** forgot_card: quên chấm công — requires shift ref + checkInAt and/or checkOutAt */
+/** Missed-punch correction schema requiring shift reference and at least one timestamp. */
 const forgotCardApplicationSchema = z
   .object({
     type: z.literal("FORGOT_CARD"),
@@ -227,7 +227,7 @@ const forgotCardApplicationSchema = z
 
 // DISCRIMINATED UNION
 
-/** regime: chế độ — requires regimeCategoryId + start/end dates */
+/** Special work-regime request schema requiring category ID and date range. */
 const regimeApplicationSchema = z
   .object({
     type: z.literal("REGIME"),
@@ -254,7 +254,7 @@ const regimeApplicationSchema = z
   })
   .strict()
 
-/** resignation: thôi việc — no specific details */
+/** Resignation notice schema requiring no extra type-specific detail fields. */
 const resignationApplicationSchema = z
   .object({
     type: z.literal("RESIGNATION"),
@@ -263,7 +263,7 @@ const resignationApplicationSchema = z
   })
   .strict()
 
-/** recruitment: tuyển dụng */
+/** Internal recruitment request schema specifying target position and headcount. */
 const recruitmentApplicationSchema = z
   .object({
     type: z.literal("RECRUITMENT"),

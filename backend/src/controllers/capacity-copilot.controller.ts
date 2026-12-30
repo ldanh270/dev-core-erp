@@ -1,8 +1,3 @@
-/**
- * HTTP boundary for project and cross-project capacity forecasts.
- * It validates transport input and delegates all forecast decisions to the service layer.
- */
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
@@ -14,57 +9,56 @@ import {
   ICapacityBoardForecastResult,
 } from "@/services/capacity-copilot.service.ts"
 import { IApiResponse } from "@/types"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 import { ICapacityForecastResult } from "@/utils/project-capacity-copilot.util.ts"
 
 import { Response } from "express"
 
+/**
+ * HTTP controller for project and cross-project weekly delivery capacity forecasts.
+ * Validates query/body schemas and delegates forecast computation to `CapacityCopilotService`.
+ *
+ * @layer Controller
+ */
 export class CapacityCopilotController {
-  constructor(private service: CapacityCopilotService) {}
+  constructor(private readonly service: CapacityCopilotService) {}
 
   /**
-   * Returns the project-level board forecast for a selected week.
-   * The service may reuse snapshots refreshed by availability update jobs.
+   * Returns the cross-project board capacity forecast for the requested week.
+   *
+   * @param req - Authenticated request carrying `forecastCapacityBoardQuerySchema` query params.
+   * @param res - Express response returning `{ data: ICapacityBoardForecastResult, error: null }`.
    */
   forecastCapacityBoard = async (
     req: IAuthRequest,
     res: Response<IApiResponse<ICapacityBoardForecastResult>>,
   ) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
+    requireAuthenticatedEmployeeId(req)
     const query = forecastCapacityBoardQuerySchema.parse(req.query)
     const forecast = await this.service.forecastCapacityBoard(query)
 
-    return res.status(HttpStatusCode.OK).json({
+    res.status(HttpStatusCode.OK).json({
       data: forecast,
       error: null,
     })
   }
 
   /**
-   * Forecasts weekly delivery capacity for a project.
-   * This is advisory only: Admin/PM still decides staffing changes.
+   * Computes an advisory weekly delivery capacity forecast for a single project.
+   *
+   * @param req - Authenticated request with `:projectId` param and `forecastProjectCapacitySchema` body.
+   * @param res - Express response returning `{ data: ICapacityForecastResult, error: null }`.
    */
   forecastProjectCapacity = async (
     req: IAuthRequest,
     res: Response<IApiResponse<ICapacityForecastResult>>,
   ) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: ErrorCode.UNAUTHORIZED },
-      })
-    }
-
+    requireAuthenticatedEmployeeId(req)
     const projectId = String(req.params.projectId)
     const body = forecastProjectCapacitySchema.parse(req.body)
     const forecast = await this.service.forecastProjectCapacity(projectId, body)
 
-    return res.status(HttpStatusCode.OK).json({
+    res.status(HttpStatusCode.OK).json({
       data: forecast,
       error: null,
     })

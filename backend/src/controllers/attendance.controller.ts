@@ -23,6 +23,7 @@ import {
 } from "@/types/attendance.types.ts"
 import { formatAttendanceClockTime } from "@/utils/attendance/attendance-time-zone.util.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 import { PERMISSION_SCOPE, resolvePermissionScope } from "@/utils/scope-resolver.util.ts"
 
 import { Request, Response } from "express"
@@ -43,17 +44,7 @@ export class AttendanceController {
    * @param res - The API response.
    */
   scan = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceScanResultDTO>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
-
+    const accountId = requireAuthenticatedEmployeeId(req)
     const employeeId = await resolvePersonalEmployeeId(accountId)
     const { location } = checkInSchema.parse(req.body)
     const result = await this.service.scan(employeeId, location, accountId)
@@ -62,23 +53,11 @@ export class AttendanceController {
   }
 
   /**
-   * Queries attendance records based on provided filters.
-   * @param req - The authenticated request.
-   * @param res - The API response with an array of records.
+   * Queries attendance records scoped to the caller's RBAC visibility (`OWN`, `SUBORDINATES`, or `ALL`).
    */
   queryRecords = async (req: IAuthRequest, res: Response<IApiResponse<IAttendanceRecordDTO[]>>) => {
     const query = attendanceRecordQuerySchema.parse(req.query)
-    const userId = req.user?.empId
-
-    if (!userId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
+    const userId = requireAuthenticatedEmployeeId(req)
 
     const authContext = await authorizationService.getAuthorizationContext(userId)
     const scope = resolvePermissionScope(authContext, PERMISSION_CODE.ATTENDANCE_READ)

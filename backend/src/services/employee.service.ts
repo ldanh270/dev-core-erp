@@ -593,7 +593,7 @@ export class EmployeeService implements IEmployeeService {
 
   /**
    * Returns a flat list of employees who hold approver-eligible roles.
-   * Used to populate the "Người duyệt đơn" dropdown in the application form.
+   * Used to populate the approver selection dropdown in the application submission form.
    * @returns List of approver employees with minimal fields.
    */
   async listApprovers(): Promise<

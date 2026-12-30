@@ -1,3 +1,4 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   IAuditLogQuery,
@@ -39,7 +40,7 @@ export class AuditService implements IAuditService {
   async getLogById(id: string): Promise<IAuthorizationAuditLog | null> {
     const log = await this.auditRepository.findLogById(id)
     if (!log) {
-      throw new AppError("Audit log not found", HttpStatusCode.NOT_FOUND, "AuditService")
+      throw new AppError("Audit log not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return log
   }

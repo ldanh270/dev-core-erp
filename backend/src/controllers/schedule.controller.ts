@@ -1,8 +1,5 @@
 import { SCHEDULE_VALIDATION_MESSAGES } from "@/configs/entities/attendance.config.ts"
-import { ATTENDANCE_ERROR_MESSAGES } from "@/configs/messages/attendance.message.ts"
-import { ErrorCode } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
-import { ATTENDANCE_ERROR_CODES } from "@/constants/attendance.constants.ts"
 import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
   assignShiftScheduleSchema,
@@ -12,24 +9,23 @@ import {
 import { IApiResponse } from "@/types"
 import { IPlannedWeek, IScheduleService } from "@/types/shift.types.ts"
 import { resolvePersonalEmployeeId } from "@/utils/attendance/resolve-personal-employee-id.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
+import { ValidationError } from "@/utils/error.util.ts"
 
 import { Request, Response } from "express"
 
+const MAX_BATCH_PLANNED_WEEK_EMPLOYEES = 100
+
 /**
- * Controller for handling schedule-related requests.
+ * HTTP controller for shift schedule assignment, personal/admin planned-week views,
+ * single-day overrides, and batch shift materialization endpoints.
+ *
+ * @layer Controller
  */
 export class ScheduleController {
-  /**
-   * Creates a new ScheduleController instance.
-   * @param service - The schedule service implementation.
-   */
-  constructor(private service: IScheduleService) {}
+  constructor(private readonly service: IScheduleService) {}
 
-  /**
-   * Assigns a shift schedule to an employee or a group of employees.
-   * @param req - Authenticated request with schedule data in body.
-   * @param res - API response with the created schedule.
-   */
+  /** Assigns a recurring shift schedule to one or more employees. */
   assignSchedule = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     const reqData = assignShiftScheduleSchema.parse(req.body)
     const data = { ...reqData, createdById: req.user?.empId || "system" }
@@ -37,22 +33,9 @@ export class ScheduleController {
     res.status(HttpStatusCode.CREATED).json({ data: schedule, error: null })
   }
 
-  /**
-   * Gets the schedule for the authenticated employee for a specific date or today.
-   * @param req - Authenticated request.
-   * @param res - API response with the employee's schedule.
-   */
+  /** Fetches the authenticated employee's active schedule for a target date (defaults to today). */
   getEmployeeSchedule = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
+    const accountId = requireAuthenticatedEmployeeId(req)
     const employeeId = await resolvePersonalEmployeeId(accountId)
     const dateQuery = req.query.date as string | undefined
     const scheduleDate = dateQuery ? new Date(dateQuery) : new Date()
@@ -61,97 +44,33 @@ export class ScheduleController {
     res.status(HttpStatusCode.OK).json({ data: schedule, error: null })
   }
 
-  /**
-   * Lists all schedules for the authenticated employee.
-   * @param req - Authenticated request.
-   * @param res - API response with a list of schedules.
-   */
+  /** Lists all recurring schedules assigned to the authenticated employee. */
   listEmployeeSchedules = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
+    const accountId = requireAuthenticatedEmployeeId(req)
     const employeeId = await resolvePersonalEmployeeId(accountId)
     const schedules = await this.service.listSchedulesForEmployee(employeeId)
     res.status(HttpStatusCode.OK).json({ data: schedules, error: null })
   }
 
-  /** Planned week — merges EmployeeShift overrides with template for calendar display. */
+  /** Returns the authenticated employee's planned week merging shift overrides with templates. */
   getEmployeePlannedWeek = async (req: IAuthRequest, res: Response<IApiResponse<IPlannedWeek>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
-
-    const weekStart = String(req.query.weekStart ?? "")
-    if (!weekStart) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: {
-          message: SCHEDULE_VALIDATION_MESSAGES.WEEK_START_REQUIRED,
-          code: ErrorCode.VALIDATION_ERROR,
-        },
-      })
-    }
-
+    const accountId = requireAuthenticatedEmployeeId(req)
+    const weekStart = this.requireWeekStart(req.query.weekStart)
     const employeeId = await resolvePersonalEmployeeId(accountId)
     const plannedWeek = await this.service.getPlannedWeekForEmployee(employeeId, weekStart)
     res.status(HttpStatusCode.OK).json({ data: plannedWeek, error: null })
   }
 
-  /**
-   * Gets specific employee shifts within a date range for the current user.
-   */
+  /** Lists materialized shifts for the authenticated employee across `[startDate, endDate]`. */
   getMyShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
-    const accountId = req.user?.empId
-    if (!accountId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: {
-          message: ATTENDANCE_ERROR_MESSAGES.UNAUTHORIZED,
-          code: ATTENDANCE_ERROR_CODES.UNAUTHORIZED,
-        },
-      })
-    }
+    const accountId = requireAuthenticatedEmployeeId(req)
+    const { startDate, endDate } = this.requireDateRange(req.query.startDate, req.query.endDate)
     const employeeId = await resolvePersonalEmployeeId(accountId)
-
-    const startDateQuery = req.query.startDate as string | undefined
-    const endDateQuery = req.query.endDate as string | undefined
-
-    if (!startDateQuery || !endDateQuery) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: { message: "startDate and endDate are required", code: ErrorCode.VALIDATION_ERROR },
-      })
-    }
-
-    // We need to fetch EmployeeShifts directly, but service only has previewGeneratedShifts...
-    // Actually, I should add a method to ScheduleService for this!
-    const shifts = await this.service.getEmployeeShifts(
-      employeeId,
-      new Date(startDateQuery),
-      new Date(endDateQuery),
-    )
+    const shifts = await this.service.getEmployeeShifts(employeeId, startDate, endDate)
     res.status(HttpStatusCode.OK).json({ data: shifts, error: null })
   }
 
-  /**
-   * Retrieves schedule for a specific employee on a given date (admin view).
-   * @param req - Request with employeeId in params and optional date query.
-   * @param res - API response with the employee's schedule for that date.
-   */
+  /** Retrieves a target employee's schedule for a given date (admin view). */
   getEmployeeScheduleById = async (
     req: Request<{ employeeId: string }>,
     res: Response<IApiResponse<unknown>>,
@@ -164,63 +83,33 @@ export class ScheduleController {
     res.status(HttpStatusCode.OK).json({ data: schedule, error: null })
   }
 
-  /**
-   * Gets EmployeeShifts for a specific employee within a date range (used by shift-swap form).
-   */
+  /** Lists materialized shifts for a target employee within `[startDate, endDate]` (e.g. shift-swap selector). */
   getShiftsByEmployee = async (
     req: Request<{ employeeId: string }>,
     res: Response<IApiResponse<unknown[]>>,
   ) => {
     const { employeeId } = req.params
-    const startDateQuery = req.query.startDate as string | undefined
-    const endDateQuery = req.query.endDate as string | undefined
-
-    if (!startDateQuery || !endDateQuery) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: { message: "startDate and endDate are required", code: ErrorCode.VALIDATION_ERROR },
-      })
-    }
-
-    const shifts = await this.service.getEmployeeShifts(
-      employeeId,
-      new Date(startDateQuery),
-      new Date(endDateQuery),
-    )
+    const { startDate, endDate } = this.requireDateRange(req.query.startDate, req.query.endDate)
+    const shifts = await this.service.getEmployeeShifts(employeeId, startDate, endDate)
     res.status(HttpStatusCode.OK).json({ data: shifts, error: null })
   }
 
-  /**
-   * Lists all weekly schedules assigned to a specific employee (admin view).
-   * @param req - Request with employeeId in params.
-   * @param res - API response with the employee's schedule list.
-   */
+  /** Lists all recurring schedules assigned to a specific employee (admin view). */
   listEmployeeSchedulesById = async (
     req: Request<{ employeeId: string }>,
     res: Response<IApiResponse<unknown[]>>,
   ) => {
     const { employeeId } = req.params
     const schedules = await this.service.listSchedulesForEmployee(employeeId)
-
     res.status(HttpStatusCode.OK).json({ data: schedules, error: null })
   }
 
-  /** Admin: planned week for one employee (PT assign form + roster summary). */
+  /** Returns the planned week for one employee (admin part-time assignment and roster summary). */
   getEmployeePlannedWeekById = async (
     req: Request<{ employeeId: string }>,
     res: Response<IApiResponse<IPlannedWeek>>,
   ) => {
-    const weekStart = String(req.query.weekStart ?? "")
-    if (!weekStart) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: {
-          message: SCHEDULE_VALIDATION_MESSAGES.WEEK_START_REQUIRED,
-          code: ErrorCode.VALIDATION_ERROR,
-        },
-      })
-    }
-
+    const weekStart = this.requireWeekStart(req.query.weekStart)
     const plannedWeek = await this.service.getPlannedWeekForEmployee(
       req.params.employeeId,
       weekStart,
@@ -229,26 +118,16 @@ export class ScheduleController {
   }
 
   /**
-   * Admin: batch planned weeks for multiple employees in one request (eliminates roster N+1).
+   * Batch-fetches planned weeks for up to 100 employees in a single request to avoid N+1 roster queries.
    *
-   * @param req - Query containing comma-separated `employeeIds` and `weekStart` (YYYY-MM-DD).
-   * @param res - Map of employee ID to `IPlannedWeek`.
+   * @param req - Request carrying comma-separated `employeeIds` and `weekStart` (YYYY-MM-DD).
+   * @param res - Express response returning a map from employee ID to `IPlannedWeek`.
    */
   getEmployeesPlannedWeeks = async (
     req: Request,
     res: Response<IApiResponse<Record<string, IPlannedWeek>>>,
   ) => {
-    const weekStart = String(req.query.weekStart ?? "")
-    if (!weekStart) {
-      return res.status(HttpStatusCode.BAD_REQUEST).json({
-        data: null,
-        error: {
-          message: SCHEDULE_VALIDATION_MESSAGES.WEEK_START_REQUIRED,
-          code: ErrorCode.VALIDATION_ERROR,
-        },
-      })
-    }
-
+    const weekStart = this.requireWeekStart(req.query.weekStart)
     const rawIds = req.query.employeeIds
     const employeeIds = (
       Array.isArray(rawIds)
@@ -257,29 +136,27 @@ export class ScheduleController {
     )
       .map((id) => id.trim())
       .filter(Boolean)
-      .slice(0, 100)
+      .slice(0, MAX_BATCH_PLANNED_WEEK_EMPLOYEES)
 
     const plannedWeeks = await this.service.getPlannedWeeksForEmployees(employeeIds, weekStart)
     res.status(HttpStatusCode.OK).json({ data: plannedWeeks, error: null })
   }
 
-  /**
-   * Overrides an employee's shift for a specific date.
-   * @param req - Authenticated request with override data in body.
-   * @param res - API response with the created override.
-   */
+  /** Creates or updates a single-day shift override for an employee. */
   overrideShift = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     const data = overrideEmployeeShiftSchema.parse(req.body)
     const override = await this.service.overrideEmployeeShift(data)
     res.status(HttpStatusCode.CREATED).json({ data: override, error: null })
   }
 
+  /** Previews employee shifts that would be materialized for the requested generation window. */
   previewGeneratedShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
     const data = generateShiftsSchema.parse(req.body)
     const preview = await this.service.previewGeneratedShifts(data)
     res.status(HttpStatusCode.OK).json({ data: preview, error: null })
   }
 
+  /** Materializes employee shifts from active schedules across the requested generation window. */
   generateShifts = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
     const data = generateShiftsSchema.parse(req.body)
     const result = await this.service.generateShifts({
@@ -287,5 +164,24 @@ export class ScheduleController {
       createdById: req.user?.empId || "system",
     })
     res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
+  }
+
+  /** Validates presence of the required `weekStart` query string. */
+  private requireWeekStart(rawWeekStart: unknown): string {
+    const weekStart = String(rawWeekStart ?? "").trim()
+    if (!weekStart) {
+      throw new ValidationError(SCHEDULE_VALIDATION_MESSAGES.WEEK_START_REQUIRED)
+    }
+    return weekStart
+  }
+
+  /** Validates presence of required `startDate` and `endDate` query parameters. */
+  private requireDateRange(rawStart: unknown, rawEnd: unknown): { startDate: Date; endDate: Date } {
+    const startStr = typeof rawStart === "string" ? rawStart : ""
+    const endStr = typeof rawEnd === "string" ? rawEnd : ""
+    if (!startStr || !endStr) {
+      throw new ValidationError("startDate and endDate are required")
+    }
+    return { startDate: new Date(startStr), endDate: new Date(endStr) }
   }
 }

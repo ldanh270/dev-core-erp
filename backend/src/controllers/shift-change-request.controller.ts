@@ -3,51 +3,29 @@ import { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import { submitShiftChangeRequestSchema } from "@/schemas/shift.schema.ts"
 import { IApiResponse } from "@/types"
 import { IShiftChangeRequestService } from "@/types/shift.types.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 
 import { Response } from "express"
 
 /**
- * Controller for handling shift change requests.
+ * HTTP controller for employee shift-change request submission and self-service history lookup.
+ *
+ * @layer Controller
  */
 export class ShiftChangeRequestController {
-  /**
-   * Creates a new ShiftChangeRequestController instance.
-   * @param service - The shift change request service implementation.
-   */
-  constructor(private service: IShiftChangeRequestService) {}
+  constructor(private readonly service: IShiftChangeRequestService) {}
 
-  /**
-   * Submits a new shift change request.
-   * @param req - Authenticated request with request data in body.
-   * @param res - API response with the created request.
-   */
+  /** Submits a new shift-change request on behalf of the authenticated employee. */
   submit = async (req: IAuthRequest, res: Response<IApiResponse<unknown>>) => {
-    const employeeId = req.user?.empId
-    if (!employeeId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const body = submitShiftChangeRequestSchema.parse(req.body)
     const result = await this.service.submitRequest({ ...body, employeeId })
     res.status(HttpStatusCode.CREATED).json({ data: result, error: null })
   }
 
-  /**
-   * Lists shift change requests submitted by the authenticated employee.
-   * @param req - Authenticated request.
-   * @param res - API response with a list of requests.
-   */
+  /** Lists shift-change requests previously submitted by the authenticated employee. */
   listMine = async (req: IAuthRequest, res: Response<IApiResponse<unknown[]>>) => {
-    const employeeId = req.user?.empId
-    if (!employeeId) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
+    const employeeId = requireAuthenticatedEmployeeId(req)
     const requests = await this.service.getMyRequests(employeeId)
     res.status(HttpStatusCode.OK).json({ data: requests, error: null })
   }

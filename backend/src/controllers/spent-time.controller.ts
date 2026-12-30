@@ -7,59 +7,45 @@ import {
   updateSpentTimeSchema,
 } from "@/schemas/spent-time.schema.ts"
 import { IApiResponse, ISpentTime, ISpentTimeService } from "@/types"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
+import { NotFoundError } from "@/utils/error.util.ts"
 
 import { Response } from "express"
 
+/**
+ * HTTP controller for part-time project/task spent-time logging and approval workflow endpoints.
+ *
+ * @layer Controller
+ */
 export class SpentTimeController {
-  constructor(private service: ISpentTimeService) {}
+  constructor(private readonly service: ISpentTimeService) {}
 
-  /** List PT spent-time logs; project leads filter by projectId for approval queue. */
+  /** Lists spent-time logs filtered by project, task, employee, or status. */
   list = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime[]>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const queryParams: Record<string, unknown> = { ...req.query }
     if (req.params.taskId) {
       queryParams.taskId = req.params.taskId
     }
 
     const query = spentTimeQuerySchema.parse(queryParams)
-    const result = await this.service.listSpentTimes(query, req.user.empId)
+    const result = await this.service.listSpentTimes(query, actorId)
     res.status(HttpStatusCode.OK).json({ data: result, error: null })
   }
 
-  /** Single log — PT employees see own rows; leads/admins see project queue entries. */
+  /** Fetches a single spent-time entry by ID or throws `NotFoundError`. */
   getOne = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    const spentTime = await this.service.getSpentTime(String(req.params.id), req.user.empId)
+    const actorId = requireAuthenticatedEmployeeId(req)
+    const spentTime = await this.service.getSpentTime(String(req.params.id), actorId)
     if (!spentTime) {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        data: null,
-        error: { message: "Spent time log not found", code: "NOT_FOUND" },
-      })
+      throw new NotFoundError("Spent time log not found")
     }
     res.status(HttpStatusCode.OK).json({ data: spentTime, error: null })
   }
 
-  /** PT employees log hours on tasks; record starts pending until lead approves. */
+  /** Logs new spent-time hours on a task (starts in `PENDING` state until lead review). */
   create = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const body = { ...req.body }
     if (req.params.taskId) {
       body.taskId = req.params.taskId
@@ -68,76 +54,41 @@ export class SpentTimeController {
     const data = createSpentTimeSchema.parse(body)
     const spentTime = await this.service.createSpentTime(
       { ...data, date: data.date ?? new Date() },
-      req.user.empId,
+      actorId,
     )
     res.status(HttpStatusCode.CREATED).json({ data: spentTime, error: null })
   }
 
-  /** Edit allowed only while pending — approved rows are payroll input and locked. */
+  /** Updates a pending spent-time log or throws `NotFoundError` when absent. */
   update = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const data = updateSpentTimeSchema.parse(req.body)
-    const spentTime = await this.service.updateSpentTime(
-      String(req.params.id),
-      data,
-      req.user.empId,
-    )
+    const spentTime = await this.service.updateSpentTime(String(req.params.id), data, actorId)
     if (!spentTime) {
-      return res.status(HttpStatusCode.NOT_FOUND).json({
-        data: null,
-        error: { message: "Spent time log not found", code: "NOT_FOUND" },
-      })
+      throw new NotFoundError("Spent time log not found")
     }
     res.status(HttpStatusCode.OK).json({ data: spentTime, error: null })
   }
 
-  /** Remove pending/rejected logs; approved logs cannot be deleted (payroll audit trail). */
+  /** Deletes a pending or rejected spent-time log (approved entries remain immutable for payroll). */
   delete = async (req: IAuthRequest, res: Response<IApiResponse<null>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    await this.service.deleteSpentTime(String(req.params.id), req.user.empId)
+    const actorId = requireAuthenticatedEmployeeId(req)
+    await this.service.deleteSpentTime(String(req.params.id), actorId)
     res.status(HttpStatusCode.OK).json({ data: null, error: null })
   }
 
-  /** Lead approves hours → included in next PT payroll run (rate × hours × OT multiplier). */
+  /** Approves a pending spent-time entry so it feeds into part-time payroll calculations. */
   approve = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
-    const spentTime = await this.service.approveSpentTime(String(req.params.id), req.user.empId)
+    const actorId = requireAuthenticatedEmployeeId(req)
+    const spentTime = await this.service.approveSpentTime(String(req.params.id), actorId)
     res.status(HttpStatusCode.OK).json({ data: spentTime, error: null })
   }
 
-  /** Lead rejects with reason; hours excluded from payroll and task spent totals. */
+  /** Rejects a pending spent-time entry with a mandatory reviewer reason. */
   reject = async (req: IAuthRequest, res: Response<IApiResponse<ISpentTime>>) => {
-    if (!req.user) {
-      return res.status(HttpStatusCode.UNAUTHORIZED).json({
-        data: null,
-        error: { message: "Unauthorized", code: "UNAUTHORIZED" },
-      })
-    }
-
+    const actorId = requireAuthenticatedEmployeeId(req)
     const { reason } = rejectSpentTimeSchema.parse(req.body)
-    const spentTime = await this.service.rejectSpentTime(
-      String(req.params.id),
-      reason,
-      req.user.empId,
-    )
+    const spentTime = await this.service.rejectSpentTime(String(req.params.id), reason, actorId)
     res.status(HttpStatusCode.OK).json({ data: spentTime, error: null })
   }
 }

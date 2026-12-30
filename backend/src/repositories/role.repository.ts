@@ -413,9 +413,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     })
   }
 
-  /**
-   * Performs operations for mapPermissionToDomain.
-   */
+  /** Maps a Prisma permission record into the domain `IPermission` projection. */
   private mapPermissionToDomain(permission: Prisma.PermissionGetPayload<object>): IPermission {
     return {
       id: permission.id,
@@ -433,9 +431,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     }
   }
 
-  /**
-   * Performs operations for findPermissionsByRoleId.
-   */
+  /** Lists all non-deleted permissions currently granted to `roleId`. */
   async findPermissionsByRoleId(roleId: string): Promise<IPermission[]> {
     const rolePermissions = await this.prisma.rolePermission.findMany({
       where: {
@@ -451,9 +447,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return rolePermissions.map((rp) => this.mapPermissionToDomain(rp.permission))
   }
 
-  /**
-   * Performs operations for assignPermission.
-   */
+  /** Idempotently links `permissionId` to `roleId`, reporting whether a new assignment row was created. */
   async assignPermission(
     roleId: string,
     permissionId: string,
@@ -480,9 +474,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return { success: true, created: true }
   }
 
-  /**
-   * Performs operations for revokePermission.
-   */
+  /** Removes the role-permission join row if present, returning `false` when already absent. */
   async revokePermission(roleId: string, permissionId: string): Promise<boolean> {
     const existing = await this.prisma.rolePermission.findUnique({
       where: {
@@ -506,9 +498,7 @@ export class PrismaRoleRepository extends BaseRepository implements IRoleReposit
     return true
   }
 
-  /**
-   * Performs operations for updatePermissions.
-   */
+  /** Atomically replaces a role's full permission set under a `FOR UPDATE` row lock. */
   async updatePermissions(
     roleId: string,
     permissionIds: string[],

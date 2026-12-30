@@ -1,3 +1,4 @@
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   CustomQueryType,
@@ -48,14 +49,14 @@ export class CustomQueryService implements ICustomQueryService {
       throw new AppError(
         "Tên truy vấn không được trống",
         HttpStatusCode.BAD_REQUEST,
-        "CustomQueryService",
+        ErrorLayer.SERVICE,
       )
     }
     if (!data.queryData || !data.queryData.trim()) {
       throw new AppError(
         "Dữ liệu truy vấn không được trống",
         HttpStatusCode.BAD_REQUEST,
-        "CustomQueryService",
+        ErrorLayer.SERVICE,
       )
     }
     return this.customQueryRepo.create({
@@ -78,14 +79,14 @@ export class CustomQueryService implements ICustomQueryService {
       throw new AppError(
         "Không tìm thấy truy vấn để xóa",
         HttpStatusCode.NOT_FOUND,
-        "CustomQueryService",
+        ErrorLayer.SERVICE,
       )
     }
     if (query.employeeId !== employeeId) {
       throw new AppError(
         "Bạn không có quyền xóa truy vấn này",
         HttpStatusCode.FORBIDDEN,
-        "CustomQueryService",
+        ErrorLayer.SERVICE,
       )
     }
     return this.customQueryRepo.delete(id)

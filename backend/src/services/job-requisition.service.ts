@@ -29,7 +29,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Lương tối thiểu không được lớn hơn lương tối đa",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -44,7 +44,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Không tìm thấy yêu cầu tuyển dụng",
         HttpStatusCode.NOT_FOUND,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
     return requisition
@@ -121,13 +121,13 @@ export class JobRequisitionService {
       throw new AppError(
         "Không tìm thấy giai đoạn trong yêu cầu tuyển dụng",
         HttpStatusCode.NOT_FOUND,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     if (stage.isDefault && data.isDefault === false)
       throw new AppError(
         "Cần chọn một giai đoạn mặc định khác trước",
         HttpStatusCode.CONFLICT,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     const updated = await jobRequisitionRepository.updatePipelineStage(id, stageId, data)
     await this.recordWorkspaceActivity(
@@ -150,19 +150,19 @@ export class JobRequisitionService {
       throw new AppError(
         "Giai đoạn thay thế không hợp lệ",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     if (stage.isDefault)
       throw new AppError(
         "Không thể xóa giai đoạn mặc định",
         HttpStatusCode.CONFLICT,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     if (stages.length < 2)
       throw new AppError(
         "Yêu cầu phải có ít nhất một giai đoạn",
         HttpStatusCode.CONFLICT,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     await jobRequisitionRepository.deletePipelineStage(id, stageId, fallbackStageId)
     await this.recordWorkspaceActivity(
@@ -235,7 +235,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Không tìm thấy yêu cầu tuyển dụng",
         HttpStatusCode.NOT_FOUND,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
     return requisition
@@ -256,7 +256,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Không thể chỉnh sửa yêu cầu tuyển dụng đã đóng hoặc đã tuyển đủ",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -265,7 +265,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Lương tối thiểu không được lớn hơn lương tối đa",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -283,7 +283,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Chỉ yêu cầu tuyển dụng nháp hoặc chờ duyệt mới được chỉnh sửa",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -297,7 +297,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Chỉ yêu cầu tuyển dụng nháp mới được gửi duyệt",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -305,7 +305,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Yêu cầu tuyển dụng chưa được chỉ định người duyệt",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
         "REQUISITION_APPROVER_REQUIRED",
       )
     }
@@ -321,7 +321,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Chỉ yêu cầu tuyển dụng đang chờ duyệt mới được duyệt",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -352,7 +352,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Yêu cầu tuyển dụng đã đóng",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -366,7 +366,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Yêu cầu tuyển dụng đã tuyển đủ",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -382,7 +382,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Người được chọn không có quyền duyệt yêu cầu tuyển dụng",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
         "INVALID_REQUISITION_APPROVER",
       )
     }
@@ -395,7 +395,7 @@ export class JobRequisitionService {
       throw new AppError(
         "Chỉ yêu cầu tuyển dụng nháp mới được xóa",
         HttpStatusCode.BAD_REQUEST,
-        "JobRequisitionService",
+        ErrorLayer.SERVICE,
       )
     }
 

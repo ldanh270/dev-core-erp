@@ -1,4 +1,3 @@
-import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import type { IAuthRequest } from "@/middlewares/auth.middleware.ts"
 import {
@@ -9,7 +8,7 @@ import {
   updateLeavePolicySchema,
 } from "@/schemas/leave.schema.ts"
 import type { ILeaveBalanceService } from "@/types/leave.types.ts"
-import { AppError } from "@/utils/error.util.ts"
+import { requireAuthenticatedEmployeeId } from "@/utils/auth-request.util.ts"
 import { getVnCurrentYear } from "@/utils/vn-time.util.ts"
 
 import type { Request, Response } from "express"
@@ -39,7 +38,7 @@ export class LeaveBalanceController {
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
   async getMyBalance(req: IAuthRequest, res: Response): Promise<void> {
-    const userId = this.requireCallerId(req)
+    const userId = requireAuthenticatedEmployeeId(req)
     const { year } = leaveYearQuerySchema.parse(req.query)
     const data = await this.service.getEmployeeBalance(userId, year ?? getVnCurrentYear())
     res.status(HttpStatusCode.OK).json({ data })
@@ -64,7 +63,7 @@ export class LeaveBalanceController {
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
   async updatePolicy(req: IAuthRequest, res: Response): Promise<void> {
-    const userId = this.requireCallerId(req)
+    const userId = requireAuthenticatedEmployeeId(req)
     const body = updateLeavePolicySchema.parse(req.body)
     const data = await this.service.updatePolicy(body, userId)
     res.status(HttpStatusCode.OK).json({ data })
@@ -90,7 +89,7 @@ export class LeaveBalanceController {
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
   async listBalances(req: IAuthRequest, res: Response): Promise<void> {
-    const callerId = this.requireCallerId(req)
+    const callerId = requireAuthenticatedEmployeeId(req)
     const parsed = listLeaveBalancesQuerySchema.parse(req.query)
     const targetYear = parsed.year ?? getVnCurrentYear()
 
@@ -121,7 +120,7 @@ export class LeaveBalanceController {
    * @throws {AppError} With `401 Unauthorized` or `403 Forbidden` when caller lacks scope.
    */
   async getEmployeeBalance(req: IAuthRequest, res: Response): Promise<void> {
-    const callerId = this.requireCallerId(req)
+    const callerId = requireAuthenticatedEmployeeId(req)
     const employeeId = req.params.employeeId as string
     const { year } = leaveYearQuerySchema.parse(req.query)
     const targetYear = year ?? getVnCurrentYear()
@@ -141,21 +140,10 @@ export class LeaveBalanceController {
    * @throws {AppError} With `401 Unauthorized` when session employee ID is absent.
    */
   async createAdjustment(req: IAuthRequest, res: Response): Promise<void> {
-    const userId = this.requireCallerId(req)
+    const userId = requireAuthenticatedEmployeeId(req)
     const employeeId = req.params.employeeId as string
     const body = createLeaveAdjustmentSchema.parse(req.body)
     const data = await this.service.createAdjustment(employeeId, body, userId)
     res.status(HttpStatusCode.CREATED).json({ data })
-  }
-
-  /**
-   * Extracts the authenticated caller's employee ID or throws a `401 Unauthorized` business error.
-   */
-  private requireCallerId(req: IAuthRequest): string {
-    const callerId = req.user?.empId
-    if (!callerId) {
-      throw new AppError("Unauthorized", HttpStatusCode.UNAUTHORIZED, ErrorLayer.CONTROLLER)
-    }
-    return callerId
   }
 }

@@ -1,4 +1,5 @@
 import { PROTECTED_PERMISSIONS } from "@/configs/auth/auth.config.ts"
+import { ErrorLayer } from "@/configs/system/error-code.config.ts"
 import { HttpStatusCode } from "@/configs/system/http.config.ts"
 import {
   IAppRole,
@@ -43,7 +44,7 @@ export class RoleService implements IRoleService {
   async getRole(id: string): Promise<IAppRole | null> {
     const role = await this.repository.findById(id)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return role
   }
@@ -63,7 +64,7 @@ export class RoleService implements IRoleService {
       throw new AppError(
         `Role with name '${trimmedName}' already exists.`,
         HttpStatusCode.CONFLICT,
-        "RoleService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -106,7 +107,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot rename the Admin role.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "SYSTEM_ROLE_PROTECTED",
         )
       }
@@ -119,7 +120,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot deactivate the last active Admin role assignment in the system.",
           HttpStatusCode.CONFLICT,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -135,7 +136,7 @@ export class RoleService implements IRoleService {
           throw new AppError(
             `Role with name '${trimmedName}' already exists.`,
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -176,21 +177,21 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Cannot deactivate the last active Admin role assignment in the system.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DEACTIVATE_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot deactivate the default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DISABLE_ONLY_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot disable the only default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -215,7 +216,7 @@ export class RoleService implements IRoleService {
       throw new AppError(
         "Cannot delete the Admin role.",
         HttpStatusCode.FORBIDDEN,
-        "RoleService",
+        ErrorLayer.SERVICE,
         "SYSTEM_ROLE_PROTECTED",
       )
     }
@@ -228,7 +229,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "Cannot delete the last admin role assignment in the system.",
           HttpStatusCode.CONFLICT,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -251,21 +252,21 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Cannot delete the last admin role assignment in the system.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "CANNOT_DELETE_DEFAULT_ROLE") {
           throw new AppError(
             "Cannot delete the default role. Assign another role as default first.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "ROLE_SYSTEM_PROTECTED") {
           throw new AppError(
             "Cannot delete system roles.",
             HttpStatusCode.FORBIDDEN,
-            "RoleService",
+            ErrorLayer.SERVICE,
             "SYSTEM_ROLE_PROTECTED",
           )
         }
@@ -273,14 +274,14 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "Role is assigned to one or more employees.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
         if (error.message === "ROLE_ASSIGNED_PERMISSION") {
           throw new AppError(
             "Role is assigned to one or more permissions.",
             HttpStatusCode.CONFLICT,
-            "RoleService",
+            ErrorLayer.SERVICE,
           )
         }
       }
@@ -294,7 +295,7 @@ export class RoleService implements IRoleService {
   async getRolePermissions(roleId: string): Promise<IPermission[]> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     return this.repository.findPermissionsByRoleId(roleId)
   }
@@ -309,14 +310,14 @@ export class RoleService implements IRoleService {
   ): Promise<{ success: boolean; created: boolean }> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
     const permission = await this.repository.findActivePermissionById(permissionId)
     if (!permission) {
       throw new AppError(
         "Permission not found or inactive",
         HttpStatusCode.NOT_FOUND,
-        "RoleService",
+        ErrorLayer.SERVICE,
       )
     }
 
@@ -326,7 +327,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "You cannot grant a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "FORBIDDEN",
         )
       }
@@ -357,7 +358,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "You cannot revoke a protected permission that you do not currently hold.",
           HttpStatusCode.FORBIDDEN,
-          "RoleService",
+          ErrorLayer.SERVICE,
           "FORBIDDEN",
         )
       }
@@ -386,7 +387,7 @@ export class RoleService implements IRoleService {
   ): Promise<void> {
     const role = await this.repository.findById(roleId)
     if (!role) {
-      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, "RoleService")
+      throw new AppError("Role not found", HttpStatusCode.NOT_FOUND, ErrorLayer.SERVICE)
     }
 
     // Find current permissions
@@ -400,7 +401,7 @@ export class RoleService implements IRoleService {
         throw new AppError(
           "One or more permissions not found or inactive",
           HttpStatusCode.NOT_FOUND,
-          "RoleService",
+          ErrorLayer.SERVICE,
         )
       }
     }
@@ -428,7 +429,7 @@ export class RoleService implements IRoleService {
           throw new AppError(
             "You cannot modify protected permissions that you do not currently hold.",
             HttpStatusCode.FORBIDDEN,
-            "RoleService",
+            ErrorLayer.SERVICE,
             "FORBIDDEN",
           )
         }
